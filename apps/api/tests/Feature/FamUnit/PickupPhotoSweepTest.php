@@ -135,7 +135,8 @@ test('operacion.md §12.3: fam_unit:purge-orphan-photos despacha el barrido de c
     Storage::disk('local')->put($keyA, 'a');
     Storage::disk('local')->put($keyB, 'b');
 
-    test()->travelTo(CarbonImmutable::parse('2026-12-20 09:00:00'));
+    // Relativo al instante real de escritura de los objetos (`lastModified()`): una fecha literal caducaba sola (#801, como #515 y #634).
+    test()->travelTo(CarbonImmutable::createFromTimestamp(time())->addDays(31));
     test()->artisan('fam_unit:purge-orphan-photos')->assertSuccessful();
 
     expect(Storage::disk('local')->exists($keyA))->toBeFalse()->and(Storage::disk('local')->exists($keyB))->toBeFalse();
