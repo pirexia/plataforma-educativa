@@ -152,7 +152,8 @@ suite() {
   return 0
 }
 
-suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007" --workers=1 "$@"
+suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-34" --workers=1 "$@"
+# REQ-AUTH (E2E-CI-d3 tramo 1), CA-E2ECI-32 y CA-E2ECI-34 (suite `core`): credencial errónea en /entrar y exenciones de MFA.
 # REQ-ACAD (1.11-b), CA-ACAD-053: centro propio, con `acad` contratado por el setup.
 suite acad-structure - e2e/acad-structure.spec.ts -g "CA-ACAD-053" --workers=1 "$@"
 # REQ-ACAD (1.11d-a), CA-ACAD-101: períodos lectivos de la ficha de etapa. El test crea su propio curso y su etapa
