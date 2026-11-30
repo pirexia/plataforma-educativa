@@ -45,6 +45,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserStatus;
 use App\Modules\Auth\Domain\Models\UserMfaExemption;
+use App\Modules\Auth\Domain\Models\UserMfaObligation;
 use App\Modules\Core\Domain\TenantAdministrator;
 use App\Modules\Core\Domain\TenantInitialSettings;
 use App\Modules\Core\Domain\TenantProvisioner;
@@ -65,6 +66,8 @@ const E2E_SECRETARIA_EMAIL = 'e2e-secretaria@example.com';
 const E2E_TUTOR_EMAIL = 'e2e-tutor@example.com';
 const E2E_DOCENTE2_EMAIL = 'e2e-docente2@example.com';
 const E2E_DIRECCION_EMAIL = 'e2e-direccion@example.com';
+/** Usuario del modo `core` obligado a MFA sin exención y con la gracia vencida (CA-E2ECI-33, OPEN-E2ECI-17). */
+const E2E_MFA_EMAIL = 'e2e-mfa@example.com';
 
 // Centro de escaparate de la landing (ADR-074 §4.4). Nombre visible ficticio; marca de seguridad = slug + nombre + administrador.
 const SHOWCASE_SLUG = 'demo';
@@ -258,7 +261,25 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
         return;
     }
 
+    // E2E-CI-d3 (CA-E2ECI-33, OPEN-E2ECI-17): solo el modo `core`. Usuario sintético con el rol `administrador_centro` (`mfa_required`),
+    // SIN fila en `user_mfa_exemptions` y con la obligación ya vencida (la gracia por defecto es de 7 días y en gracia no hay muro,
+    // `MfaEnrollmentWall::isEnforced()`): se materializa la fila de `user_mfa_obligations` con fechas pasadas, igual que
+    // `MfaObligationTest` (CA-AUTH-129), sin tocar `mfa_grace_period_days` del centro ni al administrador (que conserva su exención).
     if (! $door) {
+        $mfaUser = User::factory()->for(Person::factory()->create(['given_name' => 'Mónica', 'family_name_1' => 'Mfa', 'family_name_2' => 'Ficticia']))->create([
+            'email' => E2E_MFA_EMAIL,
+            'password' => $staffPassword,
+            'status' => UserStatus::Activo,
+            'email_verified_at' => now(),
+        ]);
+        $mfaUser->roles()->attach(Role::where('code', 'administrador_centro')->firstOrFail()->id);
+        UserMfaObligation::create([
+            'user_id' => $mfaUser->id,
+            'obligated_since' => now()->subDays(10),
+            'grace_deadline_at' => now()->subDay(),
+            'trigger' => 'rol_asignado',
+        ]);
+
         return;
     }
 
@@ -298,5 +319,6 @@ echo json_encode([
         'secretaria_email' => E2E_SECRETARIA_EMAIL, 'direccion_email' => E2E_DIRECCION_EMAIL,
         'docente_email' => E2E_TARGET_EMAIL, 'docente_user' => $alumUsers[E2E_TARGET_EMAIL] ?? null,
         'docente2_email' => E2E_DOCENTE2_EMAIL, 'docente2_user' => $alumUsers[E2E_DOCENTE2_EMAIL] ?? null] : []),
+    ...(! $showcase && ! $alum && ! $door ? ['mfa_email' => E2E_MFA_EMAIL, 'mfa_password' => $staffPassword] : []),
     ...($door ? ['staff_password' => $staffPassword, 'conserje_email' => E2E_CONSERJE_EMAIL, 'secretaria_email' => E2E_SECRETARIA_EMAIL, 'student_1' => $students[0], 'student_2' => $students[1]] : []),
 ]), "\n";
