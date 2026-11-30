@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-11-29 · `test(e2e)`: MFA con TOTP en el E2E real, tramo 2 (`E2E-CI-d3`, issue #737)
+
+`CA-E2ECI-33` en la suite `core` (`core` 5→6): un usuario sintético obligado a MFA, sin exención y con la obligación vencida (dato nuevo del modo `core` de `apps/api/tests/Support/e2e-real-tenant.php`, `e2e-mfa@example.com` con el rol `administrador_centro`) llega al muro de MFA, da de alta el TOTP, cierra sesión, vuelve a entrar con segundo factor y el administrador le restablece el MFA desde `/administracion/mfa`. Helper TOTP con `node:crypto` (`apps/web/e2e/fixtures/totp.ts`, vectores de la RFC 6238 en Vitest) y tres roturas deliberadas en `docs/proceso/e2e-real-ci.md §9.8`. Queda el tramo 3 (`-35`, `-36`).
+
 ## 2026-11-29 · `test(e2e)`: autenticación en el E2E real, tramo 1 (`E2E-CI-d3`, issue #737)
 
 Un spec nuevo en la suite `core` (`apps/web/e2e/core-auth-real.spec.ts`, `core` 3→5): credencial errónea en `/entrar` con mensaje genérico y `GET /me` ⇒ `401` (`CA-E2ECI-32`) y concesión y revocación de una exención de MFA por el administrador con lectura HTTP, más el rechazo `403` de la autoexención (`CA-E2ECI-34`, `CA-AUTH-161`). Roturas deliberadas (`CA-E2ECI-18`) y trampa del buscador de `/administracion/mfa` en `docs/proceso/e2e-real-ci.md §9.8`; sin tocar `e2e-real-tenant.php`. Quedan los tramos 2 (`-33`) y 3 (`-35`, `-36`).
