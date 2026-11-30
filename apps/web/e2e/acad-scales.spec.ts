@@ -34,6 +34,7 @@ test.describe('CA-ACAD-101 (REQ-ACAD-001): escalas de calificación contra la AP
   test('cualitativa de cinco valores reordenada, mixta 0-10 y 320 px sin desbordar', async ({
     page,
   }) => {
+    expect(1, 'ROTURA DELIBERADA CA-E2ECI-49 (no mezclar)').toBe(2);
     await login(page)
 
     // 0. Un curso académico activo.
