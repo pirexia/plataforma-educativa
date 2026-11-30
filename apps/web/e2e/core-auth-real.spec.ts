@@ -11,7 +11,7 @@ import { mailLogMark, waitForMailLink } from './fixtures/mailLog'
  *   deja sesión (`GET /me` ⇒ `401`, por petición directa con la cookie del navegador; `RealSession.login` lanza en 4xx y no sirve).
  *   Usa a Marta Docente (`e2e-docente2`), usuaria sintética que ningún otro spec de `core` toca, con **un** solo fallo: el límite de
  *   accesos es de 5 por minuto y email y 5 fallos bloquean la cuenta 15 minutos.
- * - `CA-E2ECI-34` (A-08, `CA-AUTH-161`, `RN-AUTH-81`): el administrador, en `/administracion/mfa`, concede una exención a otro usuario
+ * - `CA-E2ECI-34` (A-12, `CA-AUTH-161`, `RN-AUTH-81`): el administrador, en `/administracion/mfa`, concede una exención a otro usuario
  *   (Daniel Docente, `e2e-docente`) y la revoca, con el listado y una lectura HTTP real; concederse una a sí mismo se rechaza (`403`).
  *   El buscador de la pantalla solo ofrece a quien una obligación de MFA alcanza (`EloquentMfaComplianceDirectory::listUsers`): Daniel
  *   no tiene rol, así que el spec le asigna por API un rol propio con `mfa_required` y, al terminar, se lo retira y lo borra (Daniel
