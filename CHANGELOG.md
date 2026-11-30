@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-11-30 · `test(e2e)`: enlaces de correo y SSO en el E2E real, tramo 3 (`E2E-CI-d3`, issue #737)
+
+`CA-E2ECI-35` (3 tests) y `CA-E2ECI-36` (1 test) en la suite `core` (`core` 6→10): con el *mailer* `log`, el *helper* `apps/web/e2e/fixtures/mailLog.ts` lee del final de `laravel.log` el enlace del correo y los tests completan invitación (`/activar`), recuperación (`/recuperar` → `/restablecer`) y desbloqueo (`/desbloquear`) y la persona inicia sesión, cada flujo con un usuario sintético propio; `/administracion/sso` se cubre en listado y validación del formulario. Google y SSO institucional se declaran no viables en E2E real, con sustitutos Pest e issue #805. Se retira el `afterAll` de 35 s del tramo 2 y el test de desbloqueo espera una vez 61 s. Roturas deliberadas y cifras en `docs/proceso/e2e-real-ci.md §9.8`; `-d3` completa en local, pendientes `CA-E2ECI-19` y `-20` en CI.
+
 ## 2026-11-29 · `test(e2e)`: MFA con TOTP en el E2E real, tramo 2 (`E2E-CI-d3`, issue #737)
 
 `CA-E2ECI-33` en la suite `core` (`core` 5→6): un usuario sintético obligado a MFA, sin exención y con la obligación vencida (dato nuevo del modo `core` de `apps/api/tests/Support/e2e-real-tenant.php`, `e2e-mfa@example.com` con el rol `administrador_centro`) llega al muro de MFA, da de alta el TOTP, cierra sesión, vuelve a entrar con segundo factor y el administrador le restablece el MFA desde `/administracion/mfa`. Helper TOTP con `node:crypto` (`apps/web/e2e/fixtures/totp.ts`, vectores de la RFC 6238 en Vitest) y tres roturas deliberadas en `docs/proceso/e2e-real-ci.md §9.8`. Queda el tramo 3 (`-35`, `-36`).
