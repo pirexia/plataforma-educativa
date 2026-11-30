@@ -175,11 +175,14 @@ suite() {
   return 0
 }
 
-suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-writes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37" --workers=1 "$@"
+suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38" --workers=1 "$@"
 # REQ-AUTH (E2E-CI-d3 tramos 1-3), CA-E2ECI-32..36 (suite `core`): credencial errónea, exenciones y TOTP de MFA, enlaces de correo
 # (invitación, recuperación, desbloqueo; mailer `log`, tests CA-E2ECI-35) y pantalla de SSO (CA-E2ECI-36).
 # REQ-AUTH/REQ-CORE (E2E-CI-d4 tramo 1), CA-E2ECI-37 (core-staff-writes-real): sesiones propias, perfil, cambio de contraseña, edición de
 # un usuario y ajustes del centro; un usuario desechable (alta con invitación, mailer `log`) y el valor fiscal original restaurado.
+# REQ-CORE (E2E-CI-d4 tramo 2), CA-E2ECI-37 y -38 (core-staff-async-real): importación de usuarios por fichero (cola `core-imports`),
+# auditoría filtrada y exportada (cola `core-exports`, CSV en Garage) y logotipo del centro (Garage), que se restaura. Corre entre
+# `core-scroll-real` y `core-staff-writes-real` por su nombre: un solo acceso (presupuesto de `curso-academic-years`).
 # REQ-ACAD (1.11-b), CA-ACAD-053: centro propio, con `acad` contratado por el setup.
 suite acad-structure - e2e/acad-structure.spec.ts -g "CA-ACAD-053" --workers=1 "$@"
 # REQ-ACAD (1.11d-a), CA-ACAD-101: períodos lectivos de la ficha de etapa. El test crea su propio curso y su etapa

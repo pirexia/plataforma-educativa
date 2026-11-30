@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-11-30 · `test(e2e)`: importación, auditoría y marca en el E2E real, tramo 2 (`E2E-CI-d4`, issue #737)
+
+Un spec nuevo en la suite `core` (`apps/web/e2e/core-staff-async-real.spec.ts`, `core` 15→18, `CA-E2ECI-37` y `CA-E2ECI-38`): importación de usuarios por fichero con una fila inválida (cola `core-imports`), auditoría filtrada en pantalla y exportada con el CSV descargado de Garage (cola `core-exports`) y logotipo del centro (rechazos `422`/`415`, sustitución y eliminación con el objeto servido desde Garage; se restaura). Solo código de prueba y documentación; roturas deliberadas y trampas en `docs/proceso/e2e-real-ci.md §9.10`. Se anotan dos discrepancias de permisos de la matriz (`auditoria.exportar` y `configuracion.actualizar`).
+
 ## 2026-11-30 · `test(e2e)`: cuenta, usuarios y ajustes en el E2E real, tramo 1 (`E2E-CI-d4`, issue #737)
 
 Un spec nuevo en la suite `core` (`apps/web/e2e/core-staff-writes-real.spec.ts`, `core` 10→15, `CA-E2ECI-37`): perfil propio, cambio de contraseña propia, sesiones propias, edición de un usuario por el administrador y ajustes fiscales del centro (filas C-13, A-07, A-08, C-03a y C-10 de la matriz), cada flujo por la interfaz con un error de validación del servidor mostrado en el formulario (salvo las sesiones, que no tienen formulario) y el resultado confirmado por HTTP real. Usuario desechable propio y valor del centro restaurado en `finally`; `fixtures/realSession.ts` gana `loginStatus` y `redeemInvitation`. Cinco roturas deliberadas del servidor hacen fallar su test. El fichero hace solo 4 accesos para no agotar el límite de 10 por minuto que sufre el siguiente fichero de `core`. Sin cambios de código de producto. Local: 15/15 en 170 s de Playwright (155 s con 10 tests). Detalle y trampas en `docs/proceso/e2e-real-ci.md §9.10`.
