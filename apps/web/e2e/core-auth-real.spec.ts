@@ -65,6 +65,7 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
   test('CA-E2ECI-32: una credencial errónea en /entrar muestra el mensaje genérico y no deja sesión (GET /me 401)', async ({
     page,
   }) => {
+    expect(1, 'ROTURA DELIBERADA CA-E2ECI-49 (no mezclar)').toBe(2);
     const attempt = page.waitForResponse(
       (r) => r.url().endsWith('/auth/session') && r.request().method() === 'POST',
     )
