@@ -2,13 +2,13 @@ name: CI · E2E real (API)
 
 # E2E real contra la API real en una pila efímera del runner (issue #737, ADR-091,
 # docs/proceso/e2e-real-ci.md §3 y §12). E2E-CI-c2: todas las suites (las siete de `e2e-real-api.sh`, `:prl` y `:alum`) repartidas en una
-# matriz de dos jobs paralelos (`alum` y `resto`), cada uno con su propia pila y su propio centro (nada compartido).
+# matriz de tres jobs paralelos (`alum`, `core` y `resto`; E2E-CI-c3), cada uno con su propia pila y su propio centro (nada compartido).
 #
 # Tres jobs, mismo patrón que ADR-089:
 #   cambios   -> decide con `git diff` si el cambio toca algo que el E2E real ejercita
 #                (sin filtro `paths:` en `on:`: un check requerido que no se dispara bloquea el PR
 #                para siempre, SYSADMIN.md §4, y sin acción de terceros, CLAUDE.md §1).
-#   e2e-real  -> matriz de dos jobs (`alum`, `resto`): cada uno levanta su pila de compose.yaml y ejecuta Playwright sin reintentos.
+#   e2e-real  -> matriz de tres jobs (`alum`, `core`, `resto`): cada uno levanta su pila de compose.yaml y ejecuta Playwright sin reintentos.
 #   agregador -> «E2E real (API)», el único nombre que se marca como required check (a mano). `needs.e2e-real.result` de una
 #                matriz es `success` solo si TODOS los hijos lo son; con uno en `failure` o `cancelled` el resultado no es `success`.
 #
@@ -75,26 +75,35 @@ jobs:
     if: needs.cambios.outputs.ejecutar == 'true'
     # 30 min, valor definitivo (E2E-CI-c, CA-E2ECI-11): tres ejecuciones completas midieron 7:39, 8:22 y 8:15
     # (máximo 8:22), holgura ×3,6; por debajo de ~10 min no se cumple el disparador de D3. Cifras del job único anterior
-    # a la matriz de E2E-CI-c2 (con la matriz: reloj mediano 5:50, máximo 8:03; docs/proceso/e2e-real-ci.md §9.6).
+    # a la matriz de E2E-CI-c2 (con la matriz de dos jobs: reloj mediano 5:50, máximo 8:03; después, 7:59 y 8:05 y desde E2E-CI-c3 tres jobs; docs/proceso/e2e-real-ci.md §9.6 y §9.9).
     timeout-minutes: 30
     strategy:
-      # Una suite en rojo no debe ocultar el resultado del otro grupo (D5, sin reintentos): los dos se ejecutan siempre.
+      # Una suite en rojo no debe ocultar el resultado de los otros grupos (D5, sin reintentos): los tres se ejecutan siempre.
       fail-fast: false
       matrix:
         include:
-          # `alum`: la suite más larga (~135-140 s de Playwright), sola en su job.
+          # `alum`: la suite más larga (~225 s de Playwright en el run 46423934149), sola en su job.
           - grupo: alum
             ordenes: "test:e2e:real:alum"
+            solo: ""
             claves: "alum-http alum-browser"
-          # `resto`: las siete suites de `e2e-real-api.sh` (core, acad-*, curso-rollover, fam-unit) y `prl`.
+          # `core`: solo la suite `core` de `e2e-real-api.sh` (~151 s de Playwright), sola en su job (E2E-CI-c3).
+          - grupo: core
+            ordenes: "test:e2e:real"
+            solo: "core"
+            claves: "core"
+          # `resto`: las otras seis suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`) y `prl` (E2E-CI-c3).
           - grupo: resto
             ordenes: "test:e2e:real test:e2e:real:prl"
-            claves: "core acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl"
+            solo: "acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
+            claves: "acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl"
     env:
       GRUPO: ${{ matrix.grupo }}
       ORDENES: ${{ matrix.ordenes }}
       CLAVES_GRUPO: ${{ matrix.claves }}
-      # `E2E_ONLY` no se define: `test:e2e:real` ejecuta sus siete suites (vacía = todas).
+      # Suites de `e2e-real-api.sh` que ejecuta este grupo (`E2E_ONLY`, lista separada por comas; vacía = todas). Solo la lee
+      # `test:e2e:real`: `alum` y `prl` no la usan (E2E-CI-c3).
+      E2E_ONLY: ${{ matrix.solo }}
       # Un único *runtime* (ADR-091 §2.2): nunca el alias CONTAINER_CLI (los guiones abortan si difieren).
       CONTAINER_RUNTIME: docker
       # compose.yaml: api y worker contra Garage (ADR-076).
@@ -290,7 +299,7 @@ jobs:
             echo "::error::e2e/e2e-real-esperados.json no declara ninguna suite"
             exit 1
           fi
-          # Solo las suites de este grupo de la matriz (CLAVES_GRUPO); las del otro grupo las verifica el otro job.
+          # Solo las suites de este grupo de la matriz (CLAVES_GRUPO); las de los otros grupos las verifica su propio job.
           claves="$(printf '%s\n' $claves | grep -Fx -f <(printf '%s\n' $CLAVES_GRUPO) || true)"
           if [ "$(printf '%s\n' $CLAVES_GRUPO | wc -l)" != "$(printf '%s\n' $claves | grep -c .)" ]; then
             echo "::error::Las claves del grupo «$GRUPO» no coinciden con e2e/e2e-real-esperados.json"

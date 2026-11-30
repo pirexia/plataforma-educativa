@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-11-30 · `ci(e2e)`: reparto del E2E real en tres jobs `alum`, `core` y `resto` (`E2E-CI-c3`, issue #737)
+
+La matriz de `ci-e2e-real.yml` pasa de dos jobs a tres por decisión del usuario (el reloj mediano del paso era 7:59 y quedaban ~1:55 hasta el umbral de `D3`): `alum` sin cambios, `core` nuevo (solo la suite `core`) y `resto` con las otras seis suites de `e2e-real-api.sh` y `prl`. El agregador «E2E real (API)» conserva nombre y `needs`. `E2E_ONLY` de `e2e-real-api.sh` admite una lista separada por comas con validación estricta, que la matriz pasa en `solo:`. `CA-E2ECI-47` y `-48` cubiertos por Vitest; `-49` y `-50` (roturas deliberadas y tres mediciones en CI) quedan para la sesión. Detalle: `docs/proceso/e2e-real-ci.md §9.9`.
+
 ## 2026-11-30 · `test(e2e)`: enlaces de correo y SSO en el E2E real, tramo 3 (`E2E-CI-d3`, issue #737)
 
 `CA-E2ECI-35` (3 tests) y `CA-E2ECI-36` (1 test) en la suite `core` (`core` 6→10): con el *mailer* `log`, el *helper* `apps/web/e2e/fixtures/mailLog.ts` lee del final de `laravel.log` el enlace del correo y los tests completan invitación (`/activar`), recuperación (`/recuperar` → `/restablecer`) y desbloqueo (`/desbloquear`) y la persona inicia sesión, cada flujo con un usuario sintético propio; `/administracion/sso` se cubre en listado y validación del formulario. Google y SSO institucional se declaran no viables en E2E real, con sustitutos Pest e issue #805. Se retira el `afterAll` de 35 s del tramo 2 y el test de desbloqueo espera una vez 61 s. Roturas deliberadas y cifras en `docs/proceso/e2e-real-ci.md §9.8`; `-d3` completa en local, pendientes `CA-E2ECI-19` y `-20` en CI.
