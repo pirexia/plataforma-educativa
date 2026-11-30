@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-11-30 · `test(e2e)`: cuenta, usuarios y ajustes en el E2E real, tramo 1 (`E2E-CI-d4`, issue #737)
+
+Un spec nuevo en la suite `core` (`apps/web/e2e/core-staff-writes-real.spec.ts`, `core` 10→15, `CA-E2ECI-37`): perfil propio, cambio de contraseña propia, sesiones propias, edición de un usuario por el administrador y ajustes fiscales del centro (filas C-13, A-07, A-08, C-03a y C-10 de la matriz), cada flujo por la interfaz con un error de validación del servidor mostrado en el formulario (salvo las sesiones, que no tienen formulario) y el resultado confirmado por HTTP real. Usuario desechable propio y valor del centro restaurado en `finally`; `fixtures/realSession.ts` gana `loginStatus` y `redeemInvitation`. Cinco roturas deliberadas del servidor hacen fallar su test. El fichero hace solo 4 accesos para no agotar el límite de 10 por minuto que sufre el siguiente fichero de `core`. Sin cambios de código de producto. Local: 15/15 en 170 s de Playwright (155 s con 10 tests). Detalle y trampas en `docs/proceso/e2e-real-ci.md §9.10`.
+
 ## 2026-11-30 · `ci(e2e)`: reparto del E2E real en tres jobs `alum`, `core` y `resto` (`E2E-CI-c3`, issue #737)
 
 La matriz de `ci-e2e-real.yml` pasa de dos jobs a tres por decisión del usuario (el reloj mediano del paso era 7:59 y quedaban ~1:55 hasta el umbral de `D3`): `alum` sin cambios, `core` nuevo (solo la suite `core`) y `resto` con las otras seis suites de `e2e-real-api.sh` y `prl`. El agregador «E2E real (API)» conserva nombre y `needs`. `E2E_ONLY` de `e2e-real-api.sh` admite una lista separada por comas con validación estricta, que la matriz pasa en `solo:`. `CA-E2ECI-47` a `-50` verificados: Vitest; los *rulesets* exigen solo el agregador; roturas deliberadas en `core` y en `resto` ponen en rojo su job y el agregador (PR borradores #809 y #810, cerrados); tres ejecuciones en CI con reloj mediano 7:17 y máximo 7:23 (antes 7:59 y 8:05). `CLAUDE.md` 2.21.0 (fila Tests: tres jobs, reloj mediano ~7 min) y `SYSADMIN.md` actualizados. Detalle: `docs/proceso/e2e-real-ci.md §9.9`.

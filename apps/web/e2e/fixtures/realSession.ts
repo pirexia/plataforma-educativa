@@ -46,6 +46,55 @@ export class RealSession {
     return session
   }
 
+  /**
+   * Un intento de acceso sin exigir éxito: devuelve el estado HTTP (p. ej. `401` con una contraseña ya cambiada) y cierra el contexto.
+   * Cuenta igual contra el límite de accesos (10 por minuto y centro desde una IP).
+   */
+  static async loginStatus(slug: string, email: string, password: string): Promise<number> {
+    const ctx = await playwrightRequest.newContext({
+      baseURL: `${API}/`,
+      extraHTTPHeaders: { Host: `${slug}.${BASE_DOMAIN}:8000`, Accept: 'application/json' },
+    })
+    const session = new RealSession(ctx)
+
+    try {
+      await ctx.get('auth/csrf-cookie')
+
+      const response = await ctx.fetch('auth/session', {
+        method: 'POST',
+        headers: { 'X-XSRF-TOKEN': await session.xsrf() },
+        data: { email, password },
+      })
+
+      return response.status()
+    } finally {
+      await ctx.dispose()
+    }
+  }
+
+  /** Canje de una invitación (`POST /auth/invitation-redemptions`, sin sesión): deja la cuenta activa con esa contraseña. */
+  static async redeemInvitation(slug: string, token: string, password: string): Promise<void> {
+    const ctx = await playwrightRequest.newContext({
+      baseURL: `${API}/`,
+      extraHTTPHeaders: { Host: `${slug}.${BASE_DOMAIN}:8000`, Accept: 'application/json' },
+    })
+    const session = new RealSession(ctx)
+
+    try {
+      await ctx.get('auth/csrf-cookie')
+
+      const response = await ctx.fetch('auth/invitation-redemptions', {
+        method: 'POST',
+        headers: { 'X-XSRF-TOKEN': await session.xsrf() },
+        data: { token, password, password_confirmation: password },
+      })
+
+      expect(response.status(), await response.text()).toBeLessThan(300)
+    } finally {
+      await ctx.dispose()
+    }
+  }
+
   private async xsrf(): Promise<string> {
     const cookies = (await this.ctx.storageState()).cookies
 
