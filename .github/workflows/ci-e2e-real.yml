@@ -1,10 +1,10 @@
 name: CI · E2E real (API)
 
 # E2E real contra la API real en una pila efímera del runner (issue #737, ADR-091,
-# docs/proceso/e2e-real-ci.md §3 y §12). E2E-CI-c2: todas las suites (las siete de `e2e-real-api.sh`, `:prl` y `:alum`) repartidas en una
+# docs/proceso/e2e-real-ci.md §3 y §12). E2E-CI-c2 y -c3: todas las suites (las siete de `e2e-real-api.sh`, `:prl` y `:alum`) repartidas en una
 # matriz de tres jobs paralelos (`alum`, `core` y `resto`; E2E-CI-c3), cada uno con su propia pila y su propio centro (nada compartido).
 #
-# Tres jobs, mismo patrón que ADR-089:
+# Tres etapas lógicas (cambios, e2e-real en matriz y agregador), mismo patrón que ADR-089:
 #   cambios   -> decide con `git diff` si el cambio toca algo que el E2E real ejercita
 #                (sin filtro `paths:` en `on:`: un check requerido que no se dispara bloquea el PR
 #                para siempre, SYSADMIN.md §4, y sin acción de terceros, CLAUDE.md §1).
