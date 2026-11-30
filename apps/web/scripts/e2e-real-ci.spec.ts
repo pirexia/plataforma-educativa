@@ -184,8 +184,10 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
   })
 
   it('ejecuta todas las suites en serie sin reintentos, con trazas y reporters json y html (CA-E2ECI-05, CA-E2ECI-09)', () => {
-    // `E2E_ONLY` vacío: las siete suites de e2e-real-api.sh (no se define en el job).
-    expect(workflow).not.toMatch(/E2E_ONLY:\s*\S/)
+    // `E2E_ONLY` solo se define con la lista de la matriz (E2E-CI-c3, CA-E2ECI-47): nunca con un valor escrito a mano en el job.
+    expect([...workflow.matchAll(/E2E_ONLY:\s*(\S.*)/g)].map((m) => m[1])).toEqual([
+      '${{ matrix.solo }}',
+    ])
     expect(workflow).toContain(
       'opciones=(--retries=0 --trace=retain-on-failure --reporter=json,html)',
     )
@@ -217,24 +219,48 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(workflow).toMatch(/Comprobar que se ejecutaron[\s\S]*?if: \$\{\{ !cancelled\(\)/)
   })
 
-  it('la matriz reparte las suites en dos jobs sin perder ninguna y sin cortar al otro (E2E-CI-c2, CA-E2ECI-43)', () => {
+  it('la matriz reparte las suites en tres jobs sin perder ninguna y sin cortar a los otros (E2E-CI-c3, CA-E2ECI-47)', () => {
     expect(workflow).toMatch(/strategy:\n(?:\s*#[^\n]*\n)* {6}fail-fast: false/)
     const grupos = [
-      ...workflow.matchAll(/- grupo: (\S+)\n\s+ordenes: "([^"]+)"\n\s+claves: "([^"]+)"/g),
+      ...workflow.matchAll(
+        /- grupo: (\S+)\n\s+ordenes: "([^"]+)"\n\s+solo: "([^"]*)"\n\s+claves: "([^"]+)"/g,
+      ),
     ]
-    expect(grupos.map((g) => g[1])).toEqual(['alum', 'resto'])
+    expect(grupos.map((g) => g[1])).toEqual(['alum', 'core', 'resto'])
     expect(grupos[0][2]).toBe('test:e2e:real:alum')
-    expect(grupos[1][2]).toBe('test:e2e:real test:e2e:real:prl')
-    const claves = grupos.flatMap((g) => g[3].split(' '))
-    // La unión de las claves de los dos grupos es exactamente la de esperados.json, sin repetidas.
+    expect(grupos[0][3]).toBe('')
+    expect(grupos[0][4]).toBe('alum-http alum-browser')
+    expect(grupos[1][2]).toBe('test:e2e:real')
+    expect(grupos[1][3]).toBe('core')
+    expect(grupos[1][4]).toBe('core')
+    expect(grupos[2][2]).toBe('test:e2e:real test:e2e:real:prl')
+    expect(grupos[2][3]).toBe(
+      'acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
+    )
+    expect(grupos[2][4]).toBe(
+      'acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl',
+    )
+    const claves = grupos.flatMap((g) => g[4].split(' '))
+    // La unión de las claves de los tres grupos es exactamente la de esperados.json, sin repetidas (cada suite en un solo grupo).
     const esperadas = Object.keys(
       JSON.parse(readFileSync(resolve(__dirname, '../e2e/e2e-real-esperados.json'), 'utf8')),
     ).filter((k) => !k.startsWith('_'))
     expect([...claves].sort()).toEqual([...esperadas].sort())
+    expect(new Set(claves).size).toBe(claves.length)
+    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl` (otra orden) ni `alum-*`.
+    for (const g of grupos.filter((x) => x[3] !== '')) {
+      expect(g[3].split(',')).toEqual(g[4].split(' ').filter((c) => c !== 'prl'))
+    }
     // Artefactos con nombre propio por job (upload-artifact no admite dos con el mismo nombre).
     expect(workflow).toContain('name: e2e-real-tiempos-${{ matrix.grupo }}')
     expect(workflow).toContain('name: e2e-real-informe-fallo-${{ matrix.grupo }}')
     expect(workflow).toContain('suite=ci-$GRUPO fase=total')
+  })
+
+  it('el agregador conserva su nombre y es el único job con nombre de check requerido (CA-E2ECI-48)', () => {
+    expect(workflow).toContain('name: E2E real (API)')
+    expect(workflow).toContain('name: E2E real · ${{ matrix.grupo }}')
+    expect(workflow).toContain('needs: [cambios, e2e-real]')
   })
 
   it('el agregador sigue dependiendo del resultado del job e2e-real, no de su nombre', () => {

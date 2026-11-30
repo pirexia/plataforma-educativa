@@ -45,15 +45,30 @@ fi
 source "$(dirname "${BASH_SOURCE[0]}")/e2e-vite-api-url.sh"
 prepare_vite_api_url "$SLUG" || exit 2
 
-# `E2E_ONLY` no vacío y fuera de la lista cerrada: se rechaza antes de tocar nada (un typo no puede salir en verde sin
-# haber ejecutado ninguna suite).
-case "${E2E_ONLY:-}" in
-  ''|core|acad-structure|acad-periods|acad-scales|acad-timetable|curso-rollover|fam-unit) ;;
-  *)
-    echo "E2E_ONLY no válido: «${E2E_ONLY}». Valores: core, acad-structure, acad-periods, acad-scales, acad-timetable, curso-rollover, fam-unit." >&2
+# `E2E_ONLY` no vacío: una suite o una lista de suites separadas por comas (E2E-CI-c3: el job `resto` del CI ejecuta seis de las
+# siete). Cada elemento debe estar en la lista cerrada; un elemento vacío o desconocido se rechaza antes de tocar nada (un typo
+# no puede salir en verde sin haber ejecutado la suite).
+E2E_SUITES_VALIDAS=(core acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit)
+if [[ -n "${E2E_ONLY:-}" ]]; then
+  # Forma estricta: nombres separados por una coma, sin elementos vacíos (`read` descartaría una coma final sin avisar).
+  _error=""
+  if [[ ! "$E2E_ONLY" =~ ^[a-z-]+(,[a-z-]+)*$ ]]; then
+    _error="forma no válida"
+  else
+    IFS=',' read -r -a _only_items <<<"$E2E_ONLY"
+    for _item in "${_only_items[@]}"; do
+      _valida=0
+      for _s in "${E2E_SUITES_VALIDAS[@]}"; do
+        [[ "$_item" == "$_s" ]] && _valida=1
+      done
+      ((_valida == 1)) || _error="elemento «${_item}» desconocido"
+    done
+  fi
+  if [[ -n "$_error" ]]; then
+    echo "E2E_ONLY no válido: «${E2E_ONLY}» (${_error}). Valores, solos o separados por comas: core, acad-structure, acad-periods, acad-scales, acad-timetable, curso-rollover, fam-unit." >&2
     exit 2
-    ;;
-esac
+  fi
+fi
 
 # Almacén S3 de desarrollo (Garage, ADR-076): levantado, inicializado y con api/worker configurados contra él. Va DESPUÉS de
 # validar `E2E_ONLY`: un valor inválido debe salir con código 2 antes de tocar ningún contenedor (lo comprueba
@@ -92,9 +107,9 @@ trap teardown_final EXIT
 # Prepara un centro limpio y exporta sus credenciales. Cada suite recibe el
 # suyo: los tests de curso y de estructura académica crean cursos académicos
 # con el mismo código y se estorbarían en un centro compartido.
-# `E2E_ONLY=<suite>` ejecuta una sola suite (`core`, `acad-structure`, `acad-periods`, `acad-scales`, `acad-timetable`,
-# `curso-rollover`, `fam-unit`); sin ella, todas, como siempre.
-only() { [[ -z "${E2E_ONLY:-}" || "$E2E_ONLY" == "$1" ]]; }
+# `E2E_ONLY=<suite>[,<suite>...]` ejecuta solo esas suites (`core`, `acad-structure`, `acad-periods`, `acad-scales`,
+# `acad-timetable`, `curso-rollover`, `fam-unit`); sin ella, todas, como siempre.
+only() { [[ -z "${E2E_ONLY:-}" || ",${E2E_ONLY}," == *",$1,"* ]]; }
 
 prepare_tenant() {
   local mode="${1:-}"
@@ -134,8 +149,8 @@ prepare_tenant() {
 }
 
 # Una suite no oculta a las demás (docs/proceso/e2e-real-ci.md §12.1.2 paso 7, #737): si su `setup` o su Playwright fallan, se
-# anota el fallo, se sigue con las siguientes y el guion termina con código distinto de 0 al final. Con `E2E_ONLY` la ejecución
-# es de una sola suite y su fallo es el del guion, como antes.
+# anota el fallo, se sigue con las siguientes y el guion termina con código distinto de 0 al final. Con `E2E_ONLY` solo se ejecutan
+# las suites nombradas y los fallos se acumulan igual.
 # `suite <nombre> <modo de setup o -> <argumentos de playwright test...>`; el informe lleva el nombre de la suite (`e2e_playwright`).
 status=0
 fallidas=()
