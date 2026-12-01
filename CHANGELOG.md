@@ -12,7 +12,7 @@ Tres specs nuevos y una ampliación: `curso-edit-reopen-real` (suite `curso-roll
 
 ## 2026-11-30 · `test(e2e)`: importación, auditoría y marca en el E2E real, tramo 2 (`E2E-CI-d4`, issue #737)
 
-Un spec nuevo en la suite `core` (`apps/web/e2e/core-staff-async-real.spec.ts`, `core` 15→18, `CA-E2ECI-37` y `CA-E2ECI-38`): importación de usuarios por fichero con una fila inválida (cola `core-imports`), auditoría filtrada en pantalla y exportada con el CSV descargado de Garage (cola `core-exports`) y logotipo del centro (rechazos `422`/`415`, sustitución y eliminación con el objeto servido desde Garage; se restaura). Solo código de prueba y documentación; roturas deliberadas y trampas en `docs/proceso/e2e-real-ci.md §9.10`. Se anotan dos discrepancias de permisos de la matriz (`auditoria.exportar` y `configuracion.actualizar`).
+Un spec nuevo en la suite `core` (`apps/web/e2e/core-staff-async-real.spec.ts`, `core` 15→18, `CA-E2ECI-37` y `CA-E2ECI-38`): importación de usuarios por fichero con una fila inválida (cola `core-imports`), auditoría filtrada en pantalla y exportada con el CSV descargado de Garage (cola `core-exports`) y logotipo del centro (rechazos `422`/`415`, sustitución y eliminación con el objeto servido desde Garage; el centro debe empezar sin logotipo y acaba sin él). Solo código de prueba y documentación; roturas deliberadas y trampas en `docs/proceso/e2e-real-ci.md §9.10`. Se anotan dos discrepancias de permisos de la matriz (`auditoria.exportar` y `configuracion.actualizar`).
 
 ## 2026-11-30 · `test(e2e)`: cuenta, usuarios y ajustes en el E2E real, tramo 1 (`E2E-CI-d4`, issue #737)
 

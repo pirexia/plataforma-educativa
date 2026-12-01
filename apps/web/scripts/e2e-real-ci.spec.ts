@@ -29,7 +29,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     readFileSync(resolve(__dirname, '../e2e/e2e-real-esperados.json'), 'utf8'),
   )
 
-  it('la suite core espera 10 tests reales (CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32, CA-E2ECI-33, CA-E2ECI-34, CA-E2ECI-35 x3, CA-E2ECI-36)', () => {
+  it('la suite core espera 18 tests reales (CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36 y CA-E2ECI-37 y -38 de -d4)', () => {
     expect(esperados.core).toBe(18)
   })
 

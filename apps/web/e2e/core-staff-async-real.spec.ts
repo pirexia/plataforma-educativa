@@ -225,7 +225,7 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
     expect(rows.every((cells) => cells[3] === 'user' && cells[5] === 'created')).toBe(true)
   })
 
-  test('CA-E2ECI-37 (C-11): logotipo del centro: el servidor rechaza tipos que no encajan y, aceptado, se sustituye y se elimina (GET /tenant/branding, Garage); se restaura', async ({
+  test('CA-E2ECI-37 (C-11): logotipo del centro: el servidor rechaza tipos que no encajan y, aceptado, se sustituye y se elimina (GET /tenant/branding, Garage); queda sin logotipo', async ({
     browser,
   }) => {
     const branding = async (): Promise<Record<string, any>> =>
