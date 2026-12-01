@@ -34,7 +34,7 @@ test.describe('CA-E2ECI-31 (RN-FAM-UNIT-61, REQ-FAM-UNIT-003): el muro de condic
   test.use({ baseURL: BASE_URL })
   test.afterAll(closeAll)
 
-  test('CA-E2ECI-31 F-06 T-07: con las condiciones publicadas el tutor recibe 403 terms-acceptance-required, llega al muro, acepta y continúa', async ({
+  test('CA-E2ECI-31 F-06 T-07 y CA-E2ECI-37b F-07: con las condiciones publicadas el tutor recibe 403 terms-acceptance-required, llega al muro, acepta, continúa y el administrador ve la aceptación', async ({
     browser,
   }) => {
     test.setTimeout(240_000)
@@ -116,6 +116,28 @@ test.describe('CA-E2ECI-31 (RN-FAM-UNIT-61, REQ-FAM-UNIT-003): el muro de condic
 
       await tutor.json('GET', `students/${student.public_id}`, 200)
       expect((await tutor.json('GET', 'me/terms', 200)).required).toBe(false)
+
+      // F-07 (`CA-E2ECI-37b`): el administrador (`aceptacion_condiciones.leer`) ve la aceptación del tutor, con su versión y fecha;
+      // el tutor, que no tiene ese permiso, recibe 403 (ya sin muro: el 403 es del permiso, no de `terms-acceptance-required`).
+      const accepted = (
+        await admin.json('GET', `terms-acceptances?terms_version=${terms.public_id}`, 200)
+      ).data as Array<{
+        user: string
+        terms_version: string
+        version_number: number
+        accepted_at: string
+      }>
+      const own = accepted.filter((row) => row.user === centreA.tutorUser)
+
+      expect(own).toHaveLength(1)
+      expect(own[0].terms_version).toBe(terms.public_id)
+      expect(own[0].version_number).toBe(pending.version.version_number)
+      expect(Date.parse(own[0].accepted_at)).not.toBeNaN()
+
+      const denied = await tutor.send('GET', 'terms-acceptances')
+
+      expect(denied.status()).toBe(403)
+      expect(JSON.stringify(await denied.json())).not.toContain('terms-acceptance-required')
     } finally {
       await Promise.all([admin.dispose(), tutor?.dispose()])
     }
