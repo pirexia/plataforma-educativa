@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { RealSession } from './realSession'
+import { RealSession, skipUnlessLocalTarget } from './realSession'
+import { browserState } from './alumReal'
 
 /**
  * `CA-E2ECI-39`, `-40` y `-41` (`docs/proceso/e2e-real-ci.md §9.4`, `E2E-CI-d5`): comprobaciones transversales del *shell* contra la
@@ -61,24 +62,6 @@ const LIGHT_ITEM: Record<Locale, string> = {
   fr: 'Clair',
 }
 
-/** Acceso por la pantalla de entrada (UI real); devuelve el estado de sesión para reutilizarlo sin volver a entrar. */
-async function loginState(browser: Browser, email: string, password: string) {
-  const context = await browser.newContext({ baseURL: BASE_URL })
-  const page = await context.newPage()
-
-  await page.goto('/entrar')
-  await page.getByLabel(/correo/i).fill(email)
-  await page.getByLabel(/contraseña/i).fill(password)
-  await page.getByRole('button', { name: /entrar|acceder/i }).click()
-  await expect(page).not.toHaveURL(/\/entrar/)
-
-  const state = await context.storageState()
-
-  await context.close()
-
-  return state
-}
-
 /** Entrada del menú de la pantalla: por nombre y por `href` (en francés «Inicio» e «Conserjería» se llaman igual: «Accueil»). */
 function navLink(page: Page, navName: string, screen: ShellScreen, name: string) {
   return page
@@ -109,20 +92,21 @@ export function registerShellTransversalTests(
       process.env.E2E_REAL_API !== '1',
       'Necesita la API real: ejecútalo con `npm run test:e2e:real` (apps/web/scripts/e2e-real-api.sh).',
     )
+    skipUnlessLocalTarget()
 
-    let state: Awaited<ReturnType<typeof loginState>>
+    let state: Awaited<ReturnType<typeof browserState>>
 
     // El centro de pruebas solo tiene `es-ES` activo (valor por defecto de `tenant_settings`): el selector de idioma no ofrecería en/de/fr.
     // Se activan los cuatro para el test de idioma y se restaura la lista original al terminar (`afterAll`).
     let admin: RealSession
     let originalLocales: string[]
 
-    test.beforeAll(async ({ browser }) => {
+    test.beforeAll(async () => {
       const { email, password } = credentials()
 
-      state = await loginState(browser, email, password)
-      // Una sola sesión HTTP de administrador para todo el describe: el límite de accesos es de 5 por minuto y correo.
+      // Un solo acceso por describe: la sesión HTTP del administrador (con reintento ante 429) y su cookie para el navegador.
       admin = await RealSession.login(SLUG, email, password)
+      state = await browserState(admin)
 
       const regional = (await admin.json('GET', 'tenant/settings', 200)).regional as {
         active_locales: string[]
@@ -136,6 +120,11 @@ export function registerShellTransversalTests(
 
     test.afterAll(async () => {
       if (!admin) return
+      if (!originalLocales) {
+        await admin.dispose()
+
+        return
+      }
 
       try {
         await admin.json('PATCH', 'tenant/settings', 200, {
@@ -189,8 +178,11 @@ export function registerShellTransversalTests(
           await expectScreenIn(page, screens[screens.length - 1], locale)
         }
       } finally {
-        await context.close()
-        await restoreSpanish(admin)
+        try {
+          await restoreSpanish(admin)
+        } finally {
+          await context.close()
+        }
       }
     })
 

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { RealSession } from './fixtures/realSession'
+import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
 import { browserState, pageAs, closeAll } from './fixtures/alumReal'
 
 /**
@@ -34,6 +34,7 @@ test.describe('CA-E2ECI-42 (REQ-CORE, REQ-CURSO): listados de usuarios y de curs
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y un centro de pruebas: ejecútalo con `npm run test:e2e:real` (apps/web/scripts/e2e-real-api.sh).',
   )
+  skipUnlessLocalTarget()
 
   test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://demo.plataforma.test:5173' })
   test.describe.configure({ mode: 'serial' })
@@ -41,6 +42,9 @@ test.describe('CA-E2ECI-42 (REQ-CORE, REQ-CURSO): listados de usuarios y de curs
   let admin: RealSession
   let adminState: Awaited<ReturnType<typeof browserState>>
   let pendingUserId = ''
+  // Cursos creados por `beforeAll`: si falla entre activar y cerrar, `afterAll` cierra el que quede activo (un curso activo o en
+  // planificación no se puede borrar, `RN-CURSO-04`, y rompería `curso-academic-years`).
+  const yearIds: string[] = []
   const pendingEmail = `e2e-lista-${Date.now()}@example.com`
 
   test.beforeAll(async () => {
@@ -63,6 +67,7 @@ test.describe('CA-E2ECI-42 (REQ-CORE, REQ-CURSO): listados de usuarios y de curs
         ends_on: endsOn,
       })) as { public_id: string }
 
+      yearIds.push(year.public_id)
       await admin.json('POST', `academic-years/${year.public_id}/status`, 200, { status: 'activo' })
       await admin.json('POST', `academic-years/${year.public_id}/status`, 200, {
         status: 'cerrado',
@@ -72,6 +77,14 @@ test.describe('CA-E2ECI-42 (REQ-CORE, REQ-CURSO): listados de usuarios y de curs
 
   test.afterAll(async () => {
     try {
+      for (const id of yearIds) {
+        const current = await admin?.send('GET', `academic-years/${id}`)
+
+        if (current?.ok() && (await current.json()).status === 'activo') {
+          await admin?.send('POST', `academic-years/${id}/status`, { status: 'cerrado' })
+        }
+      }
+
       if (pendingUserId !== '') {
         await admin.send('DELETE', `users/${pendingUserId}`)
       }

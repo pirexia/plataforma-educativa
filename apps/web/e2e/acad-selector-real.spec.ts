@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { RealSession } from './fixtures/realSession'
+import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
 import { browserState, closeAll, pageAs } from './fixtures/alumReal'
 
 /**
@@ -29,6 +29,7 @@ test.describe('CA-E2ECI-42c (REQ-ACAD, REQ-CURSO): selector de curso académico 
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y un centro de pruebas: ejecútalo con `npm run test:e2e:real` (apps/web/scripts/e2e-real-api.sh).',
   )
+  skipUnlessLocalTarget()
 
   test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://demo.plataforma.test:5173' })
 

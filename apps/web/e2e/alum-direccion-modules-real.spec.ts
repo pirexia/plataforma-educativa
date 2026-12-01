@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { RealSession } from './fixtures/realSession'
+import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
 import { browserState, centreA, closeAll, pageAs } from './fixtures/alumReal'
 
 /**
@@ -19,6 +19,7 @@ test.describe('CA-E2ECI-42b (REQ-CORE): módulos contratados en solo lectura par
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y un centro de pruebas: ejecútalo con `npm run test:e2e:real:alum` (apps/web/scripts/e2e-real-alum.sh).',
   )
+  skipUnlessLocalTarget()
 
   test('CA-E2ECI-42b (C-12): dirección ve los módulos contratados sin acciones de configuración y el servidor rechaza escribirlos', async ({
     browser,

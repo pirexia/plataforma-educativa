@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- cuerpos JSON de la API real, sin tipar a propósito. */
-import { expect, request as playwrightRequest, type APIRequestContext } from '@playwright/test'
+import {
+  expect,
+  test,
+  request as playwrightRequest,
+  type APIRequestContext,
+} from '@playwright/test'
 
 /**
  * Cliente HTTP con cookie de sesión y CSRF reales contra la API real (mismo patrón que `prl-door-api.spec.ts`), para preparar
@@ -7,6 +12,34 @@ import { expect, request as playwrightRequest, type APIRequestContext } from '@p
  */
 const API = process.env.E2E_API_URL ?? 'http://127.0.0.1:8000/api/v1'
 const BASE_DOMAIN = process.env.E2E_BASE_DOMAIN ?? 'plataforma.test'
+
+/**
+ * Guarda de entorno de los specs de `E2E-CI-d5`: crean y borran datos y cambian ajustes del centro, así que solo corren contra una pila
+ * local (`localhost`, `127.0.0.1` o `*.<E2E_BASE_DOMAIN>`, `plataforma.test` por defecto, que es lo que usan `e2e-real-api.sh` y el CI).
+ * Se llama dentro del `test.describe`, junto al `test.skip` de `E2E_REAL_API`.
+ */
+export function skipUnlessLocalTarget(): void {
+  const hostOk = (raw: string): boolean => {
+    try {
+      const host = new URL(raw).hostname
+
+      return (
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === BASE_DOMAIN ||
+        host.endsWith(`.${BASE_DOMAIN}`)
+      )
+    } catch {
+      return false
+    }
+  }
+  const base = process.env.E2E_BASE_URL ?? 'http://demo.plataforma.test:5173'
+
+  test.skip(
+    !hostOk(base) || !hostOk(API),
+    'E2E_BASE_URL y E2E_API_URL deben apuntar a localhost o a *.plataforma.test: este spec crea y borra datos.',
+  )
+}
 
 export class RealSession {
   private constructor(readonly ctx: APIRequestContext) {}
