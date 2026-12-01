@@ -456,7 +456,8 @@ Tres ejecuciones completas en CI del PR #786 (run 44418662154, intentos 1 a 3), 
   - `TenantSettingsController::update` sin guardar ⇒ falla C-10 (`Expected: "Municipio Ficticio E2E" Received: null`).
   - Con todo reparado, `E2E_ONLY=core` 15/15 y `git status` solo con los cambios propios. Las cinco roturas se repitieron con la versión final del spec (orden C-13, A-07, A-08, C-03a, C-10).
 - **Comprobaciones locales**: Vitest de `apps/web/scripts` 77/77; `vue-tsc -b` sin errores; ESLint sin errores (un aviso previo de Prettier en `acad-timetable.spec.ts`, ajeno); Prettier limpio en lo tocado.
-- **No verificado aquí**: la ejecución en CI y su reloj (`CA-E2ECI-19` y `-20` los mide la sesión tras el tramo; el reparto `core`/`resto` se reevalúa entonces: `core` ya estaba en 341-350 s en CI), Codex, `security-reviewer`, `doc-reviewer`, la suite completa de Pest y los tramos 2 y 3.
+- **Medición en CI y reparto (`CA-E2ECI-19` y `-20`, PR #812, 2026-12-01)**: tres ejecuciones del workflow sobre el mismo commit, duración por job: `alum` 485, 482 y 501 s (mediana 485 s, máximo 501 s); `core` 392, 394 y 391 s; `resto` 387, 339 y 388 s. El máximo del reloj es `alum` (~8,4 min, margen de ~100 s frente a `D3` de ~10 min); `core` y `resto` quedan equilibrados (~390 s) y `core` no es cuello, así que **no se mueven suites** entre ellos. `alum` subió ~45-60 s frente a `-c3` (427-443 s): ~5 s son de `-d4` según la medida local y el resto se atribuye a la variación del *runner*; se vigila en `-d5`. Los 24 checks del PR pasaron en la primera ejecución.
+- **No verificado aquí**: Codex (no disponible hasta 2026-12-02; se anota en el PR).
 
 **Evidencias del tramo 2**
 
