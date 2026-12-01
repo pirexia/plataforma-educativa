@@ -569,6 +569,25 @@ Filas, suites y flujos exigidos: [`e2e-real-ci-matriz.md`](e2e-real-ci-matriz.md
 - **CA-E2ECI-42b** · *Dado* `direccion` (modo `alum`), *cuando* abre `/administracion/modulos`, *entonces* ve los módulos contratados del centro de pruebas en solo lectura, sin acciones de configuración (C-12, `RN-CORE-87`); y *cuando* `secretaria` abre `/administracion/cursos` y la ficha de un curso, *entonces* los ve sin acciones de alta, edición, activación ni cierre (U-01). Cada lectura se contrasta con la API real. *Prueba*: test real.
 - **CA-E2ECI-42c** · *Dado* una pantalla con selector de curso académico (`meta.academicYearScoped`), *cuando* el usuario elige otro curso en el selector del *shell*, *entonces* la URL pasa a llevar `?academic_year=<id>`, el contenido es el de ese curso según la API real y, al recargar, el selector conserva la elección (X-06, `RN-ACAD-40`). *Prueba*: test real.
 
+### 9.11 `E2E-CI-d5` tramo 1: idioma, tema y 320 px (2026-12-01, local; rama `feature/E2E-CI-d5-lecturas-transversal`)
+
+**Hecho** (`CA-E2ECI-39`, `-40` y `-41`, solo tests reales; sin tocar la SPA ni la API):
+
+- **`apps/web/e2e/fixtures/shellTransversal.ts`**: `registerShellTransversalTests` registra los tres criterios para una lista de pantallas. Dos usos: `core-shell-transversal-real.spec.ts` (suite `core`, administrador: `core` `/administracion/usuarios`, `curso` `/administracion/cursos`, `acad` `/academico/escalas`) y `fam-unit-shell-real.spec.ts` (suite `fam-unit`, modo `door`, administrador: `fam-unit` `/familias`, `prl` `/conserjeria`). No se añade ningún `data-testid`: roles y nombres accesibles (landmark `navigation` por nombre y `href`, `h1`).
+- **`CA-E2ECI-39`** (1 test por spec): por la interfaz (menú de usuario, `PATCH /me` con `person.locale`) se pasa a `en`, `de` y `fr`; en cada idioma se abren todas las pantallas y se comprueban el título (`h1`) y la entrada de menú; tras recargar se mantiene (**mecanismo de persistencia: `person.locale` de la cuenta**, no `localStorage`; `useSessionLocaleSync.ts`). El idioma del administrador se restaura a `es-ES` por la API en `finally`.
+- **`CA-E2ECI-40`** (1 test por spec): en cada pantalla se conmuta a oscuro y a claro (clase `dark` de `html`; persistencia `localStorage` `plataforma.color-mode`) y no debe haber `console.error` ni `pageerror`.
+- **`CA-E2ECI-41`** (un test por pantalla; `core`, `curso`, `fam-unit`, `prl`): a 320 px el botón «Abrir menú» abre el cajón con la entrada de la pantalla y `scrollWidth <= clientWidth`.
+- **Registro**: `e2e-real-api.sh` (fichero y `CA-E2ECI-39|-40|-41` en el `-g` de `core`; `fam-unit` pasa a llevar `-g "CA-FAM-UNIT-142|CA-E2ECI-39|-40|-41"`), `e2e-real-esperados.json` (`core` 18 a 22, `fam-unit` 1 a 5) y `scripts/e2e-real-ci.spec.ts`. `alum` no se toca (cuello del reparto).
+- **Trampas**: (1) el centro de pruebas solo tiene `es-ES` activo: el selector no ofrece en/de/fr; el spec activa los cuatro con `PATCH /tenant/settings` (`regional.active_locales`) y restaura la lista original en `afterAll`. (2) En francés «Inicio» y «Conserjería» se llaman igual («Accueil»): el enlace del menú se localiza también por `href`. (3) Un solo acceso HTTP de administrador por describe (límite de 5 accesos por minuto y correo): dos accesos por spec, antes de `core-staff-*` por orden de nombre. (4) Un test de idioma que falla a medias deja el idioma de la cuenta cambiado: la restauración va en `finally`.
+
+**Hallazgo (no resuelto aquí)**: las pantallas de `acad` (`/academico/estructura`, `/academico/escalas`) hacen `GET /education-levels` y `GET /grading-scales` y, **sin curso académico** en el centro (el de `core`), la API responde `404`, lo que sale como error de consola del navegador. Por eso `acad` entra en `CA-E2ECI-39` pero queda fuera de `CA-E2ECI-40` en este centro. Pendiente de decidir (issue de severidad Baja si se confirma que debería ser un estado vacío).
+
+**No hecho en este tramo**: `alum` en `CA-E2ECI-39` y `-40` (su centro es el de la suite `alum`; no se le añade carga), `CA-E2ECI-42`, `-42b`, `-42c` (tramo 2).
+
+**Roturas deliberadas (`CA-E2ECI-18`, local, revertidas copiando las copias de seguridad)**: `useSessionLocaleSync.ts` forzando `es-ES` cuando la cuenta está en `en` hace fallar `-39`; un `console.error` en `onColorModeSelected` de `AppUserMenu.vue` hace fallar `-40`; `min-w-[600px]` en la cabecera de `AppShellLayout.vue` hace fallar `-41` (`Expected: <= 320, Received: 600`). Con todo revertido, 4/4 en `core` y 5/5 en `fam-unit`.
+
+**Tiempos medidos (local)**: `core` (22 tests) 326 s de Playwright con 20 en verde y `core-staff-async-real` (2 tests) rojo por entorno (el *worker* dejó de consumir tras reiniciarse Garage: `podman restart plataforma-worker` y vuelven a pasar, 16 s); los cuatro tests nuevos de `core` suman **~19 s** (12 + 4 + 1,4 + 1,2) y los cuatro nuevos de `fam-unit` **~16 s** (`fam-unit` 29 s frente a ~8 s). Previsión de la matriz para `-d5`: +30-50 s en total.
+
 ---
 
 ## 10. Preguntas abiertas (resueltas: `OPEN-E2ECI-01` a `-15` el 2026-11-17; `-16` a `-25`, de `-d0`, el 2026-11-18 en `§10.1`) *`OPEN-E2ECI-25` se reabrió y quedó en B el 2026-11-20 (véase `§10.1` y `§9.7`).*

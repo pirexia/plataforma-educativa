@@ -175,7 +175,7 @@ suite() {
   return 0
 }
 
-suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38" --workers=1 "$@"
+suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts e2e/core-shell-transversal-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41" --workers=1 "$@"
 # REQ-AUTH (E2E-CI-d3 tramos 1-3), CA-E2ECI-32..36 (suite `core`): credencial errónea, exenciones y TOTP de MFA, enlaces de correo
 # (invitación, recuperación, desbloqueo; mailer `log`, tests CA-E2ECI-35) y pantalla de SSO (CA-E2ECI-36).
 # REQ-AUTH/REQ-CORE (E2E-CI-d4 tramo 1), CA-E2ECI-37 (core-staff-writes-real): sesiones propias, perfil, cambio de contraseña, edición de
@@ -206,7 +206,7 @@ suite curso-rollover - e2e/curso-edit-reopen-real.spec.ts e2e/curso-rollover.spe
 # (persona → autorización → fotografía → lista vigente → retirada). Centro propio con `fam_unit` y `prl` (modo `door`).
 # El almacén S3 es Garage (ADR-076): `ensure_garage` lo levanta, ejecuta infra/garage/init.sh y recrea api/worker si hace falta.
 # Su endpoint de firma es 127.0.0.1:3900, alcanzable desde el navegador y desde el host.
-suite fam-unit door e2e/fam-unit-pickup-real.spec.ts --workers=1 "$@"
+suite fam-unit door e2e/fam-unit-pickup-real.spec.ts e2e/fam-unit-shell-real.spec.ts -g "CA-FAM-UNIT-142|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41" --workers=1 "$@"
 
 if ((${#fallidas[@]} > 0)); then
   echo "E2E real: suites con fallo: ${fallidas[*]}." >&2
