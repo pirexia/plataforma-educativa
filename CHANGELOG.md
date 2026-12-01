@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-11-30 · `test(e2e)`: cursos, espacios y aceptaciones en el E2E real, tramo 3 (`E2E-CI-d4`, issue #737)
+
+Tres specs nuevos y una ampliación: `curso-edit-reopen-real` (suite `curso-rollover`, edición de un curso en planificación y reapertura de uno cerrado, U-02 y U-03), `acad-facilities-real` (suite `acad-structure`, espacios, D-04) y `alum-timetable-direccion-http-real` (`alum-http`, `direccion` escribe horarios por HTTP, D-03), todos con `CA-E2ECI-37`, más el criterio nuevo `CA-E2ECI-37b` (F-07, consulta de aceptaciones de condiciones por HTTP, añadida al test del muro de `alum-terms-wall-real`). Recuentos: `acad-structure` 2, `curso-rollover` 3, `alum-http` 22. P-02 por `direccion` queda diferida (issue #811). Roturas deliberadas y trampas (orden de ficheros en `alum`, worker viejo) en `docs/proceso/e2e-real-ci.md §9.10`.
+
 ## 2026-11-30 · `test(e2e)`: importación, auditoría y marca en el E2E real, tramo 2 (`E2E-CI-d4`, issue #737)
 
 Un spec nuevo en la suite `core` (`apps/web/e2e/core-staff-async-real.spec.ts`, `core` 15→18, `CA-E2ECI-37` y `CA-E2ECI-38`): importación de usuarios por fichero con una fila inválida (cola `core-imports`), auditoría filtrada en pantalla y exportada con el CSV descargado de Garage (cola `core-exports`) y logotipo del centro (rechazos `422`/`415`, sustitución y eliminación con el objeto servido desde Garage; se restaura). Solo código de prueba y documentación; roturas deliberadas y trampas en `docs/proceso/e2e-real-ci.md §9.10`. Se anotan dos discrepancias de permisos de la matriz (`auditoria.exportar` y `configuracion.actualizar`).
