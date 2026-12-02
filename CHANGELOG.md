@@ -6,6 +6,14 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-01 · `test(e2e)`: listados, solo lectura, selector de curso e idioma/tema/320 px en el E2E real (`E2E-CI-d5`, issue #737) — pendiente de CI
+
+Tramos 1 y 2 implementados en local (sin mezclar): `CA-E2ECI-39` a `-41` (idioma en/de/fr, tema y 320 px del *shell* para `core`, `curso`, `acad`, `fam-unit` y `prl`) y `CA-E2ECI-42`, `-42b`, `-42c` (listados de usuarios y cursos con estado en la URL, `direccion` y `secretaria` en solo lectura, selector de curso académico). Specs nuevos con guarda de entorno local. Correcciones de revisión: `skipUnlessLocalTarget()` en los seis specs nuevos (solo corren contra `localhost`, `127.0.0.1` o `*.plataforma.test`), un único acceso por `describe` y restauración de idioma y cursos en `finally`/`afterAll`; deuda aceptada (guarda de entorno ausente en specs anteriores y sin comprobación de centro sintético por nombre, a `E2E-CI-e`). Roturas deliberadas demostradas (`useSessionLocaleSync`, `onColorModeSelected`, `min-w-[600px]` en el *shell*, `sort` y `status` en los listados, «Nuevo curso» visible, botón en `ModulesView`, `select()` sin `academic_year`). Pest completo 2392 pasados y 1 fallo intermitente ajeno (`CA-AUTH-302`, #814); Vitest 2305/2305. `alum` fuera de `-39`/`-40` y 404 de `acad` sin curso (#815) pendientes de decisión. Pendientes: PR y tres mediciones en el CI. Detalle: `docs/proceso/e2e-real-ci.md §9.11` y `§9.12`.
+
+## 2026-12-01 · `test(e2e)`: cierre de `E2E-CI-d4` (PR #812, `11282d5`, issue #737)
+
+Mezclado con 25 checks en verde; reparto medido en CI: `alum` 482-501 s, `core` ~392 s, `resto` 339-388 s, sin reequilibrio. `P-02` por `direccion` diferido (#811). Detalle: `docs/proceso/e2e-real-ci.md §9.10`.
+
 ## 2026-11-30 · `test(e2e)`: cursos, espacios y aceptaciones en el E2E real, tramo 3 (`E2E-CI-d4`, issue #737)
 
 Tres specs nuevos y una ampliación: `curso-edit-reopen-real` (suite `curso-rollover`, edición de un curso en planificación y reapertura de uno cerrado, U-02 y U-03), `acad-facilities-real` (suite `acad-structure`, espacios, D-04) y `alum-timetable-direccion-http-real` (`alum-http`, `direccion` escribe horarios por HTTP, D-03), todos con `CA-E2ECI-37`, más el criterio nuevo `CA-E2ECI-37b` (F-07, consulta de aceptaciones de condiciones por HTTP, añadida al test del muro de `alum-terms-wall-real`). Recuentos: `acad-structure` 2, `curso-rollover` 3, `alum-http` 22. P-02 por `direccion` queda diferida (issue #811). Roturas deliberadas y trampas (orden de ficheros en `alum`, worker viejo) en `docs/proceso/e2e-real-ci.md §9.10`.

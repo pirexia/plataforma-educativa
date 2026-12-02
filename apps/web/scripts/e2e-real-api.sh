@@ -175,7 +175,9 @@ suite() {
   return 0
 }
 
-suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38" --workers=1 "$@"
+suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts e2e/core-shell-transversal-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42" --workers=1 "$@"
+# REQ-CORE/REQ-CURSO (E2E-CI-d5 tramo 2), CA-E2ECI-42 (core-lists-real): listados de usuarios y de cursos con estado en la URL; crea tres
+# cursos cerrados y un usuario pendiente, y ordena antes de `curso-academic-years` (no deja ningún curso activo ni en planificación).
 # REQ-AUTH (E2E-CI-d3 tramos 1-3), CA-E2ECI-32..36 (suite `core`): credencial errónea, exenciones y TOTP de MFA, enlaces de correo
 # (invitación, recuperación, desbloqueo; mailer `log`, tests CA-E2ECI-35) y pantalla de SSO (CA-E2ECI-36).
 # REQ-AUTH/REQ-CORE (E2E-CI-d4 tramo 1), CA-E2ECI-37 (core-staff-writes-real): sesiones propias, perfil, cambio de contraseña, edición de
@@ -184,7 +186,7 @@ suite core - e2e/core-roles.spec.ts e2e/curso-academic-years.spec.ts e2e/core-sc
 # auditoría filtrada y exportada (cola `core-exports`, CSV en Garage) y logotipo del centro (Garage), que se restaura. Corre entre
 # `core-scroll-real` y `core-staff-writes-real` por su nombre: un solo acceso (presupuesto de `curso-academic-years`).
 # REQ-ACAD (1.11-b), CA-ACAD-053: centro propio, con `acad` contratado por el setup.
-suite acad-structure - e2e/acad-facilities-real.spec.ts e2e/acad-structure.spec.ts -g "CA-ACAD-053|CA-E2ECI-37" --workers=1 "$@"
+suite acad-structure - e2e/acad-facilities-real.spec.ts e2e/acad-selector-real.spec.ts e2e/acad-structure.spec.ts -g "CA-ACAD-053|CA-E2ECI-37|CA-E2ECI-42c" --workers=1 "$@"
 # REQ-ACAD (1.11d-a), CA-ACAD-101: períodos lectivos de la ficha de etapa. El test crea su propio curso y su etapa
 # y necesita `acad` contratado, que el setup ya deja hecho.
 suite acad-periods - e2e/acad-periods.spec.ts -g "CA-ACAD-101" --workers=1 "$@"
@@ -206,7 +208,7 @@ suite curso-rollover - e2e/curso-edit-reopen-real.spec.ts e2e/curso-rollover.spe
 # (persona → autorización → fotografía → lista vigente → retirada). Centro propio con `fam_unit` y `prl` (modo `door`).
 # El almacén S3 es Garage (ADR-076): `ensure_garage` lo levanta, ejecuta infra/garage/init.sh y recrea api/worker si hace falta.
 # Su endpoint de firma es 127.0.0.1:3900, alcanzable desde el navegador y desde el host.
-suite fam-unit door e2e/fam-unit-pickup-real.spec.ts --workers=1 "$@"
+suite fam-unit door e2e/curso-secretaria-real.spec.ts e2e/fam-unit-pickup-real.spec.ts e2e/fam-unit-shell-real.spec.ts -g "CA-FAM-UNIT-142|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42b" --workers=1 "$@"
 
 if ((${#fallidas[@]} > 0)); then
   echo "E2E real: suites con fallo: ${fallidas[*]}." >&2

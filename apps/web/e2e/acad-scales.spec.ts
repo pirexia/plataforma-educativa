@@ -16,7 +16,11 @@ import { expect, test, type Page } from '@playwright/test'
  */
 
 async function login(page: Page): Promise<void> {
+  // La pantalla pinta el formulario antes de que acabe `GET /auth/csrf-cookie` (`usePublicAuthScreen`): si se pulsa «Entrar»
+  // antes, el POST sale sin la cookie nueva y la API da 419 (run 46827983440). Se espera a esa respuesta antes de enviar.
+  const csrf = page.waitForResponse((r) => r.url().includes('/auth/csrf-cookie'))
   await page.goto('/entrar')
+  await csrf
   await page.getByLabel(/correo/i).fill(process.env.E2E_ADMIN_EMAIL ?? '')
   await page.getByLabel(/contraseña/i).fill(process.env.E2E_ADMIN_PASSWORD ?? '')
   await page.getByRole('button', { name: /entrar|acceder/i }).click()
