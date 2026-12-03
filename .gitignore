@@ -62,6 +62,8 @@ yarn-error.log*
 .phpunit.cache/
 playwright-report/
 test-results/
+# Capturas visuales del E2E real en local (E2E-CI-e, docs/proceso/e2e-real-ci.md §9.13.3): fuera de Git (RN-UI-07).
+apps/web/e2e-capturas/
 
 # ---- Infraestructura ----
 infra/terraform/.terraform/
