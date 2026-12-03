@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
@@ -18,9 +18,8 @@ type Captura = { pantalla: string; ruta: string; tema: Tema; fichero: string }
 type Manifiesto = { viewport: { ancho: number; alto: number }; capturas: Captura[] }
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
-const MANIFIESTO = JSON.parse(
-  readFileSync(resolve(AQUI, 'e2e-real-capturas-manifiesto.json'), 'utf8'),
-) as Manifiesto
+const RUTA_MANIFIESTO = resolve(AQUI, 'e2e-real-capturas-manifiesto.json')
+const MANIFIESTO = JSON.parse(readFileSync(RUTA_MANIFIESTO, 'utf8')) as Manifiesto
 const DIRECTORIO = process.env.E2E_CAPTURAS_DIR ?? resolve(AQUI, '../e2e-capturas')
 const CENTRO_SINTETICO = 'Centro ficticio e2e (CA-PERM-133)'
 const TEMAS: Tema[] = ['claro', 'oscuro']
@@ -49,6 +48,8 @@ async function comprobarTema(page: Page, tema: Tema): Promise<void> {
 async function capturar(page: Page, pantalla: string, tema: Tema): Promise<void> {
   await comprobarTema(page, tema)
   mkdirSync(DIRECTORIO, { recursive: true })
+  // El manifiesto viaja con las capturas en el artefacto (`§9.13.3`).
+  copyFileSync(RUTA_MANIFIESTO, resolve(DIRECTORIO, 'e2e-real-capturas-manifiesto.json'))
   const bytes = await page.screenshot({ animations: 'disabled', caret: 'hide', fullPage: false })
   writeFileSync(resolve(DIRECTORIO, fichero(pantalla, tema)), bytes)
 }

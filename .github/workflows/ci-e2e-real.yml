@@ -119,6 +119,7 @@ jobs:
             echo "E2E_T_INICIO=$(date +%s)"
             echo "E2E_TIEMPOS_LOG=$RUNNER_TEMP/e2e-tiempos.log"
             echo "E2E_INFORMES_DIR=$RUNNER_TEMP/e2e-informes"
+            echo "E2E_CAPTURAS_DIR=$RUNNER_TEMP/e2e-capturas"
           } >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v7
@@ -318,6 +319,45 @@ jobs:
             node scripts/e2e-real-verificar.mjs "$informe" "$clave" | tee -a "$GITHUB_STEP_SUMMARY" || rojo=1
           done
           exit "$rojo"
+
+      # Capturas visuales (E2E-CI-e, docs/proceso/e2e-real-ci.md §9.13): solo `resto`, donde corre `acad-visual-capturas-real.spec.ts`.
+      # Se escriben en `E2E_CAPTURAS_DIR`, fuera de `test-results` y de `playwright-report`, para que el artefacto de fallo no las arrastre.
+      # El job solo queda en verde si esta comprobación pasa (CA-E2ECI-52); la subida se hace aunque falle, para diagnosticar.
+      - name: Comprobar las capturas visuales
+        if: ${{ matrix.grupo == 'resto' && !cancelled() && steps.playwright.conclusion != 'skipped' }}
+        working-directory: apps/web
+        run: node scripts/e2e-real-capturas-verificar.mjs "$E2E_CAPTURAS_DIR" e2e/e2e-real-capturas-manifiesto.json
+
+      # Solo los 14 PNG y el manifiesto (sin trazas, `.env`, registros ni informes); 7 días; error si no hay ficheros (CA-E2ECI-53).
+      - name: Subir las capturas visuales
+        id: capturas
+        if: ${{ matrix.grupo == 'resto' && !cancelled() && steps.playwright.conclusion != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-real-capturas-resto
+          path: ${{ runner.temp }}/e2e-capturas
+          if-no-files-found: error
+          retention-days: 7
+
+      # Aviso al revisor (CA-E2ECI-54): sin comentar en el PR (exigiría `pull-requests: write`, CA-E2ECI-14). La URL y los nombres
+      # no son texto controlado por el PR: la URL viene de la acción y los nombres, del manifiesto versionado.
+      - name: Resumen de las capturas visuales
+        if: ${{ matrix.grupo == 'resto' && !cancelled() && steps.playwright.conclusion != 'skipped' }}
+        working-directory: apps/web
+        env:
+          URL_ARTEFACTO: ${{ steps.capturas.outputs.artifact-url }}
+          URL_EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          {
+            echo "### Capturas visuales"
+            echo
+            echo "Artefacto \`e2e-real-capturas-resto\` (caduca a los 7 días; sin comparación automática, \`RN-UI-07\`)."
+            echo
+            echo "Descarga: ${URL_ARTEFACTO:-$URL_EJECUCION}"
+            echo
+            jq -r '.capturas[] | "- \(.fichero) (\(.pantalla), \(.tema))"' e2e/e2e-real-capturas-manifiesto.json
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tiempos y resumen
         if: always()

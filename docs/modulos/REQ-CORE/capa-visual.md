@@ -142,7 +142,7 @@ Ningún otro fichero de `src/` usa hoy `rounded-full`, `rounded-4xl` ni `rounded
 
 **`RN-UI-06`** · El indicador de foco no cambia de regla (`RN-DS-23`, `CA-DS-043`): borde `ring` de opacidad completa, que sigue el radio del control. Se comprueba que con 2 px sigue visible y no queda recortado por el panel (`CA-UI-015`).
 
-**`RN-UI-07`** · El cambio es global (`ADR-064 §7`): antes de mezclar, `verificador` genera **capturas antes y después** de una lista cerrada de pantallas (acceso, panel de inicio, listado de usuarios con menú abierto, diálogo de confirmación, formulario de ajustes, matriz de permisos, horarios) en claro y oscuro, fuera de Git, y el usuario las revisa. No se añade ninguna herramienta de comparación de píxeles (dependencia nueva sin requisito).
+**`RN-UI-07`** · Revisión visual por capturas. El job `resto` del E2E real en el CI (`ci-e2e-real.yml`, `E2E-CI-e`, `docs/proceso/e2e-real-ci.md §9.13`) genera en cada ejecución capturas de una lista cerrada de pantallas (acceso, panel de inicio, listado de usuarios con menú abierto, diálogo de confirmación, formulario de ajustes, matriz de permisos, horarios) en claro y oscuro, con viewport, idioma y zona horaria fijos y solo datos sintéticos, y las publica como artefacto del CI de corta retención (7 días), fuera de Git. No hay comparación automática: cuando un PR cambia algo visual (también un cambio global como el radio de `ADR-064 §7`), el usuario revisa antes de mezclar las capturas del PR frente a las de la última ejecución en `develop`. No se añade ninguna herramienta de comparación de píxeles (dependencia nueva sin requisito). *Hasta `E2E-CI-e` las generaba `verificador` a mano; cambio por `OPEN-E2ECI-10` = A (2026-11-17).*
 
 ### 5.3 Sombra (`ADR-064 §3`, `RN-DS-28`)
 
@@ -426,7 +426,7 @@ Vitest salvo los marcados **[Playwright]** (necesitan estilos calculados), **[Pe
 
 **Entregables revisados por el usuario**
 
-- **`CA-UI-024`** [`ADR-064 §7`, `RN-UI-07`] **[Procedimiento]** · *Dado* el cambio de radio, *cuando* se cierra la entrega, *entonces* existen las capturas antes y después de la lista de `RN-UI-07` en claro y oscuro, fuera de Git, y el informe del paso recoge la revisión del usuario.
+- **`CA-UI-024`** [`ADR-064 §7`, `RN-UI-07`, `OPEN-E2ECI-10`] **[Procedimiento]** · *Dado* un PR que cambia algo visual (el cambio de radio incluido), *cuando* se cierra la entrega, *entonces* existen, fuera de Git, el artefacto de capturas del CI del PR y el de la última ejecución en `develop`, ambos con la lista completa de `RN-UI-07` en claro y oscuro, y el informe del paso enlaza los dos y recoge la revisión del usuario. Que las capturas existan y estén completas lo comprueba el CI (`CA-E2ECI-51` a `-53`); la revisión es del usuario.
 - **`CA-UI-025`** [`ADR-075 §3`, `ADR-074 §4.3`] **[Procedimiento]** · *Dado* la última entrega de `1.15a` que se mezcle, *entonces* la imagen `sign-in` de la landing está regenerada en un único *commit* de imágenes, su texto visible pasa la comprobación de `landing-shots`, `ci-landing` está en verde y el usuario la ha aprobado.
 
 ### 12.2 `1.15a-b`

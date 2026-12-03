@@ -216,7 +216,7 @@ Columna «Roles»: **NV** en todas las filas (requiere el paso 2). «E2E simulad
 
 ## 7. Pruebas visuales
 
-> Nota: `RN-UI-07` asigna hoy la generación de capturas a `verificador`; con `OPEN-E2ECI-10` = A pasa a un paso del CI (artefacto de corta retención, fuera de Git), sin cambiar el resto de la política. `E2E-CI-e` lo refleja en `REQ-CORE/capa-visual.md`.
+> Nota: `RN-UI-07` asigna hoy la generación de capturas a `verificador`; con `OPEN-E2ECI-10` = A pasa a un paso del CI (artefacto de corta retención, fuera de Git), sin cambiar el resto de la política. `E2E-CI-e` lo refleja en `REQ-CORE/capa-visual.md` (`§9.13`, `§9.13.5`).
 
 ### 7.1 Política vigente que aplica
 
@@ -628,7 +628,7 @@ Máximo observado de `-d5`: **441 s** (`alum`, 1.ª ejecución); en la 2.ª, **4
 
 **No hecho / pendiente**: decisión sobre `alum` en `-39` y `-40`, decisión sobre C-08 (`R`) y X-01.
 
-### 9.13 `E2E-CI-e`: capturas visuales en el CI (especificación, 2026-12-02; APROBADA para implementar el 2026-12-03, `OPEN-E2ECI-26` a `-30` en A; sin implementar todavía)
+### 9.13 `E2E-CI-e`: capturas visuales en el CI (especificación, 2026-12-02; APROBADA el 2026-12-03, `OPEN-E2ECI-26` a `-30` en A; implementada en local y en el workflow el 2026-12-03, pendiente de CI, mediciones y revisiones)
 
 **Clasificación del paso: crítico.** Motivo (`ADR-069 §4.2`, `OPEN-E2ECI-21` = A, cabecera de este documento): cambia `.github/workflows/ci-e2e-real.yml` (un paso de comprobación y la subida de un **artefacto nuevo** en un repositorio público), registra un *spec* en `apps/web/scripts/e2e-real-api.sh` y en `e2e-real-esperados.json`, y el contenido del artefacto (pantallas con nombres, correos y datos del centro de pruebas) se publica fuera del *runner*. No toca la API, migraciones, permisos ni `e2e-real-tenant.php`; si el diff lo hiciera, sigue siendo crítico y entra además `db-reviewer` (migraciones) o la columna de guardas de `security-reviewer` (`e2e-real-tenant.php`).
 
