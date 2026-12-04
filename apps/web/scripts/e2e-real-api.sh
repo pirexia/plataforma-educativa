@@ -200,7 +200,9 @@ suite acad-scales - e2e/acad-scales.spec.ts -g "CA-ACAD-101" --workers=1 "$@"
 # REQ-ACAD (1.12-b), CA-ACAD-135: aula, marco ordinario con franjas, asignaciones docentes, sesiones, conflicto de
 # profesor y vista del profesor. Crea su propio curso, etapa, grupo y asignaturas; usa los dos profesores sintéticos
 # (Daniel y Marta Docente) que deja el setup.
-suite acad-timetable - e2e/acad-timetable.spec.ts -g "CA-ACAD-135" --workers=1 "$@"
+# REQ-CORE (E2E-CI-e tramo 1), CA-E2ECI-51/-55: capturas visuales de RN-UI-07 (7 pantallas x claro/oscuro) en
+# e2e/acad-visual-capturas-real.spec.ts, que corre DESPUÉS de acad-timetable.spec.ts (nombre) y lee sus datos sin crear nada.
+suite acad-timetable - e2e/acad-timetable.spec.ts e2e/acad-visual-capturas-real.spec.ts -g "CA-ACAD-135|CA-E2ECI-51" --workers=1 "$@"
 # REQ-CURSO (1.12b), CA-CURSO-147: apertura del curso siguiente. Crea sus propios cursos y su etapa, y ejecuta la cola `long`
 # dentro del contenedor de la API (`queue:work database_long --queue=long --stop-when-empty`); `acad` lo contrata el setup.
 suite curso-rollover - e2e/curso-edit-reopen-real.spec.ts e2e/curso-rollover.spec.ts -g "CA-CURSO-147|CA-E2ECI-37" --workers=1 "$@"

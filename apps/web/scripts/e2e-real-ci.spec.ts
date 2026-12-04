@@ -273,13 +273,69 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
 
   it('upload-artifact va fijado por SHA completo y el informe solo sube en fallo con 7 días (CA-E2ECI-15)', () => {
     const usos = [...workflow.matchAll(/uses: actions\/upload-artifact@(\S+)/g)].map((m) => m[1])
-    expect(usos).toHaveLength(2)
+    expect(usos).toHaveLength(3)
     for (const ref of usos) expect(ref).toMatch(/^[0-9a-f]{40}$/)
     const informe = workflow.slice(workflow.indexOf('Subir informe y trazas de Playwright'))
     expect(informe).toMatch(/if: failure\(\)/)
     expect(informe).toMatch(/retention-days: 7/)
     expect(informe).toContain('${{ runner.temp }}/e2e-informes')
     expect(informe).toContain('apps/web/test-results')
+  })
+})
+
+describe('capturas visuales en el workflow (CA-E2ECI-52 a -54, E2E-CI-e)', () => {
+  const paso = (nombre: string): string => {
+    const i = workflow.indexOf(`- name: ${nombre}`)
+    expect(i, nombre).toBeGreaterThan(-1)
+    const fin = workflow.indexOf('\n      - ', i + 10)
+
+    return workflow.slice(i, fin === -1 ? undefined : fin)
+  }
+
+  it('E2E_CAPTURAS_DIR se escribe en GITHUB_ENV junto a E2E_INFORMES_DIR', () => {
+    const marcar = paso('Marcar inicio del job y fijar rutas del informe')
+    expect(marcar).toContain('echo "E2E_CAPTURAS_DIR=$RUNNER_TEMP/e2e-capturas"')
+    expect(marcar).toContain('>> "$GITHUB_ENV"')
+  })
+
+  it('comprobación, subida y resumen solo corren en el grupo resto', () => {
+    for (const n of [
+      'Comprobar las capturas visuales',
+      'Subir las capturas visuales',
+      'Resumen de las capturas visuales',
+    ]) {
+      expect(paso(n), n).toContain("if: ${{ matrix.grupo == 'resto' &&")
+    }
+  })
+
+  it('la subida: nombre, ruta única, 7 días, error sin ficheros y misma acción fijada', () => {
+    const subida = paso('Subir las capturas visuales')
+    expect(subida).toContain('name: e2e-real-capturas-resto')
+    expect(subida).toContain('path: ${{ runner.temp }}/e2e-capturas')
+    expect(subida).toMatch(/retention-days: 7/)
+    expect(subida).toContain('if-no-files-found: error')
+    const sha = (t: string): string | undefined => /upload-artifact@([0-9a-f]{40})/.exec(t)?.[1]
+    expect(sha(subida)).toBeDefined()
+    expect(sha(subida)).toBe(sha(paso('Subir los tiempos')))
+  })
+
+  it('la comprobación usa el guion y el manifiesto', () => {
+    expect(paso('Comprobar las capturas visuales')).toContain(
+      'scripts/e2e-real-capturas-verificar.mjs "$E2E_CAPTURAS_DIR"',
+    )
+  })
+
+  it('el resumen lleva la sección «Capturas visuales» con el enlace de descarga', () => {
+    const resumen = paso('Resumen de las capturas visuales')
+    expect(resumen).toContain('### Capturas visuales')
+    expect(resumen).toContain('steps.capturas.outputs.artifact-url')
+    expect(resumen).toContain('e2e-real-capturas-manifiesto.json')
+    expect(resumen).toContain('GITHUB_STEP_SUMMARY')
+  })
+
+  it('los permisos siguen en contents: read y no se comenta en el PR', () => {
+    expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m)
+    expect(workflow).not.toMatch(/^\s*(pull-requests|issues): write/m)
   })
 })
 

@@ -1,0 +1,93 @@
+{
+  "_comentario": "Manifiesto de las capturas visuales del E2E real (docs/proceso/e2e-real-ci.md §9.13.1, E2E-CI-e, CA-E2ECI-51). Lista cerrada: 7 pantallas x 2 temas = 14 PNG. El spec acad-visual-capturas-real.spec.ts y la comprobación del job leen este mismo fichero; los nombres no salen nunca de datos de la ejecución.",
+  "viewport": {
+    "ancho": 1440,
+    "alto": 900
+  },
+  "capturas": [
+    {
+      "pantalla": "acceso",
+      "ruta": "/entrar",
+      "tema": "claro",
+      "fichero": "01-acceso.claro.png"
+    },
+    {
+      "pantalla": "acceso",
+      "ruta": "/entrar",
+      "tema": "oscuro",
+      "fichero": "01-acceso.oscuro.png"
+    },
+    {
+      "pantalla": "inicio",
+      "ruta": "/",
+      "tema": "claro",
+      "fichero": "02-inicio.claro.png"
+    },
+    {
+      "pantalla": "inicio",
+      "ruta": "/",
+      "tema": "oscuro",
+      "fichero": "02-inicio.oscuro.png"
+    },
+    {
+      "pantalla": "usuarios-menu",
+      "ruta": "/administracion/usuarios",
+      "tema": "claro",
+      "fichero": "03-usuarios-menu.claro.png"
+    },
+    {
+      "pantalla": "usuarios-menu",
+      "ruta": "/administracion/usuarios",
+      "tema": "oscuro",
+      "fichero": "03-usuarios-menu.oscuro.png"
+    },
+    {
+      "pantalla": "dialogo-confirmacion",
+      "ruta": "/administracion/usuarios/:publicId",
+      "tema": "claro",
+      "fichero": "04-dialogo-confirmacion.claro.png"
+    },
+    {
+      "pantalla": "dialogo-confirmacion",
+      "ruta": "/administracion/usuarios/:publicId",
+      "tema": "oscuro",
+      "fichero": "04-dialogo-confirmacion.oscuro.png"
+    },
+    {
+      "pantalla": "ajustes",
+      "ruta": "/administracion/centro",
+      "tema": "claro",
+      "fichero": "05-ajustes.claro.png"
+    },
+    {
+      "pantalla": "ajustes",
+      "ruta": "/administracion/centro",
+      "tema": "oscuro",
+      "fichero": "05-ajustes.oscuro.png"
+    },
+    {
+      "pantalla": "permisos",
+      "ruta": "/administracion/roles/:publicId/permisos",
+      "tema": "claro",
+      "fichero": "06-permisos.claro.png"
+    },
+    {
+      "pantalla": "permisos",
+      "ruta": "/administracion/roles/:publicId/permisos",
+      "tema": "oscuro",
+      "fichero": "06-permisos.oscuro.png"
+    },
+    {
+      "pantalla": "horarios",
+      "ruta": "/academico/horarios",
+      "tema": "claro",
+      "fichero": "07-horarios.claro.png"
+    },
+    {
+      "pantalla": "horarios",
+      "ruta": "/academico/horarios",
+      "tema": "oscuro",
+      "fichero": "07-horarios.oscuro.png"
+    }
+  ]
+}
