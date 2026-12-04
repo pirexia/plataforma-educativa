@@ -743,6 +743,24 @@ Comunes que también aplican: `CA-E2ECI-18` (cada test nuevo demuestra que falla
 
 **Antes del tramo 1** el *briefing* de `explorer` confirma lo que sigue **NV**: si el tema se aplica en `/entrar` sin sesión, si la API acepta la lectura de `page.request` sin `Origin` (`§9.13.2`), el texto en `es-ES` de las claves `dataTable.columns.menu` y `core.users.detail.delete`, y si `actions/upload-artifact` v7.0.2 expone `artifact-url`. Las filas 3 y 4, los datos de horarios y el directorio local quedan fijados en `§9.13.1` a `§9.13.3`.
 
+#### 9.13.8 Resultados medidos en CI (2026-12-03/04, PR #820)
+
+- **`CA-E2ECI-51`, `-53`, `-54`, `-55`, `-58`**: verificados en el run 47203176426. El job `resto` ejecutó el *spec* tras `acad-timetable`, los tres pasos nuevos terminaron en `success` y el artefacto `e2e-real-capturas-resto` contiene los 14 PNG de 1440 × 900 más el manifiesto (1 330 300 B ≈ 1,3 MB; caduca a los 7 días). Se revisaron a ojo `03-usuarios-menu.oscuro.png` y `07-horarios.claro.png`: solo datos sintéticos («Centro ficticio e2e (CA-PERM-133)», `@example.com`, «2.º ESO A»). La sección «Capturas visuales» del resumen se escribe (paso `success`; su texto no se ha leído en la interfaz de GitHub).
+- **`CA-E2ECI-52`** (PR desechable #821, cerrado sin mezclar): quita la captura de «ajustes» del *spec* y deja el manifiesto intacto; falla el paso «Comprobar las capturas visuales», con «E2E real · resto» y «E2E real (API)» en rojo y `alum` y `core` en verde.
+- **`CA-E2ECI-53`** (PR desechable #822, cerrado sin mezclar): ruta de subida rota; falla el paso «Subir las capturas visuales» (`No files were found with the provided path`), con `resto` y el agregador en rojo y `alum` y `core` en verde.
+- **Repetición del job `resto` (intento 2 del run)**: pasó y el run conserva dos artefactos `e2e-real-capturas-resto` (uno por intento): **no hay choque de nombre**, así que el Bajo de `security-reviewer` («sin `run_attempt`») queda refutado para el relanzamiento de un job.
+- **`CA-E2ECI-56`** (tres ejecuciones del PR #820; la 2.ª solo relanzó `resto`):
+
+| Job | Ejec. 1 | Ejec. 2 | Ejec. 3 | Mediana | Máximo |
+|---|---|---|---|---|---|
+| `resto` | 298 s | 378 s | 366 s | 366 s | 378 s |
+| `alum` | 530 s | (no relanzado) | 486 s | 508 s | 530 s |
+| `core` | 433 s | (no relanzado) | 819 s | 626 s | 819 s |
+
+  `resto` no muestra coste añadido frente a los 406 s de `-d5` (298-378 s; la dispersión de los *runners* es mayor que los ~20-35 s estimados). **El reloj del paso (el mayor de los tres jobs) no se mantuvo por debajo de ~10 min en la ejecución 3**: `core` tardó 819 s por un solo paso, «Navegador de Playwright (solo paquetes del sistema)» (449 s; es la lentitud del espejo de apt de `E2E-CI-c1`/`-c2`, ajena a este cambio). Sin ese paso quedaría en ~370 s. `alum` (486-530 s, sin cambios en este PR) está por encima de los 411-441 s de `-d5`; no se atribuye a `-e`.
+- **`CA-E2ECI-57`**: el paso solo depende de `matrix.grupo == 'resto'` y de que Playwright no se haya saltado, no de qué rutas cambian, así que cualquier ejecución del job produce el artefacto. Los PR desechables #821 y #822 (que tocan solo un *spec* y el workflow) también lo ejercitaron. **Pendiente de comprobar tras mezclar**: el `push` a `develop`.
+- **No hecho**: `:prl` x2 en local (`CA-E2ECI-55`/`-60`; en el CI el job `resto` ejecuta `:prl` y pasó tres veces), `actionlint` (no instalado), y `CA-E2ECI-61` (revisión del usuario de un artefacto real).
+
 ---
 
 ## 10. Preguntas abiertas (resueltas: `OPEN-E2ECI-01` a `-15` el 2026-11-17; `-16` a `-25`, de `-d0`, el 2026-11-18 en `§10.1`; `-26` a `-30`, de `-e`, el 2026-12-03 en `§10.2`) *`OPEN-E2ECI-25` se reabrió y quedó en B el 2026-11-20 (véase `§10.1` y `§9.7`).*
