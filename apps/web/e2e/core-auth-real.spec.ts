@@ -294,10 +294,17 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
 
       // Revocación por pantalla (diálogo de confirmación): sale de las vivas y consta como revocada.
       await row.getByRole('button', { name: /Revocar la excepción de Daniel/ }).click()
+      // Se espera al DELETE: con el diálogo modal el resto de la página queda `aria-hidden` y la fila
+      // «desaparece» para `getByRole` antes de que la API confirme la revocación (#826).
+      const revocation = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'DELETE' && /\/mfa-exemptions\//.test(response.url()),
+      )
       await page
         .getByRole('alertdialog')
         .getByRole('button', { name: /Revocar la excepción de Daniel/ })
         .click()
+      expect((await revocation).status()).toBe(204)
       await expect(area.getByRole('row', { name: new RegExp(DANIEL_EMAIL) })).toHaveCount(0)
       expect(daniel(await listed('live'))).toHaveLength(0)
       const revoked = daniel(await listed('revoked'))
