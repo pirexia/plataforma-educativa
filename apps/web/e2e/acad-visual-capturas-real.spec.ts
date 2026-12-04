@@ -175,7 +175,7 @@ test.describe('CA-E2ECI-51 / CA-E2ECI-55 (E2E-CI-e): capturas visuales contra la
       await expect(
         page.getByRole('heading', { level: 1, name: 'Configuración del centro' }),
       ).toBeVisible()
-      await capturar(page, 'ajustes', tema)
+      // ROTURA DELIBERADA (CA-E2ECI-52): sin la captura de ajustes
 
       // 6. Matriz de permisos de un rol predefinido.
       if (permisosUrl === '') {
