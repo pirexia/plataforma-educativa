@@ -9,7 +9,7 @@
 
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es negocio, no código; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos y mezclados; bloque D en curso** (`1.14` completa; `1.15` completa; **`1.14b` CERRADA el 2026-12-05** con `-d1`, por `OPEN-PRL-01` A: `-d2` pasa al paso propio **`1.14c`** (salida autónoma, sin especificación, dependencia cumplida); `-d3` y `-d4` son heredadas de `1.19a` y `1.13`+#453). Siguiente: ver «Trabajo en curso».
 
-**Pasos cerrados y mezclados**: de `1.1` a `1.15-d`, `S-1a` y `S-1b` (PR #56 a #629); lista con PR en `docs/proceso/memoria-archivo.md` («Archivado el 2026-11-13»). Bloques A, B y C completos; bloque D con `1.14` y `1.15` completas y `1.14b` cerrada con `-d1` (`-d2`, `-d3`, `-d4` heredadas).
+**Pasos cerrados y mezclados**: de `1.1` a `1.15-d`, `S-1a` y `S-1b` (PR #56 a #629); lista con PR en `docs/proceso/memoria-archivo.md` («Archivado el 2026-11-13»). Bloques A, B y C completos; bloque D con `1.14` y `1.15` completas y `1.14b` cerrada con `-d1` (`-d2` en `1.14c`; `-d3`, `-d4` heredadas).
 
 **Lecciones vigentes para subagentes en *worktrees***: (1) los *worktrees* comparten el mismo `.git`: antes de commitear, `git fetch` + `git log --oneline -3`. (2) `isolation: "worktree"` debe partir de la rama actual (`worktree.baseRef` fijado a `"head"` en `.claude/settings.json` desde 2026-09-04): comprobar `git log --oneline -1` dentro del *worktree* la primera vez; si falla, `TaskStop` + relanzar sin aislamiento. (3) Una verificación con `curl` no sustituye una prueba de navegador real (SameSite, CORS, `document.cookie`; caso del issue #71).
 
