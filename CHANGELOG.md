@@ -6,6 +6,11 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-05 · `docs(plan)`: paso `1.14b` cerrado con `1.14b-d1` (`OPEN-PRL-01` A)
+
+- `PLAN-IMPLEMENTACION.md`: `1.14b` pasa a `[x]`; `1.14b-d2` (salida autónoma), `-d3` (avisos) y `-d4` (alumno no recogido) quedan como obligaciones heredadas de `1.15`, `1.19a` y `1.13` (más #453), ya anotadas en esas entradas. La decisión la aprobó el usuario el 2026-11-04.
+- `docs/modulos/REQ-PRL/funcional.md`: cabecera al día (`-d1` mezclada en #525/#526, no «pendiente de PR»).
+
 ## 2026-12-03 · `test(e2e)`: capturas visuales en el E2E real (`E2E-CI-e`, issue #737) — pendiente de CI
 
 Implementados los dos tramos en la rama `feature/E2E-CI-e-pruebas-visuales` (PR abierto): manifiesto de 14 capturas (`apps/web/e2e/e2e-real-capturas-manifiesto.json`), *spec* `acad-visual-capturas-real.spec.ts` en la suite `acad-timetable` (un acceso, sin escrituras, `acad-timetable`: 2 esperados; `CA-E2ECI-51`, `-55`, `-58`), guion de comprobación con su Vitest (`CA-E2ECI-52`), Vitest sin comparación de imágenes (`CA-E2ECI-59`) y, en `ci-e2e-real.yml`, comprobación, subida del artefacto `e2e-real-capturas-resto` (7 días) y sección «Capturas visuales» del resumen, solo en `resto` (`CA-E2ECI-52` a `-54`). `RN-UI-07` y `CA-UI-024` de `REQ-CORE/capa-visual.md` pasan de «antes y después a mano por `verificador`» a «artefacto del CI revisado por el usuario» (`CA-E2ECI-61`). Verificado en CI (PR #820): artefacto con los 14 PNG y el manifiesto, roturas deliberadas en #821 y #822 (cerrados); mediciones de reloj y límites en `§9.13.8`. Pendiente: `push` a `develop` (`CA-E2ECI-57`) y revisión del usuario de un artefacto real (`CA-E2ECI-61`). Detalle: `docs/proceso/e2e-real-ci.md §9.13`.
