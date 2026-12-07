@@ -100,6 +100,9 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | ADR-091 | architect (Opus) | correcciones doc-reviewer | 173730 | 25 | 2.6 | 6949 | reanudación; no consta si el dato de la notificación es delta o acumulado |
 | ADR-091 | doc-precheck | ronda 2 | 104501 | 8 | 1.1 | 13063 | 1 Baja |
 | #741 | security-reviewer | ronda 1 | 68944 | 6 | 0.4 | 11491 | 0 C/A |
+| 1.14b cierre | explorer | inventario de subtramos | 79918 | 18 | 1.2 | 4440 | no detectó que `OPEN-PRL-01` ya estaba aprobada |
+| 1.14b cierre | doc-precheck | commit de documentación | 72641 | 6 | 0.5 | 12107 | 1 contradicción real |
+| 1.14b cierre | doc-reviewer | commit de documentación | 83937 | 7 | 0.7 | 11991 | 1 Medio (d2 sin dueño) y 3 Bajos |
 
 | #760/#744/#752 y ADR-091 (2026-11-18) | doc-precheck | ronda 1 sobre #761-#765 | 90270 | 7 | 1.2 | n/d | 1 Alto (cabecera de REQUISITOS rota por la sesión), 5 Medios, 2 Bajos; no pudo ejecutar `gh api` (perfil sin ello) |
 | #760/#744/#752 y ADR-091 (2026-11-18) | doc-reviewer | ronda 1 sobre #761-#765 | 94598 | 8 | 1.3 | n/d | 0 C/A; 4 Medios, 4 Bajos |
