@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-07 · `fix(web)`: el diálogo de confirmación ya no desborda con nombres largos (#846)
+
+- `ConfirmDialog.vue` (único componente de confirmación, `RN-CORE-64`): el pie salta de línea, el botón de confirmar parte su texto y las palabras muy largas no ensanchan el cuadro.
+- E2E real: `acad-visual-capturas-real.spec.ts` comprueba a 1440 y 320 px que nada sobresale del diálogo.
+- `CA-E2ECI-61`: primera revisión del usuario de un artefacto real hecha (`docs/proceso/e2e-real-ci.md §9.13.9`); de ella sale este arreglo.
+
 ## 2026-12-05 · `docs(plan)`: paso `1.14b` cerrado con `1.14b-d1` (`OPEN-PRL-01` A)
 
 - `PLAN-IMPLEMENTACION.md`: `1.14b` pasa a `[x]`; `1.14b-d2` (salida autónoma) pasa a un paso propio nuevo, `1.14c` (`1.15` ya estaba completa y no podía heredarla; decisión del usuario), sin especificación; `-d3` (avisos) y `-d4` (alumno no recogido) quedan como obligaciones heredadas de `1.19a` y `1.13` (más #453), ya anotadas en esas entradas. La decisión la aprobó el usuario el 2026-11-04.

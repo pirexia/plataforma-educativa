@@ -38,7 +38,7 @@ function onOpenChange(next: boolean): void {
 
 <template>
   <AlertDialog :open="props.open" @update:open="onOpenChange">
-    <AlertDialogContent data-slot="confirm-dialog">
+    <AlertDialogContent data-slot="confirm-dialog" class="wrap-anywhere">
       <AlertDialogHeader>
         <AlertDialogTitle>{{ props.request?.title }}</AlertDialogTitle>
         <AlertDialogDescription>{{ props.request?.description }}</AlertDialogDescription>
@@ -50,7 +50,8 @@ function onOpenChange(next: boolean): void {
       >
         <li v-for="detail in props.request.details" :key="detail">{{ detail }}</li>
       </ul>
-      <AlertDialogFooter>
+      <!-- #846: el texto del botón de confirmar lleva el nombre de la entidad y puede no caber en una línea. -->
+      <AlertDialogFooter class="sm:flex-wrap">
         <AlertDialogCancel @click="emit('cancel')">
           {{ props.request?.cancelLabel ?? t('shell.confirm.cancel') }}
         </AlertDialogCancel>
@@ -63,6 +64,7 @@ function onOpenChange(next: boolean): void {
         -->
         <Button
           type="button"
+          class="h-auto min-h-8 max-w-full shrink py-1 whitespace-normal"
           :variant="props.request?.destructive ? 'destructive' : 'default'"
           @click="emit('confirm')"
         >

@@ -54,6 +54,51 @@ async function capturar(page: Page, pantalla: string, tema: Tema): Promise<void>
   writeFileSync(resolve(DIRECTORIO, fichero(pantalla, tema)), bytes)
 }
 
+/** `RN-CORE-64`, WCAG 2.2 1.4.10 (#846): nada del diálogo sobresale de su cuadro, ni el cuadro de la ventana. */
+async function comprobarSinDesborde(page: Page, ancho: number): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.getByRole('alertdialog').evaluate((el) => {
+          const caja = el.getBoundingClientRect()
+          const fuera = [...el.querySelectorAll('*')]
+            .filter((hijo) => {
+              const b = hijo.getBoundingClientRect()
+
+              return b.width > 1 && (b.left < caja.left - 0.5 || b.right > caja.right + 0.5)
+            })
+            .map((hijo) => hijo.getAttribute('data-slot') ?? hijo.tagName)
+          if (caja.left < 0 || caja.right > window.innerWidth)
+            fuera.push('cuadro fuera de la ventana')
+
+          return fuera
+        }),
+      { message: `El diálogo de confirmación desborda a ${ancho} px de ancho` },
+    )
+    .toEqual([])
+}
+
+/**
+ * Caso determinista de #846: el nombre del usuario sintético varía entre ejecuciones, así que se alargan a mano los textos del
+ * diálogo ya pintado (frase larga y palabra sin espacios) y se vuelve a medir. Solo toca el DOM; después se cancela.
+ */
+async function alargarTextos(page: Page): Promise<void> {
+  await page.getByRole('alertdialog').evaluate((el) => {
+    const frase = 'Dar de baja a María de los Ángeles Fernández de Córdoba y Gutiérrez de la Torre'
+    const palabra = 'direccion.administrativa.del.centro.ficticio.de.pruebas@example.com'
+    const textos: [string, string][] = [
+      ['[data-slot="alert-dialog-title"]', frase],
+      ['[data-slot="alert-dialog-description"]', palabra],
+      ['[data-slot="alert-dialog-footer"] button:last-of-type', `${frase} ${palabra}`],
+    ]
+    for (const [selector, texto] of textos) {
+      const nodo = el.querySelector(selector)
+      if (!nodo) throw new Error(`El diálogo no tiene ${selector}`)
+      nodo.textContent = texto
+    }
+  })
+}
+
 test.describe('CA-E2ECI-51 / CA-E2ECI-55 (E2E-CI-e): capturas visuales contra la API real', () => {
   test.skip(
     process.env.E2E_REAL_API !== '1',
@@ -167,6 +212,15 @@ test.describe('CA-E2ECI-51 / CA-E2ECI-55 (E2E-CI-e): capturas visuales contra la
       const dialogo = page.getByRole('alertdialog')
       await expect(dialogo).toBeVisible()
       await capturar(page, 'dialogo-confirmacion', tema)
+      await comprobarSinDesborde(page, MANIFIESTO.viewport.ancho)
+      await alargarTextos(page)
+      await comprobarSinDesborde(page, MANIFIESTO.viewport.ancho)
+      await page.setViewportSize({ width: 320, height: 640 })
+      await comprobarSinDesborde(page, 320)
+      await page.setViewportSize({
+        width: MANIFIESTO.viewport.ancho,
+        height: MANIFIESTO.viewport.alto,
+      })
       await dialogo.getByRole('button', { name: 'Cancelar' }).click()
       await expect(dialogo).toBeHidden()
 
