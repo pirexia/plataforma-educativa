@@ -763,6 +763,10 @@ Comunes que también aplican: `CA-E2ECI-18` (cada test nuevo demuestra que falla
 
 ---
 
+#### 9.13.9 Primera revisión del usuario de un artefacto real (`CA-E2ECI-61`, 2026-12-07)
+
+Artefacto `e2e-real-capturas-resto` del `push` a `develop` `815c15f` ([run 47532920208](https://github.com/pirexia/plataforma-educativa/actions/runs/47532920208), caduca a los 7 días). Resultado del usuario: correcto salvo `04-dialogo-confirmacion` (claro y oscuro), donde el pie y el botón sobresalían del cuadro: issue #846, corregido el mismo día. `CA-E2ECI-61` queda cumplido.
+
 ## 10. Preguntas abiertas (resueltas: `OPEN-E2ECI-01` a `-15` el 2026-11-17; `-16` a `-25`, de `-d0`, el 2026-11-18 en `§10.1`; `-26` a `-30`, de `-e`, el 2026-12-03 en `§10.2`) *`OPEN-E2ECI-25` se reabrió y quedó en B el 2026-11-20 (véase `§10.1` y `§9.7`).*
 
 **Resolución (2026-11-17, el usuario): las 15 primeras, en la opción A (recomendada).** Se conserva el texto de las alternativas como registro de lo que se descartó. Consecuencias: especificación en un solo fichero (`01`); pila con `compose.yaml` en el *runner* (`02`); `0.10e-b` es **prerrequisito** de `E2E-CI-b` (`03`); ADR propio escrito por `architect` antes de `E2E-CI-b` (`11`); #741 resuelto antes de cerrar `E2E-CI-c` (`15`); política visual de `RN-UI-07` sin cambios (`10`); *issue* aparte para `retries: 2` del job simulado (`07`).

@@ -54,6 +54,30 @@ async function capturar(page: Page, pantalla: string, tema: Tema): Promise<void>
   writeFileSync(resolve(DIRECTORIO, fichero(pantalla, tema)), bytes)
 }
 
+/** `RN-CORE-64`, WCAG 2.2 1.4.10 (#846): nada del diálogo sobresale de su cuadro, ni el cuadro de la ventana. */
+async function comprobarSinDesborde(page: Page, ancho: number): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.getByRole('alertdialog').evaluate((el) => {
+          const caja = el.getBoundingClientRect()
+          const fuera = [...el.querySelectorAll('*')]
+            .filter((hijo) => {
+              const b = hijo.getBoundingClientRect()
+
+              return b.width > 1 && (b.left < caja.left - 0.5 || b.right > caja.right + 0.5)
+            })
+            .map((hijo) => hijo.getAttribute('data-slot') ?? hijo.tagName)
+          if (caja.left < 0 || caja.right > window.innerWidth)
+            fuera.push('cuadro fuera de la ventana')
+
+          return fuera
+        }),
+      { message: `El diálogo de confirmación desborda a ${ancho} px de ancho` },
+    )
+    .toEqual([])
+}
+
 test.describe('CA-E2ECI-51 / CA-E2ECI-55 (E2E-CI-e): capturas visuales contra la API real', () => {
   test.skip(
     process.env.E2E_REAL_API !== '1',
@@ -167,6 +191,13 @@ test.describe('CA-E2ECI-51 / CA-E2ECI-55 (E2E-CI-e): capturas visuales contra la
       const dialogo = page.getByRole('alertdialog')
       await expect(dialogo).toBeVisible()
       await capturar(page, 'dialogo-confirmacion', tema)
+      await comprobarSinDesborde(page, MANIFIESTO.viewport.ancho)
+      await page.setViewportSize({ width: 320, height: 640 })
+      await comprobarSinDesborde(page, 320)
+      await page.setViewportSize({
+        width: MANIFIESTO.viewport.ancho,
+        height: MANIFIESTO.viewport.alto,
+      })
       await dialogo.getByRole('button', { name: 'Cancelar' }).click()
       await expect(dialogo).toBeHidden()
 
