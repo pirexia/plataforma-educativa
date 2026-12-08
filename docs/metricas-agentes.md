@@ -118,6 +118,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | #846 (2026-12-07) | doc-precheck | ronda 1 | 86114 | 5 | 0.7 | n/d | 1 Medio, 2 Bajos |
 | #846 (2026-12-07) | doc-reviewer | ronda 1 | 88849 | 7 | 0.9 | n/d | 1 Medio, 1 Bajo |
 | #846 (2026-12-07) | doc-precheck | ronda 2 | 61385 | 3 | 0.2 | n/d | 3/3 corregidos |
+| #844 (2026-12-08) | doc-reviewer | revisión | 68581 | 3 | 0.6 | n/d | 2 Medios de redacción |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
@@ -230,6 +231,7 @@ Solo cuota de OpenAI; no se mide en tokens de Claude. Registrar por revisión: p
 | S-1b cierre | janitor | correcciones documentales (lista cerrada) | 127688 | 34 | 3.0 | | |
 | S-1b cierre | doc-precheck | 2.ª ronda | 117956 | 15 | 2.5 | | |
 | #846 (2026-12-07) | adversarial-review | 1 Medio | 1 (en parte) | 0 (una afirmación errónea: el E2E sí fallaba sin el arreglo) | Segunda ronda: aprobada sin hallazgos |
+| #844 (2026-12-08) | adversarial-review | 1 Alto (rebajado a Bajo) | 1 (mecanismo real, no alcanzable) | 0 | Reprodujo el fallo con un patrón que ningún consumidor pasa |
 
 Medias por tipo de `1.15-a` sin recalcular: el paso `1.15` no está cerrado (faltan `-b`..`-d`); se recalculan al cerrar `1.15`.
 
