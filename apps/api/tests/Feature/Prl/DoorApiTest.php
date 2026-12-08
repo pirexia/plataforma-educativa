@@ -23,6 +23,7 @@ test('api.md §8.4 OPEN-068-06: GET /door/students busca alumnos por el comienzo
     $extra = Fam::person($f['tenant'], 'Alba', 'Marin');
     $other = Fam::person($f['tenant'], 'Alberto', 'Soto');
     Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], $extra)->assertCreated();
+    Prl::makeStudent($f['tenant'], $extra);
     $outside = Fam::person($f['tenant'], 'Alina', 'Fuera'); // ni unidad ni vínculo: no es alumno de la puerta
 
     $unitCode = Fam::row($f['tenant'], 'family_units', $f['unit'])->code;
@@ -46,7 +47,9 @@ test('api.md §8.4 OPEN-068-06: GET /door/students busca alumnos por el comienzo
 
     // Máximo 20.
     foreach (range(1, 22) as $i) {
-        Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], Fam::person($f['tenant'], "Zeta{$i}", 'Masivo'))->assertCreated();
+        $zeta = Fam::person($f['tenant'], "Zeta{$i}", 'Masivo');
+        Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], $zeta)->assertCreated();
+        Prl::makeStudent($f['tenant'], $zeta);
     }
 
     expect(Prl::call($f['tenant'], $f['conserje'], 'get', '/door/students?q=Zeta')->assertOk()->json('data'))->toHaveCount(20);

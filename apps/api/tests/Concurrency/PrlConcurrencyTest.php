@@ -8,6 +8,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Support\AutonomousExitHelpers as Exits;
 use Tests\Support\PrlTestHelpers as Prl;
 
 /**
@@ -597,4 +598,78 @@ test('CA-PRL-029 RN-PRL-14 RN-PRL-15: fuera de una transacción abierta, lockLiv
         expect(fn () => app(PersonDirectory::class)->lockLiveByPublicIds([$f['student']->public_id]))->toThrow(LogicException::class)
             ->and(fn () => app(AuthorizedPickupList::class)->grantForLocked($f['student']->id, $f['student']->id))->toThrow(LogicException::class);
     });
+});
+
+// ─── 1.14c-a T3a: salida autónoma (RN-PRL-26, -28; CA-PRL-042, CA-PRL-052) ───
+
+test('CA-PRL-042 RN-PRL-26 RN-PRL-28: con la retirada de la autorización, la revocación del vínculo del tutor autorizante o la baja de la regla de edad sin confirmar, la salida autónoma espera y, al confirmar, responde 422 sin fila; si se revierte, se registra', function (string $sql): void {
+    $f = Prl::autonomousDoor('prl-conc-042');
+    $authorization = Exits::authorize($f)->assertCreated()->json('public_id');
+    $change = strtr($sql, ['{admin}' => (string) $f['admin']->id, '{authorization}' => $authorization, '{link}' => $f['links'][0]]);
+    $args = [$f['conserje']->public_id, $f['people'][0]->public_id, '2026-11-02T09:00:00Z'];
+
+    $holder = prlHolder($f['tenant']->id);
+    expect($holder->exec($change))->toBe(1);
+    $child = prlSpawn($f['tenant']->id, 'record-autonomous', ...$args);
+
+    try {
+        prlWaitLockWaiter([$child]);
+        expect(proc_get_status($child['process'])['running'])->toBeTrue();
+    } finally {
+        $holder->commit();
+    }
+
+    expect(prlCollect($child))->toMatchArray(['outcome' => 'api_error', 'status' => 422, 'code' => 'prl.movement.autonomous_exit_not_authorized'])
+        ->and(prlCounts($f['tenant'])['movements'])->toBe(0);
+})->with([
+    'retirada de la autorización' => ["update autonomous_exit_authorizations set withdrawn_at = now(), withdrawn_by = {admin} where public_id = '{authorization}'"],
+    'revocación del vínculo del tutor que autorizó' => ["update guardian_student_links set status = 'revocado', revocation_reason = 'resolucion_judicial', revoked_at = now(), revoked_by = {admin}, is_emergency_contact = false where public_id = '{link}'"],
+    'baja de la regla de edad' => ["update autonomous_exit_age_rules set deleted_at = now() where stage = 'eso' and deleted_at is null"],
+]);
+
+test('CA-PRL-042 RN-PRL-28 (control): sin cambios concurrentes el mismo proceso hijo registra la salida autónoma', function (): void {
+    $f = Prl::autonomousDoor('prl-conc-042c');
+    Exits::authorize($f)->assertCreated();
+
+    $result = prlCollect(prlSpawn($f['tenant']->id, 'record-autonomous', $f['conserje']->public_id, $f['people'][0]->public_id, '2026-11-02T09:00:00Z'));
+
+    expect($result)->toMatchArray(['outcome' => 'ok', 'replayed' => false])
+        ->and(prlCounts($f['tenant'])['movements'])->toBe(1);
+});
+
+test('CA-PRL-052 datos.md §8.10.4: down() se niega con una salida autónoma; sin ellas deja el esquema como antes sin tocar las filas de 1.14b, up() valida sobre ellas y es repetible', function (): void {
+    $migration = require app_path('Modules/Prl/Database/migrations/2026_12_08_100400_add_autonomous_exit_to_student_movements.php');
+    $owner = DB::connection('pgsql_owner');
+    $state = fn (): array => [
+        'column' => (bool) $owner->selectOne("SELECT 1 AS x FROM information_schema.columns WHERE table_name = 'student_movements' AND column_name = 'autonomous_exit_authorization_id'"),
+        'checks' => array_column($owner->select("SELECT conname FROM pg_constraint WHERE conrelid = 'student_movements'::regclass AND contype = 'c' AND convalidated AND (conname LIKE '%basis%' OR conname LIKE '%exit%') ORDER BY conname"), 'conname'),
+    ];
+    $new = ['column' => true, 'checks' => ['student_movements_basis_reference_v2_check', 'student_movements_basis_v2_check', 'student_movements_exit_shape_check', 'student_movements_person_basis_method_v2_check']];
+    $old = ['column' => false, 'checks' => ['student_movements_basis_check', 'student_movements_basis_reference_check', 'student_movements_exit_needs_person_check', 'student_movements_person_basis_method_check']];
+    $rows = fn (): string => (string) DB::connection('pgsql_platform')->selectOne("SELECT md5(string_agg(concat_ws('|', id, direction, basis, picked_up_by_person_id, pickup_authorization_id), ',' ORDER BY id)) AS h FROM student_movements")->h;
+
+    $door = Prl::doorFamily('prl-conc-052');
+    Prl::exit($door)->assertCreated();
+    $before = $rows();
+
+    expect($state())->toBe($new);
+
+    try {
+        $migration->down();
+        expect($state())->toBe($old)->and($rows())->toBe($before);
+        $migration->down();
+
+        $migration->up();
+        $migration->up();
+        expect($state())->toBe($new)->and($rows())->toBe($before);
+    } finally {
+        $migration->up();
+    }
+
+    $f = Prl::autonomousDoor('prl-conc-052a');
+    Exits::authorize($f)->assertCreated();
+    Prl::autonomousExit($f)->assertCreated();
+
+    expect(fn () => $migration->down())->toThrow(RuntimeException::class, 'evidencia')
+        ->and($state())->toBe($new);
 });

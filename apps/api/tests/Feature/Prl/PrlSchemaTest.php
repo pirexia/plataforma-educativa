@@ -217,16 +217,18 @@ test('datos.md §8.4 RN-PRL-07 RN-PRL-04: el motor hace cumplir los CHECK de stu
         ->and(prlTryInsert('student_movements', $row(['direction' => 'traslado'])))->toContain('student_movements_direction_check')
         // Entrada sin persona: admisible; con persona incompleta, no.
         ->and(prlTryInsert('student_movements', $row($isNull + ['direction' => 'entrada'])))->toBeNull()
-        ->and(prlTryInsert('student_movements', $row($isNull)))->toContain('student_movements_exit_needs_person_check')
-        ->and(prlTryInsert('student_movements', $row(['basis' => null])))->toContain('student_movements_person_basis_method_check')
-        ->and(prlTryInsert('student_movements', $row(['verification_method' => null])))->toContain('student_movements_person_basis_method_check')
+        ->and(prlTryInsert('student_movements', $row($isNull)))->toContain('student_movements_exit_shape_check')
+        ->and(prlTryInsert('student_movements', $row(['basis' => null, 'pickup_authorization_id' => null])))->toContain('student_movements_person_basis_method_v2_check')
+        // Sin base no hay referencia (antes quedaba en `NULL`, que un `CHECK` da por bueno).
+        ->and(prlTryInsert('student_movements', $row(['basis' => null])))->toContain('student_movements_basis_reference_v2_check')
+        ->and(prlTryInsert('student_movements', $row(['verification_method' => null])))->toContain('student_movements_person_basis_method_v2_check')
         ->and(prlTryInsert('student_movements', $row(['verification_method' => 'huella'])))->toContain('student_movements_verification_method_check')
-        ->and(prlTryInsert('student_movements', $row(['basis' => 'vecino'])))->toContain('student_movements_basis_check')
+        ->and(prlTryInsert('student_movements', $row(['basis' => 'vecino'])))->toContain('student_movements_basis_v2_check')
         // La base casa con la referencia presente.
-        ->and(prlTryInsert('student_movements', $row(['basis' => 'tutor'])))->toContain('student_movements_basis_reference_check')
+        ->and(prlTryInsert('student_movements', $row(['basis' => 'tutor'])))->toContain('student_movements_basis_reference_v2_check')
         ->and(prlTryInsert('student_movements', $row(['basis' => 'tutor', 'pickup_authorization_id' => null, 'guardian_student_link_id' => $link])))->toBeNull()
-        ->and(prlTryInsert('student_movements', $row(['guardian_student_link_id' => $link])))->toContain('student_movements_basis_reference_check')
-        ->and(prlTryInsert('student_movements', $row(['pickup_authorization_id' => null])))->toContain('student_movements_basis_reference_check')
+        ->and(prlTryInsert('student_movements', $row(['guardian_student_link_id' => $link])))->toContain('student_movements_basis_reference_v2_check')
+        ->and(prlTryInsert('student_movements', $row(['pickup_authorization_id' => null])))->toContain('student_movements_basis_reference_v2_check')
         // Fuera de horario.
         ->and(prlTryInsert('student_movements', $row(['off_schedule' => true])))->toContain('student_movements_off_schedule_needs_reason_check')
         ->and(prlTryInsert('student_movements', $row(['off_schedule' => true, 'off_schedule_reason' => 'vacaciones'])))->toContain('student_movements_off_schedule_reason_check')

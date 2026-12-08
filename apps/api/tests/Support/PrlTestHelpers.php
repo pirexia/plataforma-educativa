@@ -10,6 +10,7 @@ use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\FamUnitTestHelpers as Fam;
 
@@ -33,11 +34,47 @@ final class PrlTestHelpers
         // Sin sesión: `created_by` de la suscripción se toma del usuario autenticado, que la conexión de plataforma no ve.
         resetSessionState();
         contractModule($f['tenant'], 'prl');
+        // `1.14c` (`ADR-092`): `prl` depende de `alum` y el alumno de la puerta tiene faceta de alumno.
+        contractModule($f['tenant'], 'alum');
+        self::makeStudent($f['tenant'], $f['student']);
         $f['abuelo'] = Fam::thirdParty($f, 1, given: 'Abuelo');
         $f['conserje'] = self::roleUser($f['tenant'], 'conserjeria_pas');
         $f['direccion'] = self::roleUser($f['tenant'], 'direccion');
 
         return $f;
+    }
+
+    /** Faceta de alumno viva de una persona (sin matrícula: la puerta no la exige, `RN-PRL-30`). */
+    public static function makeStudent(object $tenant, Person $person): void
+    {
+        app(TenantContext::class)->runFor($tenant->id, fn () => DB::table('students')->insert([
+            'tenant_id' => $tenant->id, 'public_id' => (string) Str::ulid(), 'person_id' => $person->id, 'created_at' => now(), 'updated_at' => now(),
+        ]));
+    }
+
+    /**
+     * El escenario de salida autónoma (`AutonomousExitHelpers`) con `prl` contratado y un conserje, y **sin** autorización dada.
+     *
+     * @return array<string, mixed>
+     */
+    public static function autonomousDoor(string $slug, bool $withRule = true): array
+    {
+        $f = AutonomousExitHelpers::scenario($slug, $withRule);
+        resetSessionState();
+        contractModule($f['tenant'], 'prl');
+        $f['conserje'] = self::roleUser($f['tenant'], 'conserjeria_pas');
+
+        return $f;
+    }
+
+    /** `POST /student-movements` con `exit_mode = autonoma` del alumno `$student` del escenario. */
+    public static function autonomousExit(array $f, int $student = 0, array $overrides = [], array $headers = []): TestResponse
+    {
+        return self::call($f['tenant'], $f['conserje'], 'post', '/student-movements', $overrides + [
+            'student_person' => $f['people'][$student]->public_id,
+            'direction' => 'salida',
+            'exit_mode' => 'autonoma',
+        ], $headers);
     }
 
     /** Usuario activo con un rol predefinido del centro (la siembra real, no un rol de prueba). */
