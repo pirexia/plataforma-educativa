@@ -43,6 +43,7 @@ function directoryRead(array $s, array $personIds, string $day = '2026-11-02'): 
         'students' => app(StudentDirectory::class)->studentPersonIdsAmong($personIds),
         'enrollments' => app(StudentEnrollmentDirectory::class)->currentEnrollmentsFor($personIds, CarbonImmutable::parse($day)),
         'stages' => app(StudentStageReader::class)->stagesOn($personIds, CarbonImmutable::parse($day)),
+        'portStudents' => app(StudentStageReader::class)->studentsAmong($personIds),
     ]);
 }
 
@@ -55,6 +56,7 @@ test('CA-PRL-043 RN-PRL-24 a d: es alumno quien tiene faceta viva, con o sin mat
     $read = directoryRead($s, [$enrolled, $without, $removed, $tutor, 999999999]);
 
     expect($read['students'])->toEqualCanonicalizing([$enrolled, $without])
+        ->and($read['portStudents'])->toEqualCanonicalizing([$enrolled, $without])
         ->and(array_keys($read['enrollments']))->toBe([$enrolled])
         ->and($read['stages'])->toBe([$enrolled => 'eso']);
 
@@ -107,7 +109,7 @@ test('CA-PRL-043 RMOD-009: con alum descontratado los tres contratos fallan en c
     $s = directoryScenario('dir-modulo');
     Alum::disableModule($s['tenant']);
 
-    expect(directoryRead($s, $s['ids']))->toBe(['students' => [], 'enrollments' => [], 'stages' => []]);
+    expect(directoryRead($s, $s['ids']))->toBe(['students' => [], 'enrollments' => [], 'stages' => [], 'portStudents' => []]);
 });
 
 test('INV-001 RN-PRL-32: desde otro centro, las personas, matrículas y etapas del primero no existen', function (): void {
@@ -115,7 +117,7 @@ test('INV-001 RN-PRL-32: desde otro centro, las personas, matrículas y etapas d
     $b = directoryScenario('dir-b');
     $levelA = app(TenantContext::class)->runFor($a['tenant']->id, fn (): int => (int) DB::table('education_levels')->value('id'));
 
-    expect(directoryRead($b, $a['ids']))->toBe(['students' => [], 'enrollments' => [], 'stages' => []])
+    expect(directoryRead($b, $a['ids']))->toBe(['students' => [], 'enrollments' => [], 'stages' => [], 'portStudents' => []])
         ->and(En::as($b['tenant'], $b['admin'], fn () => app(EducationLevelDirectory::class)->findManyById([$levelA])))->toBe([])
         ->and(directoryRead($a, $a['ids'])['students'])->toHaveCount(3);
 });

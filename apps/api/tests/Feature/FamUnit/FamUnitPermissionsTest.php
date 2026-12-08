@@ -342,10 +342,10 @@ test('CA-FAM-UNIT-081 RMOD-008 RMOD-009: con el módulo no contratado, toda ruta
 
     $routes = array_values(array_filter(iterator_to_array(Route::getRoutes()), static fn ($r): bool => str_starts_with((string) $r->getName(), 'fam-unit.')));
 
-    expect($routes)->toHaveCount(48);
+    expect($routes)->toHaveCount(55);
 
     foreach ($routes as $route) {
-        $uri = '/'.str_replace(['api/v1', '{publicId}', '{membershipPublicId}', '{personPublicId}', '{studentPersonPublicId}'], ['', '01JZZZZZZZZZZZZZZZZZZZZZZZ', '01JZZZZZZZZZZZZZZZZZZZZZZY', '01JZZZZZZZZZZZZZZZZZZZZZZX', '01JZZZZZZZZZZZZZZZZZZZZZZW'], $route->uri());
+        $uri = '/'.str_replace(['api/v1', '{publicId}', '{membershipPublicId}', '{personPublicId}', '{studentPersonPublicId}', '{stage}'], ['', '01JZZZZZZZZZZZZZZZZZZZZZZZ', '01JZZZZZZZZZZZZZZZZZZZZZZY', '01JZZZZZZZZZZZZZZZZZZZZZZX', '01JZZZZZZZZZZZZZZZZZZZZZZW', 'eso'], $route->uri());
         $uri = preg_replace('#//+#', '/', $uri);
         $method = $route->methods()[0];
 
