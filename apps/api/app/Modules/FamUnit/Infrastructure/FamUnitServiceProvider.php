@@ -2,6 +2,7 @@
 
 namespace App\Modules\FamUnit\Infrastructure;
 
+use App\Modules\FamUnit\Application\AutonomousExitViewContext;
 use App\Modules\FamUnit\Application\FamilyRefs;
 use App\Modules\FamUnit\Application\FamilyUnitStudentService;
 use App\Modules\FamUnit\Application\PickupViewContext;
@@ -21,6 +22,7 @@ use App\Modules\FamUnit\Domain\Models\PickupAuthorization;
 use App\Modules\FamUnit\Domain\Models\PickupPhoto;
 use App\Modules\FamUnit\Domain\Models\TermsAcceptance;
 use App\Modules\FamUnit\Domain\Models\TermsVersion;
+use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Modules\FamUnit\Infrastructure\Console\PurgeOrphanPickupPhotosCommand;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -59,6 +61,11 @@ class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRe
         $this->app->bind(ImageConsentPolicy::class, EloquentImageConsentPolicy::class);
         // ADR-068 §5.5 (1.14b-a): la lista maestra de recogida. Sin memoización entre llamadas ni caché (`RN-FAM-UNIT-81`).
         $this->app->bind(AuthorizedPickupList::class, EloquentAuthorizedPickupList::class);
+        // 1.14c: precarga de las representaciones de las autorizaciones de salida autónoma, por petición.
+        $this->app->scoped(AutonomousExitViewContext::class);
+        // REQ-PRL «Paso 1.14c» §7: sin implementación de `alum`, el puerto de etapa falla en cerrado. `bindIf`: no pisa la de
+        // `alum` registre antes o después.
+        $this->app->bindIf(StudentStageReader::class, AbsentStudentStageReader::class);
     }
 
     public function boot(): void

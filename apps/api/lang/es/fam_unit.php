@@ -79,6 +79,16 @@ return [
         'document_not_editable' => 'El tipo y el número de documento de una persona no se pueden cambiar por aquí.',
     ],
 
+    'autonomous_exit' => [
+        'guardian_not_eligible' => 'Ese tutor no puede autorizar la salida autónoma de este alumno: se requiere un vínculo activo con representación legal.',
+        'student_not_eligible' => 'No se puede registrar una autorización de salida autónoma para esta persona.',
+        'text_not_published' => 'La versión indicada no es la versión publicada del texto de autorización de salida autónoma. Publique el texto o utilice la versión vigente.',
+        'valid_from_in_past' => 'La autorización no puede empezar antes de hoy.',
+        'already_active' => 'Este alumno ya tiene una autorización de salida autónoma sin retirar.',
+        'invalid_transition' => 'La autorización ya está retirada.',
+        'stage_not_allowed' => 'Esa etapa no admite salida autónoma.',
+    ],
+
     'photo' => [
         'type_mismatch' => 'El contenido de la imagen no coincide con su extensión o no se puede leer.',
         'dimensions' => 'Las dimensiones de la imagen superan el máximo admitido o no se pueden leer.',
@@ -124,6 +134,7 @@ return [
         'authorized_at_future' => 'La fecha y hora de la autorización no pueden ser futuras.',
         'reason_too_long' => 'El motivo no puede superar los :max caracteres.',
         'text_invalid' => 'El valor debe ser un texto.',
+        'integer_out_of_range' => 'El valor debe ser un número entero entre :min y :max.',
         'text_too_long' => 'El texto no puede superar los :max caracteres.',
         'at_least_one_field' => 'Indica al menos un dato que corregir.',
     ],

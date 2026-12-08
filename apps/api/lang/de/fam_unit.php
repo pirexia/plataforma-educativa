@@ -79,6 +79,16 @@ return [
         'document_not_editable' => 'Art und Nummer des Ausweisdokuments einer Person können hier nicht geändert werden.',
     ],
 
+    'autonomous_exit' => [
+        'guardian_not_eligible' => 'Diese erziehungsberechtigte Person kann den selbstständigen Heimweg dieses Schülers nicht genehmigen: Erforderlich ist eine aktive Verknüpfung mit gesetzlicher Vertretung.',
+        'student_not_eligible' => 'Für diese Person kann keine Genehmigung zum selbstständigen Verlassen der Schule erfasst werden.',
+        'text_not_published' => 'Die angegebene Fassung ist nicht die veröffentlichte Fassung des Genehmigungstextes zum selbstständigen Verlassen der Schule. Veröffentlichen Sie den Text oder verwenden Sie die geltende Fassung.',
+        'valid_from_in_past' => 'Die Genehmigung kann nicht vor dem heutigen Tag beginnen.',
+        'already_active' => 'Für diesen Schüler besteht bereits eine nicht widerrufene Genehmigung zum selbstständigen Verlassen der Schule.',
+        'invalid_transition' => 'Die Genehmigung wurde bereits widerrufen.',
+        'stage_not_allowed' => 'Diese Bildungsstufe erlaubt kein selbstständiges Verlassen der Schule.',
+    ],
+
     'photo' => [
         'type_mismatch' => 'Der Inhalt des Bildes stimmt nicht mit seiner Dateiendung überein oder kann nicht gelesen werden.',
         'dimensions' => 'Die Abmessungen des Bildes überschreiten das zulässige Maximum oder können nicht gelesen werden.',
@@ -124,6 +134,7 @@ return [
         'authorized_at_future' => 'Datum und Uhrzeit der Berechtigung dürfen nicht in der Zukunft liegen.',
         'reason_too_long' => 'Der Grund darf :max Zeichen nicht überschreiten.',
         'text_invalid' => 'Der Wert muss ein Text sein.',
+        'integer_out_of_range' => 'Der Wert muss eine ganze Zahl zwischen :min und :max sein.',
         'text_too_long' => 'Der Text darf :max Zeichen nicht überschreiten.',
         'at_least_one_field' => 'Geben Sie mindestens eine Angabe zur Korrektur an.',
     ],

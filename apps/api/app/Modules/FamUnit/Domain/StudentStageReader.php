@@ -13,6 +13,14 @@ use Carbon\CarbonImmutable;
 interface StudentStageReader
 {
     /**
+     * `RN-PRL-24` a: quién es alumno (faceta de alumno viva), tenga o no etapa. Distingue «no es alumno» de «sin etapa».
+     *
+     * @param  list<int>  $personIds
+     * @return list<int> los de `$personIds` que son alumnos
+     */
+    public function studentsAmong(array $personIds): array;
+
+    /**
      * @param  list<int>  $studentPersonIds
      * @return array<int, string> id de persona del alumno => código de etapa (`stage`) en esa fecha civil
      */

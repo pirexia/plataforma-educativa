@@ -79,6 +79,16 @@ return [
         'document_not_editable' => 'Le type et le numéro de document d\'identité d\'une personne ne peuvent pas être modifiés ici.',
     ],
 
+    'autonomous_exit' => [
+        'guardian_not_eligible' => 'Ce responsable ne peut pas autoriser la sortie autonome de cet élève : un lien actif avec représentation légale est requis.',
+        'student_not_eligible' => 'Une autorisation de sortie autonome ne peut pas être enregistrée pour cette personne.',
+        'text_not_published' => 'La version indiquée n\'est pas la version publiée du texte d\'autorisation de sortie autonome. Veuillez publier le texte ou utiliser la version en vigueur.',
+        'valid_from_in_past' => 'L\'autorisation ne peut pas commencer avant aujourd\'hui.',
+        'already_active' => 'Cet élève dispose déjà d\'une autorisation de sortie autonome non retirée.',
+        'invalid_transition' => 'L\'autorisation a déjà été retirée.',
+        'stage_not_allowed' => 'Ce cycle n\'admet pas la sortie autonome.',
+    ],
+
     'photo' => [
         'type_mismatch' => 'Le contenu de l\'image ne correspond pas à son extension ou ne peut pas être lu.',
         'dimensions' => 'Les dimensions de l\'image dépassent le maximum admis ou ne peuvent pas être lues.',
@@ -124,6 +134,7 @@ return [
         'authorized_at_future' => 'La date et l\'heure de l\'autorisation ne peuvent pas être futures.',
         'reason_too_long' => 'Le motif ne peut pas dépasser :max caractères.',
         'text_invalid' => 'La valeur doit être un texte.',
+        'integer_out_of_range' => 'La valeur doit être un nombre entier compris entre :min et :max.',
         'text_too_long' => 'Le texte ne peut pas dépasser :max caractères.',
         'at_least_one_field' => 'Indiquez au moins une donnée à corriger.',
     ],

@@ -4,6 +4,7 @@ namespace App\Modules\Alum\Infrastructure;
 
 use App\Modules\Acad\Domain\EducationLevelDirectory;
 use App\Modules\Alum\Domain\CurrentEnrollment;
+use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\FamUnit\Domain\StudentStageReader;
@@ -20,7 +21,13 @@ final class EnrollmentStudentStageReader implements StudentStageReader
         private readonly StudentEnrollmentDirectory $enrollments,
         private readonly EducationLevelDirectory $levels,
         private readonly AcademicYearDirectory $years,
+        private readonly StudentDirectory $students,
     ) {}
+
+    public function studentsAmong(array $personIds): array
+    {
+        return $this->students->studentPersonIdsAmong($personIds);
+    }
 
     public function stagesOn(array $studentPersonIds, CarbonImmutable $date): array
     {

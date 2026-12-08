@@ -20,7 +20,8 @@ namespace App\Modules\FamUnit\Domain;
  * 4. **Fallo en cerrado**: alumno o persona desconocidos, borrados, de otro centro, o módulo `fam_unit` no contratado ⇒ lista
  *    vacía y `isAuthorized = false`.
  * 5. Sin efectos observables salvo la auditoría de lectura de `entriesFor()` (`ADR-068 §5.4`) y los bloqueos de fila de
- *    `grantForLocked()` (`1.14b-d1`, `OPEN-PRL-02` A): no escribe ni cambia ningún dato. No emite eventos.
+ *    `grantForLocked()` (`1.14b-d1`, `OPEN-PRL-02` A) y `autonomousExitForLocked()` (`1.14c`): no escribe ni cambia ningún dato.
+ *    No emite eventos.
  * 6. Ningún módulo (tampoco `REQ-AUT`) ofrece plantillas, tipos ni respuestas de «autorización de recogida» (`H8`).
  *
  * La exclusión por revocación (`RN-FAM-UNIT-80`) va en la misma consulta que compone la lista, con el predicado de
@@ -66,6 +67,22 @@ interface AuthorizedPickupList
      * @throws \LogicException si no hay una transacción abierta: un bloqueo sin transacción no protege nada (falla en cerrado)
      */
     public function grantForLocked(int $personId, int $studentPersonId): ?PickupGrant;
+
+    /**
+     * `REQ-PRL/funcional.md RN-PRL-24`, `-28` (`1.14c`, ampliación aditiva aprobada): si el alumno puede salir **solo** ahora,
+     * la autorización que lo respalda; si no, `null` sin decir por qué (dato desconocido, módulo no contratado o error
+     * incluidos). Sin auditoría de lectura ni cupo (no devuelve datos personales).
+     */
+    public function autonomousExitFor(int $studentPersonId): ?AutonomousExitGrant;
+
+    /**
+     * `RN-PRL-28`: el mismo predicado que `autonomousExitFor()` (test de equivalencia) bloqueando antes con `FOR SHARE`, hasta
+     * el final de la transacción, la autorización, el vínculo del tutor que autorizó y la regla de edad de la etapa.
+     * Precondición del llamador: haber bloqueado antes la persona (`PersonDirectory::lockLiveByPublicIds()`).
+     *
+     * @throws \LogicException si no hay una transacción abierta
+     */
+    public function autonomousExitForLocked(int $studentPersonId): ?AutonomousExitGrant;
 
     /**
      * Las entradas de la lista del alumno, tutores primero y después terceros y puntuales, por nombre. **Auditada**

@@ -8,6 +8,7 @@ use App\Support\Audit\HasAuditableAttributes;
 use App\Support\Audit\RecordsAuditTrail;
 use App\Support\Database\HasPublicId;
 use App\Support\Tenancy\TenantModel;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * REQ-PRL/datos.md §8.10.1 (1.14c, `REQ-FAM-UNIT-005`). Autorización de salida autónoma de un alumno: dato de la lista maestra
@@ -46,6 +47,12 @@ class AutonomousExitAuthorization extends TenantModel implements Auditable
 
     /** Nada es asignable en masa: el servicio rellena la autorización por instancia (AR-15). */
     protected $guarded = ['*'];
+
+    /** @return BelongsTo<TermsVersion, $this> */
+    public function termsVersion(): BelongsTo
+    {
+        return $this->belongsTo(TermsVersion::class, 'terms_version_id');
+    }
 
     protected function casts(): array
     {
