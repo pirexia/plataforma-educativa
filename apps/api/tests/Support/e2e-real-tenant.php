@@ -7,11 +7,16 @@
  * `tests/Concurrency/worker.php`.
  *
  * Uso (dentro del contenedor de la API, que es quien tiene la base):
- *   php tests/Support/e2e-real-tenant.php setup  [slug] [door]   # imprime una línea JSON
+ *   php tests/Support/e2e-real-tenant.php setup  [slug] [door [academico]]   # imprime una línea JSON
  *   php tests/Support/e2e-real-tenant.php teardown [slug]
  *
- * Con `door` (1.14b-b, `REQ-PRL-004`, `apps/web/scripts/e2e-real-prl.sh`) el centro contrata además `fam_unit` y `prl` y deja dos
- * usuarios sintéticos activos con los roles predefinidos `conserjeria_pas` y `secretaria` (sin MFA) y una contraseña común.
+ * Con `door` (1.14b-b, `REQ-PRL-004`, `apps/web/scripts/e2e-real-prl.sh`) el centro contrata además `fam_unit`, `alum` y `prl`
+ * (`prl` depende de `fam_unit` y `alum`; `acad` ya se contrata en todo modo y `curso` es esencial) y deja dos usuarios sintéticos
+ * activos con los roles predefinidos `conserjeria_pas` y `secretaria` (sin MFA) y una contraseña común, tres alumnos con faceta
+ * `students` y fecha de nacimiento ficticia (11, 9 y 5 años) y una persona que NO es alumno (`OPEN-FAM-UNIT-52`).
+ * Con `door academico` (1.14c, `REQ-FAM-UNIT-005`, solo el guion de `prl`) deja además un curso académico **activo** que cubre hoy,
+ * las etapas `primaria` e `infantil` con su curso y las matrículas (los dos primeros en primaria, el tercero en Infantil). Va aparte
+ * porque un centro admite un solo curso activo y la suite `fam-unit` (`curso-secretaria-real`) activa el suyo en un centro `door`.
  *
  * Con `alum` (1.15-a, `REQ-ALUM`, `apps/web/scripts/e2e-real-alum.sh`) contrata `alum` y `fam_unit` y deja un tutor sintético con el rol `tutor_legal`.
  *
@@ -44,16 +49,24 @@ use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserStatus;
+use App\Modules\Acad\Application\CourseService;
+use App\Modules\Acad\Application\EducationLevelService;
+use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Alum\Application\StudentService;
 use App\Modules\Auth\Domain\Models\UserMfaExemption;
 use App\Modules\Auth\Domain\Models\UserMfaObligation;
 use App\Modules\Core\Domain\TenantAdministrator;
 use App\Modules\Core\Domain\TenantInitialSettings;
 use App\Modules\Core\Domain\TenantProvisioner;
+use App\Modules\Curso\Application\AcademicYearAdministration;
+use App\Modules\Curso\Application\AcademicYearTransitions;
+use App\Modules\Curso\Domain\AcademicYearStatus;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantStatus;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -83,6 +96,7 @@ const SHOWCASE_TEACHERS = [
 $mode = $argv[1] ?? '';
 $slug = $argv[2] ?? 'demo';
 $door = ($argv[3] ?? '') === 'door';
+$academic = $door && ($argv[4] ?? '') === 'academico';
 $alum = ($argv[3] ?? '') === 'alum';
 $showcase = ($argv[3] ?? '') === 'showcase';
 
@@ -161,10 +175,11 @@ $password = 'E2e-'.Str::random(20);
 $staffPassword = 'E2e-'.Str::random(20);
 
 $students = [];
+$nonStudent = null;
 $tutorUser = null;
 $alumUsers = [];
 
-app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $alum, $showcase, $adminEmail, $staffPassword, &$students, &$tutorUser, &$alumUsers): void {
+app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$tutorUser, &$alumUsers): void {
     // El administrador aprovisionado queda invitado (sin contraseña) y su rol
     // obliga a MFA: se activa con contraseña conocida y una excepción de MFA
     // viva (REQ-AUTH-003) para que el login real no pida inscribir un factor.
@@ -283,8 +298,9 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
         return;
     }
 
-    // REQ-PRL (1.14b-b): la puerta necesita `fam_unit` y `prl` contratados y personal con los roles predefinidos.
-    foreach (['fam_unit', 'prl'] as $module) {
+    // REQ-PRL (1.14b-b; 1.14c): la puerta necesita `fam_unit`, `alum` (`RN-PRL-30`, `ADR-092`) y `prl` contratados y personal con
+    // los roles predefinidos.
+    foreach (['fam_unit', 'alum', 'prl'] as $module) {
         ModuleSubscription::on('pgsql_platform')->create([
             'module_code' => $module, 'enabled' => true, 'enabled_at' => now(), 'reason' => 'Test e2e de la puerta con datos sintéticos.',
         ]);
@@ -301,10 +317,46 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
         $user->roles()->attach(Role::where('code', $roleCode)->firstOrFail()->id);
     }
 
-    // No hay alta de alumno por API hasta `1.15` (`CLAUDE.md §11`): dos alumnos sintéticos, de nombre explícitamente ficticio
-    // (`REQ-SEED-005`), que el test añade a una unidad familiar por la API.
-    foreach ([['Lucía', 'Ficticia'], ['Mateo', 'Ficticio']] as [$given, $family]) {
-        $students[] = Person::factory()->create(['given_name' => $given, 'family_name_1' => $family, 'family_name_2' => 'Alumno'])->public_id;
+    // Alumnado sintético de nombre explícitamente ficticio (`REQ-SEED-005`), sin documento, que el test añade a una unidad familiar
+    // por la API: 11, 9 y 5 años (por encima y por debajo de una regla de 10, y de Infantil). Más una persona que no es alumno.
+    $records = [];
+
+    foreach ([['Lucía', 'Ficticia', 11], ['Mateo', 'Ficticio', 9], ['Irene', 'Ficticia', 5]] as [$given, $family, $age]) {
+        $record = app(StudentService::class)->create([
+            'given_name' => $given, 'family_name_1' => $family, 'family_name_2' => 'Alumno', 'document_type' => null, 'document_number' => null,
+            'birth_date' => now()->subYears($age)->subMonths(2)->toDateString(), 'locale' => null,
+        ], null);
+        $records[] = $record;
+        $students[] = Person::query()->findOrFail($record->person_id)->public_id;
+    }
+
+    $nonStudent = Person::factory()->create(['given_name' => 'Noelia', 'family_name_1' => 'Ficticia', 'family_name_2' => 'Visitante'])->public_id;
+
+    if (! $academic) {
+        return;
+    }
+
+    // 1.14c (`RN-PRL-24` d): curso académico activo que cubre hoy (septiembre a agosto), una etapa y un curso por tramo y matrícula.
+    Auth::setUser($admin);
+    $startYear = now()->month >= 9 ? now()->year : now()->year - 1;
+    $year = app(AcademicYearAdministration::class)->create([
+        'code' => $startYear.'-'.($startYear + 1), 'starts_on' => "{$startYear}-09-01", 'ends_on' => ($startYear + 1).'-08-31',
+    ]);
+    app(AcademicYearTransitions::class)->transition($year->public_id, AcademicYearStatus::Activo);
+
+    foreach ([['primaria', 'PRI', [$records[0], $records[1]]], ['infantil', 'INF', [$records[2]]]] as [$stage, $code, $enrolled]) {
+        $level = app(EducationLevelService::class)->create([
+            'academic_year' => $year->public_id, 'code' => $code, 'name_translations' => ['es-ES' => 'Etapa ficticia '.$code], 'stage' => $stage, 'regime' => 'concertado',
+        ], $admin);
+        $course = app(CourseService::class)->create([
+            'education_level' => $level->public_id, 'code' => '1'.$code, 'name_translations' => ['es-ES' => 'Curso ficticio '.$code],
+        ], $admin);
+
+        foreach ($enrolled as $record) {
+            app(EnrollmentService::class)->create($admin, [
+                'student' => $record->public_id, 'academic_year' => $year->public_id, 'course' => $course->public_id, 'enrolled_on' => "{$startYear}-09-01",
+            ]);
+        }
     }
 });
 
@@ -320,5 +372,5 @@ echo json_encode([
         'docente_email' => E2E_TARGET_EMAIL, 'docente_user' => $alumUsers[E2E_TARGET_EMAIL] ?? null,
         'docente2_email' => E2E_DOCENTE2_EMAIL, 'docente2_user' => $alumUsers[E2E_DOCENTE2_EMAIL] ?? null] : []),
     ...(! $showcase && ! $alum && ! $door ? ['mfa_email' => E2E_MFA_EMAIL, 'mfa_password' => $staffPassword] : []),
-    ...($door ? ['staff_password' => $staffPassword, 'conserje_email' => E2E_CONSERJE_EMAIL, 'secretaria_email' => E2E_SECRETARIA_EMAIL, 'student_1' => $students[0], 'student_2' => $students[1]] : []),
+    ...($door ? ['staff_password' => $staffPassword, 'conserje_email' => E2E_CONSERJE_EMAIL, 'secretaria_email' => E2E_SECRETARIA_EMAIL, 'student_1' => $students[0], 'student_2' => $students[1], 'student_3' => $students[2], 'non_student' => $nonStudent] : []),
 ]), "\n";

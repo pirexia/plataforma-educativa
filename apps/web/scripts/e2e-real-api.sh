@@ -138,7 +138,7 @@ prepare_tenant() {
     e2e_enmascarar "$E2E_MFA_PASSWORD"
   fi
 
-  # Con `door` (`fam_unit` y `prl` contratados, secretaría y conserjería, dos alumnos ficticios).
+  # Con `door` (`fam_unit`, `alum` y `prl` contratados, secretaría y conserjería, alumnado ficticio; sin curso académico).
   if [[ "$mode" == "door" ]]; then
     E2E_SECRETARIA_EMAIL="$(printf '%s' "$json" | field secretaria_email)" || return 1
     E2E_STAFF_PASSWORD="$(printf '%s' "$json" | field staff_password)" || return 1
@@ -207,7 +207,7 @@ suite acad-timetable - e2e/acad-timetable.spec.ts e2e/acad-visual-capturas-real.
 # dentro del contenedor de la API (`queue:work database_long --queue=long --stop-when-empty`); `acad` lo contrata el setup.
 suite curso-rollover - e2e/curso-edit-reopen-real.spec.ts e2e/curso-rollover.spec.ts -g "CA-CURSO-147|CA-E2ECI-37" --workers=1 "$@"
 # REQ-FAM-UNIT (1.14b-c1 T3), CA-FAM-UNIT-142: sección «Personas autorizadas» en navegador real contra la API real
-# (persona → autorización → fotografía → lista vigente → retirada). Centro propio con `fam_unit` y `prl` (modo `door`).
+# (persona → autorización → fotografía → lista vigente → retirada). Centro propio con `fam_unit`, `alum` y `prl` (modo `door`).
 # El almacén S3 es Garage (ADR-076): `ensure_garage` lo levanta, ejecuta infra/garage/init.sh y recrea api/worker si hace falta.
 # Su endpoint de firma es 127.0.0.1:3900, alcanzable desde el navegador y desde el host.
 suite fam-unit door e2e/curso-secretaria-real.spec.ts e2e/fam-unit-pickup-real.spec.ts e2e/fam-unit-shell-real.spec.ts -g "CA-FAM-UNIT-142|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42b" --workers=1 "$@"
