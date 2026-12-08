@@ -1037,3 +1037,21 @@ test('INV-003 #853: RunModuleRollout no deja al administrador de plataforma aute
 
     expect(Auth::guard('platform')->user())->toBeNull();
 });
+
+test('INV-003 #853: RunModuleRollout restaura el administrador anterior aunque el trabajo falle', function (bool $withPrevious): void {
+    [, $admin] = boModuleTestSetup();
+    [$other] = boCreateEnrolledAdmin('operaciones');
+    app('auth')->forgetGuards();
+
+    if ($withPrevious) {
+        Auth::guard('platform')->setUser($other);
+    }
+
+    AdminActionLog::creating(function (): never {
+        throw new RuntimeException('registro caído');
+    });
+
+    expect(fn () => app()->call([new RunModuleRollout(MODULE_FIXTURE_CODES[0], true, 'prueba del issue 853', false, [], $admin->public_id), 'handle']))
+        ->toThrow(RuntimeException::class, 'registro caído')
+        ->and(Auth::guard('platform')->user()?->public_id)->toBe($withPrevious ? $other->public_id : null);
+})->with([false, true]);

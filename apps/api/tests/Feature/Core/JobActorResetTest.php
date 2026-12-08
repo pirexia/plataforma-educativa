@@ -48,3 +48,31 @@ test('REQ-CORE-003 INV-003 #853: ExecuteUserImport restaura el usuario que habí
 
     expect(Auth::user()?->public_id)->toBe($withPrevious ? $other->public_id : null);
 })->with([false, true]);
+
+test('REQ-CORE-003 INV-003 #853: ExecuteUserImport también restaura el usuario si el trabajo falla a medias', function (bool $withPrevious): void {
+    [$tenant, $admin] = provisionCoreTenant('actor-falla-'.($withPrevious ? 'con' : 'sin'));
+    [, $other] = provisionCoreTenant('actor-previo-'.($withPrevious ? 'con' : 'sin'));
+
+    $csv = "email;given_name;family_name_1;family_name_2;document_type;document_number;birth_date;contact_email;contact_phone;locale;roles\nuno@example.com;Uno;Test;;;;;;;;";
+    $importId = test()->actingAs($admin)
+        ->call('POST', coreApiUrl($tenant->slug, '/user-imports'), [], [], ['file' => UploadedFile::fake()->createWithContent('personal.csv', $csv)])
+        ->assertStatus(202)
+        ->json('public_id');
+
+    app('auth')->forgetGuards();
+
+    if ($withPrevious) {
+        Auth::setUser($other);
+    }
+
+    // El almacén falla después de que el trabajo haya fijado a quien pidió la importación.
+    Storage::shouldReceive('disk')->andThrow(new RuntimeException('almacén caído'));
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($tenant, $importId): void {
+        $import = UserImport::query()->where('public_id', $importId)->firstOrFail();
+
+        expect(fn () => app()->call([new ExecuteUserImport($import->id, $tenant->public_id), 'handle']))->toThrow(RuntimeException::class, 'almacén caído');
+    });
+
+    expect(Auth::user()?->public_id)->toBe($withPrevious ? $other->public_id : null);
+})->with([false, true]);
