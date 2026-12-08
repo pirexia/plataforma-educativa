@@ -28,7 +28,7 @@ use Throwable;
  * `Auth::guard('platform')->setUser($admin)` es lo que hace que
  * `runAsPlatform(BackofficeEscritura, …)` sea alcanzable desde aquí y que
  * `admin_action_logs` atribuya correctamente al operador que disparó (o
- * aprobó) el lote — mismo patrón que `ExecuteUserImport::handle()` usa
+ * aprobó) el lote — mismo patrón que `ExecuteUserImport::import()` usa
  * con `Auth::setUser($actor)` para el guard por defecto
  * (`RecordsAuthorship`).
  */
@@ -55,6 +55,23 @@ class RunModuleRollout implements ShouldQueue
     }
 
     public function handle(ModuleSubscriptionsService $service, AdminActionLogRecorder $recorder): void
+    {
+        // Issue #853 (INV-003): el administrador de plataforma no queda autenticado en el `worker` para el trabajo siguiente.
+        $guard = Auth::guard('platform');
+        $previous = $guard->user();
+
+        try {
+            $this->rollout($service, $recorder);
+        } finally {
+            if ($previous !== null) {
+                $guard->setUser($previous);
+            } else {
+                $guard->forgetUser();
+            }
+        }
+    }
+
+    private function rollout(ModuleSubscriptionsService $service, AdminActionLogRecorder $recorder): void
     {
         $admin = PlatformAdmin::query()->where('public_id', $this->platformAdminPublicId)->first();
 
