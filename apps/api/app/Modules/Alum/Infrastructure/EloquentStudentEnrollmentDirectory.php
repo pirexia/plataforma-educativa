@@ -3,22 +3,25 @@
 namespace App\Modules\Alum\Infrastructure;
 
 use App\Modules\Acad\Domain\CourseDirectory;
+use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Alum\Application\StudentService;
 use App\Modules\Alum\Domain\CurrentEnrollment;
 use App\Modules\Alum\Domain\Models\Enrollment;
-use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Support\Modules\ModuleAvailability;
 use Carbon\CarbonImmutable;
 
 /**
- * INV-001: `TenantScope` y borrado lógico en alumnos y matrículas; las fechas del curso y la etapa salen de las interfaces
+ * INV-001: `TenantScope` y borrado lógico en alumnos y matrículas (consultas en sus servicios, `AR-10`); las fechas del curso y la etapa salen de las interfaces
  * públicas de `curso` y `acad` (INV-007), por lotes.
  */
 final class EloquentStudentEnrollmentDirectory implements StudentEnrollmentDirectory
 {
     public function __construct(
         private readonly ModuleAvailability $modules,
+        private readonly StudentService $students,
+        private readonly EnrollmentService $enrollmentService,
         private readonly AcademicYearDirectory $years,
         private readonly CourseDirectory $courses,
     ) {}
@@ -29,25 +32,14 @@ final class EloquentStudentEnrollmentDirectory implements StudentEnrollmentDirec
             return [];
         }
 
-        /** @var array<int, int> $personByStudent */
-        $personByStudent = Student::query()
-            ->whereIn('person_id', array_values(array_unique($studentPersonIds)))
-            ->pluck('person_id', 'id')
-            ->map(static fn ($id): int => (int) $id)
-            ->all();
+        $personByStudent = $this->students->personIdsByStudentId($studentPersonIds);
 
         if ($personByStudent === []) {
             return [];
         }
 
         $day = $date->toDateString();
-        $enrollments = Enrollment::query()
-            ->whereIn('student_id', array_keys($personByStudent))
-            ->where('status', 'activa')
-            ->whereDate('enrolled_on', '<=', $day)
-            ->orderBy('enrolled_on')
-            ->orderBy('id')
-            ->get();
+        $enrollments = $this->enrollmentService->activeEnrolledBy(array_keys($personByStudent), $day);
 
         $years = $this->years->findManyById(array_values($enrollments->map(static fn (Enrollment $e): int => (int) $e->academic_year_id)->unique()->all()));
         $covering = $enrollments->filter(static function (Enrollment $enrollment) use ($years, $day): bool {

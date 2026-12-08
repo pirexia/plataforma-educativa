@@ -441,4 +441,22 @@ final class StudentService
 
         return $length <= 4 ? str_repeat('•', $length) : str_repeat('•', $length - 4).mb_substr($number, -4);
     }
+
+    /**
+     * REQ-ALUM/funcional.md §7.2 (1.14c): sostiene `StudentDirectory` y `StudentEnrollmentDirectory`. Contrato **interno** entre
+     * módulos, sin ámbito de actor (quien lo consume autoriza con su propio permiso): solo responde por los ids que recibe. La
+     * consulta vive aquí porque este servicio es el sancionado de `alumno` (`AR-10`). `TenantScope` y borrado lógico (INV-001).
+     *
+     * @param  list<int>  $personIds
+     * @return array<int, int> id de la faceta de alumno viva => id de persona
+     */
+    public function personIdsByStudentId(array $personIds): array
+    {
+        return Student::query()
+            ->whereIn('person_id', array_values(array_unique($personIds)))
+            ->orderBy('person_id')
+            ->pluck('person_id', 'id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+    }
 }
