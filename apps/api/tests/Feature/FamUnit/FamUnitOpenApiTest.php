@@ -176,7 +176,7 @@ test('REQ-FAM-UNIT-004 api.md §1.5 a §1.9: enumerados extensibles de 1.14-b, p
         ->and($components['schemas']['ImageConsentState']['enum'])->toBe(['autorizo', 'no_autorizo', 'pendiente'])
         ->and($components['schemas']['ImageConsentDecisionValue']['enum'])->toBe(['autorizo', 'no_autorizo'])
         ->and($components['schemas']['ImageConsentChannel']['enum'])->toBe(['portal', 'presencial'])
-        ->and($components['schemas']['TermsVersionKind']['enum'])->toBe(['condiciones_uso', 'consentimiento_imagen_web', 'consentimiento_imagen_redes', 'autorizacion_recogida'])
+        ->and($components['schemas']['TermsVersionKind']['enum'])->toBe(['condiciones_uso', 'consentimiento_imagen_web', 'consentimiento_imagen_redes', 'autorizacion_recogida', 'autorizacion_salida_autonoma'])
         ->and($components['schemas']['TermsVersionStatus']['enum'])->toBe(['borrador', 'publicada', 'retirada'])
         ->and($components['parameters']['ImageConsentSortParam']['schema']['enum'])->toBe(['last_decision_at', '-last_decision_at', 'state', '-state'])
         ->and($components['parameters']['TermsVersionSortParam']['schema']['enum'])->toBe(['version_number', '-version_number']);

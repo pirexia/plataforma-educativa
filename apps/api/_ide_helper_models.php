@@ -3292,6 +3292,62 @@ namespace App\Modules\Curso\Domain\Models{
 
 namespace App\Modules\FamUnit\Domain\Models{
 /**
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property string $stage
+ * @property int $min_age_years
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAgeRule newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAgeRule newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAgeRule onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAgeRule query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAgeRule withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAgeRule withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAutonomousExitAgeRule {}
+}
+
+namespace App\Modules\FamUnit\Domain\Models{
+/**
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $student_person_id
+ * @property int $guardian_student_link_id
+ * @property int $terms_version_id
+ * @property string $channel
+ * @property \Illuminate\Support\Carbon $valid_from
+ * @property \Illuminate\Support\Carbon|null $valid_until
+ * @property int $recorded_by
+ * @property \Illuminate\Support\Carbon|null $withdrawn_at
+ * @property int|null $withdrawn_by
+ * @property string|null $withdrawal_notes
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAuthorization newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAuthorization newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAuthorization onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAuthorization query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAuthorization withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AutonomousExitAuthorization withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAutonomousExitAuthorization {}
+}
+
+namespace App\Modules\FamUnit\Domain\Models{
+/**
  * REQ-FAM-UNIT/datos.md §1.1, §4 (1.14-a, `REQ-FAM-UNIT-001`). Unidad familiar: agrupa tutores y alumnado.
  *
  * @property int $id

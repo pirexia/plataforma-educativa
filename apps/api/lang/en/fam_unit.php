@@ -14,6 +14,8 @@ return [
             'texto_legal' => 'School legal texts',
             'aceptacion_condiciones' => 'Acceptances of the terms of use',
             'autorizado_recogida' => 'Persons authorised to collect a minor',
+            'salida_autonoma' => 'Authorisations for a minor to leave unaccompanied',
+            'regla_salida_autonoma' => 'Minimum ages for leaving unaccompanied',
         ],
     ],
 

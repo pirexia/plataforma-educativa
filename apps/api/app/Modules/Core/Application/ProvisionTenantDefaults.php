@@ -270,6 +270,9 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             'autorizado_recogida.leer', 'autorizado_recogida.crear', 'autorizado_recogida.actualizar', 'autorizado_recogida.eliminar',
             'entrega_menor.leer', 'entrega_menor.crear',
             'alerta_entrega.leer', 'alerta_entrega.crear', 'alerta_entrega.actualizar',
+            // `1.14c` (`REQ-PRL/permisos.md §8.7`, P1): conserjería no recibe ninguno.
+            'salida_autonoma.leer', 'salida_autonoma.crear', 'salida_autonoma.actualizar',
+            'regla_salida_autonoma.leer', 'regla_salida_autonoma.actualizar',
         ],
         'secretaria' => [
             'familia.leer', 'familia.crear', 'familia.actualizar', 'familia.eliminar',
@@ -280,10 +283,12 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             'aceptacion_condiciones.leer',
             'autorizado_recogida.leer', 'autorizado_recogida.crear', 'autorizado_recogida.actualizar', 'autorizado_recogida.eliminar',
             'entrega_menor.leer', 'alerta_entrega.leer',
+            'salida_autonoma.leer', 'salida_autonoma.crear', 'salida_autonoma.actualizar', 'regla_salida_autonoma.leer',
         ],
         'direccion' => [
             'familia.leer', 'vinculo_tutor.leer', 'revocacion_tutor.leer', 'consentimiento_imagen.leer', 'autorizado_recogida.leer',
             'entrega_menor.leer', 'alerta_entrega.leer', 'alerta_entrega.crear', 'alerta_entrega.actualizar',
+            'salida_autonoma.leer', 'regla_salida_autonoma.leer', 'regla_salida_autonoma.actualizar',
         ],
         'administrativo' => ['familia.leer', 'vinculo_tutor.leer'],
         // `1.14b-b` (`REQ-PRL/permisos.md §8.4`): conserjería consulta la lista en la puerta, registra salidas y abre alertas, y

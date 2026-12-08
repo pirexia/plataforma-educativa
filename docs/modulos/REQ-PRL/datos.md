@@ -93,7 +93,7 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 
 ### 8.10 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); la marca [DERIVADA] P6 de ese apartado también está aprobada. Sin implementar. Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/datos.md §8`.
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); la marca [DERIVADA] P6 de ese apartado también está aprobada. `§8.10.1` a `§8.10.3` implementadas (`1.14c-a`, tramo T1); `§8.10.4` sin implementar (T3). Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/datos.md §8`.
 
 #### 8.10.1 `fam_unit` · `autonomous_exit_authorizations` (tabla nueva)
 
@@ -129,7 +129,7 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 
 #### 8.10.3 `fam_unit` · `terms_versions.kind` (`OPEN-PRL-08` A; ampliación aprobada por el usuario el 2026-12-08, `ADR-092`)
 
-Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5): `ADD CONSTRAINT … NOT VALID`, `VALIDATE`, y después `DROP` del antiguo en la misma migración (ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
+Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5), conservando su nombre: `DROP CONSTRAINT` y `ADD CONSTRAINT … NOT VALID` en una misma transacción (sin ningún instante sin `CHECK`) y `VALIDATE CONSTRAINT` aparte, en la misma migración (patrón de `2026_10_30_100200`; ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
 
 #### 8.10.4 `prl` · `student_movements` (migración *expand*)
 

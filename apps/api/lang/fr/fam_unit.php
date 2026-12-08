@@ -14,6 +14,8 @@ return [
             'texto_legal' => 'Textes juridiques de l\'établissement',
             'aceptacion_condiciones' => 'Acceptations des conditions d\'utilisation',
             'autorizado_recogida' => 'Personnes autorisées à récupérer un mineur',
+            'salida_autonoma' => 'Autorisations de sortie autonome d’un mineur',
+            'regla_salida_autonoma' => 'Âges minimaux de sortie autonome',
         ],
     ],
 

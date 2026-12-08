@@ -14,6 +14,8 @@ return [
             'texto_legal' => 'Textos legales del centro',
             'aceptacion_condiciones' => 'Aceptaciones de las condiciones de uso',
             'autorizado_recogida' => 'Personas autorizadas a recoger a un menor',
+            'salida_autonoma' => 'Autorizaciones de salida autónoma de un menor',
+            'regla_salida_autonoma' => 'Edades mínimas de salida autónoma',
         ],
     ],
 

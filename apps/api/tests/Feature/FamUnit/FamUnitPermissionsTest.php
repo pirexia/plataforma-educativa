@@ -28,7 +28,9 @@ const FAM_UNIT_CODES = [
     'autorizado_recogida.actualizar', 'autorizado_recogida.crear', 'autorizado_recogida.eliminar', 'autorizado_recogida.leer',
     'consentimiento_imagen.actualizar', 'consentimiento_imagen.exportar', 'consentimiento_imagen.leer',
     'familia.actualizar', 'familia.crear', 'familia.eliminar', 'familia.leer',
+    'regla_salida_autonoma.actualizar', 'regla_salida_autonoma.leer',
     'revocacion_tutor.crear', 'revocacion_tutor.eliminar', 'revocacion_tutor.leer',
+    'salida_autonoma.actualizar', 'salida_autonoma.crear', 'salida_autonoma.leer',
     'texto_legal.actualizar', 'texto_legal.crear', 'texto_legal.eliminar', 'texto_legal.leer', 'texto_legal.publicar',
     'vinculo_tutor.actualizar', 'vinculo_tutor.crear', 'vinculo_tutor.eliminar', 'vinculo_tutor.leer',
 ];
@@ -39,7 +41,8 @@ function famCodeFilter(): Closure
     return fn ($q) => $q->where('permission_code', 'like', 'familia.%')->orWhere('permission_code', 'like', 'vinculo_tutor.%')
         ->orWhere('permission_code', 'like', 'revocacion_tutor.%')->orWhere('permission_code', 'like', 'consentimiento_imagen.%')
         ->orWhere('permission_code', 'like', 'texto_legal.%')->orWhere('permission_code', 'like', 'aceptacion_condiciones.%')
-        ->orWhere('permission_code', 'like', 'autorizado_recogida.%');
+        ->orWhere('permission_code', 'like', 'autorizado_recogida.%')
+        ->orWhere('permission_code', 'like', 'salida_autonoma.%')->orWhere('permission_code', 'like', 'regla_salida_autonoma.%');
 }
 
 /** @return list<string> permisos de familias de un rol, ordenados, con su ámbito (`código:ámbito`) */
@@ -70,7 +73,7 @@ function famRevokeAll(object $tenant): void
     });
 }
 
-test('permisos.md §2 ADR-034 §5: tras platform:sync-registry, permissions contiene exactamente los veinticuatro códigos de 1.14-a, 1.14-b, 1.14-c y 1.14b-a con el ámbito de permisos.md, sin los de custodia', function (): void {
+test('permisos.md §2 ADR-034 §5: tras platform:sync-registry, permissions contiene exactamente los veintinueve códigos de 1.14-a, 1.14-b, 1.14-c, 1.14b-a y 1.14c con el ámbito de permisos.md, sin los de custodia', function (): void {
     test()->artisan('platform:sync-registry')->assertSuccessful();
 
     $rows = Permission::query()->where('module_code', 'fam_unit')->orderBy('code')->get();
@@ -114,7 +117,7 @@ test('ADR-045 OPEN-FAM-UNIT-14: el descriptor del módulo es fam_unit, fase 1, s
 test('CA-FAM-UNIT-082 CA-PERM-134 AR-12: el nombre del módulo, la etiqueta de cada recurso y los mensajes de error existen en es, en, de y fr, y cada permiso declara su resource_label_key', function (): void {
     $keys = [
         'modules.fam_unit',
-        ...array_map(static fn (string $r): string => "fam_unit.permissions.resources.{$r}", ['familia', 'vinculo_tutor', 'revocacion_tutor', 'consentimiento_imagen', 'texto_legal', 'aceptacion_condiciones', 'autorizado_recogida']),
+        ...array_map(static fn (string $r): string => "fam_unit.permissions.resources.{$r}", ['familia', 'vinculo_tutor', 'revocacion_tutor', 'consentimiento_imagen', 'texto_legal', 'aceptacion_condiciones', 'autorizado_recogida', 'salida_autonoma', 'regla_salida_autonoma']),
         'fam_unit.family_unit.code_taken', 'fam_unit.family_unit.code_invalid', 'fam_unit.family_unit.principal_not_member', 'fam_unit.family_unit.has_members',
         'fam_unit.guardian.already_exists', 'fam_unit.guardian.not_editable', 'fam_unit.guardian.user_not_eligible', 'fam_unit.student.already_in_unit',
         'fam_unit.link.already_exists', 'fam_unit.link.self_link', 'fam_unit.link.emergency_contact_taken', 'fam_unit.link.invalid_transition',
@@ -147,7 +150,7 @@ test('CA-FAM-UNIT-082 CA-PERM-134 AR-12: el nombre del módulo, la etiqueta de c
 
     $declared = (new FamUnitServiceProvider(app()))->declaredPermissions();
 
-    expect($declared)->toHaveCount(24);
+    expect($declared)->toHaveCount(29);
 
     foreach ($declared as $permission) {
         expect($permission['resource_label_key'])->toBe("fam_unit.permissions.resources.{$permission['resource']}");
@@ -165,18 +168,20 @@ test('permisos.md §4 OPEN-FAM-UNIT-10 OPEN-FAM-UNIT-22: tenant:provision-defaul
             ...$all('familia', $crud), ...$all('vinculo_tutor', $crud), ...$all('revocacion_tutor', ['crear', 'eliminar', 'leer']),
             ...$all('consentimiento_imagen', ['actualizar', 'exportar', 'leer']), ...$all('texto_legal', [...$crud, 'publicar']),
             'aceptacion_condiciones.leer:todos', ...$all('autorizado_recogida', $crud),
+            ...$all('salida_autonoma', ['actualizar', 'crear', 'leer']), ...$all('regla_salida_autonoma', ['actualizar', 'leer']),
         ];
         sort($admin);
         $secretaria = [
             ...$all('familia', $crud), ...$all('vinculo_tutor', $crud), 'revocacion_tutor.leer:todos',
             ...$all('consentimiento_imagen', ['actualizar', 'exportar', 'leer']), 'texto_legal.leer:todos',
             'aceptacion_condiciones.leer:todos', ...$all('autorizado_recogida', $crud),
+            ...$all('salida_autonoma', ['actualizar', 'crear', 'leer']), 'regla_salida_autonoma.leer:todos',
         ];
         sort($secretaria);
 
         expect(famGrantsOf('administrador_centro'))->toBe($admin)
             ->and(famGrantsOf('secretaria'))->toBe($secretaria)
-            ->and(famGrantsOf('direccion'))->toBe(['autorizado_recogida.leer:todos', 'consentimiento_imagen.leer:todos', 'familia.leer:todos', 'revocacion_tutor.leer:todos', 'vinculo_tutor.leer:todos'])
+            ->and(famGrantsOf('direccion'))->toBe(['autorizado_recogida.leer:todos', 'consentimiento_imagen.leer:todos', 'familia.leer:todos', 'regla_salida_autonoma.actualizar:todos', 'regla_salida_autonoma.leer:todos', 'revocacion_tutor.leer:todos', 'salida_autonoma.leer:todos', 'vinculo_tutor.leer:todos'])
             ->and(famGrantsOf('administrativo'))->toBe(['familia.leer:todos', 'vinculo_tutor.leer:todos'])
             ->and(famGrantsOf('tutor_legal'))->toBe(['autorizado_recogida.leer:unidad_familiar', 'consentimiento_imagen.actualizar:unidad_familiar', 'consentimiento_imagen.leer:unidad_familiar', 'familia.leer:unidad_familiar', 'vinculo_tutor.leer:unidad_familiar']);
 
@@ -272,19 +277,19 @@ test('operacion.md §3: fam_unit:grant-permissions concede lo que falta a un cen
     famRevokeAll($tenant);
     expect(famGrantCount($tenant))->toBe(0);
 
-    // 24 (administrador) + 18 (secretaria) + 5 (direccion) + 2 (administrativo) + 5 (tutor_legal).
+    // 29 (administrador) + 22 (secretaria) + 8 (direccion) + 2 (administrativo) + 5 (tutor_legal).
     test()->artisan('fam_unit:grant-permissions')->assertSuccessful();
-    expect(famGrantCount($tenant))->toBe(54);
+    expect(famGrantCount($tenant))->toBe(66);
 
     test()->artisan('fam_unit:grant-permissions')->assertSuccessful();
-    expect(famGrantCount($tenant))->toBe(54);
+    expect(famGrantCount($tenant))->toBe(66);
 
     app(TenantContext::class)->runFor($tenant->id, function (): void {
         $custom = Role::where('code', 'rol_custom_fam')->firstOrFail();
 
         expect(PermissionRole::where('role_id', $custom->id)->pluck('permission_code')->all())->toBe(['usuario.leer'])
             ->and(famGrantsOf('tutor_legal'))->toBe(['autorizado_recogida.leer:unidad_familiar', 'consentimiento_imagen.actualizar:unidad_familiar', 'consentimiento_imagen.leer:unidad_familiar', 'familia.leer:unidad_familiar', 'vinculo_tutor.leer:unidad_familiar'])
-            ->and(famGrantsOf('direccion'))->toBe(['autorizado_recogida.leer:todos', 'consentimiento_imagen.leer:todos', 'familia.leer:todos', 'revocacion_tutor.leer:todos', 'vinculo_tutor.leer:todos']);
+            ->and(famGrantsOf('direccion'))->toBe(['autorizado_recogida.leer:todos', 'consentimiento_imagen.leer:todos', 'familia.leer:todos', 'regla_salida_autonoma.actualizar:todos', 'regla_salida_autonoma.leer:todos', 'revocacion_tutor.leer:todos', 'salida_autonoma.leer:todos', 'vinculo_tutor.leer:todos']);
     });
 
     // Una concesión previa de otro ámbito (un centro que acotó `administrativo`) no se toca ni se duplica.

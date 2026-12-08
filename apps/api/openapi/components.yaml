@@ -2495,8 +2495,9 @@ components:
         Tipo de texto legal versionado (ADR-066 §5.5, RN-FAM-UNIT-73). Los dos de imagen se gestionan desde `1.14-b`;
         `condiciones_uso` desde `1.14-c` (publicarlo activa el muro de condiciones, ADR-067); `autorizacion_recogida`
         desde `1.14b-a` (el texto que firma el tutor principal al autorizar a un tercero a recoger, RN-FAM-UNIT-85,
-        ADR-068 `L2`). Enumerado **extensible**.
-      enum: [condiciones_uso, consentimiento_imagen_web, consentimiento_imagen_redes, autorizacion_recogida]
+        ADR-068 `L2`); `autorizacion_salida_autonoma` desde `1.14c` (el texto sobre el que un tutor autoriza la salida
+        autónoma del alumno, ADR-092). Enumerado **extensible**.
+      enum: [condiciones_uso, consentimiento_imagen_web, consentimiento_imagen_redes, autorizacion_recogida, autorizacion_salida_autonoma]
       x-extensible-enum: true
 
     TermsVersionStatus:

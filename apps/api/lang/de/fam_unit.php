@@ -14,6 +14,8 @@ return [
             'texto_legal' => 'Rechtstexte der Schule',
             'aceptacion_condiciones' => 'Zustimmungen zu den Nutzungsbedingungen',
             'autorizado_recogida' => 'Zur Abholung eines Minderjährigen berechtigte Personen',
+            'salida_autonoma' => 'Genehmigungen zum selbstständigen Verlassen der Schule durch Minderjährige',
+            'regla_salida_autonoma' => 'Mindestalter für das selbstständige Verlassen der Schule',
         ],
     ],
 
