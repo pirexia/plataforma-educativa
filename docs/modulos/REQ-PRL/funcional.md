@@ -57,7 +57,7 @@ Entra en `1.14b-b`: búsqueda de alumno y lista de puerta (lectura por `Authoriz
 - **CA-PRL-008** — *Dado* una alerta abierta, *cuando* se resuelve con `no_entregado` y la hora de la llamada al principal, *entonces* queda cerrada, auditada y no reabrible por `PATCH` (`409`).
 - **CA-PRL-009** — *Dado* un usuario sin `entrega_menor.leer`/`.crear` (también un tutor con ámbito `unidad_familiar`), *entonces* `403` en lista de puerta y movimientos; *y* con `deny` en uno de sus roles, `403` (`RPERM-007`).
 - **CA-PRL-010** — *Dado* la consulta de la lista en la puerta, *entonces* pasa por la lectura auditada de `fam_unit` con finalidad `puerta` (una fila `read`) y su límite.
-- **CA-PRL-011** — *Dado* dos centros, *cuando* se ejercitan todos los *endpoints* de `prl` desde A, *entonces* nada de B (`INV-001`); *y* con `prl` descontratado, `403 module-disabled`; *y* `platform:sync-registry` registra `depends_on: ['fam_unit']`.
+- **CA-PRL-011** — *Dado* dos centros, *cuando* se ejercitan todos los *endpoints* de `prl` desde A, *entonces* nada de B (`INV-001`); *y* con `prl` descontratado, `403 module-disabled`; *y* `platform:sync-registry` registra `depends_on: ['fam_unit', 'alum']` (`ADR-092`).
 - **CA-PRL-012** *(E2E, `1.14b-c`)* — *Dado* un conserje en navegador real, *cuando* busca a un alumno, abre su lista, verifica por la foto y registra la salida, y después intenta registrar a alguien que no figura y abre la alerta, *entonces* cada paso se refleja, la foto tiene texto alternativo y los estados no dependen solo del color (WCAG 2.2 AA).
 - **CA-PRL-013** — *Dado* las claves de `prl` en `es`, *entonces* existen en `en`, `de` y `fr` (`AR-12`), y ninguna regla compara códigos de rol ni importa internos de `fam_unit` (`AR-01`, `AR-02`, `AR-08`).
 
@@ -69,7 +69,7 @@ Entra en `1.14b-b`: búsqueda de alumno y lista de puerta (lectura por `Authoriz
 
 ## Descriptor del módulo (`ADR-045`, `ADR-034 §5`)
 
-`code = 'prl'`, `name_key = 'modules.prl'`, `phase = '1'`, `depends_on = ['fam_unit']`, `essential = false`. `platform:sync-registry` lo registra y aborta si `fam_unit` no existe. Catálogo de permisos: `entrega_menor.{leer,crear}` y `alerta_entrega.{leer,crear,actualizar}` (ver `permisos.md`). *Morph map*: `student_movement` y `pickup_alert`.
+`code = 'prl'`, `name_key = 'modules.prl'`, `phase = '1'`, `depends_on = ['fam_unit', 'alum']` (`ADR-092`), `essential = false`. `platform:sync-registry` lo registra y aborta si `fam_unit` o `alum` no existen. Catálogo de permisos: `entrega_menor.{leer,crear}` y `alerta_entrega.{leer,crear,actualizar}` (ver `permisos.md`). *Morph map*: `student_movement` y `pickup_alert`.
 
 ## Decisiones de implementación de `1.14b-b`
 

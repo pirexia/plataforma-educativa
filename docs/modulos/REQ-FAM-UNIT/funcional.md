@@ -1078,7 +1078,7 @@ Cinco decisiones que cambian la estructura del producto y no puede tomar esta es
 | Tutor cuyo usuario se dio de baja en `Core` | Sigue en la lista mientras el vínculo esté activo: recoger no depende de tener cuenta (`RN-FAM-UNIT-13`) |
 | Persona de tercero borrada en `Core` | Deja de figurar (persona no viva). Hoy **no existe camino para borrar una persona sin usuario** (`ADR-068`, hecho 3): `correctUnaccounted` corrige datos, no suprime; el caso solo se da por la supresión de `1.23b` (`OPEN-068-07`) |
 | Dato de un tercero registrado mal (teléfono, apellido) | Se corrige con `PersonRegistrar::correctUnaccounted` por personal con `autorizado_recogida.actualizar`; solo si la persona **no tiene usuario** (`RN-FAM-UNIT-89`) |
-| Alumno que deja el centro (pertenencia dada de baja) | Su lista se sigue calculando por vínculos; con `1.15` se acotará a alumnado matriculado (`OPEN-FAM-UNIT-44`) |
+| Alumno que deja el centro (pertenencia dada de baja) | Su lista se sigue calculando por vínculos; desde `1.14c-a` la puerta solo atiende a personas con faceta de alumno viva, sin exigir matrícula (`ADR-092`, `OPEN-FAM-UNIT-44`) |
 | Conserje busca a un tutor revocado por su nombre | No hay búsqueda de personas en la puerta: se busca al **alumno**; el revocado simplemente no figura |
 | Dos salidas del mismo alumno el mismo día | Se registran las dos (sale a mediodía y vuelve): no es error. Una salida duplicada por reintento la evita `Idempotency-Key` |
 | `fam_unit` descontratado con `prl` contratado | Imposible por `RMOD-006`; si ocurriera, fallo en cerrado (`RN-PRL-11`) |
@@ -1149,7 +1149,7 @@ Cinco decisiones que cambian la estructura del producto y no puede tomar esta es
 | `OPEN-FAM-UNIT-41` | Sin conexión | No en `1.14b`; procedimiento de contingencia en `RUNBOOK.md`, sin listados con fotos |
 | `OPEN-FAM-UNIT-42` | Docentes que entregan en la puerta del aula | Sin siembra por defecto; el centro concede `entrega_menor.*` a un rol propio |
 | `OPEN-FAM-UNIT-43` | ¿La familia ve la foto de los terceros? | Ve nombre, relación y vigencia; la foto solo si es de un tercero que ella misma autorizó (`1.22`) |
-| `OPEN-FAM-UNIT-44` | Partición y acotar la lista a alumnado matriculado | **Aprobada 2026-10-29** la partición de §21.12; acotar en `1.15` |
+| `OPEN-FAM-UNIT-44` | Partición y acotar la lista a alumnado matriculado | **Aprobada 2026-10-29** la partición de §21.12; el acotado se hizo en `1.14c-a`, a faceta de alumno viva en vez de matriculado (`ADR-092`) |
 | `OPEN-FAM-UNIT-45` | Contradicción `REQ-TRAN-005` (bajada sola propia) frente a `ADR-032` (H7) | **Pendiente para transporte.** Que la salida/bajada autónoma sea dato de la lista maestra y `TRAN` solo la restrinja por parada. Decidir antes de especificar `TRAN`; no afecta a `1.14b`. Si se aprueba, hará falta un ADR que sustituya ese punto de `ADR-032` (`ADR-068 §10`) |
 | `OPEN-FAM-UNIT-46` | ¿Caducan los terceros por curso? | No renovar por curso (como `OPEN-FAM-UNIT-19`); `valid_until` opcional |
 | `OPEN-FAM-UNIT-47` | Almacenamiento caído en la puerta: ¿se puede entregar sin ver la foto? | Sí a quien figura, exigiendo método `documento` (la foto existe pero no se puede mostrar); no se bloquea la salida de todo el alumnado por una caída técnica (`operacion.md §12.2`) |
