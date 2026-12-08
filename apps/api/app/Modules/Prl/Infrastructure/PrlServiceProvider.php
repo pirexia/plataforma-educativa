@@ -11,8 +11,9 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * ADR-034 §2, §5 y REQ-PRL/funcional.md (paso 1.14b-b, `REQ-PRL-004`, `ADR-068 §5.1`): descubierto por
- * ModuleServiceProviderDiscovery, sin registro a mano. Declara el descriptor (`phase 1`, `depends_on ['fam_unit']`, no esencial:
- * la puerta consume la lista maestra de `fam_unit` y no se puede contratar sin ella, `RMOD-006`), el catálogo de permisos de
+ * ModuleServiceProviderDiscovery, sin registro a mano. Declara el descriptor (`phase 1`, `depends_on ['fam_unit', 'alum']`, no
+ * esencial: la puerta consume la lista maestra de `fam_unit` y, desde `1.14c`, quién es alumno de `alum` (`ADR-092` (b));
+ * no se puede contratar sin ellos, `RMOD-006`), el catálogo de permisos de
  * `permisos.md §8.2` de `REQ-PRL` —la fuente de verdad, INV-007— y el *morph map* de sus modelos auditables (`AR-06`,
  * `ADR-068 §6` `L10`); carga las migraciones del módulo (`AR-03`).
  *
@@ -45,7 +46,7 @@ class PrlServiceProvider extends ServiceProvider implements DeclaresModuleRegist
             'code' => 'prl',
             'name_key' => 'modules.prl',
             'phase' => '1',
-            'depends_on' => ['fam_unit'],
+            'depends_on' => ['fam_unit', 'alum'],
             'essential' => false,
         ];
     }
