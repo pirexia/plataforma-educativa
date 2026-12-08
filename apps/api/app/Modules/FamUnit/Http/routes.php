@@ -16,6 +16,8 @@
 // van por identidad (L1).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\FamUnit\Http\Controllers\AutonomousExitAgeRulesController;
+use App\Modules\FamUnit\Http\Controllers\AutonomousExitAuthorizationsController;
 use App\Modules\FamUnit\Http\Controllers\FamilyUnitsController;
 use App\Modules\FamUnit\Http\Controllers\FamilyUnitStudentsController;
 use App\Modules\FamUnit\Http\Controllers\GuardianLinkRevocationController;
@@ -96,4 +98,13 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:fam_unit'])-
     Route::patch('/pickup-authorizations/{publicId}', [PickupAuthorizationsController::class, 'update'])->middleware('permission:autorizado_recogida.actualizar')->name('fam-unit.pickup-authorizations.update');
     Route::post('/pickup-authorizations/{publicId}/withdrawal', [PickupAuthorizationsController::class, 'withdraw'])->middleware('permission:autorizado_recogida.eliminar')->name('fam-unit.pickup-authorizations.withdrawal');
     Route::get('/pickup-lists/{studentPersonPublicId}', [PickupListsController::class, 'show'])->middleware('permission:autorizado_recogida.leer')->name('fam-unit.pickup-lists.show');
+
+    // REQ-PRL/api.md §8.9.1 y §8.9.2 (1.14c): autorizaciones de salida autónoma y reglas de edad por etapa.
+    Route::get('/autonomous-exit-authorizations', [AutonomousExitAuthorizationsController::class, 'index'])->middleware('permission:salida_autonoma.leer')->name('fam-unit.autonomous-exit-authorizations.index');
+    Route::post('/autonomous-exit-authorizations', [AutonomousExitAuthorizationsController::class, 'store'])->middleware('permission:salida_autonoma.crear')->name('fam-unit.autonomous-exit-authorizations.store');
+    Route::get('/autonomous-exit-authorizations/{publicId}', [AutonomousExitAuthorizationsController::class, 'show'])->middleware('permission:salida_autonoma.leer')->name('fam-unit.autonomous-exit-authorizations.show');
+    Route::post('/autonomous-exit-authorizations/{publicId}/withdrawal', [AutonomousExitAuthorizationsController::class, 'withdraw'])->middleware('permission:salida_autonoma.actualizar')->name('fam-unit.autonomous-exit-authorizations.withdrawal');
+    Route::get('/autonomous-exit-age-rules', [AutonomousExitAgeRulesController::class, 'index'])->middleware('permission:regla_salida_autonoma.leer')->name('fam-unit.autonomous-exit-age-rules.index');
+    Route::put('/autonomous-exit-age-rules', [AutonomousExitAgeRulesController::class, 'update'])->middleware('permission:regla_salida_autonoma.actualizar')->name('fam-unit.autonomous-exit-age-rules.update');
+    Route::delete('/autonomous-exit-age-rules/{publicId}', [AutonomousExitAgeRulesController::class, 'destroy'])->middleware('permission:regla_salida_autonoma.actualizar')->name('fam-unit.autonomous-exit-age-rules.destroy');
 });

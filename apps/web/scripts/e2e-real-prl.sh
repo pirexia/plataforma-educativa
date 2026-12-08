@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Ejecuta los e2e de la puerta (REQ-PRL-004) contra la API real: `prl-z-authorization-real.spec.ts` (E2E-CI-d1: autorización en pantalla de conserjería y secretaría), `prl-door-api.spec.ts` (1.14b-b, HTTP) y `prl-door-real.spec.ts`
-# (1.14b-c2, CA-PRL-012, navegador; el script exporta VITE_API_URL=http://<slug>.plataforma.test:8000/api/v1 para la SPA que arranca Playwright, y se niega si ya hay otra en :5173 con otra URL): prepara DOS centros sintéticos con `fam_unit` y `prl`
-# contratados y personal con los roles predefinidos (apps/api/tests/Support/e2e-real-tenant.php setup <slug> door), lanza
+# Ejecuta los e2e de la puerta (REQ-PRL-004) contra la API real: `prl-autonomous-exit-api.spec.ts` (1.14c, E2E-1c-1, HTTP: salida
+# autónoma, en un centro propio C porque `prl-door-api` cuenta todos los movimientos de A y B), `prl-door-api.spec.ts` (1.14b-b, HTTP),
+# `prl-door-real.spec.ts` (1.14b-c2, CA-PRL-012, navegador) y `prl-z-authorization-real.spec.ts` (E2E-CI-d1: autorización en pantalla
+# de conserjería y secretaría). Para el navegador el script exporta VITE_API_URL=http://<slug A>.plataforma.test:8000/api/v1 (y se
+# niega si ya hay otra SPA en :5173 con otra URL). Prepara TRES centros sintéticos con `fam_unit`, `alum` y `prl` contratados,
+# personal con los roles predefinidos, alumnado y matrícula (apps/api/tests/Support/e2e-real-tenant.php setup <slug> door academico), lanza
 # Playwright con sus credenciales y los retira al terminar, también si falla (mismo método y mismas garantías que
 # `e2e-real-api.sh`: solo contenedores de desarrollo, solo centros que lleven la marca del script, solo datos sintéticos).
 #
@@ -22,8 +25,9 @@ API_CONTAINER="${API_CONTAINER:-plataforma-api}"
 DB_CONTAINER="${DB_CONTAINER:-plataforma-postgres}"
 SLUG_A="${E2E_TENANT_SLUG_A:-demo}"
 SLUG_B="${E2E_TENANT_SLUG_B:-demo2}"
+SLUG_C="${E2E_TENANT_SLUG_C:-demo3}"
 
-for slug in "$SLUG_A" "$SLUG_B"; do
+for slug in "$SLUG_A" "$SLUG_B" "$SLUG_C"; do
   if [[ ! "$slug" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]]; then
     echo "Slug no válido ($slug): minúsculas, dígitos y guiones, hasta 40." >&2
     exit 2
@@ -85,6 +89,7 @@ remove_tenant() {
 cleanup() {
   remove_tenant "$SLUG_A"
   remove_tenant "$SLUG_B"
+  remove_tenant "$SLUG_C"
 }
 
 # Tiempo de la retirada final (`E2E_TIEMPO ... fase=teardown`); la previa a `prepare` no se mide.
@@ -94,7 +99,7 @@ cleanup
 
 prepare() {
   local prefix="$1" slug="$2" json
-  json="$(support setup "$slug" door)"
+  json="$(support setup "$slug" door academico)"
 
   export "E2E_${prefix}_SLUG=$slug"
   export "E2E_${prefix}_ADMIN_EMAIL=$(printf '%s' "$json" | field admin_email)"
@@ -105,13 +110,16 @@ prepare() {
   e2e_enmascarar "$(printf '%s' "$json" | field admin_password)" "$(printf '%s' "$json" | field staff_password)"
   export "E2E_${prefix}_STUDENT_1=$(printf '%s' "$json" | field student_1)"
   export "E2E_${prefix}_STUDENT_2=$(printf '%s' "$json" | field student_2)"
+  export "E2E_${prefix}_STUDENT_3=$(printf '%s' "$json" | field student_3)"
+  export "E2E_${prefix}_NON_STUDENT=$(printf '%s' "$json" | field non_student)"
 }
 
 inicio=$SECONDS
 prepare A "$SLUG_A"
 prepare B "$SLUG_B"
+prepare C "$SLUG_C"
 e2e_tiempo_emitir prl setup "$inicio"
 export E2E_REAL_API=1
 
 # El código de salida de Playwright es el del guion; el informe lleva la clave `prl` (lib/e2e-informe.sh).
-e2e_tiempo_medir prl playwright e2e_playwright prl e2e/prl-door-api.spec.ts e2e/prl-door-real.spec.ts e2e/prl-z-authorization-real.spec.ts --workers=1 "$@"
+e2e_tiempo_medir prl playwright e2e_playwright prl e2e/prl-autonomous-exit-api.spec.ts e2e/prl-door-api.spec.ts e2e/prl-door-real.spec.ts e2e/prl-z-authorization-real.spec.ts --workers=1 "$@"

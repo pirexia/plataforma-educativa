@@ -7,6 +7,8 @@
  *
  * Uso: php prl-worker.php <tenantId> <operación> [argumentos…]
  *   record-exit <userPublicId> <studentPersonPublicId> <personPublicId> <idempotencyKey|->   (StudentMovementService::record)
+ *   record-autonomous <userPublicId> <studentPersonPublicId> <instante ISO>   (salida con `exit_mode = autonoma`; `CA-PRL-042`)
+ *       fija el reloj del hijo: la vigencia y la edad se evalúan con la fecha del escenario
  *   raise-alert <userPublicId> <studentPersonPublicId> <idempotencyKey|->                    (PickupAlertService::raise)
  *   record-exit-hold <userPublicId> <studentPersonPublicId> <personPublicId> <signalFile>
  *       registra la salida y, **sin confirmar**, escribe el fichero de señal y espera a que exista `<signalFile>.release` (máximo 30 s):
@@ -26,8 +28,10 @@ use App\Modules\Prl\Application\StudentMovementService;
 use App\Support\Api\ApiException;
 use App\Support\Audit\AuditActor;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 [, $tenantId, $operation] = $argv;
@@ -62,6 +66,16 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($o
                         'student_person' => $args[1], 'direction' => 'salida', 'picked_up_by' => $args[2], 'verification_method' => 'foto',
                         'delivered_by' => null, 'off_schedule' => false, 'off_schedule_reason' => null, 'notes' => null, 'corrects' => null, 'correction_reason' => null,
                     ], $user, $key($args[3]));
+
+                    return ['outcome' => 'ok', 'public_id' => $recorded['movement']->public_id, 'replayed' => $recorded['replayed']];
+
+                case 'record-autonomous':
+                    Carbon::setTestNow(Carbon::parse($args[2]));
+                    CarbonImmutable::setTestNow(CarbonImmutable::parse($args[2]));
+                    $recorded = app(StudentMovementService::class)->record([
+                        'exit_mode' => 'autonoma', 'student_person' => $args[1], 'direction' => 'salida', 'picked_up_by' => null, 'verification_method' => null,
+                        'delivered_by' => null, 'off_schedule' => false, 'off_schedule_reason' => null, 'notes' => null, 'corrects' => null, 'correction_reason' => null,
+                    ], $user, null);
 
                     return ['outcome' => 'ok', 'public_id' => $recorded['movement']->public_id, 'replayed' => $recorded['replayed']];
 

@@ -14,6 +14,7 @@ return [
     ],
 
     'movement' => [
+        'autonomous_exit_not_authorized' => 'Aucune autorisation valable ne permet à cet élève de sortir seul.',
         'person_not_authorized' => 'Cette personne ne figure pas sur la liste de récupération de cet élève : l\'élève ne peut pas lui être remis.',
         'verification_requires_document' => 'Cette personne n\'a pas de photographie enregistrée : la remise ne peut être vérifiée que par document.',
         'reason_required' => 'Un mouvement hors horaire nécessite un motif (et une note si le motif est « autre »).',
@@ -35,6 +36,9 @@ return [
     ],
 
     'validation' => [
+        'autonomous_requires_exit' => 'Seule une sortie peut être non accompagnée.',
+        'autonomous_with_pickup' => 'Une sortie non accompagnée ne comporte ni personne venant chercher l’élève ni méthode de vérification.',
+        'exit_mode_invalid' => 'Le mode de sortie indiqué n’est pas valide.',
         'required' => 'Ce champ est obligatoire.',
         'reference_invalid' => 'L\'identifiant indiqué n\'est pas valide.',
         'enum_invalid' => 'La valeur indiquée n\'est pas valide.',

@@ -74,7 +74,7 @@ Para un sujeto con ámbito `unidad_familiar`, `students_count` cuenta solo los a
 
 ### 1.7 `TermsVersion`
 
-`public_id`, `kind` (`condiciones_uso` | `consentimiento_imagen_web` | `consentimiento_imagen_redes`), `version_number`, `title`, `title_translations`, `body`, `body_translations`, `status`, `requires_reacceptance`, `published_at`, `created_at`, `updated_at`. `title`/`body` resueltos en el servidor y de solo lectura (`ADR-062 §5.4`). `kind` es inmutable tras la creación [DERIVADA: cambiarlo rompería la numeración correlativa por tipo; **aceptada por el usuario el 2026-10-27**]; `PATCH` con `kind` ⇒ `422 fam_unit.terms.kind_not_editable`.
+`public_id`, `kind` (`condiciones_uso` | `consentimiento_imagen_web` | `consentimiento_imagen_redes` | `autorizacion_recogida` | `autorizacion_salida_autonoma`), `version_number`, `title`, `title_translations`, `body`, `body_translations`, `status`, `requires_reacceptance`, `published_at`, `created_at`, `updated_at`. `title`/`body` resueltos en el servidor y de solo lectura (`ADR-062 §5.4`). `kind` es inmutable tras la creación [DERIVADA: cambiarlo rompería la numeración correlativa por tipo; **aceptada por el usuario el 2026-10-27**]; `PATCH` con `kind` ⇒ `422 fam_unit.terms.kind_not_editable`.
 
 **Texto plano (`ADR-070`)**: `title`, `body` y cada valor de `title_translations` y `body_translations` son texto plano, sin HTML ni Markdown; los saltos de línea (`\n`) son su única estructura. El servidor rechaza el marcado (`/<\s*[a-zA-Z!\/?]/u`: etiquetas, comentarios, `<!DOCTYPE`, `<![CDATA[`, `<?`) con `422 fam_unit.terms.markup_not_allowed` en `<campo>_translations.<locale>`, en `POST`, `PATCH` y `publish`; nunca lo limpia. Un `<` suelto y las referencias de carácter (`&amp;`) se admiten y se devuelven intactos. Los clientes lo pintan siempre como texto.
 
@@ -405,3 +405,47 @@ Ejemplo de recogida no prevista autorizada por teléfono (`OPEN-FAM-UNIT-35`, ap
 - **Exportaciones**: ninguna (ningún requisito la pide; un listado de terceros con fotos es la vía de fuga más grave). No se declara `exportar`.
 - **Errores nuevos** (`fam_unit.` y `prl.`, en los cuatro idiomas): `pickup.principal_required`, `pickup.text_not_published`, `pickup.text_version_invalid`, `pickup.text_version_outdated`, `pickup.person_not_eligible`, `pickup.already_exists`, `pickup.channel_requires_puntual`, `pickup.withdrawn`, `pickup.invalid_transition`, `photo.type_mismatch`, `photo.dimensions`, `errors.pickup_read_rate_limited` y `errors.pickup_person_rate_limited` (`429`; esta última, de la búsqueda por documento y del alta de personas), `pickup.not_editable` (`422`, campo de la autorización que no se edita por `PATCH`), `pickup.document_not_editable` (`422`, `document_type`/`document_number` en `PATCH /pickup-persons/{person}`); `pickup.text_version_outdated` está definido pero **no se usa** hasta el canal `portal` (`1.22`, `funcional.md §22` D-60); `prl.movement.person_not_authorized`, `prl.movement.verification_requires_document`, `prl.movement.reason_required`, `prl.alert.closed`, `prl.idempotency_mismatch`. `413`/`415` usan los tipos transversales existentes del *branding* (`ApiException::payloadTooLarge`/`unsupportedMediaType`).
 - **OpenAPI**: todas las rutas en `apps/api/openapi/paths/fam-unit.yaml` y, con `prl`, en un fichero `prl.yaml`, con enumerados extensibles (`ADR-038 §7.3`).
+
+### 8.7 Salida autónoma (`1.14c-a`, `REQ-FAM-UNIT-005`) — IMPLEMENTADA
+
+> Trasladado desde `REQ-PRL/api.md §8.9` (2026-12-08). Las referencias `RN-PRL-*`, `CA-PRL-*`, `OPEN-PRL-*` y P1-P6 son de `REQ-PRL/funcional.md`, «Paso `1.14c`».
+
+Cadena de *middleware*: `RequireAuthenticatedUser` → `module-enabled:fam_unit` → `permission:<código>`. OpenAPI en `apps/api/openapi/paths/fam-unit.yaml`.
+
+#### 8.7.1 `fam_unit`: autorizaciones de salida autónoma
+
+| Verbo y ruta | Permiso | Respuesta | Errores propios |
+|---|---|---|---|
+| `GET /autonomous-exit-authorizations?student_person=&status=` | `salida_autonoma.leer` | 200 colección, página (25 por defecto, máximo 100), orden `created_at` desc; `status` ∈ `vigente`, `retirada` | 422 |
+| `GET /autonomous-exit-authorizations/{publicId}` | `salida_autonoma.leer` | 200 `AutonomousExitAuthorization` | 404 |
+| `POST /autonomous-exit-authorizations` | `salida_autonoma.crear` | 201 | 422 `fam_unit.autonomous_exit.guardian_not_eligible` (campo `authorized_by`, cuerpo idéntico para sus tres causas), `fam_unit.autonomous_exit.student_not_eligible` (campo `student_person`, `params.reason` ∈ `not_student`, `no_stage`, `first_cycle`, `no_rule`), `fam_unit.autonomous_exit.text_not_published` (campo `terms_version`), `fam_unit.validation.*`; 409 `fam_unit.autonomous_exit.already_active` ([DERIVADA] **aprobada** 2026-12-08, P2). `params.reason`: [DERIVADA] **aprobada** 2026-12-08, P3 |
+| `POST /autonomous-exit-authorizations/{publicId}/withdrawal` | `salida_autonoma.actualizar` | 200 con `withdrawn_at`, `withdrawn_by` | 404; 409 `fam_unit.autonomous_exit.invalid_transition`; 422 (`notes` > 500) |
+
+Cuerpo de alta:
+
+```json
+{
+  "student_person": "01JB…30",
+  "authorized_by": "01JB…41",
+  "terms_version": "01JB…77",
+  "channel": "presencial",
+  "valid_from": "2026-12-09",
+  "valid_until": null
+}
+```
+
+`authorized_by` es el `public_id` del **tutor** (faceta `guardians`); el servidor resuelve su vínculo con el alumno. `valid_from` por defecto, hoy en la zona del centro; no puede ser anterior a hoy [DERIVADA, **aprobada** 2026-12-08, P4]: `422 fam_unit.autonomous_exit.valid_from_in_past` en `valid_from` (código **aprobado** por el usuario el 2026-12-08). `terms_version` es obligatorio: versión publicada de `autorizacion_salida_autonoma` (`OPEN-PRL-08` A).
+
+**Representación `AutonomousExitAuthorization`**: `public_id`, `student_person`, `student_display_name`, `authorized_by` (`public_id` del tutor) y `authorized_by_display_name`, `terms_version` (`public_id`, `version`), `channel`, `valid_from`, `valid_until`, `status` (`vigente` o `retirada`; **no** dice si hoy puede salir: eso depende de la edad y la etapa y solo lo dice la puerta), `recorded_by`, `created_at`, `withdrawn_at`, `withdrawn_by`, `withdrawal_notes`. Sin fecha de nacimiento ni etapa. Nombres resueltos por lote (`PersonDirectory`, `UserDirectory`), sin N+1.
+
+#### 8.7.2 `fam_unit`: reglas de edad
+
+| Verbo y ruta | Permiso | Respuesta | Errores propios |
+|---|---|---|---|
+| `GET /autonomous-exit-age-rules` | `regla_salida_autonoma.leer` | 200 colección sin paginar (una fila por etapa con regla) | — |
+| `PUT /autonomous-exit-age-rules` (cuerpo: `stage`, `min_age_years`) | `regla_salida_autonoma.actualizar` | 200 (crea o actualiza; idempotente por naturaleza) | 422 `fam_unit.autonomous_exit.stage_not_allowed` (`infantil`, por `OPEN-PRL-06` A, o código desconocido), `fam_unit.validation.integer_out_of_range` (`min_age_years` fuera de 1-18) |
+| `DELETE /autonomous-exit-age-rules/{publicId}` | `regla_salida_autonoma.actualizar` | 204 (borrado lógico) | 404 |
+
+Rutas cambiadas por decisión del usuario el 2026-12-08: las aprobadas (`…/{stage}`) incumplían `ADR-051`; el borrado va por el `public_id` de la regla.
+
+Representación: `public_id`, `stage`, `min_age_years`, `updated_at`, `updated_by`.

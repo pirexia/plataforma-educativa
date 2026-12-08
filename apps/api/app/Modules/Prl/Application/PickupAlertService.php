@@ -3,6 +3,7 @@
 namespace App\Modules\Prl\Application;
 
 use App\Models\User;
+use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Prl\Domain\Models\PickupAlert;
@@ -33,6 +34,7 @@ final class PickupAlertService
         private readonly PersonDirectory $people,
         private readonly TenantSettingsReader $settings,
         private readonly LockedTransaction $transaction,
+        private readonly StudentDirectory $students,
     ) {}
 
     /**
@@ -53,7 +55,8 @@ final class PickupAlertService
                 // centro o está borrado, también si lo borran concurrentemente (`api.md §8.4`).
                 $student = $this->people->lockLiveByPublicIds([$input['student_person']])[$input['student_person']] ?? null;
 
-                if ($student === null) {
+                // `RN-PRL-30`: quien no es alumno, mismo `404` y mismo camino que quien no existe.
+                if ($this->students->studentPersonIdsAmong([$student === null ? 0 : $student->id]) === [] || $student === null) {
                     throw ApiException::notFound();
                 }
 

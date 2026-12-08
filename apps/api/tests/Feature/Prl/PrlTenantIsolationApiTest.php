@@ -72,7 +72,7 @@ test('INV-001 CA-PRL-011: dos centros con datos equivalentes — desde A, ningú
     Prl::call($b['tenant'], $a['conserje'], 'get', '/student-movements')->assertStatus(401);
 });
 
-test('CA-PRL-011 RMOD-009: con prl descontratado todas las rutas responden 403 module-disabled; platform:sync-registry registra depends_on [fam_unit]', function (): void {
+test('CA-PRL-011 RMOD-009: con prl descontratado todas las rutas responden 403 module-disabled; platform:sync-registry registra depends_on [fam_unit, alum] (ADR-092)', function (): void {
     $f = Prl::doorFamily('prl-modulo');
     Prl::disableModule($f['tenant']);
 
@@ -88,9 +88,9 @@ test('CA-PRL-011 RMOD-009: con prl descontratado todas las rutas responden 403 m
 
     expect(DB::connection('pgsql_platform')->table('modules')->where('code', 'prl')->whereNull('retired_at')->exists())->toBeTrue()
         ->and($catalogued)->not->toBeNull()
-        ->and($catalogued->dependsOn)->toBe(['fam_unit'])
+        ->and($catalogued->dependsOn)->toBe(['fam_unit', 'alum'])
         ->and($catalogued->essential)->toBeFalse()
-        ->and(app(ModuleCatalog::class)->dependenciesOf('prl'))->toBe(['fam_unit']);
+        ->and(app(ModuleCatalog::class)->dependenciesOf('prl'))->toContain('fam_unit', 'alum');
 
     // Contratado de nuevo, vuelve a responder.
     app(TenantContext::class)->runFor($f['tenant']->id, function (): void {

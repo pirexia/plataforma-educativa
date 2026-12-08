@@ -14,6 +14,8 @@ return [
             'texto_legal' => 'School legal texts',
             'aceptacion_condiciones' => 'Acceptances of the terms of use',
             'autorizado_recogida' => 'Persons authorised to collect a minor',
+            'salida_autonoma' => 'Authorisations for a minor to leave unaccompanied',
+            'regla_salida_autonoma' => 'Minimum ages for leaving unaccompanied',
         ],
     ],
 
@@ -77,6 +79,16 @@ return [
         'document_not_editable' => 'The type and number of a person\'s identity document cannot be changed here.',
     ],
 
+    'autonomous_exit' => [
+        'guardian_not_eligible' => 'This guardian cannot authorise this student to leave unaccompanied: an active link with legal representation is required.',
+        'student_not_eligible' => 'An unaccompanied exit authorisation cannot be recorded for this person.',
+        'text_not_published' => 'The version given is not the published version of the unaccompanied exit authorisation text. Publish the text or use the current version.',
+        'valid_from_in_past' => 'The authorisation cannot start before today.',
+        'already_active' => 'This student already has an unaccompanied exit authorisation that has not been withdrawn.',
+        'invalid_transition' => 'The authorisation has already been withdrawn.',
+        'stage_not_allowed' => 'This stage does not allow unaccompanied exit.',
+    ],
+
     'photo' => [
         'type_mismatch' => 'The image content does not match its file extension or cannot be read.',
         'dimensions' => 'The image dimensions exceed the maximum allowed or cannot be read.',
@@ -122,6 +134,7 @@ return [
         'authorized_at_future' => 'The date and time of the authorisation cannot be in the future.',
         'reason_too_long' => 'The reason cannot exceed :max characters.',
         'text_invalid' => 'The value must be a text.',
+        'integer_out_of_range' => 'The value must be a whole number between :min and :max.',
         'text_too_long' => 'The text cannot exceed :max characters.',
         'at_least_one_field' => 'Specify at least one item to correct.',
     ],

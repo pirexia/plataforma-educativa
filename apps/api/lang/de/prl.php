@@ -14,6 +14,7 @@ return [
     ],
 
     'movement' => [
+        'autonomous_exit_not_authorized' => 'Es liegt keine gültige Erlaubnis vor, dass dieser Schüler allein gehen darf.',
         'person_not_authorized' => 'Diese Person steht nicht auf der Abholliste dieses Schülers: Der Schüler kann ihr nicht übergeben werden.',
         'verification_requires_document' => 'Für diese Person ist kein Foto hinterlegt: Die Übergabe kann nur anhand eines Dokuments überprüft werden.',
         'reason_required' => 'Eine Bewegung außerhalb der Zeiten braucht einen Grund (und eine Anmerkung, wenn der Grund „sonstiges" ist).',
@@ -35,6 +36,9 @@ return [
     ],
 
     'validation' => [
+        'autonomous_requires_exit' => 'Nur ein Verlassen der Schule kann unbegleitet sein.',
+        'autonomous_with_pickup' => 'Ein unbegleitetes Verlassen hat weder eine abholende Person noch eine Prüfmethode.',
+        'exit_mode_invalid' => 'Der angegebene Ausgangsmodus ist ungültig.',
         'required' => 'Dieses Feld ist ein Pflichtfeld.',
         'reference_invalid' => 'Die angegebene Kennung ist nicht gültig.',
         'enum_invalid' => 'Der angegebene Wert ist nicht gültig.',

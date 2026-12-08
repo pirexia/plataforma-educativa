@@ -2,6 +2,7 @@
 
 namespace App\Modules\Prl\Application;
 
+use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\FamUnit\Domain\AuthorizedPickupList;
 use App\Modules\FamUnit\Domain\PickupEntry;
@@ -23,6 +24,7 @@ final class DoorService
     public function __construct(
         private readonly AuthorizedPickupList $pickupList,
         private readonly PersonDirectory $people,
+        private readonly StudentDirectory $studentDirectory,
     ) {}
 
     /**
@@ -34,18 +36,24 @@ final class DoorService
     }
 
     /**
-     * La lista de puerta de un alumno. `404` si el alumno no existe, es de otro centro o está borrado.
+     * La lista de puerta de un alumno y si hoy puede salir solo (`RN-PRL-27`: un booleano, sin motivo, informativo). `404` si la
+     * persona no existe, es de otro centro, está borrada o no es alumno (`RN-PRL-30`), todo por el mismo camino.
      *
-     * @return list<PickupEntry>
+     * @return array{entries: list<PickupEntry>, autonomous_exit_allowed: bool}
      */
     public function pickupList(string $studentPersonPublicId): array
     {
         $student = $this->people->findByPublicId($studentPersonPublicId);
 
-        if ($student === null || $student->removed) {
+        $personId = $student === null || $student->removed ? 0 : $student->id;
+
+        if ($this->studentDirectory->studentPersonIdsAmong([$personId]) === []) {
             throw ApiException::notFound();
         }
 
-        return $this->pickupList->entriesFor($student->id, AuthorizedPickupList::PURPOSE_DOOR);
+        return [
+            'entries' => $this->pickupList->entriesFor($personId, AuthorizedPickupList::PURPOSE_DOOR),
+            'autonomous_exit_allowed' => $this->pickupList->autonomousExitFor($personId) !== null,
+        ];
     }
 }

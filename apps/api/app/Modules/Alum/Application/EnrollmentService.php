@@ -20,6 +20,7 @@ use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\ScopedQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -643,6 +644,25 @@ final class EnrollmentService
             ->where('status', 'activa')
             ->whereIn('group_id', $groupIds)
             ->select('student_id');
+    }
+
+    /**
+     * REQ-ALUM/funcional.md §7.2 (1.14c): sostiene `StudentEnrollmentDirectory`. Las matrículas `activas` vivas de esos alumnos
+     * con `enrolled_on` no posterior a `$day`, de la más antigua a la más reciente. Sin ámbito de actor: contrato interno entre
+     * módulos que solo responde por los ids que recibe.
+     *
+     * @param  list<int>  $studentIds
+     * @return Collection<int, Enrollment>
+     */
+    public function activeEnrolledBy(array $studentIds, string $day): Collection
+    {
+        return Enrollment::query()
+            ->whereIn('student_id', $studentIds)
+            ->where('status', 'activa')
+            ->whereDate('enrolled_on', '<=', $day)
+            ->orderBy('enrolled_on')
+            ->orderBy('id')
+            ->get();
     }
 
     /**

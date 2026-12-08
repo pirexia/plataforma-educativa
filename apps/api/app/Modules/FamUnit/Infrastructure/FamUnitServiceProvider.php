@@ -2,6 +2,7 @@
 
 namespace App\Modules\FamUnit\Infrastructure;
 
+use App\Modules\FamUnit\Application\AutonomousExitViewContext;
 use App\Modules\FamUnit\Application\FamilyRefs;
 use App\Modules\FamUnit\Application\FamilyUnitStudentService;
 use App\Modules\FamUnit\Application\PickupViewContext;
@@ -10,6 +11,8 @@ use App\Modules\FamUnit\Domain\FamilyMembership;
 use App\Modules\FamUnit\Domain\FamilyUnitStudents;
 use App\Modules\FamUnit\Domain\GuardianRecipients;
 use App\Modules\FamUnit\Domain\ImageConsentPolicy;
+use App\Modules\FamUnit\Domain\Models\AutonomousExitAgeRule;
+use App\Modules\FamUnit\Domain\Models\AutonomousExitAuthorization;
 use App\Modules\FamUnit\Domain\Models\FamilyUnit;
 use App\Modules\FamUnit\Domain\Models\FamilyUnitStudent;
 use App\Modules\FamUnit\Domain\Models\Guardian;
@@ -19,6 +22,7 @@ use App\Modules\FamUnit\Domain\Models\PickupAuthorization;
 use App\Modules\FamUnit\Domain\Models\PickupPhoto;
 use App\Modules\FamUnit\Domain\Models\TermsAcceptance;
 use App\Modules\FamUnit\Domain\Models\TermsVersion;
+use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Modules\FamUnit\Infrastructure\Console\PurgeOrphanPickupPhotosCommand;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -37,7 +41,8 @@ use Illuminate\Support\ServiceProvider;
  * hace algo. `1.14-a`: `familia`, `vinculo_tutor`, `revocacion_tutor`. `1.14-b`: `consentimiento_imagen` y `texto_legal`
  * (`ADR-066`, `OPEN-066-03`: el recurso de las versiones de texto legal se llama `texto_legal`). `1.14-c`:
  * `aceptacion_condiciones` (`funcional.md §15`, D-6) y el muro de condiciones de uso (`ADR-067`). `1.14b-a`:
- * `autorizado_recogida` (`ADR-068`, `permisos.md §8`).
+ * `autorizado_recogida` (`ADR-068`, `permisos.md §8`). `1.14c`: `salida_autonoma` y `regla_salida_autonoma`
+ * (`REQ-PRL/permisos.md §8.7`).
  */
 class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRegistry
 {
@@ -56,6 +61,11 @@ class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRe
         $this->app->bind(ImageConsentPolicy::class, EloquentImageConsentPolicy::class);
         // ADR-068 §5.5 (1.14b-a): la lista maestra de recogida. Sin memoización entre llamadas ni caché (`RN-FAM-UNIT-81`).
         $this->app->bind(AuthorizedPickupList::class, EloquentAuthorizedPickupList::class);
+        // 1.14c: precarga de las representaciones de las autorizaciones de salida autónoma, por petición.
+        $this->app->scoped(AutonomousExitViewContext::class);
+        // REQ-PRL «Paso 1.14c» §7: sin implementación de `alum`, el puerto de etapa falla en cerrado. `bindIf`: no pisa la de
+        // `alum` registre antes o después.
+        $this->app->bindIf(StudentStageReader::class, AbsentStudentStageReader::class);
     }
 
     public function boot(): void
@@ -79,6 +89,9 @@ class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRe
             // ADR-068 §6 `L10` (1.14b-a): alias estables (ADR-034 §3).
             'pickup_photo' => PickupPhoto::class,
             'pickup_authorization' => PickupAuthorization::class,
+            // 1.14c (REQ-PRL/datos.md §8.10.1, §8.10.2).
+            'autonomous_exit_authorization' => AutonomousExitAuthorization::class,
+            'autonomous_exit_age_rule' => AutonomousExitAgeRule::class,
         ]);
 
         // permisos.md §3.1 (`ADR-044 §3.4`): `unidad_familiar` sobre los recursos propios del módulo.
@@ -187,6 +200,22 @@ class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRe
                 'resource_label_key' => 'fam_unit.permissions.resources.autorizado_recogida',
                 'applicable_scopes' => $scopes,
             ];
+        }
+
+        // `salida_autonoma` y `regla_salida_autonoma` (1.14c, REQ-PRL/permisos.md §8.7): quién gestiona las autorizaciones y quién
+        // fija las edades. Solo `todos` (la familia llega en `1.22`); sin `exportar` ni `importar`, sin borrado (la autorización
+        // es evidencia; la regla se borra con `actualizar`), ninguno de categoría especial.
+        foreach (['salida_autonoma' => ['leer', 'crear', 'actualizar'], 'regla_salida_autonoma' => ['leer', 'actualizar']] as $resource => $actions) {
+            foreach ($actions as $action) {
+                $permissions[] = [
+                    'code' => "{$resource}.{$action}",
+                    'resource' => $resource,
+                    'action' => $action,
+                    'is_special_category' => false,
+                    'resource_label_key' => "fam_unit.permissions.resources.{$resource}",
+                    'applicable_scopes' => ['todos'],
+                ];
+            }
         }
 
         return $permissions;

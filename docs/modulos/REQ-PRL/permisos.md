@@ -58,3 +58,9 @@ Un rol con estos permisos en un ámbito distinto de `todos` (p. ej. insertado a 
 - **Defensa en profundidad de privilegios del motor**: `REVOKE DELETE` en `pickup_alerts` (`datos.md §8.9`). Es un cambio de `GRANT`: uno de los motivos de la clasificación **crítica**.
 - **`delivered_by`** (`OPEN-PRL-03`): **no implementado, quedó en C** (`Core\Domain` no ofrece comprobar el permiso de otro usuario). La alternativa A (no aplicada) era que `prl` comprobara que el usuario indicado como «quién entrega» tiene `entrega_menor.crear` (permiso, nunca rol, `AR-08`), por una interfaz de `Core\Domain` existente; si no existe esa interfaz, no se amplía `Core` para esto y se queda como está.
 - **Tests de denegación** que siguen exigidos: `CA-PRL-009` (sin permiso, `deny`) y `CA-PRL-011` (aislamiento entre centros) se repiten sobre los dos `POST` tras el cambio (`CA-PRL-035`).
+
+### 8.7 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
+
+> Los recursos `salida_autonoma` y `regla_salida_autonoma`, su catálogo, matriz, siembra y MFA son de `fam_unit`: `REQ-FAM-UNIT/permisos.md §8.5`.
+
+- **La salida autónoma no necesita permiso nuevo en `prl`**: la registra `entrega_menor.crear` (ámbito `todos`); el indicador lo lee `entrega_menor.leer`. Conserjería no recibe permisos de `fam_unit`.

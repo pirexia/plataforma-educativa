@@ -78,3 +78,27 @@ El servidor resuelve `basis` y la referencia (vínculo o autorización) con `Aut
 **Respuesta nueva (`OPEN-PRL-04` A, aprobada)** [DERIVADA]: `503` con `Retry-After: 1` y error `prl.errors.busy` (sin campo) cuando no se obtiene el bloqueo en `prl.lock_timeout_ms` o se agotan los reintentos por interbloqueo. No se escribe nada; una repetición con la misma `Idempotency-Key` se trata como petición nueva. Se documenta en `apps/api/openapi/paths/prl.yaml` para los dos `POST`, y la clave en `lang/{es,en,de,fr}/prl.php`.
 
 **`delivered_by`** (`OPEN-PRL-03`): **no implementado** (`OPEN-PRL-03` quedó en C); la alternativa A habría sido `422 prl.validation.delivered_by_not_permitted` (campo `delivered_by`) cuando el usuario indicado no tiene `entrega_menor.crear`.
+
+### 8.9 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
+
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); las marcas [DERIVADA] P2 a P5 que se citan abajo también están aprobadas. `§8.9.1` y `§8.9.2` implementadas (`1.14c-a`, tramo T2; OpenAPI en `apps/api/openapi/paths/fam-unit.yaml`); `§8.9.3` implementada (tramos T3a y T3b; `autonomous_exit_authorization` la resuelve `AuthorizedPickupList::autonomousExitPublicIds()`, `funcional.md` «Paso `1.14c`» §7). Convenciones de `ADR-038`: prefijo `/api/v1`, `public_id` en rutas y cuerpos, errores con `errors[].code` y `params`, cursor o página según tabla. Cadena de *middleware* de cada ruta: `RequireAuthenticatedUser` → `module-enabled:<módulo>` → `permission:<código>` (`AR-07a`, `AR-07b`). Todos los permisos nuevos son de ámbito `todos` (sin entrada nueva en `AR-10`). Las rutas de `fam_unit` están en `REQ-FAM-UNIT/api.md §8.7`.
+
+#### 8.9.1 `fam_unit`: autorizaciones de salida autónoma
+
+> Trasladado a `REQ-FAM-UNIT/api.md §8.7.1`.
+
+#### 8.9.2 `fam_unit`: reglas de edad
+
+> Trasladado a `REQ-FAM-UNIT/api.md §8.7.2`.
+
+#### 8.9.3 `prl`: cambios
+
+| *Endpoint* | Cambio |
+|------------|--------|
+| `POST /student-movements` | Campo nuevo **opcional** `exit_mode` ∈ `acompanada` (por defecto) / `autonoma`. Con `autonoma`: `direction` debe ser `salida` (`422 prl.validation.autonomous_requires_exit`), `picked_up_by` y `verification_method` deben faltar (`422 prl.validation.autonomous_with_pickup`); recomprobación con bloqueo (`RN-PRL-26`, `-28`); no autorizado ⇒ `422 prl.movement.autonomous_exit_not_authorized` (campo `exit_mode`, cuerpo único). Persona que no es alumno ⇒ `422 prl.validation.student_not_found` (`RN-PRL-30`). Sin `exit_mode`, idéntico a `1.14b` |
+| `GET /door/students?q=` | Universo: intersección de las personas con **faceta de alumno viva** (`OPEN-PRL-07` A, `ADR-092`) con las que tienen pertenencia viva a una unidad familiar o algún vínculo vivo (activo o revocado) como alumno (`OPEN-068-06`) |
+| `GET /door/students/{studentPersonPublicId}/pickup-list` | `meta.autonomous_exit_allowed` (booleano); `404` si la persona no es alumno |
+| `POST /pickup-alerts` | `404` si la persona no es alumno |
+| `GET /student-movements[/{id}]` | `StudentMovement.basis` puede valer `autonoma`, con `picked_up_by` y `verification_method` nulos y `autonomous_exit_authorization` (`public_id` de la autorización que la respalda, también si después se retira; `null` en cualquier otro movimiento) [DERIVADA, **aprobada** 2026-12-08, P5: la representación sigue sin exponer las referencias internas de `DP-7`; esta sí, porque no es un dato judicial y la familia la firmó] |
+
+Errores nuevos de `prl` (y sus claves en `lang/{es,en,de,fr}/prl.php`): `prl.movement.autonomous_exit_not_authorized`, `prl.validation.autonomous_requires_exit`, `prl.validation.autonomous_with_pickup`, `prl.validation.exit_mode_invalid`. Respuestas transitorias sin cambio: `503 prl.errors.busy` (`OPEN-PRL-04`), `429` (cupo). OpenAPI en `apps/api/openapi/paths/prl.yaml` y `fam-unit.yaml`, con los esquemas nuevos en `components.yaml`.

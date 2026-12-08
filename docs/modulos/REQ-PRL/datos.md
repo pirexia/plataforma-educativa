@@ -90,3 +90,44 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 - **Implementado en T1 (`2026_11_04_100100_harden_pickup_alerts_and_student_movements.php`; difiere en el detalle de lo propuesto)**: el disparador usa SQLSTATE `23001` (`restrict_violation`) y su función es `app.assert_pickup_alert_not_closed()` (esquema `app`, como `ADR-057`); el `UNIQUE (tenant_id, student_person_id, id)` es el índice único `student_movements_tenant_student_id_unique` (no una restricción con nombre, precedente de `guardians_tenant_unit_id_unique`) y el índice de la FK es `student_movements_tenant_student_corrects_idx`; la FK se llama `student_movements_corrects_same_student_foreign`. La migración es `$withinTransaction = false` con `CREATE … CONCURRENTLY`, `lock_timeout` de 5 s y pasos idempotentes (reintentable). Tests: `CA-PRL-031` a `-033` en `tests/Feature/Prl/PrlSchemaTest.php` y `CA-PRL-032` (tres roles) y `-034` (ida y vuelta con datos) en `tests/Concurrency/PrlConcurrencyTest.php` (necesitan datos confirmados: las otras sesiones no ven la transacción del test).
 - **Privilegios del bloqueo**: `SELECT … FOR SHARE` exige privilegio `UPDATE` sobre la tabla bloqueada y aplica las políticas RLS de `UPDATE`. El implementador comprueba que `plataforma_app` los tiene sobre `people` y sobre cada tabla de `fam_unit` que bloquee `grantForLocked`; **si falta alguno, para y lo reporta**. Comprobado en T2: `plataforma_app` tiene `UPDATE` sobre `people` y las cuatro tablas de `fam_unit` bloqueadas, sin `GRANT` nuevo (`funcional.md`, «Implementación del tramo T2») (conceder un `GRANT` no está en esta especificación).
 - **Índices**: ninguno nuevo salvo el que exija `AR-16` para la FK compuesta; el bloqueo usa las mismas consultas que `grantFor` y `findByPublicId`.
+
+### 8.10 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
+
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); la marca [DERIVADA] P6 de ese apartado también está aprobada. `§8.10.1` a `§8.10.3` implementadas (`1.14c-a`, tramo T1); `§8.10.4` implementada (tramo T3a, `2026_12_08_100400`; `CHECK` nuevos `student_movements_{basis_v2,exit_shape,person_basis_method_v2,basis_reference_v2}_check`). Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` están en `REQ-FAM-UNIT/datos.md §8.10`.
+
+#### 8.10.1 `fam_unit` · `autonomous_exit_authorizations`
+
+> Trasladado a `REQ-FAM-UNIT/datos.md §8.10.1`.
+
+#### 8.10.2 `fam_unit` · `autonomous_exit_age_rules`
+
+> Trasladado a `REQ-FAM-UNIT/datos.md §8.10.2`.
+
+#### 8.10.3 `fam_unit` · `terms_versions.kind`
+
+> Trasladado a `REQ-FAM-UNIT/datos.md §8.10.3`.
+
+#### 8.10.4 `prl` · `student_movements` (migración *expand*)
+
+| Cambio | Detalle |
+|--------|---------|
+| Columna `autonomous_exit_authorization_id` `bigint NULL` | FK compuesta `(tenant_id, autonomous_exit_authorization_id) → autonomous_exit_authorizations (tenant_id, id)`, `NO ACTION`, `NOT VALID` + `VALIDATE`; índice completo de `AR-16` con `CREATE INDEX CONCURRENTLY` (`$withinTransaction = false`, `lock_timeout`, pasos idempotentes, patrón de `§8.9`). Como las demás referencias, es **evidencia**, no copia del estado (`CA-068-07`) |
+| `basis` | El `CHECK` admite además `autonoma` |
+| `CHECK` de salida | Sustituye «`salida ⇒ picked_up_by_person_id IS NOT NULL`» por: `direction = 'entrada'` **o** (persona que recoge presente y `autonomous_exit_authorization_id` nulo) **o** (`basis = 'autonoma'`, `autonomous_exit_authorization_id` presente, persona que recoge, método, vínculo y autorización de recogida nulos) |
+| `CHECK` «persona, base y método juntos o ninguno» y «base coherente con la referencia» | Se reescriben para admitir `basis = 'autonoma'` sin persona ni método y con la referencia nueva |
+| Orden | Añadir los `CHECK` nuevos `NOT VALID`, `VALIDATE` (todas las filas de `1.14b` cumplen) y **después** `DROP` de los antiguos, en la misma migración: relajar una restricción es compatible con la versión anterior, que siempre escribe persona que recoge |
+
+- `student_movements_basis_reference_v2_check`, además de admitir `autonoma`, **endurece**: rechaza un `basis` nulo con alguna referencia, que el `CHECK` antiguo daba por bueno (expresión `NULL`). Es compatible: la versión anterior nunca escribe una referencia sin `basis`.
+- La tabla sigue siendo de solo anexar (`REVOKE UPDATE, DELETE`, disparador de `tenantTableAppendOnly()`): añadir una columna nula y restricciones no modifica filas.
+- **`down()`**: se **niega** si existe alguna fila con `basis = 'autonoma'` (evidencia; volver al `CHECK` antiguo la haría inválida); sin ellas, restablece los `CHECK` antiguos y quita la columna.
+- **Política de auditoría** de `StudentMovement` sin cambios; la columna nueva es un id (registrado como los demás ids de referencia).
+
+#### 8.10.5 Índices y consultas
+
+| Índice | Consulta |
+|--------|----------|
+| Único parcial de `8.10.1` | Autorización vigente de un alumno (`autonomousExitFor`, una consulta junto con el vínculo y la regla) |
+| Único parcial de `8.10.2` | Regla de una etapa |
+| `AR-16` de cada FK compuesta | Integridad y borrado |
+
+`autonomousExitFor` compone en **una** consulta de `fam_unit` la autorización, el vínculo del autorizante y la regla de la etapa; la etapa (puerto) y la fecha de nacimiento (`Core`) son dos llamadas más, por lotes. Sin N+1 en la lista de puerta (un solo alumno por petición).

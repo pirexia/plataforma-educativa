@@ -14,6 +14,7 @@ return [
     ],
 
     'movement' => [
+        'autonomous_exit_not_authorized' => 'No consta una autorización vigente para que este alumno salga solo.',
         'person_not_authorized' => 'Esa persona no figura en la lista de recogida de este alumno: no se le puede entregar.',
         'verification_requires_document' => 'Esta persona no tiene fotografía registrada: la entrega solo puede verificarse por documento.',
         'reason_required' => 'Un movimiento fuera de horario necesita un motivo (y una nota si el motivo es «otro»).',
@@ -35,6 +36,9 @@ return [
     ],
 
     'validation' => [
+        'autonomous_requires_exit' => 'Solo una salida puede ser autónoma.',
+        'autonomous_with_pickup' => 'Una salida autónoma no lleva persona que recoge ni método de verificación.',
+        'exit_mode_invalid' => 'El modo de salida indicado no es válido.',
         'required' => 'Este campo es obligatorio.',
         'reference_invalid' => 'El identificador indicado no es válido.',
         'enum_invalid' => 'El valor indicado no es válido.',

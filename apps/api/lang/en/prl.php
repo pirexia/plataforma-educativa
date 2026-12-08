@@ -14,6 +14,7 @@ return [
     ],
 
     'movement' => [
+        'autonomous_exit_not_authorized' => 'There is no valid authorisation for this student to leave on their own.',
         'person_not_authorized' => 'This person is not on this student\'s pickup list: the student cannot be released to them.',
         'verification_requires_document' => 'This person has no photograph on record: the release can only be verified by document.',
         'reason_required' => 'An off-schedule movement needs a reason (and a note if the reason is "other").',
@@ -35,6 +36,9 @@ return [
     ],
 
     'validation' => [
+        'autonomous_requires_exit' => 'Only an exit can be unaccompanied.',
+        'autonomous_with_pickup' => 'An unaccompanied exit has no collecting person and no verification method.',
+        'exit_mode_invalid' => 'The exit mode is not valid.',
         'required' => 'This field is required.',
         'reference_invalid' => 'The identifier provided is not valid.',
         'enum_invalid' => 'The value provided is not valid.',

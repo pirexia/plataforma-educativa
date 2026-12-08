@@ -1655,3 +1655,202 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/autonomous-exit-authorizations:
+    get:
+      operationId: listAutonomousExitAuthorizations
+      summary: Lista las autorizaciones de salida autónoma
+      description: >
+        Permiso `salida_autonoma.leer` (ámbito `todos`). Filtros `student_person` (uno o varios `public_id`) y `status`
+        (`vigente`, `retirada`). Orden `created_at` descendente. `status` **no** dice si hoy puede salir. No escribe fila
+        de auditoría de lectura (RN-PRL-31).
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - name: student_person
+          in: query
+          style: form
+          explode: false
+          schema: { type: array, items: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - name: status
+          in: query
+          style: form
+          explode: false
+          schema: { type: array, items: { $ref: '../components.yaml#/components/schemas/AutonomousExitStatus' } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema: 
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/AutonomousExitAuthorization' } }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createAutonomousExitAuthorization
+      summary: Registra una autorización de salida autónoma
+      description: >
+        Permiso `salida_autonoma.crear` (ámbito `todos`). La registra el centro a partir del documento firmado por un tutor
+        con vínculo `activo` y representación legal sobre el alumno; si no, `422 autonomous_exit.guardian_not_eligible`
+        con el mismo cuerpo para todas las causas (RN-PRL-21). `422 autonomous_exit.student_not_eligible` con
+        `params.reason` (`not_student`, `no_stage`, `first_cycle`, `no_rule`); la edad no se exige al crear (RN-PRL-25).
+        `422 autonomous_exit.text_not_published` si `terms_version` no es la versión publicada del texto
+        `autorizacion_salida_autonoma`. `valid_from` (defecto: hoy en la zona del centro) no puede ser anterior a hoy
+        (`422 autonomous_exit.valid_from_in_past`). Una sin retirar por alumno: `409 autonomous_exit.already_active`.
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [student_person, authorized_by, terms_version, channel]
+              properties:
+                student_person: { $ref: '../components.yaml#/components/schemas/PublicId' }
+                authorized_by: { $ref: '../components.yaml#/components/schemas/PublicId' }
+                terms_version: { $ref: '../components.yaml#/components/schemas/PublicId' }
+                channel: { $ref: '../components.yaml#/components/schemas/AutonomousExitChannel' }
+                valid_from: { type: string, format: date }
+                valid_until: { type: [string, 'null'], format: date }
+      responses:
+        '201':
+          description: La autorización creada
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AutonomousExitAuthorization' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/autonomous-exit-authorizations/{publicId}:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema: { $ref: '../components.yaml#/components/schemas/PublicId' }
+    get:
+      operationId: getAutonomousExitAuthorization
+      summary: Detalle de una autorización de salida autónoma
+      description: >
+        Permiso `salida_autonoma.leer`. `404` si no existe o es de otro centro.
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: La autorización
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AutonomousExitAuthorization' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/autonomous-exit-authorizations/{publicId}/withdrawal:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema: { $ref: '../components.yaml#/components/schemas/PublicId' }
+    post:
+      operationId: withdrawAutonomousExitAuthorization
+      summary: Retira una autorización de salida autónoma
+      description: >
+        Permiso `salida_autonoma.actualizar`. Inmediata e irreversible; no borra la fila (RN-PRL-23). Una segunda retirada
+        es `409 autonomous_exit.invalid_transition`. Se audita sin el motivo libre.
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes: { type: [string, 'null'], maxLength: 500 }
+      responses:
+        '200':
+          description: La autorización retirada
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AutonomousExitAuthorization' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/autonomous-exit-age-rules:
+    get:
+      operationId: listAutonomousExitAgeRules
+      summary: Lista las edades mínimas de salida autónoma
+      description: >
+        Permiso `regla_salida_autonoma.leer`. Sin paginar: una fila por etapa con regla. Sin regla, nadie de esa etapa sale solo.
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Las reglas
+          content:
+            application/json:
+              schema: 
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/AutonomousExitAgeRule' } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+    put:
+      operationId: putAutonomousExitAgeRule
+      summary: Crea o actualiza la edad mínima de una etapa
+      description: >
+        Permiso `regla_salida_autonoma.actualizar`. `infantil` o un código desconocido: `422 autonomous_exit.stage_not_allowed`
+        (OPEN-PRL-06); la etapa va en el cuerpo. `min_age_years` entero de 1 a 18. Responde `200` tanto al crear como al actualizar.
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage, min_age_years]
+              properties:
+                stage: { $ref: '../components.yaml#/components/schemas/AutonomousExitStage' }
+                min_age_years: { type: integer, minimum: 1, maximum: 18 }
+      responses:
+        '200':
+          description: La regla
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AutonomousExitAgeRule' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/autonomous-exit-age-rules/{publicId}:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema: { type: string }
+    delete:
+      operationId: deleteAutonomousExitAgeRule
+      summary: Borra la edad mínima de una etapa
+      description: >
+        Permiso `regla_salida_autonoma.actualizar`. Borrado lógico: desde la petición siguiente nadie de esa etapa sale solo.
+      tags: ['FamUnit / Salida autónoma']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '204': { description: Borrada }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }

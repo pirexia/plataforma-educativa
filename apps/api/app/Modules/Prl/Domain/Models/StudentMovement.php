@@ -15,7 +15,8 @@ use App\Support\Tenancy\AppendOnlyModel;
  * una entrada o una salida con quién recoge, con qué base figuraba y cómo se verificó. **Inmutable**
  * (`AppendOnlyModel` y `REVOKE UPDATE, DELETE` en el motor, `CA-PRL-004`): un error se corrige con otro movimiento que
  * lo referencia (`corrects_movement_id`). No guarda personas autorizadas ni el estado de una autorización (`RN-PRL-01`):
- * `basis` y las dos referencias son evidencia de lo que `AuthorizedPickupList` dijo en la transacción.
+ * `basis` y las tres referencias son evidencia de lo que `AuthorizedPickupList` dijo en la transacción
+ * (una salida autónoma lleva `basis = autonoma` y la autorización, sin persona ni método, `1.14c`).
  *
  * ADR-035: `Selective`. Se registran los códigos y marcas (dirección, fuera de horario y su motivo, base, método de
  * verificación, instante); las claves foráneas a alumno, persona, vínculo, autorización y usuarios, las notas, el motivo de
@@ -48,6 +49,16 @@ class StudentMovement extends AppendOnlyModel implements Auditable
     public const VERIFICATION_METHODS = [self::VERIFICATION_PHOTO, self::VERIFICATION_DOCUMENT, self::VERIFICATION_PHOTO_AND_DOCUMENT];
 
     public const NOTES_MAX_LENGTH = 500;
+
+    /** `api.md §8.9.3`: `exit_mode` del cuerpo; no es una columna. */
+    public const EXIT_ACCOMPANIED = 'acompanada';
+
+    public const EXIT_AUTONOMOUS = 'autonoma';
+
+    public const EXIT_MODES = [self::EXIT_ACCOMPANIED, self::EXIT_AUTONOMOUS];
+
+    /** `basis` de una salida autónoma (`RN-PRL-26`); las demás bases son las de `PickupBasis`. */
+    public const BASIS_AUTONOMOUS = 'autonoma';
 
     protected $table = 'student_movements';
 

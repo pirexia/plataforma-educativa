@@ -36,6 +36,12 @@ final class PrlErrors
         return self::invalid('picked_up_by', 'prl.movement.person_not_authorized');
     }
 
+    /** `RN-PRL-26`/`CA-PRL-040`: **un solo** cuerpo para todos los motivos de `RN-PRL-24` (no revela ninguno). */
+    public static function autonomousExitNotAuthorized(): ApiException
+    {
+        return self::invalid('exit_mode', 'prl.movement.autonomous_exit_not_authorized');
+    }
+
     /**
      * `RN-PRL-16`, `OPEN-PRL-04` A (`1.14b-d1`): no se obtuvo el bloqueo en `prl.lock_timeout_ms` o se agotaron los reintentos
      * por interbloqueo. Condición transitoria, no un conflicto del cuerpo: `503` con `Retry-After: 1` y el código `prl.errors.busy`

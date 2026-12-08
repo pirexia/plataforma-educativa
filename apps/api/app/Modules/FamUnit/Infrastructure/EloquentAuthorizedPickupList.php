@@ -3,14 +3,18 @@
 namespace App\Modules\FamUnit\Infrastructure;
 
 use App\Modules\Core\Domain\PersonDirectory;
+use App\Modules\FamUnit\Application\AutonomousExitEligibility;
 use App\Modules\FamUnit\Application\FamilyUnitStudentService;
 use App\Modules\FamUnit\Application\GuardianLinkService;
 use App\Modules\FamUnit\Application\PickupListReader;
 use App\Modules\FamUnit\Application\PickupListService;
 use App\Modules\FamUnit\Domain\AuthorizedPickupList;
+use App\Modules\FamUnit\Domain\AutonomousExitGrant;
+use App\Modules\FamUnit\Domain\Models\AutonomousExitAuthorization;
 use App\Modules\FamUnit\Domain\PickupBasis;
 use App\Modules\FamUnit\Domain\PickupGrant;
 use App\Modules\FamUnit\Domain\StudentMatch;
+use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Support\Modules\ModuleAvailability;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -32,6 +36,8 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
         private readonly FamilyUnitStudentService $students,
         private readonly GuardianLinkService $links,
         private readonly ModuleAvailability $modules,
+        private readonly AutonomousExitEligibility $autonomousExit,
+        private readonly StudentStageReader $stages,
     ) {}
 
     public function isAuthorized(int $personId, int $studentPersonId): bool
@@ -82,6 +88,29 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
         return $this->grantFor($personId, $studentPersonId);
     }
 
+    public function autonomousExitFor(int $studentPersonId): ?AutonomousExitGrant
+    {
+        return $this->autonomousExit->grant($studentPersonId);
+    }
+
+    public function autonomousExitForLocked(int $studentPersonId): ?AutonomousExitGrant
+    {
+        if (DB::transactionLevel() < 1) {
+            throw new LogicException('autonomousExitForLocked() exige una transacción abierta: un bloqueo sin transacción no protege nada.');
+        }
+
+        return $this->autonomousExit->grantLocked($studentPersonId);
+    }
+
+    public function autonomousExitPublicIds(array $authorizationIds): array
+    {
+        if ($authorizationIds === [] || ! $this->modules->isEnabled('fam_unit')) {
+            return [];
+        }
+
+        return AutonomousExitAuthorization::query()->whereIn('id', $authorizationIds)->pluck('public_id', 'id')->all();
+    }
+
     public function entriesFor(int $studentPersonId, string $purpose): array
     {
         return $this->reader->read($studentPersonId, $purpose);
@@ -113,7 +142,9 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
             return [];
         }
 
-        $universe = array_values(array_unique([...$this->students->memberStudentIds(), ...$this->links->linkedStudentIds()]));
+        // `ADR-092` (a), `RN-PRL-30`: solo quien tiene faceta de alumno viva. Se acota el universo **antes** de buscar, para que el
+        // límite no oculte alumnos detrás de quien no lo es. Sin `alum`, vacío (fallo en cerrado).
+        $universe = $this->stages->studentsAmong(array_values(array_unique([...$this->students->memberStudentIds(), ...$this->links->linkedStudentIds()])));
         $found = $this->people->searchByNameAmong($term, $universe, $limit);
         $codes = $this->students->unitCodesOfStudents(array_map(static fn ($ref): int => $ref->id, $found));
 

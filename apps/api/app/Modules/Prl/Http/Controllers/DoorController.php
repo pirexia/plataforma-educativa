@@ -26,12 +26,12 @@ class DoorController extends PrlController
 
     public function pickupList(Request $request, string $studentPersonPublicId, DoorService $door): JsonResponse
     {
-        $entries = $door->pickupList($studentPersonPublicId);
+        ['entries' => $entries, 'autonomous_exit_allowed' => $autonomousExitAllowed] = $door->pickupList($studentPersonPublicId);
 
         return response()->json([
             'data' => DoorPickupEntryResource::collection($entries)->resolve($request),
             // El protocolo mínimo del producto siempre existe (`OPEN-FAM-UNIT-40`): la alerta lo muestra al abrirse.
-            'meta' => ['as_of' => now()->toIso8601ZuluString(), 'protocol_available' => true],
+            'meta' => ['as_of' => now()->toIso8601ZuluString(), 'protocol_available' => true, 'autonomous_exit_allowed' => $autonomousExitAllowed],
         ])->header('Cache-Control', 'no-store');
     }
 }

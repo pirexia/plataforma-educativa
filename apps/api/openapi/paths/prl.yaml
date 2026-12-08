@@ -9,9 +9,9 @@ paths:
       summary: Busca alumnos por el comienzo de su nombre (puerta)
       description: >
         Permiso `entrega_menor.leer`. `q` de 2 a 100 caracteres (`422` fuera de ese rango). Devuelve como máximo 20, sin
-        paginar, por coincidencia de prefijo y después por nombre. Universo previo a `1.15` (OPEN-068-06): toda persona con
-        pertenencia viva a una unidad familiar o con algún vínculo vivo (activo o revocado) como alumno. No es un directorio
-        de personas. Sin auditoría de lectura (no devuelve fotografía ni documento).
+        paginar, por coincidencia de prefijo y después por nombre. Universo (OPEN-068-06, ADR-092): personas **con faceta de
+        alumno viva** que además tienen pertenencia viva a una unidad familiar o algún vínculo vivo (activo o revocado) como
+        alumno. No es un directorio de personas. Sin auditoría de lectura (no devuelve fotografía ni documento).
       tags: ['Prl / Puerta']
       security: [{ SessionCookie: [] }]
       parameters:
@@ -54,7 +54,8 @@ paths:
         con vínculo activo, terceros con autorización permanente vigente y puntuales de hoy, menos toda persona con acceso
         revocado. Las URLs de fotografía son firmadas, de caducidad corta, y se generan en cada respuesta
         (`Cache-Control: no-store`). Documento siempre enmascarado. Nunca se revela que una persona esté excluida por
-        revocación (OPEN-FAM-UNIT-34). `404` si el alumno no existe o es de otro centro.
+        revocación (OPEN-FAM-UNIT-34). `meta.autonomous_exit_allowed` dice si hoy puede salir solo, sin motivo (RN-PRL-27).
+        `404`, con el mismo cuerpo, si la persona no existe, es de otro centro o no es alumno (RN-PRL-30).
       tags: ['Prl / Puerta']
       security: [{ SessionCookie: [] }]
       responses:
@@ -121,7 +122,11 @@ paths:
         «excluida por revocación» y «la persona no existe» (CA-PRL-002, OPEN-FAM-UNIT-34). El servidor guarda la base
         (`tutor`, `tercero`, `puntual`) y la referencia de evidencia; el cliente no los envía. Un tutor **sin fotografía**
         solo se verifica por `documento` (`422 prl.movement.verification_requires_document`, RN-PRL-06). Fuera de horario
-        exige motivo (`422 prl.movement.reason_required`, RN-PRL-07). **Idempotencia** (RN-PRL-09): con `Idempotency-Key`
+        exige motivo (`422 prl.movement.reason_required`, RN-PRL-07). **Salida autónoma** (`exit_mode = autonoma`, RN-PRL-26):
+        sin persona que recoge ni método (`422 prl.validation.autonomous_with_pickup`) y solo en una `salida`
+        (`422 prl.validation.autonomous_requires_exit`); se recomprueba con bloqueo y, si no está autorizada, `422
+        prl.movement.autonomous_exit_not_authorized` (campo `exit_mode`, un solo cuerpo, sin motivo) sin escribir nada. Una
+        persona que no es alumno es `422 prl.validation.student_not_found` (RN-PRL-30). **Idempotencia** (RN-PRL-09): con `Idempotency-Key`
         repetida y el mismo cuerpo, `201` con el movimiento original y `Idempotency-Replayed: true`; con otro cuerpo, `409
         prl.idempotency_mismatch`. Se audita.
       tags: ['Prl / Movimientos']
@@ -218,7 +223,7 @@ paths:
         Permiso `alerta_entrega.crear`. Se abre con el alumno y la descripción de quien se presenta (RN-PRL-08). La
         respuesta lleva el `protocol` de actuación del centro (hoy, el texto mínimo del producto en el idioma de la
         petición, OPEN-FAM-UNIT-40) y los teléfonos del tutor principal y del contacto de emergencia para la llamada
-        manual. **No envía nada** (OPEN-FAM-UNIT-33, hasta `1.19`). `404` si el alumno no existe. **Idempotencia**
+        manual. **No envía nada** (OPEN-FAM-UNIT-33, hasta `1.19`). `404` si el alumno no existe o la persona no es alumno (RN-PRL-30). **Idempotencia**
         (RN-PRL-09): como `POST /student-movements`. Se audita.
       tags: ['Prl / Alertas']
       security: [{ SessionCookie: [] }]

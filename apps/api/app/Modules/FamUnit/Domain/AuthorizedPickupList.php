@@ -20,7 +20,8 @@ namespace App\Modules\FamUnit\Domain;
  * 4. **Fallo en cerrado**: alumno o persona desconocidos, borrados, de otro centro, o módulo `fam_unit` no contratado ⇒ lista
  *    vacía y `isAuthorized = false`.
  * 5. Sin efectos observables salvo la auditoría de lectura de `entriesFor()` (`ADR-068 §5.4`) y los bloqueos de fila de
- *    `grantForLocked()` (`1.14b-d1`, `OPEN-PRL-02` A): no escribe ni cambia ningún dato. No emite eventos.
+ *    `grantForLocked()` (`1.14b-d1`, `OPEN-PRL-02` A) y `autonomousExitForLocked()` (`1.14c`): no escribe ni cambia ningún dato.
+ *    No emite eventos.
  * 6. Ningún módulo (tampoco `REQ-AUT`) ofrece plantillas, tipos ni respuestas de «autorización de recogida» (`H8`).
  *
  * La exclusión por revocación (`RN-FAM-UNIT-80`) va en la misma consulta que compone la lista, con el predicado de
@@ -68,6 +69,33 @@ interface AuthorizedPickupList
     public function grantForLocked(int $personId, int $studentPersonId): ?PickupGrant;
 
     /**
+     * `REQ-PRL/funcional.md RN-PRL-24`, `-28` (`1.14c`, ampliación aditiva aprobada): si el alumno puede salir **solo** ahora,
+     * la autorización que lo respalda; si no, `null` sin decir por qué (dato desconocido, módulo no contratado o error
+     * incluidos). Sin auditoría de lectura ni cupo (no devuelve datos personales).
+     */
+    public function autonomousExitFor(int $studentPersonId): ?AutonomousExitGrant;
+
+    /**
+     * `RN-PRL-28`: el mismo predicado que `autonomousExitFor()` (test de equivalencia) bloqueando antes con `FOR SHARE`, hasta
+     * el final de la transacción, la autorización, el vínculo del tutor que autorizó y la regla de edad de la etapa.
+     * Precondición del llamador: haber bloqueado antes la persona (`PersonDirectory::lockLiveByPublicIds()`).
+     *
+     * @throws \LogicException si no hay una transacción abierta
+     */
+    public function autonomousExitForLocked(int $studentPersonId): ?AutonomousExitGrant;
+
+    /**
+     * `REQ-PRL/api.md §8.9.3` (P5, `1.14c`, ampliación aditiva aprobada): el `public_id` de las autorizaciones de salida
+     * autónoma que respaldan salidas ya registradas, del centro actual, **también si están retiradas** (es evidencia). Una
+     * consulta; sin auditoría de lectura ni cupo (no devuelve datos personales). Un id desconocido o de otro centro, o
+     * `fam_unit` no contratado, no aparece en el resultado.
+     *
+     * @param  list<int>  $authorizationIds
+     * @return array<int, string> id interno => `public_id`
+     */
+    public function autonomousExitPublicIds(array $authorizationIds): array;
+
+    /**
      * Las entradas de la lista del alumno, tutores primero y después terceros y puntuales, por nombre. **Auditada**
      * (`read`, `ADR-068 §5.4`) y con límite (`RN-FAM-UNIT-93`; `429`): la fila de auditoría se escribe **antes** de
      * devolver nada, y si falla no sale ninguna URL firmada. La URL de la fotografía la firma `fam_unit`: el consumidor no
@@ -90,8 +118,9 @@ interface AuthorizedPickupList
     /**
      * Alumnos cuyo nombre empieza por `$term`, para el buscador de conserjería (`GET /door/students`). `fam_unit` acota el
      * universo (`OPEN-068-06`: toda persona con pertenencia viva a una unidad familiar **o** con algún vínculo vivo como
-     * alumno, activo o revocado; con `1.15`, alumnado matriculado) y busca con `PersonDirectory::searchByNameAmong()`. Sin
-     * auditoría de lectura (no devuelve fotografía ni documento).
+     * alumno, activo o revocado; desde `1.14c`, de esas, solo las que tienen **faceta de alumno viva**, `ADR-092` (a), por el
+     * puerto `StudentStageReader::studentsAmong()`) y busca con `PersonDirectory::searchByNameAmong()`. Sin auditoría de
+     * lectura (no devuelve fotografía ni documento).
      *
      * @return list<StudentMatch>
      */

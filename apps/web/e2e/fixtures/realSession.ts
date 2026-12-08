@@ -173,10 +173,10 @@ export class RealSession {
   }
 
   /** Petición sin comprobar el estado (para los casos de rechazo del servidor). */
-  async send(method: string, path: string, data?: unknown) {
+  async send(method: string, path: string, data?: unknown, headers: Record<string, string> = {}) {
     return this.ctx.fetch(path, {
       method,
-      headers: method === 'GET' ? {} : { 'X-XSRF-TOKEN': await this.xsrf() },
+      headers: method === 'GET' ? headers : { ...headers, 'X-XSRF-TOKEN': await this.xsrf() },
       data: data as never,
     })
   }

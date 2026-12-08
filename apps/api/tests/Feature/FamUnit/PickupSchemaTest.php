@@ -312,9 +312,11 @@ test('datos.md §8.3 ADR-068 L2: el CHECK de terms_versions.kind admite autoriza
         expect($state()->def)->not->toContain('autorizacion_recogida')->and($state()->v)->toBeTrue();
     } finally {
         $migration->up();
+        // La ampliación posterior (1.14c, ADR-092) se repone: esta restricción se confirma fuera de la transacción del test.
+        (require app_path('Modules/FamUnit/Database/migrations/2026_12_08_100100_add_autorizacion_salida_autonoma_to_terms_versions_kind_check.php'))->up();
     }
 
-    expect($state()->def)->toContain('autorizacion_recogida')->and($state()->v)->toBeTrue();
+    expect($state()->def)->toContain('autorizacion_recogida', 'autorizacion_salida_autonoma')->and($state()->v)->toBeTrue();
 });
 
 test('INV-001 ADR-033 §5: la RLS oculta las autorizaciones y fotografías de otro centro y rechaza escribir con un tenant_id ajeno', function (): void {

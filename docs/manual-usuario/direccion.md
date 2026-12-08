@@ -29,7 +29,7 @@
 
 **Quién la usa.** Conserjería (y el personal con permisos de entrega de menores) en **Conserjería** (`/conserjeria`, en el menú lateral). Conserjería, secretaría y dirección ven el listado y el detalle de **Alertas de entrega** (`/conserjeria/alertas`, `alerta_entrega.leer`); registran la llamada y cierran la alerta dirección y la administración del centro. El manual propio de conserjería, con los pasos detallados, es `docs/manual-usuario/conserjeria.md`.
 
-**Buscar al alumno.** Escribe al menos 2 letras del nombre o de los apellidos. Cada resultado muestra la unidad familiar; elige al alumno.
+**Buscar al alumno.** Escribe al menos 2 letras del nombre o de los apellidos. Cada resultado muestra la unidad familiar; elige al alumno. El buscador solo devuelve alumnado.
 
 **Lista de puerta.** Muestra, a la hora de la consulta, a quienes pueden recoger a ese alumno **ahora**, con fotografía, documento enmascarado y teléfono. No entregues al alumno a nadie que no figure; si la lista está vacía, no lo entregues y avisa a dirección. Consultar la lista queda registrado con tu usuario, la fecha y la hora, y tiene un cupo de consultas por hora; **«Volver a cargar la lista»** la recalcula.
 

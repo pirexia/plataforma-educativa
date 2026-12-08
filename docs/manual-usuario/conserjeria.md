@@ -12,7 +12,7 @@ Qué puedes hacer depende de tus permisos: las acciones que no tienes no aparece
 
 ## Salida: entregar un alumno
 
-1. **Busca al alumno.** Escribe al menos 2 letras del nombre o de los apellidos en **«Buscar alumno por nombre o apellidos»**. Cada resultado muestra la **unidad familiar**; elige al alumno.
+1. **Busca al alumno.** Escribe al menos 2 letras del nombre o de los apellidos en **«Buscar alumno por nombre o apellidos»**. Cada resultado muestra la **unidad familiar**; elige al alumno. El buscador **solo devuelve alumnado**: un tutor u otra persona que no sea alumno no aparece.
 2. **Lee la lista de recogida.** Aparece **«Lista calculada a las …»** y, por cada persona: fotografía, relación (**«Tutor/a»**, **«Autorizado/a»** o **«Solo hoy»**), documento (parcialmente oculto) y teléfono. Esta consulta **queda registrada con tu usuario, la fecha y la hora**, y hay un **cupo de consultas por hora**. Si ha pasado un rato, pulsa **«Volver a cargar la lista»**: puede haber cambiado (una revocación, una retirada).
 3. **Compara a quien se presenta con la fotografía** y, si procede, con su documento.
 4. **Pulsa «Entregar a …»** junto a esa persona. Elige **«Cómo has comprobado su identidad»**: **«Por la fotografía»**, **«Por el documento»** o **«Por la fotografía y el documento»**. Si la persona **no tiene fotografía**, o la fotografía no se puede mostrar, solo vale **«Por el documento»**: verifica con el documento.

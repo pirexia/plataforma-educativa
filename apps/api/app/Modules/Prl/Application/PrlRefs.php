@@ -25,6 +25,9 @@ final class PrlRefs
     /** @var array<int, string> id interno de movimiento => `public_id`, de los movimientos que algún otro corrige */
     private array $corrected = [];
 
+    /** @var array<int, string> id interno de autorización de salida autónoma => `public_id` */
+    private array $autonomousExits = [];
+
     public function __construct(
         private readonly PersonDirectory $people,
         private readonly UserDirectory $userDirectory,
@@ -60,6 +63,17 @@ final class PrlRefs
     public function correctedPublicId(int $movementId): ?string
     {
         return $this->corrected[$movementId] ?? null;
+    }
+
+    /** @param  array<int, string>  $autonomousExits */
+    public function setAutonomousExits(array $autonomousExits): void
+    {
+        $this->autonomousExits = $autonomousExits;
+    }
+
+    public function autonomousExitPublicId(int $authorizationId): ?string
+    {
+        return $this->autonomousExits[$authorizationId] ?? null;
     }
 
     public function person(int $personId): ?PersonRef

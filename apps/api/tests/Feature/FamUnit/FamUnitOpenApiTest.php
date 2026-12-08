@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Support\FamUnitTestHelpers as Fam;
 
-// CLAUDE.md §10 («el endpoint está documentado en OpenAPI»), REQ-FAM-UNIT/api.md §2, INV-006, INV-015. Los 48 endpoints de
-// 1.14-a, 1.14-b, 1.14-c y 1.14b-a (api.md §2.1 a §2.5, §2.7, §2.8 y §8.1 a §8.3) documentados, y solo ellos; sus referencias resuelven; los
+// CLAUDE.md §10 («el endpoint está documentado en OpenAPI»), REQ-FAM-UNIT/api.md §2, INV-006, INV-015. Los 55 endpoints de
+// 1.14-a, 1.14-b, 1.14-c, 1.14b-a y 1.14c (api.md §2.1 a §2.5, §2.7, §2.8, §8.1 a §8.3 y REQ-PRL/api.md §8.9) documentados, y solo ellos; sus referencias resuelven; los
 // esquemas describen lo que la API devuelve de verdad.
 
 afterEach(function (): void {
@@ -31,7 +31,7 @@ function famDocumentedOperations(): array
     return $documented;
 }
 
-test('REQ-FAM-UNIT-001 REQ-FAM-UNIT-004 api.md §2: los 48 endpoints de 1.14-a, 1.14-b, 1.14-c y 1.14b-a están documentados en OpenAPI, enlazados desde openapi.yaml, y solo ellos', function (): void {
+test('REQ-FAM-UNIT-001 REQ-FAM-UNIT-004 api.md §2: CA-PRL-054: los 55 endpoints de 1.14-a, 1.14-b, 1.14-c, 1.14b-a y 1.14c están documentados en OpenAPI, enlazados desde openapi.yaml, y solo ellos', function (): void {
     $root = Yaml::parseFile(base_path('openapi.yaml'));
     $paths = Yaml::parseFile(base_path('openapi/paths/fam-unit.yaml'))['paths'];
 
@@ -50,7 +50,7 @@ test('REQ-FAM-UNIT-001 REQ-FAM-UNIT-004 api.md §2: los 48 endpoints de 1.14-a, 
 
     sort($registered);
     // `{membershipPublicId}` es el nombre de ruta del segundo parámetro, igual en el contrato.
-    expect(famDocumentedOperations())->toHaveCount(48)->and($registered)->toBe(famDocumentedOperations());
+    expect(famDocumentedOperations())->toHaveCount(55)->and($registered)->toBe(famDocumentedOperations());
 });
 
 test('REQ-FAM-UNIT-001 api.md §2: toda referencia $ref de fam-unit.yaml resuelve en components.yaml y cada operación tiene identificador, etiqueta y cookie de sesión', function (): void {
@@ -80,7 +80,7 @@ test('REQ-FAM-UNIT-001 api.md §2: toda referencia $ref de fam-unit.yaml resuelv
     $ids = [];
 
     foreach ($document['paths'] as $item) {
-        foreach (array_intersect(['get', 'post', 'patch', 'delete'], array_keys($item)) as $method) {
+        foreach (array_intersect(['get', 'post', 'patch', 'delete', 'put'], array_keys($item)) as $method) {
             $operation = $item[$method];
             $ids[] = $operation['operationId'];
 
@@ -176,7 +176,7 @@ test('REQ-FAM-UNIT-004 api.md §1.5 a §1.9: enumerados extensibles de 1.14-b, p
         ->and($components['schemas']['ImageConsentState']['enum'])->toBe(['autorizo', 'no_autorizo', 'pendiente'])
         ->and($components['schemas']['ImageConsentDecisionValue']['enum'])->toBe(['autorizo', 'no_autorizo'])
         ->and($components['schemas']['ImageConsentChannel']['enum'])->toBe(['portal', 'presencial'])
-        ->and($components['schemas']['TermsVersionKind']['enum'])->toBe(['condiciones_uso', 'consentimiento_imagen_web', 'consentimiento_imagen_redes', 'autorizacion_recogida'])
+        ->and($components['schemas']['TermsVersionKind']['enum'])->toBe(['condiciones_uso', 'consentimiento_imagen_web', 'consentimiento_imagen_redes', 'autorizacion_recogida', 'autorizacion_salida_autonoma'])
         ->and($components['schemas']['TermsVersionStatus']['enum'])->toBe(['borrador', 'publicada', 'retirada'])
         ->and($components['parameters']['ImageConsentSortParam']['schema']['enum'])->toBe(['last_decision_at', '-last_decision_at', 'state', '-state'])
         ->and($components['parameters']['TermsVersionSortParam']['schema']['enum'])->toBe(['version_number', '-version_number']);

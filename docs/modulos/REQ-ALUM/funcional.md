@@ -280,6 +280,8 @@ Se **especifican** aquí; se **construyen con su primer consumidor** (`ADR-048`,
 | `EnrollmentRoster` | `activeEnrollmentsOfGroup(int groupId, date)` | Matrículas activas del grupo en la fecha | `1.13` |
 | Registro de vetos de borrado de matrícula | `register(check)`, forma de `RN-CURSO-30` | Para que asistencia y calificaciones impidan anular una matrícula con datos | `1.13` |
 
+**Construidas en `1.14c-a` (tramo T1)**: `StudentDirectory` y `StudentEnrollmentDirectory` (`CurrentEnrollment`), sin memoización entre llamadas; sus consultas viven en `StudentService` y `EnrollmentService` (`AR-10`). `alum` implementa además el puerto `FamUnit\Domain\StudentStageReader` (`OPEN-ALUM-21` A). `EnrollmentRoster` y el registro de vetos de anulación siguen sin construir (`1.13`).
+
 La **edad** no la expone `alum`: la fecha de nacimiento es de `Core`.
 
 ### 7.3 Salida autónoma: redacción única (C7)
@@ -489,7 +491,7 @@ Pest en `apps/api/tests/Feature/Alum/` (concurrencia en `tests/Concurrency/`), V
 | `OPEN-ALUM-17` | Curso del ámbito `grupo` sobre `alumno` | El de `AcademicYearContext` |
 | `OPEN-ALUM-18` | Siembra | `permisos.md §4`; comando `alum:grant-permissions` |
 | `OPEN-ALUM-20` | Identificador del alumno en la API | `public_id` de `students` y `person.public_id`; `fam_unit`/`prl` añaden `student` cuando lo necesiten |
-| `OPEN-ALUM-21` | Dónde se evalúa edad × etapa | Lo decide `1.14b-d2`; recomiendo puerto en `FamUnit\Domain` implementado por `alum`, y `prl` con `alum` en `depends_on` |
+| `OPEN-ALUM-21` | Dónde se evalúa edad × etapa | Lo decide `1.14b-d2`; recomiendo puerto en `FamUnit\Domain` implementado por `alum`, y `prl` con `alum` en `depends_on`. **RESUELTA A por el usuario el 2026-12-08** (puerto en `FamUnit\Domain` implementado por `alum`; `prl` con `alum` en `depends_on`, `ADR-092`; `REQ-PRL/funcional.md`, «Paso `1.14c`») |
 | `OPEN-ALUM-22` | `OPEN-FAM-UNIT-45` | ADR de `architect` antes de especificar `TRAN` |
 | `OPEN-ALUM-23` | Unidad familiar en el alta | Opcional; en la misma transacción si llega |
 | `OPEN-ALUM-24` | Personas registradas como alumnos antes de `1.15` | Sin regularización (datos sintéticos) |

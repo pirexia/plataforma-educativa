@@ -162,6 +162,7 @@ test('CA-PRL-004 RN-PRL-04: un movimiento no se modifica ni se borra por API, po
 
     $other = Fam::person($f['tenant'], 'Otro', 'Alumno');
     Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], $other)->assertCreated();
+    Prl::makeStudent($f['tenant'], $other);
     $foreign = Prl::call($f['tenant'], $f['conserje'], 'post', '/student-movements', [
         'student_person' => $other->public_id, 'direction' => 'entrada', 'corrects' => $original, 'correction_reason' => 'x',
     ])->assertStatus(422);

@@ -17,11 +17,18 @@
 
 ## Trabajo en curso
 
-**CIERRE 2026-12-08. SIGUIENTE (decidido por el usuario): sesión nueva con `1.14c`** (salida autónoma; paso crítico). No hay código en curso. Orden: (1) `explorer` solo si hace falta; (2) `spec-writer` (Opus) redacta la especificación desde `REQ-PRL/funcional.md` §«Entrega `1.14b-d`», `REQ-ALUM/funcional.md` §7.2-7.3 y `ADR-068` §5.1/§10; (3) el usuario decide `OPEN-ALUM-21`, `OPEN-FAM-UNIT-31`, `OPEN-FAM-UNIT-52` y la regla del primer ciclo de Infantil; (4) solo entonces `implementer`. `OPEN-FAM-UNIT-45` queda fuera (exige ADR).
+**`1.14c` · `1.14c-a` (API) terminada el 2026-12-09**, rama `feature/REQ-PRL-1-14c-salida-autonoma`, con PR a `develop` (al mezclarse queda cerrada). `ADR-092` y especificación aprobados. Verificado sobre `461a4b4` más documentación: suite completa 2436 `Unit`+`Feature` y 75 `Concurrency` en verde (26 omitidos), Pint y Larastan limpios. E2E real local del 2026-12-08 (antes de las correcciones y de mezclar #856): principal 40/40, `:prl` 14/14, `:alum` 75/75; `E2E-1c-1` falla con la función rota. Revisiones: Codex (2 rondas, sin hallazgos), `security-reviewer` y `db-reviewer` sin Crítico/Alto/Medio, documentación (6 Medios corregidos). Abiertos: #857 (4 Bajos de base de datos; B-1 y B-4 corregidos), #854 (intermitente), #852. Las bases locales conservan el nombre truncado de la FK corregida (no se recrearon; el CI parte de limpio).
+
+**SIGUIENTE: `1.14c-b`** (pantallas y `E2E-1c-2`), en sesión nueva. Debe incluir `autorizacion_salida_autonoma` (y `autorizacion_recogida`) en `TermsVersionsView.vue` y `TermsVersionFormDialog.vue`; la representación da `recorded_by` como `public_id` sin nombre y la pantalla pide «quién la registró»; los `types` de `apps/web/src/modules/prl` no tienen el campo nuevo.
+
+**Por confirmar con el usuario**: (1) una autorización de salida autónoma vuelve a valer sin firma nueva si el tutor revocado se restituye (`RN-PRL-24` (c); junto con la validación jurídica); (2) `GET /door/students` no devuelve alumnado sin unidad familiar ni vínculo.
+
+**#853** cerrado (PR #856, `be30b9c`); reiniciar *workers* al desplegar.
 
 `CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida y mezclada (PR #847, `1864411`).
 
 **Otros pendientes sin fecha**:
+- **Al terminar `1.14c` (pedido por el usuario el 2026-12-08)**: corregir `decode-uri-component` (alerta Dependabot alta nº 69, `apps/web`, desarrollo; corregida en 0.5.1, probablemente con `overrides`; #430, #144).
 - `1.11d` sigue `[~]` en el plan (pruebas negativas Pest y E2E real de escalas, demostrando que fallan).
 - `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
 - Desplegar `develop` en staging (incluye mailpit 1.34.1): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`.

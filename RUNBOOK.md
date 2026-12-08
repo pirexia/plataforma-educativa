@@ -285,6 +285,8 @@ systemctl --user restart api@1.service web.service traefik.service worker.servic
 
 **Bloqueos de la puerta y restricciones de `prl` (`1.14b-d1`)**: imagen anterior; la migración **puede** revertirse (`down()` no se niega con datos y devuelve `GRANT DELETE`; `CA-PRL-034`), pero no hace falta: el código anterior funciona con el esquema nuevo. Señales nuevas a vigilar (`REQ-PRL/operacion.md §12.5` y `§12.6b`): respuestas `503 prl.errors.busy` en la puerta (una transacción ajena retiene un bloqueo más de `prl.lock_timeout_ms`, 3 s; el conserje reintenta), reintentos por interbloqueo y posibles `500` por interbloqueo en escrituras de `fam_unit` (limitación B-1: el orden de bloqueo no es compartido, `fam_unit` no reintenta; un reintento manual lo resuelve). Si los `503` no son casi cero, hay una transacción larga en `fam_unit` o `Core` que investigar. **No probado** sobre un servidor.
 
+**Salida autónoma (`1.14c-a`, `fam_unit` y `prl`)**: antes de desplegar, contratar `alum` (con `curso` y `acad`) en todo centro con `prl`; después, 4 migraciones (`migrate --database=pgsql_owner`), `platform:sync-registry` y `fam_unit:grant-permissions`. **Reversión condicionada**: imagen anterior **solo si no se ha registrado ninguna salida autónoma** (la versión anterior no sabe representar una salida sin persona que recoge). Con salidas registradas no se revierte: se borran las reglas de edad (nadie sale solo) y se corrige hacia delante. Los `down()` se niegan con evidencia (`REQ-PRL/operacion.md §12.8`). **No probado** sobre un servidor.
+
 **Qué se probó y qué no (2026-10-17)**: *probado* sobre la base de desarrollo, con la tabla vacía, `down()` y `up()` de `2026_10_17_100100_create_academic_periods_table.php` (tabla, disparador `academic_year_write_guard`, política y RLS con `FORCE`, 4 `CHECK`, 6 índices y clave foránea de tres columnas idénticos antes y después; 0 migraciones pendientes), y por lectura del código que la auditoría muestra `auditable_type` como cadena, así que un alias desconocido no falla. *No probado*: el despliegue real de la imagen anterior con datos de períodos ya creados (mismo bloqueo que en pasos anteriores: no hay entorno de despliegue en desarrollo); queda para el primer *staging* (`0.10e`).
 
 Es una operación de segundos porque cada versión es una imagen inmutable en GHCR referenciada por *tag* exacto (`ADR-037 §5.2`) — no hay migración de imagen que deshacer, solo qué proceso arranca. Las migraciones de base de datos son *expand/contract* (`RARQ-DEP-003`): el esquema de la versión anterior sigue siendo compatible, así que revertir el código no exige revertir el esquema.
@@ -377,6 +379,19 @@ Sin `migrate:rollback` (las migraciones son aditivas, `CLAUDE.md §9`).
 
 **Salvedades que acompañan a ese resultado, tal cual**: (1) el trabajo es un *closure*, no una clase de negocio, y no lo consumió el *worker* de systemd sino `queue:work --once` de la imagen nueva; (2) ambas versiones comparten esquema y casi todo el código; (3) `plataforma-migrate` no tenía migraciones pendientes (1,0 s): **no se probó una migración real**; (4) al avanzar, los *workers* del destino de la reversión (`sha-ba00db4`, sin `pcntl`) se pararon con `SIGKILL` a mano porque tardan 130 s y 620 s; con una reversión a una imagen sin `pcntl` la parada vuelve a ser lenta; (5) el sondeo es desde el propio VPS (un 403 de la lista blanca cuenta como «arriba»). **Sigue sin ejecutarse** `CS-17`, `CS-19` y `CS-02` completo, y #693 sigue abierto.
 
+
+### 3b.10 «Un alumno no puede salir solo y la familia dice que firmó» (`1.14c-a`)
+
+La puerta no da el motivo a propósito. Hasta `1.14c-b` **no hay pantalla**: se comprueba **por API**, con un usuario del centro que tenga los permisos (`REQ-FAM-UNIT/api.md §8.7`), en este orden (`REQ-PRL/funcional.md RN-PRL-24`):
+
+1. La persona tiene ficha de alumno (`GET /api/v1/students`) y fecha de nacimiento informada.
+2. `GET /api/v1/autonomous-exit-authorizations?student_person=<public_id>`: hay una `vigente` y hoy está entre `valid_from` y `valid_until`.
+3. El tutor que la dio sigue con vínculo `activo` y representación legal sobre el alumno (vínculos de su unidad familiar, `REQ-FAM-UNIT/api.md §2.4`).
+4. Hay matrícula activa que cubre hoy (`GET /api/v1/enrollments?student=…`), de un curso académico abierto; la etapa no es `infantil`.
+5. `GET /api/v1/autonomous-exit-age-rules`: hay regla para esa etapa y el alumno ha cumplido la edad.
+6. `fam_unit` y `alum` están contratados en el centro.
+
+No se corrige nada a mano en la base de datos. Mientras no salga autorizado, el alumno se entrega a una persona de la lista de recogida.
 
 ## 3c. Ramas: promoción y arreglo urgente (`ADR-080 §4`, paso `0.10e-a`)
 

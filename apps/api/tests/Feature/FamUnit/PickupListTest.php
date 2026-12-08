@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\FamUnitTestHelpers as Fam;
+use Tests\Support\PrlTestHelpers as Prl;
 
 // REQ-FAM-UNIT-005 (1.14b-a), docs/modulos/REQ-FAM-UNIT/funcional.md §21.6, §21.8, ADR-032, ADR-068 §5.5: la lista maestra
 // calculada y su interfaz pública. CA-FAM-UNIT-111 a -117, -125, -129 y CA-068-04. Sin tabla de lista: se calcula en cada
@@ -423,7 +424,15 @@ test('OPEN-068-06 ADR-068 §5.5: studentsMatching busca por nombre entre las per
     $f = Fam::pickupFamily('pl-students', withText: false);
     $linkedOnly = Fam::person($f['tenant'], 'Alumna', 'SoloVinculo');
     Fam::link($f['tenant'], $f['admin'], $f['gp'], $linkedOnly)->assertCreated();
+    // `ADR-092` (a), `RN-PRL-30` (`CA-PRL-047`): además hace falta la faceta de alumno viva. «Alumbra» está en la unidad y no la
+    // tiene; iría antes por nombre y el límite no debe ocultar tras ella a un alumno.
+    $notStudent = Fam::person($f['tenant'], 'Alumbra', 'NoAlumna');
+    Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], $notStudent)->assertCreated();
     Fam::person($f['tenant'], 'Alumno', 'SinNada');
+    expect(pickupList($f['tenant'], fn ($l) => $l->studentsMatching('alum', 10)))->toBe([], 'sin alum, fallo en cerrado');
+    contractModule($f['tenant'], 'alum');
+    Prl::makeStudent($f['tenant'], $f['student']);
+    Prl::makeStudent($f['tenant'], $linkedOnly);
     $unitCode = Fam::call($f['tenant'], $f['admin'], 'get', "/family-units/{$f['unit']}")->assertOk()->json('code');
 
     $found = pickupList($f['tenant'], fn ($l) => $l->studentsMatching('alum', 10));
@@ -432,6 +441,6 @@ test('OPEN-068-06 ADR-068 §5.5: studentsMatching busca por nombre entre las per
         ->and(array_map(fn ($m) => $m->familyUnitCode, $found))->toBe([null, $unitCode])
         ->and($found[1]->studentPublicId)->toBe($f['student']->public_id)
         ->and($found[1]->studentPersonId)->toBe((int) $f['student']->id)
-        ->and(pickupList($f['tenant'], fn ($l) => $l->studentsMatching('Alum', 1)))->toHaveCount(1)
+        ->and(array_map(fn ($m) => $m->displayName, pickupList($f['tenant'], fn ($l) => $l->studentsMatching('Alum', 1))))->toBe(['Alumna SoloVinculo'])
         ->and(pickupList($f['tenant'], fn ($l) => $l->studentsMatching('SinNada', 10)))->toBe([]);
 });

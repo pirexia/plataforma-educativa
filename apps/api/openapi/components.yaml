@@ -2495,8 +2495,9 @@ components:
         Tipo de texto legal versionado (ADR-066 §5.5, RN-FAM-UNIT-73). Los dos de imagen se gestionan desde `1.14-b`;
         `condiciones_uso` desde `1.14-c` (publicarlo activa el muro de condiciones, ADR-067); `autorizacion_recogida`
         desde `1.14b-a` (el texto que firma el tutor principal al autorizar a un tercero a recoger, RN-FAM-UNIT-85,
-        ADR-068 `L2`). Enumerado **extensible**.
-      enum: [condiciones_uso, consentimiento_imagen_web, consentimiento_imagen_redes, autorizacion_recogida]
+        ADR-068 `L2`); `autorizacion_salida_autonoma` desde `1.14c` (el texto sobre el que un tutor autoriza la salida
+        autónoma del alumno, ADR-092). Enumerado **extensible**.
+      enum: [condiciones_uso, consentimiento_imagen_web, consentimiento_imagen_redes, autorizacion_recogida, autorizacion_salida_autonoma]
       x-extensible-enum: true
 
     TermsVersionStatus:
@@ -2651,6 +2652,19 @@ components:
       enum: [tutor, tercero, puntual]
       x-extensible-enum: true
 
+    MovementBasis:
+      type: string
+      description: 'Base de un movimiento: las de `PickupBasisKind` y `autonoma` (el alumno salió solo). Enumerado **extensible**.'
+      enum: [tutor, tercero, puntual, autonoma]
+      x-extensible-enum: true
+
+    MovementExitMode:
+      type: string
+      description: 'Cómo sale el alumno; `acompanada` si se omite. Enumerado **extensible**.'
+      enum: [acompanada, autonoma]
+      default: acompanada
+      x-extensible-enum: true
+
     PickupIneffectiveReason:
       type: string
       description: >
@@ -2733,6 +2747,51 @@ components:
       properties:
         has_photo: { type: boolean, enum: [true] }
 
+    AutonomousExitStatus:
+      type: string
+      enum: [vigente, retirada]
+      x-extensible-enum: true
+    AutonomousExitChannel:
+      type: string
+      enum: [presencial]
+      x-extensible-enum: true
+    AutonomousExitStage:
+      type: string
+      enum: [primaria, eso, bachillerato, fp, universidad]
+      x-extensible-enum: true
+    AutonomousExitAuthorization:
+      type: object
+      required: [public_id, student_person, student_display_name, authorized_by, authorized_by_display_name, terms_version, channel, valid_from, valid_until, status, recorded_by, created_at, withdrawn_at, withdrawn_by, withdrawal_notes]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        student_person: { $ref: '#/components/schemas/PublicId' }
+        student_display_name: { type: string }
+        authorized_by: { $ref: '#/components/schemas/PublicId' }
+        authorized_by_display_name: { type: string }
+        terms_version:
+          type: object
+          required: [public_id, version]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            version: { type: integer }
+        channel: { $ref: '#/components/schemas/AutonomousExitChannel' }
+        valid_from: { type: string, format: date }
+        valid_until: { type: [string, 'null'], format: date }
+        status: { $ref: '#/components/schemas/AutonomousExitStatus' }
+        recorded_by: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        withdrawn_at: { type: [string, 'null'], format: date-time }
+        withdrawn_by: { type: [string, 'null'] }
+        withdrawal_notes: { type: [string, 'null'] }
+    AutonomousExitAgeRule:
+      type: object
+      required: [public_id, stage, min_age_years, updated_at, updated_by]
+      properties:
+        public_id: { type: string }
+        stage: { $ref: '#/components/schemas/AutonomousExitStage' }
+        min_age_years: { type: integer, minimum: 1, maximum: 18 }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: [string, 'null'] }
     PickupAuthorization:
       type: object
       description: >
@@ -2916,19 +2975,24 @@ components:
           items: { $ref: '#/components/schemas/PickupListEntry' }
         meta:
           type: object
-          required: [as_of, protocol_available]
+          required: [as_of, protocol_available, autonomous_exit_allowed]
           properties:
             as_of: { type: string, format: date-time }
             protocol_available: { type: boolean }
+            autonomous_exit_allowed:
+              type: boolean
+              description: 'Si el alumno puede salir solo ahora (RN-PRL-27). Informativo, sin motivo; la decisión es la del registro.'
 
     StudentMovement:
       type: object
       description: >
         REQ-PRL/api.md §8.4. Un movimiento de un alumno en la puerta: **solo anexar**, no se edita ni se borra (RN-PRL-04);
-        una corrección es otro movimiento con `corrects`. `basis` y `verification_method` son `null` en una entrada.
+        una corrección es otro movimiento con `corrects`. `basis` y `verification_method` son `null` en una entrada. Una salida
+        autónoma lleva `basis = autonoma` con `picked_up_by` y `verification_method` nulos, y
+        `autonomous_exit_authorization` con la autorización que la respalda (`null` en cualquier otro movimiento).
         `delivered_by` y `recorded_by` son el `public_id` de un usuario. No se exponen las referencias internas de la
-        evidencia (vínculo o autorización).
-      required: [public_id, student_person, direction, off_schedule, off_schedule_reason, notes, picked_up_by, basis, verification_method, delivered_by, recorded_by, corrects, correction_reason, occurred_at]
+        evidencia de una salida acompañada (vínculo o autorización de recogida).
+      required: [public_id, student_person, direction, off_schedule, off_schedule_reason, notes, picked_up_by, basis, verification_method, autonomous_exit_authorization, delivered_by, recorded_by, corrects, correction_reason, occurred_at]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         student_person: { $ref: '#/components/schemas/PublicId' }
@@ -2952,11 +3016,15 @@ components:
             - { type: 'null' }
         basis:
           oneOf:
-            - { $ref: '#/components/schemas/PickupBasisKind' }
+            - { $ref: '#/components/schemas/MovementBasis' }
             - { type: 'null' }
         verification_method:
           oneOf:
             - { $ref: '#/components/schemas/MovementVerificationMethod' }
+            - { type: 'null' }
+        autonomous_exit_authorization:
+          oneOf:
+            - { $ref: '#/components/schemas/PublicId' }
             - { type: 'null' }
         delivered_by: { $ref: '#/components/schemas/PublicId' }
         recorded_by: { $ref: '#/components/schemas/PublicId' }
@@ -2974,14 +3042,16 @@ components:
       type: object
       description: >
         REQ-PRL/api.md §8.4. Cuerpo de `POST /student-movements`. El servidor resuelve `basis` y la referencia con la lista
-        de `fam_unit` **dentro de la transacción** (el cliente no los envía). Una `salida` exige `picked_up_by` y
-        `verification_method`; una `entrada` no lleva ninguno. `delivered_by` nulo = quien registra; si se indica, es un
+        de `fam_unit` **dentro de la transacción** (el cliente no los envía). Una `salida` acompañada exige `picked_up_by` y
+        `verification_method`; una `entrada` no lleva ninguno. Con `exit_mode = autonoma` la dirección es `salida` y los dos
+        deben faltar. `delivered_by` nulo = quien registra; si se indica, es un
         usuario vivo y activo del centro. `off_schedule = true` exige `off_schedule_reason` (y `notes` con `otro`).
         `corrects` (movimiento del mismo alumno) exige `correction_reason`.
       required: [student_person, direction]
       properties:
         student_person: { $ref: '#/components/schemas/PublicId' }
         direction: { $ref: '#/components/schemas/MovementDirection' }
+        exit_mode: { $ref: '#/components/schemas/MovementExitMode' }
         picked_up_by:
           oneOf:
             - { $ref: '#/components/schemas/PublicId' }
