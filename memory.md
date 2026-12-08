@@ -9,7 +9,7 @@
 
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es ahora el paso `1.14c`; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
 
-**Ramas (2026-12-07)**: `main`=`12a9834` (`v0.1.0`); `staging`=`9c8cc53`, por detrás de `develop`.
+**Ramas (2026-12-08)**: `main`=`12a9834` (`v0.1.0`); `staging`=`9c8cc53`, por detrás de `develop`.
 
 **Centro `demo`**: `tests/Support/e2e-real-tenant.php setup demo` (admin `e2e-admin@example.com`); `npm run test:e2e:real` lo recrea con otra contraseña (permitido sin pedir permiso). Demo persistente = `REQ-SEED` (`1.15b`).
 
@@ -17,16 +17,16 @@
 
 ## Trabajo en curso
 
-**SIGUIENTE (decidido por el usuario): sesión nueva con `1.14c`** (salida autónoma; paso crítico). No hay código en curso. Orden: (1) `explorer` solo si hace falta; (2) `spec-writer` (Opus) redacta la especificación desde `REQ-PRL/funcional.md` §«Entrega `1.14b-d`», `REQ-ALUM/funcional.md` §7.2-7.3 y `ADR-068` §5.1/§10; (3) el usuario decide `OPEN-ALUM-21`, `OPEN-FAM-UNIT-31`, `OPEN-FAM-UNIT-52` y la regla del primer ciclo de Infantil; (4) solo entonces `implementer`. `OPEN-FAM-UNIT-45` queda fuera (exige ADR).
+**CIERRE 2026-12-08. SIGUIENTE (decidido por el usuario): sesión nueva con `1.14c`** (salida autónoma; paso crítico). No hay código en curso. Orden: (1) `explorer` solo si hace falta; (2) `spec-writer` (Opus) redacta la especificación desde `REQ-PRL/funcional.md` §«Entrega `1.14b-d`», `REQ-ALUM/funcional.md` §7.2-7.3 y `ADR-068` §5.1/§10; (3) el usuario decide `OPEN-ALUM-21`, `OPEN-FAM-UNIT-31`, `OPEN-FAM-UNIT-52` y la regla del primer ciclo de Infantil; (4) solo entonces `implementer`. `OPEN-FAM-UNIT-45` queda fuera (exige ADR).
 
-`CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida en `fix/REQ-CORE-confirm-dialog-desborde`.
+`CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida y mezclada (PR #847, `1864411`).
 
 **Otros pendientes sin fecha**:
 - `1.11d` sigue `[~]` en el plan (pruebas negativas Pest y E2E real de escalas, demostrando que fallan).
 - `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
 - Desplegar `develop` en staging (incluye mailpit 1.34.1): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`.
-- #844 (Media): alertas de Dependabot (`glob`, `minimatch`, transitivas). #843 mezclado (`121bd84`, `minimatch` 11.0.11 en `apps/landing`); quedan las de `glob` y la de `minimatch` en `apps/web`.
-- Renovate (2026-12-07): #840 (mailpit 1.34.1, `7a985ac`) y #841 (wrangler 4.171.1, `731f4bc`) mezclados.
+- #844 (2026-12-08): resuelto con `overrides` de npm en `apps/web` y `apps/landing` (`glob` 14.0.6, `minimatch` 11.0.9). Retirarlos cuando los paquetes padre pidan versiones corregidas. Quedan 8 altas de `npm audit` en `apps/web` (`decode-uri-component`, `zod`; ya existían, #366).
+- Renovate (cierre 2026-12-08): ningún PR abierto. #840, #841 y #843 (Dependabot) mezclados el 2026-12-07.
 - #826 (carrera en `core-auth-real`, arreglada en PR #830): vigilar los `push` a `develop`.
 - Bajo: cabecera de `README.md` y su recuento de ADR, en el próximo cierre de fase (`CLAUDE.md §6.7`).
 - Bajo: `RUNBOOK.md` dice en un punto que `CS-07` no tiene evidencia y en otro la registra completa.

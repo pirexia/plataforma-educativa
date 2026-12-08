@@ -6,6 +6,11 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-08 · `fix(deps)`: alertas de `glob` y `minimatch` (#844)
+
+- `overrides` de npm limitados al rango vulnerable: `glob` por debajo de 14.0.6 pasa a 14.0.6 (`apps/web` y `apps/landing`) y `minimatch` entre 7.4.0 y 11.0.7 pasa a 11.0.9 (`apps/web`). Son dependencias de herramientas de desarrollo.
+- Fuerzan versiones mayores sobre lo que piden `stylus`, `js-beautify`, `vue-metamorph`, `editorconfig`, `eslint` y `rimraf` 3: retirarlos cuando esos paquetes pidan por sí mismos una versión corregida.
+
 ## 2026-12-07 · `fix(web)`: el diálogo de confirmación ya no desborda con nombres largos (#846)
 
 - `ConfirmDialog.vue` (único componente de confirmación, `RN-CORE-64`): el pie salta de línea, el botón de confirmar parte su texto y las palabras muy largas no ensanchan el cuadro.
