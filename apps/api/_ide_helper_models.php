@@ -3737,6 +3737,7 @@ namespace App\Modules\Prl\Domain\Models{
  * @property int|null $picked_up_by_person_id
  * @property int|null $guardian_student_link_id
  * @property int|null $pickup_authorization_id
+ * @property int|null $autonomous_exit_authorization_id
  * @property string|null $basis
  * @property string|null $verification_method
  * @property int $delivered_by
@@ -3760,6 +3761,7 @@ namespace App\Modules\Prl\Domain\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement wherePickedUpByPersonId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement whereGuardianStudentLinkId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement wherePickupAuthorizationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement whereAutonomousExitAuthorizationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement whereBasis($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement whereVerificationMethod($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudentMovement whereDeliveredBy($value)
