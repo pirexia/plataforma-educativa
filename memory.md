@@ -17,7 +17,7 @@
 
 ## Trabajo en curso
 
-**`1.14c` (2026-12-08)**, rama `feature/REQ-PRL-1-14c-salida-autonoma`: especificación y `ADR-092` APROBADOS (todas las preguntas y marcas [DERIVADA] en la opción recomendada). Sin código ni PR. **SIGUIENTE: `1.14c-a` T1** (contratos `StudentDirectory`/`StudentEnrollmentDirectory`, `EducationLevelDirectory`, puerto de etapa y datos), tras briefing de `explorer`. Partición y E2E en `REQ-PRL/funcional.md` §10-11 de la sección.
+**`1.14c` (2026-12-08)**, rama `feature/REQ-PRL-1-14c-salida-autonoma`: especificación y `ADR-092` APROBADOS. **`1.14c-a` T1 implementado** (contratos de `alum`/`acad`, puerto de etapa, tres migraciones de `fam_unit`, `prl` depende de `alum`, permisos y siembra); sin push ni PR. Código verificado hasta `42873fb` (2026-12-08): 1390 Pest en verde, 6 omitidos y 1 rojo solo en local (`PickupSchemaTest`, §8.3: `plataforma_test` arrastra 272 filas huérfanas `autorizacion_recogida` de `PrlConcurrencyTest`; hay que recrear la base de test, el modo automático lo denegó al subagente) en Alum, FamUnit, Prl, Core, Acad, Architecture y Authorization; Pint y Larastan limpios. **SIGUIENTE: T2** (servicios, siete *endpoints*, `autonomousExitFor`/`-Locked`), con briefing de `explorer`; después T3 (`student_movements`, cierre de `-52`, *seed* y E2E; `PrlTestHelpers` y el *seed* `door` tendrán que contratar `alum`). Antes del PR: suite completa. Partición y E2E en `REQ-PRL/funcional.md` §10-11 de la sección.
 
 `CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida y mezclada (PR #847, `1864411`).
 

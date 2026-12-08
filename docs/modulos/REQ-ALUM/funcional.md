@@ -280,6 +280,8 @@ Se **especifican** aquí; se **construyen con su primer consumidor** (`ADR-048`,
 | `EnrollmentRoster` | `activeEnrollmentsOfGroup(int groupId, date)` | Matrículas activas del grupo en la fecha | `1.13` |
 | Registro de vetos de borrado de matrícula | `register(check)`, forma de `RN-CURSO-30` | Para que asistencia y calificaciones impidan anular una matrícula con datos | `1.13` |
 
+**Construidas en `1.14c-a` (tramo T1)**: `StudentDirectory` y `StudentEnrollmentDirectory` (`CurrentEnrollment`), sin memoización entre llamadas; sus consultas viven en `StudentService` y `EnrollmentService` (`AR-10`). `alum` implementa además el puerto `FamUnit\Domain\StudentStageReader` (`OPEN-ALUM-21` A). `EnrollmentRoster` y el registro de vetos de anulación siguen sin construir (`1.13`).
+
 La **edad** no la expone `alum`: la fecha de nacimiento es de `Core`.
 
 ### 7.3 Salida autónoma: redacción única (C7)
