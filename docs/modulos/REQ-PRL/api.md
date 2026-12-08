@@ -81,7 +81,7 @@ El servidor resuelve `basis` y la referencia (vínculo o autorización) con `Aut
 
 ### 8.9 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); las marcas [DERIVADA] P2 a P5 que se citan abajo también están aprobadas. Sin implementar. Convenciones de `ADR-038`: prefijo `/api/v1`, `public_id` en rutas y cuerpos, errores con `errors[].code` y `params`, cursor o página según tabla. Cadena de *middleware* de cada ruta: `RequireAuthenticatedUser` → `module-enabled:<módulo>` → `permission:<código>` (`AR-07a`, `AR-07b`). Todos los permisos nuevos son de ámbito `todos` (sin entrada nueva en `AR-10`). Las rutas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/api.md §8`.
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); las marcas [DERIVADA] P2 a P5 que se citan abajo también están aprobadas. `§8.9.1` y `§8.9.2` implementadas (`1.14c-a`, tramo T2; OpenAPI en `apps/api/openapi/paths/fam-unit.yaml`); `§8.9.3` sin implementar (T3). Convenciones de `ADR-038`: prefijo `/api/v1`, `public_id` en rutas y cuerpos, errores con `errors[].code` y `params`, cursor o página según tabla. Cadena de *middleware* de cada ruta: `RequireAuthenticatedUser` → `module-enabled:<módulo>` → `permission:<código>` (`AR-07a`, `AR-07b`). Todos los permisos nuevos son de ámbito `todos` (sin entrada nueva en `AR-10`). Las rutas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/api.md §8`.
 
 #### 8.9.1 `fam_unit`: autorizaciones de salida autónoma
 

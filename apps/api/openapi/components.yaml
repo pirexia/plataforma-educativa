@@ -2734,6 +2734,50 @@ components:
       properties:
         has_photo: { type: boolean, enum: [true] }
 
+    AutonomousExitStatus:
+      type: string
+      enum: [vigente, retirada]
+      x-extensible-enum: true
+    AutonomousExitChannel:
+      type: string
+      enum: [presencial]
+      x-extensible-enum: true
+    AutonomousExitStage:
+      type: string
+      enum: [primaria, eso, bachillerato, fp, universidad]
+      x-extensible-enum: true
+    AutonomousExitAuthorization:
+      type: object
+      required: [public_id, student_person, student_display_name, authorized_by, authorized_by_display_name, terms_version, channel, valid_from, valid_until, status, recorded_by, created_at, withdrawn_at, withdrawn_by, withdrawal_notes]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        student_person: { $ref: '#/components/schemas/PublicId' }
+        student_display_name: { type: string }
+        authorized_by: { $ref: '#/components/schemas/PublicId' }
+        authorized_by_display_name: { type: string }
+        terms_version:
+          type: object
+          required: [public_id, version]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            version: { type: integer }
+        channel: { $ref: '#/components/schemas/AutonomousExitChannel' }
+        valid_from: { type: string, format: date }
+        valid_until: { type: [string, 'null'], format: date }
+        status: { $ref: '#/components/schemas/AutonomousExitStatus' }
+        recorded_by: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        withdrawn_at: { type: [string, 'null'], format: date-time }
+        withdrawn_by: { type: [string, 'null'] }
+        withdrawal_notes: { type: [string, 'null'] }
+    AutonomousExitAgeRule:
+      type: object
+      required: [stage, min_age_years, updated_at, updated_by]
+      properties:
+        stage: { $ref: '#/components/schemas/AutonomousExitStage' }
+        min_age_years: { type: integer, minimum: 1, maximum: 18 }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: [string, 'null'] }
     PickupAuthorization:
       type: object
       description: >
