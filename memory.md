@@ -22,6 +22,7 @@
 `CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida y mezclada (PR #847, `1864411`).
 
 **Otros pendientes sin fecha**:
+- **Al terminar `1.14c` (pedido por el usuario el 2026-12-08)**: corregir `decode-uri-component` (alerta Dependabot alta nº 69, `apps/web`, desarrollo; corregida en 0.5.1, probablemente con `overrides`; #430, #144).
 - `1.11d` sigue `[~]` en el plan (pruebas negativas Pest y E2E real de escalas, demostrando que fallan).
 - `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
 - Desplegar `develop` en staging (incluye mailpit 1.34.1): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`.
