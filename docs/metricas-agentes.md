@@ -129,6 +129,12 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.14c (2026-12-08) | explorer | briefing 1.14c-a T3 | 123685 | 29 | 2.3 | 4265 | sin contradicciones bloqueantes |
 | 1.14c (2026-12-08) | implementer | 1.14c-a T3a | 276633 | 50 | 27.8 | 5533 | con briefing; cerró #851; 2 huecos de especificación |
 | 1.14c (2026-12-08) | implementer | 1.14c-a T3b | 240558 | 46 | 23.5 | 5230 | P5, seed y E2E-1c-1; la suite completa encontró 2 reglas de arquitectura que no ejecutó |
+| 1.14c (2026-12-08) | security-reviewer | 1.14c-a columna acotada | 201919 | 25 | 2.2 | 8076 | 0 C/A/M; coincide con #857 B-2 |
+| 1.14c (2026-12-08) | db-reviewer | 1.14c-a migraciones | 147836 | 17 | 1.6 | 8696 | 0 C/A/M; 4 Bajos (#857) |
+| 1.14c (2026-12-08) | doc-precheck | 1.14c-a ronda 1 | 91677 | 10 | 0.8 | 9167 | 2 fallos corregidos |
+| 1.14c (2026-12-08) | doc-reviewer | 1.14c-a | 205697 | 24 | 1.7 | 8570 | 0 C/A; 6 Medios |
+| 1.14c (2026-12-08) | implementer | 1.14c-a correcciones | 186062 | 24 | 3.2 | 7752 | 11 puntos; migrate:fresh denegado por el clasificador |
+| 1.14c (2026-12-08) | doc-precheck | 1.14c-a ronda 2 | 84247 | 9 | 0.9 | 9360 | 1 fallo (glosario), corregido por la sesión |
 | #853 (2026-12-08) | security-reviewer | acotado | 89056 | 6 | 1.0 | 14843 | sin hallazgos |
 | #853 (2026-12-08) | doc-reviewer | diff | 83584 | 6 | 0.5 | 13931 | 1 Bajo, corregido |
 
@@ -244,6 +250,8 @@ Solo cuota de OpenAI; no se mide en tokens de Claude. Registrar por revisión: p
 | S-1b cierre | doc-precheck | 2.ª ronda | 117956 | 15 | 2.5 | | |
 | #846 (2026-12-07) | adversarial-review | 1 Medio | 1 (en parte) | 0 (una afirmación errónea: el E2E sí fallaba sin el arreglo) | Segunda ronda: aprobada sin hallazgos |
 | #844 (2026-12-08) | adversarial-review | 1 Alto (rebajado a Bajo) | 1 (mecanismo real, no alcanzable) | 0 | Reprodujo el fallo con un patrón que ningún consumidor pasa |
+| 1.14c-a | adversarial-review --base develop | 0 | 0 | 0 | approve; después doc-reviewer 6 Medios y db-reviewer 4 Bajos (columnas ajenas a Codex); no ejecutó Pest ni E2E |
+| 1.14c-a | adversarial-review --base 278f005 (ronda 2) | 0 | 0 | 0 | approve sobre las correcciones |
 
 Medias por tipo de `1.15-a` sin recalcular: el paso `1.15` no está cerrado (faltan `-b`..`-d`); se recalculan al cerrar `1.15`.
 

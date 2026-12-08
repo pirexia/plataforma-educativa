@@ -29,7 +29,7 @@
 | **Restricción de custodia** | `CustodyRestriction` / `custody_restrictions` | Documentación de la resolución que motiva la revocación. **Condicionada** a `OPEN-FAM-UNIT-05` |
 | **Consentimiento de imagen** | `ImageConsentDecision` / `image_consent_decisions` (histórico, única tabla). `ImageConsent` es la **representación calculada** del estado vigente, sin tabla (`ADR-066 §5.2`) | Decisión por alumno y por nivel (`web`, `redes_sociales`) (`REQ-FAM-UNIT-004`) |
 | **Quienes deciden** | — (se calcula) | Tutores con vínculo **vivo** (`activo` o `revocado`) y representación legal sobre el alumno (`ADR-066 §5.4`, `RN-FAM-UNIT-41`) |
-| **Texto legal** | `TermsVersion` / `terms_versions` con `kind` (`condiciones_uso`, `consentimiento_imagen_web`, `consentimiento_imagen_redes`) | Texto del centro, versionado y traducible. Recurso de permisos `texto_legal` (`OPEN-066-03`) |
+| **Texto legal** | `TermsVersion` / `terms_versions` con `kind` (`condiciones_uso`, `consentimiento_imagen_web`, `consentimiento_imagen_redes`, `autorizacion_recogida`, `autorizacion_salida_autonoma`) | Texto del centro, versionado y traducible. Recurso de permisos `texto_legal` (`OPEN-066-03`) |
 | **Condiciones de uso** | `TermsVersion` de `kind = condiciones_uso` / `TermsAcceptance` | Texto del centro, versionado, y su aceptación por cada tutor (`REQ-FAM-UNIT-003`) |
 
 Reglas de nombre **[DERIVADA]**: el **ámbito** de permiso se llama `unidad_familiar` (`RPERM-004`, `ADR-044 §4.1`); ningún **recurso** de permiso de este módulo usa ese nombre para no confundirlos (mismo criterio que `REQ-ACAD/permisos.md §1` con `grupo`). El código de módulo propuesto es `fam_unit` y el prefijo de traducciones y errores, `fam_unit.`.
