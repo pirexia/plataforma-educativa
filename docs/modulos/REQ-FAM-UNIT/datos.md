@@ -118,7 +118,7 @@ La proyección de estado vigente prevista en la especificación aprobada **no se
 | Columna | Tipo | Nulo | Defecto | Descripción |
 |---------|------|------|---------|-------------|
 | `public_id` | ULID | No | — | |
-| `kind` | `text` | No | — | **Desde la creación**. `CHECK IN ('condiciones_uso','consentimiento_imagen_web','consentimiento_imagen_redes')` (`RN-FAM-UNIT-73`). En `1.14-b` el servicio rechazaba `condiciones_uso`; desde `1.14-c` se gestiona (el `CHECK` ya lo admitía, sin migrar) |
+| `kind` | `text` | No | — | **Desde la creación**. `CHECK IN ('condiciones_uso','consentimiento_imagen_web','consentimiento_imagen_redes','autorizacion_recogida','autorizacion_salida_autonoma')` (`RN-FAM-UNIT-73`; los dos últimos, §8.3 y §8.10.3). En `1.14-b` el servicio rechazaba `condiciones_uso`; desde `1.14-c` se gestiona (el `CHECK` ya lo admitía, sin migrar) |
 | `version_number` | `integer` | No | — | Correlativo **por centro y tipo**, asignado en servicio bajo bloqueo; `UNIQUE (tenant_id, kind, version_number)` (no parcial: un número no se reutiliza nunca) |
 | `title_translations` | `jsonb` | No | — | Columna traducible con el ayudante de `ADR-062 §5.1` (`AR-16`) |
 | `body_translations` | `jsonb` | No | — | Ídem. Texto legal del centro |
@@ -299,7 +299,7 @@ Restricciones: `UNIQUE (tenant_id, student_person_id, person_id) WHERE kind = 'p
 
 ### 8.3 `fam_unit` · `terms_versions.kind` (`1.14b-a`, ampliación)
 
-*Expand* (implementado: `DROP` + `ADD … NOT VALID` en una transacción con `lock_timeout` de 5 s, `VALIDATE` aparte, reintentable; su `down()` se niega con versiones del tipo nuevo, que son evidencia): el `CHECK` de `kind` (`§1.8`) pasa de tres a cuatro valores con `autorizacion_recogida`, con el patrón `DROP CONSTRAINT` + `ADD CONSTRAINT … NOT VALID` + `VALIDATE` de `ADR-039 §4.6`. Sigue sin `requires_reacceptance` (el `CHECK` existente ya lo impide fuera de `condiciones_uso`). Numeración correlativa propia del tipo (`RN-FAM-UNIT-73`).
+*Expand* (implementado: `DROP` + `ADD … NOT VALID` en una transacción con `lock_timeout` de 5 s, `VALIDATE` aparte, reintentable; su `down()` se niega con versiones del tipo nuevo, que son evidencia): el `CHECK` de `kind` (`§1.8`) pasa de tres a cuatro valores con `autorizacion_recogida`, con el patrón `DROP CONSTRAINT` + `ADD CONSTRAINT … NOT VALID` + `VALIDATE` de `ADR-039 §4.6`. Sigue sin `requires_reacceptance` (el `CHECK` existente ya lo impide fuera de `condiciones_uso`). Numeración correlativa propia del tipo (`RN-FAM-UNIT-73`). Desde `1.14c-a` son cinco valores (§8.10.3).
 
 ### 8.4 y 8.5 `prl` · `student_movements` y `pickup_alerts` (`1.14b-b`)
 
@@ -336,6 +336,46 @@ Ninguna tabla nueva se purga en `1.14b`. Plazos: catálogo de `1.23b` (`OPEN-FAM
 ### 8.9 Ampliaciones de `Core` previstas (D2, sin esquema nuevo)
 
 `PersonRegistrar` escribe en `people` existente (nombre, `document_type`/`document_number` emparejados, `contact_phone`); reutiliza la persona viva con el mismo documento (índice único `people_tenant_document_unique`) **sin actualizarla**; la corrección de una persona **sin usuario** es `PersonRegistrar::correctUnaccounted`, auditada por `Core` (`OPEN-068-07`). Si el centro no aporta documento, se crea sin él y el tercero no podrá verificarse por documento (`OPEN-FAM-UNIT-27`). Ninguna columna nueva en `people`: la fotografía queda fuera de `people` a propósito.
+
+### 8.10 Salida autónoma (`1.14c-a`, `REQ-FAM-UNIT-005`, `ADR-092`) — IMPLEMENTADA
+
+> Trasladado desde `REQ-PRL/datos.md §8.10` (2026-12-08). Las referencias `RN-PRL-*`, `CA-PRL-*`, `OPEN-PRL-*` y P1-P6 son de `REQ-PRL/funcional.md`, «Paso `1.14c`».
+
+#### 8.10.1 `fam_unit` · `autonomous_exit_authorizations` (tabla nueva)
+
+| Columna | Tipo | Nulo | Descripción |
+|---------|------|------|-------------|
+| `public_id` | `character(26)` | No | ULID, único |
+| `student_person_id` | `bigint` | No | FK compuesta `(tenant_id, student_person_id) → people (tenant_id, id)`, `NO ACTION` |
+| `guardian_student_link_id` | `bigint` | No | Vínculo del tutor que autoriza; FK compuesta → `guardian_student_links`, `NO ACTION` (evidencia de quién autorizó; la vigencia del vínculo se comprueba al usarla, `RN-PRL-24` c) |
+| `terms_version_id` | `bigint` | No (`OPEN-PRL-08` A) | FK compuesta → `terms_versions` de `kind = 'autorizacion_salida_autonoma'` (la coherencia del `kind` la valida el servidor) |
+| `channel` | `text` | No | `CHECK (channel IN ('presencial'))` en `1.14c`; el canal de familias lo amplía `1.22` |
+| `valid_from` | `date` | No | Fecha civil del centro (`§16.3` regla 8) |
+| `valid_until` | `date` | Sí | `CHECK (valid_until IS NULL OR valid_until >= valid_from)` |
+| `recorded_by` | `bigint` | No | FK compuesta → `users` |
+| `withdrawn_at` | `timestamptz` | Sí | |
+| `withdrawn_by` | `bigint` | Sí | FK compuesta → `users`; `CHECK ((withdrawn_at IS NULL) = (withdrawn_by IS NULL))` |
+| `withdrawal_notes` | `text` | Sí | `CHECK (length(withdrawal_notes) <= 500)`; solo con `withdrawn_at` |
+
+- **Índice único parcial** `(tenant_id, student_person_id) WHERE withdrawn_at IS NULL AND deleted_at IS NULL` (`RN-PRL-22`, [DERIVADA] **aprobada** 2026-12-08, P2). Que el tutor sea tutor de **ese** alumno lo valida el servidor dentro de la transacción (el vínculo lleva su propio alumno).
+- **Índices de `AR-16`**: uno completo `(tenant_id, columna)` por cada FK compuesta.
+- **Modelo** `AutonomousExitAuthorization` (`TenantModel`, `Auditable`, `Selective`: códigos, fechas y ids; `withdrawal_notes` redactado), alias `autonomous_exit_authorization` en el *morph map* de `fam_unit` (ampliación de lista como `L10`).
+- **Retirada**: `UPDATE` por instancia (nunca masivo, `AR-15`). Sin *endpoint* de borrado: la autorización es evidencia de las salidas que la referencian (FK `NO ACTION` desde `student_movements`).
+
+#### 8.10.2 `fam_unit` · `autonomous_exit_age_rules` (tabla nueva)
+
+| Columna | Tipo | Nulo | Descripción |
+|---------|------|------|-------------|
+| `public_id` | `character(26)` | No | ULID |
+| `stage` | `text` | No | `CHECK (stage IN ('primaria','eso','bachillerato','fp','universidad'))` Código de etapa (`OPEN-PRL-09` A) [DERIVADA, **aprobada** 2026-12-08, P6: vocabulario de `education_levels.stage` sin `infantil` por `OPEN-PRL-06` A] |
+| `min_age_years` | `integer` | No | `CHECK (min_age_years BETWEEN 1 AND 18)` |
+
+- **Índice único parcial** `(tenant_id, stage) WHERE deleted_at IS NULL`. Borrar una regla es borrado lógico (`INV-004`) y deja la etapa sin salida autónoma.
+- **Modelo** `AutonomousExitAgeRule` (`Auditable`, `Selective` completo: no contiene datos personales), alias `autonomous_exit_age_rule`.
+
+#### 8.10.3 `fam_unit` · `terms_versions.kind` (`OPEN-PRL-08` A; ampliación aprobada por el usuario el 2026-12-08, `ADR-092`)
+
+Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5), conservando su nombre: `DROP CONSTRAINT` y `ADD CONSTRAINT … NOT VALID` en una misma transacción (sin ningún instante sin `CHECK`) y `VALIDATE CONSTRAINT` aparte, en la misma migración (patrón de `2026_10_30_100200`; ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
 
 ---
 

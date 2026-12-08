@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * REQ-PRL/api.md §8.9.2: `stage`, `min_age_years`, `updated_at`, `updated_by`.
+ * REQ-PRL/api.md §8.9.2: `public_id`, `stage`, `min_age_years`, `updated_at`, `updated_by`.
  *
  * @mixin AutonomousExitAgeRule
  */

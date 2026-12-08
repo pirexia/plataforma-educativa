@@ -6,6 +6,14 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-08 · `1.14c-a`: salida autónoma del menor, API [REQ-FAM-UNIT-005, REQ-PRL-004]
+
+- Autorizaciones de salida autónoma (alta, consulta y retirada) y edad mínima por etapa; sin regla o sin texto publicado, nadie sale solo. La puerta registra la salida sin persona que recoge cuando la autorización está vigente.
+- La puerta devuelve solo personas con faceta de alumno viva, exijan o no matrícula (cierra `OPEN-FAM-UNIT-52`). Infantil no sale solo hasta `1.18`.
+- `ADR-092`: `prl` depende de `fam_unit` y `alum`; `terms_versions.kind` pasa a 5 valores.
+- **Antes de desplegar**: contratar `alum` (con `curso` y `acad`) en todo centro con `prl`, o su puerta queda sin alumnos. Orden y reversión en `docs/modulos/REQ-PRL/operacion.md §12.8`.
+- Sin pantallas: llegan en `1.14c-b`.
+
 ## 2026-12-08 · `fix(deps)`: alertas de `glob` y `minimatch` (#844)
 
 - `overrides` de npm limitados al rango vulnerable: `glob` por debajo de 14.0.6 pasa a 14.0.6 (`apps/web` y `apps/landing`) y `minimatch` entre 7.4.0 y 11.0.7 pasa a 11.0.9 (`apps/web`). Son dependencias de herramientas de desarrollo.

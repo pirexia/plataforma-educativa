@@ -271,7 +271,7 @@ Toda interfaz vive en `Domain` (nunca `Domain\Models`); `inf` no lee tablas de o
 |----|-----|--------|
 | `curso` | `AcademicYearContext`, `AcademicYearDirectory`, `AcademicYearReadAccess` | Existen |
 | `acad` | `GroupDirectory` (`findById`, `findManyById`, `lockAliveForShare`); `TeachingMembership::groupIdsFor()` | Construidas en `1.15-b`. `GroupDirectory` solo ofrece bloqueo **compartido**: no sirve para serializar la ratio (§7.5) |
-| `acad` | Lectura de etapa (`stage`, `regime`) | **No existe** (comprobado en el código, 2026-11-13): `Acad\Domain` tiene `CourseDirectory` y `GroupDirectory`, ninguna interfaz de etapa. Se añade `EducationLevelDirectory` en `acad` (§7.5) |
+| `acad` | Lectura de etapa (`stage`, `regime`) | **Existe** desde `1.14c-a` (2026-12-08): `Acad\Domain\EducationLevelDirectory` (`REQ-ACAD/funcional.md §7.5`). `inf` la consume |
 | `acad` | Lectura de períodos y de escalas con sus valores | No verificado en esta corrección; si falta, se especifica y construye en `acad` con `inf` como primer consumidor (`ADR-048`) y aprobación del usuario (`OPEN-INF-09`). `REQ-CALIF` (B5) consume las mismas: coordinar |
 | `acad` | Registro de vetos de borrado de estructura (`RN-ACAD-21`) | Creado en `1.15-b`, pero `StructureEntity` solo cubre `Group` y `Course` (comprobado): la etapa necesita ampliarlo y el período depende del registro de `1.16-a` (§7.5) |
 | `alum` | `EnrollmentRoster`, operación «matrículas por persona» y **registro único de vetos** (anulación de matrícula, alta y cambio de grupo) (`REQ-ALUM §7.2`) | Los **construye `1.13`**; `1.18-a1` y `1.18-b` **solo los consumen** y no construyen nada en `alum`. Fuente: tabla de dueños de `docs/modulos/REQ-ACAD/asistencia.md §8.2.1` (revisión de coherencia H5, 2026-11-13). `StudentEnrollmentDirectory`, si hace falta además, sigue la misma tabla |
@@ -304,7 +304,7 @@ Todos son **aditivos** sobre interfaces aprobadas y necesitan aprobación expres
 | Módulo | Cambio | Por qué | Comprobado |
 |--------|--------|---------|------------|
 | `acad` | `StructureEntity` gana el caso de la **etapa** (`EducationLevel`) | Vetar el borrado de una etapa marcada como primer ciclo (`CA-INF-015`, §6) | Hoy `StructureEntity` solo tiene `Group` y `Course` (código, 2026-11-13) |
-| `acad` | Interfaz nueva **`EducationLevelDirectory`**: resumen de una etapa viva del centro con su `stage` y su `regime` (forma de `CourseDirectory`) | `RN-INF-01` y el veto de §4.1 | `Acad\Domain` no tiene interfaz de etapa (código, 2026-11-13) |
+| `acad` | Interfaz **`EducationLevelDirectory`**: resumen de una etapa viva del centro con su `stage` y su `regime` (forma de `CourseDirectory`) | `RN-INF-01` y el veto de §4.1 | **Ya construida** en `1.14c-a`: `1.18-a1` la reutiliza |
 | `acad` | **Registro de vetos de borrado de períodos** | Vetar el borrado de un período con informes (`CA-INF-054`) | Lo construye `REQ-CALIF` en `1.16-a`, que además amplía `StructureEntity` con la asignatura (`subject`), según la revisión C4; no se ha leído en la especificación de B5 |
 | `alum` | Registro del veto de `inf` (alta, asignación y cambio de grupo) en el registro único de vetos de `alum` | `RN-INF-06` | El registro lo construye `1.13` (`REQ-ACAD/asistencia.md §8.2.1`); `inf` solo registra su veto (`OPEN-INF-06`) |
 | `alum`/`acad` | **Bloqueo exclusivo por grupo** para la ratio | `RN-INF-06`, `CA-INF-009` | `GroupDirectory` solo tiene `lockAliveForShare` (código, 2026-11-13) |

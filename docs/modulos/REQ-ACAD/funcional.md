@@ -460,6 +460,10 @@ Ni emite ni consume en `1.11` ni en `1.11d`.
 | `curso` (`OPEN-CURSO-25` = B, decisión del usuario) | Fechas del curso académico para `RN-ACAD-57`, leídas **con bloqueo compartido** dentro de la transacción del alta o la edición del período, antes del `FOR UPDATE` de la etapa (`RN-ACAD-54`) | `AcademicYearSharedLock::lockForShareById(int $id): ?AcademicYearSummary` (`REQ-CURSO/funcional.md §5.6.1`, `RN-CURSO-55` a `-59`); del resumen, `$startsOn`/`$endsOn`. `REQ-CURSO/funcional.md §7.1` ya describe el resumen con sus fechas (desfase documental corregido) |
 | `curso` (`OPEN-ACAD-24` = B, decidida) | Punto de extensión para validar un cambio de fechas del curso | `AcademicYearDateChangeCheck`, `AcademicYearDateChange`, `AcademicYearDateChangeFailure` y `AcademicYearDateChangeRegistry` (`REQ-CURSO/funcional.md §5.6`, `RN-CURSO-49` a `-54`); la validación de `acad` y su entrada de error, en `RN-ACAD-62` |
 
+### 7.5 `EducationLevelDirectory` (**construida** en `1.14c-a`)
+
+`Acad\Domain\EducationLevelDirectory::findManyById(list<int> $ids): array<int, EducationLevelSummary>` (id interno => `id`, `publicId`, `academicYearId`, `stage`, `regime`). Solo filas vivas del centro actual (`INV-001`): un id inexistente, borrado o de otro centro no aparece. Una consulta, memoizada por petición; sin efectos. Implementación: `Acad\Infrastructure\EloquentEducationLevelDirectory`. Primer consumidor: `alum` (puerto de etapa de `fam_unit`, salida autónoma, `REQ-PRL/funcional.md`, «Paso `1.14c`»); `REQ-INF` (`1.18-a1`) la reutiliza.
+
 ---
 
 ## 8. Descriptor del módulo (`ADR-045`, `ADR-034 §5`)

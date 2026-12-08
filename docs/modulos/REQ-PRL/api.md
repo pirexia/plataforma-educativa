@@ -81,52 +81,22 @@ El servidor resuelve `basis` y la referencia (vínculo o autorización) con `Aut
 
 ### 8.9 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); las marcas [DERIVADA] P2 a P5 que se citan abajo también están aprobadas. `§8.9.1` y `§8.9.2` implementadas (`1.14c-a`, tramo T2; OpenAPI en `apps/api/openapi/paths/fam-unit.yaml`); `§8.9.3` implementada (tramos T3a y T3b; `autonomous_exit_authorization` la resuelve `AuthorizedPickupList::autonomousExitPublicIds()`, `funcional.md` «Paso `1.14c`» §7). Convenciones de `ADR-038`: prefijo `/api/v1`, `public_id` en rutas y cuerpos, errores con `errors[].code` y `params`, cursor o página según tabla. Cadena de *middleware* de cada ruta: `RequireAuthenticatedUser` → `module-enabled:<módulo>` → `permission:<código>` (`AR-07a`, `AR-07b`). Todos los permisos nuevos son de ámbito `todos` (sin entrada nueva en `AR-10`). Las rutas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/api.md §8`.
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); las marcas [DERIVADA] P2 a P5 que se citan abajo también están aprobadas. `§8.9.1` y `§8.9.2` implementadas (`1.14c-a`, tramo T2; OpenAPI en `apps/api/openapi/paths/fam-unit.yaml`); `§8.9.3` implementada (tramos T3a y T3b; `autonomous_exit_authorization` la resuelve `AuthorizedPickupList::autonomousExitPublicIds()`, `funcional.md` «Paso `1.14c`» §7). Convenciones de `ADR-038`: prefijo `/api/v1`, `public_id` en rutas y cuerpos, errores con `errors[].code` y `params`, cursor o página según tabla. Cadena de *middleware* de cada ruta: `RequireAuthenticatedUser` → `module-enabled:<módulo>` → `permission:<código>` (`AR-07a`, `AR-07b`). Todos los permisos nuevos son de ámbito `todos` (sin entrada nueva en `AR-10`). Las rutas de `fam_unit` están en `REQ-FAM-UNIT/api.md §8.7`.
 
 #### 8.9.1 `fam_unit`: autorizaciones de salida autónoma
 
-| Verbo y ruta | Permiso | Respuesta | Errores propios |
-|---|---|---|---|
-| `GET /autonomous-exit-authorizations?student_person=&status=` | `salida_autonoma.leer` | 200 colección, página (25 por defecto, máximo 100), orden `created_at` desc; `status` ∈ `vigente`, `retirada` | 422 |
-| `GET /autonomous-exit-authorizations/{publicId}` | `salida_autonoma.leer` | 200 `AutonomousExitAuthorization` | 404 |
-| `POST /autonomous-exit-authorizations` | `salida_autonoma.crear` | 201 | 422 `fam_unit.autonomous_exit.guardian_not_eligible` (campo `authorized_by`, cuerpo idéntico para sus tres causas), `fam_unit.autonomous_exit.student_not_eligible` (campo `student_person`, `params.reason` ∈ `not_student`, `no_stage`, `first_cycle`, `no_rule`), `fam_unit.autonomous_exit.text_not_published` (campo `terms_version`), `fam_unit.validation.*`; 409 `fam_unit.autonomous_exit.already_active` ([DERIVADA] **aprobada** 2026-12-08, P2). `params.reason`: [DERIVADA] **aprobada** 2026-12-08, P3 |
-| `POST /autonomous-exit-authorizations/{publicId}/withdrawal` | `salida_autonoma.actualizar` | 200 con `withdrawn_at`, `withdrawn_by` | 404; 409 `fam_unit.autonomous_exit.invalid_transition`; 422 (`notes` > 500) |
-
-Cuerpo de alta:
-
-```json
-{
-  "student_person": "01JB…30",
-  "authorized_by": "01JB…41",
-  "terms_version": "01JB…77",
-  "channel": "presencial",
-  "valid_from": "2026-12-09",
-  "valid_until": null
-}
-```
-
-`authorized_by` es el `public_id` del **tutor** (faceta `guardians`); el servidor resuelve su vínculo con el alumno. `valid_from` por defecto, hoy en la zona del centro; no puede ser anterior a hoy [DERIVADA, **aprobada** 2026-12-08, P4]: `422 fam_unit.autonomous_exit.valid_from_in_past` en `valid_from` (código **aprobado** por el usuario el 2026-12-08). `terms_version` es obligatorio: versión publicada de `autorizacion_salida_autonoma` (`OPEN-PRL-08` A).
-
-**Representación `AutonomousExitAuthorization`**: `public_id`, `student_person`, `student_display_name`, `authorized_by` (`public_id` del tutor) y `authorized_by_display_name`, `terms_version` (`public_id`, `version`), `channel`, `valid_from`, `valid_until`, `status` (`vigente` o `retirada`; **no** dice si hoy puede salir: eso depende de la edad y la etapa y solo lo dice la puerta), `recorded_by`, `created_at`, `withdrawn_at`, `withdrawn_by`, `withdrawal_notes`. Sin fecha de nacimiento ni etapa. Nombres resueltos por lote (`PersonDirectory`, `UserDirectory`), sin N+1.
+> Trasladado a `REQ-FAM-UNIT/api.md §8.7.1`.
 
 #### 8.9.2 `fam_unit`: reglas de edad
 
-| Verbo y ruta | Permiso | Respuesta | Errores propios |
-|---|---|---|---|
-| `GET /autonomous-exit-age-rules` | `regla_salida_autonoma.leer` | 200 colección sin paginar (una fila por etapa con regla) | — |
-| `PUT /autonomous-exit-age-rules` (cuerpo: `stage`, `min_age_years`) | `regla_salida_autonoma.actualizar` | 200 (crea o actualiza; idempotente por naturaleza) | 422 `fam_unit.autonomous_exit.stage_not_allowed` (`infantil`, por `OPEN-PRL-06` A, o código desconocido), `fam_unit.validation.integer_out_of_range` (`min_age_years` fuera de 1-18) |
-| `DELETE /autonomous-exit-age-rules/{publicId}` | `regla_salida_autonoma.actualizar` | 204 (borrado lógico) | 404 |
-
-Rutas cambiadas por decisión del usuario el 2026-12-08: las aprobadas (`…/{stage}`) incumplían `ADR-051`. La representación de la regla incluye `public_id`.
-
-`{stage}` es un código del catálogo, no un `public_id` (precedente de claves de catálogo, `ADR-051`). Representación: `stage`, `min_age_years`, `updated_at`, `updated_by`.
+> Trasladado a `REQ-FAM-UNIT/api.md §8.7.2`.
 
 #### 8.9.3 `prl`: cambios
 
 | *Endpoint* | Cambio |
 |------------|--------|
 | `POST /student-movements` | Campo nuevo **opcional** `exit_mode` ∈ `acompanada` (por defecto) / `autonoma`. Con `autonoma`: `direction` debe ser `salida` (`422 prl.validation.autonomous_requires_exit`), `picked_up_by` y `verification_method` deben faltar (`422 prl.validation.autonomous_with_pickup`); recomprobación con bloqueo (`RN-PRL-26`, `-28`); no autorizado ⇒ `422 prl.movement.autonomous_exit_not_authorized` (campo `exit_mode`, cuerpo único). Persona que no es alumno ⇒ `422 prl.validation.student_not_found` (`RN-PRL-30`). Sin `exit_mode`, idéntico a `1.14b` |
-| `GET /door/students?q=` | Solo personas con faceta de alumno viva (`OPEN-PRL-07` A, `ADR-092`) |
+| `GET /door/students?q=` | Universo: intersección de las personas con **faceta de alumno viva** (`OPEN-PRL-07` A, `ADR-092`) con las que tienen pertenencia viva a una unidad familiar o algún vínculo vivo (activo o revocado) como alumno (`OPEN-068-06`) |
 | `GET /door/students/{studentPersonPublicId}/pickup-list` | `meta.autonomous_exit_allowed` (booleano); `404` si la persona no es alumno |
 | `POST /pickup-alerts` | `404` si la persona no es alumno |
 | `GET /student-movements[/{id}]` | `StudentMovement.basis` puede valer `autonoma`, con `picked_up_by` y `verification_method` nulos y `autonomous_exit_authorization` (`public_id` de la autorización que la respalda, también si después se retira; `null` en cualquier otro movimiento) [DERIVADA, **aprobada** 2026-12-08, P5: la representación sigue sin exponer las referencias internas de `DP-7`; esta sí, porque no es un dato judicial y la familia la firmó] |

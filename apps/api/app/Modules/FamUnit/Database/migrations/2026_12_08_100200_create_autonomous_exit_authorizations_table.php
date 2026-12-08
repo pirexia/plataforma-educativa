@@ -24,7 +24,7 @@ return new class extends Migration
         TenantMigration::tenantTable('autonomous_exit_authorizations', function (Blueprint $table): void {
             $table->ulid('public_id')->unique();
             // Un índice completo `(tenant_id, columna)` por cada FK compuesta (`AR-16`); los parciales no sirven al motor.
-            TenantMigration::tenantForeignId($table, 'student_person_id', 'people');
+            TenantMigration::tenantForeignId($table, 'student_person_id', 'people', 'autonomous_exit_auth_tenant_student_foreign');
             TenantMigration::tenantForeignId($table, 'guardian_student_link_id', 'guardian_student_links', 'autonomous_exit_auth_tenant_link_foreign');
             TenantMigration::tenantForeignId($table, 'terms_version_id', 'terms_versions', 'autonomous_exit_auth_tenant_terms_foreign');
             $table->text('channel');

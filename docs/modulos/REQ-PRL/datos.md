@@ -93,43 +93,19 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 
 ### 8.10 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); la marca [DERIVADA] P6 de ese apartado también está aprobada. `§8.10.1` a `§8.10.3` implementadas (`1.14c-a`, tramo T1); `§8.10.4` implementada (tramo T3a, `2026_12_08_100400`; `CHECK` nuevos `student_movements_{basis_v2,exit_shape,person_basis_method_v2,basis_reference_v2}_check`). Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/datos.md §8`.
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); la marca [DERIVADA] P6 de ese apartado también está aprobada. `§8.10.1` a `§8.10.3` implementadas (`1.14c-a`, tramo T1); `§8.10.4` implementada (tramo T3a, `2026_12_08_100400`; `CHECK` nuevos `student_movements_{basis_v2,exit_shape,person_basis_method_v2,basis_reference_v2}_check`). Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` están en `REQ-FAM-UNIT/datos.md §8.10`.
 
-#### 8.10.1 `fam_unit` · `autonomous_exit_authorizations` (tabla nueva)
+#### 8.10.1 `fam_unit` · `autonomous_exit_authorizations`
 
-| Columna | Tipo | Nulo | Descripción |
-|---------|------|------|-------------|
-| `public_id` | `character(26)` | No | ULID, único |
-| `student_person_id` | `bigint` | No | FK compuesta `(tenant_id, student_person_id) → people (tenant_id, id)`, `NO ACTION` |
-| `guardian_student_link_id` | `bigint` | No | Vínculo del tutor que autoriza; FK compuesta → `guardian_student_links`, `NO ACTION` (evidencia de quién autorizó; la vigencia del vínculo se comprueba al usarla, `RN-PRL-24` c) |
-| `terms_version_id` | `bigint` | No (`OPEN-PRL-08` A) | FK compuesta → `terms_versions` de `kind = 'autorizacion_salida_autonoma'` (la coherencia del `kind` la valida el servidor) |
-| `channel` | `text` | No | `CHECK (channel IN ('presencial'))` en `1.14c`; el canal de familias lo amplía `1.22` |
-| `valid_from` | `date` | No | Fecha civil del centro (`§16.3` regla 8) |
-| `valid_until` | `date` | Sí | `CHECK (valid_until IS NULL OR valid_until >= valid_from)` |
-| `recorded_by` | `bigint` | No | FK compuesta → `users` |
-| `withdrawn_at` | `timestamptz` | Sí | |
-| `withdrawn_by` | `bigint` | Sí | FK compuesta → `users`; `CHECK ((withdrawn_at IS NULL) = (withdrawn_by IS NULL))` |
-| `withdrawal_notes` | `text` | Sí | `CHECK (length(withdrawal_notes) <= 500)`; solo con `withdrawn_at` |
+> Trasladado a `REQ-FAM-UNIT/datos.md §8.10.1`.
 
-- **Índice único parcial** `(tenant_id, student_person_id) WHERE withdrawn_at IS NULL AND deleted_at IS NULL` (`RN-PRL-22`, [DERIVADA] **aprobada** 2026-12-08, P2). Que el tutor sea tutor de **ese** alumno lo valida el servidor dentro de la transacción (el vínculo lleva su propio alumno).
-- **Índices de `AR-16`**: uno completo `(tenant_id, columna)` por cada FK compuesta.
-- **Modelo** `AutonomousExitAuthorization` (`TenantModel`, `Auditable`, `Selective`: códigos, fechas y ids; `withdrawal_notes` redactado), alias `autonomous_exit_authorization` en el *morph map* de `fam_unit` (ampliación de lista como `L10`).
-- **Retirada**: `UPDATE` por instancia (nunca masivo, `AR-15`). Sin *endpoint* de borrado: la autorización es evidencia de las salidas que la referencian (FK `NO ACTION` desde `student_movements`).
+#### 8.10.2 `fam_unit` · `autonomous_exit_age_rules`
 
-#### 8.10.2 `fam_unit` · `autonomous_exit_age_rules` (tabla nueva)
+> Trasladado a `REQ-FAM-UNIT/datos.md §8.10.2`.
 
-| Columna | Tipo | Nulo | Descripción |
-|---------|------|------|-------------|
-| `public_id` | `character(26)` | No | ULID |
-| `stage` | `text` | No | `CHECK (stage IN ('primaria','eso','bachillerato','fp','universidad'))` Código de etapa (`OPEN-PRL-09` A) [DERIVADA, **aprobada** 2026-12-08, P6: vocabulario de `education_levels.stage` sin `infantil` por `OPEN-PRL-06` A] |
-| `min_age_years` | `integer` | No | `CHECK (min_age_years BETWEEN 1 AND 18)` |
+#### 8.10.3 `fam_unit` · `terms_versions.kind`
 
-- **Índice único parcial** `(tenant_id, stage) WHERE deleted_at IS NULL`. Borrar una regla es borrado lógico (`INV-004`) y deja la etapa sin salida autónoma.
-- **Modelo** `AutonomousExitAgeRule` (`Auditable`, `Selective` completo: no contiene datos personales), alias `autonomous_exit_age_rule`.
-
-#### 8.10.3 `fam_unit` · `terms_versions.kind` (`OPEN-PRL-08` A; ampliación aprobada por el usuario el 2026-12-08, `ADR-092`)
-
-Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5), conservando su nombre: `DROP CONSTRAINT` y `ADD CONSTRAINT … NOT VALID` en una misma transacción (sin ningún instante sin `CHECK`) y `VALIDATE CONSTRAINT` aparte, en la misma migración (patrón de `2026_10_30_100200`; ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
+> Trasladado a `REQ-FAM-UNIT/datos.md §8.10.3`.
 
 #### 8.10.4 `prl` · `student_movements` (migración *expand*)
 
@@ -141,6 +117,7 @@ Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista
 | `CHECK` «persona, base y método juntos o ninguno» y «base coherente con la referencia» | Se reescriben para admitir `basis = 'autonoma'` sin persona ni método y con la referencia nueva |
 | Orden | Añadir los `CHECK` nuevos `NOT VALID`, `VALIDATE` (todas las filas de `1.14b` cumplen) y **después** `DROP` de los antiguos, en la misma migración: relajar una restricción es compatible con la versión anterior, que siempre escribe persona que recoge |
 
+- `student_movements_basis_reference_v2_check`, además de admitir `autonoma`, **endurece**: rechaza un `basis` nulo con alguna referencia, que el `CHECK` antiguo daba por bueno (expresión `NULL`). Es compatible: la versión anterior nunca escribe una referencia sin `basis`.
 - La tabla sigue siendo de solo anexar (`REVOKE UPDATE, DELETE`, disparador de `tenantTableAppendOnly()`): añadir una columna nula y restricciones no modifica filas.
 - **`down()`**: se **niega** si existe alguna fila con `basis = 'autonoma'` (evidencia; volver al `CHECK` antiguo la haría inválida); sin ellas, restablece los `CHECK` antiguos y quita la columna.
 - **Política de auditoría** de `StudentMovement` sin cambios; la columna nueva es un id (registrado como los demás ids de referencia).

@@ -219,3 +219,43 @@ Ningún cambio de `mfa_required` en roles. Recomendación que no se aplica aquí
 | Docentes, tutor de grupo, resto | — (`OPEN-FAM-UNIT-42`) | — |
 
 Conserjería **no** recibe `autorizado_recogida.crear`: una recogida no prevista pasa por secretaría o dirección, que la registran como autorización puntual por el canal `telefono` tras devolver la llamada al principal (`OPEN-FAM-UNIT-35`, aprobada; `RN-FAM-UNIT-85`). Siembra por `ProvisionTenantDefaults` y por un comando de `Core` para centros existentes (patrón `fam_unit:grant-permissions`; uno por módulo o ampliar el existente: decisión de implementación), idempotente y sin conceder nada si falta un permiso (#387). **MFA** (recomendación, no se aplica): un rol con `autorizado_recogida.crear` debería llevar `mfa_obligatorio`, porque puede añadir a un extraño a la lista de un menor.
+
+### 8.5 Salida autónoma (`1.14c-a`, `REQ-FAM-UNIT-005`) — IMPLEMENTADA
+
+> Trasladado desde `REQ-PRL/permisos.md §8.7` (2026-12-08). Las referencias `RN-PRL-*`, `CA-PRL-*`, `OPEN-PRL-*` y P1-P6 son de `REQ-PRL/funcional.md`, «Paso `1.14c`».
+
+Ningún recurso es de categoría especial (`AR-09`) ni tiene `exportar` o `importar`. Se comprueba el permiso, nunca el rol (`AR-08`); denegar por defecto (`RPERM-011`), `deny` gana (`RPERM-007`).
+
+| Recurso | Módulo | Qué representa |
+|---------|--------|----------------|
+| `salida_autonoma` | `fam_unit` | Autorizaciones de salida autónoma de un alumno (alta, consulta, retirada) |
+| `regla_salida_autonoma` | `fam_unit` | Edades mínimas por etapa del centro |
+
+| `code` | `applicable_scopes` | *Endpoints* (`api.md §8.7`) |
+|--------|---------------------|-----------------------------|
+| `salida_autonoma.leer` | `['todos']` | `GET /autonomous-exit-authorizations*` |
+| `salida_autonoma.crear` | `['todos']` | `POST /autonomous-exit-authorizations` |
+| `salida_autonoma.actualizar` | `['todos']` | `POST /autonomous-exit-authorizations/{id}/withdrawal` |
+| `regla_salida_autonoma.leer` | `['todos']` | `GET /autonomous-exit-age-rules` |
+| `regla_salida_autonoma.actualizar` | `['todos']` | `PUT /autonomous-exit-age-rules`, `DELETE /autonomous-exit-age-rules/{publicId}` |
+
+**Matriz recurso × acción × ámbito**
+
+| Recurso | crear | leer | actualizar | eliminar | exportar |
+|---------|-------|------|------------|----------|----------|
+| `salida_autonoma` | `todos` | `todos` | `todos` (retirada) | — (evidencia) | — |
+| `regla_salida_autonoma` | — (lo hace `actualizar` con `PUT`) | `todos` | `todos` | — (lo hace `actualizar` con `DELETE`) | — |
+
+- **Sin ámbito `unidad_familiar`** en `1.14c`: la familia verá y retirará su autorización en `1.22`, y entonces `salida_autonoma` entrará en el mapa cerrado de `AR-10` con su especificación. Un permiso de estos insertado con otro ámbito no concede nada (sin resolutor), como `§8.5`.
+- **Siembra propuesta** [DERIVADA, **aprobada** 2026-12-08, P1] (`ProvisionTenantDefaults::FAMILY_PERMISSION_GRANTS` y `fam_unit:grant-permissions`, idempotente, sin conceder nada si falta un permiso, #387):
+
+| Rol | Permisos | Ámbito |
+|-----|----------|--------|
+| `administrador_centro` | Los cinco | `todos` |
+| `secretaria` | `salida_autonoma.{leer,crear,actualizar}`, `regla_salida_autonoma.leer` | `todos` |
+| `direccion` | `salida_autonoma.leer`, `regla_salida_autonoma.{leer,actualizar}` | `todos` |
+| `conserjeria_pas` | Ninguno nuevo | — |
+| `tutor_legal` | Ninguno en `1.14c` | — |
+
+- **MFA** (recomendación, no se aplica): como `autorizado_recogida.crear` (§8.4), un rol con `salida_autonoma.crear` debería llevar `mfa_obligatorio`: puede hacer que un menor salga solo.
+- **Tests de denegación exigidos**: `CA-PRL-049` (sin permiso, tutor con `unidad_familiar`, `deny`) en los cinco *endpoints*, listado **y** detalle; `CA-PRL-050` (aislamiento).
