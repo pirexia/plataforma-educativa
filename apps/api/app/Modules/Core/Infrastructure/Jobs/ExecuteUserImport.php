@@ -45,6 +45,23 @@ class ExecuteUserImport implements ShouldQueue
 
     public function handle(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, CreateUser $createUser): void
     {
+        // Issue #853 (INV-003): el `worker` es de larga vida. Sin restaurarlo, el trabajo siguiente (de cualquier centro) firma
+        // sus escrituras y su auditoría con quien pidió esta importación.
+        $previous = Auth::user();
+
+        try {
+            $this->import($reader, $rowValidator, $createUser);
+        } finally {
+            if ($previous !== null) {
+                Auth::setUser($previous);
+            } else {
+                Auth::forgetUser();
+            }
+        }
+    }
+
+    private function import(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, CreateUser $createUser): void
+    {
         $import = UserImport::query()->find($this->userImportId);
 
         if ($import === null) {
