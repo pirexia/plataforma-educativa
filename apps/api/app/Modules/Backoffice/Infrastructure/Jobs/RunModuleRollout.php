@@ -28,7 +28,7 @@ use Throwable;
  * `Auth::guard('platform')->setUser($admin)` es lo que hace que
  * `runAsPlatform(BackofficeEscritura, …)` sea alcanzable desde aquí y que
  * `admin_action_logs` atribuya correctamente al operador que disparó (o
- * aprobó) el lote — mismo patrón que `ExecuteUserImport::handle()` usa
+ * aprobó) el lote — mismo patrón que `ExecuteUserImport::import()` usa
  * con `Auth::setUser($actor)` para el guard por defecto
  * (`RecordsAuthorship`).
  */
