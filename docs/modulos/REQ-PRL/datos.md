@@ -90,3 +90,67 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 - **Implementado en T1 (`2026_11_04_100100_harden_pickup_alerts_and_student_movements.php`; difiere en el detalle de lo propuesto)**: el disparador usa SQLSTATE `23001` (`restrict_violation`) y su función es `app.assert_pickup_alert_not_closed()` (esquema `app`, como `ADR-057`); el `UNIQUE (tenant_id, student_person_id, id)` es el índice único `student_movements_tenant_student_id_unique` (no una restricción con nombre, precedente de `guardians_tenant_unit_id_unique`) y el índice de la FK es `student_movements_tenant_student_corrects_idx`; la FK se llama `student_movements_corrects_same_student_foreign`. La migración es `$withinTransaction = false` con `CREATE … CONCURRENTLY`, `lock_timeout` de 5 s y pasos idempotentes (reintentable). Tests: `CA-PRL-031` a `-033` en `tests/Feature/Prl/PrlSchemaTest.php` y `CA-PRL-032` (tres roles) y `-034` (ida y vuelta con datos) en `tests/Concurrency/PrlConcurrencyTest.php` (necesitan datos confirmados: las otras sesiones no ven la transacción del test).
 - **Privilegios del bloqueo**: `SELECT … FOR SHARE` exige privilegio `UPDATE` sobre la tabla bloqueada y aplica las políticas RLS de `UPDATE`. El implementador comprueba que `plataforma_app` los tiene sobre `people` y sobre cada tabla de `fam_unit` que bloquee `grantForLocked`; **si falta alguno, para y lo reporta**. Comprobado en T2: `plataforma_app` tiene `UPDATE` sobre `people` y las cuatro tablas de `fam_unit` bloqueadas, sin `GRANT` nuevo (`funcional.md`, «Implementación del tramo T2») (conceder un `GRANT` no está en esta especificación).
 - **Índices**: ninguno nuevo salvo el que exija `AR-16` para la FK compuesta; el bloqueo usa las mismas consultas que `grantFor` y `findByPublicId`.
+
+### 8.10 Paso `1.14c` (salida autónoma) — **PROPUESTO** (2026-12-08)
+
+> **Estado**: **PROPUESTO**, pendiente de `funcional.md`, «Paso `1.14c`», apartado 12. Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/datos.md §8`.
+
+#### 8.10.1 `fam_unit` · `autonomous_exit_authorizations` (tabla nueva)
+
+| Columna | Tipo | Nulo | Descripción |
+|---------|------|------|-------------|
+| `public_id` | `character(26)` | No | ULID, único |
+| `student_person_id` | `bigint` | No | FK compuesta `(tenant_id, student_person_id) → people (tenant_id, id)`, `NO ACTION` |
+| `guardian_student_link_id` | `bigint` | No | Vínculo del tutor que autoriza; FK compuesta → `guardian_student_links`, `NO ACTION` (evidencia de quién autorizó; la vigencia del vínculo se comprueba al usarla, `RN-PRL-24` c) |
+| `terms_version_id` | `bigint` | Sí (No si `OPEN-PRL-08` = A) | FK compuesta → `terms_versions` de `kind = 'autorizacion_salida_autonoma'` (la coherencia del `kind` la valida el servidor) |
+| `channel` | `text` | No | `CHECK (channel IN ('presencial'))` en `1.14c`; el canal de familias lo amplía `1.22` |
+| `valid_from` | `date` | No | Fecha civil del centro (`§16.3` regla 8) |
+| `valid_until` | `date` | Sí | `CHECK (valid_until IS NULL OR valid_until >= valid_from)` |
+| `recorded_by` | `bigint` | No | FK compuesta → `users` |
+| `withdrawn_at` | `timestamptz` | Sí | |
+| `withdrawn_by` | `bigint` | Sí | FK compuesta → `users`; `CHECK ((withdrawn_at IS NULL) = (withdrawn_by IS NULL))` |
+| `withdrawal_notes` | `text` | Sí | `CHECK (length(withdrawal_notes) <= 500)`; solo con `withdrawn_at` |
+
+- **Índice único parcial** `(tenant_id, student_person_id) WHERE withdrawn_at IS NULL AND deleted_at IS NULL` (`RN-PRL-22`). Que el tutor sea tutor de **ese** alumno lo valida el servidor dentro de la transacción (el vínculo lleva su propio alumno).
+- **Índices de `AR-16`**: uno completo `(tenant_id, columna)` por cada FK compuesta.
+- **Modelo** `AutonomousExitAuthorization` (`TenantModel`, `Auditable`, `Selective`: códigos, fechas y ids; `withdrawal_notes` redactado), alias `autonomous_exit_authorization` en el *morph map* de `fam_unit` (ampliación de lista como `L10`).
+- **Retirada**: `UPDATE` por instancia (nunca masivo, `AR-15`). Sin *endpoint* de borrado: la autorización es evidencia de las salidas que la referencian (FK `NO ACTION` desde `student_movements`).
+
+#### 8.10.2 `fam_unit` · `autonomous_exit_age_rules` (tabla nueva)
+
+| Columna | Tipo | Nulo | Descripción |
+|---------|------|------|-------------|
+| `public_id` | `character(26)` | No | ULID |
+| `stage` | `text` | No | `CHECK (stage IN ('primaria','eso','bachillerato','fp','universidad'))` [DERIVADA: vocabulario de `education_levels.stage` sin `infantil` mientras `OPEN-PRL-06` = A; con `OPEN-PRL-09` = B la columna sería `education_level_id`] |
+| `min_age_years` | `integer` | No | `CHECK (min_age_years BETWEEN 1 AND 18)` |
+
+- **Índice único parcial** `(tenant_id, stage) WHERE deleted_at IS NULL`. Borrar una regla es borrado lógico (`INV-004`) y deja la etapa sin salida autónoma.
+- **Modelo** `AutonomousExitAgeRule` (`Auditable`, `Selective` completo: no contiene datos personales), alias `autonomous_exit_age_rule`.
+
+#### 8.10.3 `fam_unit` · `terms_versions.kind` (si `OPEN-PRL-08` = A)
+
+Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5, aprobación expresa): `ADD CONSTRAINT … NOT VALID`, `VALIDATE`, y después `DROP` del antiguo en la misma migración (ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
+
+#### 8.10.4 `prl` · `student_movements` (migración *expand*)
+
+| Cambio | Detalle |
+|--------|---------|
+| Columna `autonomous_exit_authorization_id` `bigint NULL` | FK compuesta `(tenant_id, autonomous_exit_authorization_id) → autonomous_exit_authorizations (tenant_id, id)`, `NO ACTION`, `NOT VALID` + `VALIDATE`; índice completo de `AR-16` con `CREATE INDEX CONCURRENTLY` (`$withinTransaction = false`, `lock_timeout`, pasos idempotentes, patrón de `§8.9`). Como las demás referencias, es **evidencia**, no copia del estado (`CA-068-07`) |
+| `basis` | El `CHECK` admite además `autonoma` |
+| `CHECK` de salida | Sustituye «`salida ⇒ picked_up_by_person_id IS NOT NULL`» por: `direction = 'entrada'` **o** (persona que recoge presente y `autonomous_exit_authorization_id` nulo) **o** (`basis = 'autonoma'`, `autonomous_exit_authorization_id` presente, persona que recoge, método, vínculo y autorización de recogida nulos) |
+| `CHECK` «persona, base y método juntos o ninguno» y «base coherente con la referencia» | Se reescriben para admitir `basis = 'autonoma'` sin persona ni método y con la referencia nueva |
+| Orden | Añadir los `CHECK` nuevos `NOT VALID`, `VALIDATE` (todas las filas de `1.14b` cumplen) y **después** `DROP` de los antiguos, en la misma migración: relajar una restricción es compatible con la versión anterior, que siempre escribe persona que recoge |
+
+- La tabla sigue siendo de solo anexar (`REVOKE UPDATE, DELETE`, disparador de `tenantTableAppendOnly()`): añadir una columna nula y restricciones no modifica filas.
+- **`down()`**: se **niega** si existe alguna fila con `basis = 'autonoma'` (evidencia; volver al `CHECK` antiguo la haría inválida); sin ellas, restablece los `CHECK` antiguos y quita la columna.
+- **Política de auditoría** de `StudentMovement` sin cambios; la columna nueva es un id (registrado como los demás ids de referencia).
+
+#### 8.10.5 Índices y consultas
+
+| Índice | Consulta |
+|--------|----------|
+| Único parcial de `8.10.1` | Autorización vigente de un alumno (`autonomousExitFor`, una consulta junto con el vínculo y la regla) |
+| Único parcial de `8.10.2` | Regla de una etapa |
+| `AR-16` de cada FK compuesta | Integridad y borrado |
+
+`autonomousExitFor` compone en **una** consulta de `fam_unit` la autorización, el vínculo del autorizante y la regla de la etapa; la etapa (puerto) y la fecha de nacimiento (`Core`) son dos llamadas más, por lotes. Sin N+1 en la lista de puerta (un solo alumno por petición).

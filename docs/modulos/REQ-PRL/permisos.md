@@ -58,3 +58,43 @@ Un rol con estos permisos en un ámbito distinto de `todos` (p. ej. insertado a 
 - **Defensa en profundidad de privilegios del motor**: `REVOKE DELETE` en `pickup_alerts` (`datos.md §8.9`). Es un cambio de `GRANT`: uno de los motivos de la clasificación **crítica**.
 - **`delivered_by`** (`OPEN-PRL-03`): **no implementado, quedó en C** (`Core\Domain` no ofrece comprobar el permiso de otro usuario). La alternativa A (no aplicada) era que `prl` comprobara que el usuario indicado como «quién entrega» tiene `entrega_menor.crear` (permiso, nunca rol, `AR-08`), por una interfaz de `Core\Domain` existente; si no existe esa interfaz, no se amplía `Core` para esto y se queda como está.
 - **Tests de denegación** que siguen exigidos: `CA-PRL-009` (sin permiso, `deny`) y `CA-PRL-011` (aislamiento entre centros) se repiten sobre los dos `POST` tras el cambio (`CA-PRL-035`).
+
+### 8.7 Paso `1.14c` (salida autónoma) — **PROPUESTO** (2026-12-08)
+
+> **Estado**: **PROPUESTO** (`funcional.md`, «Paso `1.14c`»). Recursos nuevos de `fam_unit` [DERIVADA: separar quién gestiona autorizaciones de quién fija las edades]; se trasladan a `REQ-FAM-UNIT/permisos.md §8` al aprobarse. Ninguno de categoría especial (`AR-09`), ninguno con `exportar` ni `importar`. Se comprueba el permiso, nunca el rol (`AR-08`); denegar por defecto (`RPERM-011`), `deny` gana (`RPERM-007`).
+
+| Recurso | Módulo | Qué representa |
+|---------|--------|----------------|
+| `salida_autonoma` | `fam_unit` | Autorizaciones de salida autónoma de un alumno (alta, consulta, retirada) |
+| `regla_salida_autonoma` | `fam_unit` | Edades mínimas por etapa del centro |
+
+| `code` | `applicable_scopes` | *Endpoints* (`api.md §8.9`) |
+|--------|---------------------|-----------------------------|
+| `salida_autonoma.leer` | `['todos']` | `GET /autonomous-exit-authorizations*` |
+| `salida_autonoma.crear` | `['todos']` | `POST /autonomous-exit-authorizations` |
+| `salida_autonoma.actualizar` | `['todos']` | `POST /autonomous-exit-authorizations/{id}/withdrawal` |
+| `regla_salida_autonoma.leer` | `['todos']` | `GET /autonomous-exit-age-rules` |
+| `regla_salida_autonoma.actualizar` | `['todos']` | `PUT`, `DELETE /autonomous-exit-age-rules/{stage}` |
+
+**Matriz recurso × acción × ámbito**
+
+| Recurso | crear | leer | actualizar | eliminar | exportar |
+|---------|-------|------|------------|----------|----------|
+| `salida_autonoma` | `todos` | `todos` | `todos` (retirada) | — (evidencia) | — |
+| `regla_salida_autonoma` | — (lo hace `actualizar` con `PUT`) | `todos` | `todos` | — (lo hace `actualizar` con `DELETE`) | — |
+| `entrega_menor` (`prl`) | `todos` (también la salida autónoma) | `todos` | — | — | — |
+
+- **Sin ámbito `unidad_familiar`** en `1.14c`: la familia verá y retirará su autorización en `1.22`, y entonces `salida_autonoma` entrará en el mapa cerrado de `AR-10` con su especificación. Un permiso de estos insertado con otro ámbito no concede nada (sin resolutor), como `§8.5`.
+- **La salida autónoma no necesita permiso nuevo en `prl`**: la registra `entrega_menor.crear`; el indicador lo lee `entrega_menor.leer`. Conserjería no recibe permisos de `fam_unit`.
+- **Siembra propuesta** [DERIVADA] (`ProvisionTenantDefaults::FAMILY_PERMISSION_GRANTS` y `fam_unit:grant-permissions`, idempotente, sin conceder nada si falta un permiso, #387):
+
+| Rol | Permisos | Ámbito |
+|-----|----------|--------|
+| `administrador_centro` | Los cinco | `todos` |
+| `secretaria` | `salida_autonoma.{leer,crear,actualizar}`, `regla_salida_autonoma.leer` | `todos` |
+| `direccion` | `salida_autonoma.leer`, `regla_salida_autonoma.{leer,actualizar}` | `todos` |
+| `conserjeria_pas` | Ninguno nuevo | — |
+| `tutor_legal` | Ninguno en `1.14c` | — |
+
+- **MFA** (recomendación, no se aplica): como `autorizado_recogida.crear` (`§8.4`), un rol con `salida_autonoma.crear` debería llevar `mfa_obligatorio`: puede hacer que un menor salga solo.
+- **Tests de denegación exigidos**: `CA-PRL-049` (sin permiso, tutor con `unidad_familiar`, `deny`) en los cinco *endpoints*, listado **y** detalle; `CA-PRL-050` (aislamiento).

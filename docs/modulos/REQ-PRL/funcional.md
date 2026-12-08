@@ -7,7 +7,7 @@
 | Fase | 1 (`1.14b-b`) |
 | Depende de | `fam_unit` (`depends_on ['fam_unit']`, `ADR-068 §5.1`, `RMOD-006`) |
 | Esencial | No |
-| Estado | **Implementado en `1.14b-b`** y pantallas de conserjería en `1.14b-c2` (mezclada, PR #519). **`1.14b-d1` implementada y mezclada** (PR #525 y #526; cierre de `OPEN-FAM-UNIT-51` y `-53` puntos 2 a 4). **Paso `1.14b` cerrado en el plan el 2026-12-05 (`OPEN-PRL-01` A)**. **`1.14b-d`: especificación APROBADA por el usuario (2026-11-04) con todas las recomendaciones de `OPEN-PRL-01` a `-05`** (sección «Entrega `1.14b-d`»); salida autónoma, avisos automáticos y alerta de no recogido tienen destino fijado: `-d2` es el paso propio `1.14c` (dependencia cumplida, sin especificar), `-d3` es obligación heredada de `1.19a` y `-d4` de `1.13` + #453; ninguno implementado |
+| Estado | **Implementado en `1.14b-b`** y pantallas de conserjería en `1.14b-c2` (mezclada, PR #519). **`1.14b-d1` implementada y mezclada** (PR #525 y #526; cierre de `OPEN-FAM-UNIT-51` y `-53` puntos 2 a 4). **Paso `1.14b` cerrado en el plan el 2026-12-05 (`OPEN-PRL-01` A)**. **`1.14b-d`: especificación APROBADA por el usuario (2026-11-04) con todas las recomendaciones de `OPEN-PRL-01` a `-05`** (sección «Entrega `1.14b-d`»); salida autónoma, avisos automáticos y alerta de no recogido tienen destino fijado: `-d2` es el paso propio `1.14c` (dependencia cumplida; especificación **PROPUESTA** el 2026-12-08 en la sección «Paso `1.14c`», pendiente de las decisiones de su apartado 12), `-d3` es obligación heredada de `1.19a` y `-d4` de `1.13` + #453; ninguno implementado |
 
 > **Origen del contenido.** Traslado **sin cambios de contenido** (salvo las secciones de implementación de `1.14b-b`, que son nuevas) de lo marcado `prl` en `docs/modulos/REQ-FAM-UNIT/` (especificación del paso `1.14b`, aprobada el 2026-10-29), tal como exige `ADR-068 §5.1`. La numeración de IDs (`RN-PRL-*`, `CA-PRL-*`, `OPEN-*`, secciones `§21.x`/`§8.x`) se conserva tal cual para que las referencias cruzadas existentes sigan siendo válidas. Las referencias a `§N` sin más indican la sección de `REQ-FAM-UNIT/funcional.md`, `datos.md`, `api.md`, `permisos.md` u `operacion.md` del fichero homónimo de ese módulo.
 
@@ -197,3 +197,199 @@ Si T2 se alarga, la costura de reserva es «interfaces y equivalencia» / «serv
 ### Verificado (1.14b-b)
 
 Suite completa **dentro del contenedor** `plataforma-api` (`podman exec -w /var/www/html plataforma-api composer test`, 2026-11-02): Unit y Feature en paralelo, 2 154 en verde y 6 omitidos (84 488 aserciones, tras las correcciones de revisión); `Concurrency` en serie, 55 en verde y 1 omitido (679 aserciones). Pint `--test` y Larastan (`composer analyse`) sin errores; `npm run lint`, `npm run lint:i18n` y `vue-tsc -b` limpios. **E2E contra la API real** (`apps/web/e2e/prl-door-api.spec.ts`, `operacion.md §12.7`): en verde con dos centros sintéticos, HTTP real, cookie de sesión y CSRF. **No probado**: un MinIO/S3 real (histórico; desde `S-1b`, Garage, `ADR-076`) (el E2E usó el servidor S3 falso de `apps/api/tests/Support/e2e-fake-s3.php`: no se comprueba la firma ni la caducidad de las URL), la caducidad de la URL de la fotografía de extremo a extremo, un navegador (`CA-PRL-012`, `1.14b-c`), la reversión en servidor ni la carrera real entre una revocación y un registro (`DP-9`).
+
+
+
+## Paso `1.14c` — Salida autónoma del menor y cierre de `OPEN-FAM-UNIT-52` — **PROPUESTO** (2026-12-08)
+
+| Campo | Valor |
+|-------|-------|
+| Estado | **PROPUESTO**, pendiente de las decisiones del apartado 12. Nada de esta sección está aprobado; las marcas [DERIVADA] son propuesta de `spec-writer` y cambian si el usuario decide otra cosa. **No se implementa** sin aprobación expresa |
+| Requisitos | `REQ-FAM-UNIT-005` (viñeta «Autorización de salida autónoma»), `REQ-PRL-004` (registro de la salida efectiva); `ADR-032`, `ADR-068` (§5.1, §5.5, §10) |
+| Origen | Fila `1.14c` de `PLAN-IMPLEMENTACION.md` (antes `1.14b-d2`); apartado 1 de «Entrega `1.14b-d`»; `REQ-ALUM/funcional.md` §7.2, §7.3 y C7; `REQ-FAM-UNIT/funcional.md` H2, `OPEN-FAM-UNIT-31`, `-52`; `REQ-INF/funcional.md` C4 y §7.2 |
+| **Clasificación del paso: crítico** (`ADR-069 §4.2`) | Basta cualquiera: migraciones que **crean tablas** con RLS (`fam_unit`) y que **cambian `CHECK`** de una tabla de evidencia de solo anexar (`student_movements`); *endpoints*, **permisos** y recursos nuevos; cambio de la **comprobación de autorización** de la puerta (quién puede salir y sin quién); ampliación de interfaces públicas que sostienen esa decisión (`AuthorizedPickupList`, `Alum\Domain`, `Acad\Domain`, puerto nuevo en `FamUnit\Domain`); *endpoints* que leen y escriben **datos personales de menores** (fecha de nacimiento, etapa, autorización). En la duda, crítico |
+| Régimen de revisión | Codex primero (`ADR-069`; si no está disponible, respaldo de `ADR-050`), `security-reviewer` con su columna, `db-reviewer` (hay migraciones), `doc-precheck` + `doc-reviewer` |
+| Fuera, por decisión ya tomada | `OPEN-FAM-UNIT-45` (bajada autónoma de transporte: exige un ADR que sustituya un punto de `ADR-032`, `ADR-068 §10`, `OPEN-ALUM-22`); `1.14b-d3` (avisos, heredado por `1.19a`); `1.14b-d4` (alumno no recogido, heredado por `1.13` + #453) |
+
+### 1. Estado real del código (comprobado el 2026-12-08 sobre `develop`, `6a1d461`)
+
+| Pieza | Estado real | Consecuencia |
+|-------|-------------|--------------|
+| `Alum\Domain\StudentDirectory` | **No existe.** `apps/api/app/Modules/Alum/Domain/` solo contiene `Models/` | Especificada en `REQ-ALUM §7.2`; se **construye en este paso** con su primer consumidor (`ADR-048`) |
+| `Alum\Domain\StudentEnrollmentDirectory` | **No existe** | Ídem. `REQ-INF §7.1` y `REQ-ACAD/asistencia.md §8.2.1` la citan también para `1.13`: este paso la construye primero y `1.13` la consume |
+| `Core\Domain\PersonDirectory::birthDatesByIds()` | **Existe** (construida en `1.15-a`, devuelve `PersonBirth`, `birthDate` nulo si no está informada) | Se consume sin cambios |
+| Marcador de primer ciclo en `education_levels` | **No existe.** `stage` solo admite `infantil`, `primaria`, `eso`, `bachillerato`, `fp`, `universidad` (`REQ-ACAD/datos.md §1.1`) | Ver apartado 2, C-1c-1, y `OPEN-PRL-06` |
+| Lectura de la etapa desde otro módulo | **No existe.** `Acad\Domain` tiene `CourseDirectory`/`CourseSummary` (con `educationLevelId`, sin `stage`) y `GroupDirectory`; ninguna interfaz de etapa | `EducationLevelDirectory`, ya especificada en `REQ-INF §7.5` para `1.18-a1`, tendría aquí su primer consumidor (`OPEN-PRL-09`) |
+| Módulo `inf` (`InfantCycleDirectory`) | **No existe** (sin `app/Modules/Inf`) | `1.18` está bloqueado por `1.13` y `1.16-a` |
+
+La afirmación del plan («Dependencia cumplida: contratos `StudentDirectory`/`StudentEnrollmentDirectory`») es **inexacta**: `1.15` dejó esos contratos **especificados**, no construidos (`REQ-ALUM §7.2`: «se construyen con su primer consumidor»). No bloquea: construirlos es parte de este paso.
+
+### 2. Contradicciones y huecos
+
+| # | Hallazgo | Fuentes | Cómo queda |
+|---|----------|---------|------------|
+| C-1c-1 | **El reconocimiento del primer ciclo de Infantil ya está decidido en otra especificación aprobada, pero no existe.** `REQ-INF` (APROBADO el 2026-11-14, C4/`OPEN-INF-05`) pone la marca en `inf` (`infant_cycle_levels`) y expone `InfantCycleDirectory::isFirstCycleLevel()` con **`prl` (salida autónoma) como primer consumidor**. `inf` no existe y `1.18-a1` está bloqueado por `1.13` y `1.16-a`. Añadir una columna a `education_levels` contradiría esa decisión aprobada | `REQ-INF §0.2 C4`, `§7.2`; `REQ-ALUM §7.3` | `OPEN-PRL-06` |
+| C-1c-2 | **Universo de «alumno» para cerrar `OPEN-FAM-UNIT-52`.** `OPEN-068-06` (aprobada) dice que con `1.15` la puerta busca «alumnado **matriculado**»; `REQ-ALUM §7.2` diseña `StudentDirectory` (faceta de alumno **viva**, sin matrícula) para cerrar `-52`. No son lo mismo: un alumno sin matrícula que cubra hoy (verano, días no lectivos con aula matinal; el mismo motivo de `OPEN-FAM-UNIT-39`) quedaría fuera de la puerta con la primera lectura | `OPEN-068-06`, `REQ-ALUM §7.2`, `OPEN-FAM-UNIT-39` | `OPEN-PRL-07` |
+| C-1c-3 | **`prl` pasaría a depender de `alum`.** Cerrar `-52` y evaluar la etapa exigen `alum`. Con `depends_on: ['fam_unit', 'alum']`, un centro con `prl` contratado y sin `alum` pierde la puerta (fallo en cerrado), y `alum` arrastra `curso` y `acad` (`RMOD-006`) | `ADR-045`, `RMOD-006`, `REQ-ALUM §9` | `OPEN-PRL-07` (consecuencia de despliegue en `operacion.md`) |
+| C-1c-4 | **Dónde se evalúa edad × etapa** (`OPEN-ALUM-21`): `fam_unit` es la fuente única de la lista (`ADR-032`, `RN-FAM-UNIT-78`) pero no puede consumir `alum` (`alum` depende de `fam_unit`: ciclo) | `REQ-ALUM §7.3`, `OPEN-ALUM-21` | `OPEN-ALUM-21` (apartado 12) |
+| C-1c-5 | **No hay almacén de configuración por módulo** para la «edad mínima configurable por el centro y por etapa» (el mismo hueco que dejó abierto `OPEN-FAM-UNIT-40`, `DP-5`) | `REQ-FAM-UNIT-005`, `DP-5` | Tabla propia de reglas (apartado 4), `OPEN-PRL-09` |
+| C-1c-6 | **«Edad mínima» sin fecha de referencia.** El requisito no dice si se cuenta en años cumplidos el día de la salida o por año natural de nacimiento (criterio habitual de escolarización por etapa) | `REQ-FAM-UNIT-005` | `OPEN-PRL-10` (validación jurídica) |
+| C-1c-7 | **Texto legal de la autorización**: el requisito no lo exige expresamente para la salida autónoma (sí «versión aceptada» para terceros); la lista cerrada de `terms_versions.kind` tiene 4 valores (`L2` de `ADR-068`) | `REQ-FAM-UNIT-005`, `ADR-068 §6 L2` | `OPEN-PRL-08` |
+| C-1c-8 | **El `CHECK` de `student_movements` impide hoy la salida sin persona que recoge** (`datos.md §8.4`, `DP-3`): hay que relajarlo en una tabla de evidencia de solo anexar, con *expand* compatible con la versión anterior | `datos.md §8.4`, `CLAUDE.md §9` | `datos.md §8.10` |
+| C-1c-9 | **Los datos de E2E de la puerta no son alumnos.** `e2e-real-tenant.php setup … door` crea «dos alumnos de nombre ficticio» como personas de una unidad familiar, sin faceta `students` ni matrícula (`operacion.md §12.7`); cerrar `-52` rompe `prl-door-api.spec.ts`, `prl-door-real.spec.ts` y `fam-unit-pickup-real.spec.ts` si no se amplía el *seed* | `operacion.md §12.7` | Tramo T3 de `1.14c-a` (apartado 11) |
+
+### 3. Alcance
+
+**Entra** (sujeto a las decisiones del apartado 12):
+
+| Pieza | Módulo | Requisito / cierre |
+|-------|--------|-------------------|
+| Autorización de salida autónoma por alumno: alta por secretaría (canal presencial), consulta y retirada; dato de la **lista maestra** | `fam_unit` | `REQ-FAM-UNIT-005`, `OPEN-FAM-UNIT-31` |
+| Reglas de edad mínima por etapa, configurables por el centro | `fam_unit` | `REQ-FAM-UNIT-005` («edad mínima configurable por el centro y por etapa») |
+| Evaluación en origen de si el alumno **puede salir solo ahora** (autorización vigente, autorizante válido, etapa, edad), con y sin bloqueo, en `AuthorizedPickupList` | `fam_unit` | `ADR-032`, contrato de `§21.8` |
+| Puerto de etapa del alumno en `FamUnit\Domain`, implementado por `alum` (si `OPEN-ALUM-21` = A) | `fam_unit` + `alum` | `OPEN-ALUM-21` |
+| `StudentDirectory` y `StudentEnrollmentDirectory` | `alum` | `REQ-ALUM §7.2` (primer consumidor) |
+| `EducationLevelDirectory` (si `OPEN-PRL-09` = A) | `acad` | `REQ-INF §7.5` (adelantada) |
+| Registro de la **salida autónoma** en la puerta (`exit_mode = autonoma`), con recomprobación con bloqueo | `prl` | `REQ-PRL-004` |
+| Exigir que el alumno de la puerta sea alumno (`GET /door/students`, lista de puerta, movimientos, alertas) | `prl` | **Cierra `OPEN-FAM-UNIT-52`** (#471) |
+| Pantallas: sección de salida autónoma en la ficha de familia, pantalla de reglas de edad, indicador y acción en conserjería | SPA | `INV-006` |
+
+**No entra**: `OPEN-FAM-UNIT-45` y todo `REQ-TRAN`; avisos automáticos (`-d3`) y alumno no recogido (`-d4`); alta o retirada por la familia desde el portal (`1.22`, como `OPEN-FAM-UNIT-29`); excepción automática por horario (`1.13`); el módulo `inf` (salvo lo que decida `OPEN-PRL-06`); el punto 1 de `OPEN-FAM-UNIT-53` (`delivered_by`, `OPEN-PRL-03` sigue en C).
+
+### 4. Conceptos y reglas de negocio
+
+- **Autorización de salida autónoma**: alumno × tutor que autoriza, con versión del texto aceptado (si `OPEN-PRL-08` = A), canal, vigencia (`valid_from`, `valid_until` opcional), quién la registra y estado (vigente o retirada).
+- **Regla de edad**: por etapa del centro, edad mínima en años. **Sin regla para una etapa, nadie de esa etapa sale solo** (fallo en cerrado).
+- **Salida autónoma**: salida registrada por conserjería sin persona que recoge, respaldada por una autorización vigente en ese instante.
+
+| ID | Regla |
+|----|-------|
+| `RN-PRL-20` | **Dato de la lista maestra** (`ADR-032`, `RN-FAM-UNIT-78`): la autorización de salida autónoma y las reglas de edad viven en `fam_unit`; ningún otro módulo las guarda ni copia su estado. `prl` solo guarda el **hecho** (la salida) y la referencia de evidencia a la autorización (como `pickup_authorization_id`, `ADR-068 §5.1`) |
+| `RN-PRL-21` | **Quién autoriza** (`OPEN-FAM-UNIT-31`, recomendación): un tutor con vínculo **vivo y `activo`** y **representación legal** (`is_legal_guardian`, con `legal_guardian_verified_at`) sobre ese alumno. Si no ⇒ `422 fam_unit.autonomous_exit.guardian_not_eligible`, **el mismo cuerpo** para «sin vínculo», «sin representación legal» y «vínculo revocado» (no revela una resolución judicial, `OPEN-FAM-UNIT-34`). En `1.14c` lo registra el personal con `salida_autonoma.crear` a partir del documento firmado (canal `presencial`); el canal de la familia es `1.22` |
+| `RN-PRL-22` | **Una autorización vigente por alumno** [DERIVADA, patrón `RN-FAM-UNIT-88`]: índice único parcial sobre las vivas no retiradas; una segunda ⇒ `409 fam_unit.autonomous_exit.already_active`. Sin renovación por curso (`OPEN-FAM-UNIT-46` como precedente); sin `academic_year_id` (`ADR-034 §4`, `OPEN-FAM-UNIT-39`) |
+| `RN-PRL-23` | **Retirada** (`OPEN-FAM-UNIT-31`, recomendación: «retira cualquiera»): en `1.14c`, el personal con `salida_autonoma.actualizar`, con motivo opcional; desde `1.22`, también cualquier tutor con vínculo activo (retirar es fallo en cerrado). Efecto en la petición siguiente; no se deshace (se crea otra); la fila no se borra (evidencia). Segunda retirada ⇒ `409 fam_unit.autonomous_exit.invalid_transition` |
+| `RN-PRL-24` | **Puede salir solo ahora** (evaluación en origen, en `fam_unit`, en cada consulta, sin caché, `RN-FAM-UNIT-81`): verdadero **solo si** se cumplen todas: (a) la persona es alumno (`StudentDirectory`); (b) hay una autorización viva, no retirada, con `valid_from ≤ hoy ≤ valid_until` (fecha civil del centro); (c) el tutor que la dio **sigue** teniendo vínculo vivo `activo` con representación legal sobre el alumno [DERIVADA: una revocación posterior la anula, `RN-FAM-UNIT-80` como precedente]; (d) el alumno tiene hoy una etapa conocida (`OPEN-ALUM-21`); (e) la etapa **no** es el primer ciclo de Infantil, según `OPEN-PRL-06`; (f) existe regla de edad para esa etapa; (g) la fecha de nacimiento está informada y la edad cumple la regla según `OPEN-PRL-10`. Cualquier dato desconocido, módulo no contratado (`fam_unit`, `alum`) o error ⇒ **falso** (fallo en cerrado) |
+| `RN-PRL-25` | **Validación al crear** [DERIVADA]: la autorización solo se crea si en ese momento se cumplen (a), (c), (d), (e) y (f); la edad (g) **no** se exige al crear (la familia puede firmar antes de que el alumno cumpla la edad), pero se evalúa en cada salida. Si no ⇒ `422 fam_unit.autonomous_exit.student_not_eligible` (secretaría sí ve el motivo en `errors[].params.reason`, de vocabulario cerrado `not_student`, `no_stage`, `first_cycle`, `no_rule`; ninguno revela una revocación) |
+| `RN-PRL-26` | **Registro de la salida autónoma** (`prl`): `POST /student-movements` con `exit_mode = autonoma` exige `direction = salida` y **prohíbe** `picked_up_by` y `verification_method`. Dentro de la transacción, `prl` bloquea al alumno (`lockLiveByPublicIds`, `RN-PRL-14`) y llama a `AuthorizedPickupList::autonomousExitForLocked()` (`RN-PRL-28`); si devuelve `null` ⇒ `422 prl.movement.autonomous_exit_not_authorized`, **un solo cuerpo** para todos los motivos de `RN-PRL-24` y sin escribir nada. Si devuelve la concesión, se guarda la salida con `basis = autonoma` y la referencia a la autorización. Idempotencia, fuera de horario y corrección como en `DP-3`/`DP-4` |
+| `RN-PRL-27` | **Indicador en la puerta**: la lista de puerta (`GET /door/students/{…}/pickup-list`) añade `meta.autonomous_exit_allowed` (booleano calculado con `autonomousExitFor`, sin motivo, sin fecha de nacimiento ni etapa). Es informativo: la decisión es la de `RN-PRL-26` |
+| `RN-PRL-28` | **Ampliación aditiva de `AuthorizedPickupList`** (patrón `DP-1`/`RN-PRL-15`): `autonomousExitFor(studentPersonId): ?AutonomousExitGrant` y `autonomousExitForLocked(studentPersonId): ?AutonomousExitGrant` (nombres orientativos). `AutonomousExitGrant {authorizationId}` (id interno, sin datos personales). Sin auditoría de lectura ni cupo (no devuelve datos personales, como `grantFor`). La versión con bloqueo toma `FOR SHARE` sobre la autorización, el vínculo del tutor que autorizó y la regla de edad de la etapa, en ese orden y por id ascendente, **después** del bloqueo de personas de `RN-PRL-12`(a); fuera de transacción ⇒ `LogicException`. Mismo predicado que la versión sin bloqueo (test de equivalencia, como `CA-PRL-029`) |
+| `RN-PRL-29` | **Riesgo residual aceptable que se declara** [DERIVADA; lo valora `security-reviewer`]: la matrícula (cambio de etapa) y la fecha de nacimiento **no** se bloquean (son de `alum` y `Core`, y no las modifica ningún flujo concurrente de la puerta); un cambio confirmado en los milisegundos entre la lectura y el `INSERT` no se ve. Mismo razonamiento que `operacion.md §12.6b` (B-4). Si el usuario no lo acepta, hace falta un método con bloqueo en `StudentEnrollmentDirectory` y en `PersonDirectory` |
+| `RN-PRL-30` | **El alumno de la puerta es alumno** (cierra `OPEN-FAM-UNIT-52`): `GET /door/students` solo devuelve personas del universo de `OPEN-PRL-07`; `GET /door/students/{…}/pickup-list` y `POST /pickup-alerts` responden `404` y `POST /student-movements` `422 prl.validation.student_not_found` si la persona no es alumno, **con el mismo cuerpo y el mismo camino** que una persona inexistente (`DP-12`). La comprobación de las escrituras va **dentro** de la transacción, tras el bloqueo de `RN-PRL-12`(a) |
+| `RN-PRL-31` | **Auditoría** (`INV-003`): alta, retirada y cambio de vigencia de la autorización, y alta, cambio y baja de cada regla de edad, con política `Selective` (sin nombres, fechas de nacimiento ni motivo libre en `changes`). La salida autónoma se audita como cualquier movimiento (`datos.md §8.7`). Las lecturas de autorizaciones no escriben fila `read` [DERIVADA: no devuelven fotografía, documento ni teléfono, criterio de `RN-FAM-UNIT-92`]; las de movimientos siguen `DP-11` |
+| `RN-PRL-32` | **Aislamiento** (`INV-001`): tablas nuevas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`); todas las interfaces nuevas consultan en el centro del contexto y nunca reciben el centro como parámetro (contrato de `§21.8`, punto 1) |
+
+### 5. Flujos
+
+1. **Configurar reglas** (dirección o administración): `PUT /autonomous-exit-age-rules/{stage}` con la edad mínima; sin regla, nadie de esa etapa sale solo.
+2. **Alta de la autorización** (secretaría, canal presencial): recibe el papel firmado por un tutor con representación legal; `POST /autonomous-exit-authorizations` con alumno, tutor, versión del texto (si `OPEN-PRL-08` = A), vigencia; el servidor valida `RN-PRL-21`, `-22`, `-25`.
+3. **Salida en la puerta** (conserjería): abre la lista de puerta del alumno; ve `autonomous_exit_allowed`; si es verdadero y el alumno sale solo, registra la salida autónoma; el servidor recomprueba con bloqueo (`RN-PRL-26`). Si es falso, el alumno **no sale solo**: se aplica el flujo 21.5.5 (alguien de la lista) o el protocolo del centro.
+4. **Retirada** (secretaría): `POST /autonomous-exit-authorizations/{id}/withdrawal`; la petición siguiente ya no permite la salida.
+
+### 6. Casos límite
+
+| Caso | Comportamiento |
+|------|----------------|
+| Tutor que autorizó y después es revocado sobre ese alumno | La autorización deja de servir (`RN-PRL-24` c); la puerta responde el `422` genérico, sin revelar la revocación |
+| Tutor que autorizó pierde la representación legal o da de baja su vínculo | Ídem (`RN-PRL-24` c) [DERIVADA] |
+| Alumno que cumple la edad mínima mañana | Hoy `422`; mañana sale, sin tarea programada (evaluación en origen) |
+| Cambio de grupo o de etapa a mitad de curso | Cuenta la matrícula activa que cubre hoy (`StudentEnrollmentDirectory`) |
+| Alumno sin matrícula que cubra hoy (verano, día no lectivo) | No sale solo (`RN-PRL-24` d); sí puede salir con una persona de la lista si `OPEN-PRL-07` = A |
+| Fecha de nacimiento sin informar | No sale solo (`RN-PRL-24` g) |
+| El centro borra la regla de su etapa | Nadie de esa etapa sale solo desde la petición siguiente |
+| `alum` descontratado | `StudentDirectory` y el puerto fallan en cerrado: nadie sale solo y, con `OPEN-PRL-07` = A, la puerta no encuentra alumnos (consecuencia de C-1c-3) |
+| Salida autónoma y, el mismo día, recogida por un tutor | Dos movimientos válidos (§21.9, «dos salidas del mismo alumno») |
+| Retirada concurrente con el registro de la salida | La retirada espera al `FOR SHARE` de la puerta o la puerta la ve, como `CA-PRL-027` |
+| Curso académico cerrado | La salida no lleva `academic_year_id` (`OPEN-FAM-UNIT-39`); la etapa sale de la matrícula que cubre hoy, que pertenece a un curso abierto o no existe |
+
+### 7. Interfaces públicas (todas **aditivas**; cada una necesita aprobación expresa, `ADR-048`)
+
+| Módulo | Interfaz | Operación | Notas |
+|--------|----------|-----------|-------|
+| `alum` | `StudentDirectory` (`REQ-ALUM §7.2`) | `studentPersonIdsAmong(list<int>): list<int>` | Faceta viva. Falla en cerrado (módulo no contratado ⇒ vacío). Una consulta |
+| `alum` | `StudentEnrollmentDirectory` (`REQ-ALUM §7.2`) | `currentEnrollmentsFor(list<int>, date): array<int, CurrentEnrollment>` | Matrícula `activa` que cubre la fecha: curso académico, curso de etapa, etapa (`educationLevelId`) y grupo o nulo. Falla en cerrado |
+| `acad` | `EducationLevelDirectory` (`REQ-INF §7.5`, si `OPEN-PRL-09` = A) | `findManyById(list<int>): array<int, EducationLevelSummary{id, publicId, academicYearId, stage, regime}>` | Forma de `CourseDirectory`. `REQ-INF` la reutiliza en `1.18-a1` sin rehacerla |
+| `fam_unit` | Puerto `StudentStageReader` (nombre orientativo, si `OPEN-ALUM-21` = A) | `stagesOn(list<int> studentPersonIds, date): array<int, string>` (código de `stage`) | Lo declara `fam_unit`; lo implementa `alum` (con `StudentEnrollmentDirectory` + `EducationLevelDirectory`). Sin implementación registrada (sin `alum`) ⇒ vacío, fallo en cerrado. `fam_unit` no importa nada de `alum` (`INV-007`, sin ciclo) |
+| `fam_unit` | `AuthorizedPickupList` | `autonomousExitFor`, `autonomousExitForLocked` (`RN-PRL-28`) | El contrato de `§21.8` se amplía: «sin efectos observables» salvo el bloqueo, como en `1.14b-d1` |
+
+El primer ciclo (`RN-PRL-24` e) depende de `OPEN-PRL-06`: con la recomendación A, «etapa `infantil`» basta y no hace falta ninguna interfaz de `inf`; cuando exista `InfantCycleDirectory` (`1.18-a1`), `fam_unit` la consumirá para relajar la regla al segundo ciclo (cambio que deberá especificar `1.18`).
+
+### 8. Pantallas (SPA; `docs/design-system.md §22`, shadcn-vue, `src/data-table`; cuatro idiomas `es-ES`/`en`/`de`/`fr` en `locales/*.json`, `INV-009`; WCAG 2.2 AA; 320 px sin desplazamiento horizontal)
+
+| Pantalla | Módulo web | `meta.permissions` | Contenido |
+|----------|------------|--------------------|-----------|
+| Sección «Salida autónoma» en la ficha de familia (`/familias/:publicId`), por alumno | `fam-unit` | `['salida_autonoma.leer']` | Estado (vigente / retirada / sin autorización), tutor que autorizó, vigencia, quién la registró; alta en diálogo (`salida_autonoma.crear`) y retirada con confirmación (`salida_autonoma.actualizar`). Errores de `RN-PRL-21`/`-25` con texto traducido, nunca el código crudo |
+| «Salida autónoma: edades mínimas» (`/configuracion/salida-autonoma`) | `fam-unit` | `['regla_salida_autonoma.leer']` | Una fila por etapa (`stage` traducido); edición con `regla_salida_autonoma.actualizar`; la fila de Infantil muestra «no admitida» sin edición si `OPEN-PRL-06` = A |
+| Conserjería (`prl-door`, ya existente) | `prl` | sin cambio | Indicador «Puede salir solo» / «No puede salir solo» con **texto e icono**, no solo color; botón «Registrar salida autónoma» con confirmación, visible solo si `autonomous_exit_allowed` y con `entrega_menor.crear`; el `422` se muestra como «No consta autorización vigente para salir solo» sin motivo |
+
+Todo literal nuevo, en los cuatro idiomas; el **texto legal** de la autorización (si `OPEN-PRL-08` = A) es contenido del centro (`ADR-062`): no va a ficheros de idioma ni lo traduce `traductor`.
+
+### 9. Criterios de aceptación
+
+**API (`1.14c-a`)**
+
+- **CA-PRL-039** — *Dado* una regla `primaria = 10`, un alumno de primaria de 11 años con matrícula activa hoy y una autorización vigente dada por su madre con representación legal, *cuando* conserjería registra `exit_mode = autonoma`, *entonces* `201` con `basis = autonoma`, sin persona que recoge ni método, y con la referencia a la autorización guardada (`RN-PRL-26`).
+- **CA-PRL-040** — *Dado* cada uno de estos casos: sin autorización; autorización retirada; fuera de vigencia; alumno de 9 años; sin regla para su etapa; etapa `infantil`; sin matrícula que cubra hoy; fecha de nacimiento nula; tutor autorizante revocado; tutor autorizante sin representación legal; `alum` descontratado, *cuando* se registra la salida autónoma, *entonces* `422 prl.movement.autonomous_exit_not_authorized` con **cuerpo idéntico** en todos y ninguna fila escrita (`RN-PRL-24`).
+- **CA-PRL-041** — *Dado* `exit_mode = autonoma` con `picked_up_by` o `verification_method`, o con `direction = entrada`, *entonces* `422` de forma (`prl.validation.*`); *y* sin `exit_mode`, el cuerpo de `1.14b` se comporta igual que hoy (compatibilidad).
+- **CA-PRL-042** *(concurrencia, dos conexiones)* — *Dado* B que retira la autorización sin confirmar, *cuando* A registra la salida autónoma, *entonces* A espera y, al confirmar B, `422` sin fila; *y* repetido con la revocación del vínculo del tutor autorizante y con la baja de la regla de edad, el mismo resultado (`RN-PRL-28`).
+- **CA-PRL-043** — *Dado* `autonomousExitForLocked` fuera de transacción, *entonces* `LogicException`; *y* para todo alumno de los datos de prueba, `autonomousExitForLocked(A)` y `autonomousExitFor(A)` dan lo mismo.
+- **CA-PRL-044** — *Dado* un tutor sin representación legal, uno con vínculo revocado y una persona sin vínculo, *cuando* se crea la autorización, *entonces* `422 fam_unit.autonomous_exit.guardian_not_eligible` con **cuerpo idéntico** en los tres (`RN-PRL-21`).
+- **CA-PRL-045** — *Dado* un alumno de Infantil, uno sin regla para su etapa, uno sin matrícula y una persona que no es alumno, *cuando* se crea la autorización, *entonces* `422 student_not_eligible` con `reason` `first_cycle`, `no_rule`, `no_stage` y `not_student`; *y* un alumno de 8 años con regla de 10 **sí** obtiene la autorización (`RN-PRL-25`).
+- **CA-PRL-046** — *Dado* una autorización vigente, *cuando* se crea otra para el mismo alumno, *entonces* `409 already_active`; *y* tras retirarla, se puede crear otra; *y* una segunda retirada es `409 invalid_transition` (`RN-PRL-22`, `-23`).
+- **CA-PRL-047** *(cierra `OPEN-FAM-UNIT-52`)* — *Dado* una persona viva del centro que no es alumno (p. ej. un tutor), *cuando* se pide su lista de puerta, se abre una alerta o se registra un movimiento para ella, *entonces* `404`, `404` y `422 student_not_found` con el mismo cuerpo que una persona inexistente; *y* `GET /door/students` no la devuelve (`RN-PRL-30`).
+- **CA-PRL-048** — *Dado* la lista de puerta de un alumno autorizado y la de uno no autorizado, *entonces* `meta.autonomous_exit_allowed` es `true` y `false`, y la respuesta no contiene fecha de nacimiento, etapa ni motivo (`RN-PRL-27`).
+- **CA-PRL-049** — *Dado* un usuario sin `salida_autonoma.*` o sin `regla_salida_autonoma.*` (también un tutor con ámbito `unidad_familiar`), *entonces* `403` en cada *endpoint* nuevo; *y* con `deny` en uno de sus roles, `403` (`RPERM-007`, `INV-002`).
+- **CA-PRL-050** — *Dado* dos centros, *cuando* se ejercitan todos los *endpoints* nuevos y las interfaces nuevas desde A, *entonces* nada de B se devuelve, modifica ni cuenta (`INV-001`); *y* con `fam_unit` descontratado, `403 module-disabled` en las rutas nuevas de `fam_unit`.
+- **CA-PRL-051** — *Dado* el alta, la retirada de una autorización y el alta, cambio y baja de una regla, *entonces* una fila de auditoría por cada una, sin nombres, fechas de nacimiento ni motivo libre en `changes` (`RN-PRL-31`).
+- **CA-PRL-052** — *Dado* la migración de `prl`, *cuando* se aplica sobre una base con movimientos de `1.14b`, *entonces* `VALIDATE` pasa sin tocar filas; un `INSERT` por SQL directo de una salida sin persona y sin autorización, o con las dos, se rechaza; *y* `down()` se niega si existe alguna salida autónoma y, sin ellas, deja el esquema como antes.
+- **CA-PRL-053** — *Dado* las tablas nuevas de `fam_unit`, *entonces* tienen RLS `ENABLE` + `FORCE`, `public_id`, `timestamptz`, `text`, índices de `AR-16`, alias en el *morph map* y `Auditable`; `pest --group=arch` en verde (`AR-01`, `-02`, `-04`, `-05`, `-06`, `-08`, `-15`).
+- **CA-PRL-054** — *Dado* las claves nuevas en `es`, *entonces* existen en `en`, `de` y `fr` (`AR-12`); y los *endpoints* nuevos están en OpenAPI.
+- **CA-PRL-055** *(regresión)* — `CA-PRL-001` a `-038` siguen en verde con el *seed* ampliado (alumnos con faceta y matrícula).
+
+**Pantallas (`1.14c-b`)**
+
+- **CA-PRL-056** — *Dado* secretaría en la ficha de familia, *cuando* crea y después retira una autorización, *entonces* el estado cambia sin recargar, los errores se muestran traducidos, y el diálogo es operable solo con teclado y con foco gestionado (WCAG 2.2 AA).
+- **CA-PRL-057** — *Dado* dirección en la pantalla de reglas, *cuando* fija y borra una edad, *entonces* se refleja; la fila de Infantil no es editable si `OPEN-PRL-06` = A.
+- **CA-PRL-058** — *Dado* conserjería ante un alumno autorizado y uno no autorizado, *entonces* el indicador muestra texto e icono distintos (no solo color), el botón solo aparece para el autorizado y registrar la salida la refleja en el historial.
+- **CA-PRL-059** — *Dado* los cuatro idiomas, *entonces* todos los literales nuevos existen (`lint:i18n`) y `AR-11` sigue en verde.
+
+### 10. E2E reales (norma de `CLAUDE.md §3`, lista previa)
+
+| E2E | Tipo y fichero (registrado en) | Qué recorre | Cómo se demuestra que detecta el fallo (se ejecuta con la función rota y debe fallar; se anota en el informe) |
+|-----|-------------------------------|-------------|------------------------------------------------------------------------------------------------------------|
+| `E2E-1c-1` | HTTP real, cookie y CSRF: `apps/web/e2e/prl-autonomous-exit-api.spec.ts` (`npm run test:e2e:real:prl`, `scripts/e2e-real-prl.sh`) | Regla de edad; alta de autorización; salida autónoma `201`; retirada y `422`; alumno por debajo de la edad `422`; alumno de Infantil `422`; persona no alumno: lista de puerta `404` y movimiento `422` (`-52`); aislamiento entre los dos centros | (1) Hacer que `autonomousExitForLocked` ignore la edad ⇒ falla el caso de 9 años; (2) quitar la comprobación de `StudentDirectory` en la lista de puerta ⇒ falla el `404` de `-52`; (3) ignorar `withdrawn_at` ⇒ falla la retirada |
+| `E2E-1c-2` | Navegador contra la API real: `apps/web/e2e/prl-autonomous-exit-real.spec.ts` (mismo script) | Secretaría crea la autorización en la ficha de familia; conserje ve «Puede salir solo», registra la salida y la ve en el historial; tras retirarla, el indicador cambia y el botón desaparece | Forzar `meta.autonomous_exit_allowed = true` en el servidor ⇒ el paso «tras retirar, el indicador cambia» falla |
+| Regresión | `prl-door-api.spec.ts`, `prl-door-real.spec.ts`, `fam-unit-pickup-real.spec.ts` con el *seed* ampliado (C-1c-9) | Sin cambios de flujo | Ya demostrado en `1.14b`; se vuelven a ejecutar |
+
+Ampliación del *seed* de E2E (`apps/api/tests/Support/e2e-real-tenant.php`, modo `door`): contratar `curso`, `acad` y `alum`; curso académico, etapas `infantil` y `primaria`, cursos de etapa; los alumnos existentes como faceta `students` con matrícula; fechas de nacimiento ficticias que den una edad por encima y otra por debajo de la regla. Datos según `REQ-SEED-005`.
+
+### 11. Partición en entregas y tramos (estimación sin calibrar contra `docs/metricas-agentes.md`; la sesión la ajusta)
+
+| Entrega | Tramo | Costura | Contenido | CA | Estimación |
+|---------|-------|---------|-----------|----|-----------|
+| **`1.14c-a`** · API (crítica) | T1 | Contratos y datos | `StudentDirectory` y `StudentEnrollmentDirectory` en `alum`; `EducationLevelDirectory` en `acad`; puerto de etapa en `fam_unit` y su implementación en `alum`; migraciones de `fam_unit` (dos tablas, `CHECK` de `terms_versions.kind` si `OPEN-PRL-08` = A); catálogo de permisos, siembra y comando de concesión; *morph map* | `CA-PRL-043` (parte), `-051`, `-053` | ~70-90 |
+| | T2 | Servicios de `fam_unit` | Servicios de autorización y de reglas, siete *endpoints*, `autonomousExitFor`/`-Locked` con equivalencia, OpenAPI, `lang` | `CA-PRL-043` a `-046`, `-049` a `-051`, `-054` | ~70-90 |
+| | T3 | `prl` y E2E | Migración de `student_movements`, `exit_mode`, cierre de `-52`, `meta.autonomous_exit_allowed`, tests de concurrencia (`tests/Concurrency/PrlConcurrencyTest.php`), ampliación del *seed* de E2E y `E2E-1c-1` | `CA-PRL-039` a `-042`, `-047`, `-048`, `-050`, `-052`, `-055` | ~80-100 |
+| **`1.14c-b`** · pantallas (crítica: rutas con `meta.permissions` sobre datos de menores) | T1 | `fam-unit` | Sección de la ficha y pantalla de reglas, `locales` | `CA-PRL-056`, `-057`, `-059` | ~40-55 |
+| | T2 | `prl` y E2E | Indicador y acción en conserjería, `E2E-1c-2` | `CA-PRL-058`, `-059` | ~35-50 |
+
+Orden: `1.14c-a` → `1.14c-b`. Costura de reserva si T3 se alarga: «`prl` y `-52`» / «*seed* y E2E». La ejecución final del E2E real la lanza la sesión con `espera-e2e`, no es tramo.
+
+### 12. Preguntas abiertas (no las resuelvo; la recomendada va primera y marcada)
+
+| ID | Pregunta | Opciones (la primera es la recomendada) | Bloquea | Validación jurídica |
+|----|----------|------------------------------------------|---------|---------------------|
+| `OPEN-ALUM-21` | ¿Dónde se evalúa edad × etapa? | **A (recomendada, ya era la recomendación de `REQ-ALUM`)** · Puerto en `FamUnit\Domain` implementado por `alum`; `fam_unit` decide y la regla vive en un solo sitio para `prl` y para los futuros `TRAN`, `COMED`, `EXTRA`. Coste: una interfaz más y un enlace en el contenedor. · **B** · `fam_unit` solo expone la autorización y cada consumidor (`prl` hoy) consulta `alum` y `Core` y aplica la edad: más sencillo hoy, pero cada servicio reimplementa la regla y pueden divergir (el fallo que `ADR-032` quiere evitar). · **C** · Guardar etapa y edad en `fam_unit` al autorizar: copia que caduca (cambio de etapa, cumpleaños); contradice el contrato de `§21.8` | `1.14c-a` T1 | No |
+| `OPEN-FAM-UNIT-31` | Salida autónoma: quién autoriza, quién retira, edad por etapa | **A (recomendada)** · Autoriza un tutor con vínculo activo y representación legal; retira cualquier tutor con vínculo activo (desde `1.22`) o el personal con permiso; edad mínima por etapa en reglas del centro, sin regla no hay salida; en `1.14c` solo canal presencial por secretaría. · **B** · Exigir la firma de **todos** los representantes legales (como se planteó para la imagen, `OPEN-FAM-UNIT-08`): más garantista, más fricción y sin canal para recogerla. · **C** · Solo el tutor principal: más sencillo, pero el principal puede no ser representante legal de ese alumno | `1.14c-a` | **Sí**: si basta un progenitor o hacen falta ambos (patria potestad) y la base legal del tratamiento |
+| `OPEN-PRL-06` | ¿Cómo se reconoce el primer ciclo de Infantil mientras no exista `inf` (`1.18`)? | **A (recomendada)** · Hasta que `1.18-a1` construya `InfantCycleDirectory`, **ninguna etapa `infantil`** admite salida autónoma (fallo en cerrado, más restrictivo que el requisito, reversible); `1.18` relaja al segundo ciclo. · **B** · Adelantar a `1.14c` la marca de primer ciclo y `InfantCycleDirectory` de `inf`: crea el módulo `inf` antes de tiempo y parte `1.18-a1`. · **C** · Esperar a `1.18`: bloquea `1.14c` meses (`1.18` depende de `1.13` y `1.16-a`). · **D** · Columna nueva en `education_levels`: contradice `OPEN-INF-05`, ya aprobada | `1.14c-a` | Sí, si el centro necesita la salida del segundo ciclo antes de `1.18` |
+| `OPEN-PRL-07` | Universo de «alumno» al cerrar `OPEN-FAM-UNIT-52`, y dependencia de `alum` | **A (recomendada)** · Faceta de alumno viva (`StudentDirectory`), y `prl` con `depends_on: ['fam_unit', 'alum']`: cierra el oráculo sin dejar la puerta inútil en verano. Consecuencia: un centro con `prl` sin `alum` pierde la puerta; hay que contratarlo antes de desplegar. Ajusta la redacción de `OPEN-068-06` («matriculados»), que es una decisión aprobada. · **B** · Matrícula activa hoy (literal de `OPEN-068-06`): la puerta no encuentra alumnos sin matrícula que cubra el día (aula matinal en días no lectivos). · **C** · No añadir `depends_on` y, sin `alum`, mantener el universo actual: deja abierto el oráculo en esos centros | `1.14c-a` T3 | No |
+| `OPEN-PRL-08` | ¿La autorización registra una versión de texto legal publicada? | **A (recomendada)** · Sí, con un `kind` nuevo `autorizacion_salida_autonoma` en `terms_versions` (amplía la lista cerrada `L2` de 4 a 5, con aprobación expresa); sin texto publicado ⇒ `422` y no se escribe nada (fallo en cerrado, `RN-FAM-UNIT-85`). · **B** · Reutilizar `autorizacion_recogida`: no amplía la lista, pero mezcla dos consentimientos distintos en un texto. · **C** · Sin texto: queda solo el papel, sin prueba en el sistema de qué firmó la familia | `1.14c-a` T1 | **Sí**: contenido del texto |
+| `OPEN-PRL-09` | ¿Cómo se configura «por etapa»? | **A (recomendada)** · Por código de etapa (`stage`: `primaria`, `eso`…), estable entre cursos, en una tabla de `fam_unit`; exige `EducationLevelDirectory` en `acad` (ya especificada en `REQ-INF §7.5`, se adelanta). · **B** · Por etapa concreta de cada curso académico (`education_level_id`): sin tocar `acad`, pero el centro reconfigura cada curso y el *rollover* no la copia | `1.14c-a` T1 | No |
+| `OPEN-PRL-10` | ¿Cómo se cuenta la edad? | **A (recomendada)** · Años cumplidos en la fecha civil de la salida (literal de «edad mínima»). · **B** · Por año natural de nacimiento (como la escolarización por etapa): todos los de una clase cambian a la vez | `1.14c-a` T2 | **Sí** |
+
+**Además, para aprobar en bloque** (marcas [DERIVADA] de esta sección, rechazables una a una): recurso `salida_autonoma` y recurso `regla_salida_autonoma` separados (`permisos.md §8.7`) y su siembra; que la edad no se exija al crear (`RN-PRL-25`); que la revocación o pérdida de representación del autorizante anule la autorización (`RN-PRL-24` c); un solo `422` sin motivo en la puerta (`RN-PRL-26`); sin auditoría de lectura de autorizaciones (`RN-PRL-31`); el riesgo residual de `RN-PRL-29`.
+
+**Condición previa a datos reales** (no a la implementación con `REQ-SEED`): validación jurídica de `OPEN-FAM-UNIT-31`, `OPEN-PRL-06` (si B), `-08` y `-10`, y de las edades que fije cada centro.
+
+### 13. Documentación afectada al implementar
+
+`docs/modulos/REQ-PRL/` (los cinco ficheros: esta sección y las de `datos.md §8.10`, `api.md §8.9`, `permisos.md §8.7`, `operacion.md §12.8`); `REQ-FAM-UNIT/` (al aprobarse, las piezas marcadas `fam_unit` se trasladan sin cambios a sus `datos.md §8`, `api.md §8` y `permisos.md §8`, patrón inverso de `ADR-068 §5.1`; filas `OPEN-FAM-UNIT-31` y `-52`); `REQ-ALUM/funcional.md` §7.2 (construidas) y `OPEN-ALUM-21`; `REQ-ACAD` (`EducationLevelDirectory`); `REQ-INF/funcional.md §7.1`/`§7.5` (la interfaz ya existe); `apps/api/openapi/paths/{prl,fam-unit}.yaml`; manuales `docs/manual-usuario/{secretaria,direccion,admin}.md` (y el de conserjería si existe); `ARCHITECTURE.md §3.4` (puerto implementado por otro módulo, si `OPEN-ALUM-21` = A); `CHANGELOG.md`; `PRIVACY.md` (fecha de nacimiento usada para decidir una salida); `PLAN-IMPLEMENTACION.md` (nota «dependencia cumplida», C de apartado 1).

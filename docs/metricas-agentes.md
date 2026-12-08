@@ -119,6 +119,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | #846 (2026-12-07) | doc-reviewer | ronda 1 | 88849 | 7 | 0.9 | n/d | 1 Medio, 1 Bajo |
 | #846 (2026-12-07) | doc-precheck | ronda 2 | 61385 | 3 | 0.2 | n/d | 3/3 corregidos |
 | #844 (2026-12-08) | doc-reviewer | revisión | 68581 | 3 | 0.6 | n/d | 2 Medios de redacción |
+| 1.14c (2026-12-08) | spec-writer (Opus) | especificación | 287492 | 60 | 8.0 | 4791 | 7 preguntas abiertas; sin Grep ni Glob |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 

@@ -489,7 +489,7 @@ Pest en `apps/api/tests/Feature/Alum/` (concurrencia en `tests/Concurrency/`), V
 | `OPEN-ALUM-17` | Curso del ámbito `grupo` sobre `alumno` | El de `AcademicYearContext` |
 | `OPEN-ALUM-18` | Siembra | `permisos.md §4`; comando `alum:grant-permissions` |
 | `OPEN-ALUM-20` | Identificador del alumno en la API | `public_id` de `students` y `person.public_id`; `fam_unit`/`prl` añaden `student` cuando lo necesiten |
-| `OPEN-ALUM-21` | Dónde se evalúa edad × etapa | Lo decide `1.14b-d2`; recomiendo puerto en `FamUnit\Domain` implementado por `alum`, y `prl` con `alum` en `depends_on` |
+| `OPEN-ALUM-21` | Dónde se evalúa edad × etapa | Lo decide `1.14b-d2`; recomiendo puerto en `FamUnit\Domain` implementado por `alum`, y `prl` con `alum` en `depends_on`. **Planteada al usuario con opciones en `REQ-PRL/funcional.md`, «Paso `1.14c`», apartado 12 (PROPUESTO, 2026-12-08)** |
 | `OPEN-ALUM-22` | `OPEN-FAM-UNIT-45` | ADR de `architect` antes de especificar `TRAN` |
 | `OPEN-ALUM-23` | Unidad familiar en el alta | Opcional; en la misma transacción si llega |
 | `OPEN-ALUM-24` | Personas registradas como alumnos antes de `1.15` | Sin regularización (datos sintéticos) |
