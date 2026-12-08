@@ -20,6 +20,7 @@ class AutonomousExitAgeRuleResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'public_id' => $this->public_id,
             'stage' => $this->stage,
             'min_age_years' => $this->min_age_years,
             'updated_at' => $this->updated_at,

@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * REQ-PRL/api.md §8.9.2 (1.14c): reglas de edad por etapa. `{stage}` es un código del catálogo (`ADR-051`). Colección sin
- * paginar: como mucho una fila por etapa.
+ * REQ-PRL/api.md §8.9.2 (1.14c): reglas de edad por etapa. La etapa va en el cuerpo del `PUT` y el `DELETE` direcciona por
+ * `public_id` (`ADR-029`, `ADR-051`). Colección sin paginar: como mucho una fila por etapa.
  */
 class AutonomousExitAgeRulesController extends FamUnitController
 {
@@ -26,9 +26,10 @@ class AutonomousExitAgeRulesController extends FamUnitController
         return new JsonResponse(['data' => AutonomousExitAgeRuleResource::collection($rules)->resolve($request)]);
     }
 
-    public function update(PutAutonomousExitAgeRuleRequest $request, string $stage): JsonResponse
+    public function update(PutAutonomousExitAgeRuleRequest $request): JsonResponse
     {
         // La etapa se comprueba antes que el cuerpo: con una etapa no admitida no hay cuerpo que corregir.
+        $stage = $request->stage();
         $this->service->assertStageAllowed($stage);
         $rule = $this->service->put($stage, $request->minAgeYears());
 
@@ -36,9 +37,9 @@ class AutonomousExitAgeRulesController extends FamUnitController
         return (new AutonomousExitAgeRuleResource($rule))->response($request)->setStatusCode(200);
     }
 
-    public function destroy(string $stage): Response
+    public function destroy(string $publicId): Response
     {
-        $this->service->delete($stage);
+        $this->service->delete($publicId);
 
         return response()->noContent();
     }

@@ -114,8 +114,10 @@ Cuerpo de alta:
 | Verbo y ruta | Permiso | Respuesta | Errores propios |
 |---|---|---|---|
 | `GET /autonomous-exit-age-rules` | `regla_salida_autonoma.leer` | 200 colección sin paginar (una fila por etapa con regla) | — |
-| `PUT /autonomous-exit-age-rules/{stage}` | `regla_salida_autonoma.actualizar` | 200 (crea o actualiza; idempotente por naturaleza) | 422 `fam_unit.autonomous_exit.stage_not_allowed` (`infantil`, por `OPEN-PRL-06` A, o código desconocido), `fam_unit.validation.integer_out_of_range` (`min_age_years` fuera de 1-18) |
-| `DELETE /autonomous-exit-age-rules/{stage}` | `regla_salida_autonoma.actualizar` | 204 (borrado lógico) | 404 |
+| `PUT /autonomous-exit-age-rules` (cuerpo: `stage`, `min_age_years`) | `regla_salida_autonoma.actualizar` | 200 (crea o actualiza; idempotente por naturaleza) | 422 `fam_unit.autonomous_exit.stage_not_allowed` (`infantil`, por `OPEN-PRL-06` A, o código desconocido), `fam_unit.validation.integer_out_of_range` (`min_age_years` fuera de 1-18) |
+| `DELETE /autonomous-exit-age-rules/{publicId}` | `regla_salida_autonoma.actualizar` | 204 (borrado lógico) | 404 |
+
+Rutas cambiadas por decisión del usuario el 2026-12-08: las aprobadas (`…/{stage}`) incumplían `ADR-051`. La representación de la regla incluye `public_id`.
 
 `{stage}` es un código del catálogo, no un `public_id` (precedente de claves de catálogo, `ADR-051`). Representación: `stage`, `min_age_years`, `updated_at`, `updated_by`.
 

@@ -123,7 +123,7 @@ test.describe('E2E-1c-1 (REQ-FAM-UNIT-005, REQ-PRL-004): salida autónoma contra
       })
     ).public_id as string
     await admin.json('POST', `terms-versions/${text}/publish`, 200)
-    await admin.json('PUT', 'autonomous-exit-age-rules/primaria', 200, { min_age_years: 10 })
+    await admin.json('PUT', 'autonomous-exit-age-rules', 200, { stage: 'primaria', min_age_years: 10 })
 
     // Sin autorización nadie sale solo.
     expect(await allowed(older)).toBe(false)
@@ -238,7 +238,8 @@ test.describe('E2E-1c-1 (REQ-FAM-UNIT-005, REQ-PRL-004): salida autónoma contra
     expect((await adminB.json('GET', 'autonomous-exit-age-rules', 200)).data).toEqual([])
     await adminB.json('GET', `autonomous-exit-authorizations/${authorization}`, 404)
     await adminB.json('POST', `autonomous-exit-authorizations/${authorization}/withdrawal`, 404, {})
-    await adminB.json('DELETE', 'autonomous-exit-age-rules/primaria', 404)
+    const rule = (await admin.json('GET', 'autonomous-exit-age-rules', 200)).data[0].public_id as string
+    await adminB.json('DELETE', `autonomous-exit-age-rules/${rule}`, 404)
 
     await conserjeB.json('GET', `student-movements/${movement}`, 404)
     await conserjeB.json('GET', doorList(older), 404)

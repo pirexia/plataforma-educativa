@@ -50,7 +50,7 @@ final class AutonomousExitHelpers
         $text = self::publishText($tenant, $admin);
 
         if ($withRule) {
-            FamUnitTestHelpers::call($tenant, $admin, 'put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 10])->assertOk();
+            FamUnitTestHelpers::call($tenant, $admin, 'put', '/autonomous-exit-age-rules', ['stage' => 'eso', 'min_age_years' => 10])->assertOk();
         }
 
         return compact('tenant', 'admin', 'unit', 'people', 'guardian', 'links', 'text') + ['school' => $s];

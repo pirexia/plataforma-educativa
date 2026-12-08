@@ -74,7 +74,7 @@ Un rol con estos permisos en un ámbito distinto de `todos` (p. ej. insertado a 
 | `salida_autonoma.crear` | `['todos']` | `POST /autonomous-exit-authorizations` |
 | `salida_autonoma.actualizar` | `['todos']` | `POST /autonomous-exit-authorizations/{id}/withdrawal` |
 | `regla_salida_autonoma.leer` | `['todos']` | `GET /autonomous-exit-age-rules` |
-| `regla_salida_autonoma.actualizar` | `['todos']` | `PUT`, `DELETE /autonomous-exit-age-rules/{stage}` |
+| `regla_salida_autonoma.actualizar` | `['todos']` | `PUT /autonomous-exit-age-rules`, `DELETE /autonomous-exit-age-rules/{publicId}` |
 
 **Matriz recurso × acción × ámbito**
 

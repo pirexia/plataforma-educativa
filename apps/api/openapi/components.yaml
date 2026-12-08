@@ -2785,8 +2785,9 @@ components:
         withdrawal_notes: { type: [string, 'null'] }
     AutonomousExitAgeRule:
       type: object
-      required: [stage, min_age_years, updated_at, updated_by]
+      required: [public_id, stage, min_age_years, updated_at, updated_by]
       properties:
+        public_id: { type: string }
         stage: { $ref: '#/components/schemas/AutonomousExitStage' }
         min_age_years: { type: integer, minimum: 1, maximum: 18 }
         updated_at: { type: string, format: date-time }

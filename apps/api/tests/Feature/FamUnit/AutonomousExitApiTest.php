@@ -24,8 +24,8 @@ function exitEndpoints(string $id): array
         ['post', '/autonomous-exit-authorizations', ['student_person' => $id, 'authorized_by' => $id, 'terms_version' => $id, 'channel' => 'presencial']],
         ['post', "/autonomous-exit-authorizations/{$id}/withdrawal", []],
         ['get', '/autonomous-exit-age-rules', []],
-        ['put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 11]],
-        ['delete', '/autonomous-exit-age-rules/eso', []],
+        ['put', '/autonomous-exit-age-rules', ['stage' => 'eso', 'min_age_years' => 11]],
+        ['delete', "/autonomous-exit-age-rules/{$id}", []],
     ];
 }
 
@@ -124,7 +124,7 @@ test('CA-PRL-045 RN-PRL-25: first_cycle, no_rule, no_stage y not_student; la eda
         ->and($reason(0, ['student_person' => $tutorPerson->public_id]))->toBe('not_student');
 
     // Regla de 14 años: el alumno de 11 obtiene la autorización igualmente.
-    Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 14])->assertOk();
+    Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules', ['stage' => 'eso', 'min_age_years' => 14])->assertOk();
     Exit_::registerExit($f)->assertCreated();
 });
 
@@ -180,7 +180,7 @@ test('RN-PRL-22: si otra alta se confirma entre la comprobación y el INSERT, el
 test('REQ-FAM-UNIT-005 api.md §8.9.2: PUT crea o actualiza, infantil y códigos desconocidos no, edad de 1 a 18, DELETE lógico y 404', function (): void {
     $f = Exit_::scenario('ex-reglas', withRule: false);
     ['tenant' => $tenant, 'admin' => $admin] = $f;
-    $put = fn (string $stage, mixed $age) => Fam::call($tenant, $admin, 'put', "/autonomous-exit-age-rules/{$stage}", $age === null ? [] : ['min_age_years' => $age]);
+    $put = fn (string $stage, mixed $age) => Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules', ['stage' => $stage] + ($age === null ? [] : ['min_age_years' => $age]));
 
     expect($put('eso', 12)->assertOk()->json())->toMatchArray(['stage' => 'eso', 'min_age_years' => 12, 'updated_by' => $admin->public_id]);
     $put('primaria', 10)->assertOk();
@@ -202,9 +202,11 @@ test('REQ-FAM-UNIT-005 api.md §8.9.2: PUT crea o actualiza, infantil y códigos
     $put('fp', 1)->assertOk();
     $put('universidad', 18)->assertOk();
 
-    Fam::call($tenant, $admin, 'delete', '/autonomous-exit-age-rules/eso')->assertNoContent();
-    Fam::call($tenant, $admin, 'delete', '/autonomous-exit-age-rules/eso')->assertNotFound();
-    Fam::call($tenant, $admin, 'delete', '/autonomous-exit-age-rules/infantil')->assertNotFound();
+    Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules', ['min_age_years' => 12])->assertStatus(422)->assertJsonPath('errors.stage.0.code', 'fam_unit.validation.required');
+
+    $eso = array_column(Fam::call($tenant, $admin, 'get', '/autonomous-exit-age-rules')->json('data'), 'public_id', 'stage')['eso'];
+    Fam::call($tenant, $admin, 'delete', "/autonomous-exit-age-rules/{$eso}")->assertNoContent();
+    Fam::call($tenant, $admin, 'delete', "/autonomous-exit-age-rules/{$eso}")->assertNotFound();
 
     expect(array_column(Fam::call($tenant, $admin, 'get', '/autonomous-exit-age-rules')->json('data'), 'stage'))->toBe(['primaria', 'fp', 'universidad']);
 
@@ -217,8 +219,8 @@ test('CA-PRL-051 INV-003 RN-PRL-31: cada alta, retirada y cambio de regla por la
     ['tenant' => $tenant, 'admin' => $admin] = $f;
     $id = Exit_::registerExit($f)->assertCreated()->json('public_id');
     Fam::call($tenant, $admin, 'post', "/autonomous-exit-authorizations/{$id}/withdrawal", ['notes' => 'motivo-libre-secreto'])->assertOk();
-    Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 11])->assertOk();
-    Fam::call($tenant, $admin, 'delete', '/autonomous-exit-age-rules/eso')->assertNoContent();
+    $rule = Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules', ['stage' => 'eso', 'min_age_years' => 11])->assertOk()->json('public_id');
+    Fam::call($tenant, $admin, 'delete', "/autonomous-exit-age-rules/{$rule}")->assertNoContent();
     Fam::call($tenant, $admin, 'get', "/autonomous-exit-authorizations/{$id}")->assertOk();
 
     $count = fn (string $type, ?string $event = null): int => count(Fam::audit($tenant, $type, $event));
@@ -271,8 +273,9 @@ test('CA-PRL-050 INV-001 RMOD-009: desde otro centro nada del primero se ve ni s
 
     $call('get', "/autonomous-exit-authorizations/{$id}")->assertNotFound();
     $call('post', "/autonomous-exit-authorizations/{$id}/withdrawal")->assertNotFound();
-    $call('delete', '/autonomous-exit-age-rules/eso')->assertNotFound();
-    $call('put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 15])->assertOk();
+    $foreignRule = Fam::call($a['tenant'], $a['admin'], 'get', '/autonomous-exit-age-rules')->json('data.0.public_id');
+    $call('delete', "/autonomous-exit-age-rules/{$foreignRule}")->assertNotFound();
+    $call('put', '/autonomous-exit-age-rules', ['stage' => 'eso', 'min_age_years' => 15])->assertOk();
     Exit_::registerExit($b, 0, ['student_person' => $a['people'][0]->public_id])->assertStatus(422)->assertJsonPath('errors.student_person.0.code', 'fam_unit.validation.student_not_found');
     Exit_::registerExit($b, 0, ['authorized_by' => $a['guardian']])->assertStatus(422)->assertJsonPath('errors.authorized_by.0.code', 'fam_unit.autonomous_exit.guardian_not_eligible');
     Exit_::registerExit($b, 0, ['terms_version' => $a['text']])->assertStatus(422)->assertJsonPath('errors.terms_version.0.code', 'fam_unit.autonomous_exit.text_not_published');

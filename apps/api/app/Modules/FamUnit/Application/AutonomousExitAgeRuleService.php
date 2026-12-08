@@ -47,11 +47,11 @@ final class AutonomousExitAgeRuleService
         }
     }
 
-    /** `404` si la etapa no tiene regla viva. */
-    public function delete(string $stage): void
+    /** `404` si no hay regla viva con ese identificador en el centro. */
+    public function delete(string $publicId): void
     {
-        DB::transaction(function () use ($stage): void {
-            AutonomousExitAgeRule::query()->where('stage', $stage)->lockForUpdate()->firstOrFail()->delete();
+        DB::transaction(function () use ($publicId): void {
+            AutonomousExitAgeRule::query()->where('public_id', $publicId)->lockForUpdate()->firstOrFail()->delete();
         });
     }
 

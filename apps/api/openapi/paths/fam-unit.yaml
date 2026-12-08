@@ -1808,19 +1808,12 @@ paths:
                   data: { type: array, items: { $ref: '../components.yaml#/components/schemas/AutonomousExitAgeRule' } }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
-
-  /api/v1/autonomous-exit-age-rules/{stage}:
-    parameters:
-      - name: stage
-        in: path
-        required: true
-        schema: { $ref: '../components.yaml#/components/schemas/AutonomousExitStage' }
     put:
       operationId: putAutonomousExitAgeRule
       summary: Crea o actualiza la edad mínima de una etapa
       description: >
         Permiso `regla_salida_autonoma.actualizar`. `infantil` o un código desconocido: `422 autonomous_exit.stage_not_allowed`
-        (OPEN-PRL-06). `min_age_years` entero de 1 a 18. Responde `200` tanto al crear como al actualizar.
+        (OPEN-PRL-06); la etapa va en el cuerpo. `min_age_years` entero de 1 a 18. Responde `200` tanto al crear como al actualizar.
       tags: ['FamUnit / Salida autónoma']
       security: [{ SessionCookie: [] }]
       requestBody:
@@ -1829,8 +1822,9 @@ paths:
           application/json:
             schema:
               type: object
-              required: [min_age_years]
+              required: [stage, min_age_years]
               properties:
+                stage: { $ref: '../components.yaml#/components/schemas/AutonomousExitStage' }
                 min_age_years: { type: integer, minimum: 1, maximum: 18 }
       responses:
         '200':
@@ -1841,6 +1835,13 @@ paths:
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { description: 'Sin el permiso (`403`) o módulo `fam_unit` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/autonomous-exit-age-rules/{publicId}:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema: { type: string }
     delete:
       operationId: deleteAutonomousExitAgeRule
       summary: Borra la edad mínima de una etapa

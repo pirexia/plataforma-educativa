@@ -5,7 +5,7 @@ namespace App\Modules\FamUnit\Http\Requests;
 use App\Support\Api\ValidationErrorBag;
 
 /**
- * REQ-PRL/api.md §8.9.2, `PUT /autonomous-exit-age-rules/{stage}`: `min_age_years`, entero JSON entre 1 y 18.
+ * REQ-PRL/api.md §8.9.2, `PUT /autonomous-exit-age-rules`: `stage` (código de etapa) y `min_age_years`, entero JSON entre 1 y 18.
  */
 class PutAutonomousExitAgeRuleRequest extends FamUnitRequest
 {
@@ -19,6 +19,20 @@ class PutAutonomousExitAgeRuleRequest extends FamUnitRequest
     public function rules(): array
     {
         return [];
+    }
+
+    /** El código de etapa; si no es admisible lo rechaza el servicio. */
+    public function stage(): string
+    {
+        $value = $this->body()['stage'] ?? null;
+
+        if (! is_string($value) || $value === '') {
+            $errors = new ValidationErrorBag;
+            $errors->add('stage', 'fam_unit.validation.required', 'fam_unit.validation.required');
+            $errors->throwIfAny();
+        }
+
+        return (string) $value;
     }
 
     public function minAgeYears(): int

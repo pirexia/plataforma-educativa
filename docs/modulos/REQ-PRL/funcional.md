@@ -280,7 +280,7 @@ La afirmación del plan («Dependencia cumplida: contratos `StudentDirectory`/`S
 
 ### 5. Flujos
 
-1. **Configurar reglas** (dirección o administración): `PUT /autonomous-exit-age-rules/{stage}` con la edad mínima; sin regla, nadie de esa etapa sale solo.
+1. **Configurar reglas** (dirección o administración): `PUT /autonomous-exit-age-rules` con la etapa y la edad mínima; sin regla, nadie de esa etapa sale solo.
 2. **Alta de la autorización** (secretaría, canal presencial): recibe el papel firmado por un tutor con representación legal; `POST /autonomous-exit-authorizations` con alumno, tutor, versión publicada del texto `autorizacion_salida_autonoma`, vigencia; el servidor valida `RN-PRL-21`, `-22`, `-25`.
 3. **Salida en la puerta** (conserjería): abre la lista de puerta del alumno; ve `autonomous_exit_allowed`; si es verdadero y el alumno sale solo, registra la salida autónoma; el servidor recomprueba con bloqueo (`RN-PRL-26`). Si es falso, el alumno **no sale solo**: se aplica el flujo 21.5.5 (alguien de la lista) o el protocolo del centro.
 4. **Retirada** (secretaría): `POST /autonomous-exit-authorizations/{id}/withdrawal`; la petición siguiente ya no permite la salida.
