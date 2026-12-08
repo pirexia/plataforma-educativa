@@ -10,6 +10,7 @@ use App\Modules\FamUnit\Application\PickupListReader;
 use App\Modules\FamUnit\Application\PickupListService;
 use App\Modules\FamUnit\Domain\AuthorizedPickupList;
 use App\Modules\FamUnit\Domain\AutonomousExitGrant;
+use App\Modules\FamUnit\Domain\Models\AutonomousExitAuthorization;
 use App\Modules\FamUnit\Domain\PickupBasis;
 use App\Modules\FamUnit\Domain\PickupGrant;
 use App\Modules\FamUnit\Domain\StudentMatch;
@@ -99,6 +100,15 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
         }
 
         return $this->autonomousExit->grantLocked($studentPersonId);
+    }
+
+    public function autonomousExitPublicIds(array $authorizationIds): array
+    {
+        if ($authorizationIds === [] || ! $this->modules->isEnabled('fam_unit')) {
+            return [];
+        }
+
+        return AutonomousExitAuthorization::query()->whereIn('id', $authorizationIds)->pluck('public_id', 'id')->all();
     }
 
     public function entriesFor(int $studentPersonId, string $purpose): array

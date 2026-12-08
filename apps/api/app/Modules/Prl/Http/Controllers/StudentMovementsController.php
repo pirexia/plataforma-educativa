@@ -78,5 +78,6 @@ class StudentMovementsController extends PrlController
             array_map(static fn (StudentMovement $m): int => (int) $m->recorded_by, $rows),
         ));
         $refs->setCorrected($service->correctedPublicIds($rows));
+        $refs->setAutonomousExits($service->autonomousExitPublicIds($rows));
     }
 }

@@ -270,6 +270,20 @@ final class StudentMovementService
     }
 
     /**
+     * Para la representación: el `public_id` de las autorizaciones que respaldan las salidas autónomas (`api.md §8.9.3`, P5),
+     * que lo da `fam_unit` (`INV-007`). Una consulta para toda la página, y ninguna si no hay salidas autónomas.
+     *
+     * @param  list<StudentMovement>  $rows
+     * @return array<int, string> id interno de la autorización => `public_id`
+     */
+    public function autonomousExitPublicIds(array $rows): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(static fn (StudentMovement $m): ?int => $m->autonomous_exit_authorization_id === null ? null : (int) $m->autonomous_exit_authorization_id, $rows))));
+
+        return $ids === [] ? [] : $this->pickupList->autonomousExitPublicIds($ids);
+    }
+
+    /**
      * Para la representación: el `public_id` de los movimientos que corrigen otros.
      *
      * @param  list<StudentMovement>  $rows

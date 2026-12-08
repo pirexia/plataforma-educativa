@@ -110,8 +110,6 @@ test('CA-PRL-040 RN-PRL-30 ADR-092: con alum descontratado nadie sale solo ni de
         Cache::forget('modules:alum:enabled');
     });
 
-    // `funcional.md` CA-PRL-040 pide aquí el 422 genérico de la salida autónoma y `RN-PRL-30`/§6 el de «no es alumno»: se sigue
-    // la regla (hueco reportado). En los dos casos el menor no sale y no queda fila.
     expect(Prl::errorCode(Prl::autonomousExit($f)->assertStatus(422), 'student_person'))->toBe('prl.validation.student_not_found')
         ->and(Prl::count($f['tenant'], 'student_movements'))->toBe(0);
 
@@ -159,6 +157,36 @@ test('CA-PRL-041 RN-PRL-09: un cuerpo sin exit_mode se comporta como siempre —
 
     expect($two->json('public_id'))->toBe($one->json('public_id'))
         ->and(Prl::count($g['tenant'], 'student_movements'))->toBe(1);
+});
+
+test('CA-PRL-039 REQ-PRL-004 api.md §8.9.3: StudentMovement da el public_id de la autorización en el POST, su repetición, el detalle y el listado —también retirada—, con una sola consulta por página, y null en los demás', function (): void {
+    $f = Prl::autonomousDoor('prl-aut-p5');
+    $first = Exits::authorize($f)->assertCreated()->json('public_id');
+    $key = ['Idempotency-Key' => 'puerta-p5'];
+
+    $created = Prl::autonomousExit($f, 0, [], $key)->assertCreated();
+    expect($created->json('autonomous_exit_authorization'))->toBe($first)
+        ->and(Prl::autonomousExit($f, 0, [], $key)->assertCreated()->json('autonomous_exit_authorization'))->toBe($first);
+
+    Fam::call($f['tenant'], $f['admin'], 'post', "/autonomous-exit-authorizations/{$first}/withdrawal")->assertOk();
+    $second = Exits::authorize($f)->assertCreated()->json('public_id');
+    Prl::autonomousExit($f)->assertCreated()->assertJsonPath('autonomous_exit_authorization', $second);
+
+    $entry = Prl::call($f['tenant'], $f['conserje'], 'post', '/student-movements', ['student_person' => $f['people'][0]->public_id, 'direction' => 'entrada'])->assertCreated();
+    expect($entry->json())->toHaveKey('autonomous_exit_authorization', null);
+
+    Prl::call($f['tenant'], $f['conserje'], 'get', '/student-movements/'.$created->json('public_id'))->assertOk()->assertJsonPath('autonomous_exit_authorization', $first);
+
+    $queries = [];
+    DB::listen(function ($query) use (&$queries): void {
+        if (str_contains($query->sql, 'autonomous_exit_authorizations')) {
+            $queries[] = $query->sql;
+        }
+    });
+    $list = Prl::call($f['tenant'], $f['conserje'], 'get', '/student-movements')->assertOk();
+
+    expect(array_column($list->json('data'), 'autonomous_exit_authorization'))->toBe([null, $second, $first])
+        ->and($queries)->toHaveCount(1);
 });
 
 test('CA-PRL-047 RN-PRL-30: una persona que no es alumno responde en la lista de puerta, la alerta y el movimiento igual que una inexistente, y el buscador no la devuelve aunque vaya antes y haya más que el límite', function (): void {

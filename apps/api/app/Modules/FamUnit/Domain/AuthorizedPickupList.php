@@ -85,6 +85,17 @@ interface AuthorizedPickupList
     public function autonomousExitForLocked(int $studentPersonId): ?AutonomousExitGrant;
 
     /**
+     * `REQ-PRL/api.md §8.9.3` (P5, `1.14c`, ampliación aditiva aprobada): el `public_id` de las autorizaciones de salida
+     * autónoma que respaldan salidas ya registradas, del centro actual, **también si están retiradas** (es evidencia). Una
+     * consulta; sin auditoría de lectura ni cupo (no devuelve datos personales). Un id desconocido o de otro centro, o
+     * `fam_unit` no contratado, no aparece en el resultado.
+     *
+     * @param  list<int>  $authorizationIds
+     * @return array<int, string> id interno => `public_id`
+     */
+    public function autonomousExitPublicIds(array $authorizationIds): array;
+
+    /**
      * Las entradas de la lista del alumno, tutores primero y después terceros y puntuales, por nombre. **Auditada**
      * (`read`, `ADR-068 §5.4`) y con límite (`RN-FAM-UNIT-93`; `429`): la fila de auditoría se escribe **antes** de
      * devolver nada, y si falla no sale ninguna URL firmada. La URL de la fotografía la firma `fam_unit`: el consumidor no

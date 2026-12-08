@@ -2987,10 +2987,11 @@ components:
       description: >
         REQ-PRL/api.md §8.4. Un movimiento de un alumno en la puerta: **solo anexar**, no se edita ni se borra (RN-PRL-04);
         una corrección es otro movimiento con `corrects`. `basis` y `verification_method` son `null` en una entrada. Una salida
-        autónoma lleva `basis = autonoma` con `picked_up_by` y `verification_method` nulos.
+        autónoma lleva `basis = autonoma` con `picked_up_by` y `verification_method` nulos, y
+        `autonomous_exit_authorization` con la autorización que la respalda (`null` en cualquier otro movimiento).
         `delivered_by` y `recorded_by` son el `public_id` de un usuario. No se exponen las referencias internas de la
-        evidencia (vínculo o autorización).
-      required: [public_id, student_person, direction, off_schedule, off_schedule_reason, notes, picked_up_by, basis, verification_method, delivered_by, recorded_by, corrects, correction_reason, occurred_at]
+        evidencia de una salida acompañada (vínculo o autorización de recogida).
+      required: [public_id, student_person, direction, off_schedule, off_schedule_reason, notes, picked_up_by, basis, verification_method, autonomous_exit_authorization, delivered_by, recorded_by, corrects, correction_reason, occurred_at]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         student_person: { $ref: '#/components/schemas/PublicId' }
@@ -3019,6 +3020,10 @@ components:
         verification_method:
           oneOf:
             - { $ref: '#/components/schemas/MovementVerificationMethod' }
+            - { type: 'null' }
+        autonomous_exit_authorization:
+          oneOf:
+            - { $ref: '#/components/schemas/PublicId' }
             - { type: 'null' }
         delivered_by: { $ref: '#/components/schemas/PublicId' }
         recorded_by: { $ref: '#/components/schemas/PublicId' }

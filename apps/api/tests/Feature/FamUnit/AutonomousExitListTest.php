@@ -142,6 +142,39 @@ test('CA-PRL-050 INV-001 RN-PRL-32: desde otro centro el alumno autorizado del p
         ->and(exitBoth($b, $a['people'][0]->id))->toBe([null, null]);
 });
 
+test('CA-PRL-050 INV-001 RN-PRL-32 api.md §8.9.3: autonomousExitPublicIds da el public_id de las del centro actual, también retiradas, en una consulta; nada de otro centro ni con fam_unit descontratado', function (): void {
+    $a = Exit_::scenario('exl-pub-a');
+    $b = Exit_::scenario('exl-pub-b');
+    $idOf = fn (array $f, string $public): int => (int) app(TenantContext::class)->runFor($f['tenant']->id, fn () => DB::table('autonomous_exit_authorizations')->where('public_id', $public)->value('id'));
+
+    $withdrawn = Exit_::authorize($a)->assertCreated()->json('public_id');
+    Fam::call($a['tenant'], $a['admin'], 'post', "/autonomous-exit-authorizations/{$withdrawn}/withdrawal")->assertOk();
+    $live = Exit_::authorize($a)->assertCreated()->json('public_id');
+    $foreign = Exit_::authorize($b)->assertCreated()->json('public_id');
+    $ids = [$idOf($a, $withdrawn), $idOf($a, $live), $idOf($b, $foreign), 999999999];
+
+    $ask = fn (array $f, array $asked): array => En::as($f['tenant'], $f['admin'], fn (): array => app(AuthorizedPickupList::class)->autonomousExitPublicIds($asked));
+
+    $queries = [];
+    DB::listen(function ($query) use (&$queries): void {
+        if (str_contains($query->sql, 'autonomous_exit_authorizations')) {
+            $queries[] = $query->sql;
+        }
+    });
+
+    expect($ask($a, $ids))->toEqual([$ids[0] => $withdrawn, $ids[1] => $live])
+        ->and($queries)->toHaveCount(1)
+        ->and($ask($b, $ids))->toEqual([$ids[2] => $foreign])
+        ->and($ask($a, []))->toBe([]);
+
+    app(TenantContext::class)->runFor($a['tenant']->id, function (): void {
+        DB::connection('pgsql_platform')->table('module_subscriptions')->where('module_code', 'fam_unit')->update(['enabled' => false]);
+        Cache::forget('modules:fam_unit:enabled');
+    });
+
+    expect($ask($a, $ids))->toBe([]);
+});
+
 test('CA-PRL-043 RN-PRL-24: sin implementación del puerto de etapa, o si falla, nadie sale solo', function (): void {
     $f = Exit_::scenario('exl-puerto');
     Exit_::authorize($f)->assertCreated();
