@@ -25,7 +25,7 @@
 - `1.11d` sigue `[~]` en el plan (pruebas negativas Pest y E2E real de escalas, demostrando que fallan).
 - `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
 - Desplegar `develop` en staging (incluye mailpit 1.34.1): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`.
-- #844 (2026-12-08): resuelto con `overrides` de npm en `apps/web` y `apps/landing` (`glob` 14.0.6, `minimatch` 11.0.9). Retirarlos cuando los paquetes padre pidan versiones corregidas. Quedan 8 altas de `npm audit` en `apps/web` (`decode-uri-component`, `zod`; ya existían, #366).
+- #844 (2026-12-08): resuelto con `overrides` de npm: `glob` 14.0.6 en `apps/web` y `apps/landing`; `minimatch` 11.0.9 solo en `apps/web`. Retirarlos cuando los paquetes padre pidan versiones corregidas. Quedan 8 altas de `npm audit` en `apps/web` (`decode-uri-component`, `zod`; ya existían, #366).
 - Renovate (cierre 2026-12-08): ningún PR abierto. #840, #841 y #843 (Dependabot) mezclados el 2026-12-07.
 - #826 (carrera en `core-auth-real`, arreglada en PR #830): vigilar los `push` a `develop`.
 - Bajo: cabecera de `README.md` y su recuento de ADR, en el próximo cierre de fase (`CLAUDE.md §6.7`).
