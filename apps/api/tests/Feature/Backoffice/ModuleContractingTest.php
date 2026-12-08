@@ -7,6 +7,7 @@ use App\Modules\Backoffice\Domain\Models\DualAuthorization;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformIdempotencyKey;
 use App\Modules\Backoffice\Infrastructure\Jobs\PurgePlatformIdempotencyKeys;
+use App\Modules\Backoffice\Infrastructure\Jobs\RunModuleRollout;
 use App\Modules\Core\Domain\Events\ModuleContracted;
 use App\Modules\Core\Domain\Events\ModuleDecontracted;
 use App\Modules\Core\Domain\ModuleCatalog;
@@ -18,6 +19,7 @@ use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantStatus;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -1026,3 +1028,30 @@ test('issue #221: PurgePlatformIdempotencyKeys borra físicamente las claves ven
     expect(PlatformIdempotencyKey::find($expired->id))->toBeNull();
     expect(PlatformIdempotencyKey::find($current->id))->not->toBeNull();
 });
+
+test('INV-003 #853: RunModuleRollout no deja al administrador de plataforma autenticado en el proceso', function (): void {
+    [, $admin] = boModuleTestSetup();
+    app('auth')->forgetGuards();
+
+    app()->call([new RunModuleRollout(MODULE_FIXTURE_CODES[0], true, 'prueba del issue 853', false, [], $admin->public_id), 'handle']);
+
+    expect(Auth::guard('platform')->user())->toBeNull();
+});
+
+test('INV-003 #853: RunModuleRollout restaura el administrador anterior aunque el trabajo falle', function (bool $withPrevious): void {
+    [, $admin] = boModuleTestSetup();
+    [$other] = boCreateEnrolledAdmin('operaciones');
+    app('auth')->forgetGuards();
+
+    if ($withPrevious) {
+        Auth::guard('platform')->setUser($other);
+    }
+
+    AdminActionLog::creating(function (): never {
+        throw new RuntimeException('registro caído');
+    });
+
+    expect(fn () => app()->call([new RunModuleRollout(MODULE_FIXTURE_CODES[0], true, 'prueba del issue 853', false, [], $admin->public_id), 'handle']))
+        ->toThrow(RuntimeException::class, 'registro caído')
+        ->and(Auth::guard('platform')->user()?->public_id)->toBe($withPrevious ? $other->public_id : null);
+})->with([false, true]);

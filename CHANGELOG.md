@@ -14,6 +14,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - **Antes de desplegar**: contratar `alum` (con `curso` y `acad`) en todo centro con `prl`, o su puerta queda sin alumnos. Orden y reversión en `docs/modulos/REQ-PRL/operacion.md §12.8`.
 - Sin pantallas: llegan en `1.14c-b`.
 
+## 2026-12-08 · `fix(core)`: el usuario de un trabajo en cola no queda en el *worker* (#853)
+
+- `ExecuteUserImport` y `RunModuleRollout` restauran al terminar el usuario autenticado que hubiera antes. Hasta ahora, tras una importación de usuarios, los trabajos siguientes del mismo proceso firmaban con quien la pidió: los de otros centros fallaban por clave foránea (exportaciones) y los del mismo centro quedaban mal atribuidos (`INV-003`).
+- Tras desplegar, reiniciar los *workers*.
+
+
 ## 2026-12-08 · `fix(deps)`: alertas de `glob` y `minimatch` (#844)
 
 - `overrides` de npm limitados al rango vulnerable: `glob` por debajo de 14.0.6 pasa a 14.0.6 (`apps/web` y `apps/landing`) y `minimatch` entre 7.4.0 y 11.0.7 pasa a 11.0.9 (`apps/web`). Son dependencias de herramientas de desarrollo.
