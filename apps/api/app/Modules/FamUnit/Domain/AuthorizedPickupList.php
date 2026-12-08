@@ -107,8 +107,9 @@ interface AuthorizedPickupList
     /**
      * Alumnos cuyo nombre empieza por `$term`, para el buscador de conserjería (`GET /door/students`). `fam_unit` acota el
      * universo (`OPEN-068-06`: toda persona con pertenencia viva a una unidad familiar **o** con algún vínculo vivo como
-     * alumno, activo o revocado; con `1.15`, alumnado matriculado) y busca con `PersonDirectory::searchByNameAmong()`. Sin
-     * auditoría de lectura (no devuelve fotografía ni documento).
+     * alumno, activo o revocado; desde `1.14c`, de esas, solo las que tienen **faceta de alumno viva**, `ADR-092` (a), por el
+     * puerto `StudentStageReader::studentsAmong()`) y busca con `PersonDirectory::searchByNameAmong()`. Sin auditoría de
+     * lectura (no devuelve fotografía ni documento).
      *
      * @return list<StudentMatch>
      */

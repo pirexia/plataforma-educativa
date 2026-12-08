@@ -2652,6 +2652,19 @@ components:
       enum: [tutor, tercero, puntual]
       x-extensible-enum: true
 
+    MovementBasis:
+      type: string
+      description: 'Base de un movimiento: las de `PickupBasisKind` y `autonoma` (el alumno salió solo). Enumerado **extensible**.'
+      enum: [tutor, tercero, puntual, autonoma]
+      x-extensible-enum: true
+
+    MovementExitMode:
+      type: string
+      description: 'Cómo sale el alumno; `acompanada` si se omite. Enumerado **extensible**.'
+      enum: [acompanada, autonoma]
+      default: acompanada
+      x-extensible-enum: true
+
     PickupIneffectiveReason:
       type: string
       description: >
@@ -2961,16 +2974,20 @@ components:
           items: { $ref: '#/components/schemas/PickupListEntry' }
         meta:
           type: object
-          required: [as_of, protocol_available]
+          required: [as_of, protocol_available, autonomous_exit_allowed]
           properties:
             as_of: { type: string, format: date-time }
             protocol_available: { type: boolean }
+            autonomous_exit_allowed:
+              type: boolean
+              description: 'Si el alumno puede salir solo ahora (RN-PRL-27). Informativo, sin motivo; la decisión es la del registro.'
 
     StudentMovement:
       type: object
       description: >
         REQ-PRL/api.md §8.4. Un movimiento de un alumno en la puerta: **solo anexar**, no se edita ni se borra (RN-PRL-04);
-        una corrección es otro movimiento con `corrects`. `basis` y `verification_method` son `null` en una entrada.
+        una corrección es otro movimiento con `corrects`. `basis` y `verification_method` son `null` en una entrada. Una salida
+        autónoma lleva `basis = autonoma` con `picked_up_by` y `verification_method` nulos.
         `delivered_by` y `recorded_by` son el `public_id` de un usuario. No se exponen las referencias internas de la
         evidencia (vínculo o autorización).
       required: [public_id, student_person, direction, off_schedule, off_schedule_reason, notes, picked_up_by, basis, verification_method, delivered_by, recorded_by, corrects, correction_reason, occurred_at]
@@ -2997,7 +3014,7 @@ components:
             - { type: 'null' }
         basis:
           oneOf:
-            - { $ref: '#/components/schemas/PickupBasisKind' }
+            - { $ref: '#/components/schemas/MovementBasis' }
             - { type: 'null' }
         verification_method:
           oneOf:
@@ -3019,14 +3036,16 @@ components:
       type: object
       description: >
         REQ-PRL/api.md §8.4. Cuerpo de `POST /student-movements`. El servidor resuelve `basis` y la referencia con la lista
-        de `fam_unit` **dentro de la transacción** (el cliente no los envía). Una `salida` exige `picked_up_by` y
-        `verification_method`; una `entrada` no lleva ninguno. `delivered_by` nulo = quien registra; si se indica, es un
+        de `fam_unit` **dentro de la transacción** (el cliente no los envía). Una `salida` acompañada exige `picked_up_by` y
+        `verification_method`; una `entrada` no lleva ninguno. Con `exit_mode = autonoma` la dirección es `salida` y los dos
+        deben faltar. `delivered_by` nulo = quien registra; si se indica, es un
         usuario vivo y activo del centro. `off_schedule = true` exige `off_schedule_reason` (y `notes` con `otro`).
         `corrects` (movimiento del mismo alumno) exige `correction_reason`.
       required: [student_person, direction]
       properties:
         student_person: { $ref: '#/components/schemas/PublicId' }
         direction: { $ref: '#/components/schemas/MovementDirection' }
+        exit_mode: { $ref: '#/components/schemas/MovementExitMode' }
         picked_up_by:
           oneOf:
             - { $ref: '#/components/schemas/PublicId' }

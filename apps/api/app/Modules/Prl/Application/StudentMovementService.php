@@ -3,6 +3,7 @@
 namespace App\Modules\Prl\Application;
 
 use App\Models\User;
+use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\PersonRef;
 use App\Modules\Core\Domain\TenantSettingsReader;
@@ -27,6 +28,9 @@ use Illuminate\Support\Carbon;
  * no se escribe nada. «No figura», «excluida por revocación» y «la persona no existe» responden **con el mismo cuerpo**
  * (`OPEN-FAM-UNIT-34`, `CA-PRL-002`). No hay forma de registrar una salida con una persona fuera de la lista (`RN-PRL-03`).
  *
+ * Una salida **autónoma** (`exit_mode = autonoma`, `1.14c`) no lleva persona que recoge: la respalda la autorización que
+ * `autonomousExitForLocked()` devuelve en la misma transacción. El alumno de todo movimiento es alumno (`RN-PRL-30`).
+ *
  * Un tutor sin fotografía figura pero solo se verifica por documento (`RN-PRL-06`). Los movimientos son de solo anexar
  * (`RN-PRL-04`): una corrección es un movimiento nuevo que referencia al anterior, del mismo alumno, con motivo.
  *
@@ -46,10 +50,11 @@ final class StudentMovementService
         private readonly TenantContext $tenant,
         private readonly MovementCursor $cursor,
         private readonly LockedTransaction $transaction,
+        private readonly StudentDirectory $students,
     ) {}
 
     /**
-     * @param  array{student_person: string, direction: string, picked_up_by: ?string, verification_method: ?string, delivered_by: ?string, off_schedule: bool, off_schedule_reason: ?string, notes: ?string, corrects: ?string, correction_reason: ?string}  $input
+     * @param  array{exit_mode?: string, student_person: string, direction: string, picked_up_by: ?string, verification_method: ?string, delivered_by: ?string, off_schedule: bool, off_schedule_reason: ?string, notes: ?string, corrects: ?string, correction_reason: ?string}  $input
      * @return array{movement: StudentMovement, replayed: bool}
      */
     public function record(array $input, User $actor, ?string $idempotencyKey): array
@@ -79,7 +84,7 @@ final class StudentMovementService
     }
 
     /**
-     * @param  array{student_person: string, direction: string, picked_up_by: ?string, verification_method: ?string, delivered_by: ?string, off_schedule: bool, off_schedule_reason: ?string, notes: ?string, corrects: ?string, correction_reason: ?string}  $input
+     * @param  array{exit_mode?: string, student_person: string, direction: string, picked_up_by: ?string, verification_method: ?string, delivered_by: ?string, off_schedule: bool, off_schedule_reason: ?string, notes: ?string, corrects: ?string, correction_reason: ?string}  $input
      */
     private function write(array $input, User $actor, ?IdempotencyKey $key): StudentMovement
     {
@@ -88,7 +93,9 @@ final class StudentMovementService
         $locked = $this->people->lockLiveByPublicIds(array_values(array_filter([$input['student_person'], $input['picked_up_by']])));
         $student = $locked[$input['student_person']] ?? null;
 
-        if ($student === null) {
+        // `RN-PRL-30`: quien no es alumno responde igual que quien no existe, por el mismo camino (la misma consulta, con el id
+        // `0`) y dentro de la transacción, tras el bloqueo de la persona.
+        if ($this->students->studentPersonIdsAmong([$student === null ? 0 : $student->id]) === [] || $student === null) {
             throw PrlErrors::invalid('student_person', 'prl.validation.student_not_found');
         }
 
@@ -125,7 +132,9 @@ final class StudentMovementService
         $movement->idempotency_body_hash = $key?->bodyHash;
         $movement->occurred_at = now();
 
-        if ($input['picked_up_by'] !== null) {
+        if (($input['exit_mode'] ?? null) === StudentMovement::EXIT_AUTONOMOUS) {
+            $this->attachAutonomousExit($movement, $student->id);
+        } elseif ($input['picked_up_by'] !== null) {
             $this->attachPickup($movement, $locked[$input['picked_up_by']] ?? null, $input['verification_method'], $student->id);
         }
 
@@ -169,6 +178,18 @@ final class StudentMovementService
         } else {
             $movement->pickup_authorization_id = $basis->referenceId;
         }
+    }
+
+    /**
+     * `RN-PRL-26`, `-28`: recomprueba con bloqueo, después de la persona, que el alumno puede salir solo ahora. Un solo error sin
+     * motivo; el error de base de datos se propaga para que la transacción reintente o responda `503` (`RN-PRL-16`).
+     */
+    private function attachAutonomousExit(StudentMovement $movement, int $studentId): void
+    {
+        $grant = $this->pickupList->autonomousExitForLocked($studentId) ?? throw PrlErrors::autonomousExitNotAuthorized();
+
+        $movement->basis = StudentMovement::BASIS_AUTONOMOUS;
+        $movement->autonomous_exit_authorization_id = $grant->authorizationId;
     }
 
     private function existing(User $actor, IdempotencyKey $key): ?StudentMovement

@@ -13,6 +13,7 @@ use App\Modules\FamUnit\Domain\AutonomousExitGrant;
 use App\Modules\FamUnit\Domain\PickupBasis;
 use App\Modules\FamUnit\Domain\PickupGrant;
 use App\Modules\FamUnit\Domain\StudentMatch;
+use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Support\Modules\ModuleAvailability;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -35,6 +36,7 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
         private readonly GuardianLinkService $links,
         private readonly ModuleAvailability $modules,
         private readonly AutonomousExitEligibility $autonomousExit,
+        private readonly StudentStageReader $stages,
     ) {}
 
     public function isAuthorized(int $personId, int $studentPersonId): bool
@@ -130,7 +132,9 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
             return [];
         }
 
-        $universe = array_values(array_unique([...$this->students->memberStudentIds(), ...$this->links->linkedStudentIds()]));
+        // `ADR-092` (a), `RN-PRL-30`: solo quien tiene faceta de alumno viva. Se acota el universo **antes** de buscar, para que el
+        // límite no oculte alumnos detrás de quien no lo es. Sin `alum`, vacío (fallo en cerrado).
+        $universe = $this->stages->studentsAmong(array_values(array_unique([...$this->students->memberStudentIds(), ...$this->links->linkedStudentIds()])));
         $found = $this->people->searchByNameAmong($term, $universe, $limit);
         $codes = $this->students->unitCodesOfStudents(array_map(static fn ($ref): int => $ref->id, $found));
 
