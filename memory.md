@@ -17,7 +17,7 @@
 
 ## Trabajo en curso
 
-**CIERRE 2026-12-08. SIGUIENTE (decidido por el usuario): sesión nueva con `1.14c`** (salida autónoma; paso crítico). No hay código en curso. Orden: (1) `explorer` solo si hace falta; (2) `spec-writer` (Opus) redacta la especificación desde `REQ-PRL/funcional.md` §«Entrega `1.14b-d`», `REQ-ALUM/funcional.md` §7.2-7.3 y `ADR-068` §5.1/§10; (3) el usuario decide `OPEN-ALUM-21`, `OPEN-FAM-UNIT-31`, `OPEN-FAM-UNIT-52` y la regla del primer ciclo de Infantil; (4) solo entonces `implementer`. `OPEN-FAM-UNIT-45` queda fuera (exige ADR).
+**`1.14c` (2026-12-08)**, rama `feature/REQ-PRL-1-14c-salida-autonoma`: especificación y `ADR-092` APROBADOS (todas las preguntas y marcas [DERIVADA] en la opción recomendada). Sin código ni PR. **SIGUIENTE: `1.14c-a` T1** (contratos `StudentDirectory`/`StudentEnrollmentDirectory`, `EducationLevelDirectory`, puerto de etapa y datos), tras briefing de `explorer`. Partición y E2E en `REQ-PRL/funcional.md` §10-11 de la sección.
 
 `CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida y mezclada (PR #847, `1864411`).
 

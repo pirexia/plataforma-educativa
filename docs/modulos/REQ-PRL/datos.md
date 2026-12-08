@@ -91,9 +91,9 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 - **Privilegios del bloqueo**: `SELECT … FOR SHARE` exige privilegio `UPDATE` sobre la tabla bloqueada y aplica las políticas RLS de `UPDATE`. El implementador comprueba que `plataforma_app` los tiene sobre `people` y sobre cada tabla de `fam_unit` que bloquee `grantForLocked`; **si falta alguno, para y lo reporta**. Comprobado en T2: `plataforma_app` tiene `UPDATE` sobre `people` y las cuatro tablas de `fam_unit` bloqueadas, sin `GRANT` nuevo (`funcional.md`, «Implementación del tramo T2») (conceder un `GRANT` no está en esta especificación).
 - **Índices**: ninguno nuevo salvo el que exija `AR-16` para la FK compuesta; el bloqueo usa las mismas consultas que `grantFor` y `findByPublicId`.
 
-### 8.10 Paso `1.14c` (salida autónoma) — **PROPUESTO** (2026-12-08)
+### 8.10 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **PROPUESTO**, pendiente de `funcional.md`, «Paso `1.14c`», apartado 12. Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/datos.md §8`.
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`», apartado 12: todas A); la marca [DERIVADA] P6 de ese apartado también está aprobada. Sin implementar. Convenciones de `ADR-029` (`timestamptz`, `text`, `public_id` ULID `character(26)`, sin `ENUM`); `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id`, `created_by`/`updated_by`, `deleted_at`, `UNIQUE (tenant_id, id)`). **Ninguna tabla nueva lleva `academic_year_id`** (`ADR-034 §4`: la unidad familiar no depende del curso; `OPEN-FAM-UNIT-39`). Sin importes. `db-reviewer` obligatorio. Las tablas de `fam_unit` se documentan aquí hasta la aprobación y después se trasladan a `REQ-FAM-UNIT/datos.md §8`.
 
 #### 8.10.1 `fam_unit` · `autonomous_exit_authorizations` (tabla nueva)
 
@@ -102,7 +102,7 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 | `public_id` | `character(26)` | No | ULID, único |
 | `student_person_id` | `bigint` | No | FK compuesta `(tenant_id, student_person_id) → people (tenant_id, id)`, `NO ACTION` |
 | `guardian_student_link_id` | `bigint` | No | Vínculo del tutor que autoriza; FK compuesta → `guardian_student_links`, `NO ACTION` (evidencia de quién autorizó; la vigencia del vínculo se comprueba al usarla, `RN-PRL-24` c) |
-| `terms_version_id` | `bigint` | Sí (No si `OPEN-PRL-08` = A) | FK compuesta → `terms_versions` de `kind = 'autorizacion_salida_autonoma'` (la coherencia del `kind` la valida el servidor) |
+| `terms_version_id` | `bigint` | No (`OPEN-PRL-08` A) | FK compuesta → `terms_versions` de `kind = 'autorizacion_salida_autonoma'` (la coherencia del `kind` la valida el servidor) |
 | `channel` | `text` | No | `CHECK (channel IN ('presencial'))` en `1.14c`; el canal de familias lo amplía `1.22` |
 | `valid_from` | `date` | No | Fecha civil del centro (`§16.3` regla 8) |
 | `valid_until` | `date` | Sí | `CHECK (valid_until IS NULL OR valid_until >= valid_from)` |
@@ -111,7 +111,7 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 | `withdrawn_by` | `bigint` | Sí | FK compuesta → `users`; `CHECK ((withdrawn_at IS NULL) = (withdrawn_by IS NULL))` |
 | `withdrawal_notes` | `text` | Sí | `CHECK (length(withdrawal_notes) <= 500)`; solo con `withdrawn_at` |
 
-- **Índice único parcial** `(tenant_id, student_person_id) WHERE withdrawn_at IS NULL AND deleted_at IS NULL` (`RN-PRL-22`). Que el tutor sea tutor de **ese** alumno lo valida el servidor dentro de la transacción (el vínculo lleva su propio alumno).
+- **Índice único parcial** `(tenant_id, student_person_id) WHERE withdrawn_at IS NULL AND deleted_at IS NULL` (`RN-PRL-22`, [DERIVADA] **aprobada** 2026-12-08, P2). Que el tutor sea tutor de **ese** alumno lo valida el servidor dentro de la transacción (el vínculo lleva su propio alumno).
 - **Índices de `AR-16`**: uno completo `(tenant_id, columna)` por cada FK compuesta.
 - **Modelo** `AutonomousExitAuthorization` (`TenantModel`, `Auditable`, `Selective`: códigos, fechas y ids; `withdrawal_notes` redactado), alias `autonomous_exit_authorization` en el *morph map* de `fam_unit` (ampliación de lista como `L10`).
 - **Retirada**: `UPDATE` por instancia (nunca masivo, `AR-15`). Sin *endpoint* de borrado: la autorización es evidencia de las salidas que la referencian (FK `NO ACTION` desde `student_movements`).
@@ -121,15 +121,15 @@ Tabla ordinaria (con `deleted_at` por `INV-005`, pero sin *endpoint* de borrado:
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
 | `public_id` | `character(26)` | No | ULID |
-| `stage` | `text` | No | `CHECK (stage IN ('primaria','eso','bachillerato','fp','universidad'))` [DERIVADA: vocabulario de `education_levels.stage` sin `infantil` mientras `OPEN-PRL-06` = A; con `OPEN-PRL-09` = B la columna sería `education_level_id`] |
+| `stage` | `text` | No | `CHECK (stage IN ('primaria','eso','bachillerato','fp','universidad'))` Código de etapa (`OPEN-PRL-09` A) [DERIVADA, **aprobada** 2026-12-08, P6: vocabulario de `education_levels.stage` sin `infantil` por `OPEN-PRL-06` A] |
 | `min_age_years` | `integer` | No | `CHECK (min_age_years BETWEEN 1 AND 18)` |
 
 - **Índice único parcial** `(tenant_id, stage) WHERE deleted_at IS NULL`. Borrar una regla es borrado lógico (`INV-004`) y deja la etapa sin salida autónoma.
 - **Modelo** `AutonomousExitAgeRule` (`Auditable`, `Selective` completo: no contiene datos personales), alias `autonomous_exit_age_rule`.
 
-#### 8.10.3 `fam_unit` · `terms_versions.kind` (si `OPEN-PRL-08` = A)
+#### 8.10.3 `fam_unit` · `terms_versions.kind` (`OPEN-PRL-08` A; ampliación aprobada por el usuario el 2026-12-08, `ADR-092`)
 
-Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5, aprobación expresa): `ADD CONSTRAINT … NOT VALID`, `VALIDATE`, y después `DROP` del antiguo en la misma migración (ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
+Sustituir el `CHECK` de `kind` por uno con `autorizacion_salida_autonoma` (lista cerrada `L2` de `ADR-068`, 4 → 5): `ADD CONSTRAINT … NOT VALID`, `VALIDATE`, y después `DROP` del antiguo en la misma migración (ampliar un `IN` es compatible con la versión anterior, que nunca escribe el valor nuevo). `down()` se niega si existe alguna versión de ese `kind`.
 
 #### 8.10.4 `prl` · `student_movements` (migración *expand*)
 

@@ -6,6 +6,7 @@
 **Afecta a**: `REQ-FAM-UNIT-005`, `REQ-PRL-004`, `REQ-CORE` (`Core\Domain`: personas), `REQ-TRAN-005`, `REQ-COMED`, `REQ-EXTRA`, `REQ-ACOG`, `REQ-INF` (consumidores futuros), `INV-001`, `INV-002`, `INV-003`, `INV-007`, `INV-008`, `INV-010`, `INV-011`, `INV-012`.
 **Se apoya en**: `ADR-013` (almacenamiento S3), `ADR-032` (fuente única de autorizaciones de recogida), `ADR-034 §1` (persona y facetas), `ADR-035` (auditoría y supresión; `§5`, forma del `context`), `ADR-039` (vocabulario de `audit_logs.event`), `ADR-044` (autorización; `§8 (2)` y `(3)`), `ADR-045` (descriptor y contratación de módulos), `ADR-048` (sin eventos sin consumidor), `ADR-054` (precedente `App\Support\Csv`), `ADR-056` (`AR-01`, `AR-02`, `AR-10`, listas cerradas), `ADR-066 §5.2`/`§5.3`/`§5.7` (estado calculado, consulta en origen, fallo en cerrado).
 **Resuelve** `OPEN-068-01` a `-04` de `funcional.md §21.13.1`. **No sustituye ningún ADR.** Concreta `ADR-032` («el proceso operativo sí puede vivir en `REQ-PRL`») sin cambiarlo.
+**Sustituido en parte por `ADR-092`** (`ACEPTADA`, 2026-12-08, paso `1.14c`): en `OPEN-068-06`, «con `1.15`, alumnado matriculado» pasa a «persona con faceta de alumno viva»; en `§6 L3` (y la frase de `depends_on` de `§5.1` y `CA-068-07`), `prl` pasa a `depends_on ['fam_unit', 'alum']`; en `§6 L2`, `terms_versions.kind` pasa de 4 a 5 valores con `autorizacion_salida_autonoma`. El resto sigue vigente.
 
 ---
 

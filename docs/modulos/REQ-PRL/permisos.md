@@ -59,9 +59,9 @@ Un rol con estos permisos en un ámbito distinto de `todos` (p. ej. insertado a 
 - **`delivered_by`** (`OPEN-PRL-03`): **no implementado, quedó en C** (`Core\Domain` no ofrece comprobar el permiso de otro usuario). La alternativa A (no aplicada) era que `prl` comprobara que el usuario indicado como «quién entrega» tiene `entrega_menor.crear` (permiso, nunca rol, `AR-08`), por una interfaz de `Core\Domain` existente; si no existe esa interfaz, no se amplía `Core` para esto y se queda como está.
 - **Tests de denegación** que siguen exigidos: `CA-PRL-009` (sin permiso, `deny`) y `CA-PRL-011` (aislamiento entre centros) se repiten sobre los dos `POST` tras el cambio (`CA-PRL-035`).
 
-### 8.7 Paso `1.14c` (salida autónoma) — **PROPUESTO** (2026-12-08)
+### 8.7 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **PROPUESTO** (`funcional.md`, «Paso `1.14c`»). Recursos nuevos de `fam_unit` [DERIVADA: separar quién gestiona autorizaciones de quién fija las edades]; se trasladan a `REQ-FAM-UNIT/permisos.md §8` al aprobarse. Ninguno de categoría especial (`AR-09`), ninguno con `exportar` ni `importar`. Se comprueba el permiso, nunca el rol (`AR-08`); denegar por defecto (`RPERM-011`), `deny` gana (`RPERM-007`).
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`»), incluida la siembra por rol (P1). Recursos nuevos de `fam_unit` [DERIVADA, **aprobada** 2026-12-08: separar quién gestiona autorizaciones de quién fija las edades]; se trasladan a `REQ-FAM-UNIT/permisos.md §8` al aprobarse. Ninguno de categoría especial (`AR-09`), ninguno con `exportar` ni `importar`. Se comprueba el permiso, nunca el rol (`AR-08`); denegar por defecto (`RPERM-011`), `deny` gana (`RPERM-007`).
 
 | Recurso | Módulo | Qué representa |
 |---------|--------|----------------|
@@ -86,7 +86,7 @@ Un rol con estos permisos en un ámbito distinto de `todos` (p. ej. insertado a 
 
 - **Sin ámbito `unidad_familiar`** en `1.14c`: la familia verá y retirará su autorización en `1.22`, y entonces `salida_autonoma` entrará en el mapa cerrado de `AR-10` con su especificación. Un permiso de estos insertado con otro ámbito no concede nada (sin resolutor), como `§8.5`.
 - **La salida autónoma no necesita permiso nuevo en `prl`**: la registra `entrega_menor.crear`; el indicador lo lee `entrega_menor.leer`. Conserjería no recibe permisos de `fam_unit`.
-- **Siembra propuesta** [DERIVADA] (`ProvisionTenantDefaults::FAMILY_PERMISSION_GRANTS` y `fam_unit:grant-permissions`, idempotente, sin conceder nada si falta un permiso, #387):
+- **Siembra propuesta** [DERIVADA, **aprobada** 2026-12-08, P1] (`ProvisionTenantDefaults::FAMILY_PERMISSION_GRANTS` y `fam_unit:grant-permissions`, idempotente, sin conceder nada si falta un permiso, #387):
 
 | Rol | Permisos | Ámbito |
 |-----|----------|--------|
