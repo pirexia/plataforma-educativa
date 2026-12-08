@@ -122,6 +122,8 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.14c (2026-12-08) | spec-writer (Opus) | especificación | 287492 | 60 | 8.0 | 4791 | 7 preguntas abiertas; sin Grep ni Glob |
 | 1.14c (2026-12-08) | spec-writer (Opus) | reanudación: aprobación | 22967 | 49 | 2.2 | n/d | delta de tokens; no pudo escribir ADR ni plan |
 | 1.14c (2026-12-08) | architect (Opus) | ADR-092 | 88525 | 19 | 1.5 | 4659 | detectó un error en operacion.md |
+| 1.14c (2026-12-08) | explorer | briefing 1.14c-a T1 | 97723 | 26 | 2.2 | 3759 | detectó 3 tests que se romperían |
+| 1.14c (2026-12-08) | implementer | 1.14c-a T1 | 294936 | 77 | 59.8 | 3830 | con briefing; 1 test en rojo por residuo en la base de test |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
