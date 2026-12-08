@@ -4,6 +4,7 @@ namespace App\Modules\Acad\Infrastructure;
 
 use App\Modules\Acad\Application\StaffDirectory;
 use App\Modules\Acad\Domain\CourseDirectory;
+use App\Modules\Acad\Domain\EducationLevelDirectory;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\Models\AcademicPeriod;
 use App\Modules\Acad\Domain\Models\Course;
@@ -62,6 +63,9 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->app->bind(GroupDirectory::class, static fn ($app): GroupDirectory => $app->make(EloquentGroupDirectory::class));
         $this->app->scoped(EloquentCourseDirectory::class);
         $this->app->bind(CourseDirectory::class, static fn ($app): CourseDirectory => $app->make(EloquentCourseDirectory::class));
+        // 1.14c (`OPEN-PRL-09` A): la etapa, para el puerto de etapa que implementa `alum`.
+        $this->app->scoped(EloquentEducationLevelDirectory::class);
+        $this->app->bind(EducationLevelDirectory::class, static fn ($app): EducationLevelDirectory => $app->make(EloquentEducationLevelDirectory::class));
         $this->app->scoped(EloquentTeachingMembership::class);
         $this->app->bind(TeachingMembership::class, static fn ($app): TeachingMembership => $app->make(EloquentTeachingMembership::class));
     }

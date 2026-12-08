@@ -9,6 +9,9 @@ use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\GroupChangeRequest;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\Models\StudentPhoto;
+use App\Modules\Alum\Domain\StudentDirectory;
+use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
+use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -26,6 +29,12 @@ class AlumServiceProvider extends ServiceProvider implements DeclaresModuleRegis
     {
         // Memoiza por petición `groupIdsOf()` (RN-ALUM-63: nunca entre peticiones; el contenedor olvida lo `scoped()`).
         $this->app->scoped(EnrollmentService::class);
+
+        // §7.2 (1.14c): contratos para otros módulos, sin memoización entre llamadas.
+        $this->app->bind(StudentDirectory::class, EloquentStudentDirectory::class);
+        $this->app->bind(StudentEnrollmentDirectory::class, EloquentStudentEnrollmentDirectory::class);
+        // `OPEN-ALUM-21` A: `alum` implementa el puerto de etapa que declara `fam_unit`.
+        $this->app->bind(StudentStageReader::class, EnrollmentStudentStageReader::class);
     }
 
     public function boot(): void
