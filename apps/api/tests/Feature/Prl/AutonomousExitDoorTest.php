@@ -35,7 +35,7 @@ function exitDoorList(array $f, string $personPublicId)
 
 test('CA-PRL-039 RN-PRL-26 RN-PRL-31: con regla, matrícula y autorización vigente, conserjería registra la salida autónoma: 201 con basis autonoma, sin persona ni método, con la referencia guardada y auditada sin datos', function (): void {
     $f = Prl::autonomousDoor('prl-aut-039');
-    $authorization = Exits::authorize($f)->assertCreated()->json('public_id');
+    $authorization = Exits::registerExit($f)->assertCreated()->json('public_id');
 
     $response = Prl::autonomousExit($f)->assertCreated();
 
@@ -69,7 +69,7 @@ test('CA-PRL-040 RN-PRL-24 RN-PRL-26: sin autorización, retirada, fuera de vige
     $refused('Infantil', 1);
     $refused('sin matrícula', 2);
 
-    $authorization = Exits::authorize($f)->assertCreated()->json('public_id');
+    $authorization = Exits::registerExit($f)->assertCreated()->json('public_id');
     $where = ['public_id' => $authorization];
     $link = ['public_id' => $f['links'][0]];
     $person = ['id' => $f['people'][0]->id];
@@ -104,7 +104,7 @@ test('CA-PRL-040 RN-PRL-24 RN-PRL-26: sin autorización, retirada, fuera de vige
 
 test('CA-PRL-040 RN-PRL-30 ADR-092: con alum descontratado nadie sale solo ni de ninguna otra forma — la puerta no reconoce alumnos (422 student_not_found), no los busca y no se escribe nada', function (): void {
     $f = Prl::autonomousDoor('prl-aut-040m');
-    Exits::authorize($f)->assertCreated();
+    Exits::registerExit($f)->assertCreated();
     app(TenantContext::class)->runFor($f['tenant']->id, function (): void {
         DB::connection('pgsql_platform')->table('module_subscriptions')->where('module_code', 'alum')->update(['enabled' => false]);
         Cache::forget('modules:alum:enabled');
@@ -119,7 +119,7 @@ test('CA-PRL-040 RN-PRL-30 ADR-092: con alum descontratado nadie sale solo ni de
 
 test('CA-PRL-041 RN-PRL-26: exit_mode autonoma con persona o método, o en una entrada, y un modo desconocido son 422 de forma', function (): void {
     $f = Prl::autonomousDoor('prl-aut-041');
-    Exits::authorize($f)->assertCreated();
+    Exits::registerExit($f)->assertCreated();
     $code = fn (array $o, string $field) => Prl::errorCode(Prl::autonomousExit($f, 0, $o)->assertStatus(422), $field);
 
     expect($code(['picked_up_by' => $f['people'][1]->public_id], 'picked_up_by'))->toBe('prl.validation.autonomous_with_pickup')
@@ -151,7 +151,7 @@ test('CA-PRL-041 RN-PRL-09: un cuerpo sin exit_mode se comporta como siempre —
         ->and($row->autonomous_exit_authorization_id)->toBeNull();
 
     $g = Prl::autonomousDoor('prl-aut-041i');
-    Exits::authorize($g)->assertCreated();
+    Exits::registerExit($g)->assertCreated();
     $one = Prl::autonomousExit($g, 0, [], $key)->assertCreated();
     $two = Prl::autonomousExit($g, 0, [], $key)->assertCreated();
 
@@ -161,7 +161,7 @@ test('CA-PRL-041 RN-PRL-09: un cuerpo sin exit_mode se comporta como siempre —
 
 test('CA-PRL-039 REQ-PRL-004 api.md §8.9.3: StudentMovement da el public_id de la autorización en el POST, su repetición, el detalle y el listado —también retirada—, con una sola consulta por página, y null en los demás', function (): void {
     $f = Prl::autonomousDoor('prl-aut-p5');
-    $first = Exits::authorize($f)->assertCreated()->json('public_id');
+    $first = Exits::registerExit($f)->assertCreated()->json('public_id');
     $key = ['Idempotency-Key' => 'puerta-p5'];
 
     $created = Prl::autonomousExit($f, 0, [], $key)->assertCreated();
@@ -169,7 +169,7 @@ test('CA-PRL-039 REQ-PRL-004 api.md §8.9.3: StudentMovement da el public_id de 
         ->and(Prl::autonomousExit($f, 0, [], $key)->assertCreated()->json('autonomous_exit_authorization'))->toBe($first);
 
     Fam::call($f['tenant'], $f['admin'], 'post', "/autonomous-exit-authorizations/{$first}/withdrawal")->assertOk();
-    $second = Exits::authorize($f)->assertCreated()->json('public_id');
+    $second = Exits::registerExit($f)->assertCreated()->json('public_id');
     Prl::autonomousExit($f)->assertCreated()->assertJsonPath('autonomous_exit_authorization', $second);
 
     $entry = Prl::call($f['tenant'], $f['conserje'], 'post', '/student-movements', ['student_person' => $f['people'][0]->public_id, 'direction' => 'entrada'])->assertCreated();
@@ -227,7 +227,7 @@ test('CA-PRL-047 RN-PRL-30: una persona que no es alumno responde en la lista de
 
 test('CA-PRL-048 RN-PRL-27: meta.autonomous_exit_allowed es true para el autorizado y false para el que no, sin fecha de nacimiento, etapa ni motivo', function (): void {
     $f = Prl::autonomousDoor('prl-aut-048');
-    Exits::authorize($f)->assertCreated();
+    Exits::registerExit($f)->assertCreated();
 
     $allowed = exitDoorList($f, $f['people'][0]->public_id)->assertOk();
     $denied = exitDoorList($f, $f['people'][1]->public_id)->assertOk();
@@ -244,7 +244,7 @@ test('CA-PRL-048 RN-PRL-27: meta.autonomous_exit_allowed es true para el autoriz
 test('CA-PRL-050 RN-PRL-26 INV-001: la autorización de un centro no permite salir en otro, y desde A no se escribe ni se lee nada del alumno de B', function (): void {
     $a = Prl::autonomousDoor('prl-aut-050a');
     $b = Prl::autonomousDoor('prl-aut-050b');
-    Exits::authorize($b)->assertCreated();
+    Exits::registerExit($b)->assertCreated();
 
     expect(Prl::errorCode(Prl::autonomousExit($a)->assertStatus(422), 'exit_mode'))->toBe('prl.movement.autonomous_exit_not_authorized');
     exitDoorList($a, $a['people'][0]->public_id)->assertOk()->assertJsonPath('meta.autonomous_exit_allowed', false);
@@ -262,7 +262,7 @@ test('CA-PRL-050 RN-PRL-26 INV-001: la autorización de un centro no permite sal
 
 test('CA-PRL-052 datos.md §8.10.4: el motor rechaza una salida sin persona y sin autorización, con las dos, o autónoma en una entrada', function (): void {
     $f = Prl::autonomousDoor('prl-aut-052');
-    $authorization = Exits::authorize($f)->assertCreated()->json('public_id');
+    $authorization = Exits::registerExit($f)->assertCreated()->json('public_id');
     $authorizationId = (int) Fam::row($f['tenant'], 'autonomous_exit_authorizations', $authorization)->id;
 
     $insert = function (array $overrides) use ($f): ?string {

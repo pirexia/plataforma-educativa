@@ -77,7 +77,7 @@ final class AutonomousExitHelpers
     }
 
     /** `POST /autonomous-exit-authorizations` para el alumno `$student` del escenario. */
-    public static function authorize(array $f, int $student = 0, array $overrides = [], ?User $actor = null): TestResponse
+    public static function registerExit(array $f, int $student = 0, array $overrides = [], ?User $actor = null): TestResponse
     {
         return FamUnitTestHelpers::call($f['tenant'], $actor ?? $f['admin'], 'post', '/autonomous-exit-authorizations', $overrides + [
             'student_person' => $f['people'][$student]->public_id,

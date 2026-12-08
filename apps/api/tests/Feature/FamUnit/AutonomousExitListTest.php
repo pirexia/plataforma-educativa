@@ -56,7 +56,7 @@ test('CA-PRL-043 RN-PRL-24: las dos versiones coinciden en cada causa y fallan e
     // Sin autorización.
     expect(exitBoth($f, $student))->toBe([null, null]);
 
-    $public = Exit_::authorize($f)->assertCreated()->json('public_id');
+    $public = Exit_::registerExit($f)->assertCreated()->json('public_id');
     $id = (int) app(TenantContext::class)->runFor($f['tenant']->id, fn () => DB::table('autonomous_exit_authorizations')->where('public_id', $public)->value('id'));
     $authorization = fn (array $values) => fn () => DB::table('autonomous_exit_authorizations')->where('id', $id)->update($values);
     $link = fn (array $values) => fn () => DB::table('guardian_student_links')->where('public_id', $f['links'][0])->update($values);
@@ -115,7 +115,7 @@ test('CA-PRL-043 RN-PRL-28: fuera de transacción es LogicException, y bloquea c
     }
 
     $f = Exit_::scenario('exl-bloqueo');
-    Exit_::authorize($f)->assertCreated();
+    Exit_::registerExit($f)->assertCreated();
     $student = $f['people'][0]->id;
 
     En::as($f['tenant'], $f['admin'], function () use ($student): void {
@@ -135,7 +135,7 @@ test('CA-PRL-043 RN-PRL-28: fuera de transacción es LogicException, y bloquea c
 
 test('CA-PRL-050 INV-001 RN-PRL-32: desde otro centro el alumno autorizado del primero no puede salir', function (): void {
     $a = Exit_::scenario('exl-a');
-    Exit_::authorize($a)->assertCreated();
+    Exit_::registerExit($a)->assertCreated();
     $b = Exit_::scenario('exl-b');
 
     expect(exitBoth($a, $a['people'][0]->id)[0])->not->toBeNull()
@@ -147,10 +147,10 @@ test('CA-PRL-050 INV-001 RN-PRL-32 api.md §8.9.3: autonomousExitPublicIds da el
     $b = Exit_::scenario('exl-pub-b');
     $idOf = fn (array $f, string $public): int => (int) app(TenantContext::class)->runFor($f['tenant']->id, fn () => DB::table('autonomous_exit_authorizations')->where('public_id', $public)->value('id'));
 
-    $withdrawn = Exit_::authorize($a)->assertCreated()->json('public_id');
+    $withdrawn = Exit_::registerExit($a)->assertCreated()->json('public_id');
     Fam::call($a['tenant'], $a['admin'], 'post', "/autonomous-exit-authorizations/{$withdrawn}/withdrawal")->assertOk();
-    $live = Exit_::authorize($a)->assertCreated()->json('public_id');
-    $foreign = Exit_::authorize($b)->assertCreated()->json('public_id');
+    $live = Exit_::registerExit($a)->assertCreated()->json('public_id');
+    $foreign = Exit_::registerExit($b)->assertCreated()->json('public_id');
     $ids = [$idOf($a, $withdrawn), $idOf($a, $live), $idOf($b, $foreign), 999999999];
 
     $ask = fn (array $f, array $asked): array => En::as($f['tenant'], $f['admin'], fn (): array => app(AuthorizedPickupList::class)->autonomousExitPublicIds($asked));
@@ -177,7 +177,7 @@ test('CA-PRL-050 INV-001 RN-PRL-32 api.md §8.9.3: autonomousExitPublicIds da el
 
 test('CA-PRL-043 RN-PRL-24: sin implementación del puerto de etapa, o si falla, nadie sale solo', function (): void {
     $f = Exit_::scenario('exl-puerto');
-    Exit_::authorize($f)->assertCreated();
+    Exit_::registerExit($f)->assertCreated();
     $student = $f['people'][0]->id;
 
     app()->instance(StudentStageReader::class, new AbsentStudentStageReader);
@@ -200,7 +200,7 @@ test('CA-PRL-043 RN-PRL-24: sin implementación del puerto de etapa, o si falla,
 
 test('RN-PRL-16 RN-PRL-28: con bloqueo, un error de base de datos llega al llamador y no se convierte en «no autorizado»', function (): void {
     $f = Exit_::scenario('exl-espera');
-    Exit_::authorize($f)->assertCreated();
+    Exit_::registerExit($f)->assertCreated();
     $student = $f['people'][0]->id;
 
     app()->instance(StudentStageReader::class, new class implements StudentStageReader

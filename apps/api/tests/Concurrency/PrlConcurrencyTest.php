@@ -604,7 +604,7 @@ test('CA-PRL-029 RN-PRL-14 RN-PRL-15: fuera de una transacción abierta, lockLiv
 
 test('CA-PRL-042 RN-PRL-26 RN-PRL-28: con la retirada de la autorización, la revocación del vínculo del tutor autorizante o la baja de la regla de edad sin confirmar, la salida autónoma espera y, al confirmar, responde 422 sin fila; si se revierte, se registra', function (string $sql): void {
     $f = Prl::autonomousDoor('prl-conc-042');
-    $authorization = Exits::authorize($f)->assertCreated()->json('public_id');
+    $authorization = Exits::registerExit($f)->assertCreated()->json('public_id');
     $change = strtr($sql, ['{admin}' => (string) $f['admin']->id, '{authorization}' => $authorization, '{link}' => $f['links'][0]]);
     $args = [$f['conserje']->public_id, $f['people'][0]->public_id, '2026-11-02T09:00:00Z'];
 
@@ -629,7 +629,7 @@ test('CA-PRL-042 RN-PRL-26 RN-PRL-28: con la retirada de la autorización, la re
 
 test('CA-PRL-042 RN-PRL-28 (control): sin cambios concurrentes el mismo proceso hijo registra la salida autónoma', function (): void {
     $f = Prl::autonomousDoor('prl-conc-042c');
-    Exits::authorize($f)->assertCreated();
+    Exits::registerExit($f)->assertCreated();
 
     $result = prlCollect(prlSpawn($f['tenant']->id, 'record-autonomous', $f['conserje']->public_id, $f['people'][0]->public_id, '2026-11-02T09:00:00Z'));
 
@@ -667,7 +667,7 @@ test('CA-PRL-052 datos.md §8.10.4: down() se niega con una salida autónoma; si
     }
 
     $f = Prl::autonomousDoor('prl-conc-052a');
-    Exits::authorize($f)->assertCreated();
+    Exits::registerExit($f)->assertCreated();
     Prl::autonomousExit($f)->assertCreated();
 
     expect(fn () => $migration->down())->toThrow(RuntimeException::class, 'evidencia')

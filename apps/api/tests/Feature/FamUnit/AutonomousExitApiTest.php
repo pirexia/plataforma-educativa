@@ -33,7 +33,7 @@ test('CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, se
     $f = Exit_::scenario('ex-ciclo');
     ['tenant' => $tenant, 'admin' => $admin] = $f;
 
-    $response = Exit_::authorize($f)->assertCreated();
+    $response = Exit_::registerExit($f)->assertCreated();
     $created = $response->json();
     $response->assertHeader('Location', url("/api/v1/autonomous-exit-authorizations/{$created['public_id']}"));
 
@@ -55,7 +55,7 @@ test('CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, se
     expect(array_keys($created))->toEqualCanonicalizing($schemas['AutonomousExitAuthorization']['required'])
         ->and(array_keys($rule))->toEqualCanonicalizing($schemas['AutonomousExitAgeRule']['required']);
 
-    Exit_::authorize($f)->assertStatus(409)->assertJsonPath('errors.student_person.0.code', 'fam_unit.autonomous_exit.already_active');
+    Exit_::registerExit($f)->assertStatus(409)->assertJsonPath('errors.student_person.0.code', 'fam_unit.autonomous_exit.already_active');
 
     Fam::call($tenant, $admin, 'post', "/autonomous-exit-authorizations/{$created['public_id']}/withdrawal", ['notes' => str_repeat('a', 501)])
         ->assertStatus(422)->assertJsonPath('errors.notes.0.code', 'fam_unit.validation.text_too_long');
@@ -70,7 +70,7 @@ test('CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, se
     Fam::call($tenant, $admin, 'post', "/autonomous-exit-authorizations/{$created['public_id']}/withdrawal")
         ->assertStatus(409)->assertJsonPath('errors.status.0.code', 'fam_unit.autonomous_exit.invalid_transition');
 
-    $second = Exit_::authorize($f, 0, ['valid_from' => '2026-11-03', 'valid_until' => '2027-06-30'])->assertCreated()->json('public_id');
+    $second = Exit_::registerExit($f, 0, ['valid_from' => '2026-11-03', 'valid_until' => '2027-06-30'])->assertCreated()->json('public_id');
     $list = fn (string $query = ''): array => Fam::call($tenant, $admin, 'get', "/autonomous-exit-authorizations{$query}")->assertOk()->json('data');
 
     expect(collect($list())->pluck('public_id')->all())->toEqualCanonicalizing([$second, $created['public_id']])
@@ -100,7 +100,7 @@ test('CA-PRL-044 RN-PRL-21: sin representación legal, revocado, sin vínculo o 
     $bodies = [];
 
     foreach ([$noRepresentation, $revoked, $unlinked, (string) Str::ulid()] as $guardian) {
-        $response = Exit_::authorize($f, 0, ['authorized_by' => $guardian])->assertStatus(422)
+        $response = Exit_::registerExit($f, 0, ['authorized_by' => $guardian])->assertStatus(422)
             ->assertJsonPath('errors.authorized_by.0.code', 'fam_unit.autonomous_exit.guardian_not_eligible');
         $bodies[] = collect($response->json())->except(['instance', 'request_id', 'trace_id'])->all();
     }
@@ -114,7 +114,7 @@ test('CA-PRL-045 RN-PRL-25: first_cycle, no_rule, no_stage y not_student; la eda
     ['tenant' => $tenant, 'admin' => $admin] = $f;
     $tutorPerson = Fam::person($tenant, 'Adulto', 'NoAlumno');
 
-    $reason = fn (int $student, array $overrides = []): ?string => Exit_::authorize($f, $student, $overrides)->assertStatus(422)
+    $reason = fn (int $student, array $overrides = []): ?string => Exit_::registerExit($f, $student, $overrides)->assertStatus(422)
         ->assertJsonPath('errors.student_person.0.code', 'fam_unit.autonomous_exit.student_not_eligible')
         ->json('errors.student_person.0.params.reason');
 
@@ -125,13 +125,13 @@ test('CA-PRL-045 RN-PRL-25: first_cycle, no_rule, no_stage y not_student; la eda
 
     // Regla de 14 años: el alumno de 11 obtiene la autorización igualmente.
     Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 14])->assertOk();
-    Exit_::authorize($f)->assertCreated();
+    Exit_::registerExit($f)->assertCreated();
 });
 
 test('RN-PRL-25 api.md §8.9.1 INV-010: texto no publicado, fechas, canal y referencias inválidas no escriben nada', function (): void {
     $f = Exit_::scenario('ex-forma');
     ['tenant' => $tenant, 'admin' => $admin] = $f;
-    $code = fn (array $overrides, string $field): ?string => Exit_::authorize($f, 0, $overrides)->assertStatus(422)->json("errors.{$field}.0.code");
+    $code = fn (array $overrides, string $field): ?string => Exit_::registerExit($f, 0, $overrides)->assertStatus(422)->json("errors.{$field}.0.code");
     $draft = Fam::call($tenant, $admin, 'post', '/terms-versions', [
         'kind' => 'autorizacion_salida_autonoma',
         'title_translations' => ['es-ES' => 'Borrador'],
@@ -172,7 +172,7 @@ test('RN-PRL-22: si otra alta se confirma entre la comprobación y el INSERT, el
         ]);
     });
 
-    Exit_::authorize($f)->assertStatus(409)->assertJsonPath('errors.student_person.0.code', 'fam_unit.autonomous_exit.already_active');
+    Exit_::registerExit($f)->assertStatus(409)->assertJsonPath('errors.student_person.0.code', 'fam_unit.autonomous_exit.already_active');
 
     expect($done)->toBeTrue();
 });
@@ -215,7 +215,7 @@ test('REQ-FAM-UNIT-005 api.md §8.9.2: PUT crea o actualiza, infantil y códigos
 test('CA-PRL-051 INV-003 RN-PRL-31: cada alta, retirada y cambio de regla por la API deja una fila, sin nombres, nacimiento ni motivo', function (): void {
     $f = Exit_::scenario('ex-audit');
     ['tenant' => $tenant, 'admin' => $admin] = $f;
-    $id = Exit_::authorize($f)->assertCreated()->json('public_id');
+    $id = Exit_::registerExit($f)->assertCreated()->json('public_id');
     Fam::call($tenant, $admin, 'post', "/autonomous-exit-authorizations/{$id}/withdrawal", ['notes' => 'motivo-libre-secreto'])->assertOk();
     Fam::call($tenant, $admin, 'put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 11])->assertOk();
     Fam::call($tenant, $admin, 'delete', '/autonomous-exit-age-rules/eso')->assertNoContent();
@@ -235,7 +235,7 @@ test('CA-PRL-051 INV-003 RN-PRL-31: cada alta, retirada y cambio de regla por la
 test('CA-PRL-049 INV-002 RPERM-007: sin permiso, con ámbito unidad_familiar de otros recursos o con deny, 403 en las siete operaciones', function (): void {
     $f = Exit_::scenario('ex-permisos');
     ['tenant' => $tenant, 'admin' => $admin] = $f;
-    $id = Exit_::authorize($f)->assertCreated()->json('public_id');
+    $id = Exit_::registerExit($f)->assertCreated()->json('public_id');
 
     $nobody = Fam::userWith($tenant, $admin, 'nadie', ['familia.leer' => 'todos']);
     $tutor = Fam::pickupGuardianUser($tenant, $admin, 'tutorlector');
@@ -261,7 +261,7 @@ test('CA-PRL-049 INV-002 RPERM-007: sin permiso, con ámbito unidad_familiar de 
 
 test('CA-PRL-050 INV-001 RMOD-009: desde otro centro nada del primero se ve ni se toca; con fam_unit descontratado, 403 module-disabled', function (): void {
     $a = Exit_::scenario('ex-centro-a');
-    $id = Exit_::authorize($a)->assertCreated()->json('public_id');
+    $id = Exit_::registerExit($a)->assertCreated()->json('public_id');
     $b = Exit_::scenario('ex-centro-b', withRule: false);
     $call = fn (string $method, string $path, array $body = []) => Fam::call($b['tenant'], $b['admin'], $method, $path, $body);
 
@@ -273,9 +273,9 @@ test('CA-PRL-050 INV-001 RMOD-009: desde otro centro nada del primero se ve ni s
     $call('post', "/autonomous-exit-authorizations/{$id}/withdrawal")->assertNotFound();
     $call('delete', '/autonomous-exit-age-rules/eso')->assertNotFound();
     $call('put', '/autonomous-exit-age-rules/eso', ['min_age_years' => 15])->assertOk();
-    Exit_::authorize($b, 0, ['student_person' => $a['people'][0]->public_id])->assertStatus(422)->assertJsonPath('errors.student_person.0.code', 'fam_unit.validation.student_not_found');
-    Exit_::authorize($b, 0, ['authorized_by' => $a['guardian']])->assertStatus(422)->assertJsonPath('errors.authorized_by.0.code', 'fam_unit.autonomous_exit.guardian_not_eligible');
-    Exit_::authorize($b, 0, ['terms_version' => $a['text']])->assertStatus(422)->assertJsonPath('errors.terms_version.0.code', 'fam_unit.autonomous_exit.text_not_published');
+    Exit_::registerExit($b, 0, ['student_person' => $a['people'][0]->public_id])->assertStatus(422)->assertJsonPath('errors.student_person.0.code', 'fam_unit.validation.student_not_found');
+    Exit_::registerExit($b, 0, ['authorized_by' => $a['guardian']])->assertStatus(422)->assertJsonPath('errors.authorized_by.0.code', 'fam_unit.autonomous_exit.guardian_not_eligible');
+    Exit_::registerExit($b, 0, ['terms_version' => $a['text']])->assertStatus(422)->assertJsonPath('errors.terms_version.0.code', 'fam_unit.autonomous_exit.text_not_published');
 
     expect(Fam::call($a['tenant'], $a['admin'], 'get', '/autonomous-exit-age-rules')->json('data.0.min_age_years'))->toBe(10)
         ->and(Fam::call($a['tenant'], $a['admin'], 'get', "/autonomous-exit-authorizations/{$id}")->json('status'))->toBe('vigente');
