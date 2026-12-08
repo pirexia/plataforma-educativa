@@ -126,6 +126,8 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.14c (2026-12-08) | implementer | 1.14c-a T1 | 294936 | 77 | 59.8 | 3830 | con briefing; 1 test en rojo por residuo en la base de test |
 | 1.14c (2026-12-08) | explorer | briefing 1.14c-a T2 | 199951 | 42 | 3.4 | 4761 | detectó una contradicción de la especificación (`StudentDirectory` no consumible desde `fam_unit`) |
 | 1.14c (2026-12-08) | implementer | 1.14c-a T2 | 252789 | 41 | 28.9 | 6166 | con briefing; la sesión corrigió un `catch` que ocultaba el error de bloqueo (`RN-PRL-16`) |
+| 1.14c (2026-12-08) | explorer | briefing 1.14c-a T3 | 123685 | 29 | 2.3 | 4265 | sin contradicciones bloqueantes |
+| 1.14c (2026-12-08) | implementer | 1.14c-a T3a | 276633 | 50 | 27.8 | 5533 | con briefing; cerró #851; 2 huecos de especificación |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
