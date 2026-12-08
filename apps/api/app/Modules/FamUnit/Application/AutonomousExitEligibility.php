@@ -8,6 +8,7 @@ use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Support\Modules\ModuleAvailability;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -17,7 +18,7 @@ use Throwable;
  * (a) es alumno; (b) tiene una autorización viva, no retirada y dentro de vigencia; (c) el tutor que la dio conserva ese vínculo
  * vivo, `activo` y con representación legal verificada; (d) tiene etapa hoy; (e) no es `infantil`; (f) hay regla de edad para su
  * etapa; (g) su fecha de nacimiento está informada y los años cumplidos alcanzan la regla. Dato desconocido, módulo no
- * contratado o error ⇒ `null` (fallo en cerrado).
+ * contratado o error ⇒ `null` (fallo en cerrado); salvo el error de base de datos de la versión con bloqueo, que se propaga.
  *
  * El SQL lleva `tenant_id` explícito además de la RLS (`INV-001`).
  */
@@ -65,6 +66,10 @@ final class AutonomousExitEligibility
             $this->lockRows($studentPersonId, $stage);
 
             return $this->evaluate($studentPersonId, $stage);
+        } catch (QueryException $e) {
+            // `RN-PRL-16`: el llamador reintenta ante interbloqueo y responde «ocupado» si vence la espera; además, la
+            // transacción queda abortada. No se escribe nada, así que sigue fallando en cerrado.
+            throw $e;
         } catch (Throwable $e) {
             report($e);
 

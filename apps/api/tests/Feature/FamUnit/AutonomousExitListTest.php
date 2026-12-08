@@ -6,6 +6,7 @@ use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Modules\FamUnit\Infrastructure\AbsentStudentStageReader;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AlumEnrollmentHelpers as En;
@@ -162,4 +163,30 @@ test('CA-PRL-043 RN-PRL-24: sin implementación del puerto de etapa, o si falla,
         }
     });
     expect(exitBoth($f, $student))->toBe([null, null]);
+});
+
+test('RN-PRL-16 RN-PRL-28: con bloqueo, un error de base de datos llega al llamador y no se convierte en «no autorizado»', function (): void {
+    $f = Exit_::scenario('exl-espera');
+    Exit_::authorize($f)->assertCreated();
+    $student = $f['people'][0]->id;
+
+    app()->instance(StudentStageReader::class, new class implements StudentStageReader
+    {
+        public function studentsAmong(array $personIds): array
+        {
+            throw new QueryException('pgsql', 'select 1', [], new PDOException('lock timeout'));
+        }
+
+        public function stagesOn(array $studentPersonIds, CarbonImmutable $date): array
+        {
+            return [];
+        }
+    });
+
+    En::as($f['tenant'], $f['admin'], function () use ($student): void {
+        $list = app(AuthorizedPickupList::class);
+
+        expect($list->autonomousExitFor($student))->toBeNull()
+            ->and(fn () => DB::transaction(fn () => $list->autonomousExitForLocked($student)))->toThrow(QueryException::class);
+    });
 });
