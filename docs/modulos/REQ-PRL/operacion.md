@@ -56,7 +56,7 @@ Orden: **migrar → `platform:sync-registry` → contratar `prl` (que exige `fam
 
 ## 12.8 Paso `1.14c` (salida autónoma) — **APROBADA** (2026-12-08)
 
-> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`»; `OPEN-PRL-07` A y `-08` A, `ADR-092`). Sin implementar.
+> **Estado**: **APROBADA** por el usuario el 2026-12-08 (`funcional.md`, «Paso `1.14c`»; `OPEN-PRL-07` A y `-08` A, `ADR-092`). API implementada (`1.14c-a`, tramos T1 a T3a); sin implementar los datos de prueba y los E2E (T3b) ni las pantallas (`1.14c-b`).
 
 - **Configuración**: ninguna clave de despliegue nueva. Las edades mínimas son **datos del centro** (`autonomous_exit_age_rules`, `datos.md §8.10.2`), no configuración: sin ellas, nadie sale solo. Se reutiliza `prl.lock_timeout_ms` para la recomprobación de la salida autónoma. Sin variables de entorno.
 - **Colas y tareas programadas**: ninguna (`INV-012`: la evaluación es una consulta acotada por alumno). La caducidad (`valid_until`), el cumpleaños y el cambio de etapa se evalúan en origen, sin tarea.
