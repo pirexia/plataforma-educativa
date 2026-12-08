@@ -116,6 +116,8 @@ test.describe('CA-E2ECI-51 / CA-E2ECI-55 (E2E-CI-e): capturas visuales contra la
   test('CA-E2ECI-51: las 14 capturas de RN-UI-07 (7 pantallas x claro y oscuro)', async ({
     page,
   }) => {
+    // 14 capturas, dos accesos y las mediciones del diálogo: en el CI no cabe en los 30 s por defecto (#849).
+    test.setTimeout(90_000)
     const escrituras: string[] = []
     page.on('request', (r) => {
       if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method()) && r.url().includes('/api/v1/')) {
