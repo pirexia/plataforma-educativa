@@ -135,6 +135,8 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.14c (2026-12-08) | doc-reviewer | 1.14c-a | 205697 | 24 | 1.7 | 8570 | 0 C/A; 6 Medios |
 | 1.14c (2026-12-08) | implementer | 1.14c-a correcciones | 186062 | 24 | 3.2 | 7752 | 11 puntos; migrate:fresh denegado por el clasificador |
 | 1.14c (2026-12-08) | doc-precheck | 1.14c-a ronda 2 | 84247 | 9 | 0.9 | 9360 | 1 fallo (glosario), corregido por la sesión |
+| 1.14c (2026-12-09) | explorer · briefing | 1.14c-b T1 | 124001 | 33 | 2.4 | 3758 | Sin hallazgos de fallo; señaló hueco «quién la registró» |
+| 1.14c (2026-12-09) | implementer | 1.14c-b T1 | 194348 | 57 | 13.0 | 3410 | Vitest fam-unit 177/177; API +2 campos de nombre |
 | #853 (2026-12-08) | security-reviewer | acotado | 89056 | 6 | 1.0 | 14843 | sin hallazgos |
 | #853 (2026-12-08) | doc-reviewer | diff | 83584 | 6 | 0.5 | 13931 | 1 Bajo, corregido |
 
