@@ -34,7 +34,13 @@ import { problemDetail, problemFieldErrors } from '../composables/problem'
 import { useLabels } from '../composables/useLabels'
 import type { TermsVersion } from '../types'
 
-const KINDS = ['condiciones_uso', 'consentimiento_imagen_web', 'consentimiento_imagen_redes']
+const KINDS = [
+  'condiciones_uso',
+  'consentimiento_imagen_web',
+  'consentimiento_imagen_redes',
+  'autorizacion_recogida',
+  'autorizacion_salida_autonoma',
+]
 
 const props = defineProps<{
   open: boolean

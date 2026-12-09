@@ -151,6 +151,42 @@ export function pickupAuthorization(over: Record<string, unknown> = {}) {
   }
 }
 
+/** `REQ-PRL/api.md §8.9.1`: una autorización de salida autónoma de Lucas (`P1`); nombres ficticios (`REQ-SEED-005`). */
+export function autonomousExit(over: Record<string, unknown> = {}) {
+  return {
+    public_id: 'AE1',
+    student_person: 'P1',
+    student_display_name: 'Lucas Ejemplo Ruiz',
+    authorized_by: 'G1',
+    authorized_by_display_name: 'Marta Ejemplo Ruiz',
+    terms_version: { public_id: 'V7', version: 1 },
+    channel: 'presencial',
+    valid_from: '2026-12-01',
+    valid_until: null,
+    status: 'vigente',
+    recorded_by: 'USR9',
+    recorded_by_display_name: 'Sara Secretaría Ejemplo',
+    created_at: '2026-12-01T09:00:00Z',
+    withdrawn_at: null,
+    withdrawn_by: null,
+    withdrawn_by_display_name: null,
+    withdrawal_notes: null,
+    ...over,
+  }
+}
+
+/** `REQ-PRL/api.md §8.9.2`: una regla de edad mínima por etapa. */
+export function ageRule(over: Record<string, unknown> = {}) {
+  return {
+    public_id: 'R1',
+    stage: 'primaria',
+    min_age_years: 10,
+    updated_at: '2026-12-01T09:00:00Z',
+    updated_by: 'USR9',
+    ...over,
+  }
+}
+
 export function page<T>(rows: T[]) {
   return { data: rows, meta: { current_page: 1, per_page: 25, total: rows.length, last_page: 1 } }
 }
@@ -166,6 +202,7 @@ export function makeRouter(name: string, component: Component) {
     ['fam-unit-consents', '/familias/consentimientos'],
     ['fam-unit-detail', '/familias/:publicId'],
     ['fam-unit-terms', '/configuracion/condiciones-de-uso'],
+    ['fam-unit-autonomous-exit-rules', '/configuracion/salida-autonoma'],
   ].map(([routeName, routePath]) => ({
     path: routePath!,
     name: routeName!,

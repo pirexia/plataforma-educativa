@@ -3,7 +3,8 @@
     "nav": {
       "units": "Familias",
       "terms": "Condiciones de uso",
-      "backToUnits": "Volver a las unidades familiares"
+      "backToUnits": "Volver a las unidades familiares",
+      "autonomousExitRules": "Salida autónoma"
     },
     "common": {
       "yes": "Sí",
@@ -96,12 +97,22 @@
       "termsKind": {
         "condiciones_uso": "Condiciones de uso",
         "consentimiento_imagen_web": "Consentimiento de imagen: web",
-        "consentimiento_imagen_redes": "Consentimiento de imagen: redes sociales"
+        "consentimiento_imagen_redes": "Consentimiento de imagen: redes sociales",
+        "autorizacion_recogida": "Autorización de recogida",
+        "autorizacion_salida_autonoma": "Autorización de salida autónoma"
       },
       "termsStatus": {
         "borrador": "Borrador",
         "publicada": "Publicada",
         "retirada": "Retirada"
+      },
+      "stage": {
+        "infantil": "Educación Infantil",
+        "primaria": "Educación Primaria",
+        "eso": "ESO",
+        "bachillerato": "Bachillerato",
+        "fp": "Formación Profesional",
+        "universidad": "Universidad"
       }
     },
     "units": {
@@ -479,6 +490,115 @@
         "photoSaved": "Fotografía guardada.",
         "validitySaved": "Fecha de fin guardada.",
         "personSaved": "Datos de la persona guardados."
+      }
+    },
+    "autonomousExit": {
+      "section": {
+        "title": "Salida autónoma",
+        "intro": "Autorización firmada por un tutor para que el alumno salga solo del centro. Que hoy pueda salir depende además de su edad y de su etapa, y solo lo comprueba la conserjería.",
+        "noStudents": "Esta unidad familiar no tiene alumnos.",
+        "loading": "Cargando las autorizaciones…"
+      },
+      "status": {
+        "vigente": "Autorización vigente",
+        "retirada": "Autorización retirada",
+        "none": "Sin autorización"
+      },
+      "fields": {
+        "authorizedBy": "Tutor que autorizó",
+        "validity": "Vigencia",
+        "recordedBy": "Registrada por",
+        "withdrawnBy": "Retirada por",
+        "withdrawnAt": "Retirada el",
+        "notes": "Motivo de la retirada",
+        "removedUser": "Usuario eliminado"
+      },
+      "validity": {
+        "range": "Del {from} al {until}",
+        "noEnd": "Desde el {from}, sin fecha de fin"
+      },
+      "actions": {
+        "new": "Registrar autorización",
+        "newFor": "Registrar autorización de salida autónoma de {student}",
+        "withdraw": "Retirar",
+        "withdrawFor": "Retirar la autorización de salida autónoma de {student}",
+        "newDisabledNoTermsRead": "Para registrar una autorización hace falta poder consultar los textos legales."
+      },
+      "confirmWithdraw": {
+        "title": "¿Retirar la autorización de salida autónoma de {student}?",
+        "description": "Desde ahora {student} dejará de poder salir solo del centro. La retirada no se puede deshacer: para autorizarle de nuevo hay que registrar una autorización nueva.",
+        "confirm": "Retirar autorización"
+      },
+      "dialog": {
+        "title": "Registrar autorización de salida autónoma de {student}",
+        "description": "Registre el documento firmado por el tutor. El canal de registro es presencial.",
+        "guardian": "Tutor que autoriza",
+        "text": "Texto legal publicado",
+        "textOption": "Versión {version}: {title}",
+        "noText": "No hay un texto de autorización de salida autónoma publicado. Publíquelo antes de registrar autorizaciones.",
+        "validFrom": "Válida desde",
+        "validFromHelp": "Si se deja vacío, desde hoy.",
+        "validUntil": "Válida hasta",
+        "validUntilHelp": "Opcional. Si se deja vacío, sin fecha de fin.",
+        "submit": "Registrar autorización"
+      },
+      "flash": {
+        "created": "Autorización de salida autónoma registrada.",
+        "withdrawn": "Autorización de salida autónoma retirada."
+      },
+      "errors": {
+        "guardian_not_eligible": "Ese tutor no puede autorizar la salida autónoma de este alumno: se requiere un vínculo activo con representación legal.",
+        "student_not_eligible": {
+          "not_student": "Esta persona no es un alumno del centro.",
+          "no_stage": "No consta una matrícula vigente del alumno, por lo que no se puede determinar su etapa.",
+          "first_cycle": "El alumnado de Educación Infantil no puede salir solo.",
+          "no_rule": "La etapa del alumno no tiene fijada una edad mínima de salida autónoma. Fíjela en la pantalla de edades mínimas.",
+          "other": "No se puede registrar una autorización de salida autónoma para este alumno."
+        },
+        "text_not_published": "La versión elegida no es la versión publicada del texto de autorización de salida autónoma. Utilice la versión vigente.",
+        "valid_from_in_past": "La autorización no puede empezar antes de hoy.",
+        "already_active": "Este alumno ya tiene una autorización de salida autónoma sin retirar.",
+        "invalid_transition": "La autorización ya está retirada."
+      }
+    },
+    "autonomousExitRules": {
+      "title": "Salida autónoma: edades mínimas",
+      "intro": "Edad mínima a partir de la cual el alumnado de cada etapa puede salir solo del centro, siempre que un tutor lo haya autorizado.",
+      "caption": "Edad mínima de salida autónoma por etapa",
+      "columns": {
+        "stage": "Etapa",
+        "minAge": "Edad mínima (años)",
+        "updatedAt": "Actualizada",
+        "actions": "Acciones"
+      },
+      "unset": "Sin edad fijada: nadie de esta etapa puede salir solo.",
+      "notAllowed": "No admitida: el alumnado de Infantil no puede salir solo.",
+      "actions": {
+        "set": "Fijar edad",
+        "setFor": "Fijar la edad mínima de {stage}",
+        "edit": "Cambiar edad",
+        "editFor": "Cambiar la edad mínima de {stage}",
+        "delete": "Borrar",
+        "deleteFor": "Borrar la edad mínima de {stage}"
+      },
+      "dialog": {
+        "title": "Edad mínima de {stage}",
+        "description": "Indique la edad, de 1 a 18 años, a partir de la cual el alumnado de esta etapa puede salir solo si un tutor lo ha autorizado.",
+        "field": "Edad mínima (años)",
+        "save": "Guardar edad"
+      },
+      "confirmDelete": {
+        "title": "¿Borrar la edad mínima de {stage}?",
+        "description": "Desde ahora nadie de esta etapa podrá salir solo, aunque tenga una autorización vigente.",
+        "confirm": "Borrar edad"
+      },
+      "flash": {
+        "saved": "Edad mínima guardada.",
+        "deleted": "Edad mínima borrada."
+      },
+      "errors": {
+        "age": "Indique una edad entera entre 1 y 18.",
+        "stage_not_allowed": "Esa etapa no admite salida autónoma."
       }
     }
   }

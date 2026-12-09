@@ -35,5 +35,6 @@ export function useLabels() {
     termsStatusLabel: (code: string) => label('termsStatus', code),
     channelLabel: (code: string) => label('channel', code),
     decisionLabel: (code: string) => label('decision', code),
+    stageLabel: (code: string) => label('stage', code),
   }
 }

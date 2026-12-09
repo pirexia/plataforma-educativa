@@ -17,6 +17,7 @@ export type TermsKind =
   | 'consentimiento_imagen_web'
   | 'consentimiento_imagen_redes'
   | 'autorizacion_recogida'
+  | 'autorizacion_salida_autonoma'
 
 export type TermsStatus = 'borrador' | 'publicada' | 'retirada'
 
@@ -274,4 +275,47 @@ export interface CreatePickupAuthorizationBody {
   terms_version: PublicId
   channel: PickupChannel | string
   authorized_at?: string
+}
+
+/** `REQ-PRL/api.md §8.9` (1.14c-a): estado de una autorización de salida autónoma. No dice si hoy puede salir. */
+export type AutonomousExitStatus = 'vigente' | 'retirada'
+
+/** Etapas con regla de edad. `infantil` nunca admite salida autónoma (`OPEN-PRL-06` A). */
+export type AutonomousExitStage = 'primaria' | 'eso' | 'bachillerato' | 'fp' | 'universidad'
+
+export interface AutonomousExitAuthorization {
+  public_id: PublicId
+  student_person: PublicId
+  student_display_name: string
+  authorized_by: PublicId | null
+  authorized_by_display_name: string
+  terms_version: { public_id: PublicId; version: number } | null
+  channel: string
+  valid_from: string
+  valid_until: string | null
+  status: AutonomousExitStatus
+  recorded_by: PublicId | null
+  recorded_by_display_name: string
+  created_at: string
+  withdrawn_at: string | null
+  withdrawn_by: PublicId | null
+  withdrawn_by_display_name: string | null
+  withdrawal_notes: string | null
+}
+
+export interface CreateAutonomousExitAuthorizationBody {
+  student_person: PublicId
+  authorized_by: PublicId
+  terms_version: PublicId
+  channel: 'presencial'
+  valid_from?: string
+  valid_until?: string | null
+}
+
+export interface AutonomousExitAgeRule {
+  public_id: PublicId
+  stage: AutonomousExitStage | string
+  min_age_years: number
+  updated_at: string
+  updated_by: PublicId | null
 }
