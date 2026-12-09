@@ -41,9 +41,11 @@ class AutonomousExitAuthorizationResource extends JsonResource
             'valid_until' => $this->valid_until?->toDateString(),
             'status' => $this->withdrawn_at === null ? 'vigente' : 'retirada',
             'recorded_by' => $refs->actorPublicId((int) $this->recorded_by),
+            'recorded_by_display_name' => $refs->actorDisplayName((int) $this->recorded_by),
             'created_at' => $this->created_at,
             'withdrawn_at' => $this->withdrawn_at,
             'withdrawn_by' => $this->withdrawn_by === null ? null : $refs->actorPublicId((int) $this->withdrawn_by),
+            'withdrawn_by_display_name' => $this->withdrawn_by === null ? null : $refs->actorDisplayName((int) $this->withdrawn_by),
             'withdrawal_notes' => $this->withdrawal_notes,
         ];
     }
