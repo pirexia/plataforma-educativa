@@ -19,11 +19,13 @@ const REASONS = ['not_student', 'no_stage', 'first_cycle', 'no_rule']
 /** Texto traducido del primer error de dominio de la salida autónoma de `err`, o `null` si no hay ninguno. */
 export function autonomousExitErrorText(err: unknown, t: (key: string) => string): string | null {
   for (const entry of problemEntries(err)) {
-    if (entry.code === null || !entry.code.startsWith(PREFIX)) {
+    const { code: fullCode } = entry
+
+    if (fullCode === null || !fullCode.startsWith(PREFIX)) {
       continue
     }
 
-    const code = entry.code.slice(PREFIX.length)
+    const code = fullCode.slice(PREFIX.length)
 
     if (KNOWN.includes(code)) {
       return t(`famUnit.autonomousExit.errors.${code}`)

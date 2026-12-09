@@ -69,9 +69,7 @@ async function submit(): Promise<void> {
     emit('update:open', false)
   } catch (err) {
     if (
-      problemEntries(err).some(
-        (entry) => entry.code === 'fam_unit.autonomous_exit.stage_not_allowed',
-      )
+      problemEntries(err).some(({ code }) => code === 'fam_unit.autonomous_exit.stage_not_allowed')
     ) {
       formError.value = t('famUnit.autonomousExitRules.errors.stage_not_allowed')
 
