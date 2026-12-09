@@ -32,8 +32,16 @@ export function pickupEntry(over: Record<string, unknown> = {}) {
   }
 }
 
-export function doorList(entries: unknown[] = [pickupEntry()]) {
-  return { data: entries, meta: { as_of: '2026-11-03T09:30:00Z', protocol_available: true } }
+export function doorList(entries: unknown[] = [pickupEntry()], meta: Record<string, unknown> = {}) {
+  return {
+    data: entries,
+    meta: {
+      as_of: '2026-11-03T09:30:00Z',
+      protocol_available: true,
+      autonomous_exit_allowed: false,
+      ...meta,
+    },
+  }
 }
 
 export function pickupAlert(over: Record<string, unknown> = {}) {

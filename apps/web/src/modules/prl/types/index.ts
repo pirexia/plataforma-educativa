@@ -50,7 +50,8 @@ export interface PickupListEntry {
 /** `DoorPickupList`. */
 export interface DoorPickupList {
   data: PickupListEntry[]
-  meta: { as_of: string; protocol_available: boolean }
+  /** `autonomous_exit_allowed` (`RN-PRL-27`): informativo, sin motivo, fecha de nacimiento ni etapa; la decisión es la de `RN-PRL-26`. */
+  meta: { as_of: string; protocol_available: boolean; autonomous_exit_allowed: boolean }
 }
 
 export type PickupAlertStatus = 'abierta' | 'cerrada'
@@ -95,6 +96,8 @@ export interface StudentMovement {
   verification_method: string | null
   delivered_by: PublicId
   recorded_by: PublicId
+  /** Referencia a la autorización de salida autónoma (`RN-PRL-26`); `null` en el resto de movimientos. */
+  autonomous_exit_authorization: PublicId | null
   corrects: PublicId | null
   correction_reason: string | null
   occurred_at: string
@@ -108,9 +111,11 @@ export type VerificationMethod = 'foto' | 'documento' | 'foto_y_documento'
 export interface StudentMovementCreate {
   student_person: PublicId
   direction: MovementDirection
-  /** Solo en una salida (`DP-3`). */
+  /** `autonoma` (`RN-PRL-26`): salida sin acompañante; exige `direction = salida` y prohíbe `picked_up_by` y `verification_method`. */
+  exit_mode?: 'acompanada' | 'autonoma'
+  /** Solo en una salida acompañada (`DP-3`). */
   picked_up_by?: PublicId
-  /** Solo en una salida (`DP-3`). */
+  /** Solo en una salida acompañada (`DP-3`). */
   verification_method?: VerificationMethod
   /** `null` = quien registra (`OPEN-FAM-UNIT-57`): la interfaz no lo ofrece. */
   delivered_by: null
