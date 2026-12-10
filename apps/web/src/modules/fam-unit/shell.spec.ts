@@ -27,6 +27,11 @@ describe('CA-FAM-UNIT-084 (1.14-d): rutas de personal y entradas de navegación'
     ['fam-unit-consents', '/familias/consentimientos', ['consentimiento_imagen.leer']],
     ['fam-unit-detail', '/familias/:publicId', ['familia.leer']],
     ['fam-unit-terms', '/configuracion/condiciones-de-uso', ['texto_legal.leer']],
+    [
+      'fam-unit-autonomous-exit-rules',
+      '/configuracion/salida-autonoma',
+      ['regla_salida_autonoma.leer'],
+    ],
   ])('%s es %s, layout app y exige exactamente %j (nunca [])', (name, path, permissions) => {
     const route = routeOf(name)
 
@@ -40,15 +45,18 @@ describe('CA-FAM-UNIT-084 (1.14-d): rutas de personal y entradas de navegación'
     expect(router.resolve('/familias/01JB0000000000000000000001').name).toBe('fam-unit-detail')
   })
 
-  it('declara solo las entradas «Familias» y «Condiciones de uso», ligadas a rutas con permiso', () => {
+  it('declara las entradas «Familias», «Condiciones de uso» y «Salida autónoma» (REQ-PRL-004), ligadas a rutas con permiso', () => {
     expect(shell.navigation.map((entry) => entry.route)).toEqual([
       'fam-unit-list',
       'fam-unit-terms',
+      'fam-unit-autonomous-exit-rules',
     ])
     expect(shell.navigation.map((entry) => entry.labelKey)).toEqual([
       'famUnit.nav.units',
       'famUnit.nav.terms',
+      'famUnit.nav.autonomousExitRules',
     ])
+    expect(shell.navigation.every((entry) => entry.section === 'administracion')).toBe(true)
   })
 
   it('no amplía la lista cerrada de rutas con permissions [] (siguen siendo 8, con el muro)', () => {

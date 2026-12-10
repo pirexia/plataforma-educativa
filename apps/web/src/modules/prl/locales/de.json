@@ -141,6 +141,17 @@
     "direction": {
       "salida": "Ausgang",
       "entrada": "Eingang"
+    },
+    "autonomousExit": {
+      "allowed": "Darf allein gehen",
+      "notAllowed": "Darf nicht allein gehen",
+      "hint": "Nur zur Information: Die endgültige Prüfung erfolgt bei der Erfassung des Verlassens.",
+      "register": "Selbstständiges Verlassen erfassen",
+      "dialogTitle": "Selbstständiges Verlassen erfassen",
+      "dialogDescription": "Bestätigen Sie, dass der Schüler bzw. die Schülerin die Schule allein verlässt. Bei der Erfassung wird geprüft, ob eine gültige Genehmigung vorliegt; die Identität einer Person muss nicht überprüft werden.",
+      "confirm": "Selbstständiges Verlassen erfassen",
+      "recorded": "Selbstständiges Verlassen um {time} erfasst.",
+      "notAuthorized": "Es liegt keine gültige Genehmigung zum allein Gehen vor."
     }
   }
 }

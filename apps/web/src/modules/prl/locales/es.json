@@ -141,6 +141,17 @@
     "direction": {
       "salida": "Salida",
       "entrada": "Entrada"
+    },
+    "autonomousExit": {
+      "allowed": "Puede salir solo",
+      "notAllowed": "No puede salir solo",
+      "hint": "Indicación informativa: la comprobación definitiva se hace al registrar la salida.",
+      "register": "Registrar salida autónoma",
+      "dialogTitle": "Registrar salida autónoma",
+      "dialogDescription": "Confirma que el alumno sale solo del centro. Al registrarla se comprueba que consta una autorización vigente; no hay que verificar la identidad de nadie.",
+      "confirm": "Registrar salida autónoma",
+      "recorded": "Salida autónoma registrada a las {time}.",
+      "notAuthorized": "No consta autorización vigente para salir solo."
     }
   }
 }

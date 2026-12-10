@@ -258,4 +258,5 @@ Ningún recurso es de categoría especial (`AR-09`) ni tiene `exportar` o `impor
 | `tutor_legal` | Ninguno en `1.14c` | — |
 
 - **MFA** (recomendación, no se aplica): como `autorizado_recogida.crear` (§8.4), un rol con `salida_autonoma.crear` debería llevar `mfa_obligatorio`: puede hacer que un menor salga solo.
+- **Pantallas (`1.14c-b`)**: la sección «Salida autónoma» de `/familias/:publicId` exige `salida_autonoma.leer` (sin él no existe en el DOM ni hace petición); «Registrar autorización» exige `salida_autonoma.crear` y, además, `texto_legal.leer` (para elegir la versión publicada; sin él el botón queda deshabilitado con explicación); «Retirar» exige `salida_autonoma.actualizar`. La ruta `/configuracion/salida-autonoma` exige `regla_salida_autonoma.leer`; fijar, cambiar y borrar una edad, `regla_salida_autonoma.actualizar`. La puerta no necesita permiso nuevo: el botón «Registrar salida autónoma» usa `entrega_menor.crear` (`REQ-PRL/permisos.md`).
 - **Tests de denegación exigidos**: `CA-PRL-049` (sin permiso, tutor con `unidad_familiar`, `deny`) en los cinco *endpoints*, listado **y** detalle; `CA-PRL-050` (aislamiento).

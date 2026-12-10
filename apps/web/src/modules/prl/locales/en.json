@@ -141,6 +141,17 @@
     "direction": {
       "salida": "Exit",
       "entrada": "Entry"
+    },
+    "autonomousExit": {
+      "allowed": "May leave alone",
+      "notAllowed": "May not leave alone",
+      "hint": "For information only: the final check is made when the exit is recorded.",
+      "register": "Record independent exit",
+      "dialogTitle": "Record independent exit",
+      "dialogDescription": "Confirm that the student is leaving the school alone. When you record it, the system checks that a valid authorisation is on file; there is no one whose identity needs to be verified.",
+      "confirm": "Record independent exit",
+      "recorded": "Independent exit recorded at {time}.",
+      "notAuthorized": "There is no valid authorisation on file for leaving alone."
     }
   }
 }

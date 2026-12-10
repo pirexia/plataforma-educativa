@@ -29,7 +29,7 @@ function exitEndpoints(string $id): array
     ];
 }
 
-test('CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, segunda retirada 409 y nueva alta', function (): void {
+test('REQ-PRL-004 REQ-FAM-UNIT-005 CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, segunda retirada 409 y nueva alta', function (): void {
     $f = Exit_::scenario('ex-ciclo');
     ['tenant' => $tenant, 'admin' => $admin] = $f;
 
@@ -46,6 +46,8 @@ test('CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, se
         ->and($created['valid_until'])->toBeNull()
         ->and($created['status'])->toBe('vigente')
         ->and($created['recorded_by'])->toBe($admin->public_id)
+        ->and($created['recorded_by_display_name'])->toBeString()->not->toBe('')
+        ->and($created['withdrawn_by_display_name'])->toBeNull()
         ->and(array_keys($created))->not->toContain('birth_date', 'stage', 'id', 'student_person_id', 'guardian_student_link_id');
 
     // CA-PRL-054: los esquemas de OpenAPI describen exactamente las claves que la API devuelve.
@@ -65,6 +67,7 @@ test('CA-PRL-046 RN-PRL-22 RN-PRL-23: alta, segunda 409, retirada con motivo, se
     expect($withdrawn['status'])->toBe('retirada')
         ->and($withdrawn['withdrawn_at'])->not->toBeNull()
         ->and($withdrawn['withdrawn_by'])->toBe($admin->public_id)
+        ->and($withdrawn['withdrawn_by_display_name'])->toBe($created['recorded_by_display_name'])
         ->and($withdrawn['withdrawal_notes'])->toBe('motivo-libre');
 
     Fam::call($tenant, $admin, 'post', "/autonomous-exit-authorizations/{$created['public_id']}/withdrawal")

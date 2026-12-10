@@ -13,7 +13,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { i18n, useT } from '@/i18n'
-import { CircleCheck, TriangleAlert } from '@lucide/vue'
+import { CircleCheck, DoorClosed, DoorOpen, TriangleAlert } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { resolveErrorState, type ShellErrorState } from '@/layouts/errorState'
 import ErrorState from '@/layouts/components/ErrorState.vue'
@@ -22,6 +22,7 @@ import ActionNotices from '../components/ActionNotices.vue'
 import AlertActions from '../components/AlertActions.vue'
 import AlertOpenDialog from '../components/AlertOpenDialog.vue'
 import AlertProtocolPanel from '../components/AlertProtocolPanel.vue'
+import AutonomousExitDialog from '../components/AutonomousExitDialog.vue'
 import DoorPersonCard from '../components/DoorPersonCard.vue'
 import MovementDialog from '../components/MovementDialog.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -56,6 +57,7 @@ const failedPhotos = ref<string[]>([])
 const movementOpen = ref(false)
 const movementMode = ref<'salida' | 'entrada'>('salida')
 const selected = ref<PickupListEntry | null>(null)
+const autonomousOpen = ref(false)
 const alertDialogOpen = ref(false)
 const raisedAlert = ref<PickupAlert | null>(null)
 const raisedAnnounce = ref(false)
@@ -129,6 +131,12 @@ function onRecorded(movement: StudentMovement): void {
     return
   }
 
+  if (movement.basis === 'autonoma') {
+    notice.value = t('prl.autonomousExit.recorded', { time })
+
+    return
+  }
+
   const person = movement.picked_up_by?.display_name ?? selected.value?.display_name ?? ''
 
   notice.value = known.value
@@ -161,6 +169,9 @@ async function reloadAlert(): Promise<void> {
     actionError.value = describeFailure(err).message ?? t('prl.errors.unexpected')
   }
 }
+
+/** `meta.autonomous_exit_allowed` (`RN-PRL-27`): informativo; `=== true` para que un servidor anterior (sin el campo) cuente como «no». */
+const autonomousAllowed = computed(() => list.value?.meta.autonomous_exit_allowed === true)
 
 const raisedIsOpen = computed(() => raisedAlert.value?.status === 'abierta')
 
@@ -248,6 +259,17 @@ function formatTime(value: string): string {
     <ErrorState v-else-if="error" :state="error" @retry="load" />
 
     <template v-else-if="list">
+      <div class="flex flex-col gap-1" data-slot="prl-autonomous-exit-indicator">
+        <StatusBadge
+          :text="
+            autonomousAllowed ? t('prl.autonomousExit.allowed') : t('prl.autonomousExit.notAllowed')
+          "
+          :icon="autonomousAllowed ? DoorOpen : DoorClosed"
+          :variant="autonomousAllowed ? 'default' : 'outline'"
+        />
+        <p class="text-muted-foreground text-xs">{{ t('prl.autonomousExit.hint') }}</p>
+      </div>
+
       <p v-if="list.data.length === 0" role="status" class="text-sm font-medium">
         {{ t('prl.door.empty') }}
       </p>
@@ -277,6 +299,14 @@ function formatTime(value: string): string {
           {{ t('prl.door.notListed') }}
         </Button>
         <Button
+          v-if="autonomousAllowed && can('entrega_menor.crear')"
+          type="button"
+          class="min-h-11"
+          @click="autonomousOpen = true"
+        >
+          {{ t('prl.autonomousExit.register') }}
+        </Button>
+        <Button
           v-if="can('entrega_menor.crear')"
           type="button"
           variant="secondary"
@@ -299,6 +329,13 @@ function formatTime(value: string): string {
       @photo-error="onPhotoError"
       @reload="load"
       @open-alert="alertDialogOpen = true"
+    />
+
+    <AutonomousExitDialog
+      v-model:open="autonomousOpen"
+      :student-person="studentPerson"
+      @recorded="onRecorded"
+      @reload="load"
     />
 
     <AlertOpenDialog

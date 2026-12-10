@@ -7,7 +7,7 @@
 
 ## Estado actual
 
-**Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es ahora el paso `1.14c`; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
+**Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es el paso `1.14c`, completo salvo mezclar el PR de `1.14c-b`; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
 
 **Ramas (2026-12-08)**: `main`=`12a9834` (`v0.1.0`); `staging`=`9c8cc53`, por detrás de `develop`.
 
@@ -19,7 +19,8 @@
 
 **`1.14c` · `1.14c-a` (API) terminada el 2026-12-09**, rama `feature/REQ-PRL-1-14c-salida-autonoma`, con PR a `develop` (al mezclarse queda cerrada). `ADR-092` y especificación aprobados. Verificado sobre `461a4b4` más documentación: suite completa 2436 `Unit`+`Feature` y 75 `Concurrency` en verde (26 omitidos), Pint y Larastan limpios. E2E real local del 2026-12-08 (antes de las correcciones y de mezclar #856): principal 40/40, `:prl` 14/14, `:alum` 75/75; `E2E-1c-1` falla con la función rota. Revisiones: Codex (2 rondas, sin hallazgos), `security-reviewer` y `db-reviewer` sin Crítico/Alto/Medio, documentación (6 Medios corregidos). Abiertos: #857 (4 Bajos de base de datos; B-1 y B-4 corregidos), #854 (intermitente), #852. Las bases locales conservan el nombre truncado de la FK corregida (no se recrearon; el CI parte de limpio).
 
-**SIGUIENTE: `1.14c-b`** (pantallas y `E2E-1c-2`), en sesión nueva. Debe incluir `autorizacion_salida_autonoma` (y `autorizacion_recogida`) en `TermsVersionsView.vue` y `TermsVersionFormDialog.vue`; la representación da `recorded_by` como `public_id` sin nombre y la pantalla pide «quién la registró»; los `types` de `apps/web/src/modules/prl` no tienen el campo nuevo.
+**`1.14c-b` (pantallas) COMPLETA salvo el PR (2026-12-09)**, rama `feature/REQ-PRL-1-14c-b-pantallas` (sin push). T1 (fam-unit web y nombres en la API, por decisión del usuario del 2026-12-09), T2 (conserjería y `E2E-1c-2`) y el arreglo del limitador de acceso en `prl-door-real.spec.ts`; pantalla de reglas con las cinco etapas más Infantil «No admitida». Verificado: suite 2436 pasados + 25 omitidos y `Concurrency` 75 + 1 omitido; Vitest 2361/2361; E2E real principal y `:alum` verdes y `:prl` 18/18; Codex sin hallazgos; `security-reviewer` sin Crítico/Alto/Medio y un Bajo corregido (`FamilyRefs` memoriza los usuarios no resueltos, commit `8104ba6`, Pest 17/17 de ficheros afectados). Documentación y manuales hechos. **Queda con certeza**: abrir el PR (`pr-check`, `espera-ci`) y mezclar. **SIGUIENTE**: (1) el pendiente `decode-uri-component` pedido por el usuario; (2) las confirmaciones jurídicas de `1.14c` (`OPEN-FAM-UNIT-31`, `-08`, `-10`).
+
 
 **Por confirmar con el usuario**: (1) una autorización de salida autónoma vuelve a valer sin firma nueva si el tutor revocado se restituye (`RN-PRL-24` (c); junto con la validación jurídica); (2) `GET /door/students` no devuelve alumnado sin unidad familiar ni vínculo.
 
@@ -96,3 +97,5 @@ La lista completa está en GitHub (`gh issue list`). Los que conviene tener pres
 7. El gancho de ramas protegidas lee toda la orden (también `heredoc`): SHA de 40 hex y nombres de rama literales. En `develop` bloquea `push --delete`: usar `gh pr merge --squash --delete-branch`.
 8. Migraciones: `php artisan migrate --database=pgsql_owner`. Contenedores: `podman exec -w /var/www/html plataforma-api …`, `-w /app plataforma-web`; `podman start plataforma-api` antes de la suite; reconstruir la imagen cuando cambie su `Containerfile`. Pest con `-d memory_limit=512M` (#106). SPA en `demo.plataforma.test:5173`.
 9. Los tests que leen `infra/quadlet` se saltan en el contenedor de desarrollo: esperar al CI. `Fixes #A y #B` solo cierra el primero. No fiarse del nombre de un módulo (`REQ-INF` es Educación Infantil).
+
+10. El limitador de acceso (10/min por centro e IP, 5/min por correo) puede agotarse en el E2E `:prl`: los *helpers* de inicio de sesión por navegador deben esperar el `Retry-After`. Si la base `plataforma_test_3` queda con residuo (función duplicada), se recrea con `infra/containers/postgres/bases-test-paralelo.sh 6 --recrear`.

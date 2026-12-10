@@ -8,6 +8,7 @@ import { ApiError } from '@/api/client'
 interface ProblemEntry {
   code?: string
   message?: string
+  params?: unknown
 }
 
 function problemBody(err: unknown): { detail?: unknown; errors?: unknown } | null {
@@ -56,6 +57,8 @@ export interface ProblemEntryInfo {
   field: string
   code: string | null
   message: string
+  /** `errors.<campo>[].params` del servidor (p. ej. `reason`); vacío si no hay. */
+  params: Record<string, unknown>
 }
 
 /**
@@ -82,6 +85,10 @@ export function problemEntries(err: unknown): ProblemEntryInfo[] {
           field,
           code: typeof errorCode === 'string' ? errorCode : null,
           message: entry.message,
+          params:
+            typeof entry.params === 'object' && entry.params !== null
+              ? (entry.params as Record<string, unknown>)
+              : {},
         })
       }
     }

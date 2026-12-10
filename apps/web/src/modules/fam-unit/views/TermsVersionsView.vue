@@ -39,7 +39,13 @@ import { useLabels } from '../composables/useLabels'
 import { usePermissions } from '../composables/usePermissions'
 import type { TermsAcceptance, TermsVersion } from '../types'
 
-const KINDS = ['condiciones_uso', 'consentimiento_imagen_web', 'consentimiento_imagen_redes']
+const KINDS = [
+  'condiciones_uso',
+  'consentimiento_imagen_web',
+  'consentimiento_imagen_redes',
+  'autorizacion_recogida',
+  'autorizacion_salida_autonoma',
+]
 const STATUSES = ['borrador', 'publicada', 'retirada']
 
 const t = useT()

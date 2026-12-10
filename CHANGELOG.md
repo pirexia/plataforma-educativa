@@ -6,6 +6,14 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-09 · `1.14c-b`: salida autónoma del menor, pantallas [REQ-FAM-UNIT-005, REQ-PRL-004]
+
+- Ficha de familia: sección «Salida autónoma» por alumno (estado, tutor, vigencia, quién registró y quién retiró), con alta y retirada para quien tenga permiso. La API expone el nombre visible de quien registra y de quien retira (decisión del usuario, 2026-12-09).
+- Pantalla «Salida autónoma: edades mínimas» (`/configuracion/salida-autonoma`): las cinco etapas admitidas y Infantil como «No admitida». Los tipos de texto legal de la interfaz incluyen `autorizacion_salida_autonoma`.
+- Conserjería: indicador «Puede salir solo» / «No puede salir solo» (texto e icono, sin motivo) y botón «Registrar salida autónoma».
+- `E2E-1c-2` (navegador contra la API real) en `test:e2e:real:prl` (18/18); `prl-door-real.spec.ts` espera el límite de intentos de acceso.
+- **Cierra `1.14c`.** Antes de datos reales siguen pendientes las validaciones jurídicas de `OPEN-FAM-UNIT-31`, `-08` y `-10`.
+
 ## 2026-12-08 · `1.14c-a`: salida autónoma del menor, API [REQ-FAM-UNIT-005, REQ-PRL-004]
 
 - Autorizaciones de salida autónoma (alta, consulta y retirada) y edad mínima por etapa; sin regla o sin texto publicado, nadie sale solo. La puerta registra la salida sin persona que recoge cuando la autorización está vigente.

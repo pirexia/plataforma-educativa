@@ -1,6 +1,6 @@
 # Manual de conserjería
 
-> Entrega de alumnos en la puerta (`REQ-PRL-004`, pasos `1.14b-b`, `1.14b-c2` y `1.14b-d1`). Para el personal de conserjería y para quien tenga permisos de entrega de menores. La sección equivalente, desde el punto de vista de dirección, está en `docs/manual-usuario/direccion.md` («Conserjería: entrega de alumnos en la puerta»). **Capturas de pantalla: pendientes** (no se han podido generar; se añadirán con el centro `demo`). **Idiomas**: este manual está solo en castellano; algunos textos de seguridad de la pantalla están todavía solo en castellano hasta que una persona los traduzca.
+> Entrega de alumnos en la puerta (`REQ-PRL-004`, pasos `1.14b-b`, `1.14b-c2`, `1.14b-d1` y `1.14c-b`). Para el personal de conserjería y para quien tenga permisos de entrega de menores. La sección equivalente, desde el punto de vista de dirección, está en `docs/manual-usuario/direccion.md` («Conserjería: entrega de alumnos en la puerta»). **Capturas de pantalla: pendientes** (no se han podido generar; se añadirán con el centro `demo`). **Idiomas**: este manual está solo en castellano; algunos textos de seguridad de la pantalla están todavía solo en castellano hasta que una persona los traduzca.
 
 ## Qué es la puerta de entrega de menores
 
@@ -21,6 +21,19 @@ Qué puedes hacer depende de tus permisos: las acciones que no tienes no aparece
 El sistema **vuelve a comprobar al registrar** que la persona sigue figurando en la lista. Si en esos segundos dejó de figurar, la salida **no se registra**, el diálogo te lo dice y te ofrece **«Volver a cargar la lista»** o **«Abrir una alerta»**: no entregues al alumno.
 
 **Si pulsas dos veces o falla la conexión.** Reintentar el mismo envío no duplica la salida: el sistema reconoce que es el mismo intento. No hace falta que compruebes si «se ha guardado»; vuelve a pulsar **«Registrar»**.
+
+## Salida autónoma: cuando el alumno sale solo
+
+Algunos alumnos pueden salir **sin que nadie los recoja**, si un tutor lo autorizó por escrito en secretaría y además cumplen la edad mínima de su etapa. Al elegir al alumno verás un indicador, siempre con texto e icono:
+
+- **«Puede salir solo»**: consta una autorización vigente. Aparece el botón **«Registrar salida autónoma»**.
+- **«No puede salir solo»**: no aparece ese botón y el alumno se entrega como siempre, a quien figure en la lista de recogida. **No se te dice el motivo** (no consta autorización, está retirada, no tiene la edad...): si una familia pregunta, remítela a secretaría.
+
+El indicador es **informativo**: la comprobación definitiva se hace al registrar.
+
+**Para registrar la salida autónoma:** pulsa **«Registrar salida autónoma»**, lee el aviso y confirma con el mismo botón. No hay que elegir a nadie ni verificar ninguna identidad, porque no recoge nadie. Aparece «Salida autónoma registrada a las …». Como en las demás salidas, si pulsas dos veces o falla la conexión no se duplica. Esta acción requiere `entrega_menor.crear`.
+
+Si el sistema responde **«No consta autorización vigente para salir solo.»**, **la salida no se registra** y, de nuevo, **no se da motivo**: la autorización pudo retirarse un instante antes. Pulsa **«Volver a cargar la lista»**, no dejes salir solo al alumno y avisa a secretaría o dirección.
 
 ## Entrada, incluida la entrada fuera de horario
 

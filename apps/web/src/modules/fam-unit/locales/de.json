@@ -3,7 +3,8 @@
     "nav": {
       "units": "Familien",
       "terms": "Nutzungsbedingungen",
-      "backToUnits": "Zurück zu den Familieneinheiten"
+      "backToUnits": "Zurück zu den Familieneinheiten",
+      "autonomousExitRules": "Selbstständiges Verlassen"
     },
     "common": {
       "yes": "Ja",
@@ -96,12 +97,22 @@
       "termsKind": {
         "condiciones_uso": "Nutzungsbedingungen",
         "consentimiento_imagen_web": "Bildeinwilligung: Website",
-        "consentimiento_imagen_redes": "Bildeinwilligung: soziale Netzwerke"
+        "consentimiento_imagen_redes": "Bildeinwilligung: soziale Netzwerke",
+        "autorizacion_recogida": "Abholberechtigung",
+        "autorizacion_salida_autonoma": "Erlaubnis zum selbstständigen Verlassen"
       },
       "termsStatus": {
         "borrador": "Entwurf",
         "publicada": "Veröffentlicht",
         "retirada": "Zurückgezogen"
+      },
+      "stage": {
+        "infantil": "Frühkindliche Bildung",
+        "primaria": "Primarstufe",
+        "eso": "Obligatorische Sekundarstufe (ESO)",
+        "bachillerato": "Oberstufe (Bachillerato)",
+        "fp": "Berufsbildung",
+        "universidad": "Universität"
       }
     },
     "units": {
@@ -479,6 +490,115 @@
         "photoSaved": "Foto gespeichert.",
         "validitySaved": "Enddatum gespeichert.",
         "personSaved": "Daten der Person gespeichert."
+      }
+    },
+    "autonomousExit": {
+      "section": {
+        "title": "Selbstständiges Verlassen",
+        "intro": "Von einem Erziehungsberechtigten unterzeichnete Erlaubnis, dass die Schülerin oder der Schüler die Einrichtung allein verlassen darf. Ob dies heute möglich ist, hängt zusätzlich von Alter und Stufe ab und wird nur von der Pforte geprüft.",
+        "noStudents": "Diese Familieneinheit hat keine Schülerinnen oder Schüler.",
+        "loading": "Erlaubnisse werden geladen …"
+      },
+      "status": {
+        "vigente": "Erlaubnis gültig",
+        "retirada": "Erlaubnis widerrufen",
+        "none": "Keine Erlaubnis"
+      },
+      "fields": {
+        "authorizedBy": "Erlaubnis erteilt durch",
+        "validity": "Gültigkeit",
+        "recordedBy": "Erfasst von",
+        "withdrawnBy": "Widerrufen von",
+        "withdrawnAt": "Widerrufen am",
+        "notes": "Grund des Widerrufs",
+        "removedUser": "Gelöschter Benutzer"
+      },
+      "validity": {
+        "range": "Vom {from} bis {until}",
+        "noEnd": "Ab dem {from}, ohne Enddatum"
+      },
+      "actions": {
+        "new": "Erlaubnis erfassen",
+        "newFor": "Erlaubnis zum selbstständigen Verlassen für {student} erfassen",
+        "withdraw": "Widerrufen",
+        "withdrawFor": "Erlaubnis zum selbstständigen Verlassen von {student} widerrufen",
+        "newDisabledNoTermsRead": "Um eine Erlaubnis zu erfassen, müssen Sie die Rechtstexte einsehen können."
+      },
+      "confirmWithdraw": {
+        "title": "Erlaubnis zum selbstständigen Verlassen von {student} widerrufen?",
+        "description": "Ab sofort darf {student} die Einrichtung nicht mehr allein verlassen. Der Widerruf kann nicht rückgängig gemacht werden: Um erneut zu erlauben, muss eine neue Erlaubnis erfasst werden.",
+        "confirm": "Erlaubnis widerrufen"
+      },
+      "dialog": {
+        "title": "Erlaubnis zum selbstständigen Verlassen für {student} erfassen",
+        "description": "Erfassen Sie das vom Erziehungsberechtigten unterzeichnete Dokument. Der Erfassungskanal ist persönlich.",
+        "guardian": "Erlaubnis erteilender Erziehungsberechtigter",
+        "text": "Veröffentlichter Rechtstext",
+        "textOption": "Version {version}: {title}",
+        "noText": "Es ist kein Text zur Erlaubnis des selbstständigen Verlassens veröffentlicht. Veröffentlichen Sie ihn, bevor Sie Erlaubnisse erfassen.",
+        "validFrom": "Gültig ab",
+        "validFromHelp": "Wenn leer, ab heute.",
+        "validUntil": "Gültig bis",
+        "validUntilHelp": "Optional. Wenn leer, ohne Enddatum.",
+        "submit": "Erlaubnis erfassen"
+      },
+      "flash": {
+        "created": "Erlaubnis zum selbstständigen Verlassen erfasst.",
+        "withdrawn": "Erlaubnis zum selbstständigen Verlassen widerrufen."
+      },
+      "errors": {
+        "guardian_not_eligible": "Dieser Erziehungsberechtigte kann das selbstständige Verlassen dieser Schülerin oder dieses Schülers nicht erlauben: Erforderlich ist eine aktive Verknüpfung mit gesetzlicher Vertretung.",
+        "student_not_eligible": {
+          "not_student": "Diese Person ist keine Schülerin oder kein Schüler der Einrichtung.",
+          "no_stage": "Es liegt keine aktuelle Einschreibung vor, daher kann die Stufe nicht bestimmt werden.",
+          "first_cycle": "Kinder der frühkindlichen Bildung dürfen nicht allein gehen.",
+          "no_rule": "Für die Stufe ist kein Mindestalter für das selbstständige Verlassen festgelegt. Legen Sie es auf dem Bildschirm für Mindestalter fest.",
+          "other": "Für diese Person kann keine Erlaubnis zum selbstständigen Verlassen erfasst werden."
+        },
+        "text_not_published": "Die gewählte Version ist nicht die veröffentlichte Version des Textes zur Erlaubnis des selbstständigen Verlassens. Verwenden Sie die aktuelle Version.",
+        "valid_from_in_past": "Die Erlaubnis darf nicht vor dem heutigen Tag beginnen.",
+        "already_active": "Für diese Schülerin oder diesen Schüler besteht bereits eine nicht widerrufene Erlaubnis zum selbstständigen Verlassen.",
+        "invalid_transition": "Die Erlaubnis wurde bereits widerrufen."
+      }
+    },
+    "autonomousExitRules": {
+      "title": "Selbstständiges Verlassen: Mindestalter",
+      "intro": "Mindestalter, ab dem Schülerinnen und Schüler jeder Stufe die Einrichtung allein verlassen dürfen, sofern ein Erziehungsberechtigter es erlaubt hat.",
+      "caption": "Mindestalter für das selbstständige Verlassen je Stufe",
+      "columns": {
+        "stage": "Stufe",
+        "minAge": "Mindestalter (Jahre)",
+        "updatedAt": "Aktualisiert",
+        "actions": "Aktionen"
+      },
+      "unset": "Kein Alter festgelegt: Niemand dieser Stufe darf allein gehen.",
+      "notAllowed": "Nicht zulässig: Kinder der frühkindlichen Bildung dürfen nicht allein gehen.",
+      "actions": {
+        "set": "Alter festlegen",
+        "setFor": "Mindestalter für {stage} festlegen",
+        "edit": "Alter ändern",
+        "editFor": "Mindestalter für {stage} ändern",
+        "delete": "Löschen",
+        "deleteFor": "Mindestalter für {stage} löschen"
+      },
+      "dialog": {
+        "title": "Mindestalter für {stage}",
+        "description": "Geben Sie das Alter von 1 bis 18 Jahren an, ab dem Schülerinnen und Schüler dieser Stufe allein gehen dürfen, wenn ein Erziehungsberechtigter es erlaubt hat.",
+        "field": "Mindestalter (Jahre)",
+        "save": "Alter speichern"
+      },
+      "confirmDelete": {
+        "title": "Mindestalter für {stage} löschen?",
+        "description": "Ab sofort darf niemand dieser Stufe allein gehen, auch nicht mit gültiger Erlaubnis.",
+        "confirm": "Alter löschen"
+      },
+      "flash": {
+        "saved": "Mindestalter gespeichert.",
+        "deleted": "Mindestalter gelöscht."
+      },
+      "errors": {
+        "age": "Geben Sie ein ganzzahliges Alter zwischen 1 und 18 an.",
+        "stage_not_allowed": "Diese Stufe lässt kein selbstständiges Verlassen zu."
       }
     }
   }

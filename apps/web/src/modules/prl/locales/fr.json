@@ -141,6 +141,17 @@
     "direction": {
       "salida": "Sortie",
       "entrada": "Entrée"
+    },
+    "autonomousExit": {
+      "allowed": "Peut partir seul",
+      "notAllowed": "Ne peut pas partir seul",
+      "hint": "À titre indicatif : la vérification définitive est effectuée lors de l'enregistrement de la sortie.",
+      "register": "Enregistrer une sortie autonome",
+      "dialogTitle": "Enregistrer une sortie autonome",
+      "dialogDescription": "Confirmez que l'élève quitte seul l'établissement. Lors de l'enregistrement, le système vérifie qu'une autorisation en vigueur est enregistrée ; aucune identité n'est à vérifier.",
+      "confirm": "Enregistrer une sortie autonome",
+      "recorded": "Sortie autonome enregistrée à {time}.",
+      "notAuthorized": "Aucune autorisation en vigueur n'est enregistrée pour partir seul."
     }
   }
 }

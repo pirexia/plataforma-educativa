@@ -2761,7 +2761,7 @@ components:
       x-extensible-enum: true
     AutonomousExitAuthorization:
       type: object
-      required: [public_id, student_person, student_display_name, authorized_by, authorized_by_display_name, terms_version, channel, valid_from, valid_until, status, recorded_by, created_at, withdrawn_at, withdrawn_by, withdrawal_notes]
+      required: [public_id, student_person, student_display_name, authorized_by, authorized_by_display_name, terms_version, channel, valid_from, valid_until, status, recorded_by, recorded_by_display_name, created_at, withdrawn_at, withdrawn_by, withdrawn_by_display_name, withdrawal_notes]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         student_person: { $ref: '#/components/schemas/PublicId' }
@@ -2779,9 +2779,11 @@ components:
         valid_until: { type: [string, 'null'], format: date }
         status: { $ref: '#/components/schemas/AutonomousExitStatus' }
         recorded_by: { type: [string, 'null'] }
+        recorded_by_display_name: { type: string, description: Nombre visible de quien registró la autorización; cadena vacía si el usuario fue borrado. }
         created_at: { type: string, format: date-time }
         withdrawn_at: { type: [string, 'null'], format: date-time }
         withdrawn_by: { type: [string, 'null'] }
+        withdrawn_by_display_name: { type: [string, 'null'], description: Nombre visible de quien la retiró; nulo si no hay retirada. }
         withdrawal_notes: { type: [string, 'null'] }
     AutonomousExitAgeRule:
       type: object

@@ -237,6 +237,24 @@ describe('CA-FAM-UNIT-074/-075: alta y edición del borrador', () => {
     expect(wrapper.text()).toContain('Borrador creado.')
   })
 
+  it.each([
+    ['autorizacion_salida_autonoma', 'Autorización de salida autónoma'],
+    ['autorizacion_recogida', 'Autorización de recogida'],
+  ])('REQ-PRL-004 (1.14c-b): el alta ofrece el tipo %s y lo envía', async (kind, label) => {
+    vi.mocked(famApi.createTermsVersion).mockResolvedValue(DRAFT as never)
+
+    await open()
+
+    buttonByText('Nueva versión')!.click()
+    await flushPromises()
+    await chooseOption('#fam-unit-terms-kind', label)
+    await fill('#fam-unit-terms-title-es-ES', 'Título')
+    await fill('#fam-unit-terms-body-es-ES', 'Texto del centro.')
+    await submitForm('fam-unit-terms-form')
+
+    expect(famApi.createTermsVersion).toHaveBeenCalledWith(expect.objectContaining({ kind }))
+  })
+
   it('CA-FAM-UNIT-075: el 422 default_locale_missing se muestra junto al campo y nada cambia', async () => {
     vi.mocked(famApi.createTermsVersion).mockRejectedValue(
       problem(422, 'Datos no válidos.', {

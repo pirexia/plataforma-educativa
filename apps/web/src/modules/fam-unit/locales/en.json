@@ -3,7 +3,8 @@
     "nav": {
       "units": "Families",
       "terms": "Terms of use",
-      "backToUnits": "Back to family units"
+      "backToUnits": "Back to family units",
+      "autonomousExitRules": "Independent exit"
     },
     "common": {
       "yes": "Yes",
@@ -96,12 +97,22 @@
       "termsKind": {
         "condiciones_uso": "Terms of use",
         "consentimiento_imagen_web": "Image consent: website",
-        "consentimiento_imagen_redes": "Image consent: social media"
+        "consentimiento_imagen_redes": "Image consent: social media",
+        "autorizacion_recogida": "Pick-up authorisation",
+        "autorizacion_salida_autonoma": "Independent exit authorisation"
       },
       "termsStatus": {
         "borrador": "Draft",
         "publicada": "Published",
         "retirada": "Withdrawn"
+      },
+      "stage": {
+        "infantil": "Early childhood education",
+        "primaria": "Primary education",
+        "eso": "Compulsory secondary education",
+        "bachillerato": "Upper secondary (Bachillerato)",
+        "fp": "Vocational training",
+        "universidad": "University"
       }
     },
     "units": {
@@ -479,6 +490,115 @@
         "photoSaved": "Photograph saved.",
         "validitySaved": "End date saved.",
         "personSaved": "Person's details saved."
+      }
+    },
+    "autonomousExit": {
+      "section": {
+        "title": "Independent exit",
+        "intro": "Authorisation signed by a guardian for the student to leave the school alone. Whether the student may leave today also depends on their age and stage, and only the front desk checks it.",
+        "noStudents": "This family unit has no students.",
+        "loading": "Loading authorisations…"
+      },
+      "status": {
+        "vigente": "Authorisation in force",
+        "retirada": "Authorisation withdrawn",
+        "none": "No authorisation"
+      },
+      "fields": {
+        "authorizedBy": "Authorised by guardian",
+        "validity": "Validity",
+        "recordedBy": "Recorded by",
+        "withdrawnBy": "Withdrawn by",
+        "withdrawnAt": "Withdrawn on",
+        "notes": "Reason for withdrawal",
+        "removedUser": "Deleted user"
+      },
+      "validity": {
+        "range": "From {from} to {until}",
+        "noEnd": "From {from}, no end date"
+      },
+      "actions": {
+        "new": "Record authorisation",
+        "newFor": "Record independent exit authorisation for {student}",
+        "withdraw": "Withdraw",
+        "withdrawFor": "Withdraw the independent exit authorisation of {student}",
+        "newDisabledNoTermsRead": "To record an authorisation you must be able to view the legal texts."
+      },
+      "confirmWithdraw": {
+        "title": "Withdraw the independent exit authorisation of {student}?",
+        "description": "From now on {student} will no longer be able to leave the school alone. This cannot be undone: to authorise the student again, a new authorisation must be recorded.",
+        "confirm": "Withdraw authorisation"
+      },
+      "dialog": {
+        "title": "Record independent exit authorisation for {student}",
+        "description": "Record the document signed by the guardian. The recording channel is in person.",
+        "guardian": "Authorising guardian",
+        "text": "Published legal text",
+        "textOption": "Version {version}: {title}",
+        "noText": "No independent exit authorisation text is published. Publish it before recording authorisations.",
+        "validFrom": "Valid from",
+        "validFromHelp": "If left empty, from today.",
+        "validUntil": "Valid until",
+        "validUntilHelp": "Optional. If left empty, there is no end date.",
+        "submit": "Record authorisation"
+      },
+      "flash": {
+        "created": "Independent exit authorisation recorded.",
+        "withdrawn": "Independent exit authorisation withdrawn."
+      },
+      "errors": {
+        "guardian_not_eligible": "This guardian cannot authorise this student's independent exit: an active link with legal representation is required.",
+        "student_not_eligible": {
+          "not_student": "This person is not a student of the school.",
+          "no_stage": "The student has no current enrolment, so their stage cannot be determined.",
+          "first_cycle": "Early childhood education students cannot leave alone.",
+          "no_rule": "No minimum age for independent exit is set for the student's stage. Set it on the minimum ages screen.",
+          "other": "An independent exit authorisation cannot be recorded for this student."
+        },
+        "text_not_published": "The chosen version is not the published version of the independent exit authorisation text. Use the current version.",
+        "valid_from_in_past": "The authorisation cannot start before today.",
+        "already_active": "This student already has an independent exit authorisation that has not been withdrawn.",
+        "invalid_transition": "The authorisation has already been withdrawn."
+      }
+    },
+    "autonomousExitRules": {
+      "title": "Independent exit: minimum ages",
+      "intro": "Minimum age from which students of each stage may leave the school alone, provided a guardian has authorised it.",
+      "caption": "Minimum independent exit age by stage",
+      "columns": {
+        "stage": "Stage",
+        "minAge": "Minimum age (years)",
+        "updatedAt": "Updated",
+        "actions": "Actions"
+      },
+      "unset": "No age set: nobody in this stage can leave alone.",
+      "notAllowed": "Not allowed: early childhood students cannot leave alone.",
+      "actions": {
+        "set": "Set age",
+        "setFor": "Set the minimum age for {stage}",
+        "edit": "Change age",
+        "editFor": "Change the minimum age for {stage}",
+        "delete": "Delete",
+        "deleteFor": "Delete the minimum age for {stage}"
+      },
+      "dialog": {
+        "title": "Minimum age for {stage}",
+        "description": "Enter the age, from 1 to 18 years, from which students of this stage may leave alone if a guardian has authorised it.",
+        "field": "Minimum age (years)",
+        "save": "Save age"
+      },
+      "confirmDelete": {
+        "title": "Delete the minimum age for {stage}?",
+        "description": "From now on nobody in this stage will be able to leave alone, even with an authorisation in force.",
+        "confirm": "Delete age"
+      },
+      "flash": {
+        "saved": "Minimum age saved.",
+        "deleted": "Minimum age deleted."
+      },
+      "errors": {
+        "age": "Enter a whole age between 1 and 18.",
+        "stage_not_allowed": "That stage does not allow independent exit."
       }
     }
   }

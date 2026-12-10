@@ -111,6 +111,7 @@ prepare() {
   export "E2E_${prefix}_STUDENT_1=$(printf '%s' "$json" | field student_1)"
   export "E2E_${prefix}_STUDENT_2=$(printf '%s' "$json" | field student_2)"
   export "E2E_${prefix}_STUDENT_3=$(printf '%s' "$json" | field student_3)"
+  export "E2E_${prefix}_STUDENT_4=$(printf '%s' "$json" | field student_4)"
   export "E2E_${prefix}_NON_STUDENT=$(printf '%s' "$json" | field non_student)"
 }
 
@@ -122,4 +123,4 @@ e2e_tiempo_emitir prl setup "$inicio"
 export E2E_REAL_API=1
 
 # El código de salida de Playwright es el del guion; el informe lleva la clave `prl` (lib/e2e-informe.sh).
-e2e_tiempo_medir prl playwright e2e_playwright prl e2e/prl-autonomous-exit-api.spec.ts e2e/prl-door-api.spec.ts e2e/prl-door-real.spec.ts e2e/prl-z-authorization-real.spec.ts --workers=1 "$@"
+e2e_tiempo_medir prl playwright e2e_playwright prl e2e/prl-autonomous-exit-api.spec.ts e2e/prl-door-api.spec.ts e2e/prl-door-real.spec.ts e2e/prl-z-authorization-real.spec.ts e2e/prl-autonomous-exit-real.spec.ts --workers=1 "$@"

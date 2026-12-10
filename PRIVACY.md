@@ -218,14 +218,14 @@ La revisión de código se apoya en Codex, servicio de **OpenAI**, que recibe el
 | Solicitudes de cambio de grupo (#607) | Los campos de texto libre `reason` y `decision_note` de las solicitudes de cambio de grupo **no deben contener datos de salud ni de convivencia** (categoría especial): no tienen el tratamiento de esos datos. Advertencia pendiente de control técnico (#607) |
 | Copias de seguridad | Sin particularidad respecto a §2.9; se anota para `REQ-BKP` (`1.26`) |
 
-### 2.15 Salida autónoma del menor (`REQ-FAM-UNIT-005`, `REQ-PRL-004`, paso 1.14c-a)
+### 2.15 Salida autónoma del menor (`REQ-FAM-UNIT-005`, `REQ-PRL-004`, pasos 1.14c-a y 1.14c-b)
 
 Tratamiento nuevo: decidir si un **menor** puede salir solo del centro. Usa su **fecha de nacimiento** y la **etapa** de su matrícula (evaluadas en cada consulta, sin copiarlas) y guarda las autorizaciones (`autonomous_exit_authorizations`).
 
 | Aspecto | Decisión |
 |---------|----------|
 | Datos | Alumno, vínculo del tutor que autoriza, versión del texto aceptado, canal, vigencia, quién registró y, si se retira, cuándo, quién y `withdrawal_notes` (texto libre de hasta 500 caracteres, sin control técnico de contenido: no debe llevar datos de salud ni de convivencia) |
-| Minimización | La representación de la API no expone fecha de nacimiento ni etapa; la puerta recibe solo un sí o no, sin motivo |
+| Minimización | La representación de la API no expone fecha de nacimiento ni etapa; la puerta recibe solo un sí o no, sin motivo. Desde `1.14c-b` (pantallas) se expone el **nombre visible de quien registra y de quien retira** la autorización (personal del centro), solo a quien tiene `salida_autonoma.leer` |
 | Auditoría | Política `Selective`; `withdrawal_notes` redactado |
 | Retención | **Evidencia** de las salidas que la referencian: no hay borrado y la retirada no elimina la fila. Plazo: catálogo de `1.23b` |
 | Base legal | **Validación jurídica pendiente** (`OPEN-FAM-UNIT-31`): condición previa a datos reales; hasta entonces solo datos de `REQ-SEED` |

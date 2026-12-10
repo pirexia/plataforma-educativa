@@ -9,7 +9,8 @@
  *
  * - `/familias` y `/familias/:publicId` → `familia.leer`; `/familias/consentimientos` → `consentimiento_imagen.leer`
  *   (declarada antes que `/:publicId`: el segmento fijo gana al paramétrico);
- * - `/configuracion/condiciones-de-uso` → `texto_legal.leer`.
+ * - `/configuracion/condiciones-de-uso` → `texto_legal.leer`;
+ * - `/configuracion/salida-autonoma` → `regla_salida_autonoma.leer` (`1.14c-b`, `REQ-PRL-004`).
  *
  * Entradas de menú (§10): «Familias» y «Condiciones de uso», ambas en la sección `administracion` (el catálogo de
  * secciones es cerrado, `ADR-053 §4.2`: no hay sección «configuración», `D-43`). Una entrada solo se ve si el usuario puede
@@ -22,7 +23,7 @@
  * (ampliación L2 de `ADR-067 §6`, aprobada el 2026-10-28; `src/navigation/modules.spec.ts`); `1.14-d` **no** la amplía.
  * Sin entrada de menú ni bloque de panel: el muro no se navega, se llega a él.
  */
-import { FileText, UsersRound } from '@lucide/vue'
+import { DoorOpen, FileText, UsersRound } from '@lucide/vue'
 import type { ModuleShell } from '@/navigation/types'
 
 export const shell: ModuleShell = {
@@ -66,6 +67,16 @@ export const shell: ModuleShell = {
       meta: { layout: 'app', permissions: ['texto_legal.leer'], titleKey: 'famUnit.terms.title' },
     },
     {
+      path: '/configuracion/salida-autonoma',
+      name: 'fam-unit-autonomous-exit-rules',
+      component: () => import('./views/AutonomousExitRulesView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['regla_salida_autonoma.leer'],
+        titleKey: 'famUnit.autonomousExitRules.title',
+      },
+    },
+    {
       path: '/condiciones-de-uso',
       name: 'fam-unit-terms-wall',
       component: () => import('./views/TermsWallView.vue'),
@@ -86,6 +97,14 @@ export const shell: ModuleShell = {
       route: 'fam-unit-terms',
       labelKey: 'famUnit.nav.terms',
       icon: FileText,
+      section: 'administracion',
+      shortcut: false,
+    },
+    {
+      id: 'fam-unit.autonomousExit',
+      route: 'fam-unit-autonomous-exit-rules',
+      labelKey: 'famUnit.nav.autonomousExitRules',
+      icon: DoorOpen,
       section: 'administracion',
       shortcut: false,
     },

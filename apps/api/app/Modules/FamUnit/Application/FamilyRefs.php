@@ -23,6 +23,9 @@ final class FamilyRefs
     /** @var array<int, string> id interno de usuario => `public_id` */
     private array $actors = [];
 
+    /** @var array<int, string> id interno de usuario => nombre visible (vacío si el usuario está borrado) */
+    private array $actorNames = [];
+
     /** `revocacion_tutor.leer` del sujeto de la petición: si ve el campo `revocation` de los vínculos (`api.md §1.4`). */
     private bool $withRevocation = false;
 
@@ -66,10 +69,20 @@ final class FamilyRefs
      */
     public function preloadActors(array $userIds): void
     {
-        $missing = array_values(array_diff(array_unique($userIds), array_keys($this->actors)));
+        $missing = array_values(array_diff(array_unique($userIds), array_keys($this->actorNames)));
+
+        if ($missing === []) {
+            return;
+        }
 
         foreach ($this->userDirectory->refsByIds($missing) as $id => $ref) {
             $this->actors[$id] = $ref->publicId;
+            $this->actorNames[$id] = $ref->displayName;
+        }
+
+        // Los no resueltos (usuario borrado o de otro centro) también se memorizan: no se repite la consulta por fila.
+        foreach ($missing as $id) {
+            $this->actorNames[$id] ??= '';
         }
     }
 
@@ -99,6 +112,14 @@ final class FamilyRefs
         $this->preloadActors([$userId]);
 
         return $this->actors[$userId] ?? null;
+    }
+
+    /** Nombre visible del usuario que registró o retiró (REQ-PRL-004, 1.14c-b): vacío si el usuario está borrado. */
+    public function actorDisplayName(int $userId): string
+    {
+        $this->preloadActors([$userId]);
+
+        return $this->actorNames[$userId] ?? '';
     }
 
     public function showRevocation(bool $show): void

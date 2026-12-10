@@ -382,7 +382,7 @@ Sin `migrate:rollback` (las migraciones son aditivas, `CLAUDE.md §9`).
 
 ### 3b.10 «Un alumno no puede salir solo y la familia dice que firmó» (`1.14c-a`)
 
-La puerta no da el motivo a propósito. Hasta `1.14c-b` **no hay pantalla**: se comprueba **por API**, con un usuario del centro que tenga los permisos (`REQ-FAM-UNIT/api.md §8.7`), en este orden (`REQ-PRL/funcional.md RN-PRL-24`):
+La puerta no da el motivo a propósito. Desde `1.14c-b` la vía principal es **la pantalla**, con un usuario del centro que tenga los permisos: en la ficha de la familia (`/familias/:publicId`), la sección **«Salida autónoma»** muestra por alumno el estado (vigente, retirada o sin autorización) y la vigencia; la pantalla **«Salida autónoma: edades mínimas»** (`/configuracion/salida-autonoma`) muestra la edad fijada por etapa. Como alternativa, o para un diagnóstico más fino, se comprueba **por API** (`REQ-FAM-UNIT/api.md §8.7`; sigue siendo válido), en este orden (`REQ-PRL/funcional.md RN-PRL-24`):
 
 1. La persona tiene ficha de alumno (`GET /api/v1/students`) y fecha de nacimiento informada.
 2. `GET /api/v1/autonomous-exit-authorizations?student_person=<public_id>`: hay una `vigente` y hoy está entre `valid_from` y `valid_until`.
