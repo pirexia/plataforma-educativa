@@ -35,7 +35,26 @@ async function signIn(page: Page, email: string, password: string): Promise<void
   await page.getByLabel(/correo/i).fill(email)
   await page.getByLabel(/contraseña/i).fill(password)
   await page.getByRole('button', { name: /entrar|acceder/i }).click()
-  await expect(page).not.toHaveURL(/\/entrar/)
+
+  // La API limita los accesos (10 por minuto y centro desde una IP, 5 por correo): con varios specs seguidos el límite
+  // puede estar agotado. Se espera lo que indica el aviso («Inténtalo de nuevo en N segundos») y se repite una vez.
+  const throttled = page.getByRole('alert').filter({ hasText: /demasiados intentos/i })
+
+  await Promise.race([
+    page.waitForURL((url) => !url.pathname.startsWith('/entrar'), { timeout: 10_000 }),
+    throttled.waitFor({ timeout: 10_000 }),
+  ]).catch(() => undefined)
+
+  if (await throttled.isVisible()) {
+    const seconds = Number(
+      /(\d+)\s*segundos/.exec((await throttled.textContent()) ?? '')?.[1] ?? '60',
+    )
+
+    await page.waitForTimeout((seconds + 1) * 1000)
+    await page.getByRole('button', { name: /entrar|acceder/i }).click()
+  }
+
+  await expect(page).not.toHaveURL(/\/entrar/, { timeout: 15_000 })
 }
 
 test.describe
