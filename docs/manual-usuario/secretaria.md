@@ -77,7 +77,7 @@ En la **ficha de una unidad familiar**, la sección **«Salida autónoma»** apa
 | «Este alumno ya tiene una autorización de salida autónoma sin retirar.» | Retira la anterior primero. |
 | «La autorización ya está retirada.» | Otra persona la retiró; la tabla se actualiza. |
 
-El texto de la autorización lo redacta y publica el centro: este manual no lo proporciona. Antes de usar la función con datos reales, el centro debe contar con la validación jurídica indicada en `docs/modulos/REQ-PRL/funcional.md` (apartado 12).
+El texto de la autorización lo redacta y publica el centro: este manual no lo proporciona. Quién lo publica y cómo se crea la versión del tipo «Autorización de salida autónoma» se explica en el apartado «Condiciones de uso del centro» del manual de administración (`docs/manual-usuario/admin.md`); sin texto publicado no puedes registrar autorizaciones. Antes de usar la función con datos reales, el centro debe contar con la validación jurídica indicada en `docs/modulos/REQ-PRL/funcional.md` (apartado 12).
 
 ## Condiciones de uso del centro
 
