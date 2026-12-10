@@ -28,6 +28,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - Tras desplegar, reiniciar los *workers*.
 
 
+## 2026-12-10 · `fix(deps)`: alerta de `decode-uri-component` (Dependabot 69)
+- `override` de npm en `apps/web`: `decode-uri-component` por debajo de 0.5.1 pasa a 0.5.1 (denegación de servicio por reemplazo cuadrático). Dependencia transitiva de herramientas de desarrollo (`vite` → `stylus` → `css` → `source-map-resolve`; también `shadcn-vue`).
+- La 0.5.1 es solo ESM y `source-map-resolve` la carga con `require`: esa ruta (mapas de código de `stylus`) no se usa en el proyecto, que no tiene ficheros `.styl`. `vite build`, `vue-tsc` y Vitest (2361) siguen en verde.
+
 ## 2026-12-08 · `fix(deps)`: alertas de `glob` y `minimatch` (#844)
 
 - `overrides` de npm limitados al rango vulnerable: `glob` por debajo de 14.0.6 pasa a 14.0.6 (`apps/web` y `apps/landing`) y `minimatch` entre 7.4.0 y 11.0.7 pasa a 11.0.9 (`apps/web`). Son dependencias de herramientas de desarrollo.

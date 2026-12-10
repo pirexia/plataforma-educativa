@@ -17,9 +17,8 @@
 
 ## Trabajo en curso
 
-**`1.14c` · `1.14c-a` (API) terminada el 2026-12-09**, rama `feature/REQ-PRL-1-14c-salida-autonoma`, con PR a `develop` (al mezclarse queda cerrada). `ADR-092` y especificación aprobados. Verificado sobre `461a4b4` más documentación: suite completa 2436 `Unit`+`Feature` y 75 `Concurrency` en verde (26 omitidos), Pint y Larastan limpios. E2E real local del 2026-12-08 (antes de las correcciones y de mezclar #856): principal 40/40, `:prl` 14/14, `:alum` 75/75; `E2E-1c-1` falla con la función rota. Revisiones: Codex (2 rondas, sin hallazgos), `security-reviewer` y `db-reviewer` sin Crítico/Alto/Medio, documentación (6 Medios corregidos). Abiertos: #857 (4 Bajos de base de datos; B-1 y B-4 corregidos), #854 (intermitente), #852. Las bases locales conservan el nombre truncado de la FK corregida (no se recrearon; el CI parte de limpio).
+**`1.14c` CERRADO el 2026-12-09**: `1.14c-a` (PR #858, `a1f76c6`) y `1.14c-b` (PR #859, `726ed43`) mezclados en `develop`; CI de `develop` en verde tras la mezcla. E2E real: principal y `:alum` verdes, `:prl` 18/18; no se probó el S3 real del proveedor. `AuditView.spec.ts` salió intermitente una vez en el Vitest completo (pasa aislado; sin issue).
 
-**`1.14c-b` (pantallas) COMPLETA salvo el PR (2026-12-09)**, rama `feature/REQ-PRL-1-14c-b-pantallas` (sin push). T1 (fam-unit web y nombres en la API, por decisión del usuario del 2026-12-09), T2 (conserjería y `E2E-1c-2`) y el arreglo del limitador de acceso en `prl-door-real.spec.ts`; pantalla de reglas con las cinco etapas más Infantil «No admitida». Verificado: suite 2436 pasados + 25 omitidos y `Concurrency` 75 + 1 omitido; Vitest 2361/2361; E2E real principal y `:alum` verdes y `:prl` 18/18; Codex sin hallazgos; `security-reviewer` sin Crítico/Alto/Medio y un Bajo corregido (`FamilyRefs` memoriza los usuarios no resueltos, commit `8104ba6`, Pest 17/17 de ficheros afectados). Documentación y manuales hechos. **Queda con certeza**: abrir el PR (`pr-check`, `espera-ci`) y mezclar. **SIGUIENTE**: (1) el pendiente `decode-uri-component` pedido por el usuario; (2) las confirmaciones jurídicas de `1.14c` (`OPEN-FAM-UNIT-31`, `-08`, `-10`).
 
 
 **Por confirmar con el usuario**: (1) una autorización de salida autónoma vuelve a valer sin firma nueva si el tutor revocado se restituye (`RN-PRL-24` (c); junto con la validación jurídica); (2) `GET /door/students` no devuelve alumnado sin unidad familiar ni vínculo.
@@ -29,7 +28,7 @@
 `CA-E2ECI-61` CUMPLIDO (2026-12-07): el usuario revisó el artefacto; única incidencia #846 (diálogo de confirmación desbordado), corregida y mezclada (PR #847, `1864411`).
 
 **Otros pendientes sin fecha**:
-- **Al terminar `1.14c` (pedido por el usuario el 2026-12-08)**: corregir `decode-uri-component` (alerta Dependabot alta nº 69, `apps/web`, desarrollo; corregida en 0.5.1, probablemente con `overrides`; #430, #144).
+- `decode-uri-component` (alerta 69, pedida el 2026-12-08): en curso en la rama `fix/deps-decode-uri-component-0-5-1` con `override` a 0.5.1 en `apps/web` (la 0.5.1 es solo ESM; el único consumidor, `source-map-resolve` de `stylus`, no se usa en el proyecto). Retirar el `override` cuando `stylus`/`shadcn-vue` dejen de depender de él (#430, #144).
 - `1.11d` sigue `[~]` en el plan (pruebas negativas Pest y E2E real de escalas, demostrando que fallan).
 - `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
 - Desplegar `develop` en staging (incluye mailpit 1.34.1): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`.
