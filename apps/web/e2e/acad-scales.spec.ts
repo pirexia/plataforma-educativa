@@ -277,6 +277,8 @@ test.describe('CA-ACAD-101 (REQ-ACAD-001): escalas de calificación contra la AP
         values: [band('IN', '0', '4.9'), band('SU', '5', '10')],
       })) as { public_id: string; values: { public_id: string }[] }
       const [inId, suId] = mixed.values.map((v) => v.public_id)
+      const snapshot = () => admin.json('GET', `grading-scales/${mixed.public_id}`, 200)
+      const before = await snapshot()
 
       // RN-ACAD-88: un public_id de valor que no es de esta escala (el de otra escala del centro) es 422 y no cambia nada.
       const other = (await admin.json('POST', 'grading-scales', 201, {
@@ -291,6 +293,7 @@ test.describe('CA-ACAD-101 (REQ-ACAD-001): escalas de calificación contra la AP
       })
 
       expect(foreign.status()).toBe(422)
+      expect(await snapshot()).toEqual(before)
       expect(JSON.stringify(await foreign.json())).toContain('acad.validation.value_not_in_scale')
 
       // RN-ACAD-85: quitar el último tramo no cubre el máximo.
@@ -299,6 +302,7 @@ test.describe('CA-ACAD-101 (REQ-ACAD-001): escalas de calificación contra la AP
       })
 
       expect(gap.status()).toBe(422)
+      expect(await snapshot()).toEqual(before)
       expect(JSON.stringify(await gap.json())).toContain('acad.validation.bands_not_contiguous')
 
       // RN-ACAD-86: un tramo único que absorbe el umbral.
@@ -307,17 +311,16 @@ test.describe('CA-ACAD-101 (REQ-ACAD-001): escalas de calificación contra la AP
       })
 
       expect(inside.status()).toBe(422)
+      expect(await snapshot()).toEqual(before)
       expect(JSON.stringify(await inside.json())).toContain(
         'acad.validation.passing_threshold_inside_band',
       )
 
-      // Nada cambió.
-      const stored = (await admin.json('GET', `grading-scales/${mixed.public_id}`, 200)) as {
-        values: { public_id: string; range_max: string }[]
-      }
-
-      expect(stored.values.map((v) => v.public_id)).toEqual([inId, suId])
-      expect(stored.values[0]!.range_max).toBe('4.9')
+      // Nada cambió: el recurso completo es idéntico al de antes de los tres rechazos.
+      expect(await snapshot()).toEqual(before)
+      expect(
+        (before as { values: { public_id: string }[] }).values.map((v) => v.public_id),
+      ).toEqual([inId, suId])
 
       // DELETE de un public_id que nunca existió: 404; de la escala real: 204 y luego 404.
       expect(

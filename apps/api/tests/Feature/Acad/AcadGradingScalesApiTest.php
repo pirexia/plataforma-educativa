@@ -584,7 +584,12 @@ test('CA-ACAD-080 CA-ACAD-083 RN-ACAD-85 RN-ACAD-88: un PATCH de una mixta que r
         ['public_id' => $in], ['public_id' => $su, 'range_max' => '8.9'], ['public_id' => $sb],
     ]])->assertOk();
 
-    expect(array_column($response->json('values'), 'code'))->toBe(['IN', 'SU', 'SB'])
+    $expected = [['IN', '0.0', '4.9', false], ['SU', '5.0', '8.9', true], ['SB', '9.0', '10.0', true]];
+    $project = fn (array $values): array => array_map(fn (array $v): array => [$v['code'], $v['range_min'], $v['range_max'], $v['is_passing']], $values);
+
+    expect($project($response->json('values')))->toBe($expected)
+        ->and(array_column($response->json('values'), 'public_id'))->toBe([$in, $su, $sb])
+        ->and($project(Scales::get($tenant, $admin, '/grading-scales/'.$scale['public_id'])->assertOk()->json('values')))->toBe($expected)
         ->and(Scales::auditCount($tenant))->toBeGreaterThan($count);
 });
 
