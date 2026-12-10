@@ -69,11 +69,20 @@ final class FamilyRefs
      */
     public function preloadActors(array $userIds): void
     {
-        $missing = array_values(array_diff(array_unique($userIds), array_keys($this->actors)));
+        $missing = array_values(array_diff(array_unique($userIds), array_keys($this->actorNames)));
+
+        if ($missing === []) {
+            return;
+        }
 
         foreach ($this->userDirectory->refsByIds($missing) as $id => $ref) {
             $this->actors[$id] = $ref->publicId;
             $this->actorNames[$id] = $ref->displayName;
+        }
+
+        // Los no resueltos (usuario borrado o de otro centro) también se memorizan: no se repite la consulta por fila.
+        foreach ($missing as $id) {
+            $this->actorNames[$id] ??= '';
         }
     }
 
