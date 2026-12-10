@@ -56,6 +56,29 @@ En la **ficha de una unidad familiar**, la sección **«Personas autorizadas a r
 
 La pantalla de conserjería (entrega en la puerta) ya está disponible; cómo se usa se explica en el manual de conserjería (`docs/manual-usuario/conserjeria.md`) y, desde dirección, en la sección «Conserjería: entrega de alumnos en la puerta» del manual de dirección. Con el permiso de leer alertas de entrega, el listado de alertas también está a tu alcance y su consulta queda registrada en la auditoría.
 
+## Salida autónoma del alumno
+
+En la **ficha de una unidad familiar**, la sección **«Salida autónoma»** aparece si tu rol puede consultar las autorizaciones de salida autónoma. Para cada alumno de la unidad indica el estado: **«Autorización vigente»**, **«Autorización retirada»** o **«Sin autorización»**, junto con el tutor que autorizó, la vigencia y quién la registró (o la retiró y cuándo). Si quien la registró ya no existe como usuario, aparece **«Usuario eliminado»**. Que el alumno pueda salir solo **hoy** depende además de su edad y de su etapa, y solo lo comprueba conserjería en la puerta: esta sección **no lo dice**.
+
+- **Registrar una autorización.** Con el permiso de crear, **«Registrar autorización»** abre un formulario: elige el **tutor que autoriza**, el **texto legal publicado** y, si quieres, las fechas **«Válida desde»** (si la dejas vacía, desde hoy) y **«Válida hasta»** (si la dejas vacía, sin fecha de fin). El canal es siempre presencial: se registra el documento firmado por el tutor. El botón aparece **deshabilitado** con su explicación si tu rol no puede consultar los textos legales.
+- **Retirar una autorización.** Con el permiso de actualizar, **«Retirar»** pide confirmación. **No se puede deshacer**: para autorizarle de nuevo hay que registrar una autorización nueva. Desde ese momento el alumno deja de poder salir solo.
+- **Un alumno, una autorización vigente.** Hasta que no retires la actual no puedes registrar otra.
+
+**Si algo falla**, el aviso te lo explica:
+
+| Lo que ves | Qué significa |
+|------------|---------------|
+| «Ese tutor no puede autorizar la salida autónoma de este alumno: se requiere un vínculo activo con representación legal.» | El tutor elegido no tiene vínculo activo con el alumno o no es representante legal. Elige otro tutor o revisa los vínculos en la ficha. |
+| «Esta persona no es un alumno del centro.» / «No consta una matrícula vigente del alumno, por lo que no se puede determinar su etapa.» | El alumno no tiene matrícula vigente. Hay que regularizarla antes. |
+| «El alumnado de Educación Infantil no puede salir solo.» | No se admite autorización de salida autónoma en Infantil. |
+| «La etapa del alumno no tiene fijada una edad mínima de salida autónoma. Fíjela en la pantalla de edades mínimas.» | Dirección debe fijar la edad de esa etapa (ver el manual de dirección). |
+| «La versión elegida no es la versión publicada del texto de autorización de salida autónoma. Utilice la versión vigente.» / «No hay un texto de autorización de salida autónoma publicado. Publíquelo antes de registrar autorizaciones.» | El texto legal cambió o no existe. Lo publica la administración del centro; vuelve a abrir el formulario. |
+| «La autorización no puede empezar antes de hoy.» | Corrige la fecha «Válida desde». |
+| «Este alumno ya tiene una autorización de salida autónoma sin retirar.» | Retira la anterior primero. |
+| «La autorización ya está retirada.» | Otra persona la retiró; la tabla se actualiza. |
+
+El texto de la autorización lo redacta y publica el centro: este manual no lo proporciona. Antes de usar la función con datos reales, el centro debe contar con la validación jurídica indicada en `docs/modulos/REQ-PRL/funcional.md` (apartado 12).
+
 ## Condiciones de uso del centro
 
 Las condiciones de uso las publica la administración del centro (`REQ-FAM-UNIT-003`); por defecto la Secretaría puede **consultar** las versiones de los textos legales (`GET /terms-versions`) pero no crearlas, editarlas ni publicarlas: esos botones no aparecen. En **Condiciones de uso** (`/configuracion/condiciones-de-uso`, en el menú lateral) ves las versiones de las condiciones y del texto de consentimiento de imagen de cada nivel: tipo, versión, título, estado (**«Borrador»**, **«Publicada»** o **«Retirada»**, siempre en texto) y fecha de publicación; filtras por tipo y por estado, y **«Leer»** abre el texto. Para saber si una familia ha aceptado la versión vigente, debajo aparece **«Aceptaciones»** (de la más reciente a la más antigua; muestra la fecha, la versión, el idioma en que se mostró y el identificador del usuario, sin IP ni dispositivo). Si una familia dice que «no puede entrar» y la aplicación le pide aceptar las condiciones, no es un fallo: debe leer y aceptar el texto (ver el manual de familias).

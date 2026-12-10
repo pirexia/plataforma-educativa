@@ -35,6 +35,8 @@
 
 **Salida.** (Conserjería y administración, `entrega_menor.crear`; dirección solo consulta.) Con **«Entregar a …»** eliges cómo has comprobado la identidad (fotografía, documento o ambos; si la persona no tiene fotografía solo vale el documento). Si es fuera de horario, indica el motivo y, si es «Otro», una nota. Al confirmar, la salida queda registrada con la hora.
 
+**Salida autónoma.** En la ficha del alumno aparece un indicador con texto e icono, **«Puede salir solo»** o **«No puede salir solo»**, y, solo cuando puede y se tiene `entrega_menor.crear`, el botón **«Registrar salida autónoma»**. El indicador es informativo y **no da el motivo**; el sistema vuelve a comprobar al registrar. Detalle en `conserjeria.md`.
+
 **Entrada fuera de horario.** (Mismo permiso, `entrega_menor.crear`.) **«Registrar entrada fuera de horario»**: motivo obligatorio y, si es «Otro», una nota.
 
 **Alerta.** Si quien se presenta **no está en la lista**, pulsa **«Quien se presenta no está en la lista»**: describe a la persona (nombre que dice tener y, si lo enseña, su documento). Se muestra el protocolo y los teléfonos del tutor principal y del contacto de emergencia. El sistema **no envía ningún aviso**: llamas tú. Abrir y consultar una alerta abierta queda registrado y gasta cupo de consultas.
@@ -42,6 +44,20 @@
 **Llamada y cierre.** (`alerta_entrega.actualizar`: dirección y administración del centro sí; conserjería no, y a quien no lo tiene se le muestra «avisa a dirección».) Dirección registra en la alerta la hora de la llamada al tutor principal con **«Guardar la llamada»** y la cierra con **«Cerrar la alerta»**, eligiendo la resolución (no entregado, recogido por una persona autorizada, autorización puntual registrada u otra). Una alerta cerrada **no se puede reabrir** ni borrar. En **Alertas de entrega** filtras por estado y por fecha de apertura; el listado muestra nombres, no teléfonos, y su consulta también queda registrada.
 
 **Si algo falla.** Un aviso de «vuelve a intentarlo en N segundos» significa que has agotado el cupo de consultas: espera o pide a administración que lo restablezca. Algunos textos de seguridad están todavía solo en castellano hasta que una persona los traduzca.
+
+## Salida autónoma: edades mínimas
+
+**Quién la usa.** Dirección (permiso de consultar y de actualizar las reglas de salida autónoma), en **Salida autónoma** (`/configuracion/salida-autonoma`, menú lateral, sección de administración).
+
+La pantalla **«Salida autónoma: edades mínimas»** muestra una fila por etapa con la **edad mínima** a partir de la cual el alumnado puede salir solo del centro, **siempre que un tutor lo haya autorizado** (la autorización la registra secretaría). Reglas que debes conocer:
+
+- Las etapas con edad son **Primaria, ESO, Bachillerato, FP y Universidad**. Mientras una etapa muestre **«Sin edad fijada: nadie de esta etapa puede salir solo»**, nadie de ella saldrá solo, aunque tenga una autorización vigente.
+- **Infantil aparece como «No admitida»**: no tiene botones y su alumnado no puede salir solo.
+- **«Fijar edad»** o **«Cambiar edad»** abre un diálogo: indica un número entero de **1 a 18** años. **«Borrar»** pide confirmación y, desde ese momento, nadie de esa etapa podrá salir solo, aunque tenga autorización vigente.
+- Si el diálogo dice «Esa etapa no admite salida autónoma», la etapa es Infantil.
+- Las edades que fije cada centro deben contar con validación jurídica antes de usarse con datos reales (`docs/modulos/REQ-PRL/funcional.md`, apartado 12).
+
+Dirección puede **consultar** las autorizaciones en la ficha de familia, pero no registrarlas ni retirarlas: eso lo hace secretaría (ver su manual).
 
 ## Alumnado y cambios de grupo
 
