@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-10 · `1.11d`: pruebas negativas y E2E real de escalas de calificación [REQ-ACAD-001]
+
+- Solo pruebas, sin cambios de producción: Pest de `RN-ACAD-85`, `-86` y `-88` por `values` en `PATCH`, `DELETE` de escalas mixtas e inexistentes, y tres E2E reales de `CA-ACAD-101` (rechazos por pantalla, edición y borrado, y HTTP real). Cierra `1.11d`.
+
 ## 2026-12-09 · `1.14c-b`: salida autónoma del menor, pantallas [REQ-FAM-UNIT-005, REQ-PRL-004]
 
 - Ficha de familia: sección «Salida autónoma» por alumno (estado, tutor, vigencia, quién registró y quién retiró), con alta y retirada para quien tenga permiso. La API expone el nombre visible de quien registra y de quien retira (decisión del usuario, 2026-12-09).

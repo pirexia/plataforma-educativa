@@ -524,3 +524,99 @@ test('CA-ACAD-105 RN-ACAD-51: el alta sin academic_year es 422 academic_year_req
 
     expect(Scales::scales($tenant, false))->toBe(0)->and(Scales::scales($other, false))->toBe(0);
 });
+
+test('CA-ACAD-078 CA-ACAD-083 RN-ACAD-85 RN-ACAD-86 RN-ACAD-88 INV-010: un PATCH de una mixta con values que deja hueco, solape o el umbral dentro de un tramo es 422 de servidor y no cambia nada', function (): void {
+    [$tenant, $admin, $year] = Scales::setup('esc-1d-patch-bands');
+    $scale = Scales::create($tenant, $admin, Scales::mixed($year->public_id));
+    [$in, $su, $nt, $sb] = array_column($scale['values'], 'public_id');
+    $before = Scales::snapshot($tenant);
+    $auditBefore = Scales::auditCount($tenant);
+
+    $keep = static fn (string $id, array $over = []): array => ['public_id' => $id] + $over;
+
+    $cases = [
+        'quitar un tramo intermedio deja hueco' => [[$keep($in), $keep($nt), $keep($sb)], 'acad.validation.bands_not_contiguous'],
+        'quitar el último tramo no cubre el máximo' => [[$keep($in), $keep($su), $keep($nt)], 'acad.validation.bands_not_contiguous'],
+        'quitar el primer tramo no empieza en el mínimo' => [[$keep($su), $keep($nt), $keep($sb)], 'acad.validation.bands_not_contiguous'],
+        'subir el inicio de un tramo deja hueco' => [[$keep($in), $keep($su, ['range_min' => '5.1']), $keep($nt), $keep($sb)], 'acad.validation.bands_not_contiguous'],
+        'subir el fin de un tramo solapa con el siguiente' => [[$keep($in, ['range_max' => '5.4']), $keep($su), $keep($nt), $keep($sb)], 'acad.validation.bands_not_contiguous'],
+        'reordenar los tramos rompe la contigüidad' => [[$keep($su), $keep($in), $keep($nt), $keep($sb)], 'acad.validation.bands_not_contiguous'],
+        'añadir un tramo que se solapa con otro' => [[$keep($in), $keep($su), $keep($nt), $keep($sb), Scales::band('EX', 'Extra', '9', '10')], 'acad.validation.bands_not_contiguous'],
+        'fusionar tramos deja el umbral dentro de uno' => [[$keep($in, ['range_max' => '6.9']), $keep($nt), $keep($sb)], 'acad.validation.passing_threshold_inside_band'],
+    ];
+
+    foreach ($cases as $label => [$values, $code]) {
+        $response = Scales::patch($tenant, $admin, $scale['public_id'], ['code' => 'CAMBIADO', 'values' => $values])->assertStatus(422);
+
+        expect(Scales::errorCode($response, 'values'))->toBe($code, $label)
+            ->and(Scales::snapshot($tenant))->toBe($before, $label)
+            ->and(Scales::auditCount($tenant))->toBe($auditBefore, $label);
+    }
+
+    // Subir min_value: el primer tramo queda por debajo del mínimo (no se recorta en silencio).
+    $response = Scales::patch($tenant, $admin, $scale['public_id'], ['min_value' => '1'])->assertStatus(422);
+    expect(Scales::errorCode($response, 'values.0.range_min'))->toBe('acad.validation.band_range_invalid')
+        ->and(Scales::snapshot($tenant))->toBe($before);
+
+    // Subir min_value Y ajustar el primer tramo en el mismo PATCH es válido.
+    Scales::patch($tenant, $admin, $scale['public_id'], ['min_value' => '1', 'values' => [
+        $keep($in, ['range_min' => '1']), $keep($su), $keep($nt), $keep($sb),
+    ]])->assertOk()->assertJsonPath('min_value', '1.0')->assertJsonPath('values.0.range_min', '1.0');
+});
+
+test('CA-ACAD-080 CA-ACAD-083 RN-ACAD-85 RN-ACAD-88: un PATCH de una mixta que reparte los tramos de otra forma pero contiguos es 200 y recalcula is_passing; sin cambios efectivos no audita', function (): void {
+    [$tenant, $admin, $year] = Scales::setup('esc-1d-patch-ok');
+    $scale = Scales::create($tenant, $admin, Scales::mixed($year->public_id));
+    [$in, $su, $nt, $sb] = array_column($scale['values'], 'public_id');
+
+    // Sin cambios efectivos (mismos campos, mismos tramos): 200 y ninguna entrada de auditoría nueva.
+    $count = Scales::auditCount($tenant);
+    Scales::patch($tenant, $admin, $scale['public_id'], [
+        'min_value' => '0', 'max_value' => '10', 'decimals' => 1, 'passing_min_value' => '5',
+        'values' => [['public_id' => $in], ['public_id' => $su], ['public_id' => $nt], ['public_id' => $sb]],
+    ])->assertOk();
+    Scales::patch($tenant, $admin, $scale['public_id'], [])->assertOk();
+
+    expect(Scales::auditCount($tenant))->toBe($count);
+
+    // Quitar un tramo y ensanchar el vecino a la vez es válido.
+    $response = Scales::patch($tenant, $admin, $scale['public_id'], ['values' => [
+        ['public_id' => $in], ['public_id' => $su, 'range_max' => '8.9'], ['public_id' => $sb],
+    ]])->assertOk();
+
+    $expected = [['IN', '0.0', '4.9', false], ['SU', '5.0', '8.9', true], ['SB', '9.0', '10.0', true]];
+    $project = fn (array $values): array => array_map(fn (array $v): array => [$v['code'], $v['range_min'], $v['range_max'], $v['is_passing']], $values);
+
+    expect($project($response->json('values')))->toBe($expected)
+        ->and(array_column($response->json('values'), 'public_id'))->toBe([$in, $su, $sb])
+        ->and($project(Scales::get($tenant, $admin, '/grading-scales/'.$scale['public_id'])->assertOk()->json('values')))->toBe($expected)
+        ->and(Scales::auditCount($tenant))->toBeGreaterThan($count);
+});
+
+test('CA-ACAD-085 RN-ACAD-76 INV-004: DELETE de una mixta borra la escala y sus cuatro tramos; de un public_id que nunca existió es 404 y no cambia nada', function (): void {
+    [$tenant, $admin, $year] = Scales::setup('esc-1d-delete');
+    $scale = Scales::create($tenant, $admin, Scales::mixed($year->public_id));
+    $other = Scales::create($tenant, $admin, Scales::mixed($year->public_id, ['code' => 'MIX-B']));
+
+    // Nunca existió: 404 y el estado persistido no cambia.
+    $before = Scales::snapshot($tenant);
+    $audit = Scales::auditCount($tenant);
+    Scales::delete($tenant, $admin, '01JA0000000000000000000099')->assertNotFound();
+    Scales::delete($tenant, $admin, 'no-es-un-ulid')->assertNotFound();
+
+    expect(Scales::snapshot($tenant))->toBe($before)->and(Scales::auditCount($tenant))->toBe($audit);
+
+    Scales::delete($tenant, $admin, $scale['public_id'])->assertNoContent();
+
+    expect(Api::row($tenant, 'grading_scales', $scale['public_id'])->deleted_at)->not->toBeNull()
+        ->and(Scales::scales($tenant))->toBe(1)
+        ->and(Scales::values($tenant))->toBe(4)
+        ->and(Scales::audit($tenant, 'grading_scale', 'deleted'))->toHaveCount(1)
+        ->and(Scales::audit($tenant, 'grading_scale_value', 'deleted'))->toHaveCount(4);
+
+    foreach ($scale['values'] as $value) {
+        expect(Api::row($tenant, 'grading_scale_values', $value['public_id'])->deleted_at)->not->toBeNull();
+    }
+
+    expect(Scales::get($tenant, $admin, '/grading-scales/'.$other['public_id'])->assertOk()->json('values'))->toHaveCount(4);
+});
