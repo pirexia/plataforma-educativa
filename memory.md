@@ -17,6 +17,8 @@
 
 ## Trabajo en curso
 
+**`1.11d` CERRADO el 2026-12-10** (solo pruebas, sin cambios de producción): Pest negativo de `RN-ACAD-85`, `-86` y `-88` y de PATCH/DELETE de escalas, y 2 E2E reales nuevos en `acad-scales` (pantalla y HTTP real con `RealSession`), demostrado que fallan al romper cada función. Verificado: Pest 2441 pasados + 25 omitidos, `Concurrency` 75, E2E real principal 24+… y `:alum` verdes. Codex: 2 Medios y 1 Bajo; aceptados 2 (aserciones de estado completo y `is_passing`), descartada la dependencia serial entre tests del E2E (patrón del repo). `RN-ACAD-88` solo se demostró roto en el E2E HTTP. PR pendiente de mezclar al escribir esto.
+
 **`1.14c` CERRADO el 2026-12-09**: `1.14c-a` (PR #858, `a1f76c6`) y `1.14c-b` (PR #859, `726ed43`) mezclados en `develop`; CI de `develop` en verde tras la mezcla. E2E real: principal y `:alum` verdes, `:prl` 18/18; no se probó el S3 real del proveedor. `AuditView.spec.ts` salió intermitente una vez en el Vitest completo (pasa aislado; sin issue).
 
 
@@ -29,7 +31,6 @@
 
 **Otros pendientes sin fecha**:
 - `decode-uri-component` (alerta 69): resuelta el 2026-12-10 (PR #860, `cd8e4fb`) con `override` a 0.5.1 en `apps/web` (la 0.5.1 es solo ESM; el único consumidor, `source-map-resolve` de `stylus`, no se usa en el proyecto). Retirar el `override` cuando `stylus`/`shadcn-vue` dejen de depender de él (#430, #144).
-- `1.11d` sigue `[~]` en el plan (pruebas negativas Pest y E2E real de escalas, demostrando que fallan).
 - `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
 - Desplegar `develop` en staging (incluye mailpit 1.34.1): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`.
 - #844 (2026-12-08): resuelto con `overrides` de npm: `glob` 14.0.6 en `apps/web` y `apps/landing`; `minimatch` 11.0.11 solo en `apps/web` (la 11.0.9 recibió una alerta baja el 2026-12-08). Retirarlos cuando los paquetes padre pidan versiones corregidas. Quedan 8 altas de `npm audit` en `apps/web` (`decode-uri-component`, `zod`; ya existían, #366).
