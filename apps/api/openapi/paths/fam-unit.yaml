@@ -398,7 +398,8 @@ paths:
       description: >
         Permiso `familia.eliminar`. Da de baja, en la misma transacción, los vínculos vivos del tutor; si era el principal de
         su unidad, la unidad queda sin principal (RN-FAM-UNIT-12). Si alguno de sus vínculos está `revocado`, la baja se bloquea entera con
-        `409 fam_unit.link.revoked_not_deletable` (RN-FAM-UNIT-39): la revocación se levanta antes.
+        `409 fam_unit.link.revoked_not_deletable` (RN-FAM-UNIT-39): la revocación se levanta antes. Retira, en la misma transacción, las autorizaciones vivas de salida autónoma que dieron
+        sus vínculos (RN-FAM-UNIT-94).
       tags: ['FamUnit / Tutores']
       security: [{ SessionCookie: [] }]
       responses:
@@ -565,7 +566,8 @@ paths:
         solo cuando `is_legal_guardian` pasa de `false` a `true` (o el vínculo se crea con `true`); un `PATCH` que reenvía
         `is_legal_guardian = true` sobre un vínculo que ya lo tiene **no** los cambia, ni deja cambio de esos atributos
         en `audit_logs`. Pasar a `false` los vacía. Desmarcar y volver a marcar es una reverificación explícita y deja
-        sin efecto las decisiones de imagen anteriores del tutor (RN-FAM-UNIT-72).
+        sin efecto las decisiones de imagen anteriores del tutor (RN-FAM-UNIT-72). Al quitar la representación legal se
+        retiran, en la misma transacción, las autorizaciones vivas de salida autónoma que dio el vínculo (RN-FAM-UNIT-94).
       tags: ['FamUnit / Vínculos']
       security: [{ SessionCookie: [] }]
       requestBody:
@@ -599,7 +601,8 @@ paths:
         Permiso `vinculo_tutor.eliminar`. Baja **no judicial** del vínculo (RN-FAM-UNIT-04); una retirada por resolución judicial es una
         revocación. Un vínculo `revocado` no se da de baja: `409 fam_unit.link.revoked_not_deletable` (RN-FAM-UNIT-39); la revocación se levanta
         antes por su recurso. Un vínculo `revocado` sin `revocacion_tutor.leer` es `404` (RN-FAM-UNIT-40), también en `PATCH`, `DELETE` y en
-        la revocación.
+        la revocación. Retira, en la misma transacción, las autorizaciones vivas de salida autónoma que dio el vínculo
+        (RN-FAM-UNIT-94).
       tags: ['FamUnit / Vínculos']
       security: [{ SessionCookie: [] }]
       responses:
@@ -625,7 +628,8 @@ paths:
         Quita la marca de contacto de emergencia en la misma transacción. `principal_cleared` indica que era el último
         vínculo activo del tutor principal con alumnos de su unidad y la unidad queda sin principal (RN-FAM-UNIT-38).
         `409 fam_unit.link.invalid_transition` si ya estaba revocado (sin `Idempotency-Key`: se interpreta como «ya estaba»).
-        Límite de 30 intentos por hora por centro y usuario (`429`, RN-FAM-UNIT-66).
+        Límite de 30 intentos por hora por centro y usuario (`429`, RN-FAM-UNIT-66). Retira, en la misma transacción, las
+        autorizaciones de salida autónoma vivas que dio ese vínculo (RN-FAM-UNIT-94, RN-PRL-24 c).
       tags: ['FamUnit / Vínculos']
       security: [{ SessionCookie: [] }]
       requestBody:
@@ -656,7 +660,8 @@ paths:
         Permiso `revocacion_tutor.eliminar`. Devuelve el vínculo `revocado` a `activo` (nueva resolución) y vacía motivo,
         fecha y autor de la revocación; el histórico de las dos transiciones queda en `audit_logs`. No devuelve la marca de
         contacto de emergencia. `409 fam_unit.link.invalid_transition` si no estaba revocado. Límite de 30 intentos por hora por centro y
-        usuario, con un cubo propio (`429`, RN-FAM-UNIT-66).
+        usuario, con un cubo propio (`429`, RN-FAM-UNIT-66). No revive las autorizaciones de salida autónoma retiradas por la
+        revocación (RN-FAM-UNIT-94): hace falta una nueva.
       tags: ['FamUnit / Vínculos']
       security: [{ SessionCookie: [] }]
       responses:

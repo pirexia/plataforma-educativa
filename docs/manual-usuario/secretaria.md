@@ -63,6 +63,7 @@ En la **ficha de una unidad familiar**, la sección **«Salida autónoma»** apa
 - **Registrar una autorización.** Con el permiso de crear, **«Registrar autorización»** abre un formulario: elige el **tutor que autoriza**, el **texto legal publicado** y, si quieres, las fechas **«Válida desde»** (si la dejas vacía, desde hoy) y **«Válida hasta»** (si la dejas vacía, sin fecha de fin). El canal es siempre presencial: se registra el documento firmado por el tutor. El botón aparece **deshabilitado** con su explicación si tu rol no puede consultar los textos legales.
 - **Retirar una autorización.** Con el permiso de actualizar, **«Retirar»** pide confirmación. **No se puede deshacer**: para autorizarle de nuevo hay que registrar una autorización nueva. Desde ese momento el alumno deja de poder salir solo.
 - **Un alumno, una autorización vigente.** Hasta que no retires la actual no puedes registrar otra.
+- **Si el tutor que la firmó es revocado, pierde la representación legal o se da de baja su vínculo, la autorización se retira sola** (consta como retirada por quien hizo el cambio). Aunque después se levante la revocación o se restituya la representación, **no vuelve a valer**: hay que registrar una autorización nueva firmada.
 
 **Si algo falla**, el aviso te lo explica:
 

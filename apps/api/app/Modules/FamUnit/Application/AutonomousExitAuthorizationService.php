@@ -36,6 +36,7 @@ final class AutonomousExitAuthorizationService
         private readonly StudentStageReader $stages,
         private readonly PickupListService $list,
         private readonly TenantContext $tenant,
+        private readonly AutonomousExitWithdrawal $withdrawal,
     ) {}
 
     /**
@@ -99,16 +100,7 @@ final class AutonomousExitAuthorizationService
         return DB::transaction(function () use ($publicId, $actor, $notes): AutonomousExitAuthorization {
             $authorization = AutonomousExitAuthorization::query()->where('public_id', $publicId)->lockForUpdate()->firstOrFail();
 
-            if ($authorization->withdrawn_at !== null) {
-                throw FamUnitErrors::conflict('status', 'fam_unit.autonomous_exit.invalid_transition');
-            }
-
-            $authorization->withdrawn_at = now();
-            $authorization->withdrawn_by = $actor->id;
-            $authorization->withdrawal_notes = $notes;
-            $authorization->save();
-
-            return $authorization->load('termsVersion');
+            return $this->withdrawal->retire($authorization, $actor, $notes)->load('termsVersion');
         });
     }
 

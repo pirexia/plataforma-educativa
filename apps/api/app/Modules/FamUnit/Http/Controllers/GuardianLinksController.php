@@ -94,8 +94,9 @@ class GuardianLinksController extends FamUnitController
 
     public function destroy(Request $request, string $publicId, GuardianLinkService $service): Response
     {
-        $service->find($publicId, $this->actor($request));
-        $service->delete($publicId);
+        $actor = $this->actor($request);
+        $service->find($publicId, $actor);
+        $service->delete($publicId, $actor);
 
         return response()->noContent();
     }

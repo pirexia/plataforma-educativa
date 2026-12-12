@@ -100,10 +100,10 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($o
 
                 case 'delete-link-hold':
                 case 'delete-guardian-hold':
-                    DB::transaction(function () use ($operation, $args): void {
+                    DB::transaction(function () use ($operation, $args, $user): void {
                         $operation === 'delete-link-hold'
-                            ? app(GuardianLinkService::class)->delete($args[1])
-                            : app(GuardianService::class)->delete($args[1]);
+                            ? app(GuardianLinkService::class)->delete($args[1], $user)
+                            : app(GuardianService::class)->delete($args[1], $user);
 
                         file_put_contents($args[2], '1');
                         $deadline = microtime(true) + 30;
@@ -116,7 +116,7 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($o
                     return ['outcome' => 'ok'];
 
                 case 'delete-guardian':
-                    app(GuardianService::class)->delete($args[1]);
+                    app(GuardianService::class)->delete($args[1], $user);
 
                     return ['outcome' => 'ok'];
 
