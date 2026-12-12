@@ -168,6 +168,9 @@ Este plan recorta la fase 1 a **17 módulos**: el núcleo académico y de comuni
 
   División en cinco confirmada por el usuario 2026-09-08 (recomendación de `spec-writer`, orden forzado técnicamente: nada puede escribir sin que exista primero un Super Administrador autenticado). Detalle completo, preguntas resueltas y pendientes (`OPEN-BO-04`, `-06`, `-10`, `-12`, `-13`, ninguna bloqueante) en `docs/modulos/REQ-BO/funcional.md §12`/`§14`.
 
+- [ ] **1.6f · `REQ-BO`: interfaz del backoffice (`apps/backoffice`)** [OPUS + SONNET] ⚠️ *paso crítico* · *añadido el 2026-12-12 por decisión del usuario: `panel.adagiox.eu` es el panel de administración de la plataforma y necesita interfaz (hoy solo existe la API `/api/platform`, y `OPEN-088-06` lo dejaba «previsto» sin paso)*
+  SPA propia en `apps/backoffice` según `ADR-046` (proyecto Vite independiente, sin compartir *bundle* con `apps/web`, `platform_sessions`, separación por `Host()` en Traefik). El administrador de plataforma da de alta y administra los centros (`REQ-BO-001` a `-005`) con la UI sobre las rutas ya implementadas en `1.6` a `1.6e`: sesión con MFA obligatorio y reautenticación (`REQ-BO-007`), inventario y ciclo de vida de centros, matriz de módulos, salud y *feature flags*, doble autorización y registro de acciones. **Requiere especificación previa (`spec-writer`, Opus) y su aprobación antes de implementar**: alcance de pantallas, flujos y qué parte entra en la primera entrega (partición probable `1.6f-a`, `-b`, …). Es también el camino normal para crear los centros de staging sin pasar por la línea de órdenes (`bo:create-admin`). Router de Traefik para la raíz de `panel.<dominio>` y cabeceras/CSP propias: se definen en la especificación (hoy solo hay router para `/api/platform`, `ADR-088`). E2E real obligatorio por entrega (`CLAUDE.md §3`).
+
 ### Bloque B · Design system y navegación
 
 - [x] **1.7 · Design system** [OPUS + SONNET]
