@@ -17,6 +17,8 @@
 
 ## Trabajo en curso
 
+**`1.14d-a` EN CURSO (nota viva, 2026-12-12)**, rama `feature/REQ-PRL-004-1.14d-restitucion-y-buscador`: retirada automática de las autorizaciones de salida autónoma al revocar, quitar la representación legal o dar de baja el vínculo (`AutonomousExitWithdrawal`, `GuardianLinkService`; `RN-PRL-24` c, `RN-FAM-UNIT-94`, `CA-PRL-060`). Código, Pest (`AutonomousExitRestitutionTest`), E2E `CA-PRL-060` en `prl-autonomous-exit-api.spec.ts` y documentación hechos en el tramo; el hash verificado va en el último commit `Verificado`. Queda: revisiones (Codex, security, doc), suite completa y PR. `1.14d-b` (buscador de conserjería) sin empezar, con `ADR-093` previo.
+
 **`1.11d` CERRADO el 2026-12-10** (solo pruebas, sin cambios de producción): Pest negativo de `RN-ACAD-85`, `-86` y `-88` y de PATCH/DELETE de escalas, y 2 E2E reales nuevos en `acad-scales` (pantalla y HTTP real con `RealSession`), demostrado que fallan al romper cada función. Verificado: Pest 2441 pasados + 25 omitidos, `Concurrency` 75, E2E real principal 24+… y `:alum` verdes. Codex: 2 Medios y 1 Bajo; aceptados 2 (aserciones de estado completo y `is_passing`), descartada la dependencia serial entre tests del E2E (patrón del repo). `RN-ACAD-88` solo se demostró roto en el E2E HTTP. PR pendiente de mezclar al escribir esto.
 
 **`1.14c` CERRADO el 2026-12-09**: `1.14c-a` (PR #858, `a1f76c6`) y `1.14c-b` (PR #859, `726ed43`) mezclados en `develop`; CI de `develop` en verde tras la mezcla. E2E real: principal y `:alum` verdes, `:prl` 18/18; no se probó el S3 real del proveedor. `AuditView.spec.ts` salió intermitente una vez en el Vitest completo (pasa aislado; sin issue).
@@ -25,7 +27,7 @@
 
 **Siguiente paso (cierre de sesión 2026-12-12)**: `develop`=`fe8f67b`, limpio y sin PR de Renovate abiertos. Orden propuesto: (1) el usuario responde las dos confirmaciones jurídicas de `1.14c` (abajo); (2) desplegar `develop` en staging (comando en «Otros pendientes»; reiniciar *workers* por #853); (3) decidir con el usuario el siguiente paso del plan (candidatos: `0.10g-a` si se resuelven `OPEN-090-13` a `-19`; `1.13` asistencia, con especificación aprobada). No encadenar pasos sin cierre previo.
 
-**Por confirmar con el usuario**: (1) una autorización de salida autónoma vuelve a valer sin firma nueva si el tutor revocado se restituye (`RN-PRL-24` (c); junto con la validación jurídica); (2) `GET /door/students` no devuelve alumnado sin unidad familiar ni vínculo.
+**Por confirmar con el usuario**: nada de `1.14c` queda por decidir. Confirmación jurídica 1 **cerrada el 2026-12-12**: la restitución del tutor NO revive la autorización de salida autónoma (retirada automática y definitiva, `1.14d-a`). La 2 (`GET /door/students` no devuelve alumnado sin unidad familiar ni vínculo) está **aprobada y pendiente de `1.14d-b`** (buscador de conserjería; requiere `ADR-093`, que enmienda `OPEN-068-06` de `ADR-068` y la decisión (a) de `ADR-092`).
 
 **#853** cerrado (PR #856, `be30b9c`); reiniciar *workers* al desplegar.
 

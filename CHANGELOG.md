@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-12 · `1.14d-a`: la restitución del tutor no revive la salida autónoma [REQ-PRL-004, REQ-FAM-UNIT-005]
+
+- Decisión del usuario (2026-12-12, confirmación jurídica 1): si el tutor que autorizó la salida autónoma es revocado, pierde la representación legal o se da de baja su vínculo, y luego se restituye, la autorización antigua **no** vuelve a valer: hace falta una nueva firmada. Antes `lift()` reabría el mismo vínculo y la autorización revivía.
+- `GuardianLinkService::revoke()`, `update()` (al quitar `is_legal_guardian`) y `delete()` retiran, en la misma transacción y con auditoría, las autorizaciones vivas del vínculo (`RN-PRL-24` c, `RN-FAM-UNIT-94`); la comprobación de (c) en cada consulta sigue como segunda barrera. Sin migración de datos.
+- Pest `AutonomousExitRestitutionTest` y caso `CA-PRL-060` en `E2E-1c-1` (`test:e2e:real:prl`). Documentación de `REQ-PRL`, `REQ-FAM-UNIT` y manuales de administración y secretaría.
+
 ## 2026-12-10 · `1.11d`: pruebas negativas y E2E real de escalas de calificación [REQ-ACAD-001]
 
 - Solo pruebas, sin cambios de producción: Pest de `RN-ACAD-85`, `-86` y `-88` por `values` en `PATCH`, `DELETE` de escalas mixtas e inexistentes, y tres E2E reales de `CA-ACAD-101` (rechazos por pantalla, edición y borrado, y HTTP real). Cierra `1.11d`.

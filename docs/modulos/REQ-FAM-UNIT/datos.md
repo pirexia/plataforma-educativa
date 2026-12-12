@@ -74,6 +74,8 @@ Restricciones:
 
 Al levantar una revocación, `revocation_reason`, `revoked_at` y `revoked_by` vuelven a `NULL`; el histórico de las dos transiciones queda en `audit_logs` con su autor y su instante (`CA-FAM-UNIT-035`).
 
+**Efecto sobre `autonomous_exit_authorizations`** (`RN-FAM-UNIT-94`, `1.14d-a`): revocar el vínculo, quitarle `is_legal_guardian` o darlo de baja pone `withdrawn_at`, `withdrawn_by` (el actor) y `withdrawal_notes` (`guardian_link_revoked`, `guardian_legal_representation_lost`, `guardian_link_deleted`) en las autorizaciones vivas que apuntan a él (`guardian_student_link_id`), en la misma transacción. Levantar la revocación reutiliza la **misma fila** de vínculo pero no toca esas autorizaciones: no se reabren. Sin migración de datos: las retiradas previas a `1.14d-a` no se reconstruyen (en desarrollo y *staging* no hay datos reales).
+
 ### 1.5 `custody_restrictions` — *condicionada a `OPEN-FAM-UNIT-05`*
 
 Tabla **separada** de categoría especial (`CLAUDE.md §8`, `§16.3` regla 5). Campos mínimos propuestos, **[DERIVADA]** (ningún requisito los enumera):

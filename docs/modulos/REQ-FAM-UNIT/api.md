@@ -147,8 +147,8 @@ Permisos completos en `permisos.md`. Errores comunes a todos (no se repiten): `4
 | `GET /guardian-links` | `vinculo_tutor.leer` | sí | 200 colección (sin vínculos `revocado` si falta `revocacion_tutor.leer`, `RN-FAM-UNIT-40`) | 403 (`status=revocado` sin `revocacion_tutor.leer`, D-2), 422 |
 | `POST /guardian-links` | `vinculo_tutor.crear` | — | 201 | 422 `already_exists`, `self_link`, `emergency_contact_taken`, `guardian_not_found`, `student_not_found` |
 | `GET /guardian-links/{public_id}` | `vinculo_tutor.leer` | sí | 200 | 404 (también un vínculo `revocado` sin `revocacion_tutor.leer`, `RN-FAM-UNIT-40`) |
-| `PATCH /guardian-links/{public_id}` | `vinculo_tutor.actualizar` | — | 200 | 404 (también un vínculo `revocado` sin `revocacion_tutor.leer`), 422 (`status`, `revocation`, `guardian` o `student_person` en el cuerpo: `link.not_editable`; `link.emergency_contact_revoked` si el vínculo está revocado) |
-| `DELETE /guardian-links/{public_id}` | `vinculo_tutor.eliminar` | — | 204 | 404 (también un `revocado` sin `revocacion_tutor.leer`, `RN-FAM-UNIT-40`), 409 `link.revoked_not_deletable` (`RN-FAM-UNIT-39`) |
+| `PATCH /guardian-links/{public_id}` | `vinculo_tutor.actualizar` | — | 200; si quita `is_legal_guardian`, retira las autorizaciones de salida autónoma vivas del vínculo (`RN-FAM-UNIT-94`) | 404 (también un vínculo `revocado` sin `revocacion_tutor.leer`), 422 (`status`, `revocation`, `guardian` o `student_person` en el cuerpo: `link.not_editable`; `link.emergency_contact_revoked` si el vínculo está revocado) |
+| `DELETE /guardian-links/{public_id}` | `vinculo_tutor.eliminar` | — | 204; retira las autorizaciones de salida autónoma vivas del vínculo (`RN-FAM-UNIT-94`) | 404 (también un `revocado` sin `revocacion_tutor.leer`, `RN-FAM-UNIT-40`), 409 `link.revoked_not_deletable` (`RN-FAM-UNIT-39`) |
 
 `POST` cuerpo:
 
@@ -170,8 +170,8 @@ Marcar `is_legal_guardian = true` rellena `legal_guardian_verified_at`/`_by` con
 
 | Verbo y ruta | Permiso | Respuesta | Errores propios |
 |---|---|---|---|
-| `POST /guardian-links/{public_id}/revocation` | `revocacion_tutor.crear` | 200 `GuardianStudentLink` con `revocation` y `{ "principal_cleared": bool }` (`RN-FAM-UNIT-38`) | 404, 409 `invalid_transition`, 429 |
-| `DELETE /guardian-links/{public_id}/revocation` | `revocacion_tutor.eliminar` | 200 `GuardianStudentLink` | 404, 409 `invalid_transition`, 429 (`RN-FAM-UNIT-66`) |
+| `POST /guardian-links/{public_id}/revocation` | `revocacion_tutor.crear` | 200 `GuardianStudentLink` con `revocation` y `{ "principal_cleared": bool }` (`RN-FAM-UNIT-38`); retira, en la misma transacción, las autorizaciones de salida autónoma vivas que dio ese vínculo (`RN-FAM-UNIT-94`) | 404, 409 `invalid_transition`, 429 |
+| `DELETE /guardian-links/{public_id}/revocation` | `revocacion_tutor.eliminar` | 200 `GuardianStudentLink`; **no** revive las autorizaciones de salida autónoma retiradas por la revocación: hace falta una nueva (`RN-FAM-UNIT-94`) | 404, 409 `invalid_transition`, 429 (`RN-FAM-UNIT-66`) |
 
 `POST` cuerpo: `{ "reason": "resolucion_judicial" }`. Sin campo de texto libre a propósito (`RN-FAM-UNIT-36`): el detalle va a §2.6. Para leer vínculos revocados con su `revocation` hace falta además `revocacion_tutor.leer` (filtro `status=revocado` de `GET /guardian-links`).
 
