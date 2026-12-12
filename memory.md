@@ -23,6 +23,8 @@
 
 
 
+**Siguiente paso (cierre de sesión 2026-12-12)**: `develop`=`fe8f67b`, limpio y sin PR de Renovate abiertos. Orden propuesto: (1) el usuario responde las dos confirmaciones jurídicas de `1.14c` (abajo); (2) desplegar `develop` en staging (comando en «Otros pendientes»; reiniciar *workers* por #853); (3) decidir con el usuario el siguiente paso del plan (candidatos: `0.10g-a` si se resuelven `OPEN-090-13` a `-19`; `1.13` asistencia, con especificación aprobada). No encadenar pasos sin cierre previo.
+
 **Por confirmar con el usuario**: (1) una autorización de salida autónoma vuelve a valer sin firma nueva si el tutor revocado se restituye (`RN-PRL-24` (c); junto con la validación jurídica); (2) `GET /door/students` no devuelve alumnado sin unidad familiar ni vínculo.
 
 **#853** cerrado (PR #856, `be30b9c`); reiniciar *workers* al desplegar.
