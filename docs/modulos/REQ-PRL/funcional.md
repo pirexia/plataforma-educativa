@@ -290,7 +290,7 @@ La afirmación del plan («Dependencia cumplida: contratos `StudentDirectory`/`S
 | Caso | Comportamiento |
 |------|----------------|
 | Tutor que autorizó y después es revocado sobre ese alumno | La autorización queda **retirada** en la misma transacción (`RN-PRL-24` c, `1.14d-a`); la puerta responde el `422` genérico, sin revelar la revocación. Si se levanta la revocación, la autorización antigua **no vuelve** (sigue retirada, [DERIVADA ampliada, aprobada 2026-12-12]): hace falta una nueva firmada |
-| Tutor que autorizó pierde la representación legal o da de baja su vínculo | Ídem: retirada automática y definitiva (`RN-PRL-24` c) [DERIVADA, aprobada 2026-12-08; ampliada y aprobada 2026-12-12]; recuperar la representación después no la revive |
+| Tutor que autorizó pierde la representación legal, da de baja su vínculo o es dado de baja como tutor | Ídem: retirada automática y definitiva (`RN-PRL-24` c) [DERIVADA, aprobada 2026-12-08; ampliada y aprobada 2026-12-12]; recuperar la representación después no la revive |
 | Alumno que cumple la edad mínima mañana | Hoy `422`; mañana sale, sin tarea programada (evaluación en origen) |
 | Cambio de grupo o de etapa a mitad de curso | Cuenta la matrícula activa que cubre hoy (`StudentEnrollmentDirectory`) |
 | Alumno sin matrícula que cubra hoy (verano, día no lectivo) | No sale solo (`RN-PRL-24` d); sí puede salir con una persona de la lista (faceta de alumno viva, `OPEN-PRL-07` A) |

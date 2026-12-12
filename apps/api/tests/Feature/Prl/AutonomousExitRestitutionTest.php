@@ -115,3 +115,15 @@ test('CA-PRL-060 INV-003 INV-001: la retirada automática se audita, no toca la 
         ->and(count(Fam::audit($tenant, 'autonomous_exit_authorization', 'updated')))->toBe(1)
         ->and(json_encode(Fam::audit($tenant, 'autonomous_exit_authorization', 'updated')))->toContain('withdrawn_at');
 });
+
+test('CA-PRL-060 RN-FAM-UNIT-94: la baja del tutor retira la autorización que dio sus vínculos (motivo guardian_deleted) y la puerta la rechaza', function (): void {
+    $f = Prl::autonomousDoor('prl-rest-tutor');
+    ['tenant' => $tenant, 'admin' => $admin] = $f;
+    $old = Exits::registerExit($f)->assertCreated()->json('public_id');
+    Prl::autonomousExit($f)->assertCreated();
+
+    Fam::call($tenant, $admin, 'delete', "/guardians/{$f['guardian']}")->assertOk();
+
+    expect(restitutionRow($f, $old))->toBe(['status' => 'retirada', 'notes' => 'guardian_deleted', 'by' => $admin->id]);
+    restitutionRefused($f);
+});

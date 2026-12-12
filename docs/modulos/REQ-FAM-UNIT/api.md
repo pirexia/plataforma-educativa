@@ -126,7 +126,7 @@ Permisos completos en `permisos.md`. Errores comunes a todos (no se repiten): `4
 | `POST /guardians` | `familia.crear` | — | 201 | 422 `user_not_found`, `user_not_eligible`, `already_exists`, `family_unit_not_found` |
 | `GET /guardians/{public_id}` | `familia.leer` | sí | 200 | 404 |
 | `PATCH /guardians/{public_id}` | `familia.actualizar` | — | 200 | 404, 422 `not_editable` (el cuerpo no admite `family_unit`: un tutor no cambia de unidad; se da de baja y se crea de nuevo, `RN-FAM-UNIT-12`/`-14`; decidido por el usuario el 2026-10-26) |
-| `DELETE /guardians/{public_id}` | `familia.eliminar` | — | 200 con `{ "removed_links": n, "principal_cleared": bool }` (`RN-FAM-UNIT-12`) | 404, 409 `link.revoked_not_deletable` (algún vínculo `revocado` bloquea la baja entera, `RN-FAM-UNIT-39`) |
+| `DELETE /guardians/{public_id}` | `familia.eliminar` | — | 200 con `{ "removed_links": n, "principal_cleared": bool }` (`RN-FAM-UNIT-12`); retira las autorizaciones de salida autónoma vivas de sus vínculos (`RN-FAM-UNIT-94`) | 404, 409 `link.revoked_not_deletable` (algún vínculo `revocado` bloquea la baja entera, `RN-FAM-UNIT-39`) |
 
 `POST` cuerpo: `{ "user": "<public_id>", "family_unit": "<public_id>" }`. `user_not_eligible`: el usuario no está `pendiente` ni `activo` (`RN-FAM-UNIT-10`). Con ámbito `unidad_familiar`, el sujeto alcanza los tutores con vínculo activo con alguno de sus alumnos.
 

@@ -28,6 +28,7 @@ final class GuardianService
         private readonly ScopedQuery $scopedQuery,
         private readonly FamilyUnitService $units,
         private readonly PersonDirectory $people,
+        private readonly AutonomousExitWithdrawal $exitWithdrawal,
     ) {}
 
     /**
@@ -193,9 +194,9 @@ final class GuardianService
      *
      * @return array{removed_links: int, principal_cleared: bool}
      */
-    public function delete(string $publicId): array
+    public function delete(string $publicId, User $actor): array
     {
-        return DB::transaction(function () use ($publicId): array {
+        return DB::transaction(function () use ($publicId, $actor): array {
             // Issue #527: primero la fila del tutor, antes que sus vínculos, que es el orden de la puerta de `prl`
             // (`PickupListService::lockGrantRows`: `guardians` y después `guardian_student_links`); en el orden inverso, una
             // salida en curso y esta baja se esperaban mutuamente (`40P01`, 500). `FOR NO KEY UPDATE` (lo que ya tomaba el
@@ -206,6 +207,12 @@ final class GuardianService
             // Bloquea la unidad: la designación concurrente de este tutor como principal espera o ve la baja.
             $unit = FamilyUnit::query()->whereKey($guardian->family_unit_id)->lockForUpdate()->first();
 
+            // `1.14d-a`: autorización antes que vínculo (orden de la puerta): tutor → unidad → autorizaciones → vínculos.
+            $linkIds = $guardian->links()->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+            foreach ($linkIds as $linkId) {
+                $this->exitWithdrawal->lockLiveOfLink($linkId);
+            }
+
             $links = $guardian->links()->lockForUpdate()->get();
 
             // `RN-FAM-UNIT-39`: un vínculo revocado bloquea la baja del tutor (la revocación se levanta antes).
@@ -215,7 +222,9 @@ final class GuardianService
 
             $removed = 0;
 
+            // `RN-PRL-24` (c), `RN-FAM-UNIT-94`: la baja del tutor retira las autorizaciones de salida autónoma que dieron sus vínculos.
             foreach ($links as $link) {
+                $this->exitWithdrawal->retireLiveOfLink((int) $link->id, $actor, AutonomousExitWithdrawal::REASON_GUARDIAN_DELETED);
                 $link->delete();
                 $removed++;
             }

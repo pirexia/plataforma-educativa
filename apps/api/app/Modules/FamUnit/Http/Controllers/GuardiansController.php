@@ -57,8 +57,8 @@ class GuardiansController extends FamUnitController
         return new GuardianResource($service->update($publicId));
     }
 
-    public function destroy(string $publicId, GuardianService $service): JsonResponse
+    public function destroy(Request $request, string $publicId, GuardianService $service): JsonResponse
     {
-        return response()->json($service->delete($publicId));
+        return response()->json($service->delete($publicId, $this->actor($request)));
     }
 }
