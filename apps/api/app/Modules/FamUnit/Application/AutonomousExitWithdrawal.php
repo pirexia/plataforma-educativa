@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
  * REQ-PRL/funcional.md `RN-PRL-23` y `RN-PRL-24` (c) (`1.14d-a`): la única escritura de la retirada de una autorización de
  * salida autónoma. La usan la retirada explícita (`AutonomousExitAuthorizationService::withdraw`) y la **retirada automática**
  * que `GuardianLinkService` dispara, en su misma transacción, cuando un vínculo deja de valer para autorizar (revocación,
- * pérdida de la representación legal baja del vínculo o baja del tutor): la restitución posterior del vínculo no revive la autorización antigua.
+ * pérdida de la representación legal, baja del vínculo o baja del tutor): la restitución posterior del vínculo no revive la autorización antigua.
  * Sin dependencias de otros servicios, para que `GuardianLinkService` pueda usarla sin ciclo. El llamador abre la transacción.
  * La auditoría la hace el ciclo de vida del modelo (`INV-003`).
  */

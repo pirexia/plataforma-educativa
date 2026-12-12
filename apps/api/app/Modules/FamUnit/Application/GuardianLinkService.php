@@ -177,7 +177,9 @@ final class GuardianLinkService
             // `1.14d-a`: orden de bloqueo de la puerta (autorización antes que vínculo) si puede perderse la representación.
             if (($input['is_legal_guardian'] ?? null) === false) {
                 $probeId = GuardianStudentLink::query()->where('public_id', $publicId)->value('id');
-                $liveExits = $probeId === null ? null : $this->exitWithdrawal->lockLiveOfLink((int) $probeId);
+                if ($probeId !== null) {
+                    $this->exitWithdrawal->lockLiveOfLink((int) $probeId);
+                }
             }
 
             $link = GuardianStudentLink::query()->with('guardian')->where('public_id', $publicId)->lockForUpdate()->firstOrFail();
