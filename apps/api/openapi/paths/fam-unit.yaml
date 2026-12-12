@@ -625,7 +625,8 @@ paths:
         Quita la marca de contacto de emergencia en la misma transacción. `principal_cleared` indica que era el último
         vínculo activo del tutor principal con alumnos de su unidad y la unidad queda sin principal (RN-FAM-UNIT-38).
         `409 fam_unit.link.invalid_transition` si ya estaba revocado (sin `Idempotency-Key`: se interpreta como «ya estaba»).
-        Límite de 30 intentos por hora por centro y usuario (`429`, RN-FAM-UNIT-66).
+        Límite de 30 intentos por hora por centro y usuario (`429`, RN-FAM-UNIT-66). Retira, en la misma transacción, las
+        autorizaciones de salida autónoma vivas que dio ese vínculo (RN-FAM-UNIT-94, RN-PRL-24 c).
       tags: ['FamUnit / Vínculos']
       security: [{ SessionCookie: [] }]
       requestBody:
@@ -656,7 +657,8 @@ paths:
         Permiso `revocacion_tutor.eliminar`. Devuelve el vínculo `revocado` a `activo` (nueva resolución) y vacía motivo,
         fecha y autor de la revocación; el histórico de las dos transiciones queda en `audit_logs`. No devuelve la marca de
         contacto de emergencia. `409 fam_unit.link.invalid_transition` si no estaba revocado. Límite de 30 intentos por hora por centro y
-        usuario, con un cubo propio (`429`, RN-FAM-UNIT-66).
+        usuario, con un cubo propio (`429`, RN-FAM-UNIT-66). No revive las autorizaciones de salida autónoma retiradas por la
+        revocación (RN-FAM-UNIT-94): hace falta una nueva.
       tags: ['FamUnit / Vínculos']
       security: [{ SessionCookie: [] }]
       responses:

@@ -55,6 +55,7 @@ test.describe('E2E-1c-1 (REQ-FAM-UNIT-005, REQ-PRL-004): salida autónoma contra
   let guardianPerson = ''
   let text = ''
   let authorization = ''
+  let olderLink = ''
   let movement = ''
 
   test.beforeAll(async () => {
@@ -107,12 +108,16 @@ test.describe('E2E-1c-1 (REQ-FAM-UNIT-005, REQ-PRL-004): salida autónoma contra
     ).public_id as string
 
     for (const student of [older, younger, infant]) {
-      await admin.json('POST', 'guardian-links', 201, {
+      const link = await admin.json('POST', 'guardian-links', 201, {
         guardian,
         student_person: student,
         relationship: 'madre',
         is_legal_guardian: true,
       })
+
+      if (student === older) {
+        olderLink = link.public_id as string
+      }
     }
 
     text = (
@@ -123,7 +128,10 @@ test.describe('E2E-1c-1 (REQ-FAM-UNIT-005, REQ-PRL-004): salida autónoma contra
       })
     ).public_id as string
     await admin.json('POST', `terms-versions/${text}/publish`, 200)
-    await admin.json('PUT', 'autonomous-exit-age-rules', 200, { stage: 'primaria', min_age_years: 10 })
+    await admin.json('PUT', 'autonomous-exit-age-rules', 200, {
+      stage: 'primaria',
+      min_age_years: 10,
+    })
 
     // Sin autorización nadie sale solo.
     expect(await allowed(older)).toBe(false)
@@ -233,12 +241,66 @@ test.describe('E2E-1c-1 (REQ-FAM-UNIT-005, REQ-PRL-004): salida autónoma contra
     })
   })
 
+  test('CA-PRL-060 RN-PRL-24 (1.14d-a): revocar al tutor retira la autorización y levantar la revocación NO la revive: la puerta rechaza hasta firmar una nueva', async () => {
+    const created = await secretaria.json(
+      'POST',
+      'autonomous-exit-authorizations',
+      201,
+      authorize(older),
+    )
+    const previous = created.public_id as string
+    expect(await allowed(older)).toBe(true)
+
+    await admin.json('POST', `guardian-links/${olderLink}/revocation`, 200, {
+      reason: 'resolucion_judicial',
+    })
+    const retired = await secretaria.json('GET', `autonomous-exit-authorizations/${previous}`, 200)
+    expect(retired.status).toBe('retirada')
+    expect(retired.withdrawn_at).toEqual(expect.any(String))
+    expect(await allowed(older)).toBe(false)
+    const refusedWhileRevoked = await conserje.json(
+      'POST',
+      'student-movements',
+      422,
+      autonomousExit(older),
+    )
+
+    // Restitución: el vínculo vuelve a estar activo, con representación legal, pero la autorización antigua no vuelve.
+    const lifted = await admin.json('DELETE', `guardian-links/${olderLink}/revocation`, 200)
+    expect(lifted.status).toBe('activo')
+    expect(
+      (await secretaria.json('GET', `autonomous-exit-authorizations/${previous}`, 200)).status,
+    ).toBe('retirada')
+    expect(await allowed(older)).toBe(false)
+    const refusedAfterLift = await conserje.json(
+      'POST',
+      'student-movements',
+      422,
+      autonomousExit(older),
+    )
+    expect(refusedAfterLift.errors.exit_mode[0].code).toBe(NOT_AUTHORIZED)
+    expect(stableProblem(refusedAfterLift)).toEqual(stableProblem(refusedWhileRevoked))
+
+    // Una autorización nueva, firmada tras la restitución, sí vale.
+    const renewed = await secretaria.json(
+      'POST',
+      'autonomous-exit-authorizations',
+      201,
+      authorize(older),
+    )
+    expect(renewed.public_id).not.toBe(previous)
+    expect(await allowed(older)).toBe(true)
+    const exit = await conserje.json('POST', 'student-movements', 201, autonomousExit(older))
+    expect(exit.autonomous_exit_authorization).toBe(renewed.public_id)
+  })
+
   test('CA-PRL-050 INV-001: otro centro no ve ni cambia las autorizaciones, las reglas, el alumnado ni las salidas de este', async () => {
     expect((await adminB.json('GET', 'autonomous-exit-authorizations', 200)).data).toEqual([])
     expect((await adminB.json('GET', 'autonomous-exit-age-rules', 200)).data).toEqual([])
     await adminB.json('GET', `autonomous-exit-authorizations/${authorization}`, 404)
     await adminB.json('POST', `autonomous-exit-authorizations/${authorization}/withdrawal`, 404, {})
-    const rule = (await admin.json('GET', 'autonomous-exit-age-rules', 200)).data[0].public_id as string
+    const rule = (await admin.json('GET', 'autonomous-exit-age-rules', 200)).data[0]
+      .public_id as string
     await adminB.json('DELETE', `autonomous-exit-age-rules/${rule}`, 404)
 
     await conserjeB.json('GET', `student-movements/${movement}`, 404)

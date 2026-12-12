@@ -39,6 +39,7 @@ final class GuardianLinkService
         private readonly FamilyUnitService $units,
         private readonly PersonDirectory $people,
         private readonly PermissionResolver $permissions,
+        private readonly AutonomousExitWithdrawal $exitWithdrawal,
     ) {}
 
     /**
@@ -173,7 +174,14 @@ final class GuardianLinkService
     public function update(string $publicId, array $input, User $actor): GuardianStudentLink
     {
         return $this->inTransaction(function () use ($publicId, $input, $actor): GuardianStudentLink {
+            // `1.14d-a`: orden de bloqueo de la puerta (autorización antes que vínculo) si puede perderse la representación.
+            if (($input['is_legal_guardian'] ?? null) === false) {
+                $probeId = GuardianStudentLink::query()->where('public_id', $publicId)->value('id');
+                $liveExits = $probeId === null ? null : $this->exitWithdrawal->lockLiveOfLink((int) $probeId);
+            }
+
             $link = GuardianStudentLink::query()->with('guardian')->where('public_id', $publicId)->lockForUpdate()->firstOrFail();
+            $wasLegal = (bool) $link->is_legal_guardian;
 
             foreach (['relationship', 'access_level'] as $field) {
                 if (array_key_exists($field, $input)) {
@@ -205,20 +213,36 @@ final class GuardianLinkService
 
             $link->save();
 
+            // `RN-PRL-24` (c), `1.14d-a`: perder la representación legal retira, en la misma transacción, las autorizaciones de
+            // salida autónoma que ese tutor dio; recuperarla después no las revive.
+            if ($wasLegal && ! (bool) $link->is_legal_guardian) {
+                $this->exitWithdrawal->retireLiveOfLink((int) $link->id, $actor, AutonomousExitWithdrawal::REASON_LEGAL_REPRESENTATION_LOST);
+            }
+
             return $link;
         });
     }
 
     /** `RN-FAM-UNIT-04`: baja lógica del vínculo (no judicial); `409 revoked_not_deletable` si está revocado (`RN-FAM-UNIT-39`). */
-    public function delete(string $publicId): void
+    public function delete(string $publicId, User $actor): void
     {
-        DB::transaction(function () use ($publicId): void {
+        DB::transaction(function () use ($publicId, $actor): void {
+            // `1.14d-a`: autorización antes que vínculo (orden de la puerta).
+            $probeId = GuardianStudentLink::query()->where('public_id', $publicId)->value('id');
+
+            if ($probeId !== null) {
+                $this->exitWithdrawal->lockLiveOfLink((int) $probeId);
+            }
+
             $link = GuardianStudentLink::query()->where('public_id', $publicId)->lockForUpdate()->firstOrFail();
 
             // `RN-FAM-UNIT-39`: un vínculo revocado solo se levanta por su recurso, nunca se da de baja.
             if ($link->status === 'revocado') {
                 throw FamUnitErrors::conflict('status', 'fam_unit.link.revoked_not_deletable');
             }
+
+            // `RN-PRL-24` (c), `1.14d-a`: la baja del vínculo retira las autorizaciones de salida autónoma que dio.
+            $this->exitWithdrawal->retireLiveOfLink((int) $link->id, $actor, AutonomousExitWithdrawal::REASON_LINK_DELETED);
 
             $link->delete();
         });
@@ -243,6 +267,9 @@ final class GuardianLinkService
             $guardian = $this->guardians->lockShared((int) $probe->guardian_id);
             $this->units->lockForWrite((int) $guardian->family_unit_id);
 
+            // `1.14d-a`: autorización antes que vínculo (orden de la puerta).
+            $this->exitWithdrawal->lockLiveOfLink((int) $probe->id);
+
             $link = GuardianStudentLink::query()->with('guardian')->where('public_id', $publicId)->lockForUpdate()->firstOrFail();
 
             if ($link->status !== 'activo') {
@@ -255,6 +282,10 @@ final class GuardianLinkService
             $link->revoked_by = $actor->id;
             $link->is_emergency_contact = false;
             $link->save();
+
+            // `RN-PRL-24` (c), `1.14d-a`: la revocación retira las autorizaciones de salida autónoma que dio ese tutor; levantar
+            // la revocación después no las revive (hace falta una nueva).
+            $this->exitWithdrawal->retireLiveOfLink((int) $link->id, $actor, AutonomousExitWithdrawal::REASON_LINK_REVOKED);
 
             $cleared = $this->units->clearPrincipalIfOrphaned((int) $link->guardian_id, (int) $link->student_person_id);
 

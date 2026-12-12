@@ -147,7 +147,7 @@ final class PickupListService
      *
      * Toda transición que saca a la persona de la lista es un `UPDATE` de una de esas filas (retirada, baja lógica, revocación):
      * ninguna se produce por un `INSERT` (los vínculos solo se crean `activo`; `GuardianLinkService::create()`). Las filas
-     * **no vivas** no se bloquean: no hay ninguna ruta que restaure una baja (comprobado en `1.14b-d1`). El efecto de un bloqueo
+     * **no vivas** no se bloquean: ninguna ruta restaura una baja lógica, y `GuardianLinkService::lift()` solo devuelve a `activo` un vínculo `revocado`, que sí se bloquea (comprobado en `1.14b-d1`). El efecto de un bloqueo
      * no es observable por los datos: solo hace esperar a un escritor concurrente. Necesita transacción abierta.
      */
     public function lockGrantRows(int $personId, int $studentPersonId): void
