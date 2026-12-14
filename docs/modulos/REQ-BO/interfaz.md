@@ -3,7 +3,7 @@
 | Campo | Valor |
 |-------|-------|
 | Paso | `1.6f` de `PLAN-IMPLEMENTACION.md` (añadido el 2026-12-12 por decisión del usuario) |
-| Estado | **BORRADOR, pendiente de aprobación del usuario.** No se implementa nada hasta que se aprueben este documento y las `OPEN-BO-UI-NN` de §8 |
+| Estado | **APROBADA por el usuario el 2026-12-14**, con las diez `OPEN-BO-UI-NN` de §8 resueltas en su opción A (recomendada). `OPEN-BO-UI-01` exige ADR antes de `1.6f-a` |
 | Requisitos | `REQ-BO-001`, `-002`, `-004` (reducido), `-005` (puntos 1-2), `-006` (reducido), `-007`. Los mismos que `1.6`-`1.6e`; **esta especificación no añade requisitos funcionales** |
 | Depende de | API `/api/platform/v1` de `1.6`-`1.6e` (**implementada**, 53 rutas en `apps/api/app/Modules/Backoffice/Http/routes.php`); `ADR-046 §4.1` y `§4.6`; `ADR-088` (**PROPUESTA**, ver §2.4); `ADR-052`/`ADR-064` y `docs/design-system.md §22`; `ADR-054` (tablas); `ADR-025`/`ADR-038` |
 | **Clasificación del paso** | **crítico** (§7) |
@@ -294,6 +294,8 @@ No hay matriz nueva: la UI aplica la de `permisos.md §4` sin cambiarla. Cada ac
 ---
 
 ## 8. Preguntas abiertas
+
+> **Resueltas el 2026-12-14**: el usuario aprobó la opción A (recomendada) de `OPEN-BO-UI-01` a `-10`. Las demás opciones quedan como registro. Pendiente derivado: ADR de reutilización de componentes (`OPEN-BO-UI-01`), a cargo de `architect` antes del primer tramo de `1.6f-a`.
 
 Opción recomendada, la primera. No se resuelve ninguna aquí.
 
