@@ -6,12 +6,12 @@ los ficheros del disco, se niega a enviar secretos, llama a la API compatible co
 y devuelve solo la respuesta. Así el contenido no pasa por el contexto de Claude.
 
 Uso:
-  nemotron-ask -q "pregunta" [--model super|lightning] [--max-bytes N] [--dry-run] ruta... [-]
+  nemotron-ask -q "pregunta" [--model ultra|lightning] [--max-bytes N] [--dry-run] ruta... [-]
   "-" lee además la entrada estándar (p. ej. un log: `podman logs x 2>&1 | tail -n 2000 | nemotron-ask -q ... -`).
 
 Variables de entorno:
   NVIDIA_API_KEY          clave de build.nvidia.com (obligatoria salvo --dry-run). Nunca en el repositorio.
-  NEMOTRON_MODEL_SUPER    id del modelo grande (por defecto nvidia/nemotron-3-super-120b-a12b)
+  NEMOTRON_MODEL_ULTRA    id del modelo grande (por defecto nvidia/nemotron-3-ultra-550b-a55b)
   NEMOTRON_MODEL_LIGHTNING id del modelo rápido (por defecto nvidia/nemotron-3.5-lightning-30b-a3b)
   NEMOTRON_BASE_URL       por defecto https://integrate.api.nvidia.com/v1
 
@@ -29,7 +29,8 @@ import urllib.error
 import urllib.request
 
 MODELS = {
-    "super": os.environ.get("NEMOTRON_MODEL_SUPER", "nvidia/nemotron-3-super-120b-a12b"),
+    # nemotron-3-super-120b-a12b se retiró el 2026-10-03 (HTTP 410); ultra es el grande de texto disponible.
+    "ultra": os.environ.get("NEMOTRON_MODEL_ULTRA", "nvidia/nemotron-3-ultra-550b-a55b"),
     "lightning": os.environ.get("NEMOTRON_MODEL_LIGHTNING", "nvidia/nemotron-3.5-lightning-30b-a3b"),
 }
 BASE_URL = os.environ.get("NEMOTRON_BASE_URL", "https://integrate.api.nvidia.com/v1").rstrip("/")
@@ -163,9 +164,9 @@ def call_api(model, messages, max_tokens, timeout):
 def main():
     ap = argparse.ArgumentParser(prog="nemotron-ask", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-q", "--question", required=True)
-    ap.add_argument("--model", choices=sorted(MODELS), default="super")
+    ap.add_argument("--model", choices=sorted(MODELS), default="ultra")
     ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
-    ap.add_argument("--max-tokens", type=int, default=4096)
+    ap.add_argument("--max-tokens", type=int, default=16384)  # incluye el razonamiento del modelo
     ap.add_argument("--timeout", type=int, default=300)
     ap.add_argument("--dry-run", action="store_true", help="comprueba filtros y tamaño sin llamar a la API")
     ap.add_argument("paths", nargs="+")
@@ -194,6 +195,9 @@ def main():
             raise TypeError
     except (KeyError, IndexError, TypeError, AttributeError):
         fail(5, f"respuesta inesperada de la API: {json.dumps(data)[:300]}")
+    if not answer.strip():
+        reason = data["choices"][0].get("finish_reason")
+        fail(5, f"respuesta vacía (finish_reason={reason}); si es 'length', sube --max-tokens. Sigue sin Nemotron.")
     usage = data.get("usage", {})
     print(answer.strip())
     print(

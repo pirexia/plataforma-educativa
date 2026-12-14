@@ -27,7 +27,7 @@ infra/tools/nemotron-ask -q "¿Qué hace X y dónde se valida Y? Cita fichero:l�
 gh run view <id> --log-failed | tail -n 3000 | infra/tools/nemotron-ask --model lightning -q "Causa probable del fallo y líneas clave" -
 ```
 
-- `--model super` (por defecto) para análisis y opinión; `--model lightning` para resúmenes y triaje rápidos.
+- `--model ultra` (por defecto, `nemotron-3-ultra-550b-a55b`, ~15 s) para análisis y opinión; `--model lightning` para resúmenes y triaje rápidos. Los números de línea que cite son aproximados: compruébalos.
 - Pide respuestas concretas y cortas, con fichero y línea. La respuesta entra en tu contexto.
 - Pasa cada fichero una sola vez, y acota la entrada con `tail` o `sed -n` antes de enviarla.
 
