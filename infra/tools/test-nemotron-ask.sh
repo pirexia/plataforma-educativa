@@ -3,12 +3,13 @@
 # Uso: infra/tools/test-nemotron-ask.sh  · Sale con código distinto de 0 si algún caso falla.
 set -u
 tool="$(cd "$(dirname "$0")" && pwd)/nemotron-ask"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+# Los ficheros de prueba viven dentro del repositorio (el guion rechaza lo de fuera); se borran al salir.
+tmp="$(mktemp -d "$(dirname "$tool")/.test-tmp.XXXXXX")"; out="$(mktemp -d)"; trap 'rm -rf "$tmp" "$out"' EXIT
 fail=0; total=0
 check() { # descripción código_esperado orden...
   local desc="$1" want="$2"; shift 2; total=$((total+1))
-  "$@" >/dev/null 2>"$tmp/err"; local got=$?
-  if [ "$got" = "$want" ]; then echo "ok   $desc"; else echo "FAIL $desc (esperado $want, obtenido $got): $(head -c 200 "$tmp/err")"; fail=$((fail+1)); fi
+  "$@" >/dev/null 2>"$out/err"; local got=$?
+  if [ "$got" = "$want" ]; then echo "ok   $desc"; else echo "FAIL $desc (esperado $want, obtenido $got): $(head -c 200 "$out/err")"; fail=$((fail+1)); fi
 }
 printf 'function a() { return 1; }\n' > "$tmp/ok.php"
 printf 'APP_KEY=base64:%s\n' "$(printf 'x%.0s' {1..40})" > "$tmp/config.txt"
@@ -36,6 +37,8 @@ check "secreto por stdin rechazado"          3 bash -c "cat '$tmp/vars.txt' | '$
 ln -s "$tmp/.env" "$tmp/inocente.txt"
 check "enlace simbólico a .env rechazado"    3 "$tool" --dry-run -q x "$tmp/inocente.txt"
 check "secreto en la pregunta rechazado"     3 "$tool" --dry-run -q "resume nvapi-$(printf 'B%.0s' {1..30})" "$tmp/ok.php"
+printf 'x\n' > "$out/fuera.txt"
+check "fichero fuera del repositorio rechazado" 3 "$tool" --dry-run -q x "$out/fuera.txt"
 check "tamaño excesivo rechazado"            3 "$tool" --dry-run -q x "$tmp/big.txt"
 check "fichero inexistente"                  2 "$tool" --dry-run -q x "$tmp/no-existe.php"
 check "sin clave de API"                     4 env -u NVIDIA_API_KEY "$tool" -q x "$tmp/ok.php"

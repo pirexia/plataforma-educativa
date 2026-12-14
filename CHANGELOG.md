@@ -8,7 +8,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ## 2026-12-14 · `chore(proceso)`: Nemotron como lector auxiliar y autonomía de GitHub [ADR-093]
 
-- `ADR-093` (`ACEPTADA`): `infra/tools/nemotron-ask` consulta Nemotron (NVIDIA, gratuito) sobre ficheros o logs que lee él mismo, rechaza rutas y contenidos con secretos y devuelve una pista de solo lectura. Pruebas sin red en `infra/tools/test-nemotron-ask.sh` (18/18, incluidos enlaces simbólicos y secretos en la pregunta). Skill `consulta-nemotron`, línea en `CLAUDE.md §2` (2.22.0), fila en `asignacion-de-modelos` y piloto con métricas hasta el 2026-12-28. Se descartan el MCP, Copilot Free como nivel propio y Codex como implementador.
+- `ADR-093` (`ACEPTADA`): `infra/tools/nemotron-ask` consulta Nemotron (NVIDIA, gratuito) sobre ficheros o logs que lee él mismo, rechaza rutas y contenidos con secretos y devuelve una pista de solo lectura. Pruebas sin red en `infra/tools/test-nemotron-ask.sh` (19/19, incluidos enlaces simbólicos, secretos en la pregunta y ficheros fuera del repositorio). Skill `consulta-nemotron`, línea en `CLAUDE.md §2` (2.22.0), fila en `asignacion-de-modelos` y piloto con métricas hasta el 2026-12-28. Se descartan el MCP, Copilot Free como nivel propio y Codex como implementador.
 - `.claude/settings.json`: `gh`, `git push` y `git merge` y el MCP de GitHub dejan de pedir confirmación (decisión del usuario, 2026-12-14). Siguen prohibidos el *push* forzado, `reset --hard` y el borrado del repositorio, y el gancho de ramas protegidas no cambia.
 
 ## 2026-12-12 · `1.14d-a`: la restitución del tutor no revive la salida autónoma [REQ-PRL-004, REQ-FAM-UNIT-005]

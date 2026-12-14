@@ -27,7 +27,7 @@ Opción 2.
 
 1. **Interfaz propia** (`RNF-MANT-007`): `infra/tools/nemotron-ask`. Recibe rutas (o la entrada estándar) y una pregunta, lee los ficheros él mismo y devuelve solo la respuesta. No usa dependencias: solo la biblioteca estándar de Python 3.
 2. **Solo lectura y solo como pista.** Nemotron resume, tría y opina. Lo que diga se verifica antes de actuar. No escribe ficheros, no sustituye a ningún revisor obligatorio (`security-reviewer`, `db-reviewer`, `doc-reviewer`, Codex) ni a `verificador`.
-3. **Barreras de datos** en el propio guion, que tienen sus pruebas en `infra/tools/test-nemotron-ask.sh`:
+3. **Barreras de datos** en el propio guion, que tienen sus pruebas en `infra/tools/test-nemotron-ask.sh`. Solo admite ficheros dentro del repositorio, con los enlaces simbólicos resueltos; lo de fuera entra por la entrada estándar y es responsabilidad de quien llama:
    - Rechaza por ruta `.env*`, claves y certificados, `secrets/`, `backups/`, `storage/app` y `storage/framework`, volcados y comprimidos.
    - Rechaza por contenido las claves privadas, `APP_KEY`, credenciales en formato `.env` y los tokens de GitHub, NVIDIA, AWS y Slack, además de los JWT.
    - Tiene un tope de tamaño.

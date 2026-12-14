@@ -33,6 +33,9 @@ MODELS = {
     "lightning": os.environ.get("NEMOTRON_MODEL_LIGHTNING", "nvidia/nemotron-3.5-lightning-30b-a3b"),
 }
 BASE_URL = os.environ.get("NEMOTRON_BASE_URL", "https://integrate.api.nvidia.com/v1").rstrip("/")
+# Solo ficheros dentro del repositorio (código público y salidas de REQ-SEED); lo de fuera, por stdin y bajo
+# responsabilidad de quien llama (skill consulta-nemotron).
+REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", ".."))
 DEFAULT_MAX_BYTES = 400_000  # ~100 k tokens; por encima, trocear o resumir antes
 
 # Rutas que nunca salen de la máquina (se comparan con el nombre y con la ruta completa).
@@ -102,7 +105,9 @@ def read_inputs(paths):
             label = "<stdin>"
         else:
             real = os.path.realpath(p)
-            why = path_forbidden(p) or path_forbidden(real)
+            if os.path.commonpath([real, REPO_ROOT]) != REPO_ROOT:
+                fail(3, f"rechazado: {p} está fuera del repositorio ({REPO_ROOT}).")
+            why = path_forbidden(p) or path_forbidden(os.path.relpath(real, REPO_ROOT))
             if why:
                 fail(3, f"rechazado: {p} coincide con la lista de exclusión ({why}).")
             if not os.path.isfile(p):
