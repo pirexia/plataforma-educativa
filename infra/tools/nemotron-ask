@@ -101,7 +101,8 @@ def read_inputs(paths):
             text = sys.stdin.read()
             label = "<stdin>"
         else:
-            why = path_forbidden(p)
+            real = os.path.realpath(p)
+            why = path_forbidden(p) or path_forbidden(real)
             if why:
                 fail(3, f"rechazado: {p} coincide con la lista de exclusión ({why}).")
             if not os.path.isfile(p):
@@ -140,7 +141,11 @@ def call_api(model, messages, max_tokens, timeout):
             time.sleep(delay)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read())
+                raw = resp.read()
+            try:
+                return json.loads(raw)
+            except ValueError:
+                fail(5, f"respuesta no JSON de la API: {raw[:300].decode(errors='replace')}")
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}"
             if e.code not in (429, 500, 502, 503, 504):
@@ -161,6 +166,7 @@ def main():
     ap.add_argument("paths", nargs="+")
     a = ap.parse_args()
 
+    scan_secrets("la pregunta", a.question)
     chunks = read_inputs(a.paths)
     material = "\n\n".join(f"===== {label} =====\n{text}" for label, text in chunks)
     size = len(material.encode())
@@ -178,8 +184,10 @@ def main():
     ]
     data = call_api(model, messages, a.max_tokens, a.timeout)
     try:
-        answer = data["choices"][0]["message"].get("content") or ""
-    except (KeyError, IndexError):
+        answer = data["choices"][0]["message"]["content"] or ""
+        if not isinstance(answer, str):
+            raise TypeError
+    except (KeyError, IndexError, TypeError, AttributeError):
         fail(5, f"respuesta inesperada de la API: {json.dumps(data)[:300]}")
     usage = data.get("usage", {})
     print(answer.strip())
