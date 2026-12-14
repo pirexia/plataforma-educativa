@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""nemotron-ask: consulta de solo lectura a Nemotron (NVIDIA API Catalog) sobre ficheros locales.
+
+Interfaz propia (RNF-MANT-007, ADR-093): Claude la invoca con rutas y una pregunta; el guion lee
+los ficheros del disco, se niega a enviar secretos, llama a la API compatible con OpenAI de NVIDIA
+y devuelve solo la respuesta. Así el contenido no pasa por el contexto de Claude.
+
+Uso:
+  nemotron-ask -q "pregunta" [--model super|lightning] [--max-bytes N] [--dry-run] ruta... [-]
+  "-" lee además la entrada estándar (p. ej. un log: `podman logs x 2>&1 | tail -n 2000 | nemotron-ask -q ... -`).
+
+Variables de entorno:
+  NVIDIA_API_KEY          clave de build.nvidia.com (obligatoria salvo --dry-run). Nunca en el repositorio.
+  NEMOTRON_MODEL_SUPER    id del modelo grande (por defecto nvidia/nemotron-3-super-120b-a12b)
+  NEMOTRON_MODEL_LIGHTNING id del modelo rápido (por defecto nvidia/nemotron-3.5-lightning-30b-a3b)
+  NEMOTRON_BASE_URL       por defecto https://integrate.api.nvidia.com/v1
+
+Códigos de salida: 0 bien · 2 uso · 3 rechazo por posible secreto o tamaño · 4 falta la clave · 5 fallo de la API.
+En stderr deja una línea `nemotron-ask: modelo=… ficheros=… bytes=… tokens_in=… tokens_out=…` para las métricas.
+"""
+import argparse
+import fnmatch
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+MODELS = {
+    "super": os.environ.get("NEMOTRON_MODEL_SUPER", "nvidia/nemotron-3-super-120b-a12b"),
+    "lightning": os.environ.get("NEMOTRON_MODEL_LIGHTNING", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+}
+BASE_URL = os.environ.get("NEMOTRON_BASE_URL", "https://integrate.api.nvidia.com/v1").rstrip("/")
+DEFAULT_MAX_BYTES = 400_000  # ~100 k tokens; por encima, trocear o resumir antes
+
+# Rutas que nunca salen de la máquina (se comparan con el nombre y con la ruta completa).
+FORBIDDEN_PATH_GLOBS = [
+    ".env", ".env.*", "*.env", "*.pem", "*.key", "*.p12", "*.pfx", "*.crt", "id_rsa*", "id_ed25519*",
+    "*secret*", "*secrets*", "*credential*", "auth.json", ".claude.json", ".netrc", ".npmrc", ".pgpass",
+    "*.sql", "*.dump", "*.sqlite", "*.sqlite3", "*.db", "*.tar*", "*.zip", "*.gz",
+]
+FORBIDDEN_DIR_PARTS = {"secrets", ".ssh", ".gnupg", "backups"}
+FORBIDDEN_SUBPATHS = ["storage/app", "storage/framework"]  # ficheros subidos y sesiones; storage/logs sí se admite
+
+# Contenido que delata un secreto o un volcado. Ante la duda, se rechaza.
+SECRET_PATTERNS = [
+    (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "clave privada"),
+    (r"\bAPP_KEY=base64:[A-Za-z0-9+/=]{20,}", "APP_KEY de Laravel"),
+    (r"\b(?:DB|REDIS|MAIL|AWS|S3|GARAGE)_[A-Z_]*(?:PASSWORD|SECRET|KEY)\s*=\s*\S{6,}", "credencial en formato .env"),
+    (r"\bgh[pousr]_[A-Za-z0-9]{30,}", "token de GitHub"),
+    (r"\bgithub_pat_[A-Za-z0-9_]{30,}", "token de GitHub"),
+    (r"\bsk-[A-Za-z0-9_-]{20,}", "clave de API tipo sk-"),
+    (r"\bnvapi-[A-Za-z0-9_-]{20,}", "clave de NVIDIA"),
+    (r"\bAKIA[0-9A-Z]{16}\b", "clave de AWS"),
+    (r"\bxox[abpr]-[A-Za-z0-9-]{10,}", "token de Slack"),
+    (r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "JWT"),
+]
+
+SYSTEM_PROMPT = (
+    "Eres un asistente técnico de solo lectura para un SaaS educativo multi-tenant (Laravel, Vue 3 + "
+    "TypeScript, PostgreSQL). Responde en español, de forma concreta y breve. Cita fichero y línea "
+    "cuando señales algo. Si el material no basta para responder, dilo; no inventes. Tu respuesta es "
+    "una pista que otro agente verificará, no una conclusión."
+)
+
+
+def fail(code, msg):
+    print(f"nemotron-ask: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def path_forbidden(path):
+    norm = os.path.normpath(path)
+    name = os.path.basename(norm).lower()
+    for g in FORBIDDEN_PATH_GLOBS:
+        if fnmatch.fnmatch(name, g):
+            return g
+    parts = {p.lower() for p in norm.split(os.sep)}
+    hit = parts & FORBIDDEN_DIR_PARTS
+    if hit:
+        return f"directorio {sorted(hit)[0]}/"
+    unix = norm.replace(os.sep, "/").lower()
+    for sub in FORBIDDEN_SUBPATHS:
+        if f"/{sub}/" in f"/{unix}" or unix.startswith(sub + "/"):
+            return sub + "/"
+    return None
+
+
+def scan_secrets(label, text):
+    for pat, what in SECRET_PATTERNS:
+        if re.search(pat, text):
+            fail(3, f"rechazado: {label} parece contener {what}. Recorta o enmascara antes de enviarlo.")
+
+
+def read_inputs(paths):
+    chunks = []
+    for p in paths:
+        if p == "-":
+            text = sys.stdin.read()
+            label = "<stdin>"
+        else:
+            why = path_forbidden(p)
+            if why:
+                fail(3, f"rechazado: {p} coincide con la lista de exclusión ({why}).")
+            if not os.path.isfile(p):
+                fail(2, f"no existe o no es un fichero: {p}")
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    text = fh.read()
+            except UnicodeDecodeError:
+                fail(3, f"rechazado: {p} no es texto UTF-8.")
+            label = p
+        scan_secrets(label, text)
+        chunks.append((label, text))
+    return chunks
+
+
+def call_api(model, messages, max_tokens, timeout):
+    key = os.environ.get("NVIDIA_API_KEY")
+    if not key:
+        fail(4, "falta NVIDIA_API_KEY en el entorno (créala en build.nvidia.com; nunca en el repositorio).")
+    body = json.dumps({
+        "model": model,
+        "messages": messages,
+        "temperature": 0.2,
+        "max_tokens": max_tokens,
+        "stream": False,
+    }).encode()
+    req = urllib.request.Request(
+        f"{BASE_URL}/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"},
+    )
+    delays = [0, 5, 20, 60]
+    last = ""
+    for attempt, delay in enumerate(delays):
+        if delay:
+            time.sleep(delay)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read())
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}"
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = f"red: {e}"
+    fail(5, f"la API falló ({last}). Sigue sin Nemotron.")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="nemotron-ask", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-q", "--question", required=True)
+    ap.add_argument("--model", choices=sorted(MODELS), default="super")
+    ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    ap.add_argument("--max-tokens", type=int, default=4096)
+    ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--dry-run", action="store_true", help="comprueba filtros y tamaño sin llamar a la API")
+    ap.add_argument("paths", nargs="+")
+    a = ap.parse_args()
+
+    chunks = read_inputs(a.paths)
+    material = "\n\n".join(f"===== {label} =====\n{text}" for label, text in chunks)
+    size = len(material.encode())
+    if size > a.max_bytes:
+        fail(3, f"rechazado: {size} bytes superan --max-bytes {a.max_bytes}. Acota con tail/sed o parte la consulta.")
+
+    model = MODELS[a.model]
+    if a.dry_run:
+        print(f"nemotron-ask: dry-run correcto · modelo={model} ficheros={len(chunks)} bytes={size}")
+        return
+
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": f"{a.question}\n\nMaterial:\n{material}"},
+    ]
+    data = call_api(model, messages, a.max_tokens, a.timeout)
+    try:
+        answer = data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError):
+        fail(5, f"respuesta inesperada de la API: {json.dumps(data)[:300]}")
+    usage = data.get("usage", {})
+    print(answer.strip())
+    print(
+        f"nemotron-ask: modelo={model} ficheros={len(chunks)} bytes={size} "
+        f"tokens_in={usage.get('prompt_tokens', '?')} tokens_out={usage.get('completion_tokens', '?')}",
+        file=sys.stderr,
+    )
+
+
+if __name__ == "__main__":
+    main()
