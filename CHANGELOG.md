@@ -6,6 +6,11 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-14 · `fix(proceso)`: `nemotron-ask` usa Nemotron 3 Ultra [ADR-093]
+
+- La primera prueba contra la API real mostró que `nemotron-3-super-120b-a12b` se retiró el 2026-10-03 (HTTP 410). El modelo grande pasa a ser `nvidia/nemotron-3-ultra-550b-a55b` (`--model ultra`, ~15 s en un fichero de 9 KB); `lightning` sigue igual. Se descartó `nemotron-3.5-super-vl-120b-a12b`, que gastó todo el tope en razonamiento y devolvió una respuesta vacía.
+- Una respuesta vacía sale ahora con código 5 en vez de 0, y el tope por defecto sube a 16 384 tokens, porque incluye el razonamiento. `ADR-093` no cambia: su decisión no depende del modelo concreto.
+
 ## 2026-12-14 · `chore(proceso)`: Nemotron como lector auxiliar y autonomía de GitHub [ADR-093]
 
 - `ADR-093` (`ACEPTADA`): `infra/tools/nemotron-ask` consulta Nemotron (NVIDIA, gratuito) sobre ficheros o logs que lee él mismo, rechaza rutas y contenidos con secretos y devuelve una pista de solo lectura. Pruebas sin red en `infra/tools/test-nemotron-ask.sh` (19/19, incluidos enlaces simbólicos, secretos en la pregunta y ficheros fuera del repositorio). Skill `consulta-nemotron`, línea en `CLAUDE.md §2` (2.22.0), fila en `asignacion-de-modelos` y piloto con métricas hasta el 2026-12-28. Se descartan el MCP, Copilot Free como nivel propio y Codex como implementador.

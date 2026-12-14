@@ -3,6 +3,8 @@
 **Estado**: ACEPTADA (2026-12-14, el usuario aprueba la opción A del análisis del mismo día)
 **Fecha**: 2026-12-14
 
+> **Nota de mantenimiento (2026-12-14, misma fecha que el ADR; no cambia la decisión).** La primera llamada real mostró que `nemotron-3-super-120b-a12b` está retirado desde el 2026-10-03 (HTTP 410). El modelo grande de `nemotron-ask` es `nvidia/nemotron-3-ultra-550b-a55b` (`--model ultra`). El contexto de abajo se conserva tal como se aprobó. Detalle en `CHANGELOG.md`.
+
 ## Contexto
 
 La cuota de Claude es una restricción de diseño (`CLAUDE.md §2`). Parte de ella se gasta en **leer**: ficheros largos, logs, salidas de CI y de E2E. El usuario propuso un plan de cuatro niveles (Claude orquesta, Copilot Free por CLI, Nemotron por MCP y Codex como implementador) para descargar trabajo en modelos gratuitos.
