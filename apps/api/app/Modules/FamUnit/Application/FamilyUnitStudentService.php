@@ -158,17 +158,6 @@ final class FamilyUnitStudentService implements FamilyUnitStudents
     }
 
     /**
-     * Ids de persona de los alumnos con pertenencia **viva** a alguna unidad familiar (`AuthorizedPickupList::studentsMatching()`,
-     * `OPEN-068-06`).
-     *
-     * @return list<int>
-     */
-    public function memberStudentIds(): array
-    {
-        return array_map('intval', FamilyUnitStudent::query()->distinct()->pluck('student_person_id')->all());
-    }
-
-    /**
      * Código de la unidad familiar de cada uno de esos alumnos, por id de persona; los alumnos sin unidad no aparecen.
      *
      * @param  list<int>  $studentPersonIds

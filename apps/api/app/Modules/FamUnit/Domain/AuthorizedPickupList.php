@@ -116,11 +116,10 @@ interface AuthorizedPickupList
     public function authorizedAmong(int $studentPersonId, array $personIds): array;
 
     /**
-     * Alumnos cuyo nombre empieza por `$term`, para el buscador de conserjería (`GET /door/students`). `fam_unit` acota el
-     * universo (`OPEN-068-06`: toda persona con pertenencia viva a una unidad familiar **o** con algún vínculo vivo como
-     * alumno, activo o revocado; desde `1.14c`, de esas, solo las que tienen **faceta de alumno viva**, `ADR-092` (a), por el
-     * puerto `StudentStageReader::studentsAmong()`) y busca con `PersonDirectory::searchByNameAmong()`. Sin auditoría de
-     * lectura (no devuelve fotografía ni documento).
+     * Alumnos cuyo nombre empieza por `$term`, para el buscador de conserjería (`GET /door/students`). El universo
+     * (`ADR-094` D1, que sustituye al de `OPEN-068-06`) es todo el alumnado con **faceta de alumno viva** del centro, tenga o
+     * no unidad familiar o vínculo, por el puerto `StudentStageReader::studentPersonIds()`. `fam_unit` busca con `PersonDirectory::searchByNameAmong()`. Sin
+     * auditoría de lectura (no devuelve fotografía ni documento).
      *
      * @return list<StudentMatch>
      */

@@ -29,6 +29,11 @@ final class EnrollmentStudentStageReader implements StudentStageReader
         return $this->students->studentPersonIdsAmong($personIds);
     }
 
+    public function studentPersonIds(): array
+    {
+        return $this->students->livingStudentPersonIds();
+    }
+
     public function stagesOn(array $studentPersonIds, CarbonImmutable $date): array
     {
         $current = $this->enrollments->currentEnrollmentsFor($studentPersonIds, $date);

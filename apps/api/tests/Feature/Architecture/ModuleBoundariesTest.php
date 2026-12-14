@@ -87,3 +87,7 @@ test('AR-01 CA-056-02 #378 B1: la regla no muerde por el Domain permitido (contr
     expect(fn () => expect(UsesAuthDomainContract::class)->not->toUse(ArchitectureModules::forbiddenFor('Backoffice')))
         ->not->toThrow(ExpectationFailedException::class);
 });
+
+arch('ADR-094 T5 INV-007 REQ-PRL-004: FamUnit no importa nada de Alum, tampoco su Domain (la dependencia va de alum a fam_unit)')
+    ->expect('App\Modules\FamUnit')
+    ->not->toUse('App\Modules\Alum');

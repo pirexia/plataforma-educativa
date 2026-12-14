@@ -5,7 +5,6 @@ namespace App\Modules\FamUnit\Infrastructure;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\FamUnit\Application\AutonomousExitEligibility;
 use App\Modules\FamUnit\Application\FamilyUnitStudentService;
-use App\Modules\FamUnit\Application\GuardianLinkService;
 use App\Modules\FamUnit\Application\PickupListReader;
 use App\Modules\FamUnit\Application\PickupListService;
 use App\Modules\FamUnit\Domain\AuthorizedPickupList;
@@ -34,7 +33,6 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
         private readonly PickupListReader $reader,
         private readonly PersonDirectory $people,
         private readonly FamilyUnitStudentService $students,
-        private readonly GuardianLinkService $links,
         private readonly ModuleAvailability $modules,
         private readonly AutonomousExitEligibility $autonomousExit,
         private readonly StudentStageReader $stages,
@@ -142,9 +140,9 @@ final class EloquentAuthorizedPickupList implements AuthorizedPickupList
             return [];
         }
 
-        // `ADR-092` (a), `RN-PRL-30`: solo quien tiene faceta de alumno viva. Se acota el universo **antes** de buscar, para que el
-        // límite no oculte alumnos detrás de quien no lo es. Sin `alum`, vacío (fallo en cerrado).
-        $universe = $this->stages->studentsAmong(array_values(array_unique([...$this->students->memberStudentIds(), ...$this->links->linkedStudentIds()])));
+        // `ADR-094` D1, `RN-PRL-30`: todo el alumnado con faceta viva del centro, tenga o no unidad familiar o vínculo. Se acota el
+        // universo **antes** de buscar, para que el límite no oculte alumnos detrás de quien no lo es. Sin `alum`, vacío (fallo en cerrado).
+        $universe = $this->stages->studentPersonIds();
         $found = $this->people->searchByNameAmong($term, $universe, $limit);
         $codes = $this->students->unitCodesOfStudents(array_map(static fn ($ref): int => $ref->id, $found));
 

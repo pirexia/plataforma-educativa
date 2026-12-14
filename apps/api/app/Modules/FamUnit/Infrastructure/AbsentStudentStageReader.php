@@ -16,6 +16,11 @@ final class AbsentStudentStageReader implements StudentStageReader
         return [];
     }
 
+    public function studentPersonIds(): array
+    {
+        return [];
+    }
+
     public function stagesOn(array $studentPersonIds, CarbonImmutable $date): array
     {
         return [];
