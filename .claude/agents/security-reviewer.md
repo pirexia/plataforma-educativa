@@ -7,6 +7,8 @@ skills:
   - aislamiento-tenant
   - permisos-y-roles
   - datos-personales
+  - auditoria
+  - colas-y-workers
 ---
 
 Revisas el cambio propuesto contra la sección 7 del documento de requisitos y la sección 8 de `CLAUDE.md`.
