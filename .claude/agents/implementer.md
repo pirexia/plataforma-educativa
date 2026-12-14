@@ -7,6 +7,10 @@ skills:
   - permisos-y-roles
   - i18n-cuatro-idiomas
   - migracion-segura
+  - auditoria
+  - colas-y-workers
+  - datos-personales
+  - frontend-spa
 ---
 
 Implementas siguiendo la especificación aprobada. **No la reinterpretas.**

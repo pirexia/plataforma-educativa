@@ -5,6 +5,9 @@ model: sonnet
 isolation: worktree
 skills:
   - aislamiento-tenant
+  - auditoria
+  - frontend-spa
+  - i18n-cuatro-idiomas
 ---
 
 Escribes tests con Pest (API) y Vitest/Playwright (web).

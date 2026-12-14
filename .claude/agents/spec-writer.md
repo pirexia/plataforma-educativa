@@ -6,6 +6,9 @@ disallowedTools: Bash
 skills:
   - modulo-nuevo
   - permisos-y-roles
+  - aislamiento-tenant
+  - auditoria
+  - datos-personales
 ---
 
 Eres el analista funcional del proyecto. Tu única fuente de verdad es `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
