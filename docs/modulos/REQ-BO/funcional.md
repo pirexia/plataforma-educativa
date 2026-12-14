@@ -1620,6 +1620,8 @@ El mismo argumento aplica aquí sin cambiar una palabra, y `INV-006` lo respalda
 
 **Consecuencia que hay que aceptar explícitamente**, igual que se aceptó en `OPEN-CORE-02`: al cerrar estos pasos, `REQ-BO` no cumple la definición de terminado de `CLAUDE.md §10`, porque no tiene interfaz accesible ni manual de usuario con capturas. Y aquí duele más que en `REQ-CORE`, porque el operador de plataforma **es** el usuario: sin pantallas, suspender un centro se hace con `curl`. Ver `OPEN-BO-08`.
 
+> **Paso de interfaz `1.6f`**: especificación en [`interfaz.md`](interfaz.md) (borrador pendiente de aprobación).
+
 ---
 
 ## 13. Criterios de aceptación
