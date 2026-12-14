@@ -1,6 +1,6 @@
 # ADR-094 · Buscador de conserjería: todo el alumnado vivo, tenga o no unidad familiar o vínculo
 
-**Estado**: **PROPUESTA** (2026-12-14). La decisión de fondo (que `GET /door/students` devuelva también el alumnado sin unidad familiar ni vínculo) la tomó el usuario el 2026-12-12, en la confirmación jurídica 2 de `1.14c`. Este ADR fija cómo se hace y queda pendiente de aceptación, con `OPEN-094-01` y `-02` abiertas.
+**Estado**: **ACEPTADA** (2026-12-14, el usuario: acepta el ADR con `OPEN-094-01` A y `OPEN-094-02` A). La decisión de fondo (que `GET /door/students` devuelva también el alumnado sin unidad familiar ni vínculo) la tomó el usuario el 2026-12-12, en la confirmación jurídica 2 de `1.14c`.
 **Fecha**: 2026-12-14
 **Paso**: `1.14d-b · REQ-PRL-004 + REQ-FAM-UNIT-005` (`PLAN-IMPLEMENTACION.md`, paso `1.14d`).
 **Sustituye en parte a `ADR-068`** (solo el universo de `OPEN-068-06`, en `§5.5` y en su tabla de preguntas) **y a `ADR-092`** (solo su decisión (a), en lo que conserva de la intersección con ese universo). El resto de los dos sigue vigente.
@@ -111,8 +111,8 @@ E2E real (`apps/web/e2e`, contra la API real, datos de `REQ-SEED` y del guion `a
 
 | ID | Pregunta | Opciones (la primera es la recomendada) | Bloquea |
 |----|----------|------------------------------------------|---------|
-| `OPEN-094-01` | Un alumno sin unidad o sin principal no puede tener **recogida no prevista**: la autorización puntual exige al principal (`RN-FAM-UNIT-85`, `OPEN-FAM-UNIT-35`). ¿Se mantiene así? | **A (recomendada)** · Se mantiene: no se entrega, se registra alerta (`POST /pickup-alerts`) y secretaría regulariza la unidad y los vínculos antes de cualquier entrega. No cambia `ADR-068` y es coherente con «la conserjería no puede entregar a nadie a un alumno sin autorizados». · **B** · Secretaría o dirección pueden registrar una autorización puntual sin principal para alumnos sin unidad. Exige un ADR que sustituya en parte `RN-FAM-UNIT-85` y validación jurídica (quién consiente por el menor). | No (A es el estado actual) |
-| `OPEN-094-02` | ¿El resultado del buscador marca «sin unidad familiar» cuando `family_unit_code` es `null`? | **A (recomendada)** · No: hoy no se pinta nada y la ficha ya avisa con `prl.door.empty`. Sin claves nuevas. · **B** · Sí: una etiqueta en el resultado (clave nueva en cuatro idiomas). Ayuda a distinguir homónimos y anticipa el aviso. | No |
+| `OPEN-094-01` (resuelta 2026-12-14: **A**) | Un alumno sin unidad o sin principal no puede tener **recogida no prevista**: la autorización puntual exige al principal (`RN-FAM-UNIT-85`, `OPEN-FAM-UNIT-35`). ¿Se mantiene así? | **A (recomendada)** · Se mantiene: no se entrega, se registra alerta (`POST /pickup-alerts`) y secretaría regulariza la unidad y los vínculos antes de cualquier entrega. No cambia `ADR-068` y es coherente con «la conserjería no puede entregar a nadie a un alumno sin autorizados». · **B** · Secretaría o dirección pueden registrar una autorización puntual sin principal para alumnos sin unidad. Exige un ADR que sustituya en parte `RN-FAM-UNIT-85` y validación jurídica (quién consiente por el menor). | No (A es el estado actual) |
+| `OPEN-094-02` (resuelta 2026-12-14: **A**) | ¿El resultado del buscador marca «sin unidad familiar» cuando `family_unit_code` es `null`? | **A (recomendada)** · No: hoy no se pinta nada y la ficha ya avisa con `prl.door.empty`. Sin claves nuevas. · **B** · Sí: una etiqueta en el resultado (clave nueva en cuatro idiomas). Ayuda a distinguir homónimos y anticipa el aviso. | No |
 
 ## Alternativas descartadas
 
