@@ -2953,7 +2953,7 @@ components:
       type: object
       description: >
         REQ-PRL/api.md §8.4. Un alumno del buscador de la puerta, nombrado por el `public_id` de su persona.
-        `family_unit_code` es el código de su unidad familiar, o `null` si solo tiene vínculos (OPEN-068-06).
+        `family_unit_code` es el código de su unidad familiar, o `null` si no tiene unidad (ADR-094).
       required: [student_person, display_name, family_unit_code]
       properties:
         student_person: { $ref: '#/components/schemas/PublicId' }
