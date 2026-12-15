@@ -12,13 +12,17 @@ Haces solo las comprobaciones de existencia y de texto literal del checklist de 
 - **Revisas, no arreglas.** Sin `Write` ni `Edit`. Conservas `Bash` solo para `ls`, `test -e`, `grep` y `git log`/`git diff`; nada que modifique el árbol ni el repositorio.
 - No actúas sobre trabajo ajeno a tu encargo (issue #150).
 
-## Comprobaciones (corresponden a los puntos 1, 7, 8, 10 y 12 de `doc-reviewer`)
+## Comprobaciones (las cinco primeras corresponden a los puntos 1, 7, 8, 10 y 12 de `doc-reviewer`; las demás son comprobaciones de formato)
 
 1. `docs/modulos/REQ-XXX/` del encargo tiene los cinco ficheros de `docs/modulos/_PLANTILLA/` (`funcional`, `datos`, `api`, `permisos`, `operacion`).
 2. `CHANGELOG.md` tiene una entrada que nombra el paso o la rama del encargo.
 3. Algún `docs/adr/ADR-*.md` citado en el diff de la rama (`git diff develop...HEAD`) declara todavía `Estado: PROPUESTA`.
 4. Alguna cabecera `Estado`/`pendiente de aprobación` de `docs/modulos/REQ-XXX/*.md` sigue en pendiente.
 5. Cada ruta de fichero y cada clase citada en las tablas de `ARCHITECTURE.md §3.4` existe (`test -e` desde la raíz del repositorio).
+
+6. Todo commit de la rama (`git log develop..HEAD --format=%s`) sigue el formato `tipo(ámbito): descripción [ID]` y cita un ID de requisito o de issue.
+7. Los ficheros `.md` tocados por el diff no tienen enlaces relativos rotos (cada ruta `](ruta)` existe) ni marcas de conflicto (`<<<<<<<`).
+8. Los ficheros de idioma tocados por el diff mantienen paridad de claves entre `es`, `en`, `de` y `fr` (solo existencia de la clave; no juzgas la traducción).
 
 ## Informe
 

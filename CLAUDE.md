@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.23.0** · 2026-12-15 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.24.0** · 2026-12-15 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -54,8 +54,8 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 
 **Asignación de modelos y agentes: skill `asignacion-de-modelos`** (tablas tarea→modelo y agente→modelo, herencia en `fork`/`general-purpose`/`Plan`): **cárgala antes de elegir agente o modelo al delegar**. **Ahorro de cuota, tramos, revisiones, métricas y caché de prompt: skill `ahorro-de-cuota`**: cárgala al planificar un paso, lanzar un `implementer` o programar una espera. Reglas que rigen aunque no se carguen:
 
-- Sesión principal en **Sonnet** (`.claude/settings.json`); Opus a mano (`/model opus`) solo para especificación, arquitectura y planificación. Agentes con alias (`haiku`, `sonnet`, `opus`), nunca un ID de versión. Trabaja en **modo auto**.
-- `security-reviewer`, `db-reviewer` y `doc-reviewer` nunca se rebajan a Haiku; Haiku no escribe código de negocio ni tests. No uses Opus en subagentes de ejecución. `fork`, `general-purpose` y `Plan` heredan el modelo de la sesión: para buscar, `explorer`; para tests y linters, `verificador`.
+- **La sesión orquestadora es siempre Sonnet** (`.claude/settings.json`); Opus solo como modelo de `architect` y `spec-writer`, y cada subagente usa el modelo de su definición (no se pasa `model` al lanzarlo). Si la sesión arranca en otro modelo, `/model sonnet` antes de empezar. Agentes con alias (`haiku`, `sonnet`, `opus`), nunca un ID de versión. Trabaja en **modo auto**.
+- `security-reviewer`, `db-reviewer` y `doc-reviewer` nunca se rebajan a Haiku; Haiku no escribe código de negocio ni tests. No uses Opus en subagentes de ejecución. `fork`, `general-purpose` y `Plan` heredan el modelo de la sesión: para buscar y resumir, `explorer`; para logs de CI, `triage-ci`; para PR de Renovate, `renovate-triage`; para tests y linters, `verificador`. Lectura y comprobaciones mecánicas van a Haiku antes que a Sonnet.
 - Delega en subagentes todo lo que no necesite el contexto principal (exploración, lectura de documentación, revisiones, suite): es un recurso escaso.
 - **Un subagente no lanza subagentes.** Quien encadena `implementer` → `traductor` → `verificador` → revisores es la sesión orquestadora.
 - **Revisión con Codex** (`ADR-049`/`050`/`069`, skill `revision-con-codex`): con `ADR-069` (`OPEN-069-01` confirmada por el usuario el 2026-11-02) Codex revisa **primero** y es obligatorio por el proceso en todo paso con código (no entra en §10); lo lanza la sesión solo con `review` y `adversarial-review`; `rescue` prohibido; sin autoridad de bloqueo; un hallazgo contra un ADR vigente se cierra citándolo. Si `OPEN-069-01` dejara de estar confirmada, no se lanza sobre código del proyecto y rige `ADR-050`. Detalle: `docs/proceso/normas-detalle.md#codex`.
@@ -93,7 +93,7 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 2. Actualiza `memory.md`: qué se completó, qué queda a medias, siguiente paso concreto, decisiones tomadas, problemas abiertos.
 3. Actualiza `PLAN-IMPLEMENTACION.md` marcando el progreso.
 4. Deja el repositorio en estado compilable y con tests en verde.
-5. Revisa los PR abiertos por Renovate: `gh pr list --author "app/renovate" --state open`; por cada uno anota en `memory.md` si pasa el CI, está obsoleto (rebase) o falla. Si falla por código del proyecto (p. ej. Larastan), se abre issue con la severidad de §5; los PR con etiqueta `security` se tratan como Altos. Renovate nunca se mezcla sin CI en verde (`automerge: false`).
+5. Revisa los PR abiertos por Renovate: `gh pr list --author "app/renovate" --state open`; `renovate-triage` (Haiku) hace el inventario; por cada uno anota en `memory.md` si pasa el CI, está obsoleto (rebase) o falla. Si falla por código del proyecto (p. ej. Larastan), se abre issue con la severidad de §5; los PR con etiqueta `security` se tratan como Altos. Renovate nunca se mezcla sin CI en verde (`automerge: false`).
 
 **Este cierre no espera a que lo pidas.** En cuanto el sistema avise de que la cuota se agota (aviso «usage limit approaching» u otro equivalente), termina el paso atómico en curso (no empieces uno nuevo), aplica los cuatro puntos anteriores y programa un aviso para retomar cuando la cuota se restaure. La hora de reset **no está en tu contexto**: pregúntasela al usuario, salvo que ya te la haya dado. Mecanismo: skill `cierre-de-sesion`.
 
