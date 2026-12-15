@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AuditLog;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\FamUnitTestHelpers as Fam;
@@ -187,4 +188,23 @@ test('ADR-094 T2 REQ-PRL-004 RN-PRL-30: un alumno sin unidad ni vínculo aparece
         ->and(Prl::count($f['tenant'], 'student_movements'))->toBe(0);
 
     Prl::call($f['tenant'], $f['conserje'], 'post', '/pickup-alerts', ['student_person' => $loose->public_id, 'presenter_description' => 'Dice ser un familiar'])->assertCreated();
+});
+
+test('ADR-094 D3 REQ-PRL-004 RN-PRL-30 #879: una autorización de tercero dada válidamente sigue vigente tras quitar al alumno de la unidad y borrar los vínculos — sale sin código de unidad, el tercero figura y la salida es 201', function (): void {
+    $f = Prl::doorFamily('prl-tercero-previo');
+    $membership = app(TenantContext::class)->runFor($f['tenant']->id, fn (): string => (string) DB::table('family_unit_students')
+        ->where('student_person_id', $f['student']->id)->value('public_id'));
+
+    Fam::call($f['tenant'], $f['admin'], 'delete', "/family-units/{$f['unit']}/students/{$membership}")->assertOk();
+    Fam::call($f['tenant'], $f['admin'], 'delete', "/guardian-links/{$f['lp']}")->assertNoContent();
+    Fam::call($f['tenant'], $f['admin'], 'delete', "/guardian-links/{$f['lo']}")->assertNoContent();
+
+    $found = collect(Prl::call($f['tenant'], $f['conserje'], 'get', '/door/students?q=Alumno')->assertOk()->json('data'))
+        ->firstWhere('student_person', $f['student']->public_id);
+    expect($found)->not->toBeNull()->and($found['family_unit_code'])->toBeNull();
+
+    $list = Prl::call($f['tenant'], $f['conserje'], 'get', "/door/students/{$f['student']->public_id}/pickup-list")->assertOk()->json('data');
+    expect(array_column($list, 'person'))->toBe([$f['abuelo']['person']]);
+
+    Prl::exit($f)->assertCreated();
 });

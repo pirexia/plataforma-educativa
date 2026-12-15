@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-15 · `1.14d-b`: la puerta encuentra también al alumnado sin unidad familiar [REQ-PRL-004, REQ-FAM-UNIT-005]
+
+- `ADR-094`: `GET /door/students` busca entre todo el alumnado con faceta de alumno viva, tenga o no unidad familiar o vínculo; quien no tiene unidad sale con `family_unit_code` nulo. Sin migración, sin permisos ni traducciones nuevas.
+- Una autorización de tercero dada válidamente sigue vigente aunque después se quite al alumno de la unidad o se borre el vínculo del tutor (issue #879, opción A provisional), fijado con un Pest en `Prl/DoorApiTest`.
+- Pest y E2E real contra la API (`test:e2e:real:prl`). Documentación de `REQ-PRL` y `REQ-FAM-UNIT` y OpenAPI.
+- Revisiones: Codex `adversarial-review` aprobado sin hallazgos; `security-reviewer`, un Medio (#879).
+
 ## 2026-12-14 · `fix(proceso)`: `nemotron-ask` usa Nemotron 3 Ultra [ADR-093]
 
 - La primera prueba contra la API real mostró que `nemotron-3-super-120b-a12b` se retiró el 2026-10-03 (HTTP 410). El modelo grande pasa a ser `nvidia/nemotron-3-ultra-550b-a55b` (`--model ultra`, ~15 s en un fichero de 9 KB); `lightning` sigue igual. Se descartó `nemotron-3.5-super-vl-120b-a12b`, que gastó todo el tope en razonamiento y devolvió una respuesta vacía.
