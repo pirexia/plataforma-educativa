@@ -10,6 +10,9 @@ use App\Support\Authorization\PermissionResolver;
 use App\Support\Authorization\ScopedQuery;
 use App\Support\Tenancy\TenantContext;
 use Closure;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadApiHelpers as Api;
 use Tests\Support\AcadTimetableHelpers as Tt;
 use Tests\Support\AlumEnrollmentHelpers as En;
@@ -156,5 +159,53 @@ final class AsistenciaTestHelpers
     public static function inTenant(array $s, Closure $fn): mixed
     {
         return app(TenantContext::class)->runFor($s['tenant']->id, $fn);
+    }
+
+    /** `public_id` de una fila de `$table` por id interno, en el centro de prueba. */
+    public static function publicOf(array $s, string $table, int $id): string
+    {
+        return (string) self::inTenant($s, fn () => DB::table($table)->where('id', $id)->value('public_id'));
+    }
+
+    /**
+     * Petición JSON como `$user`; los `POST` llevan una `Idempotency-Key` nueva salvo que se pase una (o `false` para ninguna).
+     *
+     * @param  array<string, mixed>  $body
+     */
+    public static function send(array $s, ?User $user, string $method, string $path, array $body = [], string|false|null $key = null): TestResponse
+    {
+        resetSessionState();
+        $headers = [];
+
+        if ($method === 'POST' && $key !== false) {
+            $headers['Idempotency-Key'] = $key ?? (string) Str::ulid();
+        }
+
+        $request = $user === null ? test() : test()->actingAs($user);
+
+        return $request->json($method, coreApiUrl($s['tenant']->slug, $path), $body, $headers);
+    }
+
+    /**
+     * Cuerpo de un alta de pase de 2A (diario) con las marcas dadas por posición de matrícula (`0` y `1` son de 2A).
+     *
+     * @param  array<int, string>  $marks  posición de matrícula => tipo
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    public static function body(array $s, string $date, array $marks = [], ?string $sessionKey = null, array $overrides = [], string $groupKey = 'groupA'): array
+    {
+        return $overrides + [
+            'group' => self::publicOf($s, 'groups', $s['ids'][$groupKey]),
+            'date' => $date,
+            'timetable_session' => $sessionKey === null ? null : self::publicOf($s, 'timetable_sessions', $s['ids'][$sessionKey]),
+            'marks' => array_map(fn (int $pos, string $type): array => ['enrollment' => self::publicOf($s, 'enrollments', $s['enrollments'][$pos]), 'type' => $type], array_keys($marks), array_values($marks)),
+        ];
+    }
+
+    /** Entradas de auditoría del centro por alias y evento (opcional). */
+    public static function auditCount(array $s, string $alias, ?string $event = null): int
+    {
+        return AlumTestHelpers::auditCount($s['tenant'], $alias, $event);
     }
 }
