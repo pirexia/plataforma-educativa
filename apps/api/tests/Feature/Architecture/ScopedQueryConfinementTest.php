@@ -10,6 +10,8 @@ use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\GroupChangeRequest;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\Models\StudentPhoto;
+use App\Modules\Asistencia\Domain\Models\AttendanceMark;
+use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
 use App\Modules\Core\Infrastructure\EloquentExportRequestService;
 use App\Modules\Core\Infrastructure\Jobs\GenerateAuditLogExport;
@@ -156,6 +158,19 @@ function scopedResourceMap(): array
                 'Modules/Alum/Infrastructure/GroupChangeRequestStructureDeletionVeto.php',
             ],
         ],
+        // 1.13-a2 (REQ-ACAD/asistencia.md §7.2, `OPEN-ACAD-56` = A, la especificación pide la ampliación del mapa y la aprobó el
+        // usuario el 2026-11-14): `asistencia.leer`, `.crear`, `.actualizar` y `.eliminar` admiten `grupo` y `clase`. Dos modelos
+        // (`AttendanceRoll` y `AttendanceMark`, que hereda el alcance de su pase). Ficheros sancionados de T1: el servicio de
+        // pertenencia docente que consultan los resolutores y los dos vetos (cuentan pases y marcas del centro entero, sin
+        // ámbito de actor). El servicio único de pases de T2 se añade aquí con su `arch()`.
+        'asistencia' => [
+            'models' => [AttendanceRoll::class, AttendanceMark::class],
+            'files' => [
+                'Modules/Asistencia/Application/AttendanceScopeService.php',
+                'Modules/Asistencia/Infrastructure/AttendanceMarkEnrollmentVeto.php',
+                'Modules/Asistencia/Infrastructure/AttendanceRollGroupDeletionVeto.php',
+            ],
+        ],
     ];
 }
 
@@ -227,7 +242,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {

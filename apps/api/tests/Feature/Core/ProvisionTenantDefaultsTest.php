@@ -60,14 +60,14 @@ test('CA-CORE-040: un tenant recién aprovisionado tiene 16 roles predefinidos c
 });
 
 // CA-CORE-042
-test('CA-CORE-042: ninguna fila de permission_role tiene scope distinto de todos, salvo reservas.eliminar de docente y tutor_grupo (propios, REQ-ACAD/permisos.md §10.3, OPEN-ACAD-42) y lo de tutor_legal con unidad_familiar (REQ-FAM-UNIT/permisos.md §4), y alumno.leer y matricula.leer con grupo (docente y tutor_grupo) o unidad_familiar (tutor_legal) (REQ-ALUM/permisos.md §4)', function (): void {
+test('CA-CORE-042: ninguna fila de permission_role tiene scope distinto de todos, salvo reservas.eliminar de docente y tutor_grupo (propios, REQ-ACAD/permisos.md §10.3, OPEN-ACAD-42) y lo de tutor_legal con unidad_familiar (REQ-FAM-UNIT/permisos.md §4), y alumno.leer y matricula.leer con grupo (docente y tutor_grupo) o unidad_familiar (tutor_legal) (REQ-ALUM/permisos.md §4) y asistencia.* con clase (docente) o grupo (tutor_grupo) (REQ-ACAD/asistencia.md §7.3)', function (): void {
     provisionSmokeTenant($this->tenant);
 
     app(TenantContext::class)->runFor($this->tenant->id, function (): void {
         $offending = PermissionRole::query()->where(fn ($q) => $q->where('scope', '!=', 'todos')->orWhereNull('scope'))
             ->get()->map(fn (PermissionRole $g): string => $g->role->code.':'.$g->permission_code.':'.$g->scope)->sort()->values()->all();
 
-        expect($offending)->toBe(['docente:alumno.leer:grupo', 'docente:matricula.leer:grupo', 'docente:reservas.eliminar:propios', 'tutor_grupo:alumno.leer:grupo', 'tutor_grupo:matricula.leer:grupo', 'tutor_grupo:reservas.eliminar:propios', 'tutor_legal:alumno.leer:unidad_familiar', 'tutor_legal:autorizado_recogida.leer:unidad_familiar', 'tutor_legal:consentimiento_imagen.actualizar:unidad_familiar', 'tutor_legal:consentimiento_imagen.leer:unidad_familiar', 'tutor_legal:familia.leer:unidad_familiar', 'tutor_legal:matricula.leer:unidad_familiar', 'tutor_legal:vinculo_tutor.leer:unidad_familiar'])
+        expect($offending)->toBe(['docente:alumno.leer:grupo', 'docente:asistencia.actualizar:clase', 'docente:asistencia.crear:clase', 'docente:asistencia.leer:clase', 'docente:matricula.leer:grupo', 'docente:reservas.eliminar:propios', 'tutor_grupo:alumno.leer:grupo', 'tutor_grupo:asistencia.actualizar:grupo', 'tutor_grupo:asistencia.crear:grupo', 'tutor_grupo:asistencia.eliminar:grupo', 'tutor_grupo:asistencia.leer:grupo', 'tutor_grupo:matricula.leer:grupo', 'tutor_grupo:reservas.eliminar:propios', 'tutor_legal:alumno.leer:unidad_familiar', 'tutor_legal:autorizado_recogida.leer:unidad_familiar', 'tutor_legal:consentimiento_imagen.actualizar:unidad_familiar', 'tutor_legal:consentimiento_imagen.leer:unidad_familiar', 'tutor_legal:familia.leer:unidad_familiar', 'tutor_legal:matricula.leer:unidad_familiar', 'tutor_legal:vinculo_tutor.leer:unidad_familiar'])
             ->and(PermissionRole::query()->count())->toBeGreaterThan(0);
     });
 });
@@ -97,7 +97,7 @@ test('administrador_centro recibe los 32 permisos previos más los cuatro de REQ
         expect(Role::where('code', 'administrador_centro')->first()
             ->getConnection()->table('permission_role')
             ->join('roles', 'roles.id', '=', 'permission_role.role_id')
-            ->where('roles.code', 'administrador_centro')->count())->toBe(112);
+            ->where('roles.code', 'administrador_centro')->count())->toBe(116);
 
         foreach (['rol.crear', 'rol.eliminar', 'rol_datos_especiales.actualizar', 'permiso_efectivo.leer'] as $code) {
             expect($codesFor('administrador_centro'))->toContain($code);
@@ -105,14 +105,18 @@ test('administrador_centro recibe los 32 permisos previos más los cuatro de REQ
 
         $direccionRole = Role::where('code', 'direccion')->firstOrFail();
         $direccionPermissions = PermissionRole::where('role_id', $direccionRole->id)->pluck('permission_code')->sort()->values()->all();
-        expect($direccionPermissions)->toBe(['alerta_entrega.actualizar', 'alerta_entrega.crear', 'alerta_entrega.leer', 'alumno.leer', 'asignacion_docente.actualizar', 'asignacion_docente.crear', 'asignacion_docente.eliminar', 'asignacion_docente.leer', 'asignacion_rol.leer', 'autorizado_recogida.leer', 'configuracion.leer', 'configuracion_academica.leer', 'consentimiento_imagen.leer', 'curso_academico.leer', 'curso_historico.leer', 'entrega_menor.leer', 'espacios.leer', 'estructura_academica.leer', 'familia.leer', 'horarios.actualizar', 'horarios.crear', 'horarios.eliminar', 'horarios.leer', 'matricula.aprobar', 'matricula.exportar', 'matricula.leer', 'modulo.leer', 'regla_salida_autonoma.actualizar', 'regla_salida_autonoma.leer', 'reservas.crear', 'reservas.eliminar', 'reservas.leer', 'revocacion_tutor.leer', 'rol.leer', 'salida_autonoma.leer', 'usuario.leer', 'vinculo_tutor.leer']);
+        expect($direccionPermissions)->toBe(['alerta_entrega.actualizar', 'alerta_entrega.crear', 'alerta_entrega.leer', 'alumno.leer', 'asignacion_docente.actualizar', 'asignacion_docente.crear', 'asignacion_docente.eliminar', 'asignacion_docente.leer', 'asignacion_rol.leer', 'asistencia.actualizar', 'asistencia.crear', 'asistencia.eliminar', 'asistencia.leer', 'autorizado_recogida.leer', 'configuracion.leer', 'configuracion_academica.leer', 'consentimiento_imagen.leer', 'curso_academico.leer', 'curso_historico.leer', 'entrega_menor.leer', 'espacios.leer', 'estructura_academica.leer', 'familia.leer', 'horarios.actualizar', 'horarios.crear', 'horarios.eliminar', 'horarios.leer', 'matricula.aprobar', 'matricula.exportar', 'matricula.leer', 'modulo.leer', 'regla_salida_autonoma.actualizar', 'regla_salida_autonoma.leer', 'reservas.crear', 'reservas.eliminar', 'reservas.leer', 'revocacion_tutor.leer', 'rol.leer', 'salida_autonoma.leer', 'usuario.leer', 'vinculo_tutor.leer']);
 
         // REQ-ACAD/permisos.md §4, §4.1 y §10.3: docente, tutor_grupo y orientador solo leen la estructura, la configuración académica y los horarios; docente y tutor_grupo además reservan (leer, crear y eliminar las propias), orientador solo lee las reservas.
         $reads = ['asignacion_docente.leer', 'configuracion_academica.leer', 'espacios.leer', 'estructura_academica.leer', 'horarios.leer'];
 
         foreach (['docente' => ['reservas.crear', 'reservas.eliminar', 'reservas.leer'], 'tutor_grupo' => ['reservas.crear', 'reservas.eliminar', 'reservas.leer'], 'orientador' => ['reservas.leer']] as $code => $bookings) {
             $role = Role::where('code', $code)->firstOrFail();
-            $expected = [...$reads, ...$bookings, ...(in_array($code, ['docente', 'tutor_grupo'], true) ? ['alumno.leer', 'matricula.leer'] : [])];
+            $expected = [...$reads, ...$bookings, ...(in_array($code, ['docente', 'tutor_grupo'], true) ? ['alumno.leer', 'matricula.leer'] : []), ...match ($code) {
+                'docente' => ['asistencia.actualizar', 'asistencia.crear', 'asistencia.leer'],
+                'tutor_grupo' => ['asistencia.actualizar', 'asistencia.crear', 'asistencia.eliminar', 'asistencia.leer'],
+                default => ['asistencia.leer'],
+            }];
             sort($expected);
             expect(PermissionRole::where('role_id', $role->id)->pluck('permission_code')->sort()->values()->all())->toBe($expected, $code);
         }

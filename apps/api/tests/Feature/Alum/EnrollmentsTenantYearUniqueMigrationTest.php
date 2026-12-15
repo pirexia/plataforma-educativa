@@ -13,6 +13,9 @@ const ENR_TABLE = 'enrollments';
 const ENR_NAME = 'enrollments_tenant_year_id_unique';
 const ENR_FK = 'group_change_requests_tenant_year_enrollment_foreign';
 
+/** Las FK compuestas que dependen de la restricción: `group_change_requests` (1.15-c) y `attendance_marks` (1.13-a2). */
+const ENR_FKS = ['group_change_requests' => ENR_FK, 'attendance_marks' => 'attendance_marks_tenant_year_enrollment_foreign'];
+
 function enrMigration(): object
 {
     return require base_path('app/Modules/Alum/Database/migrations/2026_11_11_100100_add_enrollments_tenant_year_id_unique.php');
@@ -84,15 +87,18 @@ function enrRelease(array $holder): void
 }
 
 /**
- * La FK compuesta de `group_change_requests` depende de la restricción: para poder retirarla en el test se suelta antes y
- * se restituye en `afterEach` con su definición original.
+ * Las FK compuestas de `group_change_requests` y `attendance_marks` dependen de la restricción: para poder retirarla en el
+ * test se sueltan antes y se restituyen en `afterEach` con su definición original.
  */
 function enrDetachFk(): void
 {
     $owner = enrOwner();
-    $def = $owner->selectOne('SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = ? AND conrelid = ?::regclass', [ENR_FK, 'group_change_requests']);
-    $GLOBALS['enr_fk_def'] ??= $def?->d;
-    $owner->statement('ALTER TABLE group_change_requests DROP CONSTRAINT IF EXISTS '.ENR_FK);
+
+    foreach (ENR_FKS as $table => $fk) {
+        $def = $owner->selectOne('SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = ? AND conrelid = ?::regclass', [$fk, $table]);
+        $GLOBALS['enr_fk_def'][$table] ??= $def?->d;
+        $owner->statement("ALTER TABLE {$table} DROP CONSTRAINT IF EXISTS {$fk}");
+    }
 }
 
 afterEach(function (): void {
@@ -104,10 +110,12 @@ afterEach(function (): void {
         enrMigration()->up();
     }
 
-    $hasFk = $owner->selectOne('SELECT 1 AS ok FROM pg_constraint WHERE conname = ? AND conrelid = ?::regclass', [ENR_FK, 'group_change_requests']) !== null;
+    foreach (ENR_FKS as $table => $fk) {
+        $hasFk = $owner->selectOne('SELECT 1 AS ok FROM pg_constraint WHERE conname = ? AND conrelid = ?::regclass', [$fk, $table]) !== null;
 
-    if (! $hasFk && isset($GLOBALS['enr_fk_def'])) {
-        $owner->statement('ALTER TABLE group_change_requests ADD CONSTRAINT '.ENR_FK.' '.$GLOBALS['enr_fk_def']);
+        if (! $hasFk && isset($GLOBALS['enr_fk_def'][$table])) {
+            $owner->statement("ALTER TABLE {$table} ADD CONSTRAINT {$fk} ".$GLOBALS['enr_fk_def'][$table]);
+        }
     }
 });
 
