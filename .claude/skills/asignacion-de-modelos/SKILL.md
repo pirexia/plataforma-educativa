@@ -10,9 +10,10 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 ## Reglas que no dependen de esta skill (siguen también en `CLAUDE.md §2`)
 
 1. **La sesión orquestadora es siempre Sonnet** (`.claude/settings.json`). Opus solo lo usan `architect` y `spec-writer` como agentes con su propio modelo; no se cambia el modelo de la sesión a Opus para orquestar. Al arrancar, comprueba el modelo activo: si no es Sonnet, `/model sonnet` antes de nada. Causa conocida de arrancar en Opus: `model` en `~/.claude/settings.json` y las sesiones iniciadas desde la app (Remote Control), que no leen `.claude/settings.json` del proyecto.
-   Un subagente con nombre usa **el modelo de su definición**: al lanzarlo no se pasa `model` salvo orden explícita del usuario.
+   Un subagente con nombre usa **el modelo de su definición**: al lanzarlo no se pasa `model` salvo orden explícita del usuario o la excepción de la regla 3 (sin cuota de Codex).
 2. Los agentes declaran el modelo con alias (`haiku`, `sonnet`, `opus`), **nunca con un ID de versión**.
 3. `security-reviewer`, `db-reviewer` y `doc-reviewer` corren en **Haiku** por decisión del usuario (2026-12-15; piloto vigilado en `docs/metricas-agentes.md`). **Codex sigue siendo la revisión independiente** (`ADR-069`) y no se sustituye. Si la calidad de sus hallazgos cae, vuelven a Sonnet.
+   **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15): si Codex no está disponible (sin cuota, error o no se lanza), la sesión lanza `security-reviewer`, `db-reviewer` y `doc-reviewer` con `model: sonnet` explícito, porque Haiku sin la segunda revisión independiente no basta. Es la única excepción a no pasar `model` al lanzar un subagente.
 4. Un subagente no lanza subagentes: quien encadena `implementer` → `traductor` → `verificador` → revisores es la sesión orquestadora.
 
 ## Tarea → modelo
