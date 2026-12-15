@@ -531,3 +531,5 @@ Volumen: un centro de 40 grupos con 30 sesiones semanales ≈ 1.200 sesiones por
 ## Tablas de asistencia (`REQ-ACAD-003`)
 
 `attendance_rolls` y `attendance_marks`: modelo, claves, índices y auditoría en **`asistencia.md §5`** (migraciones `2026_12_15_100100` y `2026_12_15_100200`). Solo se guardan las excepciones (`falta`, `retraso`); la lista del grupo queda guardada en el pase.
+
+`1.13-b` T1 añade `attendance_settings` (una fila viva por centro con el umbral de faltas sin justificar, sin `academic_year_id` ni disparador de curso) y `attendance_alerts` (una por matrícula y recuento, con disparador de curso y FK compuestas a matrícula y grupo): `asistencia.md §5.3`, migraciones `2026_12_15_100300` y `2026_12_15_100400`; auditoría con los alias `attendance_setting` y `attendance_alert` (`Full`, sin datos personales).
