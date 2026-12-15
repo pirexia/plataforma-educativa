@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 3.2.40 |
-| **Fecha** | 2026-12-14 |
+| **Versión** | 3.2.41 |
+| **Fecha** | 2026-12-15 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
 | **Documento sustituye a** | v1.2.0 (mismo contenido, reorganizado y ampliado) |
@@ -3300,6 +3300,7 @@ Del `028` en adelante, cada decisión vive en `docs/adr/` (`ADR-026`).
 | `ADR-091` | **E2E real en el CI: job condicionado por diff, agregador y pila efímera en el runner** (issue #737, paso `E2E-CI-b`; registra las decisiones de `docs/proceso/e2e-real-ci.md`, `APROBADA`: flujo propio `ci-e2e-real.yml`, detección de cambios por `git diff` sin filtro `paths:` ni acción de terceros, agregador «E2E real (API)» como único *check* requerido con `skipped` verde solo tras `ejecutar=false`, un verde exige tests ejecutados, `compose.yaml` en el *runner* sin `web` e imagen `dev` construida en el job, `CONTAINER_RUNTIME=docker`, sin reintentos, artefactos solo en fallo, `timeout-minutes: 30` y paralelización solo con el disparador medido de D3). **Estado: `ACEPTADA`** (2026-11-18, el usuario; `OPEN-091-01` a `-03` en la opción A: check requerido en `develop`, `staging` y `main`; `ADR-080` anotado en este PR; decisiones `[DERIVADA]` confirmadas, entre ellas `infra/lib/**` y `.env.example` en las rutas que disparan el job). Sustituye en parte a `ADR-080 §5.3` punto 4 y a `OPEN-STG-11` (solo `docker` en el camino del E2E real que el CI ejecutará: `core` desde `E2E-CI-b`, el resto desde `E2E-CI-c`; Podman sigue siendo el único runtime verificado en desarrollo y Quadlet la única referencia de producción), con una línea en la cabecera de `ADR-080` (añadida al aceptarse el ADR); extiende con una excepción declarada `ADR-089 §2`, punto 3 (un `skipped` es verde solo tras `ejecutar=false`), sin modificarlo. | [`docs/adr/ADR-091-e2e-real-en-ci.md`](adr/ADR-091-e2e-real-en-ci.md) |
 | `ADR-092` | **Salida autónoma del menor: alumnado de la puerta, `prl` depende de `alum` y quinto `kind` de `terms_versions`** (paso `1.14c`, `REQ-FAM-UNIT-005` y `REQ-PRL-004`; `OPEN-PRL-07` A y `OPEN-PRL-08` A). **Estado: `ACEPTADA`** (2026-12-08, el usuario). Sustituye en parte a `ADR-068`: `OPEN-068-06` (la puerta busca personas con faceta de alumno viva, no alumnado matriculado), `§6 L3` (`prl` con `depends_on ['fam_unit', 'alum']`: un centro con `prl` sin `alum` pierde la puerta, hay que contratar `alum` antes de desplegar, `ADR-045 §4.5`) y `§6 L2` (`terms_versions.kind` de 4 a 5 con `autorizacion_salida_autonoma`), con una línea en la cabecera de `ADR-068`. | [`docs/adr/ADR-092-salida-autonoma-y-alumnado-de-la-puerta.md`](adr/ADR-092-salida-autonoma-y-alumnado-de-la-puerta.md) |
 | `ADR-093` | **Nemotron (NVIDIA API Catalog) como lector auxiliar gratuito** (proceso, no producto). **Estado: `ACEPTADA`** (2026-12-14, el usuario). Guion propio `infra/tools/nemotron-ask` (interfaz de `RNF-MANT-007`) que lee ficheros del disco, rechaza secretos y devuelve una respuesta de solo lectura que la sesión verifica; skill `consulta-nemotron`; piloto medido hasta el 2026-12-28. Descarta el MCP, Copilot Free como nivel propio y Codex como implementador. No sustituye ningún ADR; no entra en `composer.json` ni en `package.json` y no se despliega. | [`docs/adr/ADR-093-nemotron-lector-auxiliar.md`](adr/ADR-093-nemotron-lector-auxiliar.md) |
+| `ADR-095` | **GitHub Copilot CLI (plan Free) como segunda consulta auxiliar** (proceso, no producto). **Estado: `ACEPTADA`** (2026-12-15, el usuario). Guion `infra/tools/copilot-ask` con las barreras de `ADR-093`, sin herramientas, reserva de 50 de las 200 peticiones de chat mensuales para el usuario y criterio de rentabilidad: Nemotron primero; Copilot si Nemotron falla o para una segunda opinión pequeña. Sustituye en parte a `ADR-093` (solo el descarte de Copilot). No sustituye a ningún revisor. | [`docs/adr/ADR-095-copilot-cli-consulta-auxiliar.md`](adr/ADR-095-copilot-cli-consulta-auxiliar.md) |
 
 ### Decisiones abiertas vivas
 
@@ -3390,6 +3391,7 @@ Se mantendrá una matriz de trazabilidad (generada automáticamente desde las re
 
 | Versión | Fecha | Autor | Descripción |
 |---------|-------|-------|-------------|
+| 3.2.41 | 2026-12-15 | Product Owner | Solo el índice de la §18: alta de `ADR-095` (`ACEPTADA`; Copilot CLI como segunda consulta auxiliar del proceso). Sin cambios de requisitos. |
 | 3.2.40 | 2026-12-14 | Product Owner | Solo el índice de la §18: alta de `ADR-093` (`ACEPTADA`; Nemotron como lector auxiliar en el proceso de desarrollo). Sin cambios de requisitos. |
 | 3.2.39 | 2026-12-08 | Product Owner | Solo el índice de la §18: alta de `ADR-092` (`ACEPTADA`; salida autónoma, paso `1.14c`) y nota en la fila de `ADR-068`, que sustituye en parte. Sin cambios de requisitos. |
 | 3.2.38 | 2026-11-18 | Product Owner | Solo el índice de la §18: `ADR-091` pasa a `ACEPTADA` (`OPEN-091-01` a `-03` en la opción A) y se anota en la fila de `ADR-080`. Sin cambios de requisitos. |

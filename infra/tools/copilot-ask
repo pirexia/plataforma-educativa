@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""copilot-ask: consulta de solo lectura a GitHub Copilot CLI (plan Free) sobre ficheros del repositorio.
+
+Interfaz propia (RNF-MANT-007, ADR-095). Reutiliza las barreras de datos de `nemotron-ask` (ADR-093):
+solo ficheros dentro del repositorio, con los enlaces resueltos, sin rutas ni contenidos con secretos
+y con un tope de tamaño. Copilot corre sin herramientas (`--available-tools ""`) en un directorio
+temporal vacío y sin instrucciones personalizadas: no lee el disco, no ejecuta nada y no usa el MCP
+de GitHub. El material le llega dentro del prompt (en `-p` no lee la entrada estándar).
+
+Cuota: el plan Free da 200 peticiones de chat al mes y cada llamada gasta una. Antes de cada llamada
+se consulta lo que queda; si es menor que la reserva del usuario (--reserve, 50 por defecto), se niega.
+
+Uso:
+  copilot-ask -q "pregunta" [--reserve N] [--max-bytes N] [--dry-run] ruta... [-]
+
+Códigos de salida: 0 bien · 2 uso · 3 rechazo por posible secreto o tamaño · 4 sin `copilot` o sin
+sesión · 5 fallo de Copilot · 6 cuota por debajo de la reserva o desconocida.
+En stderr deja `copilot-ask: ficheros=… bytes=… cuota_chat_antes=… cuota_chat_despues=…`.
+"""
+import argparse
+import fcntl
+import importlib.machinery
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+import importlib.util
+_loader = importlib.machinery.SourceFileLoader("nemotron_ask", os.path.join(HERE, "nemotron-ask"))
+_na = importlib.util.module_from_spec(importlib.util.spec_from_loader("nemotron_ask", _loader))
+_loader.exec_module(_na)
+
+
+def fail(code, msg):
+    print(f"copilot-ask: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+_na.fail = fail  # los filtros compartidos informan con el nombre de este guion
+read_inputs, scan_secrets = _na.read_inputs, _na.scan_secrets
+
+DEFAULT_MAX_BYTES = 100_000  # ~25 k tokens; va en un solo argumento (Linux limita a 128 KiB) y Copilot añade ~3,6 k
+DEFAULT_RESERVE = 50         # peticiones que quedan siempre para el uso manual del usuario
+
+SYSTEM_HINT = (
+    "Eres un revisor técnico de solo lectura para un SaaS educativo multi-tenant (Laravel, Vue 3 + "
+    "TypeScript, PostgreSQL). Responde en español, breve y concreto, citando fichero y línea. Si el "
+    "material no basta, dilo; no inventes. Tu respuesta es una pista que otro agente verificará."
+)
+
+
+def fail6(msg):
+    print(f"copilot-ask: {msg}", file=sys.stderr)
+    sys.exit(6)
+
+
+def chat_remaining():
+    """Peticiones de chat que quedan este mes, según GitHub (no gasta ninguna). None si no se sabe."""
+    try:
+        out = subprocess.run(["gh", "api", "/copilot_internal/user"], capture_output=True, text=True, timeout=30)
+        if out.returncode != 0:
+            return None
+        snap = json.loads(out.stdout).get("quota_snapshots", {}).get("chat", {})
+        if snap.get("unlimited"):
+            return 10**9
+        return int(snap["remaining"])
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+        return None
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="copilot-ask", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-q", "--question", required=True)
+    ap.add_argument("--reserve", type=int, default=int(os.environ.get("COPILOT_ASK_RESERVE", DEFAULT_RESERVE)))
+    ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--dry-run", action="store_true", help="comprueba filtros, tamaño y cuota sin llamar a Copilot")
+    ap.add_argument("paths", nargs="+")
+    a = ap.parse_args()
+
+    if a.reserve < 0:
+        fail(2, "--reserve no puede ser negativo.")
+    scan_secrets("la pregunta", a.question)
+    chunks = read_inputs(a.paths)
+    material = "\n\n".join(f"===== {label} =====\n{text}" for label, text in chunks)
+    size = len(material.encode())
+    if size > a.max_bytes:
+        fail(3, f"rechazado: {size} bytes superan --max-bytes {a.max_bytes}. Acota con tail/sed o usa nemotron-ask.")
+
+    if a.dry_run:
+        print(f"copilot-ask: dry-run correcto · ficheros={len(chunks)} bytes={size}")
+        return
+
+    exe = shutil.which("copilot")
+    if not exe:
+        fail(4, "no está instalado `copilot` (npm install -g @github/copilot; ver docs/SETUP-ENTORNO.md).")
+    # Un candado por usuario serializa la comprobación de cuota y la llamada: dos procesos a la vez no
+    # pueden ver el mismo «antes» y comerse la reserva entre los dos.
+    lock_dir = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "copilot-ask")
+    os.makedirs(lock_dir, exist_ok=True)
+    lock = open(os.path.join(lock_dir, "lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    before = chat_remaining()
+    if before is None:
+        fail6("no se pudo leer la cuota de Copilot (¿`gh` sin sesión?); no se gasta a ciegas. Usa nemotron-ask.")
+    if before <= a.reserve:
+        fail6(f"quedan {before} peticiones de chat y la reserva del usuario es {a.reserve}. Usa nemotron-ask.")
+
+    # En `-p -s` Copilot no toma la entrada estándar como contexto (probado el 2026-12-15): el material va en el prompt.
+    prompt = f"{SYSTEM_HINT}\n\nPregunta: {a.question}\n\nMaterial:\n{material}"
+    with tempfile.TemporaryDirectory(prefix="copilot-ask-") as empty:
+        try:
+            res = subprocess.run(
+                [exe, "-p", prompt, "-s", "--no-custom-instructions", "--no-ask-user", "--no-auto-update",
+                 "--available-tools", ""],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=a.timeout, cwd=empty,
+            )
+        except subprocess.TimeoutExpired:
+            fail(5, f"Copilot no respondió en {a.timeout} s. Sigue sin Copilot.")
+        except OSError as e:
+            fail(5, f"no se pudo lanzar Copilot ({e}). Acota el material. Sigue sin Copilot.")
+    answer = (res.stdout or "").strip()
+    if res.returncode != 0 or not answer:
+        err = (res.stderr or "").strip().splitlines()[-3:]
+        low = " ".join(err).lower()
+        if "login" in low or "auth" in low:
+            fail(4, f"Copilot sin sesión: {' | '.join(err)}. El usuario debe ejecutar `copilot login`.")
+        fail(5, f"Copilot falló (código {res.returncode}): {' | '.join(err)[:300]}. Sigue sin Copilot.")
+    print(answer)
+    after = chat_remaining()
+    print(f"copilot-ask: ficheros={len(chunks)} bytes={size} cuota_chat_antes={before} cuota_chat_despues={after}",
+          file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

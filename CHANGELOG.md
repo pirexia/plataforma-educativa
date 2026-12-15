@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-15 · `chore(proceso)`: Copilot CLI como segunda consulta auxiliar [ADR-095]
+
+- `ADR-095` (`ACEPTADA`) sustituye en parte a `ADR-093`, solo en el descarte de Copilot. El guion `infra/tools/copilot-ask` reutiliza los filtros de `nemotron-ask`. Corre Copilot sin herramientas, en un directorio vacío y con el material dentro del prompt, porque en `-p -s` ignora la entrada estándar. Antes de cada llamada consulta la cuota de chat (200 al mes) y se niega si quedan 50 o menos, que son la reserva del usuario.
+- Pruebas sin red ni gasto de cuota en `infra/tools/test-copilot-ask.sh` (18/18, incluidos la reserva negativa y el candado entre llamadas simultáneas; falla si se rompen la reserva o el candado). Prueba real: responde bien sobre `block-protected-branch.sh`.
+- La skill `consulta-nemotron` gana la sección de Copilot y su criterio de rentabilidad: Nemotron primero. Se actualizan `CLAUDE.md` (2.23.0), `asignacion-de-modelos`, las métricas y `SETUP-ENTORNO.md §7.3c`.
+
 ## 2026-12-14 · `fix(proceso)`: `nemotron-ask` usa Nemotron 3 Ultra [ADR-093]
 
 - La primera prueba contra la API real mostró que `nemotron-3-super-120b-a12b` se retiró el 2026-10-03 (HTTP 410). El modelo grande pasa a ser `nvidia/nemotron-3-ultra-550b-a55b` (`--model ultra`, ~15 s en un fichero de 9 KB); `lightning` sigue igual. Se descartó `nemotron-3.5-super-vl-120b-a12b`, que gastó todo el tope en razonamiento y devolvió una respuesta vacía.
