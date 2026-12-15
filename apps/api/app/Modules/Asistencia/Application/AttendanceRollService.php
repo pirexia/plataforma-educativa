@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\GroupSummary;
 use App\Modules\Acad\Domain\SubjectDirectory;
+use App\Modules\Acad\Domain\TeachingMembership;
 use App\Modules\Acad\Domain\TimetableSessionDirectory;
 use App\Modules\Acad\Domain\TimetableSessionSummary;
 use App\Modules\Alum\Domain\EnrollmentRoster;
@@ -22,6 +23,7 @@ use App\Modules\Curso\Domain\AcademicYearSharedLock;
 use App\Modules\Curso\Domain\AcademicYearSummary;
 use App\Support\Api\ApiException;
 use App\Support\Authorization\PermissionDecision;
+use App\Support\Authorization\Scope;
 use App\Support\Authorization\ScopedQuery;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -71,6 +73,7 @@ final class AttendanceRollService
         private readonly PersonDirectory $people,
         private readonly TenantSettingsReader $settings,
         private readonly TenantContext $tenant,
+        private readonly TeachingMembership $membership,
     ) {}
 
     // ------------------------------------------------------------------ lectura
@@ -157,7 +160,22 @@ final class AttendanceRollService
                 }
             });
 
-        return $query->orderBy('id')->get()->all();
+        // `RN-ACAD-183`: la hoja también respeta la legibilidad del curso; un pase de un curso cerrado sin `curso_historico.leer` no se devuelve.
+        $readable = [];
+
+        return array_values(array_filter(
+            $query->orderBy('id')->get()->all(),
+            function (AttendanceRoll $roll) use ($subject, &$readable): bool {
+                $yearId = (int) $roll->academic_year_id;
+
+                if (! isset($readable[$yearId])) {
+                    $year = $this->years->findById($yearId);
+                    $readable[$yearId] = $year !== null && $this->readAccess->canRead($year, $subject);
+                }
+
+                return $readable[$yearId];
+            },
+        ));
     }
 
     /**
@@ -321,14 +339,24 @@ final class AttendanceRollService
 
         $date = CarbonImmutable::createFromFormat('!Y-m-d', $payload['date'], $this->settings->timezone());
 
+        // `RN-ACAD-181` (C2, C5): el alcance sobre el grupo se comprueba ANTES de cualquier bloqueo y de cualquier `409` por curso
+        // cerrado, de modo que quien no lo alcanza recibe el mismo `404` que con un grupo inexistente y no retiene bloqueos ajenos.
+        $preSession = $payload['timetable_session'] === null ? null : $this->sessions->findByPublicIdOn($payload['timetable_session'], $date);
+
+        if (! $this->reachesForCreate($actor, $decision, $group, $preSession)) {
+            throw ApiException::notFound();
+        }
+
         return DB::transaction(function () use ($actor, $decision, $payload, $group, $date): AttendanceRoll {
-            // (2) `FOR SHARE` del curso, después el bloqueo de (grupo, fecha) (orden de `§5.4`).
+            // (2) `FOR SHARE` del curso y del grupo (el borrado estructural toma `FOR UPDATE` del grupo: `RN-ACAD-176`),
+            // después el bloqueo de (grupo, fecha) (orden de `§5.4`). Un grupo borrado entre medias es `404`.
             $year = $this->sharedLock->lockForShareById($group->academicYearId) ?? throw ApiException::notFound();
 
             if ($year->isReadOnly()) {
                 throw new AcademicYearReadOnlyException($year);
             }
 
+            $this->groups->lockAliveForShare($group->id) ?? throw ApiException::notFound();
             $this->lockGroupDate($group->id, $payload['date']);
 
             $session = $payload['timetable_session'] === null ? null : $this->sessions->findByPublicIdOn($payload['timetable_session'], $date);
@@ -396,6 +424,32 @@ final class AttendanceRollService
 
             return $roll->refresh();
         });
+    }
+
+    /**
+     * Alcance del actor sobre el grupo (y, con sesión, sobre su par grupo-asignatura) sin tocar la base de pases: `todos`; `grupo`
+     * con el grupo en `groupIdsFor`; `clase` solo para pases de sesión con el par en `classPairsFor` (`RN-ACAD-180`), todo con el
+     * curso del grupo. Es la misma regla que `satisfies()` aplica después sobre la fila; solo adelanta la respuesta.
+     */
+    private function reachesForCreate(User $actor, PermissionDecision $decision, GroupSummary $group, ?TimetableSessionSummary $session): bool
+    {
+        if ($decision->isUnrestricted()) {
+            return true;
+        }
+
+        if ($decision->hasScope(Scope::Grupo) && in_array($group->id, $this->membership->groupIdsFor((int) $actor->id, $group->academicYearId), true)) {
+            return true;
+        }
+
+        if ($decision->hasScope(Scope::Clase) && $session !== null) {
+            foreach ($this->membership->classPairsFor((int) $actor->id, $group->academicYearId) as $pair) {
+                if ($pair['group_id'] === $group->id && $pair['subject_id'] === $session->subjectId) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // ------------------------------------------------------------------ corrección

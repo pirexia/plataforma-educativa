@@ -7,6 +7,7 @@ use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Asistencia\Application\AttendanceScopeService;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Asistencia\Http\AttendanceRollIdempotencyReplayer;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -24,6 +25,9 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
     {
         // Memoiza por petición (`RN-ACAD-183`, `ADR-044 §4.7`: nunca entre peticiones; el contenedor olvida lo `scoped()`).
         $this->app->scoped(AttendanceScopeService::class);
+
+        // La respuesta del alta lleva nombres de menores: la idempotencia guarda solo una referencia (`IdempotencyReplayer`).
+        $this->app->bind('idempotency.replayer.asistencia.rolls.store', AttendanceRollIdempotencyReplayer::class);
     }
 
     public function boot(): void

@@ -170,3 +170,60 @@ test('CA-ACAD-170 RN-ACAD-163 RN-ACAD-174: un pase diario y uno de sesión simul
         ->and($conflicts[0]['code'])->toBe('asistencia.validation.roll_kind_conflict')
         ->and(Att::inTenant($s, fn () => DB::table('attendance_rolls')->whereNull('deleted_at')->count()))->toBe(1);
 });
+
+test('CA-ACAD-170 RN-ACAD-176: un borrado de grupo que ya tiene el bloqueo y un alta simultánea: el grupo se borra, el alta es 404 y no queda ningún pase', function (): void {
+    $s = Att::world('asis-176a');
+    $group = Att::publicOf($s, 'groups', $s['ids']['groupB']);
+    $date = '2026-11-02';
+    // El deleter (esta conexión) retiene `FOR UPDATE` del grupo; el alta debe esperar su turno y revalidar.
+    $pdo = asisPdo();
+    $pdo->prepare("select set_config('app.tenant_id', ?, false)")->execute([(string) $s['tenant']->id]);
+    $pdo->exec('begin');
+    $pdo->prepare('select id from groups where id = ? for update')->execute([$s['ids']['groupB']]);
+
+    $create = asisSpawn($s['tenant']->id, 'create-roll', $group, $date, '-', 'admin@example.com');
+
+    try {
+        asisWaitBlocked(null, 1, [$create]);
+        $pdo->prepare('update groups set deleted_at = now() where id = ?')->execute([$s['ids']['groupB']]);
+    } finally {
+        $pdo->exec('commit');
+    }
+
+    $result = asisCollect($create);
+
+    expect($result['outcome'])->toBe('api_error')
+        ->and($result['status'])->toBe(404)
+        ->and(Att::inTenant($s, fn () => DB::table('attendance_rolls')->count()))->toBe(0);
+});
+
+test('CA-ACAD-170 RN-ACAD-176: un alta que ya tiene el bloqueo del grupo y un borrado simultáneo: el alta entra y el borrado ve el pase y responde 409 sin borrar el grupo', function (): void {
+    $s = Att::world('asis-176b');
+    $groupA = Att::publicOf($s, 'groups', $s['ids']['groupA']);
+    $date = '2026-11-02';
+
+    // El alta toma `FOR SHARE` del grupo y espera en el bloqueo de (grupo, fecha); el borrado pide `FOR UPDATE` del grupo y queda detrás.
+    $gate = asisPdo();
+    $gate->prepare('select pg_advisory_lock(hashtextextended(?, 0))')->execute([asisLockKey($s, $date)]);
+
+    $create = asisSpawn($s['tenant']->id, 'create-roll', $groupA, $date, '-', 'admin@example.com');
+    asisWaitBlocked('advisory', 1, [$create]);
+    $delete = asisSpawn($s['tenant']->id, 'delete-group', $groupA, 'admin@example.com');
+
+    try {
+        asisWaitBlocked(null, 2, [$create, $delete]);
+    } finally {
+        $gate->prepare('select pg_advisory_unlock_all()')->execute();
+    }
+
+    $created = asisCollect($create);
+    $deleted = asisCollect($delete);
+
+    expect($created['outcome'])->toBe('ok')
+        ->and($deleted['outcome'])->toBe('api_error')
+        ->and($deleted['status'])->toBe(409)
+        // El borrado, que esperó al alta, ve el pase ya confirmado entre sus dependientes.
+        ->and($deleted['errors'])->toContain('attendance_rolls')
+        ->and(Att::inTenant($s, fn () => DB::table('groups')->where('id', $s['ids']['groupA'])->whereNull('deleted_at')->count()))->toBe(1)
+        ->and(Att::inTenant($s, fn () => DB::table('attendance_rolls')->whereNull('deleted_at')->count()))->toBe(1);
+});

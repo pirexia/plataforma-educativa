@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\IdempotencyKey;
 use App\Support\Api\ApiException;
+use App\Support\Api\IdempotencyReplayer;
 use App\Support\Api\ProblemResponseFactory;
 use Closure;
 use Illuminate\Database\QueryException;
@@ -39,19 +40,27 @@ class RequireIdempotencyKey
 
         $bodyHash = hash('sha256', $request->getContent());
 
+        // La clave es del usuario que la usó: otro usuario con la misma clave y el mismo cuerpo no recibe la respuesta guardada
+        // (que puede llevar datos de terceros), sino su propio intento. Sin usuario autenticado, el comportamiento no cambia.
+        $userId = $request->user()?->getAuthIdentifier();
+        $scoped = $userId === null ? $endpoint : "{$endpoint}#u{$userId}";
+
         $existing = IdempotencyKey::query()
-            ->where('endpoint', $endpoint)
+            ->where('endpoint', $scoped)
             ->where('idempotency_key', $key)
             ->first();
 
+        $replayer = app()->bound("idempotency.replayer.{$endpoint}") ? app("idempotency.replayer.{$endpoint}") : null;
+        $replayer = $replayer instanceof IdempotencyReplayer ? $replayer : null;
+
         if ($existing !== null) {
-            return $this->replay($existing, $bodyHash);
+            return $this->replay($request, $existing, $bodyHash, $replayer);
         }
 
-        return $this->processFirstAttempt($request, $next, $endpoint, $key, $bodyHash);
+        return $this->processFirstAttempt($request, $next, $scoped, $key, $bodyHash, $replayer);
     }
 
-    private function replay(IdempotencyKey $existing, string $bodyHash): Response
+    private function replay(Request $request, IdempotencyKey $existing, string $bodyHash, ?IdempotencyReplayer $replayer): Response
     {
         if ($existing->request_body_hash !== $bodyHash) {
             throw ApiException::conflict('core.idempotency.body_mismatch');
@@ -61,12 +70,19 @@ class RequireIdempotencyKey
             throw ApiException::conflict('core.idempotency.in_progress');
         }
 
+        if ($replayer !== null && (int) $existing->response_status < 300) {
+            $response = $replayer->replay($request, (array) $existing->response_body);
+            $response->headers->set('Idempotency-Replayed', 'true');
+
+            return $response;
+        }
+
         return response()->json($existing->response_body, (int) $existing->response_status, [
             'Idempotency-Replayed' => 'true',
         ]);
     }
 
-    private function processFirstAttempt(Request $request, Closure $next, string $endpoint, string $key, string $bodyHash): Response
+    private function processFirstAttempt(Request $request, Closure $next, string $endpoint, string $key, string $bodyHash, ?IdempotencyReplayer $replayer): Response
     {
         try {
             $record = IdempotencyKey::create([
@@ -87,7 +103,7 @@ class RequireIdempotencyKey
             $response = $next($request);
         } catch (ApiException $e) {
             $rendered = ProblemResponseFactory::render($e, $request);
-            $this->store($record, $rendered);
+            $this->store($record, $rendered, null, $request);
 
             throw $e;
         } catch (Throwable $e) {
@@ -99,19 +115,24 @@ class RequireIdempotencyKey
             throw $e;
         }
 
-        $this->store($record, $response);
+        $this->store($record, $response, $replayer, $request);
 
         return $response;
     }
 
-    private function store(IdempotencyKey $record, Response $response): void
+    private function store(IdempotencyKey $record, Response $response, ?IdempotencyReplayer $replayer, Request $request): void
     {
         $content = $response->getContent();
+        $body = $content !== false && $content !== '' ? json_decode($content, true) : null;
+
+        if ($replayer !== null && $response->getStatusCode() < 300) {
+            $body = $replayer->toStored($request, $response);
+        }
 
         $record->update([
             'status' => 'completado',
             'response_status' => $response->getStatusCode(),
-            'response_body' => $content !== false && $content !== '' ? json_decode($content, true) : null,
+            'response_body' => $body,
         ]);
     }
 }

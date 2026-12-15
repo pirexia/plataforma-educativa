@@ -72,7 +72,11 @@ final class DaySheetService
         $active = $this->yearContext->active();
 
         if ($active !== null && $day >= $active->startsOn->toDateString() && $day <= $active->endsOn->toDateString()) {
-            $mine = $this->sessions->sessionsOfUserOn((int) $actor->id, $active->id, $date);
+            // Cada sesión propia pasa por el mismo alcance que `group` antes de devolver su lista (`RN-ACAD-177`).
+            $mine = array_values(array_filter(
+                $this->sessions->sessionsOfUserOn((int) $actor->id, $active->id, $date),
+                fn ($s): bool => $this->reaches($actor, $decision, $s->groupId, $active->id),
+            ));
         }
 
         if (count($mine) + ($group === null ? 0 : 1) > self::MAX_ENTRIES) {

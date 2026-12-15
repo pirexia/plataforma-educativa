@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-15 · `1.13-a2`: correcciones de la revisión [REQ-ACAD-003]
+
+- Hoja del día: legibilidad del curso y alcance por sesión propia. Alta: alcance antes del `409` por curso cerrado y de cualquier bloqueo; `FOR SHARE` del grupo frente a su borrado. Idempotencia del alta: clave por usuario y sin nombres guardados (`IdempotencyReplayer`, opcional en el middleware compartido; la clave de los demás endpoints idempotentes pasa también a ser por usuario).
+
+---
+
 ## 2026-12-15 · `1.13-a2`: pase de lista en línea (servicios y endpoints) [REQ-ACAD-003]
 
 - Seis endpoints (`day-sheet`, alta, listado, lectura, corrección con `version` y anulación) en el módulo `Asistencia`, con un único servicio que toma el candado por centro, grupo y fecha, `404` idéntico fuera de ámbito, idempotencia en el alta y límite de ritmo. Sin migración nueva respecto a `1.13-a1`.

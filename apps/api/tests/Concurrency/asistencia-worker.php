@@ -7,9 +7,13 @@
  *
  * Uso: php asistencia-worker.php <tenantId> create-roll <groupPublicId> <date> <sessionPublicId|-> <actorEmail>
  *   Alta de un pase (`AttendanceRollService::create`, sin marcas) con la decisión de `asistencia.crear` del actor.
+ *
+ *       php asistencia-worker.php <tenantId> delete-group <groupPublicId> <actorEmail>
+ *   Borrado estructural del grupo (`Acad\Application\GroupService::delete`, el mismo que el endpoint).
  */
 
 use App\Models\User;
+use App\Modules\Acad\Application\GroupService;
 use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Support\Api\ApiException;
 use App\Support\Audit\AuditActor;
@@ -42,6 +46,13 @@ if (! $app->environment('testing') || $database !== 'plataforma_test') {
 $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($operation, $args): array {
     try {
         return AuditActor::actingAs('console', function () use ($operation, $args): array {
+            if ($operation === 'delete-group') {
+                [$group, $email] = $args;
+                app(GroupService::class)->delete($group, User::query()->where('email', $email)->firstOrFail());
+
+                return ['outcome' => 'ok'];
+            }
+
             if ($operation !== 'create-roll') {
                 return ['outcome' => 'unknown_operation'];
             }
@@ -62,7 +73,7 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($o
     } catch (ApiException $e) {
         $first = collect($e->errors)->flatten(1)->first();
 
-        return ['outcome' => 'api_error', 'status' => $e->status, 'code' => $first['code'] ?? $e->detailKey];
+        return ['outcome' => 'api_error', 'status' => $e->status, 'code' => $first['code'] ?? $e->detailKey, 'errors' => json_encode($e->errors)];
     } catch (QueryException $e) {
         return ['outcome' => 'sql_error', 'sqlstate' => $e->errorInfo[0] ?? null];
     }
