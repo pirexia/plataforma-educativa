@@ -415,6 +415,38 @@ test.describe
     await expect(page.getByRole('heading', { level: 1, name: studentName })).toHaveCount(0)
   })
 
+  test('REQ-PRL-004 RN-PRL-30 ADR-094: el alumno sin unidad familiar aparece en el buscador y su lista no permite entregarlo', async ({
+    page,
+  }) => {
+    const solo = process.env.E2E_A_STUDENT_SOLO ?? ''
+
+    // El inicio de sesión puede esperar al límite de accesos, como en el test del administrador.
+    test.setTimeout(120_000)
+    expect(solo).not.toBe('')
+    await signIn(
+      page,
+      process.env.E2E_A_CONSERJE_EMAIL ?? '',
+      process.env.E2E_A_STAFF_PASSWORD ?? '',
+    )
+    await page.goto('/conserjeria')
+    await page.getByLabel('Buscar alumno por nombre o apellidos').fill('Zoe')
+
+    const link = page.getByRole('link', { name: /^Zoe Ficticia/ })
+
+    await expect(link).toBeVisible()
+    await expect(link).not.toContainText('Unidad')
+    await link.click()
+
+    await expect(page).toHaveURL(new RegExp(`/conserjeria/alumnos/${solo}$`))
+    await expect(page.getByRole('heading', { level: 1, name: /^Zoe Ficticia/ })).toBeVisible()
+    await expect(
+      page.getByText(
+        'Nadie puede recoger a este alumno en este momento. No lo entregues y avisa a dirección.',
+      ),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Entregar/ })).toHaveCount(0)
+  })
+
   test('CA-PRL-035: el administrador ve la alerta con nombres, filtra por fecha, registra la llamada y la cierra', async ({
     page,
   }) => {

@@ -113,6 +113,7 @@ prepare() {
   export "E2E_${prefix}_STUDENT_3=$(printf '%s' "$json" | field student_3)"
   export "E2E_${prefix}_STUDENT_4=$(printf '%s' "$json" | field student_4)"
   export "E2E_${prefix}_NON_STUDENT=$(printf '%s' "$json" | field non_student)"
+  export "E2E_${prefix}_STUDENT_SOLO=$(printf '%s' "$json" | field student_solo)"
 }
 
 inicio=$SECONDS

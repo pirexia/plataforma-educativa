@@ -36,6 +36,7 @@ interface Centre {
   secretariaEmail: string
   staffPassword: string
   students: [string, string]
+  soloStudent: string
 }
 
 function centre(prefix: 'A' | 'B'): Centre {
@@ -49,6 +50,7 @@ function centre(prefix: 'A' | 'B'): Centre {
     secretariaEmail: env('SECRETARIA_EMAIL'),
     staffPassword: env('STAFF_PASSWORD'),
     students: [env('STUDENT_1'), env('STUDENT_2')],
+    soloStudent: env('STUDENT_SOLO'),
   }
 }
 
@@ -154,6 +156,8 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
   let conserje: Session
   let adminB: Session
   let conserjeB: Session
+  /** Personas del primer recorrido que E2 intenta usar para llevarse al alumno sin unidad. */
+  let outsiders: string[] = []
 
   test.beforeAll(async () => {
     admin = await Session.login(a.slug, a.adminEmail, a.adminPassword)
@@ -253,13 +257,14 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
 
     // Sin fotografía el tercero NO figura en la puerta (RN-FAM-UNIT-84).
     const searched = await conserje.json('GET', 'door/students?q=Luc', 200)
-    expect(searched.data).toHaveLength(1)
-    const student = searched.data[0] as {
-      student_person: string
-      display_name: string
-      family_unit_code: string | null
-    }
-    expect(student.student_person).toBe(a.students[0])
+    const student = (
+      searched.data as Array<{
+        student_person: string
+        display_name: string
+        family_unit_code: string | null
+      }>
+    ).find((row) => row.student_person === a.students[0])!
+    expect(student).toBeDefined()
     expect(student.display_name).toContain('Lucía')
 
     const before = await conserje.json(
@@ -534,7 +539,11 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
         })
       ).status(),
     ).toBe(422)
-    expect((await conserjeB.json('GET', 'door/students?q=Luc', 200)).data).toEqual([])
+    // B tiene su propia «Lucía Ficticia» sin unidad (`ADR-094`): lo que no puede aparecer es la de A.
+    const inB = (await conserjeB.json('GET', 'door/students?q=Luc', 200)).data as Array<{
+      student_person: string
+    }>
+    expect(inB.map((row) => row.student_person)).not.toContain(student.student_person)
 
     const crossed = await playwrightRequest.newContext({
       baseURL: `${API}/`,
@@ -543,6 +552,8 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
     })
     expect((await crossed.get('student-movements')).status()).toBe(401)
     await crossed.dispose()
+
+    outsiders = [guardians.madre!.person, abuelo.person as string, stranger.person as string]
 
     // Y lo registrado en B (con los alumnos de B) no aparece en A.
     const unitB = (await adminB.json('POST', 'family-units', 201, { data: {} })).public_id as string
@@ -554,5 +565,41 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
     })
     expect((await conserjeB.json('GET', 'student-movements', 200)).data).toHaveLength(1)
     expect((await conserje.json('GET', 'student-movements', 200)).data).toHaveLength(3)
+  })
+
+  test('REQ-PRL-004 RN-PRL-30 ADR-094: al alumno sin unidad familiar la puerta lo encuentra y ninguna persona puede llevárselo (422)', async () => {
+    expect(a.soloStudent).not.toBe('')
+    expect(outsiders).toHaveLength(3)
+
+    const found = (await conserje.json('GET', 'door/students?q=Zoe', 200)).data as Array<{
+      student_person: string
+      family_unit_code: string | null
+    }>
+    expect(found).toEqual([
+      expect.objectContaining({ student_person: a.soloStudent, family_unit_code: null }),
+    ])
+
+    const list = await conserje.json('GET', `door/students/${a.soloStudent}/pickup-list`, 200)
+    expect(list.data).toEqual([])
+
+    // La tutora de otro alumno, un autorizado de otro alumno y una persona que no figura en ninguna lista.
+    for (const person of outsiders) {
+      const denied = await conserje.send('POST', 'student-movements', {
+        data: {
+          student_person: a.soloStudent,
+          direction: 'salida',
+          picked_up_by: person,
+          verification_method: 'documento',
+        },
+      })
+      expect(denied.status()).toBe(422)
+      expect((await denied.json()).errors.picked_up_by[0].code).toBe(
+        'prl.movement.person_not_authorized',
+      )
+    }
+
+    expect(
+      (await conserje.json('GET', `student-movements?student_person=${a.soloStudent}`, 200)).data,
+    ).toEqual([])
   })
 })

@@ -14,6 +14,7 @@
  * (`prl` depende de `fam_unit` y `alum`; `acad` ya se contrata en todo modo y `curso` es esencial) y deja dos usuarios sintéticos
  * activos con los roles predefinidos `conserjeria_pas` y `secretaria` (sin MFA) y una contraseña común, cuatro alumnos con faceta
  * `students` y fecha de nacimiento ficticia (11, 9, 5 y 11 años; el cuarto es del navegador de `1.14c-b`, `E2E-1c-2`) y una persona que NO es alumno (`OPEN-FAM-UNIT-52`).
+ * El modo `door academico` añade además un alumno con faceta que nunca se añade a una unidad ni se matricula (`ADR-094` D7, E1/E2).
  * Con `door academico` (1.14c, `REQ-FAM-UNIT-005`, solo el guion de `prl`) deja además un curso académico **activo** que cubre hoy,
  * las etapas `primaria` e `infantil` con su curso y las matrículas (el primero, el segundo y el cuarto en primaria, el tercero en Infantil). Va aparte
  * porque un centro admite un solo curso activo y la suite `fam-unit` (`curso-secretaria-real`) activa el suyo en un centro `door`.
@@ -176,10 +177,11 @@ $staffPassword = 'E2e-'.Str::random(20);
 
 $students = [];
 $nonStudent = null;
+$soloStudent = null;
 $tutorUser = null;
 $alumUsers = [];
 
-app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$tutorUser, &$alumUsers): void {
+app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$soloStudent, &$tutorUser, &$alumUsers): void {
     // El administrador aprovisionado queda invitado (sin contraseña) y su rol
     // obliga a MFA: se activa con contraseña conocida y una excepción de MFA
     // viva (REQ-AUTH-003) para que el login real no pida inscribir un factor.
@@ -358,6 +360,14 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
             ]);
         }
     }
+
+    // `ADR-094` D7 (E1, E2), `REQ-PRL-004` `RN-PRL-30`: alumno con faceta viva que nunca entra en una unidad familiar ni tiene
+    // vínculos; nombre ficticio único (`REQ-SEED-005`). Solo aquí (guion de `prl`), para no alterar los listados de otras suites.
+    $solo = app(StudentService::class)->create([
+        'given_name' => 'Zoe', 'family_name_1' => 'Ficticia', 'family_name_2' => 'Sinunidad', 'document_type' => null, 'document_number' => null,
+        'birth_date' => now()->subYears(10)->subMonths(2)->toDateString(), 'locale' => null,
+    ], null);
+    $soloStudent = Person::query()->findOrFail($solo->person_id)->public_id;
 });
 
 echo json_encode([
@@ -373,4 +383,5 @@ echo json_encode([
         'docente2_email' => E2E_DOCENTE2_EMAIL, 'docente2_user' => $alumUsers[E2E_DOCENTE2_EMAIL] ?? null] : []),
     ...(! $showcase && ! $alum && ! $door ? ['mfa_email' => E2E_MFA_EMAIL, 'mfa_password' => $staffPassword] : []),
     ...($door ? ['staff_password' => $staffPassword, 'conserje_email' => E2E_CONSERJE_EMAIL, 'secretaria_email' => E2E_SECRETARIA_EMAIL, 'student_1' => $students[0], 'student_2' => $students[1], 'student_3' => $students[2], 'student_4' => $students[3], 'non_student' => $nonStudent] : []),
+    ...($academic ? ['student_solo' => $soloStudent] : []),
 ]), "\n";
