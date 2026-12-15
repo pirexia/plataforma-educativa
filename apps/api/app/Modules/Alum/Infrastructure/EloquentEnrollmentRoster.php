@@ -47,4 +47,57 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
 
         return $entries;
     }
+
+    public function entriesByIds(array $ids): array
+    {
+        $entries = [];
+
+        foreach ($this->resolve(array_values(array_unique($ids)), null) as $entry) {
+            $entries[$entry->enrollmentId] = $entry;
+        }
+
+        return $entries;
+    }
+
+    public function entriesByPublicIds(array $publicIds): array
+    {
+        $entries = [];
+
+        foreach ($this->resolve(null, array_values(array_unique($publicIds))) as $entry) {
+            $entries[$entry->publicId] = $entry;
+        }
+
+        return $entries;
+    }
+
+    /**
+     * @param  list<int>|null  $ids
+     * @param  list<string>|null  $publicIds
+     * @return list<RosterEntry>
+     */
+    private function resolve(?array $ids, ?array $publicIds): array
+    {
+        if (! $this->modules->isEnabled('alum') || ($ids ?? $publicIds) === []) {
+            return [];
+        }
+
+        $enrollments = $this->enrollments->aliveByKeys($ids, $publicIds);
+
+        if ($enrollments->isEmpty()) {
+            return [];
+        }
+
+        $students = $this->students->byIds(array_values($enrollments->map(static fn (Enrollment $e): int => (int) $e->student_id)->unique()->all()));
+        $entries = [];
+
+        foreach ($enrollments as $enrollment) {
+            $student = $students[(int) $enrollment->student_id] ?? null;
+
+            if ($student !== null && ! $student->trashed()) {
+                $entries[] = new RosterEntry((int) $enrollment->id, (string) $enrollment->public_id, (int) $student->person_id);
+            }
+        }
+
+        return $entries;
+    }
 }
