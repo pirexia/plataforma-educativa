@@ -40,7 +40,7 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
         foreach ($enrollments as $enrollment) {
             $student = $students[(int) $enrollment->student_id] ?? null;
 
-            if ($student !== null) {
+            if ($student !== null && ! $student->trashed()) {
                 $entries[] = new RosterEntry((int) $enrollment->id, (string) $enrollment->public_id, (int) $student->person_id);
             }
         }
