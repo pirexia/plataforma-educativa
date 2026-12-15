@@ -20,7 +20,7 @@ Un alumno que todavía no tiene unidad ni vínculo (alta reciente, datos familia
 Lo que ya hay y no cambia:
 
 - `GET /door/students/{student_person}/pickup-list` (`DoorService::pickupList()`) **ya** sirve a cualquier persona con faceta de alumno viva, sin exigir el universo de `OPEN-068-06`. Solo la comprueba `StudentDirectory`. Este ADR no abre ningún dato nuevo detrás del identificador. Hace que ese alumno se pueda **encontrar**.
-- La lista se compone igual para cualquier alumno (`PickupListReader`, `ADR-068 §5.4`). Un tercero solo entra con autorización del principal de la unidad con vínculo `activo` y representación legal (`RN-FAM-UNIT-85`). Un tutor, con su vínculo vivo. Un alumno sin unidad ni vínculo tiene, por construcción, **la lista vacía**.
+- La lista se compone igual para cualquier alumno (`PickupListReader`, `ADR-068 §5.4`). Un tercero solo entra con autorización del principal de la unidad con vínculo `activo` y representación legal (`RN-FAM-UNIT-85`). Un tutor, con su vínculo vivo. Un alumno sin unidad ni vínculo tiene **la lista vacía** salvo que quede una autorización de tercero dada antes y aún vigente (ver D3, issue #879).
 - La salida autónoma exige una autorización viva cuyo tutor conserve el vínculo `activo` con representación legal verificada (`AutonomousExitEligibility`, `RN-PRL-24` (c)). Sin vínculo no la hay.
 - La pantalla de la puerta ya trata la lista vacía: `prl.door.empty` («Nadie puede recoger a este alumno en este momento. No lo entregues y avisa a dirección.») en los cuatro idiomas.
 
@@ -55,7 +55,7 @@ public function studentPersonIds(): array; // list<int>
 
 - **`GET /door/students`**: el alumno aparece con `family_unit_code: null`. El esquema ya lo admite, `StudentMatch::$familyUnitCode` es anulable.
 - **`GET /door/students/{student_person}/pickup-list`**: `200` con `data: []` y `autonomous_exit_allowed: false`. La lectura deja su fila `read` de auditoría como cualquier otra (`ADR-068 §5.4`).
-- **`POST /student-movements`**: una salida acompañada con cualquier persona se rechaza como hoy con quien no está en la lista (`isAuthorized` falso), y la autónoma también (no hay autorización). **La conserjería no puede entregar a nadie a un alumno sin autorizados.** Es denegar por defecto, y sale de las reglas que ya existen, sin regla nueva.
+- **`POST /student-movements`**: una salida acompañada con cualquier persona se rechaza como hoy con quien no está en la lista (`isAuthorized` falso), y la autónoma también (no hay autorización). **La conserjería no puede entregar a nadie a un alumno sin autorizados.** Matiz (issue #879, opción A recomendada, pendiente de confirmación del usuario): la lista está vacía solo si no hay una autorización de tercero previa y vigente. Si la hay, sigue vigente aunque después se quite al alumno de la unidad o se borre el vínculo del tutor: el tercero figura y la salida acompañada con él da `201`. La retira quien tenga capacidad (`RN-FAM-UNIT-87`). Es denegar por defecto, y sale de las reglas que ya existen, sin regla nueva.
 - **`POST /pickup-alerts`**: se admite como hoy (el alumno es alumno, `RN-PRL-30`). Es el cauce para dejar constancia de que alguien se presentó a recoger a un alumno sin autorizados.
 - Los movimientos de **entrada** siguen como hoy, sin regla nueva.
 
