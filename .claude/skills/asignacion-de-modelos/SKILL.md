@@ -12,7 +12,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 1. **La sesión orquestadora es siempre Sonnet** (`.claude/settings.json`). Opus solo lo usan `architect` y `spec-writer` como agentes con su propio modelo; no se cambia el modelo de la sesión a Opus para orquestar. Al arrancar, comprueba el modelo activo: si no es Sonnet, `/model sonnet` antes de nada. Causa conocida de arrancar en Opus: `model` en `~/.claude/settings.json` y las sesiones iniciadas desde la app (Remote Control), que no leen `.claude/settings.json` del proyecto.
    Un subagente con nombre usa **el modelo de su definición**: al lanzarlo no se pasa `model` salvo orden explícita del usuario.
 2. Los agentes declaran el modelo con alias (`haiku`, `sonnet`, `opus`), **nunca con un ID de versión**.
-3. `security-reviewer`, `db-reviewer` y `doc-reviewer` **nunca** se rebajan a Haiku.
+3. `security-reviewer`, `db-reviewer` y `doc-reviewer` corren en **Haiku** por decisión del usuario (2026-12-15; piloto vigilado en `docs/metricas-agentes.md`). **Codex sigue siendo la revisión independiente** (`ADR-069`) y no se sustituye. Si la calidad de sus hallazgos cae, vuelven a Sonnet.
 4. Un subagente no lanza subagentes: quien encadena `implementer` → `traductor` → `verificador` → revisores es la sesión orquestadora.
 
 ## Tarea → modelo
@@ -29,7 +29,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 |--------|--------|----------|
 | `spec-writer`, `architect` | Opus | Especificación y ADR |
 | `implementer`, `test-writer` | Sonnet | Código y tests (`implementer` escribe y depura los *specs* de E2E, no ejecuta la pasada final) |
-| `security-reviewer`, `db-reviewer`, `doc-reviewer` | Sonnet | Revisiones obligatorias |
+| `security-reviewer`, `db-reviewer`, `doc-reviewer` | Haiku (piloto) | Revisiones obligatorias; Codex las complementa de forma independiente |
 | `explorer` | Haiku | Búsquedas, inventarios, historial de Git y de GitHub, resúmenes de ficheros largos, PR y diffs, briefing de tramo (solo lectura) |
 | `triage-ci` | Haiku | Lee la salida de CI, E2E o suite fallidos y devuelve fallos literales con una etiqueta orientativa (`codigo`, `entorno`, `flaky?`); no diagnostica ni corrige |
 | `renovate-triage` | Haiku | Inventario de PR de Renovate y Dependabot (CI, obsoleto, `security`) para el cierre de sesión; no mezcla ni comenta |
@@ -54,13 +54,13 @@ Desde el 2026-12-14 el reparto fue Sonnet 62 %, Opus 30 %, Haiku 7,5 %, y Opus h
 2. **Haiku**: `explorer` (buscar, resumir), `triage-ci` (logs), `renovate-triage` (dependencias), `verificador` (ejecutar), `doc-precheck` (mecánico), `traductor` (claves no legales), `janitor` (trámites).
 3. Sonnet solo si hay que juzgar o escribir código.
 
-No bajan a Haiku: código de negocio, tests (`INV-015`), migraciones, permisos, aislamiento de tenant, auditoría, textos legales y los tres revisores obligatorios.
+No bajan a Haiku: código de negocio, tests (`INV-015`), migraciones, permisos, aislamiento de tenant, auditoría, textos legales y los tres revisores obligatorios (hasta 2026-12-15; ahora en piloto con Haiku, regla 3).
 
 ## Cómo decidir una tarea nueva (o si una puede bajar de modelo)
 
 - **Haiku** solo si el resultado se **verifica mecánicamente o se copia literal** (salida de una orden, una lista, una sustitución con texto exacto) y no exige juzgar código ni contrastar con una especificación. Si su error pasaría desapercibido hasta producción, no es Haiku.
 - **Sonnet** si hay que juzgar o escribir código, tests, revisiones o diagnosticar un fallo.
 - **Opus** si la decisión es cara de revertir (modelo de datos núcleo, dependencia nueva, ADR, partición de entregas). Separa siempre la **recopilación** (Haiku/Sonnet) de la **decisión** (Opus).
-- **Nunca Haiku**: código de negocio, tests que son la red de seguridad (`INV-015`), aislamiento de tenant, permisos, auditoría, migraciones y textos legales o de consentimiento.
+- **Nunca Haiku**: código de negocio, tests que son la red de seguridad (`INV-015`), aislamiento de tenant, permisos, auditoría, migraciones y textos legales o de consentimiento **escritos**; revisarlos sí es posible en el piloto de los revisores, con Codex detrás.
 - Una ejecución corta cuesta 50-100 k tokens solo de arranque (`docs/metricas-agentes.md`): no partas un agente en varios si cada trozo es pequeño.
 - Para cambiar el modelo de un agente: edita su frontmatter **y** esta skill en el mismo commit, y anota en `docs/metricas-agentes.md` qué se espera ahorrar; con <5 observaciones las cifras son orientativas.

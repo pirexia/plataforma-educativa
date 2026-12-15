@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Revisión de seguridad obligatoria antes de cada merge a develop. Cubre OWASP Top 10, aislamiento entre tenants, permisos y datos de categoría especial.
-model: sonnet
+model: haiku
 disallowedTools: Write, Edit
 skills:
   - aislamiento-tenant

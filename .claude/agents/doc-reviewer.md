@@ -1,7 +1,7 @@
 ---
 name: doc-reviewer
 description: Revisa la coherencia de la documentación. Obligatorio antes de cada merge a develop y en el cierre de cada fase.
-model: sonnet
+model: haiku
 disallowedTools: Write, Edit
 skills:
   - i18n-cuatro-idiomas
