@@ -80,6 +80,7 @@ return new class extends Migration
             SQL);
     }
 
+    /** Solo vale sin datos: borra la tabla. En producción, con pases ya guardados, se revierte el código (expand/contract, `CLAUDE.md §9`), no el esquema. */
     public function down(): void
     {
         DB::connection('pgsql_owner')->statement('DROP TABLE IF EXISTS attendance_marks');
