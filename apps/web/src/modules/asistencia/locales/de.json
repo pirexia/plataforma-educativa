@@ -1,0 +1,39 @@
+{
+  "asistencia": {
+    "nav": {
+      "day": "Anwesenheit erfassen"
+    },
+    "day": {
+      "title": "Anwesenheitskontrolle",
+      "date": "Datum",
+      "group": "Gruppe (tägliche Kontrolle)",
+      "groupNone": "Nur die Stunden meines Stundenplans",
+      "empty": "An diesem Datum gibt es keine Stunden. Wählen Sie eine Gruppe, um deren tägliche Kontrolle durchzuführen.",
+      "open": "Kontrolle öffnen",
+      "daily": "Tägliche Kontrolle",
+      "hasRoll": "Kontrolle gespeichert",
+      "noRoll": "Keine Kontrolle",
+      "next": "Als Nächstes"
+    },
+    "roll": {
+      "title": "Anwesenheitskontrolle",
+      "back": "Zurück zur Tagesübersicht",
+      "markLabel": "Anwesenheit von {name}",
+      "counter": "Fehlzeiten: {absences}. Verspätungen: {lates}.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "dirty": "Nicht gespeichert",
+      "empty": "Für dieses Datum sind in der Gruppe keine Schülerinnen und Schüler eingeschrieben.",
+      "readOnly": "Das Schuljahr ist schreibgeschützt: Die Kontrolle kann nicht geändert werden.",
+      "existing": "Für diese Stunde gab es bereits eine Kontrolle: Die gespeicherte wird angezeigt.",
+      "stale": "Jemand anderes hat diese Kontrolle geändert. Die aktuelle Version wird angezeigt; bitte prüfen Sie sie und speichern Sie erneut.",
+      "saveError": "Die Kontrolle konnte nicht gespeichert werden.",
+      "type": {
+        "presente": "Anwesend",
+        "falta": "Fehlzeit",
+        "retraso": "Verspätung"
+      }
+    }
+  }
+}

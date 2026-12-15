@@ -24,4 +24,14 @@ interface TimetableSessionDirectory
      * es de otro centro.
      */
     public function findByPublicIdOn(string $publicId, CarbonImmutable $date): ?TimetableSessionSummary;
+
+    /**
+     * REQ-ACAD/asistencia.md §8.2 (1.13-a2, ampliación aprobada el 2026-12-15): sesiones vivas por id interno, de cualquier
+     * usuario y fecha, para presentar un pase de lista ya guardado. `occursOnDate` es `false` y no tiene significado aquí.
+     * Los ids inexistentes, borrados (o de franja o marco borrados) o de otro centro no aparecen. Una consulta por lote.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, TimetableSessionSummary> por id interno
+     */
+    public function findManyById(array $ids): array;
 }

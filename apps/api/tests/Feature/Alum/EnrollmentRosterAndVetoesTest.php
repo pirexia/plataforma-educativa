@@ -168,3 +168,28 @@ test('§8.2.1: el registro es único para todos los casos; el alta y el cambio d
         ->and($change2->seen[0]->toGroupId)->not->toBeNull()
         ->and(app(TenantContext::class)->runFor($fresh['tenant']->id, fn () => DB::table('enrollments')->where('public_id', $enrollment->public_id)->value('group_id')))->toBeNull();
 });
+
+test('RN-ACAD-167 §8.2 (ampliación 1.13-a2): entriesByIds y entriesByPublicIds resuelven matrículas vivas de cualquier estado, no las anuladas, no las de otro centro ni desconocidas', function (): void {
+    $s = En::scenario('ros-keys');
+    $a = rosterEnroll($s, 0);
+    $b = rosterEnroll($s, 1);
+    $c = rosterEnroll($s, 2, ['group' => $s['groupB']]);
+    En::as($s['tenant'], $s['admin'], fn () => app(EnrollmentService::class)->withdraw($s['admin'], $a->public_id, ['withdrawn_on' => '2026-11-10', 'withdrawal_reason' => 'traslado']));
+    En::as($s['tenant'], $s['admin'], fn () => app(EnrollmentService::class)->annul($s['admin'], $b->public_id));
+    $roster = fn () => app(EnrollmentRoster::class);
+
+    $byId = En::as($s['tenant'], $s['admin'], fn () => $roster()->entriesByIds([(int) $a->id, (int) $b->id, (int) $c->id, 999999999]));
+    $byPublic = En::as($s['tenant'], $s['admin'], fn () => $roster()->entriesByPublicIds([$a->public_id, $b->public_id, $c->public_id, '01ARZ3NDEKTSV4RRFFQ69G5FAV']));
+
+    expect(array_keys($byId))->toBe([(int) $a->id, (int) $c->id])
+        ->and($byId[(int) $a->id]->publicId)->toBe($a->public_id)
+        ->and(array_keys($byPublic))->toBe([$a->public_id, $c->public_id])
+        ->and($byPublic[$c->public_id]->enrollmentId)->toBe((int) $c->id)
+        ->and(En::as($s['tenant'], $s['admin'], fn () => $roster()->entriesByIds([])))->toBe([])
+        ->and(En::as($s['tenant'], $s['admin'], fn () => $roster()->entriesByPublicIds([])))->toBe([]);
+
+    // INV-001: otro centro no resuelve nada del primero.
+    $other = En::scenario('ros-keys-b');
+    expect(En::as($other['tenant'], $other['admin'], fn () => $roster()->entriesByIds([(int) $a->id, (int) $c->id])))->toBe([])
+        ->and(En::as($other['tenant'], $other['admin'], fn () => $roster()->entriesByPublicIds([$a->public_id])))->toBe([]);
+});

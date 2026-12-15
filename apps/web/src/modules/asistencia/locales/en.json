@@ -1,0 +1,39 @@
+{
+  "asistencia": {
+    "nav": {
+      "day": "Take attendance"
+    },
+    "day": {
+      "title": "Roll call",
+      "date": "Date",
+      "group": "Group (daily roll call)",
+      "groupNone": "Only the sessions in my timetable",
+      "empty": "There are no sessions on this date. Choose a group to take its daily roll call.",
+      "open": "Open roll call",
+      "daily": "Daily roll call",
+      "hasRoll": "Roll call saved",
+      "noRoll": "No roll call",
+      "next": "Next"
+    },
+    "roll": {
+      "title": "Roll call",
+      "back": "Back to the day sheet",
+      "markLabel": "Attendance of {name}",
+      "counter": "Absences: {absences}. Late arrivals: {lates}.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "dirty": "Not saved",
+      "empty": "The group has no students enrolled on this date.",
+      "readOnly": "The academic year is read-only: the roll call cannot be changed.",
+      "existing": "A roll call already existed for this class: the saved one is shown.",
+      "stale": "Someone else has changed this roll call. The current version is shown; please review and save again.",
+      "saveError": "The roll call could not be saved.",
+      "type": {
+        "presente": "Present",
+        "falta": "Absent",
+        "retraso": "Late"
+      }
+    }
+  }
+}

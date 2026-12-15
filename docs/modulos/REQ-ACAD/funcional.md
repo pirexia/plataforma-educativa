@@ -1170,6 +1170,8 @@ Ninguno es una contradicción que obligue a detenerse; todos son huecos o depend
 
 Solo filas vivas; memoizada por petición; sin bloqueos. **Estado (2026-11-10): `groupIdsFor` construido** en `1.15-b-t1a` (`Acad\Domain\TeachingMembership`, impl. `EloquentTeachingMembership`: un `UNION` de tutorías y asignaciones vivas, `CA-ALUM-017`); **`classPairsFor` y `TimetableSessionDirectory` construidos en `1.13-a1`** (`REQ-ACAD-003`, `asistencia.md §8.2`; `EloquentTeachingMembership::classPairsFor`: una consulta con `group_subjects`, memoizada por petición, `CA-ACAD-114`; `TimetableSessionDirectory` con `sessionsOfUserOn(usuario, curso académico, fecha)` y `findByPublicIdOn(public_id, fecha)`, que devuelve `TimetableSessionSummary` con `occursOnDate` según día de la semana y marco vigente, `RN-ACAD-141`). **Construcción** (`OPEN-ACAD-43`): recomendada con su primer consumidor, como las de §7.2 (`ADR-048`). **Actualizado el 2026-11-09:** el primer consumidor real es `1.15-b` (`REQ-ALUM`, `ADR-071 §6.2`), no `1.13`/`1.16`; el plazo de `ADR-063 §5.4` exige especificarla y aprobarla, no construirla.
 
+**Ampliaciones aprobadas por el usuario el 2026-12-15 (`1.13-a2`, `REQ-ACAD/asistencia.md §8.2`)**: `Acad\Domain\SubjectDirectory::findManyById(list<int>)` (con `SubjectSummary`: id, `public_id`, `code`, `nameTranslations`) y `TimetableSessionDirectory::findManyById(list<int>)` (sesiones vivas por id, de cualquier usuario y fecha; `occursOnDate` sin significado). Solo lectura, filas vivas del centro, una consulta por lote.
+
 **Huecos que deja**: copia de marcos, franjas y (si `1.12b` lo decide) asignaciones al curso siguiente (`REQ-CURSO-002` «plantillas de horario»; **especificada en §21**, `1.12b`, con la asignación docente como casilla opcional); `GroupDirectory`/`SubjectDirectory` siguen sin consumidor externo; exportación PDF y portales leerán las sesiones por una interfaz de `Acad\Domain` cuando lleguen.
 
 **Eventos**: ninguno.
@@ -1482,3 +1484,7 @@ Implementado en `Acad\Infrastructure\AcadRolloverParticipant` (registrado en `Ac
 | I-23 | La simulación y la copia leen las asignaciones y tutorías del origen y llaman **una vez** a `UserDirectory::activeIdsAmong()` por operación, solo si el plan incluye algún elemento del paquete | `RN-ACAD-157`; `CA-ACAD-151` cuenta las consultas a `users` |
 | I-24 | Una fila que necesita un padre no copiado lanza `LogicException` (⇒ `internal_error`, todo o nada) | No puede ocurrir con una selección válida; omitirla en silencio corrompería la copia |
 
+
+## 19. Control de asistencia (`REQ-ACAD-003`)
+
+Especificado en **`asistencia.md §1-§4 y §13`**. `1.13-a2` implementa el pase de lista en línea: hoja del día, alta, corrección con control optimista (`version`) y anulación. La hoja del día usa el curso activo para las sesiones (el grupo se comprueba con su propio curso, `RN-ACAD-177`); fuera del curso activo la hoja sale vacía.

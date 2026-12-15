@@ -690,6 +690,27 @@ final class EnrollmentService
     }
 
     /**
+     * REQ-ACAD/asistencia.md §8.2 (1.13-a2, ampliación aprobada 2026-12-15): sostiene `EnrollmentRoster::entriesByIds()` y
+     * `entriesByPublicIds()`. Matrículas vivas del centro de esos ids o `public_id`, de cualquier estado. Sin ámbito de actor.
+     *
+     * @param  list<int>|null  $ids
+     * @param  list<string>|null  $publicIds
+     * @return Collection<int, Enrollment>
+     */
+    public function aliveByKeys(?array $ids, ?array $publicIds): Collection
+    {
+        $query = Enrollment::query();
+
+        if ($ids !== null) {
+            $query->whereIn('id', $ids);
+        } else {
+            $query->whereIn('public_id', $publicIds ?? []);
+        }
+
+        return $query->orderBy('id')->get();
+    }
+
+    /**
      * Consulta del listado y de la exportación (mismos filtros y mismo ámbito, `ADR-054 §8.2`): acotada por ámbito de
      * `matricula` (`ScopedQuery`) y por `academic_year`, obligatorio y legible (`RN-ALUM-23`: inexistente o ilegible ⇒
      * `404`; ausente ⇒ `422 required`).

@@ -173,5 +173,6 @@ return [
         'facility_bookings' => 'reservas de espacios',
         'enrollments' => 'matrículas',
         'group_change_requests' => 'solicitudes de cambio de grupo',
+        'attendance_rolls' => 'pases de lista',
     ],
 ];

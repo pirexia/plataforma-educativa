@@ -212,3 +212,11 @@ Dos migraciones nuevas, ambas con `$withinTransaction = false` (`CONCURRENTLY`),
 ### 12.6 Documentación a actualizar en el cierre
 
 `docs/manual-usuario/admin.md` (espacios, marcos, asignación docente, horario, conflictos; reservas en `1.12-b`), `direccion.md` (composición del horario, según la siembra), `secretaria.md`, `docente.md` (consulta del horario; reservas en `1.12-b`); `SYSADMIN.md` (permisos nuevos y siembra); `ARCHITECTURE.md §3.4` (patrón: ancla de serialización por curso para reglas entre filas sin `btree_gist`; rejilla a medida); `RUNBOOK.md` (reversión); `CHANGELOG.md`; `PLAN-IMPLEMENTACION.md` (entregas de `OPEN-ACAD-44`, y en `1.13`/`1.16` que el plazo de `ADR-063 §5.4` queda cumplido al aprobarse §18). Si `OPEN-ACAD-40` se resuelve con ADR, lo redacta `architect` en `docs/adr/`.
+
+## 12.7 Asistencia (`REQ-ACAD-003`, `1.13-a2`)
+
+- **Permisos en centros existentes**: `php artisan asistencia:grant-permissions` (idempotente; recorre los centros activos; concede las filas de `ProvisionTenantDefaults::ASISTENCIA_PERMISSION_*` a los roles predefinidos que no las tengan y no toca roles personalizados; falla sin conceder nada si el registro no está sincronizado: ejecuta antes `platform:sync-registry`). Los centros nuevos los reciben en `tenant:provision-defaults`. Inerte hasta que el módulo `asistencia` esté contratado.
+- **Migraciones**: se aplican con `php artisan migrate --database=pgsql_owner --force` (el guardián de curso exige la transacción de esa conexión).
+- **Serialización**: un candado `pg_advisory_xact_lock` por centro, grupo y fecha, solo en `AttendanceRollService` (`asistencia.md §5.4`, opción A); sin colas ni tareas programadas (`INV-012`: nada pesado en la petición).
+- **Límite de ritmo del alta**: `config/asistencia.php` (`roll_write_rate_limit`, 300 intentos por 3600 s y usuario y centro), `429` al superarlo.
+- **E2E real**: `apps/web/e2e/alum-timetable-asistencia-http-real.spec.ts` (suite `alum-http`; el modo `alum` de `e2e-real-tenant.php` contrata `asistencia`).

@@ -174,5 +174,6 @@ return [
         'facility_bookings' => 'réservations d’espaces',
         'enrollments' => 'inscriptions',
         'group_change_requests' => 'demandes de changement de groupe',
+        'attendance_rolls' => 'appels',
     ],
 ];

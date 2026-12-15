@@ -1,0 +1,39 @@
+{
+  "asistencia": {
+    "nav": {
+      "day": "Pasar lista"
+    },
+    "day": {
+      "title": "Pase de lista",
+      "date": "Fecha",
+      "group": "Grupo (pase diario)",
+      "groupNone": "Solo las sesiones de mi horario",
+      "empty": "No hay sesiones en esta fecha. Elija un grupo para hacer su pase diario.",
+      "open": "Abrir pase",
+      "daily": "Pase diario",
+      "hasRoll": "Pase guardado",
+      "noRoll": "Sin pase",
+      "next": "Siguiente"
+    },
+    "roll": {
+      "title": "Pase de lista",
+      "back": "Volver a la hoja del día",
+      "markLabel": "Asistencia de {name}",
+      "counter": "Faltas: {absences}. Retrasos: {lates}.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "dirty": "Sin guardar",
+      "empty": "El grupo no tiene alumnado matriculado en esta fecha.",
+      "readOnly": "El curso es de solo lectura: el pase no se puede modificar.",
+      "existing": "Ya existía un pase para esta clase: se muestra el guardado.",
+      "stale": "Otra persona ha modificado este pase. Se muestra la versión actual; revise y guarde de nuevo.",
+      "saveError": "No se ha podido guardar el pase.",
+      "type": {
+        "presente": "Presente",
+        "falta": "Falta",
+        "retraso": "Retraso"
+      }
+    }
+  }
+}

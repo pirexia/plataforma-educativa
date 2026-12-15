@@ -174,5 +174,6 @@ return [
         'facility_bookings' => 'Raumreservierungen',
         'enrollments' => 'Einschreibungen',
         'group_change_requests' => 'Anträge auf Gruppenwechsel',
+        'attendance_rolls' => 'Anwesenheitskontrollen',
     ],
 ];

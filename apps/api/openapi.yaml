@@ -31,6 +31,7 @@ tags:
   - name: Acad / Reservas
   - name: Alum / Alumnado
   - name: Alum / Matrícula
+  - name: Asistencia / Pase de lista
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -436,6 +437,14 @@ paths:
     $ref: "openapi/paths/alum.yaml#/paths/~1api~1v1~1group-change-requests~1{publicId}~1rejection"
   /api/v1/group-change-requests/{publicId}/cancellation:
     $ref: "openapi/paths/alum.yaml#/paths/~1api~1v1~1group-change-requests~1{publicId}~1cancellation"
+
+  # REQ-ACAD-003 (paso 1.13-a2), pases de lista: hoja del día, listado, detalle, alta, corrección y anulación.
+  /api/v1/attendance/day-sheet:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance~1day-sheet"
+  /api/v1/attendance-rolls:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-rolls"
+  /api/v1/attendance-rolls/{publicId}:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-rolls~1{publicId}"
 
   # REQ-FAM-UNIT (pasos 1.14-a, 1.14-b, 1.14-c y 1.14b-a), unidades familiares, tutores, alumnado, vínculos, revocación,
   # consentimiento de imagen, textos legales y autorizados de recogida. apps/api/openapi/paths/fam-unit.yaml
