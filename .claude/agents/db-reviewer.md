@@ -1,7 +1,7 @@
 ---
 name: db-reviewer
 description: Revisa migraciones y cambios de esquema antes de mezclar. Obligatorio en cualquier cambio bajo apps/api/database/migrations o apps/api/app/Modules/*/Database/migrations.
-model: sonnet
+model: haiku
 disallowedTools: Write, Edit
 skills:
   - migracion-segura
