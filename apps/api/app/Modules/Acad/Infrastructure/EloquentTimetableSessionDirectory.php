@@ -61,6 +61,23 @@ final class EloquentTimetableSessionDirectory implements TimetableSessionDirecto
         return $this->byPublicId[$key];
     }
 
+    public function findManyById(array $ids): array
+    {
+        $unique = array_values(array_unique($ids));
+
+        if ($unique === []) {
+            return [];
+        }
+
+        $result = [];
+
+        foreach ($this->base()->whereIn('timetable_sessions.id', $unique)->get() as $row) {
+            $result[(int) $row->id] = $this->summarize($row, false);
+        }
+
+        return $result;
+    }
+
     /** @return Builder<TimetableSession> */
     private function base(): Builder
     {

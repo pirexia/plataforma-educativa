@@ -25,6 +25,7 @@ use App\Modules\Acad\Domain\Models\TimetableFrame;
 use App\Modules\Acad\Domain\Models\TimetableSession;
 use App\Modules\Acad\Domain\ReservasPropiosScopeResolver;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
+use App\Modules\Acad\Domain\SubjectDirectory;
 use App\Modules\Acad\Domain\TeachingMembership;
 use App\Modules\Acad\Domain\TimetableSessionDirectory;
 use App\Modules\Curso\Domain\AcademicYearDateChangeRegistry;
@@ -62,6 +63,8 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         // §7.2 y §18.7 (1.15-b-t1a): interfaces para `ALUM`, memoizadas por petición.
         $this->app->scoped(EloquentGroupDirectory::class);
         $this->app->bind(GroupDirectory::class, static fn ($app): GroupDirectory => $app->make(EloquentGroupDirectory::class));
+        $this->app->scoped(EloquentSubjectDirectory::class);
+        $this->app->bind(SubjectDirectory::class, static fn ($app): SubjectDirectory => $app->make(EloquentSubjectDirectory::class));
         $this->app->scoped(EloquentCourseDirectory::class);
         $this->app->bind(CourseDirectory::class, static fn ($app): CourseDirectory => $app->make(EloquentCourseDirectory::class));
         // 1.14c (`OPEN-PRL-09` A): la etapa, para el puerto de etapa que implementa `alum`.
