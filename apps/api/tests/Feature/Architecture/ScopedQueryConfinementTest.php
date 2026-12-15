@@ -11,6 +11,7 @@ use App\Modules\Alum\Domain\Models\GroupChangeRequest;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\Models\StudentPhoto;
 use App\Modules\Asistencia\Application\AttendanceRollService;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
@@ -161,11 +162,11 @@ function scopedResourceMap(): array
         ],
         // 1.13-a2 (REQ-ACAD/asistencia.md §7.2, `OPEN-ACAD-56` = A, la especificación pide la ampliación del mapa y la aprobó el
         // usuario el 2026-11-14): `asistencia.leer`, `.crear`, `.actualizar` y `.eliminar` admiten `grupo` y `clase`. Dos modelos
-        // (`AttendanceRoll` y `AttendanceMark`, que hereda el alcance de su pase). Ficheros sancionados de T1: el servicio de
+        // (`AttendanceRoll` y `AttendanceMark`, que hereda el alcance de su pase); `1.13-b` T1 añade `AttendanceAlert` (se alcanza por `grupo` y `todos`, `RN-ACAD-192`) y el ámbito `unidad_familiar` sobre marcas (`RN-ACAD-182`). Ficheros sancionados de T1: el servicio de
         // pertenencia docente que consultan los resolutores y los dos vetos (cuentan pases y marcas del centro entero, sin
         // ámbito de actor). El servicio único de pases de T2 se añade aquí con su `arch()`.
         'asistencia' => [
-            'models' => [AttendanceRoll::class, AttendanceMark::class],
+            'models' => [AttendanceRoll::class, AttendanceMark::class, AttendanceAlert::class],
             'files' => [
                 'Modules/Asistencia/Application/AttendanceScopeService.php',
                 'Modules/Asistencia/Application/AttendanceRollService.php',

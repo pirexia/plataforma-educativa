@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Models\User;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Support\Authorization\PermissionResolver;
@@ -146,6 +147,33 @@ final class AsistenciaTestHelpers
     {
         return self::as($s, fn (): array => app(ScopedQuery::class)
             ->constrain(AttendanceMark::query(), 'asistencia', app(PermissionResolver::class)->decide($user, $permission), $user)
+            ->orderBy('id')->pluck('public_id')->all(), $user);
+    }
+
+    /**
+     * Alerta creada por el modelo (sin servicio de umbral, que es de T2) para una posición de matrícula, con el grupo que se indica.
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    public static function alert(array $s, int $enrollment, string $groupKey, array $overrides = []): AttendanceAlert
+    {
+        return self::as($s, fn (): AttendanceAlert => AttendanceAlert::create($overrides + [
+            'academic_year_id' => $s['year']->id,
+            'enrollment_id' => $enrollment,
+            'group_id' => $s['ids'][$groupKey],
+            'absence_count' => 3,
+            'threshold' => 3,
+            'status' => 'abierta',
+        ]));
+    }
+
+    /**
+     * @return list<string> `public_id` de las alertas que el sujeto alcanza
+     */
+    public static function visibleAlerts(array $s, User $user, string $permission = 'asistencia.leer'): array
+    {
+        return self::as($s, fn (): array => app(ScopedQuery::class)
+            ->constrain(AttendanceAlert::query(), 'asistencia', app(PermissionResolver::class)->decide($user, $permission), $user)
             ->orderBy('id')->pluck('public_id')->all(), $user);
     }
 
