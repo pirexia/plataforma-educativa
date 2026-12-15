@@ -355,6 +355,42 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     ];
 
     /**
+     * REQ-ACAD/asistencia.md §7.3 (1.13-a2, `OPEN-ACAD-51`, `CA-ACAD-174`): concesiones de `asistencia.*` de ámbito `todos`
+     * (entrega `a`; `asistencia.aprobar` y `configuracion_asistencia.*` llegan en `1.13-b`). `docente` y `tutor_grupo` no
+     * reciben `todos` (`ADR-063 §5.4`, `RN-ACAD-183`): su ámbito es `clase` y `grupo`. La lee también
+     * `GrantAsistenciaPermissionsCommand`.
+     *
+     * @var array<string, list<string>>
+     */
+    public const ASISTENCIA_PERMISSION_GRANTS = [
+        'administrador_centro' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar'],
+        'direccion' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar'],
+        'secretaria' => ['asistencia.leer'],
+        'orientador' => ['asistencia.leer'],
+    ];
+
+    /**
+     * asistencia.md §7.3: `tutor_grupo` pasa lista, corrige y anula las de sus grupos (ámbito `grupo`; la tutoría entra en
+     * `grupo`, `RN-ACAD-98`). Es quien hace el pase diario (no se alcanza por `clase`, `RN-ACAD-180`). La lee también
+     * `GrantAsistenciaPermissionsCommand`.
+     *
+     * @var array<string, list<string>>
+     */
+    public const ASISTENCIA_PERMISSION_GRUPO_GRANTS = [
+        'tutor_grupo' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar'],
+    ];
+
+    /**
+     * asistencia.md §7.3: `docente` pasa lista de las clases (grupo y asignatura) que imparte (ámbito `clase`). Sin
+     * `eliminar`. La lee también `GrantAsistenciaPermissionsCommand`.
+     *
+     * @var array<string, list<string>>
+     */
+    public const ASISTENCIA_PERMISSION_CLASE_GRANTS = [
+        'docente' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar'],
+    ];
+
+    /**
      * ADR-048 §4.5: columnas "operativas" de `tenant_settings` que
      * `provisionFromTemplate()` copia del origen. Nunca identidad fiscal
      * ni marca (funcional.md §5.6.2): esta lista vive aquí porque
@@ -591,6 +627,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             self::STRUCTURE_PERMISSION_GRANTS,
             self::FAMILY_PERMISSION_GRANTS,
             self::ALUM_PERMISSION_GRANTS,
+            self::ASISTENCIA_PERMISSION_GRANTS,
         );
 
         foreach ($grants as $roleCode => $permissionCodes) {
@@ -605,7 +642,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             }
         }
 
-        foreach (['propios' => self::STRUCTURE_PERMISSION_PROPIOS_GRANTS, 'unidad_familiar' => array_merge_recursive(self::FAMILY_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ALUM_PERMISSION_UNIDAD_FAMILIAR_GRANTS), 'grupo' => self::ALUM_PERMISSION_GRUPO_GRANTS] as $scope => $scopedGrants) {
+        foreach (['propios' => self::STRUCTURE_PERMISSION_PROPIOS_GRANTS, 'unidad_familiar' => array_merge_recursive(self::FAMILY_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ALUM_PERMISSION_UNIDAD_FAMILIAR_GRANTS), 'grupo' => array_merge_recursive(self::ALUM_PERMISSION_GRUPO_GRANTS, self::ASISTENCIA_PERMISSION_GRUPO_GRANTS), 'clase' => self::ASISTENCIA_PERMISSION_CLASE_GRANTS] as $scope => $scopedGrants) {
             foreach ($scopedGrants as $roleCode => $permissionCodes) {
                 foreach ($permissionCodes as $permissionCode) {
                     PermissionRole::forceCreate([
