@@ -26,7 +26,7 @@ Hechos comprobados entre el 2026-12-14 y el 2026-12-15:
 Opción 2.
 
 1. **Interfaz propia** (`RNF-MANT-007`): `infra/tools/copilot-ask`. Reutiliza los filtros de `nemotron-ask` cargando su código, sin copiarlo, así que la barrera de datos es la misma. Copilot corre con `--available-tools ""`, sin instrucciones personalizadas y en un directorio temporal vacío. No lee el disco, no ejecuta órdenes y no usa el MCP de GitHub. El material va en el prompt, con un tope de 100 KB por el límite de un argumento en Linux.
-2. **Reserva**: antes de cada llamada se consulta la cuota que queda. Si es igual o menor que 50, que se reservan para el uso manual del usuario y se ajustan con `--reserve`, el guion se niega con código 6. Si no se puede leer la cuota, también se niega: no se gasta a ciegas.
+2. **Reserva**: con un candado por usuario que serializa la comprobación y la llamada, antes de cada llamada se consulta la cuota que queda. Si es igual o menor que 50, que se reservan para el uso manual del usuario y se ajustan con `--reserve`, el guion se niega con código 6. Si no se puede leer la cuota, también se niega: no se gasta a ciegas.
 3. **Criterio de rentabilidad**:
    - Nemotron va primero, porque es gratuito, no tiene tope mensual y admite 400 KB.
    - Copilot se usa cuando ahorra tokens de Claude y Nemotron no sirve:

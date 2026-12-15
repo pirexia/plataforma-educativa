@@ -24,12 +24,13 @@ printf '%s\n' "$@" > "$FAKE_STDIN_LOG"; pwd > "$FAKE_CWD_LOG"; printf '%s\n' "$@
 case "${FAKE_COPILOT:-ok}" in
   ok) echo "respuesta de prueba";;
   empty) exit 0;;
+  slow) sleep 2; echo "lenta";;
   auth) echo "Error: not logged in, run copilot login" >&2; exit 1;;
   *) echo "boom" >&2; exit 3;;
 esac
 C
 chmod +x "$bin/gh" "$bin/copilot"
-export FAKE_STDIN_LOG="$out/stdin" FAKE_CWD_LOG="$out/cwd" FAKE_ARGS_LOG="$out/args"
+export XDG_STATE_HOME="$out/state" FAKE_STDIN_LOG="$out/stdin" FAKE_CWD_LOG="$out/cwd" FAKE_ARGS_LOG="$out/args"
 run() { env PATH="$bin:$PATH" "$@"; }
 
 printf 'function a() { return 1; }\n' > "$tmp/ok.php"
@@ -49,6 +50,15 @@ total=$((total+1)); if grep -q "function a()" "$out/stdin" && ! grep -q "ruta-ab
 check "cuota igual a la reserva: se niega"  6 env FAKE_REMAINING=50 PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php"
 check "reserva configurable"                0 env FAKE_REMAINING=50 PATH="$bin:$PATH" "$tool" --reserve 10 -q x "$tmp/ok.php"
 check "cuota desconocida: se niega"         6 env FAKE_REMAINING=error PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php"
+check "reserva negativa rechazada"         2 env FAKE_REMAINING=100 PATH="$bin:$PATH" "$tool" --reserve -1 -q x "$tmp/ok.php"
+check "reserva negativa por entorno"         2 env COPILOT_ASK_RESERVE=-5 FAKE_REMAINING=100 PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php"
+# Dos llamadas a la vez: la segunda no empieza hasta que acaba la primera (candado).
+total=$((total+1))
+export XDG_STATE_HOME="$out/state"
+( env FAKE_COPILOT=slow FAKE_REMAINING=100 PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php" >/dev/null 2>&1 ) &
+sleep 0.5
+t0=$(date +%s%N); env FAKE_REMAINING=100 PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php" >/dev/null 2>&1; t1=$(date +%s%N); wait
+if [ $(( (t1-t0)/1000000 )) -ge 1000 ]; then echo "ok   llamadas simultáneas serializadas"; else echo "FAIL llamadas simultáneas serializadas ($(( (t1-t0)/1000000 )) ms)"; fail=$((fail+1)); fi
 check "respuesta vacía: código 5"           5 env FAKE_COPILOT=empty PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php"
 check "sin sesión: código 4"                4 env FAKE_COPILOT=auth PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php"
 check "fallo de Copilot: código 5"          5 env FAKE_COPILOT=boom PATH="$bin:$PATH" "$tool" -q x "$tmp/ok.php"

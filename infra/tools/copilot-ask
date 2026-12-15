@@ -18,6 +18,7 @@ sesión · 5 fallo de Copilot · 6 cuota por debajo de la reserva o desconocida.
 En stderr deja `copilot-ask: ficheros=… bytes=… cuota_chat_antes=… cuota_chat_despues=…`.
 """
 import argparse
+import fcntl
 import importlib.machinery
 import json
 import os
@@ -80,6 +81,8 @@ def main():
     ap.add_argument("paths", nargs="+")
     a = ap.parse_args()
 
+    if a.reserve < 0:
+        fail(2, "--reserve no puede ser negativo.")
     scan_secrets("la pregunta", a.question)
     chunks = read_inputs(a.paths)
     material = "\n\n".join(f"===== {label} =====\n{text}" for label, text in chunks)
@@ -94,6 +97,12 @@ def main():
     exe = shutil.which("copilot")
     if not exe:
         fail(4, "no está instalado `copilot` (npm install -g @github/copilot; ver docs/SETUP-ENTORNO.md).")
+    # Un candado por usuario serializa la comprobación de cuota y la llamada: dos procesos a la vez no
+    # pueden ver el mismo «antes» y comerse la reserva entre los dos.
+    lock_dir = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "copilot-ask")
+    os.makedirs(lock_dir, exist_ok=True)
+    lock = open(os.path.join(lock_dir, "lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
     before = chat_remaining()
     if before is None:
         fail6("no se pudo leer la cuota de Copilot (¿`gh` sin sesión?); no se gasta a ciegas. Usa nemotron-ask.")
