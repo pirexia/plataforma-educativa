@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RequireIdempotencyKey;
 use App\Models\IdempotencyKey;
 use App\Modules\Acad\Domain\Models\TeachingAssignment;
 use App\Modules\Asistencia\Application\AttendanceRollService;
@@ -7,6 +8,7 @@ use App\Modules\Asistencia\Application\DaySheetService;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\PermissionResolver;
 use App\Support\Authorization\Scope;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\AcadApiHelpers as Api;
@@ -127,4 +129,38 @@ test('RN-ACAD-177 INV-002: una sesión propia que la decisión no alcanza (ámbi
 
     expect($none['entries'])->toBe([])
         ->and(json_encode($none))->not->toContain('Alumno');
+});
+
+test('ADR-038 §8 CLAUDE.md §9: un registro de idempotencia ya persistido de user-imports.execute y de alum.students.store sigue encontrándose y reproduciéndose; solo asistencia acota la clave por usuario', function (): void {
+    $s = fixWorld('fx-legacy');
+
+    foreach (['user-imports.execute', 'alum.students.store'] as $endpoint) {
+        $key = (string) Str::ulid();
+        $content = '{"legado":true}';
+
+        Att::inTenant($s, fn () => IdempotencyKey::create([
+            'endpoint' => $endpoint,
+            'idempotency_key' => $key,
+            'request_body_hash' => hash('sha256', $content),
+            'status' => 'completado',
+            'response_status' => 201,
+            'response_body' => ['guardado' => $endpoint],
+            'expires_at' => now()->addHour(),
+        ]));
+
+        $request = Request::create('/x', 'POST', [], [], [], [], $content);
+        $request->headers->set('Idempotency-Key', $key);
+        $request->setUserResolver(fn () => $s['users']['todos']);
+
+        $response = Att::inTenant($s, fn () => (new RequireIdempotencyKey)->handle($request, fn () => throw new LogicException('no debe reejecutar'), $endpoint));
+
+        expect($response->getStatusCode())->toBe(201)
+            ->and($response->headers->get('Idempotency-Replayed'))->toBe('true')
+            ->and(json_decode((string) $response->getContent(), true))->toBe(['guardado' => $endpoint]);
+    }
+
+    // Asistencia sigue acotada por usuario (el test anterior lo demuestra con dos usuarios); aquí, la clave guardada lleva el sufijo.
+    $key = (string) Str::ulid();
+    Att::send($s, $s['users']['p'], 'POST', '/attendance-rolls', Att::body($s, '2026-11-02', [], 'sessionP'), $key)->assertCreated();
+    expect(Att::inTenant($s, fn () => IdempotencyKey::query()->where('idempotency_key', $key)->value('endpoint')))->toBe("asistencia.rolls.store#u{$s['users']['p']->id}");
 });

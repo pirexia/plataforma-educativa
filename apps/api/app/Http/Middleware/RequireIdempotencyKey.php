@@ -40,18 +40,19 @@ class RequireIdempotencyKey
 
         $bodyHash = hash('sha256', $request->getContent());
 
-        // La clave es del usuario que la usó: otro usuario con la misma clave y el mismo cuerpo no recibe la respuesta guardada
-        // (que puede llevar datos de terceros), sino su propio intento. Sin usuario autenticado, el comportamiento no cambia.
+        $replayer = app()->bound("idempotency.replayer.{$endpoint}") ? app("idempotency.replayer.{$endpoint}") : null;
+        $replayer = $replayer instanceof IdempotencyReplayer ? $replayer : null;
+
+        // Solo los endpoints con `IdempotencyReplayer` (respuestas con datos de terceros) acotan la clave por usuario: otro usuario
+        // con la misma clave y cuerpo hace su propio intento. Los demás conservan la clave `endpoint` y el cuerpo guardado tal cual,
+        // para que los registros ya persistidos (24 h) sigan encontrándose tras un despliegue (CLAUDE.md §9).
         $userId = $request->user()?->getAuthIdentifier();
-        $scoped = $userId === null ? $endpoint : "{$endpoint}#u{$userId}";
+        $scoped = $replayer === null || $userId === null ? $endpoint : "{$endpoint}#u{$userId}";
 
         $existing = IdempotencyKey::query()
             ->where('endpoint', $scoped)
             ->where('idempotency_key', $key)
             ->first();
-
-        $replayer = app()->bound("idempotency.replayer.{$endpoint}") ? app("idempotency.replayer.{$endpoint}") : null;
-        $replayer = $replayer instanceof IdempotencyReplayer ? $replayer : null;
 
         if ($existing !== null) {
             return $this->replay($request, $existing, $bodyHash, $replayer);

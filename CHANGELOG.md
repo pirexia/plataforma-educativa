@@ -8,7 +8,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ## 2026-12-15 · `1.13-a2`: correcciones de la revisión [REQ-ACAD-003]
 
-- Hoja del día: legibilidad del curso y alcance por sesión propia. Alta: alcance antes del `409` por curso cerrado y de cualquier bloqueo; `FOR SHARE` del grupo frente a su borrado. Idempotencia del alta: clave por usuario y sin nombres guardados (`IdempotencyReplayer`, opcional en el middleware compartido; la clave de los demás endpoints idempotentes pasa también a ser por usuario).
+- Hoja del día: legibilidad del curso y alcance por sesión propia. Alta: alcance antes del `409` por curso cerrado y de cualquier bloqueo; `FOR SHARE` del grupo frente a su borrado. Idempotencia del alta: clave por usuario y sin nombres guardados (`IdempotencyReplayer`, opcional en el middleware compartido; solo los endpoints con replayer, es decir asistencia, acotan la clave por usuario: los demás conservan clave y cuerpo guardado, y sus registros ya persistidos siguen valiendo).
 
 ---
 
