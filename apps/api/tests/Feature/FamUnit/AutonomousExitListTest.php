@@ -190,6 +190,11 @@ test('CA-PRL-043 RN-PRL-24: sin implementación del puerto de etapa, o si falla,
             throw new RuntimeException('puerto caído');
         }
 
+        public function studentPersonIds(): array
+        {
+            return [];
+        }
+
         public function stagesOn(array $studentPersonIds, CarbonImmutable $date): array
         {
             return [];
@@ -208,6 +213,11 @@ test('RN-PRL-16 RN-PRL-28: con bloqueo, un error de base de datos llega al llama
         public function studentsAmong(array $personIds): array
         {
             throw new QueryException('pgsql', 'select 1', [], new PDOException('lock timeout'));
+        }
+
+        public function studentPersonIds(): array
+        {
+            return [];
         }
 
         public function stagesOn(array $studentPersonIds, CarbonImmutable $date): array

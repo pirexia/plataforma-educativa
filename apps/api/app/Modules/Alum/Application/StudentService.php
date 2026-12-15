@@ -459,4 +459,14 @@ final class StudentService
             ->map(static fn ($id): int => (int) $id)
             ->all();
     }
+
+    /**
+     * `ADR-094` D1: ids de persona de todas las facetas de alumno vivas del centro actual (TenantScope y borrado lógico).
+     *
+     * @return list<int>
+     */
+    public function livingPersonIds(): array
+    {
+        return Student::query()->orderBy('person_id')->pluck('person_id')->map(static fn ($id): int => (int) $id)->all();
+    }
 }

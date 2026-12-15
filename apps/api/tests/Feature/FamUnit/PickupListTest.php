@@ -420,27 +420,37 @@ test('CA-068-04 ADR-068 §5.4: si recordRead lanza dentro de entriesFor, la resp
     Fam::call($f['tenant'], $f['admin'], 'get', "/pickup-lists/{$f['student']->public_id}")->assertOk();
 });
 
-test('OPEN-068-06 ADR-068 §5.5: studentsMatching busca por nombre entre las personas con pertenencia viva a una unidad o algún vínculo vivo como alumno, con el código de su unidad', function (): void {
+test('ADR-094 D1 T1 OPEN-068-06 REQ-PRL-004: studentsMatching busca por nombre entre todo el alumnado con faceta viva, tenga o no unidad o vínculo, con el código de su unidad o null', function (): void {
     $f = Fam::pickupFamily('pl-students', withText: false);
     $linkedOnly = Fam::person($f['tenant'], 'Alumna', 'SoloVinculo');
     Fam::link($f['tenant'], $f['admin'], $f['gp'], $linkedOnly)->assertCreated();
-    // `ADR-092` (a), `RN-PRL-30` (`CA-PRL-047`): además hace falta la faceta de alumno viva. «Alumbra» está en la unidad y no la
-    // tiene; iría antes por nombre y el límite no debe ocultar tras ella a un alumno.
+    // `ADR-092` (a), `RN-PRL-30` (`CA-PRL-047`): hace falta la faceta de alumno viva. «Alumbra» está en la unidad y no la tiene;
+    // iría antes por nombre y el límite no debe ocultar tras ella a un alumno.
     $notStudent = Fam::person($f['tenant'], 'Alumbra', 'NoAlumna');
     Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], $notStudent)->assertCreated();
-    Fam::person($f['tenant'], 'Alumno', 'SinNada');
+    // `ADR-094`: con faceta y sin unidad ni vínculo, sí aparece; sin faceta, no.
+    $loose = Fam::person($f['tenant'], 'Alumno', 'SinNada');
+    $removed = Fam::person($f['tenant'], 'Alumno', 'Borrado');
+    $gone = Fam::person($f['tenant'], 'Alumno', 'PersonaBorrada');
     expect(pickupList($f['tenant'], fn ($l) => $l->studentsMatching('alum', 10)))->toBe([], 'sin alum, fallo en cerrado');
     contractModule($f['tenant'], 'alum');
     Prl::makeStudent($f['tenant'], $f['student']);
     Prl::makeStudent($f['tenant'], $linkedOnly);
+    Prl::makeStudent($f['tenant'], $loose);
+    Prl::makeStudent($f['tenant'], $removed);
+    Prl::makeStudent($f['tenant'], $gone);
+    app(TenantContext::class)->runFor($f['tenant']->id, function () use ($removed, $gone): void {
+        DB::table('students')->where('person_id', $removed->id)->update(['deleted_at' => now()]);
+        DB::table('people')->where('id', $gone->id)->update(['deleted_at' => now()]);
+    });
     $unitCode = Fam::call($f['tenant'], $f['admin'], 'get', "/family-units/{$f['unit']}")->assertOk()->json('code');
 
     $found = pickupList($f['tenant'], fn ($l) => $l->studentsMatching('alum', 10));
 
-    expect(array_map(fn ($m) => $m->displayName, $found))->toBe(['Alumna SoloVinculo', 'Alumno Recogida'])
-        ->and(array_map(fn ($m) => $m->familyUnitCode, $found))->toBe([null, $unitCode])
+    expect(array_map(fn ($m) => $m->displayName, $found))->toBe(['Alumna SoloVinculo', 'Alumno Recogida', 'Alumno SinNada'])
+        ->and(array_map(fn ($m) => $m->familyUnitCode, $found))->toBe([null, $unitCode, null])
         ->and($found[1]->studentPublicId)->toBe($f['student']->public_id)
         ->and($found[1]->studentPersonId)->toBe((int) $f['student']->id)
         ->and(array_map(fn ($m) => $m->displayName, pickupList($f['tenant'], fn ($l) => $l->studentsMatching('Alum', 1))))->toBe(['Alumna SoloVinculo'])
-        ->and(pickupList($f['tenant'], fn ($l) => $l->studentsMatching('SinNada', 10)))->toBe([]);
+        ->and(array_map(fn ($m) => $m->displayName, pickupList($f['tenant'], fn ($l) => $l->studentsMatching('SinNada', 10))))->toBe(['Alumno SinNada']);
 });

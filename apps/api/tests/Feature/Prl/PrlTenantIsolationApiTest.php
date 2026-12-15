@@ -5,6 +5,7 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\FamUnitTestHelpers;
 use Tests\Support\PrlTestHelpers as Prl;
 
 // REQ-PRL-004 (1.14b-b), INV-001, CA-PRL-011: aislamiento entre centros de todos los endpoints de `prl`, y contratación del módulo
@@ -98,4 +99,16 @@ test('CA-PRL-011 RMOD-009: con prl descontratado todas las rutas responden 403 m
         Cache::forget('modules:prl:enabled');
     });
     Prl::call($f['tenant'], $f['admin'], 'get', '/student-movements')->assertOk();
+});
+
+test('ADR-094 T3 INV-001 REQ-PRL-004: un alumno sin unidad del centro B no aparece en el buscador de A y su lista de puerta es 404 desde A', function (): void {
+    $a = Prl::doorFamily('prl-iso-su-a');
+    $b = Prl::doorFamily('prl-iso-su-b');
+    $looseB = FamUnitTestHelpers::person($b['tenant'], 'Zuleika', 'SinUnidadB');
+    Prl::makeStudent($b['tenant'], $looseB);
+
+    expect(Prl::call($b['tenant'], $b['conserje'], 'get', '/door/students?q=Zule')->assertOk()->json('data.0.student_person'))->toBe($looseB->public_id)
+        ->and(Prl::call($a['tenant'], $a['conserje'], 'get', '/door/students?q=Zule')->assertOk()->json('data'))->toBe([]);
+
+    Prl::call($a['tenant'], $a['conserje'], 'get', "/door/students/{$looseB->public_id}/pickup-list")->assertNotFound();
 });

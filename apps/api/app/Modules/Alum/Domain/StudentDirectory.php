@@ -15,4 +15,11 @@ interface StudentDirectory
      * @return list<int> los de `$personIds` con faceta de alumno viva
      */
     public function studentPersonIdsAmong(array $personIds): array;
+
+    /**
+     * `ADR-094` D1: todas las personas con faceta de alumno viva del centro actual. Módulo `alum` no contratado ⇒ `[]`.
+     *
+     * @return list<int>
+     */
+    public function livingStudentPersonIds(): array;
 }

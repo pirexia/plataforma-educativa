@@ -4,6 +4,7 @@
 **Fecha**: 2026-12-08
 **Paso**: `1.14c · REQ-FAM-UNIT-005 + REQ-PRL-004` (`docs/modulos/REQ-PRL/funcional.md`, sección «Paso `1.14c`», apartados 2 y 12).
 **Sustituye en parte a `ADR-068`**, solo en los tres puntos de `§Decisión`. El resto de `ADR-068` sigue vigente, incluida la condición de revisión de `§5.1` para `COM`, `RRHH` y `ESP`.
+**Sustituido en parte por `ADR-094`** (`ACEPTADA`, 2026-12-14, paso `1.14d-b`): la decisión (a): se mantiene «faceta de alumno viva, sin exigir matrícula», pero desaparece la intersección con el universo de `OPEN-068-06` que `RN-PRL-30` conservaba (alumnado sin unidad familiar ni vínculo incluido). (b) y (c) siguen vigentes.
 **Se apoya en**: `ADR-032` (fuente única de la lista), `ADR-045 §4.5` (dependencias y aristas nuevas), `ADR-048` (contratos construidos con su primer consumidor), `ADR-070` (texto legal en texto plano, que rige también para el `kind` nuevo).
 
 ## Contexto

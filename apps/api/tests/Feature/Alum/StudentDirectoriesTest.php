@@ -7,6 +7,7 @@ use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
 use App\Modules\FamUnit\Domain\StudentStageReader;
+use App\Modules\FamUnit\Infrastructure\AbsentStudentStageReader;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -120,4 +121,27 @@ test('INV-001 RN-PRL-32: desde otro centro, las personas, matrículas y etapas d
     expect(directoryRead($b, $a['ids']))->toBe(['students' => [], 'enrollments' => [], 'stages' => [], 'portStudents' => []])
         ->and(En::as($b['tenant'], $b['admin'], fn () => app(EducationLevelDirectory::class)->findManyById([$levelA])))->toBe([])
         ->and(directoryRead($a, $a['ids'])['students'])->toHaveCount(3);
+});
+
+test('ADR-094 D2 T4 REQ-PRL-004: studentPersonIds() devuelve solo facetas vivas del centro actual; con alum descontratado, [] (y el puerto ausente también)', function (): void {
+    $s = directoryScenario('dir-universo');
+    [$enrolled, $without, $removed] = $s['ids'];
+    app(TenantContext::class)->runFor($s['tenant']->id, fn () => Student::query()->where('person_id', $removed)->firstOrFail()->delete());
+    $other = directoryScenario('dir-universo-b');
+    $tutor = Fam::person($s['tenant'], 'Tutor', 'NoAlumno')->id;
+
+    $read = En::as($s['tenant'], $s['admin'], fn (): array => [
+        'directory' => app(StudentDirectory::class)->livingStudentPersonIds(),
+        'port' => app(StudentStageReader::class)->studentPersonIds(),
+    ]);
+
+    expect($read['directory'])->toEqualCanonicalizing([$enrolled, $without])
+        ->and($read['port'])->toEqualCanonicalizing([$enrolled, $without])
+        ->and($read['directory'])->not->toContain($tutor)->not->toContain($removed)
+        ->and(array_intersect($read['port'], $other['ids']))->toBe([])
+        ->and((new AbsentStudentStageReader)->studentPersonIds())->toBe([]);
+
+    Alum::disableModule($s['tenant']);
+
+    expect(En::as($s['tenant'], $s['admin'], fn (): array => [app(StudentDirectory::class)->livingStudentPersonIds(), app(StudentStageReader::class)->studentPersonIds()]))->toBe([[], []]);
 });

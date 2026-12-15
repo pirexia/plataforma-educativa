@@ -9,9 +9,8 @@ paths:
       summary: Busca alumnos por el comienzo de su nombre (puerta)
       description: >
         Permiso `entrega_menor.leer`. `q` de 2 a 100 caracteres (`422` fuera de ese rango). Devuelve como máximo 20, sin
-        paginar, por coincidencia de prefijo y después por nombre. Universo (OPEN-068-06, ADR-092): personas **con faceta de
-        alumno viva** que además tienen pertenencia viva a una unidad familiar o algún vínculo vivo (activo o revocado) como
-        alumno. No es un directorio de personas. Sin auditoría de lectura (no devuelve fotografía ni documento).
+        paginar, por coincidencia de prefijo y después por nombre. Universo (ADR-092, ADR-094): todas las personas **con faceta de
+        alumno viva** del centro, tengan o no unidad familiar o vínculo. No es un directorio de personas. Sin auditoría de lectura (no devuelve fotografía ni documento).
       tags: ['Prl / Puerta']
       security: [{ SessionCookie: [] }]
       parameters:

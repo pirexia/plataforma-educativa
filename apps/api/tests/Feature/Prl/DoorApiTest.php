@@ -1,13 +1,14 @@
 <?php
 
 use App\Models\AuditLog;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\FamUnitTestHelpers as Fam;
 use Tests\Support\PrlTestHelpers as Prl;
 
 // REQ-PRL-004 (1.14b-b), docs/modulos/REQ-PRL/api.md §8.4: la consulta rápida de la puerta — buscador de alumnos y lista de puerta.
-// RN-PRL-01, RN-PRL-10, RN-PRL-11; CA-PRL-009, CA-PRL-010; ADR-068 §5.4, §5.5; OPEN-068-06; OPEN-FAM-UNIT-34.
+// RN-PRL-01, RN-PRL-10, RN-PRL-11; CA-PRL-009, CA-PRL-010; ADR-068 §5.4, §5.5; OPEN-068-06 (sustituida por ADR-094); OPEN-FAM-UNIT-34; ADR-094 D1, D3.
 
 beforeEach(function (): void {
     Storage::fake('local');
@@ -24,7 +25,7 @@ test('api.md §8.4 OPEN-068-06: GET /door/students busca alumnos por el comienzo
     $other = Fam::person($f['tenant'], 'Alberto', 'Soto');
     Fam::addStudent($f['tenant'], $f['admin'], $f['unit'], $extra)->assertCreated();
     Prl::makeStudent($f['tenant'], $extra);
-    $outside = Fam::person($f['tenant'], 'Alina', 'Fuera'); // ni unidad ni vínculo: no es alumno de la puerta
+    $outside = Fam::person($f['tenant'], 'Alina', 'Fuera'); // sin faceta de alumno: no es alumno de la puerta (RN-PRL-30)
 
     $unitCode = Fam::row($f['tenant'], 'family_units', $f['unit'])->code;
     $response = Prl::call($f['tenant'], $f['conserje'], 'get', '/door/students?q=Al')->assertOk();
@@ -159,4 +160,51 @@ test('INV-002 permisos.md §8.4: conserjería (rol predefinido) consulta y regis
     $alert = Prl::call($f['tenant'], $f['conserje'], 'post', '/pickup-alerts', ['student_person' => $f['student']->public_id, 'presenter_description' => 'Persona sin identificar'])->assertCreated()->json('public_id');
     Prl::call($f['tenant'], $f['conserje'], 'patch', "/pickup-alerts/{$alert}", ['resolution' => 'no_entregado'])->assertForbidden();
     Prl::call($f['tenant'], $f['direccion'], 'patch', "/pickup-alerts/{$alert}", ['resolution' => 'no_entregado'])->assertOk();
+});
+
+test('ADR-094 T2 REQ-PRL-004 RN-PRL-30: un alumno sin unidad ni vínculo aparece en el buscador con family_unit_code null, su lista es vacía y la puerta no puede entregarlo a nadie (422), pero sí abrir alerta (201)', function (): void {
+    $f = Prl::doorFamily('prl-sinunidad');
+    $loose = Fam::person($f['tenant'], 'Sofia', 'SinFamilia');
+    Prl::makeStudent($f['tenant'], $loose);
+    $notStudent = Fam::person($f['tenant'], 'Sofiana', 'NoAlumna');
+
+    $data = Prl::call($f['tenant'], $f['conserje'], 'get', '/door/students?q=Sofi')->assertOk()->json('data');
+    expect(array_column($data, 'student_person'))->toBe([$loose->public_id])
+        ->and($data[0]['family_unit_code'])->toBeNull()
+        ->and(array_column($data, 'student_person'))->not->toContain($notStudent->public_id);
+
+    Prl::call($f['tenant'], $f['conserje'], 'get', "/door/students/{$loose->public_id}/pickup-list")->assertOk()
+        ->assertJsonPath('data', [])->assertJsonPath('meta.autonomous_exit_allowed', false);
+
+    $tutor = Prl::personOf($f['tenant'], $f['principal']);
+
+    foreach ([$f['abuelo']['person'], $tutor] as $person) {
+        $r = Prl::call($f['tenant'], $f['conserje'], 'post', '/student-movements', ['student_person' => $loose->public_id, 'direction' => 'salida', 'picked_up_by' => $person, 'verification_method' => 'foto'])->assertStatus(422);
+        expect(Prl::errorCode($r, 'picked_up_by'))->toBe('prl.movement.person_not_authorized');
+    }
+
+    $auto = Prl::call($f['tenant'], $f['conserje'], 'post', '/student-movements', ['student_person' => $loose->public_id, 'direction' => 'salida', 'exit_mode' => 'autonoma'])->assertStatus(422);
+    expect(Prl::errorCode($auto, 'exit_mode'))->toBe('prl.movement.autonomous_exit_not_authorized')
+        ->and(Prl::count($f['tenant'], 'student_movements'))->toBe(0);
+
+    Prl::call($f['tenant'], $f['conserje'], 'post', '/pickup-alerts', ['student_person' => $loose->public_id, 'presenter_description' => 'Dice ser un familiar'])->assertCreated();
+});
+
+test('ADR-094 D3 REQ-PRL-004 RN-PRL-30 #879: una autorización de tercero dada válidamente sigue vigente tras quitar al alumno de la unidad y borrar los vínculos — sale sin código de unidad, el tercero figura y la salida es 201', function (): void {
+    $f = Prl::doorFamily('prl-tercero-previo');
+    $membership = app(TenantContext::class)->runFor($f['tenant']->id, fn (): string => (string) DB::table('family_unit_students')
+        ->where('student_person_id', $f['student']->id)->value('public_id'));
+
+    Fam::call($f['tenant'], $f['admin'], 'delete', "/family-units/{$f['unit']}/students/{$membership}")->assertOk();
+    Fam::call($f['tenant'], $f['admin'], 'delete', "/guardian-links/{$f['lp']}")->assertNoContent();
+    Fam::call($f['tenant'], $f['admin'], 'delete', "/guardian-links/{$f['lo']}")->assertNoContent();
+
+    $found = collect(Prl::call($f['tenant'], $f['conserje'], 'get', '/door/students?q=Alumno')->assertOk()->json('data'))
+        ->firstWhere('student_person', $f['student']->public_id);
+    expect($found)->not->toBeNull()->and($found['family_unit_code'])->toBeNull();
+
+    $list = Prl::call($f['tenant'], $f['conserje'], 'get', "/door/students/{$f['student']->public_id}/pickup-list")->assertOk()->json('data');
+    expect(array_column($list, 'person'))->toBe([$f['abuelo']['person']]);
+
+    Prl::exit($f)->assertCreated();
 });

@@ -21,6 +21,14 @@ interface StudentStageReader
     public function studentsAmong(array $personIds): array;
 
     /**
+     * `ADR-094` D1: todas las personas con faceta de alumno viva del centro actual, tengan o no unidad familiar, vínculo o
+     * matrícula. Sin `alum`, `[]`.
+     *
+     * @return list<int>
+     */
+    public function studentPersonIds(): array;
+
+    /**
      * @param  list<int>  $studentPersonIds
      * @return array<int, string> id de persona del alumno => código de etapa (`stage`) en esa fecha civil
      */

@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-15 · `1.14d-b`: la puerta encuentra también al alumnado sin unidad familiar [REQ-PRL-004, REQ-FAM-UNIT-005]
+
+- `ADR-094`: `GET /door/students` busca entre todo el alumnado con faceta de alumno viva, tenga o no unidad familiar o vínculo; quien no tiene unidad sale con `family_unit_code` nulo. Sin migración, sin permisos ni traducciones nuevas.
+- Una autorización de tercero dada válidamente sigue vigente aunque después se quite al alumno de la unidad o se borre el vínculo del tutor (issue #879, opción A, confirmada el 2026-12-15), fijado con un Pest en `Prl/DoorApiTest`.
+- Pest y E2E real contra la API (`test:e2e:real:prl`). Documentación de `REQ-PRL` y `REQ-FAM-UNIT` y OpenAPI.
+- Revisiones: Codex `adversarial-review` aprobado sin hallazgos; `security-reviewer`, un Medio (#879).
+
 ## 2026-12-15 · `chore(proceso)`: Copilot CLI como segunda consulta auxiliar [ADR-095]
 
 - `ADR-095` (`ACEPTADA`) sustituye en parte a `ADR-093`, solo en el descarte de Copilot. El guion `infra/tools/copilot-ask` reutiliza los filtros de `nemotron-ask`. Corre Copilot sin herramientas, en un directorio vacío y con el material dentro del prompt, porque en `-p -s` ignora la entrada estándar. Antes de cada llamada consulta la cuota de chat (200 al mes) y se niega si quedan 50 o menos, que son la reserva del usuario.

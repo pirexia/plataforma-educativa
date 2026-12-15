@@ -25,4 +25,13 @@ final class EloquentStudentDirectory implements StudentDirectory
 
         return array_values($this->students->personIdsByStudentId($personIds));
     }
+
+    public function livingStudentPersonIds(): array
+    {
+        if (! $this->modules->isEnabled('alum')) {
+            return [];
+        }
+
+        return $this->students->livingPersonIds();
+    }
 }
