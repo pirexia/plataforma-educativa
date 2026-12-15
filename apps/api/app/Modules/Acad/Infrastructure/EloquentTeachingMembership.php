@@ -64,7 +64,7 @@ final class EloquentTeachingMembership implements TeachingMembership
                 ->orderBy('teaching_assignments.group_id')
                 ->orderBy('gs.subject_id')
                 ->get()
-                ->map(static fn ($row): array => ['group_id' => (int) $row->group_id, 'subject_id' => (int) $row->subject_id])
+                ->map(static fn ($row): array => ['group_id' => (int) $row->getAttribute('group_id'), 'subject_id' => (int) $row->getAttribute('subject_id')])
                 ->all();
         }
 

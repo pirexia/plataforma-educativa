@@ -1,8 +1,8 @@
 <?php
 
 use App\Modules\Acad\Domain\Models\Group;
-use App\Modules\Acad\Domain\Models\GroupSubject;
 use App\Modules\Acad\Domain\Models\Subject;
+use App\Modules\Acad\Domain\Models\TeachingAssignment;
 use App\Modules\Acad\Domain\Models\TimetableSession;
 use App\Modules\Acad\Domain\TeachingMembership;
 use App\Modules\Acad\Domain\TimetableSessionDirectory;
@@ -89,7 +89,7 @@ function tsdMondaySession(array $s, ?string $subgroup = null): array
 {
     $assignment = Tt::postAssignment($s['tenant'], $s['admin'], $s['t1'], $s['api']['group'], $s['api']['subject'], $subgroup)->assertCreated()->json('public_id');
     $row = Api::row($s['tenant'], 'teaching_assignments', $assignment);
-    $model = app(TenantContext::class)->runFor($s['tenant']->id, fn () => \App\Modules\Acad\Domain\Models\TeachingAssignment::query()->findOrFail($row->id));
+    $model = app(TenantContext::class)->runFor($s['tenant']->id, fn () => TeachingAssignment::query()->findOrFail($row->id));
 
     return ['session' => Tt::session($s['tenant'], $s['year'], $s['slots'][0], $model), 'assignment_id' => (int) $row->id];
 }
@@ -161,7 +161,7 @@ test('RN-ACAD-165 RN-ACAD-141: con un marco especial vigente, el ordinario de su
         'valid_to' => '2026-11-08',
         'slots' => [['weekday' => 1, 'starts_at' => '08:30', 'ends_at' => '09:25']],
     ]))->assertCreated()->json();
-    $assignment = app(TenantContext::class)->runFor($s['tenant']->id, fn () => \App\Modules\Acad\Domain\Models\TeachingAssignment::query()->where('user_id', $s['t1']->id)->firstOrFail());
+    $assignment = app(TenantContext::class)->runFor($s['tenant']->id, fn () => TeachingAssignment::query()->where('user_id', $s['t1']->id)->firstOrFail());
     $specialSession = Tt::session($s['tenant'], $s['year'], $special['slots'][0]['public_id'], $assignment);
 
     app(TenantContext::class)->runFor($s['tenant']->id, function () use ($s, $ordinary, $specialSession): void {

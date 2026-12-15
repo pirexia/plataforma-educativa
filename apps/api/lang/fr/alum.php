@@ -52,6 +52,7 @@ return [
         'export_rate_limited' => 'Vous avez atteint la limite d\'exportations d\'inscriptions. Réessayez dans environ :minutes minutes.',
     ],
     'conflict' => [
+        'has_dependents' => "L'opération sur l'inscription ne peut pas être effectuée : des données en dépendent (:dependents).",
         'cannot_restore' => 'Cet élève ne peut pas être restauré : la personne n\'existe plus ou possède déjà une autre fiche d\'élève.',
         'already_withdrawn' => 'L\'inscription est déjà radiée.',
         'has_active_enrollments' => 'Un élève ayant des inscriptions actives ne peut pas être radié.',
@@ -60,5 +61,8 @@ return [
     ],
     'forbidden' => [
         'self_approval' => 'Vous ne pouvez pas approuver une demande que vous avez faite vous-même.',
+    ],
+    'dependents' => [
+        'attendance_marks' => "marques d'assiduité",
     ],
 ];

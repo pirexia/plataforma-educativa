@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Modules\Acad\Domain\CourseDirectory;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\TeachingMembership;
+use App\Modules\Alum\Domain\EnrollmentVetoCase;
+use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Core\Domain\PersonDirectory;
@@ -63,6 +65,7 @@ final class EnrollmentService
         private readonly TeachingMembership $membership,
         private readonly PersonDirectory $people,
         private readonly AcademicYearContext $yearContext,
+        private readonly EnrollmentVetoes $vetoes,
     ) {}
 
     /** Detalle sin acotar por ámbito (escrituras, que exigen ámbito `todos`): `404` si no existe o es de otro centro. */
@@ -371,6 +374,7 @@ final class EnrollmentService
 
                 $this->assertStructureAlive((int) $course->id, $groupId);
                 $this->assertDateInYear($enrolledOn, $locked);
+                $this->vetoes->assertAllowed(new EnrollmentVetoContext(EnrollmentVetoCase::Creation, null, (int) $student->id, $locked->id, (int) $course->id, null, $groupId));
 
                 if (Enrollment::query()->where('student_id', $student->id)->where('academic_year_id', $locked->id)->where('status', 'activa')->exists()) {
                     throw AlumErrors::invalid('student', 'alum.validation.already_enrolled');
@@ -457,6 +461,7 @@ final class EnrollmentService
             }
 
             if ($hasGroup && $enrollment->group_id === null && $newGroupId !== null) {
+                $this->vetoes->assertAllowed(new EnrollmentVetoContext(EnrollmentVetoCase::GroupChange, (int) $enrollment->id, (int) $enrollment->student_id, (int) $enrollment->academic_year_id, (int) $enrollment->course_id, null, $newGroupId));
                 $enrollment->group_id = $newGroupId;
             }
 
@@ -504,8 +509,8 @@ final class EnrollmentService
     }
 
     /**
-     * Anulación (`RN-ALUM-25`): borrado lógico de una matrícula creada por error. El registro de vetos de `alum` no
-     * tiene consumidores en `1.15` (`funcional.md §7.2`): siempre se permite.
+     * Anulación (`RN-ALUM-25`): borrado lógico de una matrícula creada por error. Sujeta al registro único de
+     * vetos de `alum` (`funcional.md §7.2`, caso `Annulment`): un veto que se cumple ⇒ `409 alum.conflict.has_dependents`.
      */
     public function annul(User $actor, string $publicId): void
     {
@@ -513,6 +518,7 @@ final class EnrollmentService
 
         DB::transaction(function () use ($found): void {
             [, $enrollment] = $this->lockForWrite($found);
+            $this->vetoes->assertAllowed(new EnrollmentVetoContext(EnrollmentVetoCase::Annulment, (int) $enrollment->id, (int) $enrollment->student_id, (int) $enrollment->academic_year_id, (int) $enrollment->course_id, $enrollment->group_id === null ? null : (int) $enrollment->group_id));
             $enrollment->delete();
         });
     }
@@ -566,6 +572,8 @@ final class EnrollmentService
         if ($destination === null || $destination->courseId !== (int) $locked->course_id) {
             throw AlumErrors::invalid('to_group', 'alum.validation.group_not_in_course');
         }
+
+        $this->vetoes->assertAllowed(new EnrollmentVetoContext(EnrollmentVetoCase::GroupChange, (int) $locked->id, (int) $locked->student_id, (int) $locked->academic_year_id, (int) $locked->course_id, $fromGroupId, $toGroupId));
 
         $locked->group_id = $toGroupId;
         $locked->save();
@@ -661,6 +669,22 @@ final class EnrollmentService
             ->where('status', 'activa')
             ->whereDate('enrolled_on', '<=', $day)
             ->orderBy('enrolled_on')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * REQ-ACAD/asistencia.md §8.2 (1.13-a1): sostiene `EnrollmentRoster`. Las matrículas `activa` vivas del grupo con
+     * `enrolled_on` no posterior a `$day`, por id. Sin ámbito de actor: contrato interno entre módulos.
+     *
+     * @return Collection<int, Enrollment>
+     */
+    public function activeInGroupOn(int $groupId, string $day): Collection
+    {
+        return Enrollment::query()
+            ->where('group_id', $groupId)
+            ->where('status', 'activa')
+            ->whereDate('enrolled_on', '<=', $day)
             ->orderBy('id')
             ->get();
     }

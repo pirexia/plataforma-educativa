@@ -52,6 +52,7 @@ return [
         'export_rate_limited' => 'Has alcanzado el límite de exportaciones de matrículas. Inténtalo de nuevo en unos :minutes minutos.',
     ],
     'conflict' => [
+        'has_dependents' => 'No se puede completar la operación sobre la matrícula: tiene datos dependientes (:dependents).',
         'cannot_restore' => 'No se puede restaurar este alumno: la persona ya no existe o ya tiene otra ficha de alumno.',
         'already_withdrawn' => 'La matrícula ya está dada de baja.',
         'has_active_enrollments' => 'No se puede dar de baja a un alumno con matrículas activas.',
@@ -60,5 +61,8 @@ return [
     ],
     'forbidden' => [
         'self_approval' => 'No puedes aprobar una solicitud que has hecho tú.',
+    ],
+    'dependents' => [
+        'attendance_marks' => 'marcas de asistencia',
     ],
 ];

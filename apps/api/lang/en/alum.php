@@ -52,6 +52,7 @@ return [
         'export_rate_limited' => 'You have reached the limit of enrollment exports. Try again in about :minutes minutes.',
     ],
     'conflict' => [
+        'has_dependents' => 'The operation on the enrolment cannot be completed: it has dependent data (:dependents).',
         'cannot_restore' => 'This student cannot be restored: the person no longer exists or already has another student record.',
         'already_withdrawn' => 'The enrolment has already been withdrawn.',
         'has_active_enrollments' => 'A student with active enrolments cannot be deactivated.',
@@ -60,5 +61,8 @@ return [
     ],
     'forbidden' => [
         'self_approval' => 'You cannot approve a request that you made yourself.',
+    ],
+    'dependents' => [
+        'attendance_marks' => 'attendance marks',
     ],
 ];

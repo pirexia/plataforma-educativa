@@ -52,6 +52,7 @@ return [
         'export_rate_limited' => 'Sie haben das Limit für Matrikelexporte erreicht. Versuchen Sie es in etwa :minutes Minuten erneut.',
     ],
     'conflict' => [
+        'has_dependents' => 'Der Vorgang an der Einschreibung kann nicht abgeschlossen werden: Es bestehen abhängige Daten (:dependents).',
         'cannot_restore' => 'Dieser Schüler kann nicht wiederhergestellt werden: Die Person existiert nicht mehr oder hat bereits eine andere Schülerakte.',
         'already_withdrawn' => 'Die Einschreibung ist bereits abgemeldet.',
         'has_active_enrollments' => 'Ein Schüler mit aktiven Einschreibungen kann nicht abgemeldet werden.',
@@ -60,5 +61,8 @@ return [
     ],
     'forbidden' => [
         'self_approval' => 'Sie können einen von Ihnen selbst gestellten Antrag nicht genehmigen.',
+    ],
+    'dependents' => [
+        'attendance_marks' => 'Anwesenheitsmarkierungen',
     ],
 ];
