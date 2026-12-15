@@ -1438,6 +1438,104 @@ namespace App\Modules\Alum\Domain\Models{
 	class IdeHelperStudentPhoto {}
 }
 
+namespace App\Modules\Asistencia\Domain\Models{
+/**
+ * REQ-ACAD/asistencia.md §5.2 (1.13-a2). Marca de un pase (falta o retraso).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $roll_id
+ * @property int $enrollment_id
+ * @property string $mark_type
+ * @property \Illuminate\Support\Carbon|null $justified_at
+ * @property int|null $justified_by
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Database\Factories\Asistencia\AttendanceMarkFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereRollId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereMarkType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereJustifiedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereJustifiedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceMark withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAttendanceMark {}
+}
+
+namespace App\Modules\Asistencia\Domain\Models{
+/**
+ * REQ-ACAD/asistencia.md §5.1 (1.13-a2). Pase de lista.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $group_id
+ * @property \Illuminate\Support\Carbon $roll_date
+ * @property int|null $timetable_session_id
+ * @property int|null $subject_id
+ * @property int $version
+ * @property int $taken_by
+ * @property \Illuminate\Support\Carbon|null $recorded_at
+ * @property list<int> $roster_enrollment_ids
+ * @property int $roster_size
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Database\Factories\Asistencia\AttendanceRollFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereRollDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereTimetableSessionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereSubjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereVersion($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereTakenBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereRecordedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereRosterEnrollmentIds($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereRosterSize($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceRoll withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAttendanceRoll {}
+}
+
 namespace App\Modules\Auth\Domain\Models{
 /**
  * datos.md §A.2. Selective: `email` se redacta como `identifier` (dato

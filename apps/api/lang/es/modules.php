@@ -10,4 +10,5 @@ return [
     'fam_unit' => 'Unidad familiar',
     'prl' => 'Puerta y entrega de menores',
     'alum' => 'Alumnado y matrícula',
+    'asistencia' => 'Asistencia',
 ];

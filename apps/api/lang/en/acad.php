@@ -174,5 +174,6 @@ return [
         'facility_bookings' => 'facility bookings',
         'enrollments' => 'enrolments',
         'group_change_requests' => 'group change requests',
+        'attendance_rolls' => 'roll calls',
     ],
 ];

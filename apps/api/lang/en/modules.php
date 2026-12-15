@@ -8,4 +8,5 @@ return [
     'fam_unit' => 'Family unit',
     'prl' => 'Door and release of minors',
     'alum' => 'Students and enrollment',
+    'asistencia' => 'Attendance',
 ];

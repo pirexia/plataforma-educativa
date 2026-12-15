@@ -8,4 +8,5 @@ return [
     'fam_unit' => 'Familieneinheit',
     'prl' => 'Tür und Übergabe Minderjähriger',
     'alum' => 'Schülerverwaltung und Einschreibung',
+    'asistencia' => 'Anwesenheit',
 ];
