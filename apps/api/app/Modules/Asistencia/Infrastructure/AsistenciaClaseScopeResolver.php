@@ -4,6 +4,7 @@ namespace App\Modules\Asistencia\Infrastructure;
 
 use App\Models\User;
 use App\Modules\Asistencia\Application\AttendanceScopeService;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Support\Authorization\Contracts\ScopeResolver;
@@ -41,6 +42,11 @@ final class AsistenciaClaseScopeResolver implements ScopeResolver
     public function constrain(Builder $query, User $subject): Builder
     {
         $model = $query->getModel();
+
+        // `RN-ACAD-192`: una alerta no se alcanza por `clase` (herramienta de tutoría), explícito y no «modelo inesperado».
+        if ($model instanceof AttendanceAlert) {
+            return $query->whereRaw('1 = 0');
+        }
 
         if (! $model instanceof AttendanceRoll && ! $model instanceof AttendanceMark) {
             return $query->whereRaw('1 = 0');

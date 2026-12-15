@@ -7,6 +7,7 @@ return [
     'permissions' => [
         'resources' => [
             'asistencia' => 'Asistencia: pases de lista y marcas',
+            'configuracion_asistencia' => 'Ajustes de asistencia del centro (umbral de alertas)',
         ],
     ],
 

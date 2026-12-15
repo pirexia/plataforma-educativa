@@ -18,7 +18,8 @@ use Illuminate\Console\Command;
  *
  * Concede, en cada centro vivo, exactamente las concesiones de `ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRANTS`
  * (ámbito `todos`), `ASISTENCIA_PERMISSION_GRUPO_GRANTS` (ámbito `grupo`, `tutor_grupo`) y
- * `ASISTENCIA_PERMISSION_CLASE_GRANTS` (ámbito `clase`, `docente`) a los roles predefinidos que no tengan **esa
+ * `ASISTENCIA_PERMISSION_CLASE_GRANTS` (ámbito `clase`, `docente`) y `ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS` (ámbito
+ * `unidad_familiar`, `tutor_legal`, `1.13-b`) a los roles predefinidos que no tengan **esa
  * concesión** (por código; una concesión previa con otro ámbito no se toca) y **no toca roles personalizados**.
  * Idempotente. Escritura por el modelo (`RN-PERM-19`), nunca por `attach()`/`sync()`, para que quede auditada (issue #165).
  *
@@ -40,7 +41,7 @@ class GrantAsistenciaPermissionsCommand extends Command
 
     public function handle(): int
     {
-        $required = collect([...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRANTS, ...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRUPO_GRANTS, ...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_CLASE_GRANTS])->flatten()->unique()->values()->all();
+        $required = collect([...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRANTS, ...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRUPO_GRANTS, ...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_CLASE_GRANTS, ...ProvisionTenantDefaults::ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS])->flatten()->unique()->values()->all();
         $retired = $this->retiredPermissionCodes($required);
         $missing = array_values(array_diff($required, $this->registeredPermissionCodes($required), $retired));
 
@@ -60,7 +61,7 @@ class GrantAsistenciaPermissionsCommand extends Command
 
         $this->eachTenant(function (Tenant $tenant): void {
             AuditActor::actingAs('console', function () use ($tenant): void {
-                foreach (['todos' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRANTS, 'grupo' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRUPO_GRANTS, 'clase' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_CLASE_GRANTS] as $scope => $grants) {
+                foreach (['todos' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRANTS, 'grupo' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_GRUPO_GRANTS, 'clase' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_CLASE_GRANTS, 'unidad_familiar' => ProvisionTenantDefaults::ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS] as $scope => $grants) {
                     foreach ($grants as $roleCode => $permissionCodes) {
                         $role = Role::query()->where('code', $roleCode)->first();
 

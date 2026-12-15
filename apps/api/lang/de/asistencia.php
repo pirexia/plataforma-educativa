@@ -7,6 +7,7 @@ return [
     'permissions' => [
         'resources' => [
             'asistencia' => 'Anwesenheit: Anwesenheitskontrollen und Einträge',
+            'configuracion_asistencia' => 'Anwesenheitseinstellungen der Schule (Warnschwelle)',
         ],
     ],
 

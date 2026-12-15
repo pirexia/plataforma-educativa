@@ -7,6 +7,7 @@ return [
     'permissions' => [
         'resources' => [
             'asistencia' => 'Assiduité : appels et marques',
+            'configuracion_asistencia' => "Paramètres d'assiduité de l'établissement (seuil d'alertes)",
         ],
     ],
 

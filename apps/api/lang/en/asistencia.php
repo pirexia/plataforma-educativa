@@ -7,6 +7,7 @@ return [
     'permissions' => [
         'resources' => [
             'asistencia' => 'Attendance: roll calls and marks',
+            'configuracion_asistencia' => 'Attendance settings of the school (alert threshold)',
         ],
     ],
 
