@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 3.2.40 |
-| **Fecha** | 2026-12-14 |
+| **Versión** | 3.2.41 |
+| **Fecha** | 2026-12-15 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
 | **Documento sustituye a** | v1.2.0 (mismo contenido, reorganizado y ampliado) |
@@ -3392,6 +3392,7 @@ Se mantendrá una matriz de trazabilidad (generada automáticamente desde las re
 | Versión | Fecha | Autor | Descripción |
 |---------|-------|-------|-------------|
 | 3.2.40 | 2026-12-14 | Product Owner | Solo el índice de la §18: alta de `ADR-093` (`ACEPTADA`; Nemotron como lector auxiliar en el proceso de desarrollo). Sin cambios de requisitos. |
+| 3.2.41 | 2026-12-15 | Product Owner | Solo el índice de la §18: alta de `ADR-094` (`ACEPTADA`; buscador de conserjería con todo el alumnado vivo, `1.14d-b`) y notas en `ADR-068` y `ADR-092`. Sin cambios de requisitos. |
 | 3.2.39 | 2026-12-08 | Product Owner | Solo el índice de la §18: alta de `ADR-092` (`ACEPTADA`; salida autónoma, paso `1.14c`) y nota en la fila de `ADR-068`, que sustituye en parte. Sin cambios de requisitos. |
 | 3.2.38 | 2026-11-18 | Product Owner | Solo el índice de la §18: `ADR-091` pasa a `ACEPTADA` (`OPEN-091-01` a `-03` en la opción A) y se anota en la fila de `ADR-080`. Sin cambios de requisitos. |
 | 3.2.37 | 2026-11-17 | Product Owner | Solo el índice de la §18: alta de `ADR-091` (E2E real en el CI, `PROPUESTA`) y nota en la fila de `ADR-080` (`ADR-091` propone sustituirle en parte `§5.3` punto 4 y `OPEN-STG-11`). Sin cambios de requisitos. |
