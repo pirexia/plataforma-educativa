@@ -5,7 +5,7 @@ namespace App\Modules\Acad\Domain;
 /**
  * REQ-ACAD/funcional.md §18.7, `RN-ACAD-98` (`ADR-063 §5.3`): pertenencia
  * docente de un usuario. Solo filas vivas del centro actual; memoizada por
- * petición; sin bloqueos. (`classPairsFor` sigue «escrita, no construida».)
+ * petición; sin bloqueos. `classPairsFor` se construye en `1.13-a1` (REQ-ACAD-003, RN-ACAD-180).
  */
 interface TeachingMembership
 {
@@ -17,4 +17,12 @@ interface TeachingMembership
      * @return list<int>
      */
     public function groupIdsFor(int $userId, int $academicYearId): array;
+
+    /**
+     * `clase(u, curso)` (`RN-ACAD-98`): pares (grupo, asignatura) de sus asignaciones vivas del curso; una asignación a
+     * un subgrupo se proyecta sobre su grupo. Sin duplicados, ordenados por grupo y asignatura. Las tutorías no cuentan.
+     *
+     * @return list<array{group_id: int, subject_id: int}>
+     */
+    public function classPairsFor(int $userId, int $academicYearId): array;
 }

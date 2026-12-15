@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Modules\Alum\Infrastructure;
+
+use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Alum\Application\StudentService;
+use App\Modules\Alum\Domain\EnrollmentRoster;
+use App\Modules\Alum\Domain\Models\Enrollment;
+use App\Modules\Alum\Domain\RosterEntry;
+use App\Support\Modules\ModuleAvailability;
+use Carbon\CarbonImmutable;
+
+/**
+ * §7.2 (1.13-a1), INV-001: `TenantScope` y borrado lógico en matrículas y alumnos (consultas en sus servicios, `AR-10`).
+ * Sin ámbito de actor: contrato interno entre módulos, quien lo consume autoriza con su propio permiso.
+ */
+final class EloquentEnrollmentRoster implements EnrollmentRoster
+{
+    public function __construct(
+        private readonly ModuleAvailability $modules,
+        private readonly EnrollmentService $enrollments,
+        private readonly StudentService $students,
+    ) {}
+
+    public function activeEnrollmentsOfGroup(int $groupId, CarbonImmutable $date): array
+    {
+        if (! $this->modules->isEnabled('alum')) {
+            return [];
+        }
+
+        $enrollments = $this->enrollments->activeInGroupOn($groupId, $date->toDateString());
+
+        if ($enrollments->isEmpty()) {
+            return [];
+        }
+
+        $students = $this->students->byIds(array_values($enrollments->map(static fn (Enrollment $e): int => (int) $e->student_id)->unique()->all()));
+        $entries = [];
+
+        foreach ($enrollments as $enrollment) {
+            $student = $students[(int) $enrollment->student_id] ?? null;
+
+            if ($student !== null && ! $student->trashed()) {
+                $entries[] = new RosterEntry((int) $enrollment->id, (string) $enrollment->public_id, (int) $student->person_id);
+            }
+        }
+
+        return $entries;
+    }
+}

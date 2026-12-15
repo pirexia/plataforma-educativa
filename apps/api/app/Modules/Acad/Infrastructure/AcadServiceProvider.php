@@ -26,6 +26,7 @@ use App\Modules\Acad\Domain\Models\TimetableSession;
 use App\Modules\Acad\Domain\ReservasPropiosScopeResolver;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Acad\Domain\TeachingMembership;
+use App\Modules\Acad\Domain\TimetableSessionDirectory;
 use App\Modules\Curso\Domain\AcademicYearDateChangeRegistry;
 use App\Modules\Curso\Domain\AcademicYearRolloverRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -68,6 +69,9 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->app->bind(EducationLevelDirectory::class, static fn ($app): EducationLevelDirectory => $app->make(EloquentEducationLevelDirectory::class));
         $this->app->scoped(EloquentTeachingMembership::class);
         $this->app->bind(TeachingMembership::class, static fn ($app): TeachingMembership => $app->make(EloquentTeachingMembership::class));
+        // 1.13-a1 (`REQ-ACAD-003`, asistencia.md §8.2): lectura del horario para otros módulos.
+        $this->app->scoped(EloquentTimetableSessionDirectory::class);
+        $this->app->bind(TimetableSessionDirectory::class, static fn ($app): TimetableSessionDirectory => $app->make(EloquentTimetableSessionDirectory::class));
     }
 
     public function boot(): void

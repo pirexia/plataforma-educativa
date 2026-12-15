@@ -17,6 +17,9 @@ final class EloquentTeachingMembership implements TeachingMembership
     /** @var array<string, list<int>> */
     private array $memo = [];
 
+    /** @var array<string, list<array{group_id: int, subject_id: int}>> */
+    private array $pairsMemo = [];
+
     public function __construct(private readonly TenantContext $tenantContext) {}
 
     public function groupIdsFor(int $userId, int $academicYearId): array
@@ -41,5 +44,30 @@ final class EloquentTeachingMembership implements TeachingMembership
         }
 
         return $this->memo[$key];
+    }
+
+    public function classPairsFor(int $userId, int $academicYearId): array
+    {
+        $key = $this->tenantContext->tenantId().':'.$userId.':'.$academicYearId;
+
+        if (! isset($this->pairsMemo[$key])) {
+            // `TenantScope` y borrado lógico de la asignación; la asignatura sale de `group_subjects` (mismo centro por
+            // la FK compuesta; se acota igualmente por `tenant_id` y por fila viva).
+            $this->pairsMemo[$key] = TeachingAssignment::query()
+                ->join('group_subjects as gs', 'gs.id', '=', 'teaching_assignments.group_subject_id')
+                ->whereColumn('gs.tenant_id', 'teaching_assignments.tenant_id')
+                ->whereNull('gs.deleted_at')
+                ->where('teaching_assignments.user_id', $userId)
+                ->where('teaching_assignments.academic_year_id', $academicYearId)
+                ->select('teaching_assignments.group_id', 'gs.subject_id')
+                ->distinct()
+                ->orderBy('teaching_assignments.group_id')
+                ->orderBy('gs.subject_id')
+                ->get()
+                ->map(static fn ($row): array => ['group_id' => (int) $row->getAttribute('group_id'), 'subject_id' => (int) $row->getAttribute('subject_id')])
+                ->all();
+        }
+
+        return $this->pairsMemo[$key];
     }
 }
