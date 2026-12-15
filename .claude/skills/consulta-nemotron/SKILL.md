@@ -1,6 +1,6 @@
 ---
 name: consulta-nemotron
-description: Consulta gratuita de solo lectura a Nemotron (NVIDIA) con el guion infra/tools/nemotron-ask, para no gastar cuota de Claude leyendo. Úsala antes de leer tú, o de lanzar explorer para resumir, un fichero o log de más de ~300 líneas, al triar la salida de un CI, E2E o suite fallidos, para un primer borrador de documentación técnica o para una segunda opinión adicional de diseño (ADR-093). No la uses para escribir código, para revisiones obligatorias ni con datos que no sean del repositorio o de REQ-SEED.
+description: Consulta de solo lectura a Nemotron (NVIDIA, infra/tools/nemotron-ask) y, si Nemotron no sirve, a GitHub Copilot (infra/tools/copilot-ask), para no gastar cuota de Claude leyendo (ADR-093, ADR-095). Úsala antes de leer tú, o de lanzar explorer para resumir, un fichero o log de más de ~300 líneas, al triar la salida de un CI, E2E o suite fallidos, para un primer borrador de documentación técnica o para una segunda opinión adicional de diseño (ADR-093). No la uses para escribir código, para revisiones obligatorias ni con datos que no sean del repositorio o de REQ-SEED.
 ---
 
 # Consulta a Nemotron
@@ -36,3 +36,21 @@ gh run view <id> --log-failed | tail -n 3000 | infra/tools/nemotron-ask --model 
 - La respuesta es **una pista**. Contrasta en el código lo que vayas a usar antes de actuar o de afirmarlo.
 - Códigos de salida: **3** si rechaza por un posible secreto o por tamaño (no lo esquives: enmascara o recorta); **4** si falta `NVIDIA_API_KEY`; **5** si falla la API tras reintentar. Con 4 o 5, sigue sin Nemotron y dilo en la traza. Nunca falles en silencio.
 - **Traza**: al final de la tarea, di qué subtareas resolvió Nemotron. Por cada uso, añade una fila en `docs/metricas-agentes.md` con el agente `nemotron-ask (modelo)`, los tokens de la línea de stderr y, en Notas, una estimación de los tokens de Claude evitados. El piloto termina el 2026-12-28.
+
+## Copilot como segunda consulta (`ADR-095`)
+
+`infra/tools/copilot-ask` tiene la misma interfaz y las mismas barreras que `nemotron-ask`, con un tope de 100 KB. Gasta 1 de las 200 peticiones de chat del mes y se niega con **código 6** si quedan 50 o menos, que son la reserva del usuario.
+
+Úsalo **solo cuando ahorre tokens de Claude y Nemotron no sirva**:
+
+1. `nemotron-ask` sale con 4 o 5, o está limitado (`429`).
+2. Hace falta una segunda opinión de otra familia de modelos sobre un fragmento o diff pequeño, en una duda que resolverías leyendo tú o con un subagente.
+3. La respuesta de Nemotron es dudosa y contrastarla cuesta menos que leer el material.
+
+```bash
+git diff develop -- apps/api/app/Modules/Prl > .tmp-consulta-diff.txt   # el fichero debe estar dentro del repo; bórralo después
+infra/tools/copilot-ask -q "¿Ves algún fallo de aislamiento de tenant en este diff? Cita líneas." .tmp-consulta-diff.txt
+```
+
+- No lo uses en lugar de Codex ni de un revisor obligatorio.
+- Anota cada uso en `docs/metricas-agentes.md`, con la cuota de antes y la de después que deja la línea de stderr.

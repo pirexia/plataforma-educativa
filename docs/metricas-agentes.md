@@ -6,7 +6,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 
 **Limitación.** `subagent_tokens` parece contar solo tokens nuevos (entrada no cacheada y salida), no las lecturas de caché: una reanudación muestra pocos tokens aunque haga decenas de llamadas. Sirve para comparar tramos entre sí, no como coste real. Si el cliente muestra el consumo de cuota de un paso, anotarlo en «Notas».
 
-**Nemotron (`ADR-093`, piloto hasta el 2026-12-28).** Cada consulta con `infra/tools/nemotron-ask` añade una fila con el agente `nemotron-ask (ultra|lightning)`, los tokens de su línea de stderr (`tokens_in`+`tokens_out`, que no gastan cuota de Claude) y, en Notas, la estimación de los tokens de Claude evitados. Al cerrar el piloto se suman para decidir si se mantiene.
+**Nemotron (`ADR-093`, piloto hasta el 2026-12-28).** Cada consulta con `infra/tools/nemotron-ask` añade una fila con el agente `nemotron-ask (ultra|lightning)`, los tokens de su línea de stderr (`tokens_in`+`tokens_out`, que no gastan cuota de Claude) y, en Notas, la estimación de los tokens de Claude evitados. Al cerrar el piloto se suman para decidir si se mantiene. Igual con `copilot-ask` (`ADR-095`): agente `copilot-ask`, y en Notas `cuota_chat_antes`/`_despues` y los tokens de Claude evitados.
 
 ## Registro
 
