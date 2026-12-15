@@ -711,6 +711,24 @@ final class EnrollmentService
     }
 
     /**
+     * REQ-ACAD/asistencia.md §8.2.1 (1.13-b T1): sostiene `PersonEnrollmentDirectory`. Matrículas vivas de esos alumnos, de
+     * cualquier estado, y de un curso académico o de todos. Sin ámbito de actor: contrato interno entre módulos.
+     *
+     * @param  list<int>  $studentIds
+     * @return Collection<int, Enrollment>
+     */
+    public function aliveOfStudents(array $studentIds, ?int $academicYearId): Collection
+    {
+        $query = Enrollment::query()->whereIn('student_id', $studentIds);
+
+        if ($academicYearId !== null) {
+            $query->where('academic_year_id', $academicYearId);
+        }
+
+        return $query->orderBy('id')->get();
+    }
+
+    /**
      * Consulta del listado y de la exportación (mismos filtros y mismo ámbito, `ADR-054 §8.2`): acotada por ámbito de
      * `matricula` (`ScopedQuery`) y por `academic_year`, obligatorio y legible (`RN-ALUM-23`: inexistente o ilegible ⇒
      * `404`; ausente ⇒ `422 required`).
