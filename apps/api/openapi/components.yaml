@@ -3229,6 +3229,149 @@ components:
         control (X, Y, Z valen 0, 1, 2); `pasaporte` `^[A-Z0-9]{1,32}$` sin dígito de
         control. Tipo y número se informan los dos o ninguno (RN-CORE-91).
 
+    AttendanceMarkType:
+      type: string
+      enum: [falta, retraso]
+      description: REQ-ACAD/asistencia.md RN-ACAD-168. Solo se guardan excepciones; quien está en la lista y no tiene marca, asistió.
+    AttendanceMark:
+      type: object
+      description: REQ-ACAD/asistencia.md §6.2. Una falta o un retraso de una matrícula en un pase. Sin motivo ni texto libre.
+      required: [public_id, enrollment, name, type, justified]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        name: { type: string, description: 'Nombre visible del alumno (nada más de la persona, RN-ACAD-162).' }
+        type: { $ref: '#/components/schemas/AttendanceMarkType' }
+        justified: { type: boolean }
+    AttendanceRollMarkInput:
+      type: object
+      required: [enrollment, type]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        type: { $ref: '#/components/schemas/AttendanceMarkType' }
+    AttendanceRoll:
+      type: object
+      description: >
+        REQ-ACAD/asistencia.md §6.2. Pase de lista de un grupo en una fecha (diario) o de una sesión del horario (`sesion`).
+        Nunca lleva identificadores internos, foto, documento, nacimiento ni contacto (RN-ACAD-162). `roster` (la lista
+        guardada al crear el pase, RN-ACAD-167) solo viene en el detalle y en el alta.
+      required: [public_id, academic_year, group, date, kind, timetable_session, subject, version, taken_by, updated_by, recorded_at, created_at, updated_at, marks]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year:
+          type: object
+          required: [public_id]
+          properties: { public_id: { $ref: '#/components/schemas/PublicId' } }
+        group:
+          type: object
+          nullable: true
+          required: [public_id, name]
+          properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } }
+        date: { type: string, format: date }
+        kind: { type: string, enum: [diaria, sesion] }
+        timetable_session:
+          type: object
+          nullable: true
+          required: [public_id, weekday, starts_at, ends_at]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            weekday: { type: integer, minimum: 1, maximum: 7 }
+            starts_at: { type: string, example: '08:30' }
+            ends_at: { type: string, example: '09:25' }
+        subject:
+          type: object
+          nullable: true
+          required: [public_id, code, name]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            code: { type: string }
+            name: { type: string, description: Nombre en el idioma del usuario con respaldo a es-ES. }
+        version: { type: integer, minimum: 1, description: 'Control optimista (RN-ACAD-170).' }
+        taken_by: { $ref: '#/components/schemas/AttendanceUserRef' }
+        updated_by: { $ref: '#/components/schemas/AttendanceUserRef' }
+        recorded_at: { type: string, format: date-time, nullable: true, description: 'Instante que declara el dispositivo (RN-ACAD-172); informativo.' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        marks:
+          type: array
+          items: { $ref: '#/components/schemas/AttendanceMark' }
+        roster:
+          type: array
+          items: { $ref: '#/components/schemas/AttendanceRosterEntry' }
+    AttendanceUserRef:
+      type: object
+      nullable: true
+      required: [public_id, display_name]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        display_name: { type: string }
+    AttendanceRosterEntry:
+      type: object
+      required: [enrollment, name]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        name: { type: string }
+    AttendanceRollCreate:
+      type: object
+      description: REQ-ACAD/asistencia.md §6.2. `academic_year` no se admite (lo fija el grupo, RN-ACAD-160). Máximo 200 marcas, sin matrículas repetidas.
+      required: [group, date, marks]
+      properties:
+        group: { $ref: '#/components/schemas/PublicId' }
+        date: { type: string, format: date, description: 'Fecha civil del centro, no futura y dentro del curso.' }
+        timetable_session: { allOf: [{ $ref: '#/components/schemas/PublicId' }], nullable: true, description: 'Ausente o `null`, pase diario.' }
+        recorded_at: { type: string, format: date-time, nullable: true, description: 'No futuro (5 min de margen) ni anterior a la fecha del pase.' }
+        marks:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/AttendanceRollMarkInput' }
+    AttendanceRollUpdate:
+      type: object
+      description: REQ-ACAD/asistencia.md §6.2. Conjunto completo de marcas y la versión leída.
+      required: [version, marks]
+      properties:
+        version: { type: integer, minimum: 1 }
+        recorded_at: { type: string, format: date-time, nullable: true }
+        marks:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/AttendanceRollMarkInput' }
+    AttendanceDaySheet:
+      type: object
+      description: REQ-ACAD/asistencia.md §6.1 endpoint 1 (RN-ACAD-177).
+      required: [date, entries]
+      properties:
+        date: { type: string, format: date }
+        entries:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [kind, group, subject, timetable_session, roster, roll]
+            properties:
+              kind: { type: string, enum: [diaria, sesion] }
+              group:
+                type: object
+                nullable: true
+                properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } }
+              subject:
+                type: object
+                nullable: true
+                properties: { public_id: { $ref: '#/components/schemas/PublicId' }, code: { type: string } }
+              timetable_session:
+                type: object
+                nullable: true
+                properties:
+                  public_id: { $ref: '#/components/schemas/PublicId' }
+                  weekday: { type: integer }
+                  starts_at: { type: string }
+                  ends_at: { type: string }
+              roster:
+                type: array
+                items: { $ref: '#/components/schemas/AttendanceRosterEntry' }
+              roll:
+                nullable: true
+                allOf: [{ $ref: '#/components/schemas/AttendanceRoll' }]
+
   parameters:
     AcademicYearFilterParam:
       name: academic_year

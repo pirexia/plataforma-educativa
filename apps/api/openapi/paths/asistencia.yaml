@@ -1,0 +1,164 @@
+# REQ-ACAD-003 (paso 1.13-a2 T2), docs/modulos/REQ-ACAD/asistencia.md §6. Convenciones de ADR-038.
+# Endpoints 1 a 6: hoja del día, listado, detalle, alta, corrección por conjunto con `version` y anulación de pases de lista.
+# Todo acotado por ámbito (`grupo`, `clase`, `todos`): lo no alcanzado es `404` idéntico a lo inexistente (RN-ACAD-183).
+paths:
+  /api/v1/attendance/day-sheet:
+    get:
+      operationId: getAttendanceDaySheet
+      summary: Hoja del día del docente
+      description: >
+        Permiso `asistencia.leer`. Las sesiones del horario del usuario en la fecha (por defecto hoy en la zona del centro)
+        y, con `group`, ese grupo (pase diario), **solo si el actor lo alcanza** (RN-ACAD-177): si no, `404` indistinguible
+        de un grupo inexistente o de otro centro, sin ningún nombre de alumno. Cada entrada lleva la lista del grupo
+        (`enrollment`, `name`; sin foto ni contacto, RN-ACAD-162) y el pase existente o `null`. Un usuario sin asignación
+        recibe la hoja vacía. Máximo 20 entradas (`422 asistencia.validation.day_sheet_too_large`).
+      tags: ['Asistencia / Pase de lista']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: date, in: query, description: 'Fecha civil del centro `AAAA-MM-DD`. Por defecto, hoy.', schema: { type: string, format: date } }
+        - { name: group, in: query, description: '`public_id` del grupo.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: La hoja del día
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceDaySheet' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/attendance-rolls:
+    get:
+      operationId: listAttendanceRolls
+      summary: Lista los pases de lista
+      description: >
+        Permiso `asistencia.leer`, ámbito `todos`, `grupo` o `clase` (RN-ACAD-180). `academic_year` es obligatorio
+        (`422 required`; inexistente o de un curso cerrado sin `curso_historico.leer`, `404`, RN-ACAD-160). Un filtro que no
+        resuelve a nada da lista vacía. Orden `-roll_date`, `id`.
+      tags: ['Asistencia / Pase de lista']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, required: true, description: '`public_id` del curso académico.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: group, in: query, description: '`public_id` del grupo.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: timetable_session, in: query, description: '`public_id` de la sesión del horario.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../components.yaml#/components/schemas/AttendanceRoll' }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createAttendanceRoll
+      summary: Pasa lista (alta de un pase)
+      description: >
+        Permiso `asistencia.crear`, ámbito `todos`, `grupo` o `clase`. `Idempotency-Key` obligatoria (RN-ACAD-169). Las
+        marcas son solo las excepciones (`falta`, `retraso`); los demás se dan por presentes (RN-ACAD-166). El servidor
+        guarda la lista del grupo en ese instante (RN-ACAD-167). Con ámbito restringido la autorización es: se inserta el pase
+        y se comprueba por `ScopedQuery` en la misma transacción; fuera de ámbito, `404` idéntico a un grupo inexistente
+        (RN-ACAD-181). Orden de errores: `404`, `409 roll_exists` (solo si el pase está en ámbito), después los `422`.
+        Límite de tasa por usuario: `429` con `Retry-After`. Curso de solo lectura: `409 urn:pge:error:academic-year-closed`.
+      tags: ['Asistencia / Pase de lista']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { $ref: '../components.yaml#/components/parameters/IdempotencyKeyHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/AttendanceRollCreate' }
+      responses:
+        '201':
+          description: El pase creado
+          headers:
+            Location: { description: 'URL del pase.', schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceRoll' }
+        '400': { description: 'Falta `Idempotency-Key` o no es un ULID.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { description: '`asistencia.conflict.roll_exists` (`errors.roll[0].params.roll` y `.version`), `academic-year-closed`, `core.idempotency.body_mismatch` o `core.idempotency.in_progress`.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/attendance-rolls/{publicId}:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema: { $ref: '../components.yaml#/components/schemas/PublicId' }
+    get:
+      operationId: getAttendanceRoll
+      summary: Detalle de un pase de lista
+      description: >
+        Permiso `asistencia.leer`. Con marcas, lista guardada (`roster`) y `version`. Fuera de ámbito, inexistente, de otro
+        centro o de un curso cerrado sin `curso_historico.leer`: `404` idéntico (RN-ACAD-183).
+      tags: ['Asistencia / Pase de lista']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: El pase
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceRoll' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+    put:
+      operationId: updateAttendanceRoll
+      summary: Corrige un pase de lista (conjunto completo de marcas)
+      description: >
+        Permiso `asistencia.actualizar`. Reemplaza el conjunto de marcas con control optimista (RN-ACAD-170): `version` es
+        la que leyó el cliente; si no coincide, `409 asistencia.conflict.roll_version_conflict` con el estado actual en
+        `errors.version[0].params` (`version`, `marks`, `updated_by`, `updated_at`) y no cambia nada. Sin cambios efectivos
+        no se escribe ni sube la versión. `group`, `date`, `timetable_session` o `academic_year` en el cuerpo:
+        `422 parent_immutable`. Una marca justificada no se quita ni cambia de tipo (`422 mark_justified`, RN-ACAD-171).
+      tags: ['Asistencia / Pase de lista']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/AttendanceRollUpdate' }
+      responses:
+        '200':
+          description: El pase corregido
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceRoll' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    delete:
+      operationId: annulAttendanceRoll
+      summary: Anula un pase de lista
+      description: >
+        Permiso `asistencia.eliminar`, ámbito `todos` o `grupo`. Borrado lógico del pase y de sus marcas (RN-ACAD-173); la
+        clave queda libre para un pase nuevo. Con alguna marca justificada, `409 asistencia.conflict.has_dependents`.
+      tags: ['Asistencia / Pase de lista']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '204': { description: Anulado }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
