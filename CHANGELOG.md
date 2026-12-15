@@ -6,6 +6,14 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-15 · `1.13-a2`: pase de lista en línea (servicios y endpoints) [REQ-ACAD-003]
+
+- Seis endpoints (`day-sheet`, alta, listado, lectura, corrección con `version` y anulación) en el módulo `Asistencia`, con un único servicio que toma el candado por centro, grupo y fecha, `404` idéntico fuera de ámbito, idempotencia en el alta y límite de ritmo. Sin migración nueva respecto a `1.13-a1`.
+- Ampliaciones de solo lectura aprobadas el 2026-12-15: `EnrollmentRoster::entriesByIds/entriesByPublicIds` (`alum`), `SubjectDirectory` y `TimetableSessionDirectory::findManyById` (`acad`).
+- OpenAPI, Pest, prueba de concurrencia de dos procesos y E2E real HTTP (`alum-timetable-asistencia-http-real.spec.ts`). Documentación en `docs/modulos/REQ-ACAD/` (`operacion.md §12.7`, `asistencia.md`).
+
+---
+
 ## 2026-12-15 · `1.14d-b`: la puerta encuentra también al alumnado sin unidad familiar [REQ-PRL-004, REQ-FAM-UNIT-005]
 
 - `ADR-094`: `GET /door/students` busca entre todo el alumnado con faceta de alumno viva, tenga o no unidad familiar o vínculo; quien no tiene unidad sale con `family_unit_code` nulo. Sin migración, sin permisos ni traducciones nuevas.

@@ -1484,3 +1484,7 @@ Implementado en `Acad\Infrastructure\AcadRolloverParticipant` (registrado en `Ac
 | I-23 | La simulación y la copia leen las asignaciones y tutorías del origen y llaman **una vez** a `UserDirectory::activeIdsAmong()` por operación, solo si el plan incluye algún elemento del paquete | `RN-ACAD-157`; `CA-ACAD-151` cuenta las consultas a `users` |
 | I-24 | Una fila que necesita un padre no copiado lanza `LogicException` (⇒ `internal_error`, todo o nada) | No puede ocurrir con una selección válida; omitirla en silencio corrompería la copia |
 
+
+## 19. Control de asistencia (`REQ-ACAD-003`)
+
+Especificado en **`asistencia.md §1-§4 y §13`**. `1.13-a2` implementa el pase de lista en línea: hoja del día, alta, corrección con control optimista (`version`) y anulación. La hoja del día usa el curso activo para las sesiones (el grupo se comprueba con su propio curso, `RN-ACAD-177`); fuera del curso activo la hoja sale vacía.
