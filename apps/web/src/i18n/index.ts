@@ -23,6 +23,10 @@ import famUnitEs from '@/modules/fam-unit/locales/es.json'
 import famUnitEn from '@/modules/fam-unit/locales/en.json'
 import famUnitDe from '@/modules/fam-unit/locales/de.json'
 import famUnitFr from '@/modules/fam-unit/locales/fr.json'
+import asistenciaEs from '@/modules/asistencia/locales/es.json'
+import asistenciaEn from '@/modules/asistencia/locales/en.json'
+import asistenciaDe from '@/modules/asistencia/locales/de.json'
+import asistenciaFr from '@/modules/asistencia/locales/fr.json'
 import alumEs from '@/modules/alum/locales/es.json'
 import alumEn from '@/modules/alum/locales/en.json'
 import alumDe from '@/modules/alum/locales/de.json'
@@ -119,10 +123,50 @@ export const i18n = createI18n({
   locale: resolveInitialLocale(),
   fallbackLocale: DEFAULT_LOCALE,
   messages: {
-    es: { ...es, ...coreEs, ...cursoEs, ...acadEs, ...authEs, ...famUnitEs, ...alumEs, ...prlEs },
-    en: { ...en, ...coreEn, ...cursoEn, ...acadEn, ...authEn, ...famUnitEn, ...alumEn, ...prlEn },
-    de: { ...de, ...coreDe, ...cursoDe, ...acadDe, ...authDe, ...famUnitDe, ...alumDe, ...prlDe },
-    fr: { ...fr, ...coreFr, ...cursoFr, ...acadFr, ...authFr, ...famUnitFr, ...alumFr, ...prlFr },
+    es: {
+      ...es,
+      ...coreEs,
+      ...cursoEs,
+      ...acadEs,
+      ...authEs,
+      ...famUnitEs,
+      ...alumEs,
+      ...prlEs,
+      ...asistenciaEs,
+    },
+    en: {
+      ...en,
+      ...coreEn,
+      ...cursoEn,
+      ...acadEn,
+      ...authEn,
+      ...famUnitEn,
+      ...alumEn,
+      ...prlEn,
+      ...asistenciaEn,
+    },
+    de: {
+      ...de,
+      ...coreDe,
+      ...cursoDe,
+      ...acadDe,
+      ...authDe,
+      ...famUnitDe,
+      ...alumDe,
+      ...prlDe,
+      ...asistenciaDe,
+    },
+    fr: {
+      ...fr,
+      ...coreFr,
+      ...cursoFr,
+      ...acadFr,
+      ...authFr,
+      ...famUnitFr,
+      ...alumFr,
+      ...prlFr,
+      ...asistenciaFr,
+    },
   },
 })
 

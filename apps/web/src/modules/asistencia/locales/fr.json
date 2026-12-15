@@ -1,0 +1,39 @@
+{
+  "asistencia": {
+    "nav": {
+      "day": "Faire l'appel"
+    },
+    "day": {
+      "title": "Appel",
+      "date": "Date",
+      "group": "Groupe (appel journalier)",
+      "groupNone": "Uniquement les séances de mon emploi du temps",
+      "empty": "Il n'y a aucune séance à cette date. Choisissez un groupe pour faire son appel journalier.",
+      "open": "Ouvrir l'appel",
+      "daily": "Appel journalier",
+      "hasRoll": "Appel enregistré",
+      "noRoll": "Pas d'appel",
+      "next": "Suivante"
+    },
+    "roll": {
+      "title": "Appel",
+      "back": "Retour à la feuille du jour",
+      "markLabel": "Présence de {name}",
+      "counter": "Absences : {absences}. Retards : {lates}.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "dirty": "Non enregistré",
+      "empty": "Le groupe n'a aucun élève inscrit à cette date.",
+      "readOnly": "L'année scolaire est en lecture seule : l'appel ne peut pas être modifié.",
+      "existing": "Un appel existait déjà pour ce cours : celui qui est enregistré est affiché.",
+      "stale": "Une autre personne a modifié cet appel. La version actuelle est affichée ; veuillez la vérifier et enregistrer à nouveau.",
+      "saveError": "L'appel n'a pas pu être enregistré.",
+      "type": {
+        "presente": "Présent",
+        "falta": "Absent",
+        "retraso": "En retard"
+      }
+    }
+  }
+}
