@@ -19,7 +19,7 @@
  * las etapas `primaria` e `infantil` con su curso y las matrículas (el primero, el segundo y el cuarto en primaria, el tercero en Infantil). Va aparte
  * porque un centro admite un solo curso activo y la suite `fam-unit` (`curso-secretaria-real`) activa el suyo en un centro `door`.
  *
- * Con `alum` (1.15-a, `REQ-ALUM`, `apps/web/scripts/e2e-real-alum.sh`) contrata `alum` y `fam_unit` y deja un tutor sintético con el rol `tutor_legal`.
+ * Con `alum` (1.15-a, `REQ-ALUM`, `apps/web/scripts/e2e-real-alum.sh`) contrata `alum`, `fam_unit` y `asistencia` (1.13-a2, `REQ-ACAD-003`) y deja un tutor sintético con el rol `tutor_legal`.
  *
  * Con `showcase` (landing, ADR-074 §4.4, `apps/web/scripts/landing-shots.sh`) crea el centro de escaparate de la landing: nombre visible
  * ficticio y legible (no la marca técnica de abajo), slug `demo` (el único origen que la CORS de desarrollo permite, `CORS_ALLOWED_ORIGINS`), `acad`, `fam_unit`, `prl` y `alum` contratados, el
@@ -240,7 +240,7 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
     // REQ-ALUM (1.15-a): `alum` y `fam_unit` contratados y un tutor sintético activo con el rol predefinido `tutor_legal`
     // (`alumno.leer` con ámbito `unidad_familiar`) y contraseña conocida; el alumnado y los vínculos los crea el test por la API.
     if ($alum) {
-        foreach (['alum', 'fam_unit'] as $module) {
+        foreach (['alum', 'fam_unit', 'asistencia'] as $module) {
             ModuleSubscription::on('pgsql_platform')->create([
                 'module_code' => $module, 'enabled' => true, 'enabled_at' => now(), 'reason' => 'Test e2e de alumnado con datos sintéticos.',
             ]);
