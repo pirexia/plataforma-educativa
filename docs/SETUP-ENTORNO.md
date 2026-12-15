@@ -614,6 +614,14 @@ Opcional. Sin la clave, `infra/tools/nemotron-ask` sale con código 4 y Claude s
 
 Solo se envía código del repositorio y salidas con datos de `REQ-SEED`; el guion rechaza secretos por ruta y por contenido.
 
+### 7.3c GitHub Copilot CLI (segunda consulta, `ADR-095`)
+
+Opcional. Sin él, `infra/tools/copilot-ask` sale con código 4 y Claude sigue con Nemotron o por su cuenta.
+
+1. `npm install -g @github/copilot` (Node 22 o superior; método oficial de GitHub).
+2. `copilot login`: abre la dirección que muestra, pega el código y autoriza con tu cuenta. En WSL el token queda en `~/.copilot/config.json`, con permisos 600; no lo copies.
+3. Comprueba la cuota sin gastarla con `gh api /copilot_internal/user`, en `quota_snapshots.chat`, y las pruebas con `infra/tools/test-copilot-ask.sh`.
+
 ### 7.4 Prueba de funcionamiento
 
 #### Qué está cargado

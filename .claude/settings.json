@@ -39,7 +39,9 @@
       "Bash(git worktree:*)",
       "mcp__github",
       "Bash(infra/tools/nemotron-ask:*)",
-      "Bash(infra/tools/test-nemotron-ask.sh:*)"
+      "Bash(infra/tools/test-nemotron-ask.sh:*)",
+      "Bash(infra/tools/copilot-ask:*)",
+      "Bash(infra/tools/test-copilot-ask.sh:*)"
     ],
     "deny": [
       "Bash(node /home/amatias/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs task*)",

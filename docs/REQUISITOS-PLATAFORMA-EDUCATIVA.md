@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 3.2.41 |
+| **Versión** | 3.2.42 |
 | **Fecha** | 2026-12-15 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
@@ -3301,6 +3301,7 @@ Del `028` en adelante, cada decisión vive en `docs/adr/` (`ADR-026`).
 | `ADR-092` | **Salida autónoma del menor: alumnado de la puerta, `prl` depende de `alum` y quinto `kind` de `terms_versions`** (paso `1.14c`, `REQ-FAM-UNIT-005` y `REQ-PRL-004`; `OPEN-PRL-07` A y `OPEN-PRL-08` A). **Estado: `ACEPTADA`** (2026-12-08, el usuario). Sustituye en parte a `ADR-068`: `OPEN-068-06` (la puerta busca personas con faceta de alumno viva, no alumnado matriculado), `§6 L3` (`prl` con `depends_on ['fam_unit', 'alum']`: un centro con `prl` sin `alum` pierde la puerta, hay que contratar `alum` antes de desplegar, `ADR-045 §4.5`) y `§6 L2` (`terms_versions.kind` de 4 a 5 con `autorizacion_salida_autonoma`), con una línea en la cabecera de `ADR-068`. Sustituido en parte por `ADR-094` (`ACEPTADA`): su decisión (a) (sin la intersección con el universo de `OPEN-068-06`). | [`docs/adr/ADR-092-salida-autonoma-y-alumnado-de-la-puerta.md`](adr/ADR-092-salida-autonoma-y-alumnado-de-la-puerta.md) |
 | `ADR-093` | **Nemotron (NVIDIA API Catalog) como lector auxiliar gratuito** (proceso, no producto). **Estado: `ACEPTADA`** (2026-12-14, el usuario). Guion propio `infra/tools/nemotron-ask` (interfaz de `RNF-MANT-007`) que lee ficheros del disco, rechaza secretos y devuelve una respuesta de solo lectura que la sesión verifica; skill `consulta-nemotron`; piloto medido hasta el 2026-12-28. Descarta el MCP, Copilot Free como nivel propio y Codex como implementador. No sustituye ningún ADR; no entra en `composer.json` ni en `package.json` y no se despliega. | [`docs/adr/ADR-093-nemotron-lector-auxiliar.md`](adr/ADR-093-nemotron-lector-auxiliar.md) |
 | `ADR-094` | **Buscador de conserjería: todo el alumnado vivo, tenga o no unidad familiar o vínculo** (paso `1.14d-b`, `REQ-PRL-004` y `REQ-FAM-UNIT-005`; decisión de fondo del usuario del 2026-12-12, confirmación jurídica 2 de `1.14c`). **Estado: `ACEPTADA`** (2026-12-14, el usuario; `OPEN-094-01` A y `-02` A). `GET /door/students` busca entre toda persona con faceta de alumno viva del centro; el universo lo da un método nuevo del puerto `FamUnit\Domain\StudentStageReader` (`studentPersonIds()`, implementado por `alum`; `fam_unit` sigue sin importar `alum`, `INV-007`). Un alumno sin unidad sale con `family_unit_code` nulo y, si no tiene ninguna autorización de tercero vigente, con la lista vacía: la conserjería no puede entregarlo a nadie (denegar por defecto con las reglas existentes); una autorización de tercero dada antes de quitarlo de la unidad o borrar el vínculo sigue vigente (issue #879, opción A provisional); salida autónoma y permisos sin cambios. Resueltas `OPEN-094-01` A (sin recogida no prevista sin principal) y `-02` A (sin marca «sin unidad»). Sustituye en parte a `ADR-068` (universo de `OPEN-068-06`) y a `ADR-092` (a). | [`docs/adr/ADR-094-buscador-de-conserjeria-con-alumnado-sin-unidad-familiar.md`](adr/ADR-094-buscador-de-conserjeria-con-alumnado-sin-unidad-familiar.md) |
+| `ADR-095` | **GitHub Copilot CLI (plan Free) como segunda consulta auxiliar** (proceso, no producto). **Estado: `ACEPTADA`** (2026-12-15, el usuario). Guion `infra/tools/copilot-ask` con las barreras de `ADR-093`, sin herramientas, reserva de 50 de las 200 peticiones de chat mensuales para el usuario y criterio de rentabilidad: Nemotron primero; Copilot si Nemotron falla o para una segunda opinión pequeña. Sustituye en parte a `ADR-093` (solo el descarte de Copilot). No sustituye a ningún revisor. | [`docs/adr/ADR-095-copilot-cli-consulta-auxiliar.md`](adr/ADR-095-copilot-cli-consulta-auxiliar.md) |
 
 ### Decisiones abiertas vivas
 
@@ -3391,8 +3392,9 @@ Se mantendrá una matriz de trazabilidad (generada automáticamente desde las re
 
 | Versión | Fecha | Autor | Descripción |
 |---------|-------|-------|-------------|
+| 3.2.42 | 2026-12-15 | Product Owner | Solo el índice de la §18: alta de `ADR-094` (`ACEPTADA`; buscador de conserjería con todo el alumnado vivo, `1.14d-b`) y notas en `ADR-068` y `ADR-092`. Sin cambios de requisitos. |
+| 3.2.41 | 2026-12-15 | Product Owner | Solo el índice de la §18: alta de `ADR-095` (`ACEPTADA`; Copilot CLI como segunda consulta auxiliar del proceso). Sin cambios de requisitos. |
 | 3.2.40 | 2026-12-14 | Product Owner | Solo el índice de la §18: alta de `ADR-093` (`ACEPTADA`; Nemotron como lector auxiliar en el proceso de desarrollo). Sin cambios de requisitos. |
-| 3.2.41 | 2026-12-15 | Product Owner | Solo el índice de la §18: alta de `ADR-094` (`ACEPTADA`; buscador de conserjería con todo el alumnado vivo, `1.14d-b`) y notas en `ADR-068` y `ADR-092`. Sin cambios de requisitos. |
 | 3.2.39 | 2026-12-08 | Product Owner | Solo el índice de la §18: alta de `ADR-092` (`ACEPTADA`; salida autónoma, paso `1.14c`) y nota en la fila de `ADR-068`, que sustituye en parte. Sin cambios de requisitos. |
 | 3.2.38 | 2026-11-18 | Product Owner | Solo el índice de la §18: `ADR-091` pasa a `ACEPTADA` (`OPEN-091-01` a `-03` en la opción A) y se anota en la fila de `ADR-080`. Sin cambios de requisitos. |
 | 3.2.37 | 2026-11-17 | Product Owner | Solo el índice de la §18: alta de `ADR-091` (E2E real en el CI, `PROPUESTA`) y nota en la fila de `ADR-080` (`ADR-091` propone sustituirle en parte `§5.3` punto 4 y `OPEN-STG-11`). Sin cambios de requisitos. |

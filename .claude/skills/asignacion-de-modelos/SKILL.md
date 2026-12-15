@@ -35,7 +35,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 | `doc-precheck` | Haiku | Pasada mecánica previa a `doc-reviewer`; no lo sustituye en la primera ronda (sí en la segunda, skill `ahorro-de-cuota`, punto 8; resumen en `CLAUDE.md §2`) |
 | `janitor` | Haiku | `.gitignore`, formateo, commits rutinarios, issues ya clasificados, PR, ramas, `CHANGELOG.md`, correcciones textuales de documentación con hallazgo cerrado |
 
-> **Fuera de la cuota de Claude (`ADR-093`).** `infra/tools/nemotron-ask` (Nemotron, NVIDIA, gratuito) lee y resume ficheros y logs largos, tría fallos de CI o E2E y redacta borradores, siempre como pista que la sesión verifica. Protocolo: skill `consulta-nemotron`. No escribe código ni sustituye a ningún agente de esta tabla.
+> **Fuera de la cuota de Claude (`ADR-093`).** `infra/tools/nemotron-ask` (Nemotron, NVIDIA, gratuito) lee y resume ficheros y logs largos, tría fallos de CI o E2E y redacta borradores, siempre como pista que la sesión verifica. Protocolo: skill `consulta-nemotron`. Si Nemotron no sirve, `infra/tools/copilot-ask` (Copilot Free, `ADR-095`, con reserva de cuota para el usuario). Ninguno de los dos escribe código ni sustituye a ningún agente de esta tabla.
 
 > **Skills de PR (2026-11-07).** `janitor` lleva cargadas `pr-check` y `espera-ci`; la sesión orquestadora las invoca ella misma. La suite de `pr-check` la lanza siempre `verificador` desde la sesión: un subagente no lanza subagentes.
 
