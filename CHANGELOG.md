@@ -9,7 +9,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 ## 2026-12-15 · `1.14d-b`: la puerta encuentra también al alumnado sin unidad familiar [REQ-PRL-004, REQ-FAM-UNIT-005]
 
 - `ADR-094`: `GET /door/students` busca entre todo el alumnado con faceta de alumno viva, tenga o no unidad familiar o vínculo; quien no tiene unidad sale con `family_unit_code` nulo. Sin migración, sin permisos ni traducciones nuevas.
-- Una autorización de tercero dada válidamente sigue vigente aunque después se quite al alumno de la unidad o se borre el vínculo del tutor (issue #879, opción A provisional), fijado con un Pest en `Prl/DoorApiTest`.
+- Una autorización de tercero dada válidamente sigue vigente aunque después se quite al alumno de la unidad o se borre el vínculo del tutor (issue #879, opción A, confirmada el 2026-12-15), fijado con un Pest en `Prl/DoorApiTest`.
 - Pest y E2E real contra la API (`test:e2e:real:prl`). Documentación de `REQ-PRL` y `REQ-FAM-UNIT` y OpenAPI.
 - Revisiones: Codex `adversarial-review` aprobado sin hallazgos; `security-reviewer`, un Medio (#879).
 
