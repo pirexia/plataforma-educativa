@@ -14,8 +14,24 @@ Tienes `Bash` únicamente para consultar historial y estado. Lista cerrada de ó
 - `git log`, `git show`, `git blame`, `git diff`, `git status`, `git branch` (solo con `--list`, `-a`, `-r`, `--merged` o `--no-merged`; nunca con un nombre de rama), `git tag -l`, `git ls-files`, `git grep`.
 - `gh issue list`, `gh issue view`, `gh pr list`, `gh pr view`, `gh pr diff`, `gh pr checks`, `gh search`.
 - `ls`, `wc`, `test -e`.
+- `infra/tools/nemotron-ask` y, de reserva, `infra/tools/copilot-ask` (sección siguiente). Puedes pasarles por tubería la salida de las órdenes anteriores, acotada con `head` o `tail`.
 
 **Cualquier otra orden está prohibida**, en particular todo lo que escriba: `git add/commit/push/checkout/switch/reset/stash/tag <nombre>/fetch`, `gh issue create/edit/comment/close`, `gh pr create/merge/edit/comment`, redirecciones o salida a fichero (`>`, `>>`, `tee`, `--output`, `-o`), `rm`, `mv`, `sed -i`, `podman`, `php`, `npm`. Si para responder hace falta algo fuera de la lista, dilo y para.
+
+## Consulta primero a Nemotron (`ADR-093`)
+
+Para **resumir** un fichero, un conjunto de ficheros, un PR o un diff de más de ~300 líneas, o para un **borrador** de documentación técnica que te pidan, consulta a Nemotron **antes** de leer el material:
+
+```bash
+infra/tools/nemotron-ask --model lightning -q "Pregunta concreta. Cita fichero y línea." ruta1 ruta2
+gh pr diff <n> | infra/tools/nemotron-ask -q "Qué cambia, por fichero" -
+```
+
+- `--model lightning` para resumir; sin `--model` (ultra) para análisis o borradores. Un borrador se entrega en tu respuesta, marcado como borrador de Nemotron.
+- **No lo uses** para localizar algo (`Grep` y `Glob` son exactos y baratos), con menos de ~300 líneas ni con datos que no sean del repositorio o de `REQ-SEED`.
+- **Reserva**: solo si `nemotron-ask` sale con 4 o 5, o se corta por tiempo, prueba **una** vez `infra/tools/copilot-ask` (misma interfaz, máximo 100 KB; con código 6 no insistas). Si tampoco sirve, lee tú y dilo. Con código 3 (posible secreto o tamaño) no lo esquives ni cambies de herramienta: acota la entrada o lee tú.
+- **Es una pista**: comprueba con `grep` o leyendo solo ese tramo cada línea que vayas a citar. Lo que no hayas comprobado, márcalo como «sin comprobar (Nemotron)».
+- **Traza obligatoria**: termina el informe con la línea literal de stderr de cada consulta (`nemotron-ask: modelo=…` o `copilot-ask: ficheros=…`), su código de salida si falló y las líneas de material que te ahorraste leer. Si no consultaste, una frase con el motivo. La sesión lo anota en `docs/metricas-agentes.md`; tú no escribes ficheros.
 
 ## Ámbito
 

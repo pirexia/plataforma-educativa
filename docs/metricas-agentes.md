@@ -6,7 +6,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 
 **Limitación.** `subagent_tokens` parece contar solo tokens nuevos (entrada no cacheada y salida), no las lecturas de caché: una reanudación muestra pocos tokens aunque haga decenas de llamadas. Sirve para comparar tramos entre sí, no como coste real. Si el cliente muestra el consumo de cuota de un paso, anotarlo en «Notas».
 
-**Nemotron (`ADR-093`, piloto hasta el 2026-12-28).** Cada consulta con `infra/tools/nemotron-ask` añade una fila con el agente `nemotron-ask (ultra|lightning)`, los tokens de su línea de stderr (`tokens_in`+`tokens_out`, que no gastan cuota de Claude) y, en Notas, la estimación de los tokens de Claude evitados. Al cerrar el piloto se suman para decidir si se mantiene. Igual con `copilot-ask` (`ADR-095`): agente `copilot-ask`, y en Notas `cuota_chat_antes`/`_despues` y los tokens de Claude evitados.
+**Nemotron (`ADR-093`, piloto hasta el 2026-12-28).** Cada consulta con `infra/tools/nemotron-ask` añade una fila con el agente `nemotron-ask (ultra|lightning)`, los tokens de su línea de stderr (`tokens_in`+`tokens_out`, que no gastan cuota de Claude) y, en Notas, la estimación de los tokens de Claude evitados. Al cerrar el piloto se suman para decidir si se mantiene. Igual con `copilot-ask` (`ADR-095`): agente `copilot-ask`, y en Notas `cuota_chat_antes`/`_despues` y los tokens de Claude evitados. Cómo medir el uso: «Piloto: uso de Nemotron y Copilot», al final.
 
 ## Registro
 
@@ -320,3 +320,25 @@ Por decisión del usuario, `security-reviewer`, `db-reviewer` y `doc-reviewer` p
 
 | Paso | Revisor | Hallazgos | Confirmados por Codex | Perdidos (los vio Codex) | Falsos | Notas |
 |------|---------|----------:|----------------------:|-------------------------:|-------:|-------|
+
+## Piloto: uso de Nemotron y Copilot (`ADR-093`, `ADR-095`; hasta el 2026-12-28)
+
+Desde el 2026-12-16, `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron, con Copilot de reserva. **Punto de partida: 0 usos en trabajo real**; las 9 ejecuciones anteriores (5 de Nemotron y 4 de Copilot) fueron pruebas de instalación.
+
+**Prueba previa (2026-12-16, lanzada por la sesión; no cuenta como uso real).** Log de 389 KB (2583 líneas) de un CI fallido: `lightning` (38 s) y `ultra` (28 s) identificaron los dos tests fallidos con fichero, línea y mensaje, comprobado con `grep`; unos 234 k tokens de entrada que Claude no leyó. Lista de rutas de `ARCHITECTURE.md §3.4`: `lightning` agotó los tokens sin responder y `ultra` (68 s) omitió 5 de 48 rutas y devolvió 9 inexistentes. Por eso `doc-precheck` no lo usa para listas de rutas.
+
+**Anotar.** Los agentes cierran su informe con la línea de stderr de cada consulta. La sesión añade una fila en «Registro» por consulta, además de la fila del propio agente: agente `nemotron-ask (ultra|lightning)` o `copilot-ask`, en Tramo quién la lanzó y para qué, y en Notas `evitados ≈ N` y si la pista fue `útil`, `parcial` o `errónea` al contrastarla. Una consulta fallida también lleva fila, con su código de salida y 0 evitados.
+
+**Estimar los tokens evitados.** `tokens_in` de Nemotron (lo que Claude habría leído) menos los tokens de la respuesta que entran en el contexto y menos lo que el agente releyó para comprobar. `tokens_out` incluye el razonamiento del modelo, que no llega a Claude: la respuesta se estima en bytes/4. Es un orden de magnitud, no una medida. Si sale negativo, se anota negativo.
+
+**Contrastar con las ejecuciones reales.** Lo anotado a mano se compara con las transcripciones locales de Claude Code, que guardan la línea de stderr de cada consulta que acabó bien:
+
+```bash
+cd ~/.claude/projects/-home-amatias-proyectos-plataforma-educativa
+grep -rhoE 'nemotron-ask: modelo=nvidia/[^ ]+ ficheros=[0-9]+ bytes=[0-9]+ tokens_in=[0-9]+ tokens_out=[0-9]+' --include='*.jsonl' . | sort -u
+grep -rhoE 'copilot-ask: ficheros=[0-9]+ bytes=[0-9]+ cuota_chat_antes=[0-9]+ cuota_chat_despues=[0-9]+' --include='*.jsonl' . | sort -u
+```
+
+Cada línea distinta es una ejecución: `sort -u` hace falta porque la misma línea se repite en la transcripción del agente, en su informe y en la sesión. Dos ejecuciones idénticas cuentan como una, las fallidas no salen y Claude Code borra las transcripciones antiguas, así que conviene sacarlo en cada cierre de paso. Las líneas de las pruebas (las anteriores al 2026-12-16 y las tres correctas de la prueba previa, con `bytes=67210` y `bytes=389474`) se descuentan.
+
+**Decidir el 2026-12-28.** Con las filas del piloto: número de consultas y de fallos por agente, suma de tokens evitados, proporción de pistas útiles y tokens por pasada de los tres agentes frente a sus filas anteriores del «Registro».

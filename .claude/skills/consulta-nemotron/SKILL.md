@@ -1,6 +1,6 @@
 ---
 name: consulta-nemotron
-description: Consulta de solo lectura a Nemotron (NVIDIA, infra/tools/nemotron-ask) y, si Nemotron no sirve, a GitHub Copilot (infra/tools/copilot-ask), para no gastar cuota de Claude leyendo (ADR-093, ADR-095). Úsala antes de leer tú, o de lanzar explorer para resumir, un fichero o log de más de ~300 líneas, al triar la salida de un CI, E2E o suite fallidos, para un primer borrador de documentación técnica o para una segunda opinión adicional de diseño (ADR-093). No la uses para escribir código, para revisiones obligatorias ni con datos que no sean del repositorio o de REQ-SEED.
+description: Consulta de solo lectura a Nemotron (NVIDIA, infra/tools/nemotron-ask) y, si Nemotron no sirve, a GitHub Copilot (infra/tools/copilot-ask), para no gastar cuota de Claude leyendo (ADR-093, ADR-095). Úsala antes de leer tú un fichero o log de más de ~300 líneas, al triar la salida de un CI, E2E o suite fallidos, para un primer borrador de documentación técnica o para una segunda opinión adicional de diseño (ADR-093). No la uses para escribir código, para revisiones obligatorias ni con datos que no sean del repositorio o de REQ-SEED.
 ---
 
 # Consulta a Nemotron
@@ -13,6 +13,12 @@ description: Consulta de solo lectura a Nemotron (NVIDIA, infra/tools/nemotron-a
 - **Triar fallos**: la salida de `gh run view --log-failed`, de un E2E o de Pest. Se le pide la causa probable y las líneas clave.
 - **Borradores**: el primer borrador de una sección de documentación técnica, que luego revisa la sesión.
 - **Segunda opinión adicional** de diseño. Nunca en lugar de `architect`, Codex ni los revisores obligatorios.
+
+## Quién la lanza
+
+- `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron por su cuenta: lo llevan en su definición. Si vas a lanzar uno de ellos, **no repitas tú la consulta**.
+- La sesión consulta directamente cuando le basta la respuesta y no necesita un agente que la contraste.
+- Esos agentes no escriben ficheros: devuelven la línea de stderr de cada consulta y la sesión añade la fila en `docs/metricas-agentes.md`.
 
 ## Cuándo no
 
