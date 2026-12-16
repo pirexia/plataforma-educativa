@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-16 · `chore(proceso)`: los agentes de lectura consultan primero a Nemotron [ADR-093]
+
+- `explorer`, `triage-ci` y `doc-precheck` consultan primero a `infra/tools/nemotron-ask` para resumir o localizar en material de más de ~300 líneas, triar logs y preparar borradores, con `copilot-ask` solo de reserva. La respuesta sigue siendo una pista: las citas y los veredictos salen del material, no de Nemotron. No cambian `implementer`, los revisores, Codex ni el modelo de la sesión.
+- `docs/metricas-agentes.md` explica cómo anotar, estimar y contrastar el uso para decidir el piloto el 2026-12-28. Se ajustan las skills `consulta-nemotron` y `ahorro-de-cuota`.
+
+---
+
 ## 2026-12-16 · `1.13-b` T1 a T3: ajustes, alertas, justificación, informes y SPA de asistencia [REQ-ACAD-003]
 
 - T1 (base de datos y permisos): tablas de ajustes y de alertas de asistencia (dos migraciones nuevas, `2026_12_15_100300` y `100400`), permisos `asistencia.aprobar` y `configuracion_asistencia.leer`/`actualizar`, `PersonEnrollmentDirectory` y el resolutor de ámbito `unidad_familiar` (`RN-ACAD-182`).
