@@ -5,8 +5,12 @@
  * arranca la aplicación en su propio proceso (y, por tanto, en su propia conexión a PostgreSQL) y ejecuta UNA operación
  * llamando al mismo servicio que la API. Imprime una línea JSON con el resultado.
  *
- * Uso: php asistencia-worker.php <tenantId> create-roll <groupPublicId> <date> <sessionPublicId|-> <actorEmail>
- *   Alta de un pase (`AttendanceRollService::create`, sin marcas) con la decisión de `asistencia.crear` del actor.
+ * Uso: php asistencia-worker.php <tenantId> create-roll <groupPublicId> <date> <sessionPublicId|-> <actorEmail> [<enrollmentPublicId>]
+ *   Alta de un pase (`AttendanceRollService::create`) con la decisión de `asistencia.crear` del actor; sin marcas, o con una
+ *   `falta` de la matrícula indicada (1.13-b T2: el umbral de alertas se evalúa en la misma transacción).
+ *
+ *       php asistencia-worker.php <tenantId> put-setting <valor|null>
+ *   Fija el umbral de alertas (`AttendanceSettingsService::put`, el mismo que el endpoint 12).
  *
  *       php asistencia-worker.php <tenantId> delete-group <groupPublicId> <actorEmail>
  *   Borrado estructural del grupo (`Acad\Application\GroupService::delete`, el mismo que el endpoint).
@@ -15,6 +19,7 @@
 use App\Models\User;
 use App\Modules\Acad\Application\GroupService;
 use App\Modules\Asistencia\Application\AttendanceRollService;
+use App\Modules\Asistencia\Application\AttendanceSettingsService;
 use App\Support\Api\ApiException;
 use App\Support\Audit\AuditActor;
 use App\Support\Authorization\PermissionResolver;
@@ -53,6 +58,12 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($o
                 return ['outcome' => 'ok'];
             }
 
+            if ($operation === 'put-setting') {
+                app(AttendanceSettingsService::class)->put($args[0] === 'null' ? null : (int) $args[0]);
+
+                return ['outcome' => 'ok'];
+            }
+
             if ($operation !== 'create-roll') {
                 return ['outcome' => 'unknown_operation'];
             }
@@ -65,7 +76,7 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($o
                 'date' => $date,
                 'timetable_session' => $session === '-' ? null : $session,
                 'recorded_at' => null,
-                'marks' => [],
+                'marks' => isset($args[4]) ? [['enrollment' => $args[4], 'type' => 'falta']] : [],
             ]);
 
             return ['outcome' => 'ok', 'public_id' => $roll->public_id];
