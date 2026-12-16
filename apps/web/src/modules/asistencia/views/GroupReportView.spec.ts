@@ -140,7 +140,9 @@ describe('CA-ACAD-190 (RN-ACAD-187): informe por grupo', () => {
       'a[href^="/asistencia/alumno/E1"]',
     ) as HTMLAnchorElement
 
-    expect(link.getAttribute('href')).toBe('/asistencia/alumno/E1?from=2026-10-01&to=2026-10-31')
+    expect(link.getAttribute('href')).toBe(
+      '/asistencia/alumno/E1?group=G1&from=2026-10-01&to=2026-10-31',
+    )
   })
 
   it('«Ver informe» lee con el grupo y las fechas elegidos y los guarda en la URL', async () => {

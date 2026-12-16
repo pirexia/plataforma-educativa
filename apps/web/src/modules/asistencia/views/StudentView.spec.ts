@@ -92,6 +92,18 @@ describe('CA-ACAD-190 (RN-ACAD-188): marcas del alumno', () => {
     )
   })
 
+  it('«Volver al informe» conserva grupo e intervalo (ids y fechas, nunca nombres)', async () => {
+    await open('/asistencia/alumno/E1?group=G1&from=2026-10-01&to=2026-10-02')
+
+    const link = [...document.body.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Volver al informe'),
+    )
+
+    expect(link?.getAttribute('href')).toBe(
+      '/asistencia/informes?group=G1&from=2026-10-01&to=2026-10-02',
+    )
+  })
+
   it('sin matricula.leer no pide el nombre ni lo muestra', async () => {
     session.__setPermissions(['asistencia.leer'])
     await open()

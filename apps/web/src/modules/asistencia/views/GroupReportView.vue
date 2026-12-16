@@ -279,7 +279,7 @@ const columns = computed<DataTableColumn<SummaryRow>[]>(() => [
             :to="{
               name: 'attendance-student',
               params: { enrollment: row.enrollment },
-              query: { from: summary.from, to: summary.to },
+              query: { group: summary.group.public_id, from: summary.from, to: summary.to },
             }"
             class="text-primary-on-background inline-flex min-h-11 items-center underline underline-offset-4"
           >

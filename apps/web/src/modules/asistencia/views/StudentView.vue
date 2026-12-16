@@ -38,6 +38,7 @@ const enrollment = String(route.params.enrollment ?? '')
 const queryText = (key: string): string =>
   typeof route.query[key] === 'string' ? (route.query[key] as string) : ''
 
+const group = queryText('group')
 const from = ref(queryText('from'))
 const to = ref(queryText('to'))
 const tableKey = ref(0)
@@ -45,6 +46,13 @@ const studentName = ref<string | null>(null)
 const message = ref('')
 const failed = ref(false)
 const busy = ref(false)
+
+/** Vuelve al informe con el mismo grupo e intervalo (ids y fechas, nunca nombres). */
+const backQuery = computed(() => ({
+  ...(group ? { group } : {}),
+  ...(from.value ? { from: from.value } : {}),
+  ...(to.value ? { to: to.value } : {}),
+}))
 
 const canApprove = computed(() => can('asistencia.aprobar'))
 const rangeInvalid = computed(
@@ -157,7 +165,7 @@ onMounted(async () => {
     <RouterLink
       :to="{
         name: 'attendance-group-report',
-        query: { ...(from ? { from } : {}), ...(to ? { to } : {}) },
+        query: backQuery,
       }"
       class="text-primary-on-background inline-flex min-h-11 items-center text-sm underline underline-offset-4"
     >
