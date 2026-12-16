@@ -32,6 +32,8 @@ tags:
   - name: Alum / Alumnado
   - name: Alum / Matrícula
   - name: Asistencia / Pase de lista
+  - name: Asistencia / Justificación e informes
+  - name: Asistencia / Ajustes y alertas
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -445,6 +447,22 @@ paths:
     $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-rolls"
   /api/v1/attendance-rolls/{publicId}:
     $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-rolls~1{publicId}"
+
+  # REQ-ACAD-003 (paso 1.13-b T2): marcas de una matrícula, resumen de un grupo, justificación, ajustes y alertas.
+  /api/v1/attendance-marks:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-marks"
+  /api/v1/attendance-summary:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-summary"
+  /api/v1/attendance-justifications:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-justifications"
+  /api/v1/attendance-marks/{publicId}/justification:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-marks~1{publicId}~1justification"
+  /api/v1/attendance-settings:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-settings"
+  /api/v1/attendance-alerts:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-alerts"
+  /api/v1/attendance-alerts/{publicId}:
+    $ref: "openapi/paths/asistencia.yaml#/paths/~1api~1v1~1attendance-alerts~1{publicId}"
 
   # REQ-FAM-UNIT (pasos 1.14-a, 1.14-b, 1.14-c y 1.14b-a), unidades familiares, tutores, alumnado, vínculos, revocación,
   # consentimiento de imagen, textos legales y autorizados de recogida. apps/api/openapi/paths/fam-unit.yaml
