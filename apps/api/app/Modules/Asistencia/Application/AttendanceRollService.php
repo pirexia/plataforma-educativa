@@ -605,14 +605,22 @@ final class AttendanceRollService
             throw AsistenciaErrors::invalid('to', 'asistencia.validation.justification_range_invalid', ['max' => self::MAX_JUSTIFICATION_DAYS]);
         }
 
-        return DB::transaction(function () use ($actor, $decision, $entry, $payload): int {
+        // El curso de la matrícula se resuelve y se bloquea ANTES de mirar marcas: con un intervalo sin marcas, o con todas ya
+        // justificadas (repetición idempotente), un curso cerrado o ilegible debe dar igualmente 409/404.
+        $yearIds = $this->yearsOfEnrollment($entry);
+
+        foreach ($yearIds as $yearId) {
+            $this->assertYearReadable($yearId, $actor);
+        }
+
+        return DB::transaction(function () use ($actor, $decision, $entry, $payload, $yearIds): int {
             $query = fn (): Builder => $this->scopedQuery->constrain(AttendanceMark::query(), 'asistencia', $decision, $actor)
                 ->where('enrollment_id', $entry->enrollmentId)
+                ->whereIn('academic_year_id', $yearIds)
                 ->whereNull('justified_at')
                 ->whereIn('roll_id', AttendanceRoll::query()->whereBetween('roll_date', [$payload['from'], $payload['to']])->select('id'));
 
-            foreach (array_map('intval', $query()->distinct()->pluck('academic_year_id')->all()) as $yearId) {
-                $this->assertYearReadable($yearId, $actor);
+            foreach ($yearIds as $yearId) {
                 $year = $this->sharedLock->lockForShareById($yearId) ?? throw ApiException::notFound();
 
                 if ($year->isReadOnly()) {
@@ -684,7 +692,11 @@ final class AttendanceRollService
             return true;
         }
 
-        if ($this->scopedQuery->constrain(AttendanceRoll::query(), 'asistencia', $decision, $actor)
+        // El curso de la matrícula en el predicado: usa el índice (centro, curso, grupo, fecha) en vez de recorrer la tabla.
+        $yearIds = $this->yearsOfEnrollment($entry);
+
+        if ($yearIds !== [] && $this->scopedQuery->constrain(AttendanceRoll::query(), 'asistencia', $decision, $actor)
+            ->whereIn('attendance_rolls.academic_year_id', $yearIds)
             ->whereRaw('?::bigint = ANY(attendance_rolls.roster_enrollment_ids)', [$entry->enrollmentId])->exists()) {
             return true;
         }
@@ -700,6 +712,34 @@ final class AttendanceRollService
         }
 
         return false;
+    }
+
+    /** @var array<int, list<int>> */
+    private array $enrollmentYearsMemo = [];
+
+    /**
+     * Cursos académicos de una matrícula, deducidos de las listas guardadas de los pases (`Alum` no expone el curso de una
+     * matrícula; una matrícula es de un solo curso). Una consulta por curso con pases, sobre el prefijo del índice
+     * (centro, curso). Sin pases que la incluyan ⇒ vacío (no hay nada que justificar ni leer).
+     *
+     * @return list<int>
+     */
+    public function yearsOfEnrollment(RosterEntry $entry): array
+    {
+        if (isset($this->enrollmentYearsMemo[$entry->enrollmentId])) {
+            return $this->enrollmentYearsMemo[$entry->enrollmentId];
+        }
+
+        $found = [];
+
+        foreach ($this->scope->yearIds() as $yearId) {
+            if (AttendanceRoll::query()->where('academic_year_id', $yearId)
+                ->whereRaw('?::bigint = ANY(attendance_rolls.roster_enrollment_ids)', [$entry->enrollmentId])->exists()) {
+                $found[] = $yearId;
+            }
+        }
+
+        return $this->enrollmentYearsMemo[$entry->enrollmentId] = $found;
     }
 
     // ------------------------------------------------------------------ privado

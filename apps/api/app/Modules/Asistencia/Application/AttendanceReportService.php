@@ -62,6 +62,25 @@ final class AttendanceReportService
             throw ApiException::notFound();
         }
 
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
+
+        if ($from !== null && $to !== null && $to < $from) {
+            throw AsistenciaErrors::invalid('to', 'asistencia.validation.invalid');
+        }
+
+        // Cada extremo debe caer en el curso de la matrícula (un solo curso por matrícula).
+        foreach ($this->rolls->yearsOfEnrollment($entry) as $enrollmentYearId) {
+            $enrollmentYear = $this->years->findById($enrollmentYearId) ?? throw ApiException::notFound();
+            $this->readAccess->assertCanRead($enrollmentYear, $actor);
+
+            foreach (['from' => $from, 'to' => $to] as $field => $bound) {
+                if ($bound !== null && ($bound < $enrollmentYear->startsOn->toDateString() || $bound > $enrollmentYear->endsOn->toDateString())) {
+                    throw AsistenciaErrors::invalid($field, 'asistencia.validation.range_outside_academic_year');
+                }
+            }
+        }
+
         $query = $this->scopedQuery->constrain(AttendanceMark::query(), 'asistencia', $decision, $actor)
             ->where('enrollment_id', $entry->enrollmentId);
 

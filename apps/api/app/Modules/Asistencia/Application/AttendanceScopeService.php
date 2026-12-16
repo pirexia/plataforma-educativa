@@ -234,7 +234,7 @@ final class AttendanceScopeService
      * @return list<int> cursos académicos con algún pase o alerta vivos del centro en curso (una alerta sobrevive a la anulación de
      *                   los pases que la causaron: no se borra, `RN-ACAD-190`, y se alcanza por el grupo que guarda, `RN-ACAD-192`)
      */
-    private function yearIds(): array
+    public function yearIds(): array
     {
         return $this->yearIdsMemo ??= array_values(array_unique(array_map('intval', array_merge(
             AttendanceRoll::query()->distinct()->pluck('academic_year_id')->all(),

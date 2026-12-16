@@ -305,3 +305,14 @@ test('CA-ACAD-189 INV-001 RN-ACAD-162 ADR-029: con dos centros ni las marcas ni 
         expect($key)->not->toMatch('/(^id$|(?<!public)_id$|photo|document|birth|phone|email|address)/');
     }
 });
+
+test('CA-ACAD-183 RN-ACAD-189 RN-ACAD-188: en las marcas, from posterior a to es 422 y un extremo fuera del curso de la matrícula es 422 range_outside_academic_year, antes de consultar', function (): void {
+    $s = repWorld('rep-183-range');
+    $e0 = repEnrollment($s, 0);
+
+    Att::send($s, $s['users']['todos'], 'GET', "/attendance-marks?enrollment={$e0}&from=2026-11-10&to=2026-11-02")->assertStatus(422);
+    $r = Att::send($s, $s['users']['todos'], 'GET', "/attendance-marks?enrollment={$e0}&from=2026-06-01&to=2026-11-30")->assertStatus(422);
+    expect($r->json('errors.from.0.code'))->toBe('asistencia.validation.range_outside_academic_year');
+    Att::send($s, $s['users']['todos'], 'GET', "/attendance-marks?enrollment={$e0}&from=2026-11-01&to=2027-07-30")->assertStatus(422);
+    Att::send($s, $s['users']['todos'], 'GET', "/attendance-marks?enrollment={$e0}&from=2026-11-01&to=2026-11-30")->assertOk();
+});
