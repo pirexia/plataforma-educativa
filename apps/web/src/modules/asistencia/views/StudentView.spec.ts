@@ -131,6 +131,25 @@ describe('CA-ACAD-190 (RN-ACAD-184, -185): justificar y retirar', () => {
     ).toBe('2 marcas justificadas')
   })
 
+  it('el reintento del mismo cuerpo tras un fallo reutiliza la Idempotency-Key; tras el éxito se renueva', async () => {
+    vi.mocked(api.createJustification)
+      .mockRejectedValueOnce(new ApiError('x', 500, { status: 500 }))
+      .mockResolvedValue({ justified: 2 })
+    await open()
+    buttonByText('Justificar intervalo')!.click()
+    await flushPromises()
+    buttonByText('Justificar intervalo')!.click()
+    await flushPromises()
+    buttonByText('Justificar intervalo')!.click()
+    await flushPromises()
+
+    const keys = vi.mocked(api.createJustification).mock.calls.map((call) => call[1])
+
+    expect(keys).toHaveLength(3)
+    expect(keys[1]).toBe(keys[0])
+    expect(keys[2]).not.toBe(keys[0])
+  })
+
   it('un intervalo de más de 31 días o desordenado deshabilita el botón y lo explica', async () => {
     await open('/asistencia/alumno/E1?from=2026-10-01&to=2026-12-01')
 

@@ -46,6 +46,8 @@ const studentName = ref<string | null>(null)
 const message = ref('')
 const failed = ref(false)
 const busy = ref(false)
+// La misma `Idempotency-Key` en cada reintento del mismo cuerpo (doble toque, error de red); se renueva al cambiar el cuerpo.
+const attempt = ref<{ key: string; fingerprint: string } | null>(null)
 
 /** Vuelve al informe con el mismo grupo e intervalo (ids y fechas, nunca nombres). */
 const backQuery = computed(() => ({
@@ -119,7 +121,16 @@ async function justify(): Promise<void> {
   failed.value = false
 
   try {
-    const result = await createJustification({ enrollment, from: from.value, to: to.value }, ulid())
+    const payload = { enrollment, from: from.value, to: to.value }
+    const fingerprint = JSON.stringify(payload)
+
+    if (attempt.value === null || attempt.value.fingerprint !== fingerprint) {
+      attempt.value = { key: ulid(), fingerprint }
+    }
+
+    const result = await createJustification(payload, attempt.value.key)
+
+    attempt.value = null
 
     message.value = t('asistencia.student.justified', { count: result.justified }, result.justified)
     tableKey.value += 1
