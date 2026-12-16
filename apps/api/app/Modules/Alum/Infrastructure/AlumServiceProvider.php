@@ -11,6 +11,7 @@ use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\GroupChangeRequest;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\Models\StudentPhoto;
+use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
 use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
 use App\Modules\FamUnit\Domain\StudentStageReader;
@@ -37,6 +38,8 @@ class AlumServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->app->bind(StudentEnrollmentDirectory::class, EloquentStudentEnrollmentDirectory::class);
         // 1.13-a1 (`REQ-ACAD-003`, asistencia.md §8.2.1): lista del grupo y registro único de vetos de matrícula.
         $this->app->bind(EnrollmentRoster::class, EloquentEnrollmentRoster::class);
+        // REQ-ACAD/asistencia.md §8.2.1 (1.13-b): «matrículas por persona».
+        $this->app->bind(PersonEnrollmentDirectory::class, EloquentPersonEnrollmentDirectory::class);
         $this->app->singleton(EnrollmentVetoRegistry::class, InMemoryEnrollmentVetoRegistry::class);
         // `OPEN-ALUM-21` A: `alum` implementa el puerto de etapa que declara `fam_unit`.
         $this->app->bind(StudentStageReader::class, EnrollmentStudentStageReader::class);

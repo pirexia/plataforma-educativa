@@ -7,6 +7,7 @@ return [
     'permissions' => [
         'resources' => [
             'asistencia' => 'Attendance: roll calls and marks',
+            'configuracion_asistencia' => 'Attendance settings of the school (alert threshold)',
         ],
     ],
 
@@ -27,6 +28,9 @@ return [
         'marks_too_many' => 'There are too many marks (maximum :max).',
         'mark_justified' => 'An excused mark cannot be removed or changed; remove the excuse first.',
         'day_sheet_too_large' => 'The day sheet has too many entries (maximum :max).',
+        'justification_range_invalid' => 'The justification range is not valid: “to” cannot be earlier than “from” nor exceed :max days.',
+        'range_outside_academic_year' => 'The range falls outside the academic year of the group.',
+        'threshold_invalid' => 'The threshold must be a whole number between :min and :max, or empty to turn alerts off.',
     ],
     'conflict' => [
         'roll_exists' => 'A roll already exists for this group, date and session.',
@@ -38,6 +42,7 @@ return [
     ],
     'errors' => [
         'roll_write_rate_limited' => 'Too many rolls submitted. Try again in :minutes minutes.',
+        'justification_rate_limited' => 'Too many justifications submitted. Try again in :minutes minutes.',
     ],
     'staff' => [
         'removed' => 'Deactivated user',

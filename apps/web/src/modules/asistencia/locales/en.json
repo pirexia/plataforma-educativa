@@ -1,7 +1,10 @@
 {
   "asistencia": {
     "nav": {
-      "day": "Take attendance"
+      "day": "Take attendance",
+      "report": "Attendance reports",
+      "alerts": "Attendance alerts",
+      "settings": "Attendance settings"
     },
     "day": {
       "title": "Roll call",
@@ -34,6 +37,93 @@
         "falta": "Absent",
         "retraso": "Late"
       }
+    },
+    "report": {
+      "title": "Attendance report by group",
+      "group": "Group",
+      "groupPlaceholder": "Choose a group",
+      "period": "Term (shortcut)",
+      "periodNone": "Custom dates",
+      "from": "From",
+      "to": "To",
+      "run": "Show report",
+      "hint": "Choose a group and a date range to see the report.",
+      "totals": "Group {group}: {dailyRolls} daily roll calls and {sessionRolls} session roll calls in the range. Daily and session roll calls are not added together.",
+      "caption": "Group attendance by student",
+      "empty": "There are no saved roll calls for this group in the range.",
+      "columns": {
+        "student": "Student",
+        "dailyUnjustified": "Daily: unexcused absences",
+        "dailyJustified": "Daily: excused absences",
+        "dailyTardies": "Daily: late arrivals",
+        "dailyRolls": "Daily: roll calls",
+        "sessionUnjustified": "Session: unexcused absences",
+        "sessionJustified": "Session: excused absences",
+        "sessionTardies": "Session: late arrivals",
+        "sessionRolls": "Session: roll calls"
+      }
+    },
+    "student": {
+      "title": "Student attendance",
+      "titleNamed": "Attendance of {name}",
+      "back": "Back to the report",
+      "from": "From",
+      "to": "To",
+      "justify": "Excuse range",
+      "justifyHelp": "Excuses all unexcused absences and late arrivals in the range (maximum {max} days).",
+      "rangeInvalid": "The range must have ordered dates and at most {max} days.",
+      "justified": "No marks excused | {count} mark excused | {count} marks excused",
+      "justifyError": "The range could not be excused.",
+      "retracted": "Excuse withdrawn.",
+      "retractError": "The excuse could not be withdrawn.",
+      "retract": "Withdraw excuse",
+      "caption": "Attendance marks of the student",
+      "empty": "There are no attendance marks in this range.",
+      "daily": "Daily roll call",
+      "isJustified": "Excused",
+      "notJustified": "Unexcused",
+      "columns": {
+        "date": "Date",
+        "class": "Class",
+        "type": "Type",
+        "justified": "Excuse",
+        "actions": "Actions"
+      }
+    },
+    "alerts": {
+      "title": "Unexcused absence alerts",
+      "caption": "Attendance alerts",
+      "empty": "There are no alerts with this filter.",
+      "noYear": "There is no active academic year: choose a year in the top bar.",
+      "countOf": "{count} (threshold {threshold})",
+      "attend": "Handle",
+      "attended": "Alert handled.",
+      "attendError": "The alert could not be handled.",
+      "yearClosed": "The academic year is read-only: the alert cannot be handled.",
+      "status": {
+        "abierta": "Open",
+        "atendida": "Handled"
+      },
+      "columns": {
+        "student": "Student",
+        "group": "Group",
+        "count": "Unexcused absences",
+        "status": "Status",
+        "created": "Created",
+        "attended": "Handled by",
+        "actions": "Actions"
+      }
+    },
+    "settings": {
+      "title": "Attendance settings",
+      "threshold": "Unexcused absence threshold",
+      "help": "Number of unexcused absences of a student in the academic year that raises an alert (1 to 999). Leave empty to raise no alerts.",
+      "invalid": "Enter a whole number from 1 to 999 or leave it empty.",
+      "noRecalc": "Changing the threshold does not recalculate or delete existing alerts: it applies to later roll calls.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Settings saved.",
+      "saveError": "The settings could not be saved."
     }
   }
 }

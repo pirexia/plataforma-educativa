@@ -4,6 +4,7 @@ namespace App\Modules\Asistencia\Infrastructure;
 
 use App\Models\User;
 use App\Modules\Asistencia\Application\AttendanceScopeService;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Support\Authorization\Contracts\ScopeResolver;
@@ -18,7 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
  * Falla en cerrado (patrón `AlumnoGrupoScopeResolver`): un modelo inesperado o un usuario sin asignación ⇒ ninguna fila.
  * No consulta los modelos (`AR-10`): delega en `AttendanceScopeService`, de forma perezosa (el resolutor se registra en el
  * arranque y no debe construir servicios entonces, `CA-PERM-030`). Lo registra `AsistenciaServiceProvider::boot()`.
- * `AttendanceAlert` (`1.13-b`) se añadirá con su modelo.
+ * Una alerta (`1.13-b`, `RN-ACAD-192`) se alcanza por el `group_id` que guarda (el de la matrícula al crearse), con `grupo` y
+ * con `todos`.
  */
 final class AsistenciaGrupoScopeResolver implements ScopeResolver
 {
@@ -42,7 +44,7 @@ final class AsistenciaGrupoScopeResolver implements ScopeResolver
     {
         $model = $query->getModel();
 
-        if (! $model instanceof AttendanceRoll && ! $model instanceof AttendanceMark) {
+        if (! $model instanceof AttendanceRoll && ! $model instanceof AttendanceMark && ! $model instanceof AttendanceAlert) {
             return $query->whereRaw('1 = 0');
         }
 

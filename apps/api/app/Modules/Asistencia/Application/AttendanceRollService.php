@@ -13,7 +13,6 @@ use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\RosterEntry;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
-use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Core\Domain\UserDirectory;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
@@ -70,10 +69,12 @@ final class AttendanceRollService
         private readonly EnrollmentRoster $roster,
         private readonly SubjectDirectory $subjects,
         private readonly UserDirectory $users,
-        private readonly PersonDirectory $people,
+        private readonly AttendanceNameResolver $names,
         private readonly TenantSettingsReader $settings,
         private readonly TenantContext $tenant,
         private readonly TeachingMembership $membership,
+        private readonly AttendanceScopeService $scope,
+        private readonly AttendanceAlertService $alerts,
     ) {}
 
     // ------------------------------------------------------------------ lectura
@@ -268,7 +269,7 @@ final class AttendanceRollService
                 'subject' => $subject === null ? null : [
                     'public_id' => $subject->publicId,
                     'code' => $subject->code,
-                    'name' => $this->localized($subject->nameTranslations, $subject->code),
+                    'name' => $this->names->localized($subject->nameTranslations, $subject->code),
                 ],
                 'version' => (int) $roll->version,
                 'taken_by' => $user((int) $roll->taken_by),
@@ -301,27 +302,14 @@ final class AttendanceRollService
     }
 
     /**
-     * Nombre visible de cada persona de las entradas (una consulta), por id de persona. Un alumno borrado o ilegible
-     * da cadena vacía, nunca otro dato.
+     * Nombre visible de cada persona de las entradas (una consulta), por id de persona (`AttendanceNameResolver`).
      *
      * @param  array<int|string, RosterEntry>  $entries
      * @return array<int, string>
      */
     public function namesOf(array $entries): array
     {
-        $personIds = array_values(array_unique(array_map(static fn (RosterEntry $e): int => $e->studentPersonId, array_values($entries))));
-
-        if ($personIds === []) {
-            return [];
-        }
-
-        $names = [];
-
-        foreach ($this->people->refsByIds($personIds) as $id => $ref) {
-            $names[(int) $id] = $ref->removed ? '' : $ref->displayName;
-        }
-
-        return $names;
+        return $this->names->namesOf($entries);
     }
 
     // ------------------------------------------------------------------ alta
@@ -422,6 +410,11 @@ final class AttendanceRollService
                 ]);
             }
 
+            // `RN-ACAD-190`, `-191`: umbral de alertas en la misma transacción, solo para las matrículas con una falta nueva.
+            $gained = array_keys(array_filter($wanted, static fn (string $type): bool => $type === 'falta'));
+            $this->lockEnrollments($gained);
+            $this->alerts->evaluate($roll, $gained);
+
             return $roll->refresh();
         });
     }
@@ -483,7 +476,9 @@ final class AttendanceRollService
             /** @var array<int, AttendanceMark> $current por id de matrícula */
             $current = [];
 
-            foreach (AttendanceMark::query()->where('roll_id', $roll->id)->orderBy('id')->get() as $mark) {
+            // `FOR UPDATE` (1.13-b T2): una justificación concurrente (`justify`) bloquea las mismas filas, de modo que la comprobación
+            // de `RN-ACAD-171` no se hace sobre una marca que otro acaba de justificar.
+            foreach (AttendanceMark::query()->where('roll_id', $roll->id)->orderBy('id')->lockForUpdate()->get() as $mark) {
                 $current[(int) $mark->enrollment_id] = $mark;
             }
 
@@ -503,6 +498,8 @@ final class AttendanceRollService
             }
 
             $changed = false;
+            /** @var list<int> $gainedAbsence matrículas que ganan una falta en esta corrección (`RN-ACAD-190`) */
+            $gainedAbsence = [];
 
             foreach ($current as $enrollmentId => $mark) {
                 if (! isset($wanted[$enrollmentId])) {
@@ -512,6 +509,10 @@ final class AttendanceRollService
                     $mark->mark_type = $wanted[$enrollmentId];
                     $mark->save();
                     $changed = true;
+
+                    if ($wanted[$enrollmentId] === 'falta') {
+                        $gainedAbsence[] = $enrollmentId;
+                    }
                 }
             }
 
@@ -524,6 +525,10 @@ final class AttendanceRollService
                         'mark_type' => $type,
                     ]);
                     $changed = true;
+
+                    if ($type === 'falta') {
+                        $gainedAbsence[] = $enrollmentId;
+                    }
                 }
             }
 
@@ -538,6 +543,10 @@ final class AttendanceRollService
                 $roll->save();
             }
 
+            // `RN-ACAD-190`, `-191`: umbral de alertas en la misma transacción, solo para las matrículas con una falta nueva.
+            $this->lockEnrollments($gainedAbsence);
+            $this->alerts->evaluate($roll, $gainedAbsence);
+
             return $roll->refresh();
         });
     }
@@ -551,7 +560,7 @@ final class AttendanceRollService
 
         DB::transaction(function () use ($actor, $decision, $found): void {
             $roll = $this->lockForWrite($found, $decision, $actor);
-            $marks = AttendanceMark::query()->where('roll_id', $roll->id)->orderBy('id')->get();
+            $marks = AttendanceMark::query()->where('roll_id', $roll->id)->orderBy('id')->lockForUpdate()->get();
 
             if ($marks->contains(static fn (AttendanceMark $m): bool => $m->justified_at !== null)) {
                 throw AsistenciaErrors::conflict('dependents', 'asistencia.conflict.has_dependents', ['dependents' => ['attendance_justifications']]);
@@ -563,6 +572,174 @@ final class AttendanceRollService
 
             $roll->delete();
         });
+    }
+
+    // ------------------------------------------------------------------ justificación (1.13-b)
+
+    /** Tope del intervalo de una justificación, en días contados con los dos extremos (`RN-ACAD-184`). */
+    public const MAX_JUSTIFICATION_DAYS = 31;
+
+    /**
+     * `RN-ACAD-184`, `-186`: justifica **todas** las marcas vivas sin justificar de la matrícula con fecha de pase en
+     * `[from, to]` que el actor alcanza (faltas y retrasos). Devuelve cuántas. `$decision` es la de `asistencia.aprobar`.
+     *
+     * Orden (sin oráculo de existencia, `RN-ACAD-183`): matrícula inexistente o fuera de ámbito ⇒ `404`; **después** el
+     * intervalo (`422 justification_range_invalid`); curso ilegible ⇒ `404`, de solo lectura ⇒ `409 academic-year-closed`. Las
+     * marcas se bloquean `FOR UPDATE` en orden de id (mismas filas que bloquea la corrección de un pase), con el curso `FOR
+     * SHARE` antes (`§5.4`). No sube la versión del pase (no cambia su conjunto de marcas, `§4`).
+     *
+     * @param  array{enrollment: string, from: string, to: string}  $payload
+     */
+    public function justify(User $actor, PermissionDecision $decision, array $payload): int
+    {
+        $entry = $this->roster->entriesByPublicIds([$payload['enrollment']])[$payload['enrollment']] ?? throw ApiException::notFound();
+
+        if (! $this->reachesEnrollment($entry, $decision, $actor)) {
+            throw ApiException::notFound();
+        }
+
+        $from = CarbonImmutable::createFromFormat('!Y-m-d', $payload['from'], $this->settings->timezone());
+        $to = CarbonImmutable::createFromFormat('!Y-m-d', $payload['to'], $this->settings->timezone());
+
+        if ($to->lessThan($from) || $to->greaterThan($from->addDays(self::MAX_JUSTIFICATION_DAYS - 1))) {
+            throw AsistenciaErrors::invalid('to', 'asistencia.validation.justification_range_invalid', ['max' => self::MAX_JUSTIFICATION_DAYS]);
+        }
+
+        // El curso de la matrícula se resuelve y se bloquea ANTES de mirar marcas: con un intervalo sin marcas, o con todas ya
+        // justificadas (repetición idempotente), un curso cerrado o ilegible debe dar igualmente 409/404.
+        $yearIds = $this->yearsOfEnrollment($entry);
+
+        foreach ($yearIds as $yearId) {
+            $this->assertYearReadable($yearId, $actor);
+        }
+
+        return DB::transaction(function () use ($actor, $decision, $entry, $payload, $yearIds): int {
+            $query = fn (): Builder => $this->scopedQuery->constrain(AttendanceMark::query(), 'asistencia', $decision, $actor)
+                ->where('enrollment_id', $entry->enrollmentId)
+                ->whereIn('academic_year_id', $yearIds)
+                ->whereNull('justified_at')
+                ->whereIn('roll_id', AttendanceRoll::query()->whereBetween('roll_date', [$payload['from'], $payload['to']])->select('id'));
+
+            foreach ($yearIds as $yearId) {
+                $year = $this->sharedLock->lockForShareById($yearId) ?? throw ApiException::notFound();
+
+                if ($year->isReadOnly()) {
+                    throw new AcademicYearReadOnlyException($year);
+                }
+            }
+
+            // Releída ya con los cursos bloqueados y cada marca `FOR UPDATE`: una corrección concurrente que la quitó, o una
+            // justificación concurrente que ya la justificó, no se pisa (la condición `justified_at IS NULL` se evalúa tras el bloqueo).
+            $marks = $query()->orderBy('id')->lockForUpdate()->get();
+            $now = Carbon::now();
+
+            foreach ($marks as $mark) {
+                $mark->justified_at = $now;
+                $mark->justified_by = $actor->id;
+                $mark->save();
+            }
+
+            return $marks->count();
+        });
+    }
+
+    /**
+     * `RN-ACAD-185`: retira la justificación de una marca (la marca vuelve a contar como no justificada). Una marca no
+     * justificada ⇒ sin cambios. Fuera de ámbito, inexistente o de curso ilegible ⇒ `404`; curso de solo lectura ⇒ `409`.
+     * No reevalúa el umbral (`RN-ACAD-191`: solo las escrituras de un pase). `$decision` es la de `asistencia.aprobar`.
+     */
+    public function retractJustification(User $actor, PermissionDecision $decision, string $markPublicId): void
+    {
+        $found = $this->scopedQuery->constrain(AttendanceMark::query(), 'asistencia', $decision, $actor)
+            ->where('public_id', $markPublicId)->first() ?? throw ApiException::notFound();
+
+        $this->assertYearReadable((int) $found->academic_year_id, $actor);
+
+        DB::transaction(function () use ($actor, $decision, $found): void {
+            $year = $this->sharedLock->lockForShareById((int) $found->academic_year_id) ?? throw ApiException::notFound();
+
+            if ($year->isReadOnly()) {
+                throw new AcademicYearReadOnlyException($year);
+            }
+
+            $mark = $this->scopedQuery->constrain(AttendanceMark::query(), 'asistencia', $decision, $actor)
+                ->whereKey($found->getKey())->lockForUpdate()->first() ?? throw ApiException::notFound();
+
+            if ($mark->justified_at !== null) {
+                $mark->justified_at = null;
+                $mark->justified_by = null;
+                $mark->save();
+            }
+        });
+    }
+
+    /**
+     * ¿Alcanza el actor a esta matrícula? Es la comprobación a nivel de **matrícula** de los endpoints que la reciben por
+     * `public_id` (marcas, justificación): con solo el filtro de `ScopedQuery` una matrícula alcanzable pero sin marcas daría
+     * lista vacía y una ajena también, y la diferencia entre `200` y `404` sería un oráculo (`RN-ACAD-183`).
+     *
+     * `todos` ⇒ sí. `unidad_familiar` ⇒ la matrícula es de un alumno con vínculo activo (`RN-ACAD-182`). `grupo`/`clase` ⇒ figura
+     * en la lista guardada de algún pase que el actor alcanza (historial, también tras un cambio de grupo) o en la lista actual
+     * de un grupo que alcanza (alumnado aún sin pases). Falla en cerrado.
+     */
+    public function reachesEnrollment(RosterEntry $entry, PermissionDecision $decision, User $actor): bool
+    {
+        if ($decision->isUnrestricted()) {
+            return true;
+        }
+
+        if ($decision->hasScope(Scope::UnidadFamiliar) && in_array($entry->enrollmentId, $this->scope->familyEnrollmentIdsOf($actor), true)) {
+            return true;
+        }
+
+        // El curso de la matrícula en el predicado: usa el índice (centro, curso, grupo, fecha) en vez de recorrer la tabla.
+        $yearIds = $this->yearsOfEnrollment($entry);
+
+        if ($yearIds !== [] && $this->scopedQuery->constrain(AttendanceRoll::query(), 'asistencia', $decision, $actor)
+            ->whereIn('attendance_rolls.academic_year_id', $yearIds)
+            ->whereRaw('?::bigint = ANY(attendance_rolls.roster_enrollment_ids)', [$entry->enrollmentId])->exists()) {
+            return true;
+        }
+
+        $today = CarbonImmutable::now($this->settings->timezone())->startOfDay();
+
+        foreach ($this->scope->reachedGroupIds($actor, $decision) as $groupId) {
+            foreach ($this->roster->activeEnrollmentsOfGroup($groupId, $today) as $current) {
+                if ($current->enrollmentId === $entry->enrollmentId) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** @var array<int, list<int>> */
+    private array $enrollmentYearsMemo = [];
+
+    /**
+     * Cursos académicos de una matrícula, deducidos de las listas guardadas de los pases (`Alum` no expone el curso de una
+     * matrícula; una matrícula es de un solo curso). Una consulta por curso con pases, sobre el prefijo del índice
+     * (centro, curso). Sin pases que la incluyan ⇒ vacío (no hay nada que justificar ni leer).
+     *
+     * @return list<int>
+     */
+    public function yearsOfEnrollment(RosterEntry $entry): array
+    {
+        if (isset($this->enrollmentYearsMemo[$entry->enrollmentId])) {
+            return $this->enrollmentYearsMemo[$entry->enrollmentId];
+        }
+
+        $found = [];
+
+        foreach ($this->scope->yearIds() as $yearId) {
+            if (AttendanceRoll::query()->where('academic_year_id', $yearId)
+                ->whereRaw('?::bigint = ANY(attendance_rolls.roster_enrollment_ids)', [$entry->enrollmentId])->exists()) {
+                $found[] = $yearId;
+            }
+        }
+
+        return $this->enrollmentYearsMemo[$entry->enrollmentId] = $found;
     }
 
     // ------------------------------------------------------------------ privado
@@ -590,6 +767,22 @@ final class AttendanceRollService
     private function lockGroupDate(int $groupId, string $date): void
     {
         DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["asistencia:{$this->tenant->tenantId()}:{$groupId}:{$date}"]);
+    }
+
+    /**
+     * `RN-ACAD-190`: exclusión mutua por centro y matrícula, **tras** escribir las marcas y en orden de id (sin ciclos entre
+     * pases): evita que dos pases de fechas distintas cuenten el mismo recuento de faltas. Solo este servicio toma bloqueos.
+     *
+     * @param  list<int>  $enrollmentIds
+     */
+    private function lockEnrollments(array $enrollmentIds): void
+    {
+        $ids = array_values(array_unique($enrollmentIds));
+        sort($ids);
+
+        foreach ($ids as $enrollmentId) {
+            DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["asistencia-alert:{$this->tenant->tenantId()}:{$enrollmentId}"]);
+        }
     }
 
     private function liveByKey(int $groupId, string $date, ?TimetableSessionSummary $session): ?AttendanceRoll
@@ -717,23 +910,5 @@ final class AttendanceRollService
             'updated_by' => $view['updated_by'],
             'updated_at' => $view['updated_at'],
         ]);
-    }
-
-    /**
-     * @param  array<string, string>  $translations
-     */
-    private function localized(array $translations, string $fallback): string
-    {
-        $locale = app()->getLocale();
-
-        foreach ([$locale, str_contains($locale, '-') ? substr($locale, 0, 2) : $locale.'-'.strtoupper($locale), 'es-ES'] as $candidate) {
-            if (isset($translations[$candidate]) && $translations[$candidate] !== '') {
-                return $translations[$candidate];
-            }
-        }
-
-        $first = reset($translations);
-
-        return $first !== false && $first !== '' ? $first : $fallback;
     }
 }

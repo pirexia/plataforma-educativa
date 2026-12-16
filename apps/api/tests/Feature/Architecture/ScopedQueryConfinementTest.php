@@ -10,7 +10,10 @@ use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\GroupChangeRequest;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Alum\Domain\Models\StudentPhoto;
+use App\Modules\Asistencia\Application\AttendanceAlertService;
+use App\Modules\Asistencia\Application\AttendanceReportService;
 use App\Modules\Asistencia\Application\AttendanceRollService;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
@@ -161,14 +164,17 @@ function scopedResourceMap(): array
         ],
         // 1.13-a2 (REQ-ACAD/asistencia.md §7.2, `OPEN-ACAD-56` = A, la especificación pide la ampliación del mapa y la aprobó el
         // usuario el 2026-11-14): `asistencia.leer`, `.crear`, `.actualizar` y `.eliminar` admiten `grupo` y `clase`. Dos modelos
-        // (`AttendanceRoll` y `AttendanceMark`, que hereda el alcance de su pase). Ficheros sancionados de T1: el servicio de
+        // (`AttendanceRoll` y `AttendanceMark`, que hereda el alcance de su pase); `1.13-b` T1 añade `AttendanceAlert` (se alcanza por `grupo` y `todos`, `RN-ACAD-192`) y el ámbito `unidad_familiar` sobre marcas (`RN-ACAD-182`). Ficheros sancionados de T1: el servicio de
         // pertenencia docente que consultan los resolutores y los dos vetos (cuentan pases y marcas del centro entero, sin
         // ámbito de actor). El servicio único de pases de T2 se añade aquí con su `arch()`.
         'asistencia' => [
-            'models' => [AttendanceRoll::class, AttendanceMark::class],
+            'models' => [AttendanceRoll::class, AttendanceMark::class, AttendanceAlert::class],
             'files' => [
                 'Modules/Asistencia/Application/AttendanceScopeService.php',
                 'Modules/Asistencia/Application/AttendanceRollService.php',
+                // 1.13-b T2: informes (marcas y resumen) y alertas (umbral dentro de la transacción del pase, bandeja y atención).
+                'Modules/Asistencia/Application/AttendanceReportService.php',
+                'Modules/Asistencia/Application/AttendanceAlertService.php',
                 'Modules/Asistencia/Infrastructure/AttendanceMarkEnrollmentVeto.php',
                 'Modules/Asistencia/Infrastructure/AttendanceRollGroupDeletionVeto.php',
             ],
@@ -302,9 +308,11 @@ foreach ([StudentService::class, StudentPhotoService::class, GroupChangeService:
         ->toUse(ScopedQuery::class);
 }
 
-arch('AR-10 CA-056-11 CA-ACAD-174 RN-ACAD-181: el servicio único de pases de lista usa ScopedQuery')
-    ->expect(AttendanceRollService::class)
-    ->toUse(ScopedQuery::class);
+foreach ([AttendanceRollService::class, AttendanceReportService::class, AttendanceAlertService::class] as $attendanceService) {
+    arch("AR-10 CA-056-11 CA-ACAD-174 RN-ACAD-181: {$attendanceService} usa ScopedQuery")
+        ->expect($attendanceService)
+        ->toUse(ScopedQuery::class);
+}
 
 test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los ficheros del mapa', function (): void {
     $toPath = static fn (string $c): string => str_replace('\\', '/', substr($c, strlen('App\\'))).'.php';
@@ -316,7 +324,9 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and(array_map($toPath, [ImageConsentService::class]))->toBe(scopedResourceMap()['consentimiento_imagen']['files'])
         ->and(array_map($toPath, [PickupListService::class]))->toBe(scopedResourceMap()['autorizado_recogida']['files'])
         ->and(array_map($toPath, [StudentService::class, StudentPhotoService::class]))->toBe(scopedResourceMap()['alumno']['files'])
-        ->and($toPath(AttendanceRollService::class))->toBeIn(scopedResourceMap()['asistencia']['files']);
+        ->and($toPath(AttendanceRollService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
+        ->and($toPath(AttendanceReportService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
+        ->and($toPath(AttendanceAlertService::class))->toBeIn(scopedResourceMap()['asistencia']['files']);
 });
 
 test('AR-10 CA-056-14 control negativo: la función detecta consulta no sancionada y no detecta ::class, escrituras ni comentarios', function (): void {

@@ -3372,6 +3372,123 @@ components:
                 nullable: true
                 allOf: [{ $ref: '#/components/schemas/AttendanceRoll' }]
 
+    AttendanceMarkEntry:
+      type: object
+      description: >
+        REQ-ACAD/asistencia.md §6.1 endpoint 7 (RN-ACAD-188, RN-ACAD-182). Una marca de una matrícula con su fecha y su
+        asignatura. `timetable_session` (la franja) solo la ven quienes no tienen únicamente `unidad_familiar`; la familia
+        recibe fecha, tipo, asignatura y `justified`, nada más (ni quién pasó lista).
+      required: [public_id, date, kind, type, justified, subject]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        date: { type: string, format: date }
+        kind: { type: string, enum: [diaria, sesion] }
+        type: { $ref: '#/components/schemas/AttendanceMarkType' }
+        justified: { type: boolean }
+        subject:
+          type: object
+          nullable: true
+          required: [public_id, code, name]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            code: { type: string }
+            name: { type: string }
+        timetable_session:
+          type: object
+          nullable: true
+          required: [public_id, weekday, starts_at, ends_at]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            weekday: { type: integer, minimum: 1, maximum: 7 }
+            starts_at: { type: string, example: '08:30' }
+            ends_at: { type: string, example: '09:25' }
+    AttendanceSummaryCounters:
+      type: object
+      description: Contadores de un tipo de pase (diario o de sesión), que no se suman entre sí (RN-ACAD-187).
+      required: [rolls, absences_unjustified, absences_justified, tardies]
+      properties:
+        rolls: { type: integer, minimum: 0, description: 'Pases de ese tipo en cuya lista guardada figura la matrícula (el denominador).' }
+        absences_unjustified: { type: integer, minimum: 0 }
+        absences_justified: { type: integer, minimum: 0 }
+        tardies: { type: integer, minimum: 0, description: 'Retrasos, justificados o no.' }
+    AttendanceSummaryTotals:
+      type: object
+      required: [rolls, roster_total]
+      properties:
+        rolls: { type: integer, minimum: 0 }
+        roster_total: { type: integer, minimum: 0, description: 'Suma de `roster_size` de esos pases.' }
+    AttendanceSummary:
+      type: object
+      description: REQ-ACAD/asistencia.md §6.1 endpoint 8 (RN-ACAD-187). Calculado con la lista guardada de cada pase, nunca con la lista actual del grupo.
+      required: [group, academic_year, from, to, totals, rows]
+      properties:
+        group:
+          type: object
+          required: [public_id, name]
+          properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } }
+        academic_year:
+          type: object
+          required: [public_id]
+          properties: { public_id: { $ref: '#/components/schemas/PublicId' } }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        totals:
+          type: object
+          required: [daily, session]
+          properties:
+            daily: { $ref: '#/components/schemas/AttendanceSummaryTotals' }
+            session: { $ref: '#/components/schemas/AttendanceSummaryTotals' }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [enrollment, name, daily, session]
+            properties:
+              enrollment: { $ref: '#/components/schemas/PublicId' }
+              name: { type: string, description: 'Nombre visible del alumno (nada más de la persona, RN-ACAD-162).' }
+              daily: { $ref: '#/components/schemas/AttendanceSummaryCounters' }
+              session: { $ref: '#/components/schemas/AttendanceSummaryCounters' }
+    AttendanceJustificationCreate:
+      type: object
+      description: REQ-ACAD/asistencia.md §6.1 endpoint 9 (RN-ACAD-184). Sin motivo, texto ni fichero (OPEN-ACAD-48). Intervalo máximo de 31 días con los dos extremos.
+      required: [enrollment, from, to]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+    AttendanceSettings:
+      type: object
+      description: REQ-ACAD/asistencia.md §5.3, §6.1 endpoints 11 y 12 (RN-ACAD-190).
+      required: [unjustified_absence_threshold, updated_at]
+      properties:
+        unjustified_absence_threshold: { type: integer, nullable: true, minimum: 1, maximum: 999, description: '`null` = sin alertas.' }
+        updated_at: { type: string, format: date-time, nullable: true }
+    AttendanceAlert:
+      type: object
+      description: >
+        REQ-ACAD/asistencia.md §5.3, §6.1 endpoints 13 y 14 (RN-ACAD-190, RN-ACAD-192). Alerta de faltas sin justificar de una
+        matrícula: una por (matrícula, recuento). El evento de aviso a las familias es contrato escrito, no emitido (§8.4).
+      required: [public_id, academic_year, enrollment, name, group, absence_count, threshold, status, attended_by, attended_at, created_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year:
+          type: object
+          required: [public_id]
+          properties: { public_id: { $ref: '#/components/schemas/PublicId' } }
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        name: { type: string, description: 'Nombre visible del alumno (RN-ACAD-162).' }
+        group:
+          type: object
+          nullable: true
+          required: [public_id, name]
+          properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } }
+        absence_count: { type: integer, minimum: 1, description: 'Recuento de faltas sin justificar que la disparó.' }
+        threshold: { type: integer, minimum: 1, description: 'Umbral vigente al crearla.' }
+        status: { type: string, enum: [abierta, atendida] }
+        attended_by: { $ref: '#/components/schemas/AttendanceUserRef' }
+        attended_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+
   parameters:
     AcademicYearFilterParam:
       name: academic_year

@@ -72,3 +72,13 @@ Quien tiene el permiso de actualizar matrículas puede **«Cancelar»** una soli
 
 **Con el curso cerrado.** Si el curso seleccionado es de solo lectura, un aviso lo indica y desaparecen **Aprobar, Rechazar y Cancelar**; las solicitudes pendientes se siguen viendo y la lista de clase se puede exportar. **Sin curso resuelto** (ni `?academic_year=` en la dirección ni curso activo) no se ofrece ninguna acción ni la exportación, y la lista de clase y los cambios de grupo avisan de que falta un curso académico: elige uno en el selector de la barra superior.
 
+
+## Asistencia: justificar faltas e informes
+
+**Informes de asistencia** (`/asistencia/informes`, menú de inicio). Elige el **curso** en la barra superior, un **grupo** y un intervalo de fechas (o un período lectivo como atajo) y pulsa **Ver informe**: una fila por alumno con faltas sin justificar, faltas justificadas, retrasos y número de pases, con el **pase diario** y el **de sesión por separado** (no se suman). El intervalo debe caer dentro de un único curso académico. Pulsa el nombre de un alumno para abrir su **ficha de asistencia**.
+
+**Justificar.** En la ficha, indica el intervalo (**máximo 31 días**, fechas ordenadas) y pulsa **Justificar intervalo**: se justifican de una vez todas las faltas y retrasos sin justificar de ese alumno en esas fechas, y se avisa de cuántas marcas se han justificado; repetirlo no cambia nada. No se guarda motivo ni justificante. Para deshacer una, pulsa **Retirar justificación** en su fila: la marca vuelve a contar como sin justificar. Si el curso es de solo lectura, el servidor rechaza el cambio.
+
+**Alertas** (`/asistencia/alertas`). Cuando un alumno acumula el número de faltas sin justificar que fija el umbral del centro (y cada múltiplo), aparece una alerta «Abierta» con el recuento. Con permiso de edición de asistencia, **Atender** la marca como «Atendida» (queda quién y cuándo); no se reabre ni se borra. Justificar después no borra la alerta. Esta pantalla no envía avisos a las familias.
+
+**Ajustes de asistencia** (`/asistencia/ajustes`, menú de administración). Fija el **umbral de faltas sin justificar** (entero de 1 a 999; vacío = sin alertas) y pulsa **Guardar**. Cambiarlo no recalcula ni borra las alertas existentes: rige para los pases posteriores. Solo ve y edita esta pantalla quien tiene los permisos de configuración de asistencia.

@@ -1,5 +1,6 @@
-# REQ-ACAD-003 (paso 1.13-a2 T2), docs/modulos/REQ-ACAD/asistencia.md §6. Convenciones de ADR-038.
+# REQ-ACAD-003 (pasos 1.13-a2 T2 y 1.13-b T2), docs/modulos/REQ-ACAD/asistencia.md §6. Convenciones de ADR-038.
 # Endpoints 1 a 6: hoja del día, listado, detalle, alta, corrección por conjunto con `version` y anulación de pases de lista.
+# Endpoints 7 a 14 (1.13-b): marcas de una matrícula, resumen de un grupo, justificación, ajustes del centro y alertas.
 # Todo acotado por ámbito (`grupo`, `clase`, `todos`): lo no alcanzado es `404` idéntico a lo inexistente (RN-ACAD-183).
 paths:
   /api/v1/attendance/day-sheet:
@@ -162,3 +163,251 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+
+
+  /api/v1/attendance-marks:
+    get:
+      operationId: listAttendanceMarks
+      summary: Marcas de una matrícula
+      description: >
+        Permiso `asistencia.leer`, ámbito `todos`, `grupo`, `clase` o `unidad_familiar` (RN-ACAD-188). `enrollment`
+        (`public_id`) es obligatorio (`422 required`). Inexistente, de otro centro, fuera de ámbito o con marcas de un curso
+        cerrado sin `curso_historico.leer`: `404` idéntico (RN-ACAD-183). Una matrícula en ámbito sin marcas es una lista vacía.
+        Orden `-date`, `id`. Con ámbito `clase` solo las marcas de los pases alcanzados. Con **solo** `unidad_familiar`
+        (RN-ACAD-182, vínculo activo) cada marca lleva fecha, tipo, asignatura y `justified`, sin franja, sin quién pasó
+        lista y sin otros alumnos. Sin auditoría de lectura (la asistencia no es categoría especial, §11.2).
+      tags: ['Asistencia / Justificación e informes']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: enrollment, in: query, required: true, description: '`public_id` de la matrícula.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de marcas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../components.yaml#/components/schemas/AttendanceMarkEntry' }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/attendance-summary:
+    get:
+      operationId: getAttendanceSummary
+      summary: Resumen de asistencia de un grupo en un intervalo
+      description: >
+        Permiso `asistencia.leer`, ámbito `todos`, `grupo` o `clase` (RN-ACAD-187). Una fila por matrícula que figura en la
+        **lista guardada** de algún pase del grupo en el intervalo (nunca la lista actual del grupo, RN-ACAD-167), con los
+        contadores de pases diarios y de sesión por separado (no se suman) y, por matrícula, el número de pases en cuya lista
+        figura. Con ámbito `clase` solo cuentan los pases alcanzados. `group`, `from` y `to` obligatorios. Un grupo
+        inexistente, de otro centro o que el actor no alcanza (incluido quien solo tiene `unidad_familiar`) es `404`
+        idéntico (RN-ACAD-177); un intervalo fuera del curso del grupo, `422 range_outside_academic_year`. Sin paginar.
+      tags: ['Asistencia / Justificación e informes']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: group, in: query, required: true, description: '`public_id` del grupo.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: El resumen
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceSummary' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/attendance-justifications:
+    post:
+      operationId: createAttendanceJustification
+      summary: Justifica las marcas de una matrícula en un intervalo
+      description: >
+        Permiso `asistencia.aprobar`, ámbito `todos` o `grupo`: acción del centro (RN-ACAD-184). `Idempotency-Key`
+        obligatoria. Justifica **todas** las marcas vivas sin justificar (faltas y retrasos) de la matrícula con fecha de
+        pase entre `from` y `to` que el actor alcanza; guarda quién y cuándo en cada una y audita cada una. Sin marcas que
+        justificar: `200` con `justified: 0`. Intervalo de más de 31 días (con los dos extremos) o `to < from`:
+        `422 justification_range_invalid`, evaluado **después** del ámbito. Matrícula inexistente, de otro centro o fuera de
+        ámbito: `404` idéntico (RN-ACAD-183); curso cerrado: `404` sin `curso_historico.leer`, `409 academic-year-closed` con
+        él. Sin motivo, texto ni fichero. Límite de tasa por usuario: `429` con `Retry-After`.
+      tags: ['Asistencia / Justificación e informes']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { $ref: '../components.yaml#/components/parameters/IdempotencyKeyHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/AttendanceJustificationCreate' }
+      responses:
+        '200':
+          description: Marcas justificadas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [justified]
+                properties:
+                  justified: { type: integer, minimum: 0, description: 'Cuántas marcas se justificaron en esta petición.' }
+        '400': { description: 'Falta `Idempotency-Key` o no es un ULID.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { description: '`urn:pge:error:academic-year-closed`, `core.idempotency.body_mismatch` o `core.idempotency.in_progress`.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/attendance-marks/{publicId}/justification:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        description: '`public_id` de la marca.'
+        schema: { $ref: '../components.yaml#/components/schemas/PublicId' }
+    delete:
+      operationId: retractAttendanceJustification
+      summary: Retira la justificación de una marca
+      description: >
+        Permiso `asistencia.aprobar`, ámbito `todos` o `grupo` (RN-ACAD-185). La marca vuelve a contar como no
+        justificada; una marca no justificada es `204` sin cambios. Inexistente, de otro centro o fuera de ámbito: `404`
+        idéntico; curso cerrado: `404` sin `curso_historico.leer`, `409 academic-year-closed` con él. No reevalúa el umbral
+        de alertas. Límite de tasa por usuario (el de la justificación).
+      tags: ['Asistencia / Justificación e informes']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '204': { description: Justificación retirada (o la marca no estaba justificada) }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/attendance-settings:
+    get:
+      operationId: getAttendanceSettings
+      summary: Ajustes de asistencia del centro
+      description: >
+        Permiso `configuracion_asistencia.leer` (ámbito `todos`). El umbral de faltas sin justificar que dispara una alerta
+        (`null` = sin alertas, también si el centro no ha fijado nunca nada, RN-ACAD-190).
+      tags: ['Asistencia / Ajustes y alertas']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Los ajustes
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+    put:
+      operationId: putAttendanceSettings
+      summary: Fija el umbral de alertas del centro
+      description: >
+        Permiso `configuracion_asistencia.actualizar` (ámbito `todos`). `unjustified_absence_threshold` obligatorio: entero de
+        1 a 999 o `null` (sin alertas); cualquier otro valor, `422 threshold_invalid`. La primera escritura crea la fila del
+        centro; dos simultáneas dejan una sola. Cambiar el umbral no recalcula ni borra alertas existentes (RN-ACAD-193).
+        Se audita.
+      tags: ['Asistencia / Ajustes y alertas']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unjustified_absence_threshold]
+              properties:
+                unjustified_absence_threshold: { type: integer, nullable: true, minimum: 1, maximum: 999 }
+      responses:
+        '200':
+          description: Los ajustes tras el cambio
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/attendance-alerts:
+    get:
+      operationId: listAttendanceAlerts
+      summary: Bandeja de alertas de faltas sin justificar
+      description: >
+        Permiso `asistencia.leer`. Solo las ve quien alcanza la matrícula con ámbito `todos` o `grupo` (RN-ACAD-192): con
+        `clase` o `unidad_familiar` la lista sale vacía. `academic_year` obligatorio (`422 required`; de otro centro o curso
+        cerrado sin `curso_historico.leer`, `404`). Filtros `status` (`abierta`, `atendida`) y `group`. Orden
+        `-created_at`, `-id`.
+      tags: ['Asistencia / Ajustes y alertas']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, required: true, description: '`public_id` del curso académico.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: status, in: query, schema: { type: string, enum: [abierta, atendida] } }
+        - { name: group, in: query, description: '`public_id` del grupo.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de alertas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../components.yaml#/components/schemas/AttendanceAlert' }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/attendance-alerts/{publicId}:
+    parameters:
+      - name: publicId
+        in: path
+        required: true
+        schema: { $ref: '../components.yaml#/components/schemas/PublicId' }
+    patch:
+      operationId: attendAttendanceAlert
+      summary: Atiende una alerta
+      description: >
+        Permiso `asistencia.actualizar`. `status` solo admite `atendida` (RN-ACAD-192): guarda quién y cuándo; atender otra
+        vez no cambia nada y la alerta no se reabre ni se borra por la API. Inexistente, de otro centro, fuera de ámbito
+        (solo `todos` y `grupo` alcanzan alertas) o de un curso ilegible: `404` idéntico; curso de solo lectura:
+        `409 academic-year-closed`.
+      tags: ['Asistencia / Ajustes y alertas']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [atendida] }
+      responses:
+        '200':
+          description: La alerta
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/AttendanceAlert' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `asistencia` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }

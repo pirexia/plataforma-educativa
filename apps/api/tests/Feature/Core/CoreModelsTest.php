@@ -25,8 +25,10 @@ use App\Modules\Acad\Domain\Models\TimetableFrame;
 use App\Modules\Acad\Domain\Models\TimetableSession;
 use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\Student;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Asistencia\Domain\Models\AttendanceSetting;
 use App\Modules\Auth\Domain\Models\IdentityProvider;
 use App\Modules\Auth\Domain\Models\MfaReset;
 use App\Modules\Auth\Domain\Models\SamlIdentityProviderSettings;
@@ -121,7 +123,7 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         AcademicYearReopening::class, YearRollover::class, YearRolloverItem::class,
         Facility::class, Timetable::class, TeachingAssignment::class, GroupTutor::class,
         TimetableFrame::class, TimeSlot::class, TimetableSession::class, FacilityBooking::class,
-        Guardian::class, FamilyUnitStudent::class, TermsVersion::class, Student::class, Enrollment::class, AttendanceRoll::class, AttendanceMark::class,
+        Guardian::class, FamilyUnitStudent::class, TermsVersion::class, Student::class, Enrollment::class, AttendanceRoll::class, AttendanceMark::class, AttendanceSetting::class, AttendanceAlert::class,
     ]);
 });
 

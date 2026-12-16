@@ -355,29 +355,31 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     ];
 
     /**
-     * REQ-ACAD/asistencia.md §7.3 (1.13-a2, `OPEN-ACAD-51`, `CA-ACAD-174`): concesiones de `asistencia.*` de ámbito `todos`
-     * (entrega `a`; `asistencia.aprobar` y `configuracion_asistencia.*` llegan en `1.13-b`). `docente` y `tutor_grupo` no
-     * reciben `todos` (`ADR-063 §5.4`, `RN-ACAD-183`): su ámbito es `clase` y `grupo`. La lee también
-     * `GrantAsistenciaPermissionsCommand`.
+     * REQ-ACAD/asistencia.md §7.3 (1.13-a2 y 1.13-b, `OPEN-ACAD-51`, `CA-ACAD-174`): concesiones de `asistencia.*` y
+     * `configuracion_asistencia.*` de ámbito `todos`. `1.13-b` añade `asistencia.aprobar` (justificar; `administrador_centro`,
+     * `direccion` y `secretaria`) y `configuracion_asistencia.leer` y `.actualizar` (`administrador_centro` y `direccion`).
+     * `docente` y `tutor_grupo` no reciben `todos` (`ADR-063 §5.4`, `RN-ACAD-183`): su ámbito es `clase` y `grupo`. La lee
+     * también `GrantAsistenciaPermissionsCommand`.
      *
      * @var array<string, list<string>>
      */
     public const ASISTENCIA_PERMISSION_GRANTS = [
-        'administrador_centro' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar'],
-        'direccion' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar'],
-        'secretaria' => ['asistencia.leer'],
+        'administrador_centro' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar', 'asistencia.aprobar', 'configuracion_asistencia.leer', 'configuracion_asistencia.actualizar'],
+        'direccion' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar', 'asistencia.aprobar', 'configuracion_asistencia.leer', 'configuracion_asistencia.actualizar'],
+        'secretaria' => ['asistencia.leer', 'asistencia.aprobar'],
         'orientador' => ['asistencia.leer'],
     ];
 
     /**
-     * asistencia.md §7.3: `tutor_grupo` pasa lista, corrige y anula las de sus grupos (ámbito `grupo`; la tutoría entra en
-     * `grupo`, `RN-ACAD-98`). Es quien hace el pase diario (no se alcanza por `clase`, `RN-ACAD-180`). La lee también
+     * asistencia.md §7.3: `tutor_grupo` pasa lista, corrige, anula y justifica (`1.13-b`, `asistencia.aprobar`) las de sus
+     * grupos (ámbito `grupo`; la tutoría entra en `grupo`, `RN-ACAD-98`). Es quien hace el pase diario (no se alcanza por
+     * `clase`, `RN-ACAD-180`). La lee también
      * `GrantAsistenciaPermissionsCommand`.
      *
      * @var array<string, list<string>>
      */
     public const ASISTENCIA_PERMISSION_GRUPO_GRANTS = [
-        'tutor_grupo' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar'],
+        'tutor_grupo' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.eliminar', 'asistencia.aprobar'],
     ];
 
     /**
@@ -388,6 +390,17 @@ final class ProvisionTenantDefaults implements TenantProvisioner
      */
     public const ASISTENCIA_PERMISSION_CLASE_GRANTS = [
         'docente' => ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar'],
+    ];
+
+    /**
+     * asistencia.md §7.3 (1.13-b, `RN-ACAD-182`): `tutor_legal` lee las marcas de asistencia de sus alumnos (ámbito
+     * `unidad_familiar`, solo `asistencia.leer`: fecha, tipo, asignatura y si está justificada). La lee también
+     * `GrantAsistenciaPermissionsCommand`.
+     *
+     * @var array<string, list<string>>
+     */
+    public const ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS = [
+        'tutor_legal' => ['asistencia.leer'],
     ];
 
     /**
@@ -642,7 +655,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             }
         }
 
-        foreach (['propios' => self::STRUCTURE_PERMISSION_PROPIOS_GRANTS, 'unidad_familiar' => array_merge_recursive(self::FAMILY_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ALUM_PERMISSION_UNIDAD_FAMILIAR_GRANTS), 'grupo' => array_merge_recursive(self::ALUM_PERMISSION_GRUPO_GRANTS, self::ASISTENCIA_PERMISSION_GRUPO_GRANTS), 'clase' => self::ASISTENCIA_PERMISSION_CLASE_GRANTS] as $scope => $scopedGrants) {
+        foreach (['propios' => self::STRUCTURE_PERMISSION_PROPIOS_GRANTS, 'unidad_familiar' => array_merge_recursive(self::FAMILY_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ALUM_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS), 'grupo' => array_merge_recursive(self::ALUM_PERMISSION_GRUPO_GRANTS, self::ASISTENCIA_PERMISSION_GRUPO_GRANTS), 'clase' => self::ASISTENCIA_PERMISSION_CLASE_GRANTS] as $scope => $scopedGrants) {
             foreach ($scopedGrants as $roleCode => $permissionCodes) {
                 foreach ($permissionCodes as $permissionCode) {
                     PermissionRole::forceCreate([

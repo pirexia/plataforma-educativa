@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\AsistenciaTestHelpers as Att;
 
 /**
@@ -15,7 +16,7 @@ afterEach(function (): void {
     foreach (DB::connection('pgsql_platform')->table('tenants')->pluck('id') as $tenantId) {
         $owner->statement("select set_config('app.tenant_id', ?, false)", [(string) $tenantId]);
         // El propietario está exento del bloqueo de cursos cerrados (ADR-057 §5.2).
-        foreach (['attendance_marks', 'attendance_rolls', 'enrollments', 'students', 'timetable_sessions', 'teaching_assignments', 'group_tutors', 'time_slots', 'timetable_frames', 'timetables', 'group_subjects', 'subgroups', 'groups', 'subjects', 'courses', 'education_levels'] as $table) {
+        foreach (['attendance_alerts', 'attendance_settings', 'attendance_marks', 'attendance_rolls', 'enrollments', 'students', 'timetable_sessions', 'teaching_assignments', 'group_tutors', 'time_slots', 'timetable_frames', 'timetables', 'group_subjects', 'subgroups', 'groups', 'subjects', 'courses', 'education_levels'] as $table) {
             $owner->table($table)->delete();
         }
     }
@@ -226,4 +227,71 @@ test('CA-ACAD-170 RN-ACAD-176: un alta que ya tiene el bloqueo del grupo y un bo
         ->and($deleted['errors'])->toContain('attendance_rolls')
         ->and(Att::inTenant($s, fn () => DB::table('groups')->where('id', $s['ids']['groupA'])->whereNull('deleted_at')->count()))->toBe(1)
         ->and(Att::inTenant($s, fn () => DB::table('attendance_rolls')->whereNull('deleted_at')->count()))->toBe(1);
+});
+
+/** Clave del bloqueo por matrícula de `AttendanceRollService::lockEnrollments()` (`RN-ACAD-190`). */
+function asisEnrollmentLockKey(array $s, int $enrollmentId): string
+{
+    return "asistencia-alert:{$s['tenant']->id}:{$enrollmentId}";
+}
+
+test('CA-ACAD-184 RN-ACAD-190 RN-ACAD-191: dos pases de fechas distintas con una falta de la misma matrícula que cruzan el umbral a la vez: exactamente una alerta, nunca dos ni un 500', function (): void {
+    $s = Att::world('asis-184');
+    [$e0] = $s['enrollments'];
+    $enrollment = Att::publicOf($s, 'enrollments', $e0);
+    $groupA = Att::publicOf($s, 'groups', $s['ids']['groupA']);
+
+    // Umbral 3 y dos faltas ya registradas: la tercera cruza el umbral. Las dos altas (fechas distintas, bloqueos de grupo-fecha distintos)
+    // no se serializan entre sí; solo el bloqueo por matrícula lo hace.
+    Att::inTenant($s, function () use ($s): void {
+        DB::table('attendance_settings')->insert(['tenant_id' => $s['tenant']->id, 'public_id' => (string) Str::ulid(), 'unjustified_absence_threshold' => 3, 'created_at' => now(), 'updated_at' => now()]);
+    });
+
+    foreach (['2026-11-02', '2026-11-03'] as $day) {
+        $roll = Att::roll($s, 'groupA', null, $day, [$e0, $s['enrollments'][1]]);
+        Att::mark($s, $roll, $e0);
+    }
+
+    // Retiene el bloqueo de la matrícula: ambos hijos escriben su marca y esperan en él, de modo que la carrera es determinista.
+    $gate = asisPdo();
+    $gate->prepare('select pg_advisory_lock(hashtextextended(?, 0))')->execute([asisEnrollmentLockKey($s, $e0)]);
+    $a = asisSpawn($s['tenant']->id, 'create-roll', $groupA, '2026-11-04', '-', 'admin@example.com', $enrollment);
+    $b = asisSpawn($s['tenant']->id, 'create-roll', $groupA, '2026-11-05', '-', 'admin@example.com', $enrollment);
+
+    try {
+        asisWaitBlocked('advisory', 2, [$a, $b]);
+    } finally {
+        $gate->prepare('select pg_advisory_unlock_all()')->execute();
+    }
+
+    $results = [asisCollect($a), asisCollect($b)];
+
+    expect(array_column($results, 'outcome'))->toBe(['ok', 'ok'])
+        ->and(Att::inTenant($s, fn () => DB::table('attendance_marks')->where('enrollment_id', $e0)->whereNull('deleted_at')->count()))->toBe(4)
+        // Una sola alerta, la del recuento 3; la otra escritura contó 4 y no es múltiplo.
+        ->and(Att::inTenant($s, fn () => DB::table('attendance_alerts')->where('enrollment_id', $e0)->pluck('absence_count')->map(fn ($c) => (int) $c)->all()))->toBe([3]);
+});
+
+test('CA-ACAD-187 RN-ACAD-190: dos PUT simultáneos del umbral en un centro sin fila dejan una sola fila y ninguno falla', function (): void {
+    $s = Att::world('asis-187');
+
+    // Los dos hijos leen «sin fila» (SHARE ROW EXCLUSIVE no bloquea lecturas) y esperan para insertar: la carrera es determinista.
+    $gate = asisPdo();
+    $gate->exec('begin');
+    $gate->exec('lock table attendance_settings in share row exclusive mode');
+    $a = asisSpawn($s['tenant']->id, 'put-setting', '5');
+    $b = asisSpawn($s['tenant']->id, 'put-setting', '7');
+
+    try {
+        asisWaitBlocked('relation', 2, [$a, $b]);
+    } finally {
+        $gate->exec('commit');
+    }
+
+    $results = [asisCollect($a), asisCollect($b)];
+    $rows = Att::inTenant($s, fn () => DB::table('attendance_settings')->whereNull('deleted_at')->pluck('unjustified_absence_threshold')->map(fn ($c) => (int) $c)->all());
+
+    expect(array_column($results, 'outcome'))->toBe(['ok', 'ok'])
+        ->and($rows)->toHaveCount(1)
+        ->and($rows[0])->toBeIn([5, 7]);
 });

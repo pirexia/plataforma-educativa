@@ -22,7 +22,7 @@ function asistenciaDocumentedOperations(): array
     return $documented;
 }
 
-test('REQ-ACAD-003 asistencia.md §6.1: los seis endpoints de 1.13-a2 están documentados en OpenAPI, enlazados desde openapi.yaml, y solo ellos', function (): void {
+test('REQ-ACAD-003 asistencia.md §6.1: los catorce endpoints de 1.13-a2 y 1.13-b están documentados en OpenAPI, enlazados desde openapi.yaml, y solo ellos', function (): void {
     $root = Yaml::parseFile(base_path('openapi.yaml'));
 
     foreach (array_keys(Yaml::parseFile(base_path('openapi/paths/asistencia.yaml'))['paths']) as $uri) {
@@ -40,7 +40,7 @@ test('REQ-ACAD-003 asistencia.md §6.1: los seis endpoints de 1.13-a2 están doc
 
     sort($registered);
 
-    expect(asistenciaDocumentedOperations())->toHaveCount(6)->and($registered)->toBe(asistenciaDocumentedOperations())
+    expect(asistenciaDocumentedOperations())->toHaveCount(14)->and($registered)->toBe(asistenciaDocumentedOperations())
         ->and($root['tags'])->toContain(['name' => 'Asistencia / Pase de lista']);
 });
 
@@ -95,7 +95,7 @@ test('REQ-ACAD-003 asistencia.md §6: toda referencia $ref de asistencia.yaml re
     expect(count($ids))->toBe(count(array_unique($ids)));
 });
 
-test('REQ-ACAD-003 RN-ACAD-169 RN-ACAD-162: Idempotency-Key obligatoria solo en el alta y ningún esquema de asistencia declara identificadores internos', function (): void {
+test('REQ-ACAD-003 RN-ACAD-169 RN-ACAD-162: Idempotency-Key obligatoria en el alta y la justificación y ningún esquema de asistencia declara identificadores internos', function (): void {
     $components = Yaml::parseFile(base_path('openapi/components.yaml'))['components'];
     $paths = Yaml::parseFile(base_path('openapi/paths/asistencia.yaml'))['paths'];
 

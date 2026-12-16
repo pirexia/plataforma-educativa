@@ -16,5 +16,5 @@ test('ADR-034 §5 ADR-056: el descriptor de Asistencia declara su código, la cl
     expect($descriptor['code'])->toBe('asistencia')
         ->and($descriptor['name_key'])->toBe('modules.asistencia')
         ->and($descriptor['essential'])->toBeFalse()
-        ->and($descriptor['depends_on'])->toBe(['curso', 'acad', 'alum']);
+        ->and($descriptor['depends_on'])->toBe(['curso', 'acad', 'alum', 'fam_unit']);
 });

@@ -1,7 +1,10 @@
 {
   "asistencia": {
     "nav": {
-      "day": "Pasar lista"
+      "day": "Pasar lista",
+      "report": "Informes de asistencia",
+      "alerts": "Alertas de asistencia",
+      "settings": "Ajustes de asistencia"
     },
     "day": {
       "title": "Pase de lista",
@@ -34,6 +37,93 @@
         "falta": "Falta",
         "retraso": "Retraso"
       }
+    },
+    "report": {
+      "title": "Informe de asistencia por grupo",
+      "group": "Grupo",
+      "groupPlaceholder": "Elija un grupo",
+      "period": "Período lectivo (atajo)",
+      "periodNone": "Fechas personalizadas",
+      "from": "Desde",
+      "to": "Hasta",
+      "run": "Ver informe",
+      "hint": "Elija un grupo y un intervalo de fechas para ver el informe.",
+      "totals": "Grupo {group}: {dailyRolls} pases diarios y {sessionRolls} pases de sesión en el intervalo. Los pases diarios y los de sesión no se suman.",
+      "caption": "Asistencia del grupo por alumno",
+      "empty": "No hay pases guardados de este grupo en el intervalo.",
+      "columns": {
+        "student": "Alumno",
+        "dailyUnjustified": "Diario: faltas sin justificar",
+        "dailyJustified": "Diario: faltas justificadas",
+        "dailyTardies": "Diario: retrasos",
+        "dailyRolls": "Diario: pases",
+        "sessionUnjustified": "Sesión: faltas sin justificar",
+        "sessionJustified": "Sesión: faltas justificadas",
+        "sessionTardies": "Sesión: retrasos",
+        "sessionRolls": "Sesión: pases"
+      }
+    },
+    "student": {
+      "title": "Asistencia del alumno",
+      "titleNamed": "Asistencia de {name}",
+      "back": "Volver al informe",
+      "from": "Desde",
+      "to": "Hasta",
+      "justify": "Justificar intervalo",
+      "justifyHelp": "Justifica todas las faltas y retrasos sin justificar del intervalo (máximo {max} días).",
+      "rangeInvalid": "El intervalo debe tener fechas ordenadas y un máximo de {max} días.",
+      "justified": "Ninguna marca justificada | {count} marca justificada | {count} marcas justificadas",
+      "justifyError": "No se ha podido justificar el intervalo.",
+      "retracted": "Justificación retirada.",
+      "retractError": "No se ha podido retirar la justificación.",
+      "retract": "Retirar justificación",
+      "caption": "Marcas de asistencia del alumno",
+      "empty": "No hay marcas de asistencia en este intervalo.",
+      "daily": "Pase diario",
+      "isJustified": "Justificada",
+      "notJustified": "Sin justificar",
+      "columns": {
+        "date": "Fecha",
+        "class": "Clase",
+        "type": "Tipo",
+        "justified": "Justificación",
+        "actions": "Acciones"
+      }
+    },
+    "alerts": {
+      "title": "Alertas de faltas sin justificar",
+      "caption": "Alertas de asistencia",
+      "empty": "No hay alertas con este filtro.",
+      "noYear": "No hay un curso académico activo: elija un curso en la barra superior.",
+      "countOf": "{count} (umbral {threshold})",
+      "attend": "Atender",
+      "attended": "Alerta atendida.",
+      "attendError": "No se ha podido atender la alerta.",
+      "yearClosed": "El curso es de solo lectura: la alerta no se puede atender.",
+      "status": {
+        "abierta": "Abierta",
+        "atendida": "Atendida"
+      },
+      "columns": {
+        "student": "Alumno",
+        "group": "Grupo",
+        "count": "Faltas sin justificar",
+        "status": "Estado",
+        "created": "Creada",
+        "attended": "Atendida por",
+        "actions": "Acciones"
+      }
+    },
+    "settings": {
+      "title": "Ajustes de asistencia",
+      "threshold": "Umbral de faltas sin justificar",
+      "help": "Número de faltas sin justificar de un alumno en el curso que genera una alerta (de 1 a 999). Déjelo vacío para no generar alertas.",
+      "invalid": "Introduzca un número entero de 1 a 999 o déjelo vacío.",
+      "noRecalc": "Cambiar el umbral no recalcula ni borra las alertas existentes: rige para los pases posteriores.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Ajustes guardados.",
+      "saveError": "No se han podido guardar los ajustes."
     }
   }
 }

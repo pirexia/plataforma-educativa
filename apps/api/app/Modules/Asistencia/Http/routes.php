@@ -10,7 +10,11 @@
 // ordena antes de `resolve-tenant` (500 real).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\Asistencia\Http\Controllers\AttendanceAlertsController;
+use App\Modules\Asistencia\Http\Controllers\AttendanceJustificationsController;
+use App\Modules\Asistencia\Http\Controllers\AttendanceReportsController;
 use App\Modules\Asistencia\Http\Controllers\AttendanceRollsController;
+use App\Modules\Asistencia\Http\Controllers\AttendanceSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:asistencia'])->group(function (): void {
@@ -22,4 +26,15 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:asistencia']
     Route::get('/attendance-rolls/{publicId}', [AttendanceRollsController::class, 'show'])->middleware('permission:asistencia.leer')->name('asistencia.rolls.show');
     Route::put('/attendance-rolls/{publicId}', [AttendanceRollsController::class, 'update'])->middleware('permission:asistencia.actualizar')->name('asistencia.rolls.update');
     Route::delete('/attendance-rolls/{publicId}', [AttendanceRollsController::class, 'destroy'])->middleware('permission:asistencia.eliminar')->name('asistencia.rolls.destroy');
+
+    // asistencia.md §6.1 (1.13-b T2): informes, justificación, ajustes y alertas. La justificación lleva `Idempotency-Key`
+    // obligatoria (`RN-ACAD-184`, `INV-011`), tras `permission:`. Retirar la justificación es idempotente por naturaleza.
+    Route::get('/attendance-marks', [AttendanceReportsController::class, 'marks'])->middleware('permission:asistencia.leer')->name('asistencia.marks.index');
+    Route::get('/attendance-summary', [AttendanceReportsController::class, 'summary'])->middleware('permission:asistencia.leer')->name('asistencia.summary');
+    Route::post('/attendance-justifications', [AttendanceJustificationsController::class, 'store'])->middleware(['permission:asistencia.aprobar', 'idempotent:asistencia.justifications.store'])->name('asistencia.justifications.store');
+    Route::delete('/attendance-marks/{publicId}/justification', [AttendanceJustificationsController::class, 'destroy'])->middleware('permission:asistencia.aprobar')->name('asistencia.justifications.destroy');
+    Route::get('/attendance-settings', [AttendanceSettingsController::class, 'show'])->middleware('permission:configuracion_asistencia.leer')->name('asistencia.settings.show');
+    Route::put('/attendance-settings', [AttendanceSettingsController::class, 'update'])->middleware('permission:configuracion_asistencia.actualizar')->name('asistencia.settings.update');
+    Route::get('/attendance-alerts', [AttendanceAlertsController::class, 'index'])->middleware('permission:asistencia.leer')->name('asistencia.alerts.index');
+    Route::patch('/attendance-alerts/{publicId}', [AttendanceAlertsController::class, 'update'])->middleware('permission:asistencia.actualizar')->name('asistencia.alerts.update');
 });

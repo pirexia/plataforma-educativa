@@ -1440,6 +1440,55 @@ namespace App\Modules\Alum\Domain\Models{
 
 namespace App\Modules\Asistencia\Domain\Models{
 /**
+ * REQ-ACAD/asistencia.md §5.3 (1.13-b T1). Alerta de faltas sin justificar de una matrícula.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $enrollment_id
+ * @property int $group_id
+ * @property int $absence_count
+ * @property int $threshold
+ * @property string $status
+ * @property int|null $attended_by
+ * @property \Illuminate\Support\Carbon|null $attended_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Database\Factories\Asistencia\AttendanceAlertFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereAbsenceCount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereThreshold($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereAttendedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereAttendedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceAlert withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAttendanceAlert {}
+}
+
+namespace App\Modules\Asistencia\Domain\Models{
+/**
  * REQ-ACAD/asistencia.md §5.2 (1.13-a2). Marca de un pase (falta o retraso).
  *
  * @property int $id
@@ -1534,6 +1583,41 @@ namespace App\Modules\Asistencia\Domain\Models{
  */
 	#[\AllowDynamicProperties]
 	class IdeHelperAttendanceRoll {}
+}
+
+namespace App\Modules\Asistencia\Domain\Models{
+/**
+ * REQ-ACAD/asistencia.md §5.3 (1.13-b T1). Ajustes de asistencia del centro (umbral de faltas sin justificar).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int|null $unjustified_absence_threshold
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Database\Factories\Asistencia\AttendanceSettingFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereUnjustifiedAbsenceThreshold($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceSetting withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAttendanceSetting {}
 }
 
 namespace App\Modules\Auth\Domain\Models{

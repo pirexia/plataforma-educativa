@@ -117,7 +117,7 @@ test('CA-ACAD-164 RN-ACAD-163: un pase diario y uno de sesión del mismo grupo y
 
 test('CA-ACAD-165 RN-ACAD-160 RN-ACAD-164 RN-ACAD-165: fecha futura, fuera del curso, sesión de otro día o grupo y academic_year en el cuerpo', function (): void {
     $s = rollWorld('rl-165');
-    $tomorrow = now()->addDay()->toDateString();
+    $tomorrow = now()->addDays(2)->toDateString();
 
     // Fecha futura (el diario, con la tutora, para no depender del día de la semana).
     Att::send($s, $s['users']['t'], 'POST', '/attendance-rolls', Att::body($s, $tomorrow))->assertStatus(422)->assertJsonPath('errors.date.0.code', 'asistencia.validation.roll_date_in_future');

@@ -143,10 +143,10 @@ test('RN-ACAD-180 CA-ACAD-174 INV-002: denegar por defecto: un modelo inesperado
     $p = $s['users']['p'];
     $resolvers = app(Container::class)->make(ScopeResolverRegistry::class);
 
-    // El resolutor `clase` y `grupo` de `asistencia` existen; `unidad_familiar` (1.13-b) y `propios` no.
+    // Los resolutores `clase`, `grupo` y (1.13-b, `RN-ACAD-182`) `unidad_familiar` de `asistencia` existen; `propios` no.
     expect($resolvers->get('asistencia', Scope::Clase))->not->toBeNull()
         ->and($resolvers->get('asistencia', Scope::Grupo))->not->toBeNull()
-        ->and($resolvers->get('asistencia', Scope::UnidadFamiliar))->toBeNull()
+        ->and($resolvers->get('asistencia', Scope::UnidadFamiliar))->not->toBeNull()
         ->and($resolvers->get('asistencia', Scope::Propios))->toBeNull();
 
     // Un modelo que no es pase ni marca: los dos resolutores fallan en cerrado.

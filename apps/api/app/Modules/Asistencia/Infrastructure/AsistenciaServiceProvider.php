@@ -5,8 +5,11 @@ namespace App\Modules\Asistencia\Infrastructure;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Asistencia\Application\AttendanceScopeService;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Asistencia\Domain\Models\AttendanceSetting;
+use App\Modules\Asistencia\Http\AttendanceJustificationIdempotencyReplayer;
 use App\Modules\Asistencia\Http\AttendanceRollIdempotencyReplayer;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -16,8 +19,9 @@ use Illuminate\Support\ServiceProvider;
 /**
  * ADR-056 §3.5 (generado por `php artisan make:module`): descubierto por ModuleServiceProviderDiscovery, sin registro a
  * mano. Declara el descriptor (no esencial; depende de `curso`, `acad` y `alum`, `OPEN-ACAD-45` = A, asistencia.md §8.1;
- * `fam_unit` se añade en `1.13-b`) y el catálogo de permisos de `asistencia.md §7.1` (`AR-03`, `ADR-034 §5`).
- * `1.13-a2` T1: solo la entrega `a` (`asistencia.leer`, `.crear`, `.actualizar`, `.eliminar`).
+ * `fam_unit` desde `1.13-b`) y el catálogo de permisos de `asistencia.md §7.1` (`AR-03`, `ADR-034 §5`): entrega `a`
+ * (`asistencia.leer`, `.crear`, `.actualizar`, `.eliminar`) y entrega `b` (`asistencia.aprobar`,
+ * `configuracion_asistencia.leer` y `.actualizar`; `asistencia.leer` admite además `unidad_familiar`).
  */
 class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModuleRegistry
 {
@@ -28,6 +32,7 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
 
         // La respuesta del alta lleva nombres de menores: la idempotencia guarda solo una referencia (`IdempotencyReplayer`).
         $this->app->bind('idempotency.replayer.asistencia.rolls.store', AttendanceRollIdempotencyReplayer::class);
+        $this->app->bind('idempotency.replayer.asistencia.justifications.store', AttendanceJustificationIdempotencyReplayer::class);
     }
 
     public function boot(): void
@@ -38,12 +43,16 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
         Relation::enforceMorphMap([
             'attendance_roll' => AttendanceRoll::class,
             'attendance_mark' => AttendanceMark::class,
+            'attendance_setting' => AttendanceSetting::class,
+            'attendance_alert' => AttendanceAlert::class,
         ]);
 
         // asistencia.md §7.2 (`ADR-063 §5.2`): los resolutores los registra el módulo dueño del recurso.
         $resolvers = $this->app->make(ScopeResolverRegistry::class);
         $resolvers->register(new AsistenciaGrupoScopeResolver);
         $resolvers->register(new AsistenciaClaseScopeResolver);
+        // RN-ACAD-182 (1.13-b): `unidad_familiar`, solo `asistencia.leer`, solo marcas.
+        $resolvers->register(new AsistenciaUnidadFamiliarScopeResolver);
 
         // RN-ACAD-175: veto de anulación de matrícula con marcas vivas, en el registro único de `alum` (§8.2.1).
         $this->app->make(EnrollmentVetoRegistry::class)->register(new AttendanceMarkEnrollmentVeto);
@@ -57,34 +66,45 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
             'code' => 'asistencia',
             'name_key' => 'modules.asistencia',
             'phase' => '1',
-            'depends_on' => ['curso', 'acad', 'alum'],
+            'depends_on' => ['curso', 'acad', 'alum', 'fam_unit'],
             'essential' => false,
         ];
     }
 
     public function declaredPermissions(): array
     {
-        // asistencia.md §7.1 (entrega `a`): `leer` admite `todos`, `grupo` y `clase` (`unidad_familiar` llega en `1.13-b`,
-        // ampliación compatible); `crear` y `actualizar`, `todos`, `grupo` y `clase`; `eliminar`, `todos` y `grupo`. Ninguno es
-        // de categoría especial (no hay motivo ni dato de salud, `RN-ACAD-168`). Sin `exportar` ni `importar`.
+        // asistencia.md §7.1. Entrega `a`: `leer` admite `todos`, `grupo` y `clase`; `crear` y `actualizar`, `todos`, `grupo` y
+        // `clase`; `eliminar`, `todos` y `grupo`. Entrega `b`: `leer` admite además `unidad_familiar` (ampliación compatible,
+        // precedente `RN-ALUM-61`); `aprobar` (justificar), `todos` y `grupo`; `configuracion_asistencia.leer` y `.actualizar`,
+        // solo `todos`. Ninguno es de categoría especial (no hay motivo ni dato de salud, `RN-ACAD-168`, `-184`). Sin
+        // `exportar` ni `importar`.
         $catalog = [
-            'leer' => ['todos', 'grupo', 'clase'],
-            'crear' => ['todos', 'grupo', 'clase'],
-            'actualizar' => ['todos', 'grupo', 'clase'],
-            'eliminar' => ['todos', 'grupo'],
+            'asistencia' => [
+                'leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
+                'crear' => ['todos', 'grupo', 'clase'],
+                'actualizar' => ['todos', 'grupo', 'clase'],
+                'eliminar' => ['todos', 'grupo'],
+                'aprobar' => ['todos', 'grupo'],
+            ],
+            'configuracion_asistencia' => [
+                'leer' => ['todos'],
+                'actualizar' => ['todos'],
+            ],
         ];
 
         $permissions = [];
 
-        foreach ($catalog as $action => $scopes) {
-            $permissions[] = [
-                'code' => "asistencia.{$action}",
-                'resource' => 'asistencia',
-                'action' => $action,
-                'is_special_category' => false,
-                'resource_label_key' => 'asistencia.permissions.resources.asistencia',
-                'applicable_scopes' => $scopes,
-            ];
+        foreach ($catalog as $resource => $actions) {
+            foreach ($actions as $action => $scopes) {
+                $permissions[] = [
+                    'code' => "{$resource}.{$action}",
+                    'resource' => $resource,
+                    'action' => $action,
+                    'is_special_category' => false,
+                    'resource_label_key' => "asistencia.permissions.resources.{$resource}",
+                    'applicable_scopes' => $scopes,
+                ];
+            }
         }
 
         return $permissions;

@@ -1,7 +1,10 @@
 {
   "asistencia": {
     "nav": {
-      "day": "Faire l'appel"
+      "day": "Faire l'appel",
+      "report": "Rapports de présence",
+      "alerts": "Alertes de présence",
+      "settings": "Réglages de présence"
     },
     "day": {
       "title": "Appel",
@@ -34,6 +37,93 @@
         "falta": "Absent",
         "retraso": "En retard"
       }
+    },
+    "report": {
+      "title": "Rapport de présence par groupe",
+      "group": "Groupe",
+      "groupPlaceholder": "Choisissez un groupe",
+      "period": "Période scolaire (raccourci)",
+      "periodNone": "Dates personnalisées",
+      "from": "Du",
+      "to": "Au",
+      "run": "Afficher le rapport",
+      "hint": "Choisissez un groupe et un intervalle de dates pour voir le rapport.",
+      "totals": "Groupe {group} : {dailyRolls} appels quotidiens et {sessionRolls} appels par séance sur l’intervalle. Les appels quotidiens et par séance ne sont pas additionnés.",
+      "caption": "Présence du groupe par élève",
+      "empty": "Aucun appel enregistré pour ce groupe sur l’intervalle.",
+      "columns": {
+        "student": "Élève",
+        "dailyUnjustified": "Quotidien : absences non justifiées",
+        "dailyJustified": "Quotidien : absences justifiées",
+        "dailyTardies": "Quotidien : retards",
+        "dailyRolls": "Quotidien : appels",
+        "sessionUnjustified": "Séance : absences non justifiées",
+        "sessionJustified": "Séance : absences justifiées",
+        "sessionTardies": "Séance : retards",
+        "sessionRolls": "Séance : appels"
+      }
+    },
+    "student": {
+      "title": "Présence de l’élève",
+      "titleNamed": "Présence de {name}",
+      "back": "Retour au rapport",
+      "from": "Du",
+      "to": "Au",
+      "justify": "Justifier l’intervalle",
+      "justifyHelp": "Justifie toutes les absences et tous les retards non justifiés de l’intervalle (maximum {max} jours).",
+      "rangeInvalid": "L’intervalle doit avoir des dates ordonnées et au plus {max} jours.",
+      "justified": "Aucune marque justifiée | {count} marque justifiée | {count} marques justifiées",
+      "justifyError": "L’intervalle n’a pas pu être justifié.",
+      "retracted": "Justification retirée.",
+      "retractError": "La justification n’a pas pu être retirée.",
+      "retract": "Retirer la justification",
+      "caption": "Marques de présence de l’élève",
+      "empty": "Aucune marque de présence sur cet intervalle.",
+      "daily": "Appel quotidien",
+      "isJustified": "Justifiée",
+      "notJustified": "Non justifiée",
+      "columns": {
+        "date": "Date",
+        "class": "Cours",
+        "type": "Type",
+        "justified": "Justification",
+        "actions": "Actions"
+      }
+    },
+    "alerts": {
+      "title": "Alertes d’absences non justifiées",
+      "caption": "Alertes de présence",
+      "empty": "Aucune alerte avec ce filtre.",
+      "noYear": "Il n’y a pas d’année scolaire active : choisissez une année dans la barre supérieure.",
+      "countOf": "{count} (seuil {threshold})",
+      "attend": "Traiter",
+      "attended": "Alerte traitée.",
+      "attendError": "L’alerte n’a pas pu être traitée.",
+      "yearClosed": "L’année scolaire est en lecture seule : l’alerte ne peut pas être traitée.",
+      "status": {
+        "abierta": "Ouverte",
+        "atendida": "Traitée"
+      },
+      "columns": {
+        "student": "Élève",
+        "group": "Groupe",
+        "count": "Absences non justifiées",
+        "status": "Statut",
+        "created": "Créée",
+        "attended": "Traitée par",
+        "actions": "Actions"
+      }
+    },
+    "settings": {
+      "title": "Réglages de présence",
+      "threshold": "Seuil d’absences non justifiées",
+      "help": "Nombre d’absences non justifiées d’un élève sur l’année scolaire qui déclenche une alerte (de 1 à 999). Laissez vide pour ne générer aucune alerte.",
+      "invalid": "Saisissez un nombre entier de 1 à 999 ou laissez le champ vide.",
+      "noRecalc": "Modifier le seuil ne recalcule ni ne supprime les alertes existantes : il s’applique aux appels suivants.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Réglages enregistrés.",
+      "saveError": "Les réglages n’ont pas pu être enregistrés."
     }
   }
 }

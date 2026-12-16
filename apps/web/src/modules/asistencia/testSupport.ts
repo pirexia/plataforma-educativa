@@ -70,6 +70,10 @@ export function makeRouter(name: string, component: Component) {
   const routes = [
     ['attendance-day', '/asistencia'],
     ['attendance-roll', '/asistencia/pase'],
+    ['attendance-group-report', '/asistencia/informes'],
+    ['attendance-student', '/asistencia/alumno/:enrollment'],
+    ['attendance-alerts', '/asistencia/alertas'],
+    ['attendance-settings', '/asistencia/ajustes'],
   ].map(([routeName, routePath]) => ({
     path: routePath!,
     name: routeName!,
@@ -101,4 +105,85 @@ export function buttonByText(text: string): HTMLButtonElement | undefined {
   return [...document.body.querySelectorAll<HTMLButtonElement>('button')].find(
     (b) => b.textContent?.trim() === text,
   )
+}
+
+/** `DataTable` mide la ventana: `matchMedia` no existe en jsdom. */
+export function stubMatchMedia(): void {
+  Element.prototype.scrollIntoView = () => undefined
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
+  })
+}
+
+export function page(rows: unknown[]) {
+  return { data: rows, meta: { current_page: 1, per_page: 25, total: rows.length, last_page: 1 } }
+}
+
+export function markEntry(over: Record<string, unknown> = {}) {
+  return {
+    public_id: 'K1',
+    date: '2026-10-05',
+    kind: 'sesion',
+    type: 'falta',
+    justified: false,
+    subject: { public_id: 'M1', code: 'MAT', name: 'Matemáticas' },
+    timetable_session: { public_id: 'S1', weekday: 1, starts_at: '08:30', ends_at: '09:25' },
+    ...over,
+  }
+}
+
+export function alertEntry(over: Record<string, unknown> = {}) {
+  return {
+    public_id: 'AL1',
+    academic_year: { public_id: 'Y1' },
+    enrollment: 'E1',
+    name: 'Ana Ejemplo Ruiz',
+    group: { public_id: 'G1', name: '2A' },
+    absence_count: 3,
+    threshold: 3,
+    status: 'abierta',
+    attended_by: null,
+    attended_at: null,
+    created_at: '2026-10-06T09:00:00Z',
+    ...over,
+  }
+}
+
+export function summaryFixture() {
+  const counters = (over: Record<string, number> = {}) => ({
+    rolls: 4,
+    absences_unjustified: 0,
+    absences_justified: 0,
+    tardies: 0,
+    ...over,
+  })
+
+  return {
+    group: { public_id: 'G1', name: '2A' },
+    academic_year: { public_id: 'Y1' },
+    from: '2026-10-01',
+    to: '2026-10-31',
+    totals: { daily: { rolls: 4, roster_total: 12 }, session: { rolls: 6, roster_total: 18 } },
+    rows: [
+      {
+        enrollment: 'E1',
+        name: 'Ana Ejemplo Ruiz',
+        daily: counters({ absences_unjustified: 2, absences_justified: 1 }),
+        session: counters({ rolls: 6, tardies: 3 }),
+      },
+      {
+        enrollment: 'E2',
+        name: 'Luis Ficticio Mora',
+        daily: counters(),
+        session: counters({ rolls: 6, absences_unjustified: 1 }),
+      },
+    ],
+  }
 }
