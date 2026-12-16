@@ -6,10 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
-## 2026-12-16 · `1.13-b` T2: justificación, informes, ajustes y alertas de asistencia [REQ-ACAD-003]
+## 2026-12-16 · `1.13-b` T1 a T3: ajustes, alertas, justificación, informes y SPA de asistencia [REQ-ACAD-003]
 
-- Endpoints 7 a 14: marcas, resumen por grupo, justificar/retirar (centro, `asistencia.aprobar`), ajustes de umbral y alertas con evaluación dentro de la transacción del pase (sin duplicados bajo concurrencia). Vista `unidad_familiar` solo de marcas (`RN-ACAD-182`).
-- Sin migraciones. OpenAPI, Pest, concurrencia de dos procesos y E2E real HTTP (`alum-timetable-asistencia-justificacion-http-real.spec.ts`). Documentación en `docs/modulos/REQ-ACAD/`.
+- T1 (base de datos y permisos): tablas de ajustes y de alertas de asistencia (dos migraciones nuevas, `2026_12_15_100300` y `100400`), permisos `asistencia.aprobar` y `configuracion_asistencia.leer`/`actualizar`, `PersonEnrollmentDirectory` y el resolutor de ámbito `unidad_familiar` (`RN-ACAD-182`).
+- T2, endpoints 7 a 14: marcas, resumen por grupo, justificar/retirar (centro, `asistencia.aprobar`), ajustes de umbral y alertas con evaluación dentro de la transacción del pase (sin duplicados bajo concurrencia). Vista `unidad_familiar` solo de marcas (`RN-ACAD-182`).
+- T3, SPA: informes de asistencia, ficha del alumno (`/asistencia/alumno/:enrollment`), alertas (`/asistencia/alertas`) y ajustes (`configuracion_asistencia.leer`, sección de administración).
+- OpenAPI, Pest, concurrencia de dos procesos y E2E real HTTP (`alum-timetable-asistencia-justificacion-http-real.spec.ts`). Documentación en `docs/modulos/REQ-ACAD/`.
 
 ---
 
@@ -24,6 +26,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - Seis endpoints (`day-sheet`, alta, listado, lectura, corrección con `version` y anulación) en el módulo `Asistencia`, con un único servicio que toma el candado por centro, grupo y fecha, `404` idéntico fuera de ámbito, idempotencia en el alta y límite de ritmo. Sin migración nueva respecto a `1.13-a1`.
 - Ampliaciones de solo lectura aprobadas el 2026-12-15: `EnrollmentRoster::entriesByIds/entriesByPublicIds` (`alum`), `SubjectDirectory` y `TimetableSessionDirectory::findManyById` (`acad`).
 - OpenAPI, Pest, prueba de concurrencia de dos procesos y E2E real HTTP (`alum-timetable-asistencia-http-real.spec.ts`). Documentación en `docs/modulos/REQ-ACAD/` (`operacion.md §12.7`, `asistencia.md`).
+
+---
+
+## 2026-12-15 · `1.13-a1`: interfaces de ámbito, directorio de sesiones y registro de vetos [REQ-ACAD-003]
+
+- Módulo `Asistencia` con migraciones, modelos y resolutores de ámbito `grupo` y `clase`, más las interfaces `classPairsFor` y `TimetableSessionDirectory` (`acad`) y `EnrollmentRoster` (`alum`), y el registro único de vetos. Sin endpoints: lo entrega `1.13-a2`.
+- Pull request #884, mezclado el 2026-12-15.
 
 ---
 
