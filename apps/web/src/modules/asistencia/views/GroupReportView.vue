@@ -104,9 +104,15 @@ function onGroupChange(): void {
   void loadPeriods()
 }
 
-watch(selectedId, () => {
-  summary.value = null
-  requested.value = null
+// El curso cambia (selector de la barra superior): el informe anterior ya no corresponde. La primera resolución del curso
+// (`previous` nulo) no lo descarta: llega mientras se carga la pantalla.
+watch(selectedId, (_, previous) => {
+  void loadPeriods()
+
+  if (previous) {
+    summary.value = null
+    requested.value = null
+  }
 })
 
 onMounted(() => {
