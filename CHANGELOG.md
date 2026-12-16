@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-16 · `1.13-b` T2: justificación, informes, ajustes y alertas de asistencia [REQ-ACAD-003]
+
+- Endpoints 7 a 14: marcas, resumen por grupo, justificar/retirar (centro, `asistencia.aprobar`), ajustes de umbral y alertas con evaluación dentro de la transacción del pase (sin duplicados bajo concurrencia). Vista `unidad_familiar` solo de marcas (`RN-ACAD-182`).
+- Sin migraciones. OpenAPI, Pest, concurrencia de dos procesos y E2E real HTTP (`alum-timetable-asistencia-justificacion-http-real.spec.ts`). Documentación en `docs/modulos/REQ-ACAD/`.
+
+---
+
 ## 2026-12-15 · `1.13-a2`: correcciones de la revisión [REQ-ACAD-003]
 
 - Hoja del día: legibilidad del curso y alcance por sesión propia. Alta: alcance antes del `409` por curso cerrado y de cualquier bloqueo; `FOR SHARE` del grupo frente a su borrado. Idempotencia del alta: clave por usuario y sin nombres guardados (`IdempotencyReplayer`, opcional en el middleware compartido; solo los endpoints con replayer, es decir asistencia, acotan la clave por usuario: los demás conservan clave y cuerpo guardado, y sus registros ya persistidos siguen valiendo).

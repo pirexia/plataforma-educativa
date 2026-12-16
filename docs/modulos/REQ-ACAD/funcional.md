@@ -1487,4 +1487,6 @@ Implementado en `Acad\Infrastructure\AcadRolloverParticipant` (registrado en `Ac
 
 ## 19. Control de asistencia (`REQ-ACAD-003`)
 
+**`1.13-b` T2**: justificación por el centro (`asistencia.aprobar`), informe de resumen por grupo, vista de marcas y vista `unidad_familiar`, ajustes de umbral y alertas por faltas sin justificar, todo en `asistencia.md §6` (endpoints 7 a 14). Decisiones: el alcance a nivel de matrícula (`reachesEnrollment`) usa el listado guardado de los pases al alcance o el listado activo de un grupo alcanzado, para no abrir un oráculo 200/404; el intervalo de justificación admite 31 días inclusive; la alerta pertenece al grupo del pase; justificar no reevalúa el umbral.
+
 Especificado en **`asistencia.md §1-§4 y §13`**. `1.13-a2` implementa el pase de lista en línea: hoja del día, alta, corrección con control optimista (`version`) y anulación. La hoja del día usa el curso activo para las sesiones (el grupo se comprueba con su propio curso, `RN-ACAD-177`); fuera del curso activo la hoja sale vacía.
