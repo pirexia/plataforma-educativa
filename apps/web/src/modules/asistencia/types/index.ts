@@ -68,3 +68,65 @@ export interface MarkInput {
   enrollment: PublicId
   type: MarkType
 }
+
+/** `REQ-ACAD-003` (1.13-b T3). Formas de `AttendanceMarkEntry`, `AttendanceSummary`, `AttendanceSettings` y `AttendanceAlert`. */
+export interface Page<T> {
+  data: T[]
+  meta: { current_page: number; per_page: number; total: number; last_page: number }
+}
+
+export interface MarkEntry {
+  public_id: PublicId
+  date: string
+  kind: 'diaria' | 'sesion'
+  type: MarkType | (string & {})
+  justified: boolean
+  subject: { public_id: PublicId; code: string; name: string } | null
+  /** Ausente para quien solo tiene `unidad_familiar` (`RN-ACAD-182`). */
+  timetable_session?: TimetableSessionRef | null
+}
+
+export interface SummaryCounters {
+  rolls: number
+  absences_unjustified: number
+  absences_justified: number
+  tardies: number
+}
+
+export interface SummaryRow {
+  enrollment: PublicId
+  name: string
+  daily: SummaryCounters
+  session: SummaryCounters
+}
+
+export interface AttendanceSummary {
+  group: { public_id: PublicId; name: string }
+  academic_year: { public_id: PublicId }
+  from: string
+  to: string
+  totals: {
+    daily: { rolls: number; roster_total: number }
+    session: { rolls: number; roster_total: number }
+  }
+  rows: SummaryRow[]
+}
+
+export interface AttendanceSettings {
+  unjustified_absence_threshold: number | null
+  updated_at: string | null
+}
+
+export interface AttendanceAlert {
+  public_id: PublicId
+  academic_year: { public_id: PublicId }
+  enrollment: PublicId
+  name: string
+  group: { public_id: PublicId; name: string } | null
+  absence_count: number
+  threshold: number
+  status: 'abierta' | 'atendida' | (string & {})
+  attended_by: AttendanceUserRef | null
+  attended_at: string | null
+  created_at: string
+}

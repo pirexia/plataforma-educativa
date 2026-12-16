@@ -1,7 +1,10 @@
 {
   "asistencia": {
     "nav": {
-      "day": "Anwesenheit erfassen"
+      "day": "Anwesenheit erfassen",
+      "report": "Anwesenheitsberichte",
+      "alerts": "Anwesenheitswarnungen",
+      "settings": "Anwesenheitseinstellungen"
     },
     "day": {
       "title": "Anwesenheitskontrolle",
@@ -34,6 +37,93 @@
         "falta": "Fehlzeit",
         "retraso": "Verspätung"
       }
+    },
+    "report": {
+      "title": "Anwesenheitsbericht nach Gruppe",
+      "group": "Gruppe",
+      "groupPlaceholder": "Wählen Sie eine Gruppe",
+      "period": "Unterrichtsabschnitt (Kurzwahl)",
+      "periodNone": "Eigene Daten",
+      "from": "Von",
+      "to": "Bis",
+      "run": "Bericht anzeigen",
+      "hint": "Wählen Sie eine Gruppe und einen Zeitraum, um den Bericht zu sehen.",
+      "totals": "Gruppe {group}: {dailyRolls} tägliche und {sessionRolls} stundenbezogene Anwesenheitskontrollen im Zeitraum. Tägliche und stundenbezogene Kontrollen werden nicht addiert.",
+      "caption": "Anwesenheit der Gruppe je Schüler",
+      "empty": "Für diese Gruppe sind im Zeitraum keine Anwesenheitskontrollen gespeichert.",
+      "columns": {
+        "student": "Schüler",
+        "dailyUnjustified": "Täglich: unentschuldigte Fehlzeiten",
+        "dailyJustified": "Täglich: entschuldigte Fehlzeiten",
+        "dailyTardies": "Täglich: Verspätungen",
+        "dailyRolls": "Täglich: Kontrollen",
+        "sessionUnjustified": "Stunde: unentschuldigte Fehlzeiten",
+        "sessionJustified": "Stunde: entschuldigte Fehlzeiten",
+        "sessionTardies": "Stunde: Verspätungen",
+        "sessionRolls": "Stunde: Kontrollen"
+      }
+    },
+    "student": {
+      "title": "Anwesenheit des Schülers",
+      "titleNamed": "Anwesenheit von {name}",
+      "back": "Zurück zum Bericht",
+      "from": "Von",
+      "to": "Bis",
+      "justify": "Zeitraum entschuldigen",
+      "justifyHelp": "Entschuldigt alle unentschuldigten Fehlzeiten und Verspätungen im Zeitraum (höchstens {max} Tage).",
+      "rangeInvalid": "Der Zeitraum muss geordnete Daten und höchstens {max} Tage haben.",
+      "justified": "Keine Eintragung entschuldigt | {count} Eintragung entschuldigt | {count} Eintragungen entschuldigt",
+      "justifyError": "Der Zeitraum konnte nicht entschuldigt werden.",
+      "retracted": "Entschuldigung zurückgezogen.",
+      "retractError": "Die Entschuldigung konnte nicht zurückgezogen werden.",
+      "retract": "Entschuldigung zurückziehen",
+      "caption": "Anwesenheitseinträge des Schülers",
+      "empty": "In diesem Zeitraum gibt es keine Anwesenheitseinträge.",
+      "daily": "Tägliche Anwesenheitskontrolle",
+      "isJustified": "Entschuldigt",
+      "notJustified": "Unentschuldigt",
+      "columns": {
+        "date": "Datum",
+        "class": "Unterricht",
+        "type": "Art",
+        "justified": "Entschuldigung",
+        "actions": "Aktionen"
+      }
+    },
+    "alerts": {
+      "title": "Warnungen bei unentschuldigten Fehlzeiten",
+      "caption": "Anwesenheitswarnungen",
+      "empty": "Mit diesem Filter gibt es keine Warnungen.",
+      "noYear": "Es gibt kein aktives Schuljahr: Wählen Sie in der oberen Leiste ein Schuljahr.",
+      "countOf": "{count} (Schwellenwert {threshold})",
+      "attend": "Bearbeiten",
+      "attended": "Warnung bearbeitet.",
+      "attendError": "Die Warnung konnte nicht bearbeitet werden.",
+      "yearClosed": "Das Schuljahr ist schreibgeschützt: Die Warnung kann nicht bearbeitet werden.",
+      "status": {
+        "abierta": "Offen",
+        "atendida": "Bearbeitet"
+      },
+      "columns": {
+        "student": "Schüler",
+        "group": "Gruppe",
+        "count": "Unentschuldigte Fehlzeiten",
+        "status": "Status",
+        "created": "Erstellt",
+        "attended": "Bearbeitet von",
+        "actions": "Aktionen"
+      }
+    },
+    "settings": {
+      "title": "Anwesenheitseinstellungen",
+      "threshold": "Schwellenwert unentschuldigter Fehlzeiten",
+      "help": "Anzahl der unentschuldigten Fehlzeiten eines Schülers im Schuljahr, die eine Warnung auslöst (1 bis 999). Leer lassen, um keine Warnungen zu erzeugen.",
+      "invalid": "Geben Sie eine ganze Zahl von 1 bis 999 ein oder lassen Sie das Feld leer.",
+      "noRecalc": "Eine Änderung des Schwellenwerts berechnet bestehende Warnungen nicht neu und löscht sie nicht: Er gilt für spätere Anwesenheitskontrollen.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Einstellungen gespeichert.",
+      "saveError": "Die Einstellungen konnten nicht gespeichert werden."
     }
   }
 }

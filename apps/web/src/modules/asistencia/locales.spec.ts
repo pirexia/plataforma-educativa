@@ -72,7 +72,7 @@ describe('INV-009: las cuatro lenguas de asistencia tienen las mismas claves', (
         .replace(/table-id="[^"]*"/g, '')
         .replace(/id: 'asistencia\.[A-Za-z]+'/g, '')
         // Códigos de permiso (`asistencia.leer`…), no claves de traducción.
-        .replace(/['"`]asistencia\.(leer|crear|actualizar|eliminar)['"`]/g, '')
+        .replace(/['"`]asistencia\.(leer|crear|actualizar|eliminar|aprobar)['"`]/g, '')
         .matchAll(/['"`](asistencia\.[A-Za-z0-9_.]+)['"`]/g)) {
         used.add(match[1]!)
       }
