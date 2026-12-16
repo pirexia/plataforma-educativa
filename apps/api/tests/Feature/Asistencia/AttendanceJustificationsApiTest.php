@@ -251,3 +251,36 @@ test('CA-ACAD-189 INV-001 RN-ACAD-162: con dos centros no se justifica nada del 
     $r = justPost($a, 't', justBody($a, 0, '2026-11-02', '2026-11-04'))->assertOk();
     expect(array_keys($r->json()))->toBe(['justified']);
 });
+
+test('RN-ACAD-184 RN-ACAD-160 CA-ACAD-160: con el curso cerrado, justificar con cero marcas o con todas ya justificadas es 409 (no 200 con cero); sin curso_historico.leer, 404', function (): void {
+    $s = justWorld('just-closed-empty');
+    justPost($s, 't', justBody($s, 0, '2026-11-02', '2026-11-04'))->assertOk();
+    $s['users']['historico'] = Api::userWith($s['tenant'], $s['admin'], 'historico', ['asistencia.leer', 'asistencia.aprobar', 'curso_historico.leer']);
+    En::closeYear($s, $s['year']);
+
+    // Matrícula en el pase pero sin marcas.
+    expect(justPost($s, 'historico', justBody($s, 1, '2026-11-02', '2026-11-04'))->assertStatus(409)->json('type'))->toBe('urn:pge:error:academic-year-closed');
+    // Todas ya justificadas (repetición idempotente).
+    expect(justPost($s, 'historico', justBody($s, 0, '2026-11-02', '2026-11-04'))->assertStatus(409)->json('type'))->toBe('urn:pge:error:academic-year-closed');
+    // Intervalo sin pases.
+    justPost($s, 'historico', justBody($s, 0, '2026-11-20', '2026-11-21'))->assertStatus(409);
+    // Curso ilegible para quien no tiene histórico.
+    justPost($s, 'todos', justBody($s, 1, '2026-11-02', '2026-11-04'))->assertNotFound();
+    justPost($s, 't', justBody($s, 0, '2026-11-02', '2026-11-04'))->assertNotFound();
+});
+
+test('RN-ACAD-184 INV-011 INV-001: la clave de idempotencia de la justificación es de cada usuario: otro usuario con la misma clave y cuerpo hace su propio intento y la fila guardada solo lleva el recuento', function (): void {
+    $s = justWorld('just-idem-user');
+    $body = justBody($s, 0, '2026-11-02', '2026-11-03');
+    $key = (string) Str::ulid();
+
+    expect(justPost($s, 't', $body, $key)->assertOk()->json('justified'))->toBe(2);
+
+    $other = justPost($s, 'todos', $body, $key)->assertOk();
+    expect($other->json('justified'))->toBe(0)
+        ->and($other->headers->get('Idempotency-Replayed'))->toBeNull();
+
+    $stored = Att::inTenant($s, fn () => DB::table('idempotency_keys')->where('idempotency_key', $key)->orderBy('id')->get());
+    expect($stored)->toHaveCount(2)
+        ->and(array_keys((array) json_decode($stored[0]->response_body, true)))->toBe(['justified']);
+});

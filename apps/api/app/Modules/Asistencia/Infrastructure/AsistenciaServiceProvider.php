@@ -9,6 +9,7 @@ use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Asistencia\Domain\Models\AttendanceSetting;
+use App\Modules\Asistencia\Http\AttendanceJustificationIdempotencyReplayer;
 use App\Modules\Asistencia\Http\AttendanceRollIdempotencyReplayer;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -31,6 +32,7 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
 
         // La respuesta del alta lleva nombres de menores: la idempotencia guarda solo una referencia (`IdempotencyReplayer`).
         $this->app->bind('idempotency.replayer.asistencia.rolls.store', AttendanceRollIdempotencyReplayer::class);
+        $this->app->bind('idempotency.replayer.asistencia.justifications.store', AttendanceJustificationIdempotencyReplayer::class);
     }
 
     public function boot(): void
