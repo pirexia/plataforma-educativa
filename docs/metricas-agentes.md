@@ -149,6 +149,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | proceso (2026-12-16) | triage-ci | prueba sin Nemotron | 42377 | 8 | 0.9 | 5297 | la sesión tenía cargada la definición anterior |
 | proceso (2026-12-16) | triage-ci | prueba con Nemotron | 50947 | 7 | 1.4 | 7278 | proceso nuevo; mismo log |
 | proceso (2026-12-16) | nemotron-ask (lightning) | triage-ci, log de CI | 230281 | 1 | n/d | n/d | prueba; pista útil; evitados ≈ 0 (9 k más que sin él) |
+| 1.16-a T1 | explorer · briefing | 1.16-a T1 | 141464 | 69 | 2.5 | n/d | sin consulta a Nemotron (material corto y localizable con grep); detectó que `SubjectSummary` es más estrecha de lo que pide §7.3 de REQ-CALIF |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
