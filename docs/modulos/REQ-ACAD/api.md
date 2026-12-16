@@ -597,12 +597,12 @@ Los seis endpoints del pase de lista (`GET /attendance/day-sheet`, `GET`/`POST /
 
 ### `1.13-b` T2: endpoints 7 a 14 (`asistencia.md §6`)
 
-`GET /attendance/marks`, `GET /attendance/summary`, `POST`/`DELETE /attendance/justifications`, `GET`/`PUT /attendance/settings` y `GET`/`PATCH /attendance/alerts` (etiquetas OpenAPI `Asistencia / Justificación e informes` y `Asistencia / Ajustes y alertas`). Formas de respuesta:
+`GET /attendance-marks`, `GET /attendance-summary`, `POST /attendance-justifications`, `DELETE /attendance-marks/{publicId}/justification`, `GET`/`PUT /attendance-settings` y `GET`/`PATCH /attendance-alerts` (etiquetas OpenAPI `Asistencia / Justificación e informes` y `Asistencia / Ajustes y alertas`). Formas de respuesta:
 
 - **Marca** (`marks`): `{public_id, date, kind, type, justified, subject, [timetable_session]}`; `timetable_session` se omite cuando la decisión es solo `unidad_familiar`, y esa vista no lleva nombres ni quién pasó lista (`RN-ACAD-182`).
 - **Resumen** (`summary`): `{group, academic_year, from, to, totals{daily, session{rolls, roster_total}}, rows[{enrollment, name, daily, session{rolls, absences_unjustified, absences_justified, tardies}}]}`. Requiere que el grupo esté al alcance; si no, `404` idéntico (`RN-ACAD-177`).
 - **Justificación** (`POST`, exige `Idempotency-Key`): intervalo `from`-`to` de hasta 31 días naturales (ambos incluidos; más de 31 es `422`), dentro del curso académico, validado después del alcance; responde `{justified: n}`. `DELETE` retira la justificación con el mismo contrato. Permiso `asistencia.aprobar`.
-- **Ajustes**: `{unjustified_absence_threshold, updated_at}` (1 a 999). La primera creación concurrente se resuelve con un punto de guardado y relectura.
+- **Ajustes**: `{unjustified_absence_threshold, updated_at}` (1 a 999; `null` significa sin alertas). La primera creación concurrente se resuelve con un punto de guardado y relectura.
 - **Alertas**: listado paginado y `PATCH` para marcar atendida (usa la decisión de `asistencia.actualizar`). El umbral se evalúa **dentro de la transacción del pase** (alta y corrección; justificar o retirar no reevalúan) y la alerta toma el `group_id` del pase. No se emite aún el aviso a familias (`1.19`): solo el contrato del evento `UnjustifiedAbsenceThresholdReached`.
 - **Sin auditoría de lectura** (`asistencia.md §11.2`); sí `INV-003` en toda escritura.
 - **Límite de ritmo**: justificar y retirar, `justification_rate_limit` (120 por 3600 s).
