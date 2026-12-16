@@ -5,7 +5,6 @@ namespace App\Modules\Asistencia\Application;
 use App\Models\User;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\SubjectDirectory;
-use App\Modules\Acad\Domain\TeachingMembership;
 use App\Modules\Acad\Domain\TimetableSessionDirectory;
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\RosterEntry;
@@ -15,7 +14,6 @@ use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\Curso\Domain\AcademicYearReadAccess;
 use App\Support\Api\ApiException;
 use App\Support\Authorization\PermissionDecision;
-use App\Support\Authorization\Scope;
 use Carbon\CarbonImmutable;
 
 /**
@@ -39,7 +37,7 @@ final class DaySheetService
         private readonly AcademicYearDirectory $years,
         private readonly AcademicYearReadAccess $readAccess,
         private readonly TimetableSessionDirectory $sessions,
-        private readonly TeachingMembership $membership,
+        private readonly AttendanceScopeService $scope,
         private readonly EnrollmentRoster $roster,
         private readonly SubjectDirectory $subjects,
         private readonly TenantSettingsReader $settings,
@@ -60,7 +58,7 @@ final class DaySheetService
         if ($groupPublicId !== null) {
             $group = $this->groups->findByPublicId($groupPublicId) ?? throw ApiException::notFound();
 
-            if (! $this->reaches($actor, $decision, $group->id, $group->academicYearId)) {
+            if (! $this->scope->reachesGroup($actor, $decision, $group->id, $group->academicYearId)) {
                 throw ApiException::notFound();
             }
 
@@ -75,7 +73,7 @@ final class DaySheetService
             // Cada sesión propia pasa por el mismo alcance que `group` antes de devolver su lista (`RN-ACAD-177`).
             $mine = array_values(array_filter(
                 $this->sessions->sessionsOfUserOn((int) $actor->id, $active->id, $date),
-                fn ($s): bool => $this->reaches($actor, $decision, $s->groupId, $active->id),
+                fn ($s): bool => $this->scope->reachesGroup($actor, $decision, $s->groupId, $active->id),
             ));
         }
 
@@ -140,31 +138,6 @@ final class DaySheetService
         }
 
         return ['date' => $day, 'entries' => $entries];
-    }
-
-    /**
-     * `RN-ACAD-177`: `todos`, o `grupo` con el grupo en `groupIdsFor(u, curso del grupo)`, o `clase` con el grupo en algún par
-     * de `classPairsFor(u, curso del grupo)`. Cualquier otro ámbito (p. ej. `unidad_familiar`) o ninguno ⇒ no.
-     */
-    private function reaches(User $actor, PermissionDecision $decision, int $groupId, int $yearId): bool
-    {
-        if ($decision->isUnrestricted()) {
-            return true;
-        }
-
-        if ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->membership->groupIdsFor((int) $actor->id, $yearId), true)) {
-            return true;
-        }
-
-        if ($decision->hasScope(Scope::Clase)) {
-            foreach ($this->membership->classPairsFor((int) $actor->id, $yearId) as $pair) {
-                if ($pair['group_id'] === $groupId) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

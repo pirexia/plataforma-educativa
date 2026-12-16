@@ -28,6 +28,9 @@ return [
         'marks_too_many' => 'Es gibt zu viele Einträge (höchstens :max).',
         'mark_justified' => 'Ein entschuldigter Eintrag kann weder entfernt noch geändert werden; nehmen Sie zuerst die Entschuldigung zurück.',
         'day_sheet_too_large' => 'Das Tagesblatt hat zu viele Einträge (höchstens :max).',
+        'justification_range_invalid' => 'Der Zeitraum der Entschuldigung ist ungültig: „bis“ darf nicht vor „von“ liegen und höchstens :max Tage umfassen.',
+        'range_outside_academic_year' => 'Der Zeitraum liegt außerhalb des Schuljahres der Gruppe.',
+        'threshold_invalid' => 'Der Schwellenwert muss eine ganze Zahl zwischen :min und :max sein, oder leer, um die Warnungen zu deaktivieren.',
     ],
     'conflict' => [
         'roll_exists' => 'Für diese Gruppe, dieses Datum und diese Einheit existiert bereits eine Kontrolle.',
@@ -39,6 +42,7 @@ return [
     ],
     'errors' => [
         'roll_write_rate_limited' => 'Zu viele Kontrollen gesendet. Versuchen Sie es in :minutes Minuten erneut.',
+        'justification_rate_limited' => 'Zu viele Entschuldigungen gesendet. Versuchen Sie es in :minutes Minuten erneut.',
     ],
     'staff' => [
         'removed' => 'Deaktivierter Benutzer',

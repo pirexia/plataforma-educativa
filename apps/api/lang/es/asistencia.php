@@ -28,6 +28,9 @@ return [
         'marks_too_many' => 'Hay demasiadas marcas (máximo :max).',
         'mark_justified' => 'Una marca justificada no se puede quitar ni cambiar de tipo; retire antes la justificación.',
         'day_sheet_too_large' => 'La hoja del día tiene demasiadas entradas (máximo :max).',
+        'justification_range_invalid' => 'El intervalo de la justificación no es válido: «hasta» no puede ser anterior a «desde» ni superar :max días.',
+        'range_outside_academic_year' => 'El intervalo queda fuera del curso académico del grupo.',
+        'threshold_invalid' => 'El umbral debe ser un número entero entre :min y :max, o vacío para desactivar las alertas.',
     ],
     'conflict' => [
         'roll_exists' => 'Ya existe un pase de lista para este grupo, fecha y sesión.',
@@ -39,6 +42,7 @@ return [
     ],
     'errors' => [
         'roll_write_rate_limited' => 'Demasiados pases enviados. Inténtelo de nuevo en :minutes minutos.',
+        'justification_rate_limited' => 'Demasiadas justificaciones enviadas. Inténtelo de nuevo en :minutes minutos.',
     ],
     'staff' => [
         'removed' => 'Usuario dado de baja',

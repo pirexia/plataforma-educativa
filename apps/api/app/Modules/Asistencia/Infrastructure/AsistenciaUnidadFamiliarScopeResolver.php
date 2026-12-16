@@ -3,11 +3,8 @@
 namespace App\Modules\Asistencia\Infrastructure;
 
 use App\Models\User;
-use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
-use App\Modules\Alum\Domain\RosterEntry;
+use App\Modules\Asistencia\Application\AttendanceScopeService;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
-use App\Modules\Core\Domain\PersonDirectory;
-use App\Modules\FamUnit\Domain\FamilyMembership;
 use App\Support\Authorization\Contracts\ScopeResolver;
 use App\Support\Authorization\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,26 +52,7 @@ final class AsistenciaUnidadFamiliarScopeResolver implements ScopeResolver
             return $query->whereRaw('1 = 0');
         }
 
-        $personId = app(PersonDirectory::class)->personIdForUser((int) $subject->id);
-
-        if ($personId === null) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        $reached = app(FamilyMembership::class)->studentPersonIdsReachedBy($personId);
-
-        if ($reached === []) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        $enrollmentIds = [];
-
-        foreach (app(PersonEnrollmentDirectory::class)->enrollmentsOfPersons($reached) as $entries) {
-            foreach ($entries as $entry) {
-                /** @var RosterEntry $entry */
-                $enrollmentIds[] = $entry->enrollmentId;
-            }
-        }
+        $enrollmentIds = app(AttendanceScopeService::class)->familyEnrollmentIdsOf($subject);
 
         return $enrollmentIds === []
             ? $query->whereRaw('1 = 0')

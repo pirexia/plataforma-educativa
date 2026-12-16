@@ -28,6 +28,9 @@ return [
         'marks_too_many' => 'Il y a trop de marques (maximum :max).',
         'mark_justified' => 'Une marque justifiée ne peut être ni retirée ni modifiée ; retirez d\'abord la justification.',
         'day_sheet_too_large' => 'La feuille du jour compte trop d’entrées (maximum :max).',
+        'justification_range_invalid' => 'La période de la justification n’est pas valide : « jusqu’au » ne peut pas précéder « à partir du » ni dépasser :max jours.',
+        'range_outside_academic_year' => 'La période sort de l’année scolaire du groupe.',
+        'threshold_invalid' => 'Le seuil doit être un nombre entier compris entre :min et :max, ou vide pour désactiver les alertes.',
     ],
     'conflict' => [
         'roll_exists' => 'Un appel existe déjà pour ce groupe, cette date et cette séance.',
@@ -39,6 +42,7 @@ return [
     ],
     'errors' => [
         'roll_write_rate_limited' => 'Trop d’appels envoyés. Réessayez dans :minutes minutes.',
+        'justification_rate_limited' => 'Trop de justifications envoyées. Réessayez dans :minutes minutes.',
     ],
     'staff' => [
         'removed' => 'Utilisateur désactivé',

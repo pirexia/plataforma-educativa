@@ -4,7 +4,14 @@ namespace App\Modules\Asistencia\Application;
 
 use App\Models\User;
 use App\Modules\Acad\Domain\TeachingMembership;
+use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
+use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Core\Domain\PersonDirectory;
+use App\Modules\Curso\Domain\AcademicYearContext;
+use App\Modules\FamUnit\Domain\FamilyMembership;
+use App\Support\Authorization\PermissionDecision;
+use App\Support\Authorization\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -32,7 +39,106 @@ final class AttendanceScopeService
     /** @var list<int>|null */
     private ?array $yearIdsMemo = null;
 
-    public function __construct(private readonly TeachingMembership $membership) {}
+    public function __construct(
+        private readonly TeachingMembership $membership,
+        private readonly FamilyMembership $family,
+        private readonly PersonDirectory $people,
+        private readonly PersonEnrollmentDirectory $personEnrollments,
+        private readonly AcademicYearContext $yearContext,
+    ) {}
+
+    /**
+     * `RN-ACAD-182` (1.13-b T2): ids de las matrículas de los alumnos que la persona del sujeto alcanza por un vínculo
+     * **activo** (`FamilyMembership`, `REQ-FAM-UNIT-002`; matrículas de cualquier estado y curso, `PersonEnrollmentDirectory`).
+     * Sin persona, sin faceta de tutor o sin vínculos activos ⇒ nada. **Sin memoización**: una revocación surte efecto en la
+     * petición siguiente, y dentro de esta se consulta una sola vez por uso (`RN-ACAD-183`).
+     *
+     * @return list<int>
+     */
+    public function familyEnrollmentIdsOf(User $subject): array
+    {
+        $personId = $this->people->personIdForUser((int) $subject->id);
+
+        if ($personId === null) {
+            return [];
+        }
+
+        $reached = $this->family->studentPersonIdsReachedBy($personId);
+
+        if ($reached === []) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach ($this->personEnrollments->enrollmentsOfPersons($reached) as $entries) {
+            foreach ($entries as $entry) {
+                $ids[$entry->enrollmentId] = $entry->enrollmentId;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
+     * `RN-ACAD-177`: `todos`, o `grupo` con el grupo en `groupIdsFor(u, curso del grupo)`, o `clase` con el grupo en algún par
+     * de `classPairsFor(u, curso del grupo)`. Cualquier otro ámbito (p. ej. `unidad_familiar`) o ninguno ⇒ no. Es la regla de la
+     * hoja del día con `group` y del resumen por grupo: no depende de que ya exista algún pase.
+     */
+    public function reachesGroup(User $actor, PermissionDecision $decision, int $groupId, int $yearId): bool
+    {
+        if ($decision->isUnrestricted()) {
+            return true;
+        }
+
+        if ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->membership->groupIdsFor((int) $actor->id, $yearId), true)) {
+            return true;
+        }
+
+        if ($decision->hasScope(Scope::Clase)) {
+            foreach ($this->membership->classPairsFor((int) $actor->id, $yearId) as $pair) {
+                if ($pair['group_id'] === $groupId) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Grupos que el actor alcanza hoy por `grupo` o `clase` (cursos con pases y curso activo). Sirve para decidir si una
+     * matrícula sin pases todavía es suya (`reachesEnrollment` del servicio de pases). `todos` y `unidad_familiar` no pasan por aquí.
+     *
+     * @return list<int>
+     */
+    public function reachedGroupIds(User $actor, PermissionDecision $decision): array
+    {
+        $yearIds = $this->yearIds();
+        $active = $this->yearContext->active();
+
+        if ($active !== null && ! in_array($active->id, $yearIds, true)) {
+            $yearIds[] = $active->id;
+        }
+
+        $ids = [];
+
+        foreach ($yearIds as $yearId) {
+            if ($decision->hasScope(Scope::Grupo)) {
+                foreach ($this->membership->groupIdsFor((int) $actor->id, $yearId) as $groupId) {
+                    $ids[$groupId] = $groupId;
+                }
+            }
+
+            if ($decision->hasScope(Scope::Clase)) {
+                foreach ($this->membership->classPairsFor((int) $actor->id, $yearId) as $pair) {
+                    $ids[$pair['group_id']] = $pair['group_id'];
+                }
+            }
+        }
+
+        return array_values($ids);
+    }
 
     /**
      * `grupo(u)` sobre los cursos con pases.
@@ -124,9 +230,15 @@ final class AttendanceScopeService
         return array_values($pairs);
     }
 
-    /** @return list<int> cursos académicos con algún pase vivo del centro en curso */
+    /**
+     * @return list<int> cursos académicos con algún pase o alerta vivos del centro en curso (una alerta sobrevive a la anulación de
+     *                   los pases que la causaron: no se borra, `RN-ACAD-190`, y se alcanza por el grupo que guarda, `RN-ACAD-192`)
+     */
     private function yearIds(): array
     {
-        return $this->yearIdsMemo ??= array_map('intval', AttendanceRoll::query()->distinct()->pluck('academic_year_id')->all());
+        return $this->yearIdsMemo ??= array_values(array_unique(array_map('intval', array_merge(
+            AttendanceRoll::query()->distinct()->pluck('academic_year_id')->all(),
+            AttendanceAlert::query()->distinct()->pluck('academic_year_id')->all(),
+        ))));
     }
 }
