@@ -19,3 +19,9 @@ Antes de iniciar sesión puedes elegir el idioma con el selector del pie de la p
 **Si el centro cambia el texto.** Cuando el centro publica una versión nueva y marca que hay que volver a aceptarla, la próxima vez que entres verás de nuevo el muro con el texto actualizado. Si el centro publica una versión nueva **mientras estás leyendo**, al pulsar «Acepto» la aplicación te avisa («El centro ha publicado una nueva versión mientras leías») y muestra el texto actualizado: tienes que leerlo y aceptar de nuevo. Si la versión nueva no exige volver a aceptar, no ves el muro.
 
 **Si algo falla.** Si no se carga el texto o no se registra la aceptación, la pantalla muestra un mensaje de error; inténtalo de nuevo en unos minutos. Si persiste, díselo a la secretaría del centro.
+
+## Asistencia
+
+El rol de tutor legal ya tiene permiso de lectura de las marcas de asistencia de sus hijos (`asistencia.leer` con ámbito `unidad_familiar`, `RN-ACAD-182`). Esa lectura se limita a la fecha de cada falta o retraso, su tipo, la asignatura y si está justificada. No muestra nombres de otros alumnos ni quién pasó lista.
+
+La pantalla para consultar la asistencia desde la aplicación de familias llega con el paso `1.22`. Hasta entonces, este manual no describe ninguna pantalla de asistencia para familias.
