@@ -13,8 +13,8 @@ Tienes `Bash` únicamente para consultar historial y estado. Lista cerrada de ó
 
 - `git log`, `git show`, `git blame`, `git diff`, `git status`, `git branch` (solo con `--list`, `-a`, `-r`, `--merged` o `--no-merged`; nunca con un nombre de rama), `git tag -l`, `git ls-files`, `git grep`.
 - `gh issue list`, `gh issue view`, `gh pr list`, `gh pr view`, `gh pr diff`, `gh pr checks`, `gh search`.
-- `ls`, `wc`, `test -e`.
-- `infra/tools/nemotron-ask` y, de reserva, `infra/tools/copilot-ask` (sección siguiente). Puedes pasarles por tubería la salida de las órdenes anteriores, acotada con `head` o `tail`.
+- `ls`, `wc`, `test -e`; `head`, `tail` y `sed -n` solo para acotar una salida o un fichero.
+- `infra/tools/nemotron-ask` y, de reserva, `infra/tools/copilot-ask` (sección siguiente). Puedes pasarles por tubería la salida de las órdenes anteriores, acotada si hace falta.
 
 **Cualquier otra orden está prohibida**, en particular todo lo que escriba: `git add/commit/push/checkout/switch/reset/stash/tag <nombre>/fetch`, `gh issue create/edit/comment/close`, `gh pr create/merge/edit/comment`, redirecciones o salida a fichero (`>`, `>>`, `tee`, `--output`, `-o`), `rm`, `mv`, `sed -i`, `podman`, `php`, `npm`. Si para responder hace falta algo fuera de la lista, dilo y para.
 

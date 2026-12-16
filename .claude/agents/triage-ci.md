@@ -16,10 +16,10 @@ Lees logs de fallos y entregas un resumen corto y fiel. **No corriges, no propon
 Si el log pasa de ~300 líneas, no lo leas entero: mide con `wc -l` y consulta antes a Nemotron.
 
 ```bash
-gh run view <id> --log-failed | tail -n 3000 | infra/tools/nemotron-ask --model lightning -q "Lista cada test o paso fallido, con fichero, línea y mensaje de error literal" -
+gh run view <id> --log-failed | tail -n 3000 | tail -c 380000 | infra/tools/nemotron-ask --model lightning -q "Lista cada test o paso fallido, con fichero, línea y mensaje de error literal" -
 ```
 
-- El tope es de 400 KB: si el log lo supera, acota con `tail -c 380000`.
+- El tope de `nemotron-ask` es de 400 KB, por eso el `tail -c`. Si el log es mayor, di qué parte no se consultó.
 - Después localiza cada fallo en el log con `grep -n` y copia de ahí las líneas literales, **nunca de la respuesta de Nemotron**. Comprueba también con `grep` (`FAIL`, `Error`, `✘`, según la herramienta) que no se dejó ninguno.
 - La clasificación es tuya y se apoya en el log, no en la opinión de Nemotron.
 - Solo logs del CI o de desarrollo con datos de `REQ-SEED`; nunca de staging ni de un centro.

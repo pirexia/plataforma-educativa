@@ -144,6 +144,8 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.11d (2026-12-10) | verificador | 1.11d | 37350 | 17 | 15.6 | 2197 | Pest completa, lint, analyse, tsc y i18n en verde |
 | #853 (2026-12-08) | security-reviewer | acotado | 89056 | 6 | 1.0 | 14843 | sin hallazgos |
 | #853 (2026-12-08) | doc-reviewer | diff | 83584 | 6 | 0.5 | 13931 | 1 Bajo, corregido |
+| proceso (2026-12-16) | doc-precheck | agentes con Nemotron | 81099 | 5 | 0.4 | 16220 | sin consulta a Nemotron (diff corto) |
+| proceso (2026-12-16) | doc-reviewer | agentes con Nemotron | 92614 | 6 | 0.6 | 15436 | en Sonnet (sin Codex); 2 Medios y 4 Bajos |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
