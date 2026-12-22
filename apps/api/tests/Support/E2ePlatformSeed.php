@@ -51,7 +51,8 @@ final class E2ePlatformSeed
             return "entorno «{$environment}»: la semilla de plataforma solo corre en local/testing";
         }
 
-        if (! in_array($database, ['plataforma', 'plataforma_test'], true)) {
+        // `plataforma_test_N`: las bases que crea Pest en paralelo (una por proceso).
+        if ($database !== 'plataforma' && preg_match('/^plataforma_test(_\d+)?$/D', $database) !== 1) {
             return "base «{$database}»: se esperaba plataforma/plataforma_test";
         }
 

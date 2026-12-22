@@ -34,6 +34,16 @@ test('REQ-BO-007: la semilla se niega fuera de local/testing', function (string 
     expect(PlatformAdmin::query()->count())->toBe(0);
 })->with(['staging', 'production']);
 
+test('REQ-BO-007: la semilla solo admite las bases de desarrollo y de test, incluidas las de Pest en paralelo', function (): void {
+    foreach (['plataforma', 'plataforma_test', 'plataforma_test_4'] as $database) {
+        expect(E2ePlatformSeed::refusalReason('testing', $database))->toBeNull();
+    }
+
+    foreach (['plataforma_staging', 'plataforma_test_x', 'plataforma_1', "plataforma_test\n"] as $database) {
+        expect(E2ePlatformSeed::refusalReason('testing', $database))->not->toBeNull();
+    }
+});
+
 test('REQ-BO-007: el guion de la semilla aborta en staging y producción sin escribir nada', function (string $environment): void {
     $result = Process::path(base_path())
         ->env(['APP_ENV' => $environment, 'E2E_ALLOW_DESTRUCTIVE' => '1', 'DB_DATABASE' => 'plataforma_test'])
