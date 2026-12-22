@@ -49,7 +49,7 @@ test('CA-BOUI-006 (REQ-BO-007): sin factor confirmado solo existe el alta; los c
   await expect(secretText).toBeVisible()
   await page.goto('/centros')
   await expect(page).toHaveURL(/\/segundo-factor/)
-  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toHaveCount(0)
 
   const secret = (await secretText.innerText()).trim()
 

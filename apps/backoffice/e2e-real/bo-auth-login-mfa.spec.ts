@@ -29,7 +29,7 @@ test('CA-BOUI-005 (REQ-BO-007): sin el segundo factor no se alcanza ninguna pant
   await fillCredentials(page, who)
   await expect(page.locator('#login-code')).toBeVisible()
   // Contraseña correcta y segundo factor pendiente: ni navegación ni inventario, tampoco forzando la URL.
-  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toHaveCount(0)
   await page.goto('/centros')
   await expect(page).toHaveURL(/\/entrar/)
   expect((await api(page, 'GET', '/tenants')).status).not.toBe(200)
@@ -38,7 +38,7 @@ test('CA-BOUI-005 (REQ-BO-007): sin el segundo factor no se alcanza ninguna pant
   await page.locator('#login-code').fill(await nextCode(who.totp_secret!))
   await page.getByRole('button', { name: 'Verificar' }).click()
   await expect(page).toHaveURL(/\/centros/)
-  await expect(page.getByRole('navigation')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible()
 })
 
 test('CA-BOUI-007 (REQ-BO-007): al cerrar sesión o perderla se vuelve al acceso y la cookie deja de valer', async ({
@@ -71,8 +71,9 @@ test('CA-BOUI-007 (REQ-BO-007): al cerrar sesión o perderla se vuelve al acceso
 
   // Sesión perdida (caducada) sin cerrar: la siguiente navegación lleva al acceso.
   await signIn(page, who)
+  // Con la tabla ya pintada no queda ninguna petición en vuelo: una respuesta tardía volvería a fijar la cookie.
+  await expect(page.getByRole('table')).toBeVisible()
   await context.clearCookies()
-  await page.getByRole('navigation').getByRole('link', { name: 'Centros' }).click()
   await page.reload()
   await expect(page).toHaveURL(/\/entrar/)
 })

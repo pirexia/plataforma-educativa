@@ -6,7 +6,7 @@ test('CA-BOUI-010 (REQ-BO-007): soporte no ve el alta, la URL lleva a «sin acce
 }) => {
   await signIn(page, account('soporte'))
 
-  const nav = page.getByRole('navigation')
+  const nav = page.getByRole('navigation', { name: 'Navegación principal' })
 
   await expect(nav.getByRole('link', { name: 'Centros' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Alta de centro' })).toHaveCount(0)
