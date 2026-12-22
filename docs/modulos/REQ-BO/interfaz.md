@@ -3,7 +3,7 @@
 | Campo | Valor |
 |-------|-------|
 | Paso | `1.6f` de `PLAN-IMPLEMENTACION.md` (añadido el 2026-12-12 por decisión del usuario) |
-| Estado | **APROBADA por el usuario el 2026-12-14**, con las diez `OPEN-BO-UI-NN` de §8 resueltas en su opción A (recomendada). `OPEN-BO-UI-01` exige ADR antes de `1.6f-a` |
+| Estado | **APROBADA por el usuario el 2026-12-14**, con las diez `OPEN-BO-UI-NN` de §8 resueltas en su opción A (recomendada). `OPEN-BO-UI-01` resuelta por `ADR-096` (`ACEPTADA`, 2026-12-22) |
 | Requisitos | `REQ-BO-001`, `-002`, `-004` (reducido), `-005` (puntos 1-2), `-006` (reducido), `-007`. Los mismos que `1.6`-`1.6e`; **esta especificación no añade requisitos funcionales** |
 | Depende de | API `/api/platform/v1` de `1.6`-`1.6e` (**implementada**, 53 rutas en `apps/api/app/Modules/Backoffice/Http/routes.php`); `ADR-046 §4.1` y `§4.6`; `ADR-088` (**PROPUESTA**, ver §2.4); `ADR-052`/`ADR-064` y `docs/design-system.md §22`; `ADR-054` (tablas); `ADR-025`/`ADR-038` |
 | **Clasificación del paso** | **crítico** (§7) |
@@ -97,13 +97,13 @@ Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), compr
 
 | Pieza de `apps/web` | Uso en el backoffice |
 |---|---|
-| `src/components/ui/*` (16 componentes vendorizados, `components.json` estilo `reka-nova`) | Mismos componentes. **Mecanismo: `OPEN-BO-UI-01`** |
+| `src/components/ui/*` (15 componentes vendorizados, `components.json` estilo `reka-nova`) | Mismos componentes. **Mecanismo: `ADR-096`** (copia verificada en el CI; la lista cerrada de rutas copiadas es la del ADR, que amplía esta tabla) |
 | `src/data-table/` (TanStack, modos página y cursor, `ADR-054`) | Ídem. El backoffice usa página (`/tenants`, `/admins`, `/ip-allowlist`, `/dual-authorizations`, `/feature-flags`) y cursor (`/admin-action-logs`, `/lifecycle-events`, `/failed-jobs`) |
 | `src/api/client.ts` (`apiFetch`, lectura de `XSRF-TOKEN`, `X-XSRF-TOKEN` en métodos no seguros, `credentials: 'include'`) | **Patrón**, no el fichero: el manejo de `401`/`403` de `apps/web` (`redirectToSessionWall`) es del tenant. El cliente del backoffice se escribe propio |
 | Tokens de `ADR-052` y reglas de `design-system.md §22` | Mismos tokens y reglas; **sin** capa de marca por tenant (`useTenantBranding` no aplica) |
 | `apps/web/src/i18n` | Mismo mecanismo (vue-i18n, códigos `es`/`en`/`de`/`fr`); claves propias. Correspondencia `platform_admins.locale` (`es-ES`…) → código de la SPA en un único sitio |
 
-> **Lo que `ADR-046` no decide**: dice que no se comparte *bundle*, pero no si el código fuente se comparte por copia o por paquete. Es una decisión estructural del monorepo (hoy no hay `package.json` raíz, ni *workspaces*, ni `packages/`) y afecta a `ADR-052` (fuente única del *design system*). **Propongo que salga un ADR** tras resolver `OPEN-BO-UI-01`.
+> **Lo que `ADR-046` no decide**: dice que no se comparte *bundle*, pero no si el código fuente se comparte por copia o por paquete. Es una decisión estructural del monorepo (hoy no hay `package.json` raíz, ni *workspaces*, ni `packages/`) y afecta a `ADR-052` (fuente única del *design system*). Resuelto por `ADR-096` (`ACEPTADA`, 2026-12-22).
 
 ### 2.3 Enrutado de Traefik para la raíz de `panel.<dominio>`
 
@@ -150,6 +150,8 @@ Política propuesta para la SPA del backoffice (el valor exacto se valida en la 
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 | `Cache-Control` | `index.html` sin caché; activos con *hash*, inmutables |
+
+**Pendiente para `1.6f-a`** (`ADR-096`, visto en el paquete `reka-ui` 2.11.0, no en navegador): el `Select` copiado inserta un `<style>` en línea que `style-src 'self'` bloquea; se resuelve con el *hash* de ese estilo o sin `Select`, nunca con `'unsafe-inline'`.
 
 En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En desarrollo y E2E, si la API va en otro puerto (§5.1), el `connect-src` de **desarrollo** incluye ese origen; la política de producción no cambia.
 
@@ -295,7 +297,7 @@ No hay matriz nueva: la UI aplica la de `permisos.md §4` sin cambiarla. Cada ac
 
 ## 8. Preguntas abiertas
 
-> **Resueltas el 2026-12-14**: el usuario aprobó la opción A (recomendada) de `OPEN-BO-UI-01` a `-10`. Las demás opciones quedan como registro. Pendiente derivado: ADR de reutilización de componentes (`OPEN-BO-UI-01`), a cargo de `architect` antes del primer tramo de `1.6f-a`.
+> **Resueltas el 2026-12-14**: el usuario aprobó la opción A (recomendada) de `OPEN-BO-UI-01` a `-10`. Las demás opciones quedan como registro. El ADR derivado de `OPEN-BO-UI-01` es `ADR-096` (`ACEPTADA`, 2026-12-22).
 
 Opción recomendada, la primera. No se resuelve ninguna aquí.
 

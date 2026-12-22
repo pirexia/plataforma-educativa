@@ -1,6 +1,6 @@
 # ADR-096 · Código de interfaz compartido entre `apps/web` y `apps/backoffice`: copia sincronizada y verificada en el CI
 
-**Estado**: **PROPUESTA** (2026-12-22, `architect`). El usuario aprobó el 2026-12-14 la opción A de `OPEN-BO-UI-01`; este ADR la confirma y concreta. Falta su visto bueno a las concreciones de §Decisión.
+**Estado**: **ACEPTADA** (2026-12-22, el usuario: opción A, «copia verificada en CI», con los colores neutros del punto 6 de §Decisión). Redactado por `architect`; confirma y concreta la opción A de `OPEN-BO-UI-01` aprobada el 2026-12-14.
 **Fecha**: 2026-12-22
 **Resuelve**: `OPEN-BO-UI-01` (`docs/modulos/REQ-BO/interfaz.md §8`) y la decisión que `ADR-052 §5` aplazó a «ADR propio al abrir la SPA del backoffice».
 **Se apoya en**: `ADR-023`, `ADR-046 §4.1` (SPA propia, sin *bundle* común), `ADR-052`, `ADR-054`, `ADR-064`, `ADR-090`. No sustituye a ninguno.
