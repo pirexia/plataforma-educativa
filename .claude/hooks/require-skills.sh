@@ -37,11 +37,16 @@ case "$(field '.hook_event_name')" in
   *) exit 0 ;;
 esac
 
-[[ "$(field '.tool_name')" == "Bash" && -z "$(field '.agent_id')" ]] || exit 0
+[ -z "$(field '.agent_id')" ] || exit 0
+tool="$(field '.tool_name')"
 command="$(field '.tool_input.command')"
+# Une las continuaciones de línea (barra invertida + salto de línea).
+bs=$'\\\n'
+command="${command//"$bs"/ }"
 
 # Solo cuenta el comando en posición de orden (inicio de línea o tras ; && || | $( ), no citado como texto.
-start='(^|[;&|(])[[:space:]]*'
+# Admite delante if/then/do/!, env, timeout N y asignaciones VAR=valor.
+start='(^|[;&|(])[[:space:]]*((if|then|do|else|while|!|time|env|timeout [0-9]+[smh]?|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*'
 has() { printf '%s\n' "$command" | grep -qE -- "$start$1"; }
 
 require() {
@@ -50,14 +55,25 @@ require() {
   exit 2
 }
 
-if has 'gh pr create' || has 'gh api [^;&|]*repos/[^ ]+/[^ ]+/pulls([[:space:]]+[^;&|]*)?[[:space:]](-f|-F|--field|--raw-field|--input)' ||
+gh='gh( (-R|--repo) [^ ]+)?'
+if [ "$tool" = "mcp__github__create_pull_request" ]; then
+  require pr-check "abrir un PR"
+elif [ "$tool" = "mcp__github__merge_pull_request" ]; then
+  require espera-ci "mezclar un PR"
+fi
+[ "$tool" = "Bash" ] || exit 0
+
+# `--help` no hace nada; `--merge` es la mezcla manual de reconciliación, fuera de espera-ci (RUNBOOK §3c.2).
+if { has "$gh pr create" && ! has "$gh pr create [^;&|]*--help"; } ||
+  has 'gh api [^;&|]*repos/[^ ]+/[^ ]+/pulls([[:space:]]+[^;&|]*)?[[:space:]](-f|-F|--field|--raw-field|--input)' ||
   has 'gh api [^;&|]*(-X|--method)[ =]?POST [^;&|]*repos/[^ ]+/[^ ]+/pulls([[:space:]]|$)'; then
   require pr-check "abrir un PR"
 fi
-if has 'gh pr merge' || { has 'gh api [^;&|]*pulls/[^ /]+/merge' && has 'gh api [^;&|]*(-X|--method)[ =]?PUT'; }; then
+if { has "$gh pr merge" && ! has "$gh pr merge [^;&|]*--(merge|help)([[:space:]]|$)"; } ||
+  { has 'gh api [^;&|]*pulls/[^ /]+/merge' && has 'gh api [^;&|]*(-X|--method)[ =]?PUT' && ! has 'gh api [^;&|]*merge_method=merge'; }; then
   require espera-ci "mezclar un PR"
 fi
-if has 'npm (--prefix [^ ]+ )?run test:e2e:real'; then
+if has 'npm (--prefix [^ ]+ )?run test:e2e:real' || has '((bash|sh) )?[^ ;&|=]*e2e-real[^ ;&|]*\.sh'; then
   require espera-e2e "lanzar el E2E real"
 fi
 exit 0

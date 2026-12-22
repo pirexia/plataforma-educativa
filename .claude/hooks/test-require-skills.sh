@@ -49,5 +49,17 @@ check "compact olvida" 0 "$(start_in compact)"
 check "... vuelve a exigir" 2 "$(bash_in "$create")"
 check "entrada vacía deja pasar" 0 ''
 
+for c in 'E2E_ONLY=core npm run test:e2e:real' 'CONTAINER_RUNTIME=docker npm run test:e2e:real:alum' 'timeout 600 npm run test:e2e:real' 'bash scripts/e2e-real-api.sh'; do
+  check "E2E sin skill: $c" 2 "$(bash_in "$c" s3)"
+done
+check "GH_TOKEN delante" 2 "$(bash_in 'GH_TOKEN=x gh pr create' s3)"
+check "if gh pr merge" 2 "$(bash_in 'if gh pr merge 1 --squash; then :; fi' s3)"
+check "gh -R" 2 "$(bash_in 'gh -R o/r pr merge 1 --squash' s3)"
+check "continuación de línea" 2 "$(bash_in $'gh api repos/o/r/pulls \\\n  -f title=x' s3)"
+check "mezcla manual --merge" 0 "$(bash_in 'gh pr merge 1 --merge' s3)"
+check "gh pr merge --help" 0 "$(bash_in 'gh pr merge --help' s3)"
+check "MCP crear PR" 2 '{"hook_event_name":"PreToolUse","session_id":"s3","tool_name":"mcp__github__create_pull_request","tool_input":{}}'
+check "MCP mezclar PR" 2 '{"hook_event_name":"PreToolUse","session_id":"s3","tool_name":"mcp__github__merge_pull_request","tool_input":{}}'
+
 echo "$ok pasan, $fail fallan"
 [ "$fail" -eq 0 ]

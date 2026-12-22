@@ -52,7 +52,7 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 
 ## 2. Modelos y agentes
 
-**Asignación de modelos y agentes: skill `asignacion-de-modelos`** (tablas tarea→modelo y agente→modelo, herencia en `fork`/`general-purpose`/`Plan`): **cárgala antes de elegir agente o modelo al delegar**. **Ahorro de cuota, tramos, revisiones, métricas y caché de prompt: skill `ahorro-de-cuota`**: cárgala al planificar un paso, lanzar un `implementer` o programar una espera. Reglas que rigen aunque no se carguen:
+**Asignación de modelos y agentes: skill `asignacion-de-modelos`** (tablas tarea→modelo y agente→modelo, herencia en `fork`/`general-purpose`/`Plan`): **consúltala antes de elegir agente o modelo al delegar** (se importa abajo). **Ahorro de cuota, tramos, revisiones, métricas y caché de prompt: skill `ahorro-de-cuota`**: también importada; rige al planificar un paso, lanzar un `implementer` o programar una espera. Lo esencial:
 
 **Carga de skills (norma del usuario, 2026-12-22: es muy importante que se carguen).**
 
@@ -66,7 +66,7 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 | Acción | Skill |
 |---|---|
 | Abrir un PR | `pr-check` |
-| Esperar el CI y mezclar un PR | `espera-ci` |
+| Esperar el CI y mezclar un PR (las mezclas manuales con `--merge` de `RUNBOOK.md §3c` no usan la skill) | `espera-ci` |
 | Lanzar el E2E real | `espera-e2e` |
 | Revisar con Codex | `revision-con-codex` |
 | Consultar Nemotron o Copilot | `consulta-nemotron` |
