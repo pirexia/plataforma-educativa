@@ -271,7 +271,7 @@ systemctl --user daemon-reload
 systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service
 ```
 
-**Volver al digest anterior de una imagen de terceros**: el digest vive en las unidades del repositorio y en `install-lib.sh`, no en el *tag*. Se ejecuta `install.sh` desde un *checkout* del commit anterior (`git checkout <sha>` y `./infra/install.sh sha-<7> --user`, con las opciones habituales), `daemon-reload` y `restart` de la unidad afectada (`redis.service`, `postgres.service` o `traefik.service`). **No ensayado todavía en el servidor.**
+**Volver al digest anterior de una imagen de terceros**: el digest vive en el repositorio (PostgreSQL y Redis en sus unidades Quadlet; Traefik en `install-lib.sh`), no en el *tag*. Se ejecuta `install.sh` desde un *checkout* del commit anterior (`git checkout <sha>` y `./infra/install.sh sha-<7> --user`, con las opciones habituales), `daemon-reload` y `restart` de la unidad afectada (`redis.service`, `postgres.service` o `traefik.service`). **No ensayado todavía en el servidor.**
 
 **Módulo `acad` (`1.11-b`)**: se revierte con la imagen anterior; sus migraciones **no** se revierten (aditivas; la versión anterior no usa las tablas y su `down()` borraría datos de estructura). El siguiente `platform:sync-registry` de la versión anterior marca `acad` y sus permisos con `retired_at` (concesiones inertes). Detalle en `SYSADMIN.md §2g` y `docs/modulos/REQ-ACAD/operacion.md §9`.
 
