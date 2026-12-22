@@ -505,7 +505,7 @@ function completeFakeGoogleFlow(string $authorizationUrl, string $sessionCookie,
 
 /**
  * Los tests de SSO (`tests/Feature/Auth`) descargan de verdad el emisor
- * simulado que sirve la propia API en `localhost:8000` (`operacion.md
+ * simulado que sirve la propia API en `127.0.0.1:8000` (`operacion.md
  * §F.10`). Si ese servidor no está en marcha (contenedor `plataforma-api`
  * parado), el alta del proveedor falla con un 422 que no dice la causa.
  * Se comprueba una vez por proceso y se falla con el motivo y el remedio.
@@ -522,7 +522,7 @@ function requireSsoSimulator(): void
 
     if ($handle === false) {
         throw new RuntimeException(
-            'El simulador SSO no responde en localhost:8000: los tests de OIDC y SAML lo necesitan. '
+            'El simulador SSO no responde en 127.0.0.1:8000: los tests de OIDC y SAML lo necesitan. '
             .'Arranca la API (`$CONTAINER_RUNTIME start plataforma-api`, por defecto podman) y repite.'
         );
     }
@@ -532,12 +532,17 @@ function requireSsoSimulator(): void
 }
 
 /**
+ * IP literal y no `localhost` (#814, #866): `SsrfSafeFetcher` resuelve los
+ * nombres con `dns_get_record()`, que consulta al servidor DNS y no lee
+ * `/etc/hosts`; si ese DNS no contesta por `localhost`, el alta del
+ * proveedor da un 422 que no depende de lo que se está probando.
+ *
  * REQ-AUTH-004 (1.4b). La URL de descubrimiento del emisor OIDC
  * simulado (`operacion.md §F.10`), alcanzable desde dentro del propio
  * contenedor de la API. Constante global de test: la usan varios
  * ficheros de `tests/Feature/Auth`.
  */
-const OIDC_DISCOVERY_URL = 'http://localhost:8000/api/_sso-simulator/.well-known/openid-configuration';
+const OIDC_DISCOVERY_URL = 'http://127.0.0.1:8000/api/_sso-simulator/.well-known/openid-configuration';
 
 /**
  * REQ-AUTH-004 (1.4b), operacion.md §F.10. Da de alta y activa un
@@ -562,7 +567,7 @@ function createActiveOidcProvider(string $slug, User $admin, array $overrides = 
         // 1.4c y sin valor por defecto en la API.
         'protocol' => 'oidc',
         'display_name' => 'Proveedor OIDC de prueba',
-        'discovery_url' => 'http://localhost:8000/api/_sso-simulator/.well-known/openid-configuration',
+        'discovery_url' => OIDC_DISCOVERY_URL,
         'client_id' => 'test-client-'.Str::random(8),
         'provisioning_mode' => 'emparejamiento',
     ], $overrides);
@@ -726,7 +731,7 @@ function loginWithFakeGoogleFor(string $slug, array $claims): string
  * local/testing (phpunit.xml) afloja la guarda de esquema para permitir
  * `http` sobre este host.
  */
-const SAML_FAKE_IDP_METADATA_URL = 'http://localhost:8000/api/_sso-simulator/saml/metadata';
+const SAML_FAKE_IDP_METADATA_URL = 'http://127.0.0.1:8000/api/_sso-simulator/saml/metadata';
 
 /**
  * La URL de SSO del IdP SAML simulado, sin *query*
@@ -734,7 +739,7 @@ const SAML_FAKE_IDP_METADATA_URL = 'http://localhost:8000/api/_sso-simulator/sam
  * con el `SAMLRequest` real (de `beginSamlFlow()`) más los parámetros de
  * `operacion.md §G.10.2` que fuerzan una aserción rota.
  */
-const SAML_FAKE_IDP_SSO_URL = 'http://localhost:8000/api/_sso-simulator/saml/sso';
+const SAML_FAKE_IDP_SSO_URL = 'http://127.0.0.1:8000/api/_sso-simulator/saml/sso';
 
 /**
  * REQ-AUTH-004 (1.4c), operacion.md §G.10. Da de alta y activa un
