@@ -81,8 +81,8 @@ apps/backoffice/
 │   ├── main.ts · App.vue · router/ (guardas: sesión, MFA, capacidad)
 │   ├── api/            client.ts (CSRF, 401, 403 reauth, Idempotency-Key), recursos tipados por área
 │   ├── session/        estado de sesión (/me), diálogo de reautenticación (P-06)
-│   ├── components/ui/  componentes shadcn-vue (origen: OPEN-BO-UI-01)
-│   ├── data-table/     componente de tablas (origen: OPEN-BO-UI-01)
+│   ├── components/ui/  componentes shadcn-vue (copia verificada, ADR-096)
+│   ├── data-table/     componente de tablas (copia verificada, ADR-096)
 │   ├── i18n/           index.ts + locales/{es,en,de,fr}.json
 │   ├── areas/          auth · tenants · dual-auth · modules · health · metrics · flags · admins · ip-allowlist · audit
 │   └── style.css       tokens de ADR-052 (sin tema por tenant: no hay tenant)
@@ -91,7 +91,7 @@ infra/containers/backoffice/ Containerfile (etapas dev/build/prod) · nginx.conf
 infra/quadlet/backoffice.container   router Traefik de `/` (§2.3)
 ```
 
-Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), comprobado por regla de ESLint o test de arquitectura en `apps/backoffice` (`CA-BOUI-002`); y **ningún `import` de `apps/backoffice` en `apps/web`**. Lo que se reutilice entra por el mecanismo que decida `OPEN-BO-UI-01`.
+Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), comprobado por regla de ESLint o test de arquitectura en `apps/backoffice` (`CA-BOUI-002`); y **ningún `import` de `apps/backoffice` en `apps/web`**. Lo que se reutilice entra por la copia verificada de `ADR-096`.
 
 ### 2.2 Qué se reutiliza de `apps/web` y cómo
 
@@ -170,7 +170,7 @@ Cada entrega ≤ 3 tramos de `implementer` (`CLAUDE.md §2` punto 6), con su E2E
 
 | Entrega | Contenido | Tramos estimados |
 |---|---|---|
-| **`1.6f-a`** · Chasis de la SPA, despliegue y acceso | Andamiaje de `apps/backoffice` (Vite, Tailwind, componentes por `OPEN-BO-UI-01`, i18n, cliente HTTP de §2.4); contenedor de estáticos, *router* T-1..T-5 y cabeceras/CSP; servicio de desarrollo y E2E (§5.1) y semilla de plataforma (`OPEN-BO-UI-04`); P-01 a P-07; **P-10** (inventario, solo lectura) y **P-11** (alta de centro, que es el camino para crear los centros de staging sin `bo:create-admin`). Resolución de H-1 si `OPEN-BO-UI-02` = A | 3 |
+| **`1.6f-a`** · Chasis de la SPA, despliegue y acceso | Andamiaje de `apps/backoffice` (Vite, Tailwind, componentes según `ADR-096`, i18n, cliente HTTP de §2.4); contenedor de estáticos, *router* T-1..T-5 y cabeceras/CSP; servicio de desarrollo y E2E (§5.1) y semilla de plataforma (`OPEN-BO-UI-04`); P-01 a P-07; **P-10** (inventario, solo lectura) y **P-11** (alta de centro, que es el camino para crear los centros de staging sin `bo:create-admin`). Resolución de H-1 si `OPEN-BO-UI-02` = A | 3 |
 | **`1.6f-b`** · Ciclo de vida y doble autorización | P-12 a P-16 y P-20 | 2-3 |
 | **`1.6f-c`** · Módulos, salud y métricas | P-30 a P-32, P-40 a P-42 | 3 |
 | **`1.6f-d`** · *Flags* y administración de plataforma | P-50 a P-53, P-60 a P-62 | 3 |
@@ -301,7 +301,7 @@ No hay matriz nueva: la UI aplica la de `permisos.md §4` sin cambiarla. Cada ac
 
 Opción recomendada, la primera. No se resuelve ninguna aquí.
 
-- **`OPEN-BO-UI-01` · Cómo reutilizar componentes de `apps/web` sin compartir *bundle*.** **Arquitectónica: propongo ADR.**
+- **`OPEN-BO-UI-01` · Cómo reutilizar componentes de `apps/web` sin compartir *bundle*.** **Resuelta: `ADR-096`, opción A.**
   - **A (recomendada)** · Copia vendorizada en `apps/backoffice/src/components/ui` y `src/data-table`, como ya hace shadcn-vue, con un test que compare los ficheros copiados con su origen y avise de la deriva. Sin herramientas nuevas en el monorepo.
   - B · Paquete compartido (`packages/ui`) con *workspaces* npm. Fuente única, pero cambia la estructura del monorepo, el `Containerfile` y el CI de `apps/web`.
   - C · Copia sin test de deriva.
