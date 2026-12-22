@@ -8,10 +8,12 @@ use App\Modules\Alum\Domain\EnrollmentVeto;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\EnrollmentVetoFailure;
+use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,8 +22,9 @@ use Illuminate\Support\Facades\DB;
  * (`GroupChange`). Sin grupo de destino, sin tramo o sin regla no hay control. Las excepciones son de `1.18-a2`.
  *
  * Serialización por grupo: `pg_advisory_xact_lock` dentro de la transacción de `alum`, último bloqueo antes de contar; el
- * recuento va en una sentencia posterior (ve lo que confirmó quien lo retenía). Cuenta las matrículas activas **a la fecha de
- * fin del curso**, para incluir las de `enrolled_on` futuro (`CA-INF-016`). El error no lleva datos de alumnos.
+ * recuento va en una sentencia posterior (ve lo que confirmó quien lo retenía). Cuenta las plazas ocupadas
+ * (`EnrollmentRoster::occupancyOfGroup()`): también las de `enrolled_on` futuro (`CA-INF-016`) y las bajas fechadas a futuro
+ * (`CA-INF-018`). El error no lleva datos de alumnos.
  */
 final class InfantRatioEnrollmentVeto implements EnrollmentVeto
 {
@@ -68,7 +71,8 @@ final class InfantRatioEnrollmentVeto implements EnrollmentVeto
         $tenantId = app(TenantContext::class)->tenantId();
         DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["inf-ratio:{$tenantId}:{$groupId}"]);
 
-        $occupancy = count(app(EnrollmentRoster::class)->activeEnrollmentsOfGroup($groupId, $year->endsOn));
+        $today = CarbonImmutable::now(app(TenantSettingsReader::class)->timezone())->startOfDay();
+        $occupancy = app(EnrollmentRoster::class)->occupancyOfGroup($groupId, $today);
 
         if ($occupancy < (int) $max) {
             return null;

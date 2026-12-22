@@ -18,7 +18,7 @@ return new class extends Migration
     {
         TenantMigration::tenantTable('infant_groups', function (Blueprint $table): void {
             $table->ulid('public_id')->unique();
-            TenantMigration::tenantForeignId($table, 'academic_year_id', 'academic_years');
+            TenantMigration::tenantForeignId($table, 'academic_year_id', 'academic_years', null, false);
             $table->foreignId('group_id');
             $table->text('age_band');
 

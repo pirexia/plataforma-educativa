@@ -36,6 +36,8 @@ Recurso `InfantCycleLevel`: `public_id`, `academic_year {public_id, code}`, `edu
 
 ### 1.2 Tramo de cada grupo
 
+> En `-a1` el `409 inf.conflict.age_band_in_use` aún no se emite: llega con `1.18-b`, cuando existan datos que dependan del tramo.
+
 | Verbo y ruta | Permiso · ámbito | Cuerpo / parámetros | Respuesta | Errores propios |
 |--------------|------------------|---------------------|-----------|-----------------|
 | `GET /infant-groups` | `ciclo_infantil.leer` · `todos` | `academic_year` (obligatorio), `age_band` | `200` sin paginar | — |
@@ -59,7 +61,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 #### `GET /infant-ratio-status`
 - **Permiso**: `ciclo_infantil.leer` · `todos`
 - **Parámetros**: `academic_year` (obligatorio), `date` (opcional, por defecto hoy en la zona del centro; no futura).
-- **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments` (a la fecha pedida), `total_active_enrollments` (todas las activas del curso), `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`; desde `-a2`, más las excepciones consumidas por matrículas activas, `OPEN-INF-32` = A), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`), calculado con `total_active_enrollments` (`OPEN-INF-29` = A). Más el estado de la autorización vigente (`§1.7`) en `authorization_state`.
+- **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments` (a la fecha pedida), `total_active_enrollments` (plazas ocupadas en el curso: matrículas activas más bajas fechadas a futuro, `CA-INF-018`), `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`; desde `-a2`, más las excepciones consumidas por matrículas activas, `OPEN-INF-32` = A), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`), calculado con `total_active_enrollments` (`OPEN-INF-29` = A). Más el estado de la autorización vigente (`§1.7`) en `authorization_state`. Hasta `-a2`, `open_exceptions` vale `0` y `authorization_state` vale `null`.
 - Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`. Este recuento es a la fecha pedida; el veto cuenta todas las activas del curso (`funcional.md §13.1.2`, punto 3), que es lo que devuelve `total_active_enrollments`.
 - **Errores**: `404` (curso inexistente o ilegible); `422 inf.validation.date_in_future` (fecha futura o mal formada).
 

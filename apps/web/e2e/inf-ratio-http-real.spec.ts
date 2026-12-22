@@ -178,7 +178,15 @@ test.describe('CA-INF-085..089 (REQ-INF-001): ratio del primer ciclo por HTTP re
     await band(banded)
     await rule(1)
 
-    await enrolled(courseId, banded, `Primero${label}`)
+    const first = await enrolled(courseId, banded, `Primero${label}`)
+
+    // CA-INF-018: una baja fechada a futuro sigue ocupando la plaza hasta ese día.
+    await secretaria.json('POST', `enrollments/${first}/withdrawal`, 200, {
+      withdrawn_on: new Date(Math.max(Date.now(), Date.parse(year.startsOn)) + 30 * 864e5)
+        .toISOString()
+        .slice(0, 10),
+      withdrawal_reason: 'traslado',
+    })
 
     const second = await enrollment(courseId, banded, `Segundo${label}`)
     const params = await expectRatioExceeded(second.response)

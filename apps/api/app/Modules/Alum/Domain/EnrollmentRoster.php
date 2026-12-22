@@ -20,6 +20,13 @@ interface EnrollmentRoster
     public function activeEnrollmentsOfGroup(int $groupId, CarbonImmutable $date): array;
 
     /**
+     * REQ-INF (1.18-a1, `RN-INF-06`; decisión del 2026-12-22): alumnos que **ocupan plaza** en el grupo. Cuentan las
+     * matrículas `activa`, sea cual sea su `enrolled_on`, y las `baja` cuya `withdrawn_on` es posterior a `$today` (fecha
+     * civil del centro): ese alumno sigue asistiendo hasta entonces. Cada alumno cuenta una vez. Falla en cerrado como el resto.
+     */
+    public function occupancyOfGroup(int $groupId, CarbonImmutable $today): int;
+
+    /**
      * REQ-ACAD/asistencia.md §8.2 (1.13-a2, ampliación aprobada el 2026-12-15): las matrículas **vivas** del centro de esos ids
      * internos, de **cualquier estado** (una dada de baja o de otro grupo se resuelve igual: su marca vive en un pase
      * antiguo). Un alumno borrado lógicamente no aparece. Una consulta por lote. Falla en cerrado: módulo `alum` no

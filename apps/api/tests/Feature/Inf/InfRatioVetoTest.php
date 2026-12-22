@@ -116,6 +116,27 @@ test('CA-INF-016: una matrícula con fecha futura ya ocupa la plaza', function (
     infTryEnroll($s, $s['groupA'], 'Hoy')->assertStatus(409)->assertJsonPath('errors.group.0.code', 'inf.conflict.ratio_exceeded');
 });
 
+test('CA-INF-018: una baja fechada a futuro ocupa la plaza hasta ese día', function (): void {
+    $s = infFullGroup('inf-ratio-leaving');
+    $first = Inf::send($s, 'GET', "/enrollments?academic_year={$s['year']->public_id}&group={$s['groupA']}")->assertOk()->json('data.0.public_id');
+    $leaving = now()->addDays(30)->toDateString();
+
+    Inf::send($s, 'POST', "/enrollments/{$first}/withdrawal", ['withdrawn_on' => $leaving, 'withdrawal_reason' => 'traslado'])->assertOk();
+
+    infTryEnroll($s, $s['groupA'], 'Segundo')->assertStatus(409)->assertJsonPath('errors.group.0.code', 'inf.conflict.ratio_exceeded');
+    expect(Inf::send($s, 'GET', "/infant-ratio-status?academic_year={$s['year']->public_id}")->assertOk()->json('data.0.total_active_enrollments'))->toBe(1);
+});
+
+test('CA-INF-018: una baja con fecha de hoy libera la plaza', function (): void {
+    $s = infFullGroup('inf-ratio-left');
+    $first = Inf::send($s, 'GET', "/enrollments?academic_year={$s['year']->public_id}&group={$s['groupA']}")->assertOk()->json('data.0.public_id');
+
+    Inf::send($s, 'POST', "/enrollments/{$first}/withdrawal", ['withdrawn_on' => now()->toDateString(), 'withdrawal_reason' => 'traslado'])->assertOk();
+
+    infTryEnroll($s, $s['groupA'], 'Segundo')->assertCreated();
+
+});
+
 test('REQ-INF-001: la referencia normativa admite 500 caracteres y no 501', function (): void {
     $s = Inf::world('inf-ratio-ref');
     $body = ['academic_year' => $s['year']->public_id, 'age_band' => '1-2', 'max_students_per_group' => 1];

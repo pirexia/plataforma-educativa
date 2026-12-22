@@ -411,7 +411,7 @@ Cada módulo es una unidad funcional independiente, activable/desactivable por t
 | 5.47 | `REQ-SAAS` | Suscripciones y facturación del SaaS | MUST | 2 | CORE |
 | 5.48 | `REQ-SUP` | Soporte, helpdesk e impersonation | MUST | 2 | CORE |
 | 5.49 | `REQ-OPS` | Operación del servicio y ciclo de vida del dato | SHOULD | 2 | CORE |
-| 5.50 | `REQ-INF` | Primer ciclo de Educación Infantil (0-3) | MUST | 1 | ACAD, CALIF, ALUM, FIN |
+| 5.50 | `REQ-INF` | Primer ciclo de Educación Infantil (0-3) | MUST | 1 | CURSO, ACAD, ALUM, FAM-UNIT |
 | 5.51 | `REQ-BO` | Backoffice de Super Administrador | MUST | 1 | CORE |
 | 5.52 | `REQ-BKP` | Copias de seguridad y recuperación | MUST | 1 | CORE, BO |
 

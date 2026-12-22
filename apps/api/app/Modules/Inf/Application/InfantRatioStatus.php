@@ -69,7 +69,7 @@ final class InfantRatioStatus
     private function row(GroupSummary $group, ?string $band, array $maximums, AcademicYearSummary $year, CarbonImmutable $date): array
     {
         $max = $band !== null && isset($maximums[$band]) ? (int) $maximums[$band] : null;
-        $total = count($this->roster->activeEnrollmentsOfGroup($group->id, $year->endsOn));
+        $total = $this->roster->occupancyOfGroup($group->id, CarbonImmutable::now($this->settings->timezone())->startOfDay());
         $openExceptions = 0;
         $capacity = $max === null ? null : $max + $openExceptions;
 

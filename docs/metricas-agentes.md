@@ -387,6 +387,15 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
 | Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
 | Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
+| 1.18-a1 | explorer | briefing T1 | 91502 | 24 | 1.4 | 3812 | sin Nemotron (nube) |
+| 1.18-a1 | implementer | T1 contratos | 132240 | 14 | 27.6 | 9445 |  |
+| 1.18-a1 | explorer | briefing T2 | 103701 | 29 | 1.7 | 3575 |  |
+| 1.18-a1 | implementer | T2 módulo | 325595 | 51 | 39.2 | 6384 |  |
+| 1.18-a1 | implementer | T3 ratio y E2E (sin briefing) | 257320 | 38 | 17.9 | 6771 | 9 sabotajes; comparar con T2 |
+| 1.18-a1 | security-reviewer (sonnet) | ronda única | 163360 | 14 | 1.3 | 11668 | sin Codex; 2 Medios, 1 Baja |
+| 1.18-a1 | db-reviewer (sonnet) | ronda única | 137595 | 12 | 1.3 | 11466 | sin Codex; 4 Bajos (#940) |
+| 1.18-a1 | doc-precheck | ronda 1 | 92450 | 11 | 1.0 | 8404 | sin Nemotron |
+| 1.18-a1 | doc-reviewer (sonnet) | ronda 1 | 212410 | 17 | 1.0 | 12494 | 1 Media, 6 Bajas |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
