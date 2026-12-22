@@ -177,5 +177,9 @@ return [
         'enrollments' => 'matrículas',
         'group_change_requests' => 'solicitudes de cambio de grupo',
         'attendance_rolls' => 'pases de lista',
+        'evaluation_periods' => 'períodos de evaluación',
+        'grading_scale_assignments' => 'asignaciones de escala',
+        'group_evaluations' => 'evaluaciones de grupo',
+        'grades' => 'calificaciones',
     ],
 ];

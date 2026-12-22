@@ -19,17 +19,22 @@ test('ADR-034 §5 ADR-056: el descriptor de Calif declara su código, la clave d
         ->and($descriptor['depends_on'])->toBe(['curso', 'acad', 'alum']);
 });
 
-test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-a de ámbito todos, sin categoría especial y con su etiqueta traducida', function (): void {
+test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-a con sus ámbitos, sin categoría especial y con su etiqueta traducida', function (): void {
     $permissions = (new CalifServiceProvider(app()))->declaredPermissions();
 
-    expect(array_column($permissions, 'code'))->toBe([
-        'configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar',
-        'evaluacion.crear',
+    expect(array_column($permissions, 'applicable_scopes', 'code'))->toBe([
+        'configuracion_evaluacion.leer' => ['todos'],
+        'configuracion_evaluacion.crear' => ['todos'],
+        'configuracion_evaluacion.actualizar' => ['todos'],
+        'configuracion_evaluacion.eliminar' => ['todos'],
+        'evaluacion.leer' => ['todos', 'grupo'],
+        'evaluacion.crear' => ['todos'],
+        'calificacion.leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
+        'calificacion.actualizar' => ['todos', 'clase'],
     ]);
 
     foreach ($permissions as $permission) {
-        expect($permission['applicable_scopes'])->toBe(['todos'])
-            ->and($permission['is_special_category'])->toBeFalse()
+        expect($permission['is_special_category'])->toBeFalse()
             ->and(trans()->has($permission['resource_label_key']))->toBeTrue($permission['resource_label_key']);
     }
 });

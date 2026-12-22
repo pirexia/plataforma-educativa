@@ -178,5 +178,9 @@ return [
         'enrollments' => 'enrolments',
         'group_change_requests' => 'group change requests',
         'attendance_rolls' => 'roll calls',
+        'evaluation_periods' => 'evaluation periods',
+        'grading_scale_assignments' => 'scale assignments',
+        'group_evaluations' => 'group evaluations',
+        'grades' => 'grades',
     ],
 ];

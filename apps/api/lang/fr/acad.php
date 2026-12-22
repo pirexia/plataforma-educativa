@@ -178,5 +178,9 @@ return [
         'enrollments' => 'inscriptions',
         'group_change_requests' => 'demandes de changement de groupe',
         'attendance_rolls' => 'appels',
+        'evaluation_periods' => 'périodes d’évaluation',
+        'grading_scale_assignments' => 'affectations d’échelle',
+        'group_evaluations' => 'évaluations de groupe',
+        'grades' => 'notes',
     ],
 ];

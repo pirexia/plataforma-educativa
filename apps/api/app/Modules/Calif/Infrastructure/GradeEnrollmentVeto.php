@@ -6,8 +6,7 @@ use App\Modules\Alum\Domain\EnrollmentVeto;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\EnrollmentVetoFailure;
-use App\Support\Tenancy\TenantContext;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Calif\Domain\Models\Grade;
 
 /**
  * REQ-CALIF/funcional.md `RN-CALIF-29`, `CA-CALIF-020`: una matrícula con calificaciones vivas no se anula. Solo el caso
@@ -34,12 +33,9 @@ final class GradeEnrollmentVeto implements EnrollmentVeto
             return null;
         }
 
-        // T2: la tabla `grades` y su modelo llegan con las migraciones; entonces pasa a consultarse por `Grade`.
-        $count = DB::table('grades')
-            ->where('tenant_id', app(TenantContext::class)->tenantId())
+        $count = Grade::query()
             ->where('academic_year_id', $context->academicYearId)
             ->where('enrollment_id', $context->enrollmentId)
-            ->whereNull('deleted_at')
             ->count();
 
         return $count > 0 ? new EnrollmentVetoFailure('grades', $count) : null;

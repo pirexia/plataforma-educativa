@@ -16,6 +16,8 @@ use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
 use App\Modules\Core\Infrastructure\EloquentExportRequestService;
 use App\Modules\Core\Infrastructure\Jobs\GenerateAuditLogExport;
@@ -179,6 +181,25 @@ function scopedResourceMap(): array
                 'Modules/Asistencia/Infrastructure/AttendanceRollGroupDeletionVeto.php',
             ],
         ],
+        // 1.16-a (REQ-CALIF/permisos.md §3.1, ampliación del mapa aprobada con la especificación, `OPEN-CALIF-05`):
+        // `evaluacion.leer` admite `grupo`; `calificacion.leer` y `.actualizar`, `grupo`, `clase` y `unidad_familiar`.
+        // Sancionados: el servicio de ámbito que consultan los resolutores y los vetos (cuentan filas del centro entero,
+        // sin ámbito de actor). Los servicios de T3 y los elementos de `1.16-b` se añaden aquí con su `arch()`.
+        'evaluacion' => [
+            'models' => [GroupEvaluation::class],
+            'files' => [
+                'Modules/Calif/Application/CalifScopeService.php',
+                'Modules/Calif/Infrastructure/GroupEvaluationStructureDeletionVeto.php',
+            ],
+        ],
+        'calificacion' => [
+            'models' => [Grade::class],
+            'files' => [
+                'Modules/Calif/Infrastructure/GradeEnrollmentVeto.php',
+                'Modules/Calif/Infrastructure/GradeGradingScaleVeto.php',
+                'Modules/Calif/Infrastructure/GradeSubjectStructureDeletionVeto.php',
+            ],
+        ],
     ];
 }
 
@@ -250,7 +271,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {

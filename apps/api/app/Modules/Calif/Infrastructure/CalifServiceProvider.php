@@ -2,24 +2,60 @@
 
 namespace App\Modules\Calif\Infrastructure;
 
+use App\Modules\Acad\Domain\AcademicPeriodVetoRegistry;
+use App\Modules\Acad\Domain\GradingScaleVetoRegistry;
+use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
+use App\Modules\Calif\Application\CalifScopeService;
+use App\Modules\Calif\Domain\Models\EvaluationPeriod;
+use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
+use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * ADR-056 §3.5 (generado por `php artisan make:module`): descubierto por ModuleServiceProviderDiscovery, sin registro a
  * mano. Declara el descriptor (no esencial; depende de `curso`, `acad` y `alum`, `OPEN-CALIF-01` = A, funcional.md §8) y
  * los permisos de `permisos.md §2` (`AR-03`, `ADR-034 §5`).
- *
- * De la entrega `1.16-a` faltan aquí `evaluacion.leer`, `calificacion.leer` y `calificacion.actualizar`: admiten ámbitos
- * restringidos y `AR-10` exige, a la vez, su entrada en el mapa cerrado con los modelos y los ficheros sancionados, que
- * llegan con las migraciones y los servicios (tramos T2 y T3).
  */
 class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegistry
 {
+    public function register(): void
+    {
+        // Memoiza por petición (`ADR-044 §4.7`: nunca entre peticiones; el contenedor olvida lo `scoped()`).
+        $this->app->scoped(CalifScopeService::class);
+    }
+
     public function boot(): void
     {
         $this->loadMigrationsFrom(app_path('Modules/Calif/Database/migrations'));
+
+        // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN (datos.md §4).
+        Relation::enforceMorphMap([
+            'evaluation_period' => EvaluationPeriod::class,
+            'grading_scale_assignment' => GradingScaleAssignment::class,
+            'group_evaluation' => GroupEvaluation::class,
+            'grade' => Grade::class,
+        ]);
+
+        // permisos.md §3.1 (`ADR-063 §5.2`): los resolutores los registra el módulo dueño del recurso.
+        $resolvers = $this->app->make(ScopeResolverRegistry::class);
+        $resolvers->register(new CalifGrupoScopeResolver('evaluacion'));
+        $resolvers->register(new CalifGrupoScopeResolver('calificacion'));
+        $resolvers->register(new CalifClaseScopeResolver);
+        $resolvers->register(new CalifUnidadFamiliarScopeResolver);
+
+        // RN-CALIF-14, -17 y -29: vetos sobre la estructura de `acad`.
+        $this->app->make(AcademicPeriodVetoRegistry::class)->register(new EvaluationPeriodAcademicPeriodVeto);
+        $scaleVetoes = $this->app->make(GradingScaleVetoRegistry::class);
+        $scaleVetoes->register(new ScaleAssignmentGradingScaleVeto);
+        $scaleVetoes->register(new GradeGradingScaleVeto);
+        $structureVetoes = $this->app->make(StructureDeletionVetoRegistry::class);
+        $structureVetoes->register(new GroupEvaluationStructureDeletionVeto);
+        $structureVetoes->register(new GradeSubjectStructureDeletionVeto);
 
         // RN-CALIF-29: veto de anulación de matrícula con calificaciones vivas, en el registro único de `alum`.
         $this->app->make(EnrollmentVetoRegistry::class)->register(new GradeEnrollmentVeto);
@@ -38,23 +74,36 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
 
     public function declaredPermissions(): array
     {
-        // permisos.md §2: solo ámbito `todos` explícito (ADR-044 §4.1); ninguno es de categoría especial.
+        // permisos.md §2, entrega `1.16-a` (`evaluacion.aprobar` y `.publicar` son de `1.16-b`). Ámbitos explícitos
+        // (`ADR-044 §4.1`); ninguno es de categoría especial.
         $catalog = [
-            'configuracion_evaluacion' => ['leer', 'crear', 'actualizar', 'eliminar'],
-            'evaluacion' => ['crear'],
+            'configuracion_evaluacion' => [
+                'leer' => ['todos'],
+                'crear' => ['todos'],
+                'actualizar' => ['todos'],
+                'eliminar' => ['todos'],
+            ],
+            'evaluacion' => [
+                'leer' => ['todos', 'grupo'],
+                'crear' => ['todos'],
+            ],
+            'calificacion' => [
+                'leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
+                'actualizar' => ['todos', 'clase'],
+            ],
         ];
 
         $permissions = [];
 
         foreach ($catalog as $resource => $actions) {
-            foreach ($actions as $action) {
+            foreach ($actions as $action => $scopes) {
                 $permissions[] = [
                     'code' => "{$resource}.{$action}",
                     'resource' => $resource,
                     'action' => $action,
                     'is_special_category' => false,
                     'resource_label_key' => "calif.permissions.resources.{$resource}",
-                    'applicable_scopes' => ['todos'],
+                    'applicable_scopes' => $scopes,
                 ];
             }
         }
