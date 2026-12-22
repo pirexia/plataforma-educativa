@@ -753,6 +753,32 @@ test('#902 REQ-BO-001: la misma clave con otro cuerpo responde 409 y no crea el 
     expect(Tenant::query()->where('slug', $other['slug'])->exists())->toBeFalse();
 });
 
+test('REQ-BO-001: un 500 no se guarda con la Idempotency-Key y el reintento con la misma clave crea el centro', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = 'http://'.boPlatformHost().'/api/platform/v1/tenants';
+    $payload = boValidTenantPayload();
+    $key = (string) Str::ulid();
+
+    $fail = true;
+    Tenant::creating(function () use (&$fail): void {
+        if ($fail) {
+            throw new RuntimeException('fallo forzado');
+        }
+    });
+
+    $client->postJson($url, $payload, ['Idempotency-Key' => $key])->assertStatus(500);
+    expect(PlatformIdempotencyKey::query()->where('idempotency_key', $key)->count())->toBe(0);
+
+    $fail = false;
+
+    $client->postJson($url, $payload, ['Idempotency-Key' => $key])
+        ->assertStatus(201)
+        ->assertHeaderMissing('Idempotency-Replayed');
+    expect(Tenant::query()->where('slug', $payload['slug'])->count())->toBe(1);
+});
+
 test('#902 REQ-BO-001: sin reautenticación la clave no se consume (la idempotencia va después)', function (): void {
     [$admin] = boCreateEnrolledAdmin('superadministrador');
     $this->actingAs($admin, 'platform');

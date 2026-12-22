@@ -115,6 +115,14 @@ class RequirePlatformIdempotencyKey
 
     private function store(PlatformIdempotencyKey $record, Response $response): void
     {
+        // El pipeline convierte la excepción en respuesta antes de llegar aquí: un 5xx no es un resultado que reproducir y libera
+        // la clave para el reintento.
+        if ($response->getStatusCode() >= 500) {
+            $record->forceDelete();
+
+            return;
+        }
+
         $content = $response->getContent();
 
         $record->update([
