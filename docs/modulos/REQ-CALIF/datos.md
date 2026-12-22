@@ -1,6 +1,6 @@
 # REQ-CALIF · Modelo de datos
 
-> **Estado**: PROPUESTO (2026-11-12) junto con `funcional.md`. Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
+> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22); §1.5 a §1.7 (`1.16-b`) siguen como propuesta del 2026-11-12. No he comparado columna a columna el código con estas tablas en esta pasada. Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
 
 ## 1. Entidades
 

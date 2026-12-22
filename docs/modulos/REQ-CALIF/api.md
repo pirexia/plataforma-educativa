@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: PROPUESTO (2026-11-12) junto con `funcional.md`. Los *endpoints* de `1.16-c` no se listan (`OPEN-CALIF-12`).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) sigue como propuesta del 2026-11-12. Los de `1.16-c` no se listan (`OPEN-CALIF-12`). No he comprobado esta tabla contra el código endpoint a endpoint en esta pasada.
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 

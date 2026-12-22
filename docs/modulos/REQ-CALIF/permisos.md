@@ -1,6 +1,6 @@
 # REQ-CALIF · Permisos
 
-> **Estado**: PROPUESTO (2026-11-12) junto con `funcional.md`. Ámbitos y siembra son la recomendación de `OPEN-CALIF-05`. La fuente de verdad será `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`); esta tabla es su reflejo previsto.
+> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar (2026-12-22). `evaluacion.aprobar` y `.publicar` son de `1.16-b`. Ámbitos y siembra son la recomendación de `OPEN-CALIF-05`; la fuente de verdad es el código, y esta tabla no se ha vuelto a contrastar con él.
 
 ## 1. Recursos que aporta el módulo
 
