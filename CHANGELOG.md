@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `docs(adr)`: preguntas de `0.10g-a` resueltas [ADR-090]
+
+- El usuario aprueba las resoluciones de `OPEN-090-13` a `-19` (anexo de `ADR-090`, `§6.2`). `OPEN-090-19` queda sin objeto: la rama por defecto es `develop`. Ningún cambio de código ni de CI.
+
+---
+
 ## 2026-12-22 · `docs(adr)`: código de interfaz compartido del backoffice [REQ-BO-007]
 
 - `ADR-096` (`ACEPTADA`) resuelve `OPEN-BO-UI-01`: `apps/backoffice` recibirá una copia de los componentes, la tabla de datos y los tokens de `apps/web`, con un control en el CI que falla si divergen. Colores neutros. Solo documentación; la SPA aún no existe.
