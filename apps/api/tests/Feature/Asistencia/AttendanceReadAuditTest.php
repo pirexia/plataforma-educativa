@@ -4,7 +4,9 @@ use App\Models\AuditLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\AcadApiHelpers as Api;
+use Tests\Support\AlumTestHelpers as Alum;
 use Tests\Support\AsistenciaTestHelpers as Att;
+use Tests\Support\FamUnitTestHelpers as Fam;
 
 // REQ-ACAD-003, asistencia.md §3.7 y §11.2 (decisión del usuario del 2026-12-22), RN-ACAD-194 a -196, CA-ACAD-201 a -207, INV-003,
 // INV-008, INV-015: toda respuesta con marcas de asistencia, o recuentos derivados de ellas, deja filas `read` sin valores antes de salir.
@@ -124,14 +126,22 @@ test('CA-ACAD-205 RN-ACAD-194: corregir un pase deja su lectura sin cambios efec
     $row = readAuditRow($s, 'attendance_roll', $s['con']->public_id, ['purpose' => 'correccion_pase', 'entries' => 2]);
     expect(readAuditRows($s))->toEqual([$row, $row]);
 
+    // Quitar una marca: `entries` es lo que se devuelve, no lo que había. Con una justificada, el 422 dice cuál y también consta.
+    Att::send($s, $s['users']['todos'], 'PUT', $path, ['version' => $version, 'marks' => [$same[0]]])->assertOk()->assertJsonCount(1, 'marks');
+    Att::send($s, $s['users']['todos'], 'POST', '/attendance-justifications', ['enrollment' => $e0, 'from' => '2026-11-03', 'to' => '2026-11-03'])->assertOk();
+    Att::send($s, $s['users']['todos'], 'PUT', $path, ['version' => $version + 1, 'marks' => []])->assertUnprocessable()->assertJsonPath('errors.marks.0.code', 'asistencia.validation.mark_justified');
+    $one = readAuditRow($s, 'attendance_roll', $s['con']->public_id, ['purpose' => 'correccion_pase', 'entries' => 1]);
+    $rows = readAuditRows($s);
+    expect($rows)->toHaveCount(5)->and($rows[2])->toEqual($one)->and($rows[4])->toEqual($one);
+
     // Alta: quien la hace acaba de escribir esas marcas (queda su `created`). Repetir la clave vuelve a leer el pase.
     $body = Att::body($s, '2026-11-05', [0 => 'falta']);
     $key = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
     $created = Att::send($s, $s['users']['todos'], 'POST', '/attendance-rolls', $body, $key)->assertCreated()->json('public_id');
-    expect(readAuditRows($s))->toHaveCount(2);
+    expect(readAuditRows($s))->toHaveCount(5);
 
     Att::send($s, $s['users']['todos'], 'POST', '/attendance-rolls', $body, $key)->assertCreated()->assertJsonPath('public_id', $created);
-    expect(array_slice(readAuditRows($s), 2))->toEqual([readAuditRow($s, 'attendance_roll', $created, ['purpose' => 'pase', 'entries' => 1])]);
+    expect(array_slice(readAuditRows($s), 5))->toEqual([readAuditRow($s, 'attendance_roll', $created, ['purpose' => 'pase', 'entries' => 1])]);
 });
 
 test('CA-ACAD-209 RN-ACAD-194: justificar un intervalo deja una fila con el recuento devuelto, también si es cero', function (): void {
@@ -144,6 +154,23 @@ test('CA-ACAD-209 RN-ACAD-194: justificar un intervalo deja una fila con el recu
 
     $row = fn (int $n): array => readAuditRow($s, 'alum_enrollment', $e0, ['purpose' => 'justificacion', 'entries' => $n, 'from' => '2026-11-01', 'to' => '2026-11-30']);
     expect(readAuditRows($s))->toEqual([$row(1), $row(0)]);
+});
+
+test('CA-ACAD-210 RN-ACAD-194 RN-ACAD-182: la consulta de la familia deja su fila con el tutor como actor; la de un alumno ajeno, ninguna', function (): void {
+    $s = readAuditWorld('ra-210');
+    $person = Alum::person($s['tenant'], $s['students'][0]['person']['public_id']);
+    $unit = Fam::unitId($s['tenant'], $s['admin'], 'U1');
+    Fam::addStudent($s['tenant'], $s['admin'], $unit, $person)->assertCreated();
+    $s['users']['tutor'] = Alum::userWithScopes($s['tenant'], $s['admin'], 'tutor0', ['asistencia.leer' => 'unidad_familiar', 'familia.leer' => 'unidad_familiar', 'vinculo_tutor.leer' => 'unidad_familiar']);
+    $guardian = Fam::guardian($s['tenant'], $s['admin'], $s['users']['tutor'], $unit)->assertCreated()->json('public_id');
+    Fam::link($s['tenant'], $s['admin'], $guardian, $person)->assertCreated();
+    $before = count(readAuditRows($s));
+    $own = Att::publicOf($s, 'enrollments', $s['enrollments'][0]);
+
+    readAuditGet($s, "/attendance-marks?enrollment={$own}", 'tutor')->assertOk()->assertJsonCount(1, 'data');
+    readAuditGet($s, '/attendance-marks?enrollment='.Att::publicOf($s, 'enrollments', $s['enrollments'][1]), 'tutor')->assertNotFound();
+
+    expect(array_slice(readAuditRows($s), $before))->toEqual([readAuditRow($s, 'alum_enrollment', $own, ['purpose' => 'informe_alumno', 'entries' => 1], 'tutor')]);
 });
 
 test('CA-ACAD-206 RN-ACAD-196 RN-ACAD-183: lo que responde 404, 403 o 422 no deja fila read, y las filas no llevan nombres ni tipos de marca', function (): void {

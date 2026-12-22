@@ -87,7 +87,7 @@ test.describe('CA-ACAD-180..187 (REQ-ACAD-003): justificación, informes, ajuste
           { 'Idempotency-Key': ulid() },
         )
 
-      await roll(days[0])
+      const firstRoll = await roll(days[0])
 
       const noAlerts = await admin.json('GET', `attendance-alerts?academic_year=${year.id}`, 200)
 
@@ -262,6 +262,24 @@ test.describe('CA-ACAD-180..187 (REQ-ACAD-003): justificación, informes, ajuste
       )
 
       expect(groupReads.data).toHaveLength(1)
+
+      // La bandeja, atender dos veces y el `409` de una corrección con versión caducada (que devuelve las marcas) también constan.
+      const readsOf = async (id: string): Promise<number> =>
+        (await admin.json('GET', `audit-logs?event=read&auditable_id=${id}`, 200)).data.length
+
+      expect(await readsOf(alerts[0].public_id)).toBe(3)
+
+      const rollReads = await readsOf(firstRoll.public_id)
+
+      expect(
+        (
+          await admin.send('PUT', `attendance-rolls/${firstRoll.public_id}`, {
+            version: 99,
+            marks: [],
+          })
+        ).status(),
+      ).toBe(409)
+      expect(await readsOf(firstRoll.public_id)).toBe(rollReads + 1)
       expect((await docente.send('GET', 'attendance-settings')).status()).toBe(403)
       expect(
         (

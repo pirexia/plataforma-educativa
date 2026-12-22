@@ -267,6 +267,7 @@ Solo cuota de OpenAI; no se mide en tokens de Claude. Registrar por revisión: p
 | #844 (2026-12-08) | adversarial-review | 1 Alto (rebajado a Bajo) | 1 (mecanismo real, no alcanzable) | 0 | Reprodujo el fallo con un patrón que ningún consumidor pasa |
 | 1.14c-a | adversarial-review --base develop | 0 | 0 | 0 | approve; después doc-reviewer 6 Medios y db-reviewer 4 Bajos (columnas ajenas a Codex); no ejecutó Pest ni E2E |
 | 1.14c-a | adversarial-review --base 278f005 (ronda 2) | 0 | 0 | 0 | approve sobre las correcciones |
+| Lectura asistencia (2026-12-22) | adversarial-review --base origin/develop | 2 Medios | 2 (el de cobertura, en parte) | 0 | Recuento de la corrección desfasado; E2E ampliado con alertas y `409`, familia en Pest; el fallo de auditoría no se puede provocar por HTTP. Tokens: sin medir |
 
 Medias por tipo de `1.15-a` sin recalcular: el paso `1.15` no está cerrado (faltan `-b`..`-d`); se recalculan al cerrar `1.15`.
 
