@@ -3,16 +3,19 @@
 use App\Models\IdempotencyKey;
 use App\Modules\Core\Domain\Models\DataExport;
 use App\Modules\Core\Domain\Models\TenantSetting;
+use App\Modules\Core\Domain\Models\UserImport;
 use App\Modules\Core\Domain\Models\UserInvitation;
 use App\Modules\Core\Infrastructure\Jobs\PurgeExpiredExports;
 use App\Modules\Core\Infrastructure\Jobs\PurgeExpiredIdempotencyKeys;
 use App\Modules\Core\Infrastructure\Jobs\PurgeExpiredInvitations;
+use App\Modules\Core\Infrastructure\Jobs\PurgeImportArtifacts;
 use App\Modules\Core\Infrastructure\Jobs\PurgeOrphanBrandingAssets;
 use App\Support\Tenancy\PlatformAccessPurpose;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -85,6 +88,89 @@ test('PurgeExpiredExports borra el objeto y la fila de una exportación vencida'
     app(TenantContext::class)->runFor($tenant->id, function () use ($exportId): void {
         expect(DataExport::withTrashed()->find($exportId))->toBeNull();
     });
+});
+
+test('INV-001 #612: PurgeExpiredExports no borra el objeto de otro centro, conserva la fila y sigue purgando lo propio', function (): void {
+    [$a, $adminA] = provisionCoreTenant('purge-exports-a');
+    [$b] = provisionCoreTenant('purge-exports-b');
+
+    $foreignKey = "tenants/{$b->public_id}/exports/de-b.csv";
+    $ownKey = "tenants/{$a->public_id}/exports/de-a.csv";
+    Storage::disk('local')->put($foreignKey, 'de B');
+    Storage::disk('local')->put($ownKey, 'de A');
+
+    // La fila con la clave ajena va primero: el fallo no puede detener la purga de la siguiente.
+    [$foreign, $own] = app(TenantContext::class)->runFor($a->id, fn (): array => array_map(
+        fn (string $key): DataExport => DataExport::create([
+            'kind' => 'audit_logs', 'format' => 'csv', 'status' => 'completada', 'object_key' => $key,
+            'requested_by' => $adminA->id, 'expires_at' => now()->subDay(),
+        ]),
+        [$foreignKey, $ownKey],
+    ));
+
+    Log::spy();
+
+    // `OPEN-CORE-71` = A: el trabajo purga lo demás y termina fallando.
+    expect(fn () => app(TenantContext::class)->runFor($a->id, function () use ($a): void {
+        PurgeExpiredExports::dispatch($a->id);
+    }))->toThrow(RuntimeException::class, 'ajena(s) al centro');
+
+    Storage::disk('local')->assertExists($foreignKey);
+    Storage::disk('local')->assertMissing($ownKey);
+
+    app(TenantContext::class)->runFor($a->id, function () use ($foreign, $own): void {
+        expect(DataExport::withTrashed()->find($foreign->id))->not->toBeNull()
+            ->and(DataExport::withTrashed()->find($own->id))->toBeNull();
+    });
+
+    Log::shouldHaveReceived('error')->once()->withArgs(
+        fn (string $message, array $context): bool => $context === ['tenant_id' => $a->id, 'data_export' => $foreign->public_id],
+    );
+});
+
+test('INV-001 #612: PurgeImportArtifacts no borra el objeto de otro centro ni modifica su fila, y purga lo propio', function (): void {
+    [$a, $adminA] = provisionCoreTenant('purge-imports-a');
+    [$b] = provisionCoreTenant('purge-imports-b');
+
+    $foreignKey = "tenants/{$b->public_id}/imports/1/source.csv";
+    $ownReportKey = "tenants/{$a->public_id}/imports/1/report.csv";
+    $ownSourceKey = "tenants/{$a->public_id}/imports/2/source.csv";
+
+    foreach ([$foreignKey, $ownReportKey, $ownSourceKey] as $key) {
+        Storage::disk('local')->put($key, 'a,b,c');
+    }
+
+    [$mixed, $own] = app(TenantContext::class)->runFor($a->id, function () use ($adminA, $foreignKey, $ownReportKey, $ownSourceKey): array {
+        $create = function (string $source, ?string $report) use ($adminA): UserImport {
+            $import = UserImport::create(['original_filename' => 'personal.csv', 'status' => 'validando', 'requested_by' => $adminA->id]);
+            $import->forceFill(['source_object_key' => $source, 'report_object_key' => $report, 'created_at' => now()->subDays(31)])->saveQuietly();
+
+            return $import;
+        };
+
+        return [$create($foreignKey, $ownReportKey), $create($ownSourceKey, null)];
+    });
+
+    Log::spy();
+
+    // `OPEN-CORE-71` = A: el trabajo purga lo demás y termina fallando.
+    expect(fn () => app(TenantContext::class)->runFor($a->id, function () use ($a): void {
+        PurgeImportArtifacts::dispatch($a->id);
+    }))->toThrow(RuntimeException::class, 'ajena(s) al centro');
+
+    Storage::disk('local')->assertExists($foreignKey);
+    Storage::disk('local')->assertMissing($ownReportKey);
+    Storage::disk('local')->assertMissing($ownSourceKey);
+
+    app(TenantContext::class)->runFor($a->id, function () use ($mixed, $own, $foreignKey, $ownReportKey): void {
+        expect($mixed->refresh()->source_object_key)->toBe($foreignKey)
+            ->and($mixed->report_object_key)->toBe($ownReportKey)
+            ->and($own->refresh()->source_object_key)->toBeNull();
+    });
+
+    Log::shouldHaveReceived('error')->once()->withArgs(
+        fn (string $message, array $context): bool => $context === ['tenant_id' => $a->id, 'user_import' => $mixed->public_id, 'column' => 'source_object_key'],
+    );
 });
 
 test('PurgeOrphanBrandingAssets borra el activo huérfano con más de 24h y conserva el referenciado', function (): void {

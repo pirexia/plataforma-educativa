@@ -7,6 +7,8 @@
 
 ## Estado actual
 
+**Lote C de seguridad (2026-12-22, rama `claude/project-thread-kl5aur`)**: #612 (purgas con `PrivateObjectStore`, `OPEN-CORE-71` = A; el resto de llamadas a `Storage` sigue en `S-2`), #867 (no explotable: las escrituras de `familia` solo admiten `todos`) y #620 (teardown E2E). Bajos abiertos de la revisión: resolutor sin `applicableScopes` y borrado S3 fallido no detectado.
+
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es el paso `1.14c`, cerrado y mezclado; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
 
 **Ramas (2026-12-12)**: `main`=`12a9834` (`v0.1.0`); `staging`=`c961fca` (promocionada y desplegada en el VPS el 2026-12-12; por detrás de `develop`: no incluye `1.14d-a`, PR #868, `8b443f0`).
@@ -109,7 +111,7 @@ Canónicas en `docs/adr/` y `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md §18`. Las 
 
 La lista completa está en GitHub (`gh issue list`). Los que conviene tener presentes:
 
-- **Media**: #6, #45, #60, #69, #81, #89, #141, #142, #261, #305, #348, #453, #457, #582, #583, #606, #612, #621, #704, #737, #742, #744.
+- **Media**: #6, #45, #60, #69, #81, #89, #141, #142, #261, #305, #348, #453, #457, #582, #583, #606, #621, #704, #737, #742, #744.
 - **Antes de datos reales**: #371 (purga física de tenant, `1.23b`).
 - **De `1.14`**: consentimiento de imagen en en/de/fr, `CA-FAM-UNIT-084`, #470, #471, #475; `SECURITY.md`/`PRIVACY.md` sin reflejar la salida de código hacia Codex (#446 cerrado: comprobar).
 - **Del E2E en el CI**: #793, #796, #805, #811, #814, #815, #817, #818, #836.
