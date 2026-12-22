@@ -18,7 +18,6 @@
  * `window.confirm`.
  */
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useT } from '@/i18n'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useConfirm } from '@/components/useConfirm'
@@ -31,11 +30,9 @@ import {
   type DataTableFetcher,
 } from '@/data-table'
 import { deleteIdentityProvider, getIdentityProvidersCatalog } from '../api'
-import { apiErrorStatus } from '../composables/formErrors'
 import type { IdentityProviderSummary } from '../types'
 
 const t = useT()
-const router = useRouter()
 const { formatDate } = useDataTableFormatters()
 const confirmation = useConfirm()
 
@@ -87,19 +84,11 @@ const columns: DataTableColumn<IdentityProviderSummary>[] = [
 
 /**
  * `GET /identity-providers` con `page` y `per_page` del componente. Un `401`
- * navega a `login` (paridad) y relanza el error; los demás errores de carga
- * los trata el componente (`RN-CORE-95`).
+ * navega a `/entrar` desde `apiFetch` (`CA-CORE-092`, #334); los demás errores
+ * de carga los trata el componente (`RN-CORE-95`).
  */
 const fetchProviders: DataTableFetcher<IdentityProviderSummary> = async (query) => {
-  try {
-    return await getIdentityProvidersCatalog({ page: query.page, per_page: query.per_page })
-  } catch (err) {
-    if (apiErrorStatus(err) === 401) {
-      await router.push({ name: 'login' })
-    }
-
-    throw err
-  }
+  return getIdentityProvidersCatalog({ page: query.page, per_page: query.per_page })
 }
 
 async function remove(provider: IdentityProviderSummary) {
