@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `docs(adr)`: paso de lista sin conexión [REQ-ACAD-003]
+
+- `ADR-084` redactado en `PROPUESTA` (cola propia en IndexedDB, *service worker* a mano, `1.13-c` en dos entregas). Pendiente de que el usuario lo acepte; `1.13-c` sigue parado. Solo documentación.
+
+---
+
 ## 2026-12-22 · `docs(adr)`: código de interfaz compartido del backoffice [REQ-BO-007]
 
 - `ADR-096` (`ACEPTADA`) resuelve `OPEN-BO-UI-01`: `apps/backoffice` recibirá una copia de los componentes, la tabla de datos y los tokens de `apps/web`, con un control en el CI que falla si divergen. Colores neutros. Solo documentación; la SPA aún no existe.
