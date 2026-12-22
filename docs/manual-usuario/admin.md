@@ -517,6 +517,8 @@ En ningún caso, con ningún proveedor, el inicio de sesión único sustituye de
 
 Cada creación, modificación, borrado y restauración de un dato de negocio queda registrada de forma automática e inmutable: quién, qué, cuándo y desde dónde. Es un requisito legal (`INV-003`) y una herramienta de trabajo: permite responder "¿quién cambió esto y cuándo" sin depender de que alguien se acuerde.
 
+También quedan registradas algunas **consultas**. Entre ellas, las de **asistencia**: cada vez que alguien abre un pase de lista, la ficha de asistencia de un alumno, el informe de un grupo o las alertas, el registro guarda una entrada de «lectura» con quién y cuándo, sin copiar las faltas. Para verlas, filtra por la operación **Lectura**. Una consulta de un informe de grupo aparece sobre el grupo, no sobre cada alumno.
+
 ### Por qué algunos cambios muestran "valor no registrado"
 
 Al consultar el historial de un alumno, un tutor o un empleado, vas a encontrar entradas como:

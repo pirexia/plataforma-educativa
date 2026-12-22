@@ -44,4 +44,6 @@ Al abrir una sesión ves la lista del grupo con **todos presentes por defecto**.
 
 ## Informes y fichas de asistencia
 
+Cada consulta de faltas y retrasos queda registrada en la auditoría del centro: quién y cuándo, sin copiar las marcas.
+
 Si tu perfil lo incluye, en **Informes de asistencia** (`/asistencia/informes`) eliges un **grupo** y un intervalo de fechas (o un período lectivo, si puedes consultarlos) y pulsas **Ver informe**. Ves una fila por alumno con las faltas sin justificar, las justificadas y los retrasos, y el número de pases en que figura, **separando el pase diario y el de sesión** (no se suman). Solo cuentan los pases que alcanzas por tu perfil: con ámbito de clase, los de tu asignatura. Pulsa el nombre de un alumno para abrir su **ficha de asistencia**, con sus marcas por fecha («Sin justificar» o «Justificada», siempre en texto). **Justificar** una falta o retirar la justificación no está en el perfil docente por defecto: lo hacen secretaría, dirección y la tutoría del grupo. La ficha del alumno tiene la dirección `/asistencia/alumno/:enrollment`. Las **alertas** de faltas sin justificar están en `/asistencia/alertas`, pero con ámbito de clase la lista sale vacía: no las ves.

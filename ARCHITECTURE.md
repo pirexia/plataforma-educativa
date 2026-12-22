@@ -84,7 +84,7 @@ Cada módulo de `apps/api/app/Modules/` es un bounded context autónomo: no impo
 
 ### 3.1 Frontend: *design system* (paso 1.7, `ADR-052`)
 
-`apps/web/src/design-system/` y `apps/web/src/components/ui/` son la frontera del *design system*: no importan de `@/modules`, `@/api`, `@/tenant`, el *router* ni `vue-i18n` (verificado por test, no por revisión — `docs/design-system.md` §10). Es la pieza que se extraerá a un paquete compartido cuando exista un segundo consumidor (la SPA del backoffice, `ADR-046`).
+`apps/web/src/design-system/` y `apps/web/src/components/ui/` son la frontera del *design system*: no importan de `@/modules`, `@/api`, `@/tenant`, el *router* ni `vue-i18n` (verificado por test, no por revisión — `docs/design-system.md` §10). El segundo consumidor (la SPA del backoffice, `ADR-046`, aún sin implementar) la recibirá como copia verificada en el CI, no como paquete compartido (`ADR-096`).
 
 Tres niveles de tokens, todos variables CSS (`docs/design-system.md` §4):
 

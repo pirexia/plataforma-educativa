@@ -3,6 +3,7 @@
 namespace App\Modules\Asistencia\Http;
 
 use App\Models\User;
+use App\Modules\Asistencia\Application\AttendanceReadAudit;
 use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Modules\Asistencia\Http\Resources\AttendanceRollResource;
 use App\Support\Api\ApiException;
@@ -20,7 +21,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AttendanceRollIdempotencyReplayer implements IdempotencyReplayer
 {
-    public function __construct(private readonly AttendanceRollService $service) {}
+    public function __construct(
+        private readonly AttendanceRollService $service,
+        private readonly AttendanceReadAudit $readAudit,
+    ) {}
 
     public function toStored(Request $request, Response $response): array
     {
@@ -44,7 +48,11 @@ final class AttendanceRollIdempotencyReplayer implements IdempotencyReplayer
 
         $roll = $this->service->findScoped($stored['public_id'], $decision, $actor);
 
-        return (new AttendanceRollResource($this->service->present([$roll], true)[0]))
+        // Repetir la clave vuelve a leer el pase, quizá ya corregido por otra persona: es una lectura (`RN-ACAD-194`).
+        $view = $this->service->present([$roll], true)[0];
+        $this->readAudit->roll($roll, count($view['marks']));
+
+        return (new AttendanceRollResource($view))
             ->response($request)
             ->setStatusCode(201)
             ->header('Location', url("/api/v1/attendance-rolls/{$roll->public_id}"));

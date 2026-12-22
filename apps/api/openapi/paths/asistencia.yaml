@@ -175,7 +175,7 @@ paths:
         cerrado sin `curso_historico.leer`: `404` idéntico (RN-ACAD-183). Una matrícula en ámbito sin marcas es una lista vacía.
         Orden `-date`, `id`. Con ámbito `clase` solo las marcas de los pases alcanzados. Con **solo** `unidad_familiar`
         (RN-ACAD-182, vínculo activo) cada marca lleva fecha, tipo, asignatura y `justified`, sin franja, sin quién pasó
-        lista y sin otros alumnos. Sin auditoría de lectura (la asistencia no es categoría especial, §11.2).
+        lista y sin otros alumnos. La lectura queda auditada (RN-ACAD-194).
       tags: ['Asistencia / Justificación e informes']
       security: [{ SessionCookie: [] }]
       parameters:

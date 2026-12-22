@@ -44,6 +44,7 @@ final class AttendanceAlertService
         private readonly EnrollmentRoster $roster,
         private readonly UserDirectory $users,
         private readonly AttendanceNameResolver $names,
+        private readonly AttendanceReadAudit $readAudit,
     ) {}
 
     /**
@@ -129,7 +130,12 @@ final class AttendanceAlertService
             $query->where('group_id', $group === null ? 0 : $group->id);
         }
 
-        return $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage, ['*'], 'page', $page);
+        $alerts = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage, ['*'], 'page', $page);
+
+        // `RN-ACAD-194`: la fila `read` va antes de devolver ninguna alerta.
+        $this->readAudit->alerts(array_values($alerts->items()));
+
+        return $alerts;
     }
 
     /** Alerta acotada por ámbito y por curso legible: `404` idéntico si no existe, es ajena o su curso es ilegible (`RN-ACAD-183`). */
@@ -168,6 +174,9 @@ final class AttendanceAlertService
                 $alert->attended_at = Carbon::now();
                 $alert->save();
             }
+
+            // La respuesta lleva nombre y recuento aunque la alerta ya estuviera atendida (`RN-ACAD-194`).
+            $this->readAudit->alerts([$alert]);
 
             return $alert->refresh();
         });
