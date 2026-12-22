@@ -404,6 +404,36 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     ];
 
     /**
+     * REQ-CALIF/permisos.md §4 (1.16-a, `OPEN-CALIF-05`, `CA-CALIF-025`): concesiones de ámbito `todos` de la entrega
+     * `1.16-a`. `evaluacion.aprobar` y `.publicar` son de `1.16-b` y `boletin.*` de `1.17`: se añaden con sus permisos.
+     * `docente` solo tiene `todos` sobre la configuración de la evaluación; sobre `calificacion`, `clase` (`ADR-063 §5.4`).
+     * La lee también `GrantCalifPermissionsCommand`.
+     *
+     * @var array<string, list<string>>
+     */
+    public const CALIF_PERMISSION_GRANTS = [
+        'administrador_centro' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'calificacion.leer', 'calificacion.actualizar'],
+        'direccion' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'calificacion.leer'],
+        'secretaria' => ['configuracion_evaluacion.leer', 'evaluacion.leer', 'calificacion.leer'],
+        'docente' => ['configuracion_evaluacion.leer'],
+    ];
+
+    /** permisos.md §4: `tutor_grupo` lee las evaluaciones y calificaciones de sus grupos. @var array<string, list<string>> */
+    public const CALIF_PERMISSION_GRUPO_GRANTS = [
+        'tutor_grupo' => ['evaluacion.leer', 'calificacion.leer'],
+    ];
+
+    /** permisos.md §4: `docente` ve las evaluaciones de grupo de sus clases, y las lee y califica. @var array<string, list<string>> */
+    public const CALIF_PERMISSION_CLASE_GRANTS = [
+        'docente' => ['evaluacion.leer', 'calificacion.leer', 'calificacion.actualizar'],
+    ];
+
+    /** permisos.md §4, `RN-CALIF-26`: `tutor_legal` lee lo publicado de sus alumnos. @var array<string, list<string>> */
+    public const CALIF_PERMISSION_UNIDAD_FAMILIAR_GRANTS = [
+        'tutor_legal' => ['calificacion.leer'],
+    ];
+
+    /**
      * ADR-048 §4.5: columnas "operativas" de `tenant_settings` que
      * `provisionFromTemplate()` copia del origen. Nunca identidad fiscal
      * ni marca (funcional.md §5.6.2): esta lista vive aquí porque
@@ -641,6 +671,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             self::FAMILY_PERMISSION_GRANTS,
             self::ALUM_PERMISSION_GRANTS,
             self::ASISTENCIA_PERMISSION_GRANTS,
+            self::CALIF_PERMISSION_GRANTS,
         );
 
         foreach ($grants as $roleCode => $permissionCodes) {
@@ -655,7 +686,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             }
         }
 
-        foreach (['propios' => self::STRUCTURE_PERMISSION_PROPIOS_GRANTS, 'unidad_familiar' => array_merge_recursive(self::FAMILY_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ALUM_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS), 'grupo' => array_merge_recursive(self::ALUM_PERMISSION_GRUPO_GRANTS, self::ASISTENCIA_PERMISSION_GRUPO_GRANTS), 'clase' => self::ASISTENCIA_PERMISSION_CLASE_GRANTS] as $scope => $scopedGrants) {
+        foreach (['propios' => self::STRUCTURE_PERMISSION_PROPIOS_GRANTS, 'unidad_familiar' => array_merge_recursive(self::FAMILY_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ALUM_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::ASISTENCIA_PERMISSION_UNIDAD_FAMILIAR_GRANTS, self::CALIF_PERMISSION_UNIDAD_FAMILIAR_GRANTS), 'grupo' => array_merge_recursive(self::ALUM_PERMISSION_GRUPO_GRANTS, self::ASISTENCIA_PERMISSION_GRUPO_GRANTS, self::CALIF_PERMISSION_GRUPO_GRANTS), 'clase' => array_merge_recursive(self::ASISTENCIA_PERMISSION_CLASE_GRANTS, self::CALIF_PERMISSION_CLASE_GRANTS)] as $scope => $scopedGrants) {
             foreach ($scopedGrants as $roleCode => $permissionCodes) {
                 foreach ($permissionCodes as $permissionCode) {
                     PermissionRole::forceCreate([

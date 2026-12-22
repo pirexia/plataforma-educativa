@@ -152,7 +152,7 @@ paths:
       summary: Borra (lógico) una etapa
       description: >
         Permiso `estructura_academica.eliminar`. Solo sin cursos de etapa vivos ni períodos lectivos vivos: en otro caso
-        `409 acad.conflict.has_dependents`, con `courses` y/o `academic_periods` en `params.dependents` (`RN-ACAD-20`, `RN-ACAD-61`).
+        `409 acad.conflict.has_dependents`, con `courses` y/o `academic_periods` en `params.dependents` (`RN-ACAD-20`, `RN-ACAD-61`), y los vetos de otros módulos (`evaluation_periods`, `grading_scale_assignments`, `RN-CALIF-38`).
       tags: ['Acad / Estructura académica']
       security: [{ SessionCookie: [] }]
       responses:
@@ -444,7 +444,7 @@ paths:
       operationId: deleteGroup
       summary: Borra (lógico) un grupo
       description: >
-        Permiso `estructura_academica.eliminar`. Solo sin subgrupos ni asignaturas asignadas vivos (`409 has_dependents`).
+        Permiso `estructura_academica.eliminar`. Solo sin subgrupos ni asignaturas asignadas vivos (`409 has_dependents`) y sin vetos de otros módulos (con `calif`, `group_evaluations`, `RN-CALIF-29`).
       tags: ['Acad / Estructura académica']
       security: [{ SessionCookie: [] }]
       responses:
@@ -724,7 +724,7 @@ paths:
       operationId: deleteSubject
       summary: Borra (lógico) una asignatura
       description: >
-        Permiso `estructura_academica.eliminar`. Solo si no está asignada a ningún grupo vivo (`409 has_dependents`, `params.dependents = [groups]`).
+        Permiso `estructura_academica.eliminar`. Solo si no está asignada a ningún grupo vivo (`409 has_dependents`, `params.dependents = [groups]`) ni la vetan otros módulos (con `calif`, `grading_scale_assignments`, `RN-CALIF-38`, y `grades`, `RN-CALIF-29`).
       tags: ['Acad / Estructura académica']
       security: [{ SessionCookie: [] }]
       responses:

@@ -3,8 +3,10 @@
 namespace App\Modules\Acad\Application;
 
 use App\Models\User;
+use App\Modules\Acad\Domain\GradingScaleVetoContext;
 use App\Modules\Acad\Domain\Models\GradingScale;
 use App\Modules\Acad\Domain\Models\GradingScaleValue;
+use App\Modules\Acad\Domain\VetoOperation;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,6 +34,7 @@ final class GradingScaleService
     public function __construct(
         private readonly StructureYears $years,
         private readonly GradingScaleValidator $validator,
+        private readonly GradingScaleVetoes $vetoes,
     ) {}
 
     /** Detalle: `404` si no existe o es de otro centro; `404` también si su curso es de solo lectura sin `curso_historico.leer` (`RN-ACAD-52`). */
@@ -98,6 +101,17 @@ final class GradingScaleService
                 $changes['name_translations'] = $resolved->nameTranslations;
             }
 
+            // RN-ACAD-77: solo se consultan los vetos si cambia algo que afecta a calificar o a «aprobado».
+            $context = $this->updateContext($scale, $stored, $resolved);
+
+            if ($context !== null) {
+                $blocked = $this->vetoes->dependents($context);
+
+                if ($blocked !== []) {
+                    throw StructureErrors::changeBlocked('grading_scale', $scale->code, $blocked);
+                }
+            }
+
             $scale->fill($changes)->save();
 
             if ($resolved->valuesSent) {
@@ -117,12 +131,70 @@ final class GradingScaleService
         DB::transaction(function () use ($found): void {
             $scale = GradingScale::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
 
+            // RN-ACAD-77: vetos de los módulos que usan la escala.
+            $dependents = $this->vetoes->dependents(new GradingScaleVetoContext(VetoOperation::Deletion, (int) $scale->id));
+
+            if ($dependents !== []) {
+                throw StructureErrors::hasDependents('grading_scale', $scale->code, $dependents);
+            }
+
             foreach ($scale->values()->get() as $value) {
                 $value->delete();
             }
 
             $scale->delete();
         });
+    }
+
+    /**
+     * RN-ACAD-77: el contexto de veto de un `PATCH`, o `null` si no toca nada vetable.
+     *
+     * @param  list<GradingScaleValue>  $stored
+     */
+    private function updateContext(GradingScale $scale, array $stored, ResolvedGradingScale $resolved): ?GradingScaleVetoContext
+    {
+        $fields = [];
+
+        foreach (['min_value' => $resolved->min, 'max_value' => $resolved->max, 'passing_min_value' => $resolved->passing] as $field => $new) {
+            if (ScaleDecimal::fromStored($scale->getAttribute($field)) !== $new) {
+                $fields[] = $field;
+            }
+        }
+
+        if ($scale->decimals !== $resolved->decimals) {
+            $fields[] = 'decimals';
+        }
+
+        $removed = [];
+        $changed = [];
+
+        if ($resolved->valuesSent) {
+            $kept = [];
+
+            foreach ($resolved->values as $value) {
+                if ($value->existing === null) {
+                    continue;
+                }
+
+                $kept[$value->existing->id] = true;
+
+                if ($value->isPassing !== $value->existing->is_passing
+                    || $value->rangeMin !== ScaleDecimal::fromStored($value->existing->range_min)
+                    || $value->rangeMax !== ScaleDecimal::fromStored($value->existing->range_max)) {
+                    $changed[] = (int) $value->existing->id;
+                }
+            }
+
+            foreach ($stored as $existing) {
+                if (! isset($kept[$existing->id])) {
+                    $removed[] = (int) $existing->id;
+                }
+            }
+        }
+
+        return $fields === [] && $removed === [] && $changed === []
+            ? null
+            : new GradingScaleVetoContext(VetoOperation::Update, (int) $scale->id, $fields, $removed, $changed);
     }
 
     /**
