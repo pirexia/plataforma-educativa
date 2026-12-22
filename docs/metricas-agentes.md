@@ -105,6 +105,10 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.14b cierre | explorer | inventario de subtramos | 79918 | 18 | 1.2 | 4440 | no detectó que `OPEN-PRL-01` ya estaba aprobada |
 | 1.14b cierre | doc-precheck | commit de documentación | 72641 | 6 | 0.5 | 12107 | 1 contradicción real |
 | 1.14b cierre | doc-reviewer | commit de documentación | 83937 | 7 | 0.7 | 11991 | 1 Medio (d2 sin dueño) y 3 Bajos |
+| 0.10g-a (2026-12-22) | implementer | implementación completa | 243165 | 34 | 8.0 | 7151 | sin briefing de explorer (encargo ya acotado); sin Nemotron/Copilot en la nube |
+| 0.10g-a (2026-12-22) | security-reviewer | ronda única | 133961 | 12 | 2.0 | 11163 | Sonnet, sin Codex; 0 Críticos/Altos, 2 Medios, 7 Bajos |
+| 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76041 | 9 | 0.7 | 8449 | sin fallos del diff |
+| 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 155217 | 12 | 1.1 | 12934 | Sonnet, sin Codex; 4 Medios y 5 Bajos, corregidos |
 
 | #760/#744/#752 y ADR-091 (2026-11-18) | doc-precheck | ronda 1 sobre #761-#765 | 90270 | 7 | 1.2 | n/d | 1 Alto (cabecera de REQUISITOS rota por la sesión), 5 Medios, 2 Bajos; no pudo ejecutar `gh api` (perfil sin ello) |
 | #760/#744/#752 y ADR-091 (2026-11-18) | doc-reviewer | ronda 1 sobre #761-#765 | 94598 | 8 | 1.3 | n/d | 0 C/A; 4 Medios, 4 Bajos |
@@ -149,6 +153,24 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | proceso (2026-12-16) | triage-ci | prueba sin Nemotron | 42377 | 8 | 0.9 | 5297 | la sesión tenía cargada la definición anterior |
 | proceso (2026-12-16) | triage-ci | prueba con Nemotron | 50947 | 7 | 1.4 | 7278 | proceso nuevo; mismo log |
 | proceso (2026-12-16) | nemotron-ask (lightning) | triage-ci, log de CI | 230281 | 1 | n/d | n/d | prueba; pista útil; evitados ≈ 0 (9 k más que sin él) |
+| 1.16-a T1 | explorer · briefing | 1.16-a T1 | 141464 | 69 | 2.5 | n/d | sin consulta a Nemotron (material corto y localizable con grep); detectó que `SubjectSummary` es más estrecha de lo que pide §7.3 de REQ-CALIF |
+| 1.16-a T1 | implementer | T1 interfaces y vetos en `acad`, esqueleto `calif` | 268985 | 37 | 37.3 | 7270 | Sonnet 5.6; no consultó a Nemotron (ficheros ya localizados por el briefing; escribe código, no lee ficheros largos); ahorro de terceros: 0, sin medir |
+| 1.16-a T2 | explorer · briefing | 1.16-a T2 | 79830 | 14 | 1.4 | 5702 | consultó a Nemotron una vez |
+| 1.16-a T2 | nemotron-ask (ultra) | lanzada por `explorer`: localizar §1.1 en `funcional.md` | 28825 | 1 | sin medir | n/d | tokens de NVIDIA (no gastan cuota de Claude); **errónea**: daba líneas ~298-332 y son 76-88; evitados: sin medir (el agente leyó igualmente las secciones con grep) |
+| 1.16-a T2 | implementer | datos, permisos, ámbitos y vetos (incluye reanudación tras reinicio) | 336170 | 56 | 31.9 (última pasada) | n/d | Sonnet 5.6; no consultó a Nemotron (ficheros cortos o necesarios literales como molde); ahorro de terceros: 0 |
+| 1.16-a T3 | explorer · briefing | 1.16-a T3 | 114828 | 22 | 4.3 | 5219 | Haiku; consultó a Nemotron una vez |
+| 1.16-a T3 | nemotron-ask (lightning) | lanzada por `explorer`: resumen de `funcional.md` | 37026 | 1 | sin medir | n/d | tokens de NVIDIA; **útil** como pista (secciones comprobadas después); evitados: sin medir |
+| 1.16-a T3a | implementer | endpoints 1 a 10 | 316047 | 42 | 25.1 | 7525 | Sonnet 5.6; sin Nemotron (necesitaba el texto literal) |
+| 1.16-a T3b | implementer | endpoints 11 a 15, #897 y E2E | 325938 | 60 | 33.8 | 5432 | Sonnet 5.6; sin Nemotron (código que había que tener en contexto) |
+| 1.16-a | Codex `adversarial-review` | ronda 1 | sin medir | 1 | sin medir | n/d | approve, sin hallazgos materiales; útil como primer filtro; no vio los 4 Medios de base de datos ni el 500 por grupo de otro curso |
+| 1.16-a | janitor | documentación de cierre | 156357 | 35 | 2.3 | 4467 | Haiku |
+| 1.16-a | db-reviewer | ronda 1 | 140826 | 14 | 2.4 | 10059 | Haiku; 5 Medios (3 corregidos, 1 en RUNBOOK, 1 ya decidido), 4 Bajos; útil |
+| 1.16-a | security-reviewer | ronda 1, modo acotado | 186104 | 25 | 2.9 | 7444 | Haiku; 0 C/A, 1 Medio fuera de columna y 1 Bajo, útiles |
+| 1.16-a | implementer | correcciones y permiso de docente (reanudación T3b, delta) | 97285 | 19 | 25.5 | 5120 | Sonnet 5.6 |
+| 1.16-a | doc-precheck | previa de documentación | 89987 | 9 | 0.9 | 9999 | Haiku; sin fallos reales; no usó Nemotron (le bastó grep) |
+| 1.16-a | doc-reviewer | ronda única | 154737 | 21 | 2.2 | 7368 | Haiku; 5 Medios y 3 Bajos, todos aceptados; útil |
+| 1.16-a | Codex `adversarial-review` | ronda 2 (correcciones) | sin medir | 1 | sin medir | n/d | 1 Medio válido (finalidad de auditoría mezclada) que no vio security-reviewer; **útil** |
+| 1.16-a | implementer | suite en rojo, Medio de Codex y documentación (delta) | 193442 | 19 | 17.1 | 10181 | Sonnet 5.6; sin Nemotron |
 | 1.6f (ADR-096) | architect | redacción del ADR de OPEN-BO-UI-01 | 141872 | 13 | 1.9 | 10913 | sesión remota; útil (detectó acoplamiento de `data-table` y choque de CSP con `Select`, sin verificar en navegador) |
 | 1.6f (ADR-096) | nemotron-ask (lightning) | sesión, comprobación de disponibilidad | sin medir | 1 | n/d | n/d | salida 4 (sin `NVIDIA_API_KEY` en el entorno remoto); evitados 0. `copilot-ask` tampoco: CLI no instalada |
 | 1.6f (ADR-096) | doc-precheck | previa de documentación | 70043 | 5 | 0.4 | 14009 | útil (2 referencias desfasadas); sin Nemotron (diff corto y sin clave) |
@@ -158,6 +180,20 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |
 | Lectura asistencia (2026-12-22) | doc-precheck | pasada mecánica | 111155 | 8 | 0.6 | 13894 | 2 fallos reales; no consultó a Nemotron (le bastó `grep`, `ADR-093`); evitados 0 |
 | Lectura asistencia (2026-12-22) | doc-reviewer | ronda única | 110733 | 8 | 1.1 | 13842 | Haiku; 1 Medio y 2 Bajos, todos aceptados |
+| Lectura asistencia (2026-12-22) | Codex `adversarial-review` | ronda 2 (base `c4c0c31`) | sin medir | n/d | n/d | n/d | approve, 0 hallazgos |
+| 1.18-a1 (vigencia spec, 2026-12-22) | explorer | contraste spec frente al código | 96545 | 23 | 2.0 | 4198 | Haiku; útil (7 puntos, 5 divergencias); no usó Nemotron |
+| 1.18-a1 (vigencia spec, 2026-12-22) | spec-writer | revisión de vigencia de 1.18-a1 | 320394 | 77 | 3.4 | 4161 | Opus; 6 preguntas nuevas (OPEN-INF-27 a -32) |
+| 1.18-a1 (vigencia spec, 2026-12-22) | doc-precheck | previa de documentación | 85097 | 8 | 0.9 | 10637 | solo Bajas esperadas |
+| 1.18-a1 (vigencia spec, 2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube | 119879 | 8 | 0.9 | 14985 | 2 Medios y 3 Bajos, todos corregidos |
+| 1.18-a1 (vigencia spec, 2026-12-22) | doc-precheck | segunda ronda, lista cerrada | 66100 | 3 | 0.2 | 22033 | 4/4 cumplidos |
+| 1.18-a1 (vigencia spec, 2026-12-22) | nemotron-ask / copilot-ask | hilo en la nube | 0 | 0 | 0 | n/d | no disponibles (sin clave ni CLI); ahorro 0 |
+| ADR-084 (2026-12-22) | architect (Opus) | redacción del ADR | 188915 | 30 | 4.3 | 6297 | sesión remota; 17 hechos de código y fuentes web comprobados |
+| ADR-084 (2026-12-22) | nemotron-ask / copilot-ask | no lanzados | 0 | 0 | 0 | n/d | entorno remoto sin `NVIDIA_API_KEY` ni CLI de Copilot; evitados 0 |
+| ADR-084 (2026-12-22) | doc-precheck | pasada mecánica | 95135 | 10 | 1.3 | 9514 | 5 fallos de citas, todos corregidos; sin Nemotron (sin clave) |
+| ADR-084 (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en el entorno remoto | 124678 | 9 | 1.2 | 13853 | 0 C/A, 5 Medios y 6 Bajos, corregidos |
+| Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
+| Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
+| Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 

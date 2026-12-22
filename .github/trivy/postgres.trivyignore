@@ -1,0 +1,10 @@
+# Exclusiones de la imagen oficial de postgres (OPEN-090-18, ADR-090 anexo §6.2). Fichero propio: no aplica a las
+# imágenes del proyecto ni a los lockfiles. Caducidad máxima de una Crítica: 14 días (§1.2). Al caducar, Trivy deja
+# de ignorar la entrada: si ya hay arreglo, el escaneo programado vuelve a fallar; si no lo hay, el bloqueo sigue
+# ignorándola (ignore-unfixed) y la revisión la recuerda el issue. Cada entrada lleva su issue `vuln-seguimiento`.
+#
+# libxml2 (paquete de Debian de la imagen): sin arreglo disponible el 2026-12-22. Issue: #907.
+CVE-2026-6653 exp:2027-01-05
+# Biblioteca estándar de Go enlazada en gosu: arreglado en Go 1.24.13; solo llega cuando la imagen oficial se
+# reconstruya. Issue: #908.
+CVE-2025-68121 exp:2027-01-05

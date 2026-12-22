@@ -1,6 +1,6 @@
 # REQ-INF · Modelo de datos
 
-> **Estado**: **PROPUESTO** (2026-11-12), junto con `funcional.md`. Las tablas dependen de `OPEN-INF-04`, `-05`, `-07`, `-08` y `-09`: si el usuario decide otra opción, cambian.
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`, con la opción A en `OPEN-INF-04`, `-05`, `-07`, `-08` y `-09`. La revisión de vigencia del 2026-12-22 no cambia las tablas de `1.18-a1`; `OPEN-INF-31` (B) cambiaría §1.4, de `-a2`.
 >
 > **Resumen**: catorce tablas de tenant nuevas en `apps/api/app/Modules/Inf/Database/migrations/`, repartidas por entrega: seis en `1.18-a`, dos en `-b`, cuatro en `-c` (más una columna nula en `infant_cycle_levels`), dos en `-d`. Ninguna altera una tabla de otro módulo. **Ninguna contiene datos de salud** (`funcional.md §11.2`): la tabla cifrada de `REQ-INF-006` no se diseña aquí (`OPEN-INF-03`).
 

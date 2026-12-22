@@ -14,6 +14,32 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `1.16-a`: calificaciones, API del módulo `calif` sin pantallas [REQ-CALIF-001]
+
+- Módulo `calif` nuevo: períodos de evaluación, asignación de escalas por etapa y asignatura, apertura de evaluaciones de grupo y calificaciones por conjunto con comentario, resolutores `clase`, `grupo` y `unidad_familiar`, límite de escrituras (`config/calif.php`) y comando `calif:grant-permissions`.
+- Cuatro tablas nuevas y vacías, y una migración de `acad` con índices únicos en `subjects`, `grading_scales` y `grading_scale_values`. Interfaces `AcademicPeriodDirectory` y `GradingScaleDirectory` de `acad` construidas, con sus registros de vetos; vetos de `calif` en `acad` y en `alum`.
+- Estado: en la rama `feature/REQ-CALIF-001-calif-api`, sin PR ni mezcla. Sin pantallas (`1.16-d`). Documentación en `docs/modulos/REQ-CALIF/` y `REQ-ACAD`; despliegue en `REQ-CALIF/operacion.md §9` y `SYSADMIN.md`.
+
+## 2026-12-22 · `ci`: escaneo de imágenes y de lo desplegado (`0.10g-a`) [ADR-090]
+
+- `build-images.yml` escanea `plataforma-api` y `plataforma-web` con Trivy (en PR, sin publicar; en `develop` y etiquetas, la imagen publicada por digest) y falla por `CRITICAL` con arreglo, sin contar `linux-libc-dev`. El informe completo va a *code scanning* desde un job aparte.
+- Flujo nuevo `escaneo-desplegado.yml` (diario y a mano): imágenes `sha-<7>` de `staging` y `main`, imágenes de terceros fijadas en `staging`, *lockfiles* de esos commits y versión de PHP embebida.
+- `aquasecurity/trivy-action` fijada por SHA; prueba `.github/scripts/test-escaneo.sh` de que los controles fallan cuando deben; el rojo del escaneo programado no impide etiquetar una versión; retirada la exclusión sobrante de `.trivyignore`.
+
+---
+
+## 2026-12-22 · `docs(adr)`: paso de lista sin conexión [REQ-ACAD-003]
+
+- `ADR-084` `ACEPTADO` (cola propia en IndexedDB, *service worker* a mano). `1.13-c` queda en dos entregas y se construirá antes del primer centro con datos reales. Solo documentación.
+
+---
+
+## 2026-12-22 · `docs(adr)`: preguntas de `0.10g-a` resueltas [ADR-090]
+
+- El usuario aprueba las resoluciones de `OPEN-090-13` a `-19` (anexo de `ADR-090`, `§6.2`). `OPEN-090-19` queda sin objeto: la rama por defecto es `develop`. Ningún cambio de código ni de CI.
+
+---
+
 ## 2026-12-22 · `docs(adr)`: código de interfaz compartido del backoffice [REQ-BO-007]
 
 - `ADR-096` (`ACEPTADA`) resuelve `OPEN-BO-UI-01`: `apps/backoffice` recibirá una copia de los componentes, la tabla de datos y los tokens de `apps/web`, con un control en el CI que falla si divergen. Colores neutros. Solo documentación; la SPA aún no existe.

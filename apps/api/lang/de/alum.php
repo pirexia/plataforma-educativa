@@ -63,6 +63,7 @@ return [
         'self_approval' => 'Sie können einen von Ihnen selbst gestellten Antrag nicht genehmigen.',
     ],
     'dependents' => [
+        'grades' => 'Noten',
         'attendance_marks' => 'Anwesenheitsmarkierungen',
     ],
 ];

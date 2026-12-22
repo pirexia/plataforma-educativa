@@ -35,4 +35,11 @@ interface GroupDirectory
      * @throws \LogicException si no hay una transacción abierta: un bloqueo sin transacción no protege nada
      */
     public function lockAliveForShare(int $id): ?GroupSummary;
+
+    /**
+     * REQ-CALIF/funcional.md §4.2 (1.16-a; ampliación aditiva): los grupos **vivos** de los cursos de la etapa, por `code` e id.
+     *
+     * @return list<GroupSummary>
+     */
+    public function liveOfEducationLevel(int $educationLevelId): array;
 }

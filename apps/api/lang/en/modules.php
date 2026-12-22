@@ -9,4 +9,5 @@ return [
     'prl' => 'Door and release of minors',
     'alum' => 'Students and enrollment',
     'asistencia' => 'Attendance',
+    'calif' => 'Grades and assessment',
 ];

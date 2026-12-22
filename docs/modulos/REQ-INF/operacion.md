@@ -1,6 +1,6 @@
 # REQ-INF · Operación
 
-> **Estado**: **PROPUESTO** (2026-11-13, ola 1, agente B6), junto con `funcional.md`. Sin aprobar. Todas las cifras de configuración de §1 son **[DERIVADA]**, revisables, y ninguna procede de una norma: no se ha inventado ningún valor legal (ratio, plazos de retención).
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 está aprobada (usuario, 2026-12-22). Todas las cifras de configuración de §1 son **[DERIVADA]**, revisables, y ninguna procede de una norma: no se ha inventado ningún valor legal (ratio, plazos de retención).
 
 ## 1. Variables de entorno y configuración
 
@@ -41,7 +41,7 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
    - `1.18-b`: `infant_daily_logs`, `infant_daily_log_entries`.
    - `1.18-c`: `infant_development_indicators`, `infant_development_reports`, `infant_development_report_ratings`, `infant_development_report_area_notes`; y `infant_cycle_levels.development_scale_id` (columna nula, *expand*).
    - `1.18-d`: `infant_adaptation_plans`, `infant_adaptation_plan_days`.
-   - Las FK compuestas hacia `education_levels`, `groups`, `academic_periods`, `enrollments` y `people` exigen en el destino un único `(tenant_id, id)` o `(tenant_id, academic_year_id, id)`. **Sin verificar** que existan todos (`groups` y `enrollments` sí, por precedente de `REQ-ALUM/operacion.md §3`); si falta alguno, la migración de `inf` va precedida de un índice único `CONCURRENTLY` + `USING INDEX` en el módulo dueño, con su revisión de `db-reviewer`.
+   - Las FK compuestas hacia `education_levels`, `groups`, `academic_periods`, `enrollments` y `people` exigen en el destino un único `(tenant_id, id)` o `(tenant_id, academic_year_id, id)`. Las migraciones de `acad` ya usan claves compuestas `(tenant_id, academic_year_id, id)`; el *briefing* de `explorer` confirma el único de `education_levels` y `groups` antes de `-a1`. **Sin verificar** los demás (`enrollments` sí, por precedente de `REQ-ALUM/operacion.md §3`); si falta alguno, la migración de `inf` va precedida de un índice único `CONCURRENTLY` + `USING INDEX` en el módulo dueño, con su revisión de `db-reviewer`.
    - Ninguna toca una tabla existente salvo esos posibles índices.
 2. **`php artisan platform:sync-registry`**: añade el módulo `inf` (`depends_on ['curso','acad','alum','fam_unit']`, `OPEN-INF-02`) y sus permisos por entrega: 2 en `-a1` (`ciclo_infantil.leer`, `.actualizar`), 1 en `-a2` (`ciclo_infantil.aprobar`), 5 en `-b`, 6 en `-c`, 5 en `-d` (`permisos.md §2`). **Aborta** si `depends_on` cita un código inexistente: con la cabecera literal del documento (`ACAD, CALIF, ALUM, FIN, SALUD`) abortaría, porque `calif`, `fin` y `salud` no existen (`OPEN-INF-02`). Ningún permiso con `is_special_category = true` (`AR-09`).
 3. **`php artisan inf:grant-permissions`** para los centros existentes (siembra de `permisos.md §4`), idempotente; se ejecuta tras cada entrega que añade permisos. No concede nada si falta un permiso del catálogo (precedente `alum:grant-permissions`, #387).
@@ -89,9 +89,11 @@ Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de 
 
 Tablas de tenant ordinarias: entran en PITR y en la exportación lógica por tenant (`ADR-022`). Sin objetos en S3 ni secretos propios. Las dos tablas de solo anexar se restauran como el resto. Lo suprimido por ejercicio de derechos no debe reaparecer al restaurar (`REQ-BKP-005`); `inf` no añade mecanismo propio y depende del de `REQ-PRIV`/`REQ-BKP` (`OPEN-INF-16`). Purga de tenant: las catorce tablas llevan `tenant_id` (`ADR-077`, PROPUESTA).
 
-## 8. E2E real (`1.18-e1`, `-e2`)
+## 8. E2E real (todas las entregas)
 
-**Cómo se ejecutará** (a crear por `implementer` en `-e1`, siguiendo `REQ-ALUM/operacion.md §9`): `npm run test:e2e:real:inf` con un guion propio que prepara dos centros sintéticos con `curso`, `acad`, `alum`, `fam_unit` e `inf` contratados mediante `apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf` (ampliación de ese ayudante, sin datos reales: `REQ-SEED-005`, dominios `@example.com`), una etapa de infantil `privado` marcada como primer ciclo, un grupo por tramo con regla de ratio y unos pocos alumnos ficticios. Lo lanza `verificador` (`CLAUDE.md §3`).
+> **Revisión de vigencia (2026-12-22, aprobada)**: el guion nace en `1.18-a1` con la prueba HTTP real de `funcional.md §13.1.3` (`CA-INF-085` a `-089`), no en `-e1`; el modo `inf` de siembra prepara centros y usuarios, y el *spec* crea la estructura por la API. Lo lanza la sesión con `espera-e2e`, no `verificador`. Lo que sigue describe la suite completa, con las pantallas de `-e1` y `-e2`.
+
+**Cómo se ejecutará** (a crear por `implementer`, siguiendo `REQ-ALUM/operacion.md §9`): `npm run test:e2e:real:inf` con un guion propio que prepara dos centros sintéticos con `curso`, `acad`, `alum`, `fam_unit` e `inf` contratados mediante `apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf` (ampliación de ese ayudante, sin datos reales: `REQ-SEED-005`, dominios `@example.com`); la etapa de primer ciclo, los grupos, las reglas de ratio y los alumnos ficticios los crea cada *spec* por la API (`funcional.md §13.1.3`). Lo lanza la sesión con `espera-e2e` (`CLAUDE.md §3`).
 
 **Usuarios de prueba**: dirección, secretaría, dos docentes con ámbito `grupo` (uno vinculado al grupo, otro no), un tutor legal con vínculo activo y otro con el vínculo revocado. Contraseñas por variables `E2E_*`, fuera del repositorio.
 
