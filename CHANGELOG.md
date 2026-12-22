@@ -6,6 +6,15 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `fix(api)`: límites de frecuencia, filtro de auditoría y pendientes de REQ-AUTH (#158, #89, #490, #318, #117, #296, #470)
+
+- La guarda SSRF en cada redirección tiene test (`CA-AUTH-320`, `CA-AUTH-263`); el transporte de `SsrfSafeFetcher` es sustituible solo para probarlo (#158).
+- `plataforma.env.example` documenta las variables `AUTH_*` de sesión y dispositivos (#89).
+- `GET /audit-logs?module=` y sus facetas cubren todos los módulos: cada uno declara sus alias. `academic_year` pasa de `core` a `curso` y `permission_role` entra en `core` (#490, #318).
+- Límites nuevos con `429` y `Retry-After`: `/mfa-exemptions` 60 por hora (#117); exportación de usuarios y de auditoría 10 por hora cada una (#296); rutas de `fam_unit` 240 por minuto (#470). Todos por centro y usuario.
+
+---
+
 ## 2026-12-22 · `fix(web)`: idioma, almacenamiento bloqueado, descargas y `401` (#674, #676, #619, #334)
 
 - Con `localStorage` bloqueado, `resolveInitialLocale` ya no lanza al arrancar (#676).
