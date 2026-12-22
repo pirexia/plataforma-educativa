@@ -3206,6 +3206,101 @@ components:
         shown_locale: { type: string, enum: [es-ES, en, de, fr], x-extensible-enum: true }
         accepted_at: { type: string, format: date-time }
 
+    InfAgeBand:
+      type: string
+      enum: ['0-1', '1-2', '2-3']
+
+    InfCycleLevel:
+      type: object
+      description: 'REQ-INF/api.md §1.1 (1.18-a1). `development_scale` es `null` hasta 1.18-c.'
+      required: [public_id, academic_year, education_level, age_cutoff_date, development_scale, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { type: object, required: [public_id, code], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, code: { type: string } } }
+        education_level: { type: object, required: [public_id, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        age_cutoff_date: { type: string, format: date }
+        development_scale: { type: 'null' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    InfCycleLevelCreate:
+      type: object
+      required: [academic_year, education_level, age_cutoff_date]
+      properties:
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        age_cutoff_date: { type: string, format: date }
+
+    InfCycleLevelPatch:
+      type: object
+      properties:
+        age_cutoff_date: { type: string, format: date }
+
+    InfGroup:
+      type: object
+      required: [public_id, group, age_band, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        group: { type: object, required: [public_id, code, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, code: { type: string }, name: { type: string } } }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    InfGroupCreate:
+      type: object
+      required: [group, age_band]
+      properties:
+        group: { $ref: '#/components/schemas/PublicId' }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+
+    InfGroupPatch:
+      type: object
+      required: [age_band]
+      properties:
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+
+    InfRatioRule:
+      type: object
+      required: [public_id, academic_year, age_band, max_students_per_group, legal_reference, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+        max_students_per_group: { type: integer, minimum: 1 }
+        legal_reference: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    InfRatioRuleCreate:
+      type: object
+      required: [academic_year, age_band, max_students_per_group, legal_reference]
+      properties:
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+        max_students_per_group: { type: integer, minimum: 1 }
+        legal_reference: { type: string, minLength: 1 }
+
+    InfRatioRulePatch:
+      type: object
+      properties:
+        max_students_per_group: { type: integer, minimum: 1 }
+        legal_reference: { type: string, minLength: 1 }
+
+    InfRatioStatus:
+      type: object
+      description: 'REQ-INF/api.md §1.4. `state` se calcula con `total_active_enrollments`. `open_exceptions` es 0 y `authorization_state` es `null` hasta 1.18-a2.'
+      required: [group, age_band, active_enrollments, total_active_enrollments, max_students_per_group, open_exceptions, capacity, state, authorization_state]
+      properties:
+        group: { type: object, required: [public_id, code, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, code: { type: string }, name: { type: string } } }
+        age_band: { oneOf: [{ $ref: '#/components/schemas/InfAgeBand' }, { type: 'null' }] }
+        active_enrollments: { type: integer, minimum: 0 }
+        total_active_enrollments: { type: integer, minimum: 0 }
+        max_students_per_group: { type: [integer, 'null'] }
+        open_exceptions: { type: integer, minimum: 0 }
+        capacity: { type: [integer, 'null'] }
+        state: { type: string, enum: [sin_control, con_plazas, completo, excedido] }
+        authorization_state: { type: 'null' }
+
     CalifEvaluationPeriod:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). Período de evaluación de una etapa.'

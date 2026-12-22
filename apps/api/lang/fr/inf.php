@@ -1,0 +1,32 @@
+<?php
+
+// Textos del módulo Inf (REQ-INF, 1.18-a1; INV-009). Claves a añadir en los
+// cuatro idiomas (es-ES, en, de, fr) a la vez: AR-12 comprueba la paridad.
+
+return [
+    'permissions' => [
+        'resources' => [
+            'ciclo_infantil' => 'Petite enfance 0-3',
+        ],
+    ],
+    'conflict' => [
+        'level_has_groups' => 'Impossible de retirer le marquage du niveau : il comporte des groupes avec une tranche d\'âge.',
+    ],
+    'validation' => [
+        'academic_year_not_found' => 'L\'année scolaire est introuvable.',
+        'education_level_not_found' => 'Le niveau est introuvable dans l\'année scolaire.',
+        'group_not_found' => 'Le groupe est introuvable.',
+        'level_not_first_cycle' => 'Seul un niveau de la petite enfance en régime privé peut être marqué comme premier cycle.',
+        'level_already_marked' => 'Le niveau est déjà marqué comme premier cycle.',
+        'cutoff_required' => 'Indiquez une date limite valide.',
+        'cutoff_outside_academic_year' => 'La date limite doit être comprise dans l\'année scolaire.',
+        'group_not_in_first_cycle' => 'Le groupe n\'appartient pas à un niveau de premier cycle.',
+        'group_already_banded' => 'Le groupe a déjà une tranche d\'âge.',
+        'age_band_invalid' => 'La tranche d\'âge n\'est pas valide.',
+        'max_invalid' => 'Le nombre maximal d\'élèves par groupe doit être un entier égal ou supérieur à 1.',
+        'legal_reference_required' => 'La référence réglementaire est obligatoire.',
+        'rule_already_exists' => 'Une règle de taux d\'encadrement existe déjà pour cette tranche et cette année.',
+        'text_invalid' => 'Le texte contient des caractères non autorisés.',
+        'date_in_future' => 'La date ne peut pas être dans le futur.',
+    ],
+];

@@ -49,16 +49,16 @@ function vetoDelete(object $tenant, object $admin, string $path)
     return test()->actingAs($admin)->deleteJson(Api::url($tenant, $path));
 }
 
-test('RN-ACAD-21: el registro de vetos de borrado es un singleton y solo trae los tres vetos de alum (matrículas de grupo y de curso de etapa, y solicitudes de cambio de grupo, RN-ALUM-47) el de asistencia (pases de lista de un grupo, RN-ACAD-176) y los cinco de calif (evaluaciones de grupo, calificaciones y, RN-CALIF-38, períodos y asignaciones de escala de etapa y de asignatura)', function (): void {
+test('RN-ACAD-21: el registro de vetos de borrado es un singleton y solo trae los tres vetos de alum (matrículas de grupo y de curso de etapa, y solicitudes de cambio de grupo, RN-ALUM-47) el de asistencia (pases de lista de un grupo, RN-ACAD-176) y los cinco de calif (evaluaciones de grupo, calificaciones y, RN-CALIF-38, períodos y asignaciones de escala de etapa y de asignatura) y los dos de inf (marca de primer ciclo de una etapa y tramo de un grupo, CA-INF-015)', function (): void {
     $registry = app(StructureDeletionVetoRegistry::class);
 
     expect(array_map(fn (StructureDeletionVeto $v): array => [$v->moduleCode(), $v->appliesTo()], $registry->all()))
-        ->toBe([['alum', StructureEntity::Group], ['alum', StructureEntity::Course], ['alum', StructureEntity::Group], ['asistencia', StructureEntity::Group], ['calif', StructureEntity::Group], ['calif', StructureEntity::Subject], ['calif', StructureEntity::EducationLevel], ['calif', StructureEntity::EducationLevel], ['calif', StructureEntity::Subject]])
+        ->toBe([['alum', StructureEntity::Group], ['alum', StructureEntity::Course], ['alum', StructureEntity::Group], ['asistencia', StructureEntity::Group], ['calif', StructureEntity::Group], ['calif', StructureEntity::Subject], ['calif', StructureEntity::EducationLevel], ['calif', StructureEntity::EducationLevel], ['calif', StructureEntity::Subject], ['inf', StructureEntity::EducationLevel], ['inf', StructureEntity::Group]])
         ->and(app(StructureDeletionVetoRegistry::class))->toBe($registry);
 
     $registry->register(vetoDouble('alum', StructureEntity::Group));
 
-    expect($registry->all())->toHaveCount(10);
+    expect($registry->all())->toHaveCount(12);
 });
 
 test('CA-ALUM-027 RN-ALUM-26 RN-ACAD-21: un veto de curso de etapa bloquea su borrado con enrollments y no el del grupo; son independientes', function (): void {
