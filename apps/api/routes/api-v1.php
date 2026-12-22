@@ -12,3 +12,4 @@ require base_path('app/Modules/FamUnit/Http/routes.php');
 require base_path('app/Modules/Prl/Http/routes.php');
 require base_path('app/Modules/Alum/Http/routes.php');
 require base_path('app/Modules/Asistencia/Http/routes.php');
+require base_path('app/Modules/Calif/Http/routes.php');

@@ -7,6 +7,7 @@ use App\Modules\Acad\Domain\Models\Course;
 use App\Modules\Acad\Domain\Models\GroupSubject;
 use App\Modules\Acad\Domain\Models\Subject;
 use App\Modules\Acad\Domain\Models\TeachingAssignment;
+use App\Modules\Acad\Domain\StructureEntity;
 use App\Support\Api\ValidationErrorBag;
 use App\Support\I18n\TranslationsValidator;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ final class SubjectService
     public function __construct(
         private readonly StructureYears $years,
         private readonly TranslationsValidator $translations,
+        private readonly StructureVetoes $vetoes,
     ) {}
 
     /** Detalle: `404` si no existe o es de otro centro; `404` también si su curso es de solo lectura sin `curso_historico.leer` (`RN-ACAD-08`). */
@@ -104,6 +106,9 @@ final class SubjectService
             if (TeachingAssignment::query()->whereIn('group_subject_id', GroupSubject::query()->where('subject_id', $subject->id)->select('id'))->exists()) {
                 $dependents[] = 'teaching_assignments';
             }
+
+            // RN-CALIF-29: vetos de otros módulos (p. ej. calificaciones vivas).
+            $dependents = [...$dependents, ...$this->vetoes->dependents(StructureEntity::Subject, $subject->id)];
 
             if ($dependents !== []) {
                 throw StructureErrors::hasDependents('subject', $subject->code, $dependents);

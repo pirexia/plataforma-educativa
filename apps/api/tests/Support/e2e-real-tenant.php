@@ -251,7 +251,7 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
     // REQ-ALUM (1.15-a): `alum` y `fam_unit` contratados y un tutor sintético activo con el rol predefinido `tutor_legal`
     // (`alumno.leer` con ámbito `unidad_familiar`) y contraseña conocida; el alumnado y los vínculos los crea el test por la API.
     if ($alum) {
-        foreach (['alum', 'fam_unit', 'asistencia'] as $module) {
+        foreach (['alum', 'fam_unit', 'asistencia', 'calif'] as $module) {
             ModuleSubscription::on('pgsql_platform')->create([
                 'module_code' => $module, 'enabled' => true, 'enabled_at' => now(), 'reason' => 'Test e2e de alumnado con datos sintéticos.',
             ]);

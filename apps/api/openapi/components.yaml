@@ -3206,6 +3206,220 @@ components:
         shown_locale: { type: string, enum: [es-ES, en, de, fr], x-extensible-enum: true }
         accepted_at: { type: string, format: date-time }
 
+    CalifEvaluationPeriod:
+      type: object
+      description: 'REQ-CALIF/api.md §2 (1.16-a). Período de evaluación de una etapa.'
+      required: [public_id, academic_year, education_level, kind, academic_period, position, name, name_translations, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        kind: { type: string, enum: [parcial, final, extraordinaria] }
+        academic_period: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        position: { type: integer, minimum: 1, maximum: 100000 }
+        name: { type: string, readOnly: true }
+        name_translations: { $ref: '#/components/schemas/TranslationsMap' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CalifEvaluationPeriodCreate:
+      type: object
+      description: '`academic_period` es obligatorio si `kind` es `parcial` y está prohibido en los demás (RN-CALIF-10). El curso académico es el de la etapa.'
+      required: [education_level, kind, name_translations]
+      properties:
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        kind: { type: string, enum: [parcial, final, extraordinaria] }
+        academic_period: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        name_translations: { $ref: '#/components/schemas/TranslationsMap' }
+        position: { type: integer, minimum: 1, maximum: 100000 }
+
+    CalifEvaluationPeriodPatch:
+      type: object
+      description: 'Solo nombre (fusión por idioma) y posición; lo demás es `422 calif.validation.parent_immutable`.'
+      properties:
+        name_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
+        position: { type: integer, minimum: 1, maximum: 100000 }
+
+    CalifGradingScaleAssignment:
+      type: object
+      description: 'REQ-CALIF/api.md §2 (1.16-a). `subject` nulo: escala por defecto de la etapa (RN-CALIF-15).'
+      required: [public_id, academic_year, education_level, subject, grading_scale, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        grading_scale: { $ref: '#/components/schemas/PublicId' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CalifGradingScaleAssignmentCreate:
+      type: object
+      description: 'Asignación de escala. Sin `subject`, la de la etapa.'
+      required: [education_level, grading_scale]
+      properties:
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        grading_scale: { $ref: '#/components/schemas/PublicId' }
+
+    CalifGradingScaleAssignmentPatch:
+      type: object
+      description: 'Solo se cambia la escala.'
+      properties:
+        grading_scale: { $ref: '#/components/schemas/PublicId' }
+
+    CalifGroupEvaluation:
+      type: object
+      description: 'REQ-CALIF/api.md §2 (1.16-a). Evaluación de un grupo en un período de evaluación.'
+      required: [public_id, academic_year, evaluation_period, group, status, closed_at, published_at, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        evaluation_period: { $ref: '#/components/schemas/PublicId' }
+        group: { $ref: '#/components/schemas/PublicId' }
+        status: { type: string, enum: [abierta, cerrada] }
+        closed_at: { type: [string, 'null'], format: date-time }
+        published_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CalifGroupEvaluationsOpen:
+      type: object
+      description: 'Exactamente uno: `groups` o `all: true`.'
+      properties:
+        groups: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/components/schemas/PublicId' } }
+        all: { type: boolean, const: true }
+
+    CalifGradingScaleResolved:
+      type: object
+      description: 'Escala que rige la asignatura (RN-CALIF-15). Decimales como cadena.'
+      required: [public_id, scale_type, min_value, max_value, decimals, passing_min_value, values]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        scale_type: { type: string, enum: [numerica, cualitativa, mixta] }
+        min_value: { type: [string, 'null'] }
+        max_value: { type: [string, 'null'] }
+        decimals: { type: [integer, 'null'] }
+        passing_min_value: { type: [string, 'null'] }
+        values:
+          type: array
+          items:
+            type: object
+            required: [public_id, code, label, is_passing, range_min, range_max]
+            properties:
+              public_id: { $ref: '#/components/schemas/PublicId' }
+              code: { type: string }
+              label: { type: string }
+              is_passing: { type: boolean }
+              range_min: { type: [string, 'null'] }
+              range_max: { type: [string, 'null'] }
+
+    CalifSubject:
+      type: object
+      required: [public_id, code, name, grading_scale]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        code: { type: string }
+        name: { type: string }
+        grading_scale: { oneOf: [{ $ref: '#/components/schemas/CalifGradingScaleResolved' }, { type: 'null' }] }
+
+    CalifGroupEvaluationDetail:
+      allOf:
+        - { $ref: '#/components/schemas/CalifGroupEvaluation' }
+        - type: object
+          required: [subjects]
+          properties:
+            subjects: { type: array, items: { $ref: '#/components/schemas/CalifSubject' } }
+
+    CalifGradeCell:
+      type: object
+      description: 'Una calificación. `public_id` nulo: sin nota todavía. `label` e `is_passing` se derivan de la escala.'
+      required: [public_id, value, scale_value, label, is_passing, comment, status]
+      properties:
+        public_id: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        value: { type: [string, 'null'] }
+        scale_value: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        label: { type: [string, 'null'] }
+        is_passing: { type: [boolean, 'null'] }
+        comment: { type: [string, 'null'] }
+        status: { type: string, enum: [provisional, definitiva] }
+        subject: { $ref: '#/components/schemas/PublicId' }
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+
+    CalifGradeEvaluationKeys:
+      type: object
+      required: [group_evaluation, academic_year, group, evaluation_status]
+      properties:
+        group_evaluation: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        group: { $ref: '#/components/schemas/PublicId' }
+        evaluation_status: { type: string, enum: [abierta, cerrada] }
+
+    CalifGradeGrid:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - { $ref: '#/components/schemas/CalifGradeEvaluationKeys' }
+            - type: object
+              required: [subjects, enrollments]
+              properties:
+                subjects: { type: array, items: { $ref: '#/components/schemas/CalifSubject' } }
+                enrollments:
+                  type: array
+                  items:
+                    type: object
+                    required: [enrollment, student_name, grades]
+                    properties:
+                      enrollment: { $ref: '#/components/schemas/PublicId' }
+                      student_name: { type: string }
+                      grades: { type: array, items: { $ref: '#/components/schemas/CalifGradeCell' } }
+
+    CalifGradesPut:
+      type: object
+      required: [grades]
+      properties:
+        grades:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            description: 'Sin `value`, `scale_value` ni `comment` (o nulos) borra la calificación.'
+            required: [enrollment]
+            properties:
+              enrollment: { $ref: '#/components/schemas/PublicId' }
+              value: { type: [string, number, 'null'], description: 'Escala numérica o mixta.' }
+              scale_value: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+              comment: { type: [string, 'null'], minLength: 1, maxLength: 2000 }
+
+    CalifGradesPutResult:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - { $ref: '#/components/schemas/CalifGradeEvaluationKeys' }
+            - type: object
+              required: [subject, grades]
+              properties:
+                subject: { $ref: '#/components/schemas/PublicId' }
+                grades: { type: array, items: { $ref: '#/components/schemas/CalifGradeCell' } }
+
+    CalifGradeDetail:
+      allOf:
+        - { $ref: '#/components/schemas/CalifGradeEvaluationKeys' }
+        - { $ref: '#/components/schemas/CalifGradeCell' }
+        - type: object
+          required: [enrollment, student_name, subject, grading_scale, created_at, updated_at]
+          properties:
+            enrollment: { $ref: '#/components/schemas/PublicId' }
+            student_name: { type: string }
+            subject: { $ref: '#/components/schemas/PublicId' }
+            grading_scale: { $ref: '#/components/schemas/PublicId' }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
     PublicId:
       type: string
       format: ulid

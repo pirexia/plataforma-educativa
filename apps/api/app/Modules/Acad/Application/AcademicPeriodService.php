@@ -2,13 +2,18 @@
 
 namespace App\Modules\Acad\Application;
 
+use App\Http\Middleware\ResolveApiLocale;
 use App\Models\User;
+use App\Modules\Acad\Domain\AcademicPeriodVetoContext;
 use App\Modules\Acad\Domain\Models\AcademicPeriod;
 use App\Modules\Acad\Domain\Models\EducationLevel;
+use App\Modules\Acad\Domain\VetoOperation;
+use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Curso\Domain\AcademicYearSharedLock;
 use App\Modules\Curso\Domain\AcademicYearSummary;
 use App\Support\Api\ApiException;
 use App\Support\Api\ValidationErrorBag;
+use App\Support\I18n\TranslationResolver;
 use App\Support\I18n\TranslationsValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +31,8 @@ use Illuminate\Support\Facades\DB;
  *   bloqueo, `RN-ACAD-57`); (c) `FOR UPDATE` sobre la fila de la etapa;
  *   (d) leer los hermanos y validar. Orden curso → etapa: ninguna fila propia
  *   se bloquea antes de pedir el curso (`REQ-CURSO RN-CURSO-58`).
- * - **Borrado**: solo `FOR UPDATE` sobre la etapa; no depende de las fechas
+ * - **Borrado**: `FOR UPDATE` sobre la etapa y después sobre el período (antes de
+ *   los vetos de `RN-ACAD-63`); no depende de las fechas
  *   del curso. Su disparador pide `FOR SHARE` sobre el curso después, como
  *   cualquier escritura.
  *
@@ -40,6 +46,8 @@ final class AcademicPeriodService
         private readonly StructureYears $years,
         private readonly TranslationsValidator $translations,
         private readonly AcademicYearSharedLock $sharedLock,
+        private readonly AcademicPeriodVetoes $vetoes,
+        private readonly TenantSettingsReader $tenantSettings,
     ) {}
 
     /** Detalle: `404` si no existe o es de otro centro; `404` también si su curso es de solo lectura sin `curso_historico.leer` (`RN-ACAD-52`). */
@@ -107,7 +115,8 @@ final class AcademicPeriodService
             EducationLevel::query()->whereKey($found->education_level_id)->lockForUpdate()->first()
                 ?? throw ApiException::notFound();
 
-            $period = AcademicPeriod::query()->whereKey($found->getKey())->firstOrFail();
+            // FOR UPDATE: quien vaya a referenciar el período con FOR SHARE espera a esta edición (RN-ACAD-63).
+            $period = AcademicPeriod::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
 
             // (d) Estado resultante, excluyendo el propio período.
             $type = array_key_exists('period_type', $input) ? $input['period_type'] : $period->period_type;
@@ -128,13 +137,24 @@ final class AcademicPeriodService
                 $errors->throwIfAny();
             }
 
+            $typeChanged = $type !== $period->period_type;
+            $datesChanged = $startsOn !== $period->starts_on->toDateString() || $endsOn !== $period->ends_on->toDateString();
+
+            if ($typeChanged || $datesChanged) {
+                $blocked = $this->vetoes->dependents(new AcademicPeriodVetoContext(VetoOperation::Update, (int) $period->id, $typeChanged, $datesChanged));
+
+                if ($blocked !== []) {
+                    throw StructureErrors::changeBlocked('academic_period', $this->displayName($period), $blocked);
+                }
+            }
+
             $period->fill($changes)->save();
 
             return $period;
         });
     }
 
-    /** `RN-ACAD-61`: borrado lógico sin dependientes; solo `FOR UPDATE` sobre la etapa (`RN-ACAD-54` punto 2). */
+    /** `RN-ACAD-61`: borrado lógico; `FOR UPDATE` sobre la etapa (`RN-ACAD-54` punto 2) y el período, y vetos (`RN-ACAD-63`). */
     public function delete(string $publicId, User $actor): void
     {
         $found = AcademicPeriod::query()->where('public_id', $publicId)->firstOrFail();
@@ -144,8 +164,25 @@ final class AcademicPeriodService
             // Con la etapa bloqueada, un alta concurrente ya confirmó o espera; se relee el período por si otro lo borró.
             EducationLevel::query()->withTrashed()->whereKey($found->education_level_id)->lockForUpdate()->first();
 
-            AcademicPeriod::query()->whereKey($found->getKey())->firstOrFail()->delete();
+            $period = AcademicPeriod::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
+
+            // RN-ACAD-63: vetos de los módulos que referencian el período.
+            $dependents = $this->vetoes->dependents(new AcademicPeriodVetoContext(VetoOperation::Deletion, (int) $period->id));
+
+            if ($dependents !== []) {
+                throw StructureErrors::hasDependents('academic_period', $this->displayName($period), $dependents);
+            }
+
+            $period->delete();
         });
+    }
+
+    /** El período no tiene `code`: en el mensaje de conflicto va su nombre en el idioma de la petición (`ADR-062 §5.3`). */
+    private function displayName(AcademicPeriod $period): string
+    {
+        $requested = array_search(app()->getLocale(), ResolveApiLocale::TO_LARAVEL_LOCALE, true);
+
+        return TranslationResolver::text($period->name_translations, is_string($requested) ? $requested : null, $this->tenantSettings->defaultLocale());
     }
 
     /**
