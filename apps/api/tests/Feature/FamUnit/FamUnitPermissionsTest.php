@@ -80,6 +80,8 @@ test('permisos.md §2 ADR-034 §5: tras platform:sync-registry, permissions cont
 
     expect($rows->pluck('code')->all())->toBe(FAM_UNIT_CODES);
 
+    // Issue #867: este bucle fija que las escrituras de `familia` y `vinculo_tutor` admiten solo `todos`, y por eso sus
+    // controladores escriben sin acotar. Si se amplían sus `applicable_scopes`, esas escrituras deben pasar a `findScoped`.
     foreach ($rows as $permission) {
         $expected = in_array($permission->code, ['familia.leer', 'vinculo_tutor.leer', 'consentimiento_imagen.leer', 'consentimiento_imagen.actualizar', 'autorizado_recogida.leer'], true) ? ['todos', 'unidad_familiar'] : ['todos'];
 
