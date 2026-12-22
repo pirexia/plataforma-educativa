@@ -19,6 +19,8 @@
 
 ## Trabajo en curso
 
+**Tests intermitentes (lote B, 2026-12-22)**: #535, #889, #814 y #866 corregidos (Auth, Prl y escalas: 437/437); #493 ya estaba corregido. Sin confirmar que el DNS fuera la causa de #814/#866 en el CI. Entorno de Pest en la nube: imagen propia `ubuntu:25.10` + `postgres:18` + `redis:8` con `dockerd`.
+
 **`1.16-a` (calificaciones, solo API) TERMINADO el 2026-12-22, PR a `develop` desde `feature/REQ-CALIF-001-calif-api`.** 16 rutas, 4 tablas, permisos (el `docente` lista las evaluaciones de sus clases, decisión del usuario), #897 corregido. Verificado: suite completa 2681 + 25 omitidos, concurrencia 84 + 1; E2E real principal y `:alum` en verde (no `:prl`). Codex, security, db y doc: sin Críticos ni Altos, corregidos. Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry`, `calif:grant-permissions`. **Deuda**: bloque `REQ-SEED` de calificaciones tras `1.15b`. Siguiente: elegir paso (`1.16-b` requiere `OPEN-CALIF-07` a `-09`).
 
 **`0.10g-a` CERRADO y mezclado el 2026-12-22 (PR #909, `073dc00`, CI en verde)**: Trivy de imagen al construir y escaneo diario de lo desplegado. Comprobado en GitHub: las dos imágenes se construyen y escanean, el SARIF se sube; `workflow_dispatch` (run 51110442293) falla solo por `vite` 8.3.4 CRITICAL en el *lockfile* de `staging` (esperado hasta promover `develop`); con `simular_critico` (run 51112303772) falla además «Imagen · simulada». `main` solo avisa hasta la primera `v*` posterior a `v0.1.0`. *Code scanning* crea el check «Trivy» en los PR; no apareció en el commit de `develop` tras el run manual. Seguimiento: #903 a #908 (`postgres` caduca el 2027-01-05). Opcional sin hacer: hacer requerido «Prueba de los controles de escaneo». Siguiente de la serie: `0.10g-b`.

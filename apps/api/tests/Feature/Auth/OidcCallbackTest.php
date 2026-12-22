@@ -64,7 +64,7 @@ test('CA-AUTH-277: iss distinto, aud sin nuestro client_id, exp vencido o iat fu
     [$tenant, $user, $providerId] = provisionOidcTenantWithActiveUser('oidc-277', ['email' => 'u277@example.com']);
 
     $cases = [
-        ['iss_override' => 'http://localhost:8000/_otro-emisor'],
+        ['iss_override' => 'http://127.0.0.1:8000/_otro-emisor'],
         ['exp_offset_seconds' => -1000],
         ['iat_offset_seconds' => 1000],
     ];
@@ -370,11 +370,11 @@ test('CA-AUTH-294: dos proveedores del mismo tenant con el mismo subject produce
 
     $cookieA = loginWithOidcFor($tenant->slug, $providerA['public_id'], [
         'sub' => $sameSubject, 'email' => 'a-294@example.com', 'email_verified' => '1',
-        'iss_override' => 'http://localhost:8000/_sso-simulator-294a',
+        'iss_override' => 'http://127.0.0.1:8000/_sso-simulator-294a',
     ]);
     $cookieB = loginWithOidcFor($tenant->slug, $providerB['public_id'], [
         'sub' => $sameSubject, 'email' => 'b-294@example.com', 'email_verified' => '1',
-        'iss_override' => 'http://localhost:8000/_sso-simulator-294b',
+        'iss_override' => 'http://127.0.0.1:8000/_sso-simulator-294b',
     ]);
 
     $meA = withSessionCookie($cookieA)->getJson(coreApiUrl($tenant->slug, '/auth/identities'))->assertOk();

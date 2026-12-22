@@ -72,6 +72,8 @@ final class FamUnitTestHelpers
         return app(TenantContext::class)->runFor($tenant->id, fn (): Person => Person::factory()->create([
             'given_name' => $given,
             'family_name_1' => $family,
+            // #889: sin fijarlo, el faker es_ES puede dar «Alba» (u otro comienzo que un test busca).
+            'family_name_2' => 'Ficticio',
         ]));
     }
 

@@ -163,7 +163,7 @@ systemctl --user status worker.service                        # servidor
 
 ### 2.9 Si falla el escaneo de vulnerabilidades (`ADR-090`, `0.10g-a`)
 
-Aplica a «Construir plataforma-api»/«-web»/«-backoffice» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado» (que **no** incluye todavía la imagen del backoffice).
+Aplica a «Construir plataforma-api»/«-web»/«-backoffice» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado» (la imagen del backoffice se escanea solo si el commit de la rama ya la contiene).
 
 1. Leer en el log del paso el CVE, el paquete y la versión corregida.
 2. **Si hay arreglo alcanzable**: subir la dependencia o la imagen base (PR de Renovate, o forzarlo desde el *Dependency Dashboard*). En lo desplegado, además, promover a `staging` y desplegar (`§3b.2`).

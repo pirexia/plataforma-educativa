@@ -15,6 +15,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+---
+
+## 2026-12-22 · `tests`: cuatro tests intermitentes corregidos (#535, #814, #866, #889)
+
+- Sin barrido de sesiones al azar en los tests, segundo apellido fijo en las personas de prueba y simulador SSO por `127.0.0.1`. Sin cambios en el producto.
+
 ## 2026-12-22 · `fix(core)`: las purgas no borran objetos de otro centro [INV-001]
 
 - `PurgeExpiredExports` y `PurgeImportArtifacts` borran a través de `PrivateObjectStore`: una clave ajena al prefijo del centro no se borra, su fila queda intacta, deja un `Log::error` sin la clave y el trabajo termina fallando (#612, `OPEN-CORE-71`).
