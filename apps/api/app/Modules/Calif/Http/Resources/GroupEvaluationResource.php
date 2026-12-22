@@ -17,7 +17,8 @@ class GroupEvaluationResource extends JsonResource
     use ResolvesCalif;
 
     /** El `public_id` del período lo da quien construye el recurso: así no hay una consulta por fila. */
-    public function __construct(GroupEvaluation $resource, private readonly string $periodPublicId)
+    /** @param  list<array<string, mixed>>|null  $subjects  solo en el detalle */
+    public function __construct(GroupEvaluation $resource, private readonly string $periodPublicId, private readonly ?array $subjects = null)
     {
         parent::__construct($resource);
     }
@@ -37,6 +38,6 @@ class GroupEvaluationResource extends JsonResource
             'published_at' => $this->published_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-        ];
+        ] + ($this->subjects === null ? [] : ['subjects' => $this->subjects]);
     }
 }

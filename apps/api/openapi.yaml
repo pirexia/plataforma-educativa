@@ -553,3 +553,13 @@ paths:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grading-scale-assignments~1{publicId}"
   /api/v1/evaluation-periods/{publicId}/group-evaluations:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1evaluation-periods~1{publicId}~1group-evaluations"
+  /api/v1/group-evaluations:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations"
+  /api/v1/group-evaluations/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}"
+  /api/v1/group-evaluations/{publicId}/grades:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1grades"
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1grades"
+  /api/v1/grades/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grades~1{publicId}"

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CalifTestHelpers as Calif;
@@ -37,7 +38,7 @@ function califSpawn(array $s, string $operation, string ...$args): array
 /** @param  list<array{process: resource, output: string}>  $children */
 function califWaitBlocked(int $count, array $children): void
 {
-    $statement = califPdo()->prepare("select count(*) from pg_locks where not granted and locktype in ('relation', 'transactionid', 'tuple')");
+    $statement = califPdo()->prepare("select count(*) from pg_locks where not granted and locktype in ('relation', 'transactionid', 'tuple', 'advisory')");
     $deadline = microtime(true) + 60;
 
     while (true) {
@@ -137,4 +138,34 @@ test('RN-CALIF-14: borrar el período lectivo mientras se crea su período de ev
     expect(califCollect($create))->toBe(['outcome' => 'ok'])
         ->and(califCollect($delete))->toMatchArray(['outcome' => 'api_error', 'status' => 409])
         ->and(califLivePeriods($s))->toBe(1);
+});
+
+test('CA-CALIF-028 RN-CALIF-33: dos PUT simultáneos de la misma clase responden ambos sin error, con una fila viva por matrícula y el valor del último', function (): void {
+    $s = Calif::world('calif-conc-put');
+    $entries = Calif::as($s, fn (): array => app(EnrollmentRoster::class)->entriesByIds($s['enrollments']));
+    [$e0, $e1] = array_map(static fn (int $id): string => $entries[$id]->publicId, array_slice($s['enrollments'], 0, 2));
+    $args = [$s['evaluations']['A']->public_id, $s['api']['subject']];
+
+    $holder = califPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table grades in share row exclusive mode');
+
+    $first = califSpawn($s, 'put-grades', ...[...$args, '6', $e0, $e1]);
+
+    try {
+        califWaitBlocked(1, [$first]);
+        $second = califSpawn(['admin' => $s['users']['p']] + $s, 'put-grades', ...[...$args, '9', $e0, $e1]);
+        califWaitBlocked(2, [$first, $second]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(califCollect($first))->toBe(['outcome' => 'ok'])
+        ->and(califCollect($second))->toBe(['outcome' => 'ok']);
+
+    app(TenantContext::class)->runFor($s['tenant']->id, function (): void {
+        expect(DB::table('grades')->whereNull('deleted_at')->orderBy('enrollment_id')->pluck('numeric_value')->all())->toBe(['9.00', '9.00'])
+            ->and(DB::table('audit_logs')->where('auditable_type', 'grade')->where('event', 'created')->count())->toBe(2)
+            ->and(DB::table('audit_logs')->where('auditable_type', 'grade')->where('event', 'updated')->count())->toBe(2);
+    });
 });

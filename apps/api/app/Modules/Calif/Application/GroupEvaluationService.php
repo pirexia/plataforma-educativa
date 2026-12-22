@@ -13,6 +13,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ValidationErrorBag;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\ScopedQuery;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,6 +31,98 @@ final class GroupEvaluationService
         private readonly AcademicYearSharedLock $sharedLock,
         private readonly ScopedQuery $scopedQuery,
     ) {}
+
+    /**
+     * api.md §2, listado: solo las que alcanza el sujeto (`todos`, `grupo`).
+     *
+     * @param  array{evaluation_period: list<string>, group: list<string>, status: list<string>, published: ?bool, sort: string, per_page: int}  $filters
+     * @return array{page: LengthAwarePaginator<int, GroupEvaluation>, periods: array<int, string>}
+     */
+    public function list(?string $academicYear, array $filters, User $actor, PermissionDecision $decision): array
+    {
+        $year = $this->years->forListing($academicYear, $actor);
+
+        $query = $this->scopedQuery->constrain(GroupEvaluation::query(), 'evaluacion', $decision, $actor)
+            ->where('academic_year_id', $year->id);
+
+        if ($filters['evaluation_period'] !== []) {
+            $query->whereIn('evaluation_period_id', EvaluationPeriod::query()->whereIn('public_id', $filters['evaluation_period'])->select('id'));
+        }
+
+        if ($filters['group'] !== []) {
+            $query->whereIn('group_id', array_values(array_filter(array_map(
+                fn (string $publicId): ?int => $this->groups->findByPublicId($publicId)?->id,
+                $filters['group'],
+            ))));
+        }
+
+        if ($filters['status'] !== []) {
+            $query->whereIn('status', $filters['status']);
+        }
+
+        if ($filters['published'] !== null) {
+            $filters['published'] ? $query->whereNotNull('published_at') : $query->whereNull('published_at');
+        }
+
+        $page = $query->orderBy('created_at', str_starts_with($filters['sort'], '-') ? 'desc' : 'asc')
+            ->orderBy('id')
+            ->paginate($filters['per_page']);
+
+        $rows = collect($page->items());
+        $this->groups->findManyById($rows->pluck('group_id')->map(fn ($id): int => (int) $id)->all());
+
+        return ['page' => $page, 'periods' => $this->periodPublicIds($rows->pluck('evaluation_period_id')->map(fn ($id): int => (int) $id)->all())];
+    }
+
+    /** Detalle con ámbito de `evaluacion`: fuera de él, `404` idéntico al de inexistente (`RN-CALIF-05`). */
+    public function find(string $publicId, User $actor, PermissionDecision $decision): GroupEvaluation
+    {
+        $evaluation = $this->scopedQuery->constrain(GroupEvaluation::query(), 'evaluacion', $decision, $actor)
+            ->where('public_id', $publicId)
+            ->firstOrFail();
+        $this->years->forRow((int) $evaluation->academic_year_id, $actor);
+
+        return $evaluation;
+    }
+
+    /**
+     * La fila de una ruta de calificaciones, **sin** ámbito de `evaluacion`: el alcance sobre las notas lo decide
+     * `GradeService` con el permiso `calificacion`. Curso ilegible ⇒ `404`.
+     */
+    public function row(string $publicId, User $actor): GroupEvaluation
+    {
+        $evaluation = GroupEvaluation::query()->where('public_id', $publicId)->firstOrFail();
+        $this->years->forRow((int) $evaluation->academic_year_id, $actor);
+
+        return $evaluation;
+    }
+
+    /** La evaluación de un grupo que califica, por id interno (detalle de una calificación ya autorizada). */
+    public function byId(int $id): GroupEvaluation
+    {
+        return GroupEvaluation::query()->whereKey($id)->firstOrFail();
+    }
+
+    /** `RN-CALIF-33` (1): `FOR SHARE` de la fila; convive con otros `PUT` y excluye el `FOR UPDATE` del cierre. */
+    public function lockForGrading(int $id): GroupEvaluation
+    {
+        return GroupEvaluation::query()->whereKey($id)->sharedLock()->firstOrFail();
+    }
+
+    /** Etapa de la evaluación de grupo (la de su período de evaluación). */
+    public function educationLevelOf(GroupEvaluation $evaluation): int
+    {
+        return (int) EvaluationPeriod::query()->whereKey($evaluation->evaluation_period_id)->firstOrFail()->education_level_id;
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, string> `public_id` del período de evaluación por id interno
+     */
+    public function periodPublicIds(array $ids): array
+    {
+        return EvaluationPeriod::query()->whereKey($ids)->pluck('public_id', 'id')->all();
+    }
 
     /** `RN-CALIF-13`: evaluaciones de grupo vivas del período, en todo el centro (sin ámbito de actor, como un veto). */
     public function liveCountOfPeriod(int $evaluationPeriodId): int

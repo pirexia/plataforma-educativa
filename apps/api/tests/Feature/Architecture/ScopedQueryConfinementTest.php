@@ -16,6 +16,7 @@ use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
@@ -203,6 +204,8 @@ function scopedResourceMap(): array
                 'Modules/Calif/Infrastructure/GradeSubjectStructureDeletionVeto.php',
                 // 1.16-a T3a: recuento de `RN-CALIF-16`; como los vetos, del centro entero y sin ámbito de actor.
                 'Modules/Calif/Application/AssignmentGradeUsage.php',
+                // 1.16-a T3b: rejilla, escritura por conjunto y detalle.
+                'Modules/Calif/Application/GradeService.php',
             ],
         ],
     ];
@@ -344,6 +347,10 @@ arch('AR-10 CA-056-11 RN-CALIF-20: el servicio de evaluaciones de grupo usa Scop
     ->expect(GroupEvaluationService::class)
     ->toUse(ScopedQuery::class);
 
+arch('AR-10 CA-056-11 RN-CALIF-35: el servicio de calificaciones usa ScopedQuery')
+    ->expect(GradeService::class)
+    ->toUse(ScopedQuery::class);
+
 test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los ficheros del mapa', function (): void {
     $toPath = static fn (string $c): string => str_replace('\\', '/', substr($c, strlen('App\\'))).'.php';
 
@@ -357,7 +364,8 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and($toPath(AttendanceRollService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
         ->and($toPath(AttendanceReportService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
         ->and($toPath(AttendanceAlertService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
-        ->and($toPath(GroupEvaluationService::class))->toBeIn(scopedResourceMap()['evaluacion']['files']);
+        ->and($toPath(GroupEvaluationService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
+        ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
 });
 
 test('AR-10 CA-056-14 control negativo: la función detecta consulta no sancionada y no detecta ::class, escrituras ni comentarios', function (): void {

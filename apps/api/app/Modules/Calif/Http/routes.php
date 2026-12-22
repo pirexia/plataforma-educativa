@@ -11,6 +11,7 @@
 
 use App\Http\Middleware\RequireAuthenticatedUser;
 use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
+use App\Modules\Calif\Http\Controllers\GradesController;
 use App\Modules\Calif\Http\Controllers\GradingScaleAssignmentsController;
 use App\Modules\Calif\Http\Controllers\GroupEvaluationsController;
 use Illuminate\Support\Facades\Route;
@@ -27,4 +28,9 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::patch('/grading-scale-assignments/{publicId}', [GradingScaleAssignmentsController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.grading-scale-assignments.update');
     Route::delete('/grading-scale-assignments/{publicId}', [GradingScaleAssignmentsController::class, 'destroy'])->middleware('permission:configuracion_evaluacion.eliminar')->name('calif.grading-scale-assignments.destroy');
     Route::post('/evaluation-periods/{publicId}/group-evaluations', [GroupEvaluationsController::class, 'open'])->middleware('permission:evaluacion.crear')->name('calif.group-evaluations.open');
+    Route::get('/group-evaluations', [GroupEvaluationsController::class, 'index'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.index');
+    Route::get('/group-evaluations/{publicId}', [GroupEvaluationsController::class, 'show'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.show');
+    Route::get('/group-evaluations/{publicId}/grades', [GradesController::class, 'grid'])->middleware('permission:calificacion.leer')->name('calif.grades.grid');
+    Route::put('/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades', [GradesController::class, 'update'])->middleware('permission:calificacion.actualizar')->name('calif.grades.update');
+    Route::get('/grades/{publicId}', [GradesController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.grades.show');
 });

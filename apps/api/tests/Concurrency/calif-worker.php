@@ -8,12 +8,15 @@
  * Uso: php calif-worker.php <tenantId> <actorPublicId> <operación> <argumento…>
  *   create-period <levelPublicId> <academicPeriodPublicId>
  *   delete-academic-period <academicPeriodPublicId>
+ *   put-grades <groupEvaluationPublicId> <subjectPublicId> <value> <enrollmentPublicId…>
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\AcademicPeriodService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
+use App\Modules\Calif\Application\GradeService;
 use App\Support\Api\ApiException;
+use App\Support\Authorization\PermissionResolver;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Auth;
@@ -53,6 +56,16 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
                 'position' => null,
             ], $actor),
             'delete-academic-period' => app(AcademicPeriodService::class)->delete($args[0], $actor),
+            'put-grades' => (static function () use ($args, $actor): void {
+                $decision = app(PermissionResolver::class)->decide($actor, 'calificacion.actualizar');
+                $service = app(GradeService::class);
+                $service->write(
+                    $service->writableClass($args[0], $args[1], $actor, $decision),
+                    array_map(static fn (string $id): array => ['enrollment' => $id, 'value' => $args[2]], array_slice($args, 3)),
+                    $actor,
+                    $decision,
+                );
+            })(),
         };
 
         return ['outcome' => 'ok'];
