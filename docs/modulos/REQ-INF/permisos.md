@@ -1,6 +1,6 @@
 # REQ-INF · Permisos
 
-> **Estado**: **PROPUESTO** (2026-11-12), junto con `funcional.md`. La siembra de §4 es la recomendación de `OPEN-INF-23`. La fuente de verdad será `InfServiceProvider::declaredPermissions()` (`ADR-034 §2`).
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`. La siembra de §4 es la recomendación de `OPEN-INF-23`. La fuente de verdad será `InfServiceProvider::declaredPermissions()` (`ADR-034 §2`).
 
 ---
 
