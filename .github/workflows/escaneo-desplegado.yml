@@ -48,7 +48,10 @@ jobs:
           if [ -z "$main" ]; then echo "::warning::No se pudo leer la rama main: no se escanea"; fi
           echo "staging=$staging" >> "$GITHUB_OUTPUT"
           echo "main=$main" >> "$GITHUB_OUTPUT"
-          if [ -n "$etiquetas" ]; then etiqueta=1; else etiqueta=0; fi
+          # main solo es obligatoria desde la primera versión posterior a v0.1.0, que se etiquetó antes de que se
+          # publicaran imágenes de main (decisión del usuario del 2026-12-22, anexo §6.2).
+          posteriores="$(grep -vE 'refs/tags/v0\.1\.0(\^\{\})?$' <<<"$etiquetas" || true)"
+          if [ -n "$posteriores" ]; then etiqueta=1; else etiqueta=0; fi
           echo "etiqueta=$etiqueta" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
