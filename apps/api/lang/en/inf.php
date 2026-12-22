@@ -11,6 +11,7 @@ return [
     ],
     'conflict' => [
         'level_has_groups' => 'The stage cannot be unmarked: it has groups with an age band.',
+        'ratio_exceeded' => 'Group :group_name cannot take more students: capacity :capacity, occupancy :occupancy.',
     ],
     'validation' => [
         'academic_year_not_found' => 'The academic year was not found.',
@@ -27,6 +28,7 @@ return [
         'legal_reference_required' => 'The regulatory reference is required.',
         'rule_already_exists' => 'A ratio rule already exists for this age band and year.',
         'text_invalid' => 'The text contains characters that are not allowed.',
+        'text_too_long' => 'The text is too long.',
         'date_in_future' => 'The date cannot be in the future.',
     ],
 ];

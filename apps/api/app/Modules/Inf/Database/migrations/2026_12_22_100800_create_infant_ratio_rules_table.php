@@ -34,6 +34,9 @@ return new class extends Migration
             "ALTER TABLE infant_ratio_rules ADD CONSTRAINT infant_ratio_rules_legal_reference_check CHECK (btrim(legal_reference) <> '')"
         );
         DB::connection('pgsql_owner')->statement(
+            'ALTER TABLE infant_ratio_rules ADD CONSTRAINT infant_ratio_rules_legal_reference_length_check CHECK (char_length(legal_reference) <= 500)'
+        );
+        DB::connection('pgsql_owner')->statement(
             'CREATE UNIQUE INDEX infant_ratio_rules_tenant_year_band_unique ON infant_ratio_rules (tenant_id, academic_year_id, age_band) WHERE deleted_at IS NULL'
         );
     }

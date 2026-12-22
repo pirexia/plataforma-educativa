@@ -11,6 +11,7 @@ return [
     ],
     'conflict' => [
         'level_has_groups' => 'Die Kennzeichnung der Stufe kann nicht entfernt werden: Sie hat Gruppen mit Altersgruppe.',
+        'ratio_exceeded' => 'Die Gruppe :group_name kann keine weiteren Schüler aufnehmen: Kapazität :capacity, Belegung :occupancy.',
     ],
     'validation' => [
         'academic_year_not_found' => 'Das Schuljahr wurde nicht gefunden.',
@@ -27,6 +28,7 @@ return [
         'legal_reference_required' => 'Die Angabe der Rechtsgrundlage ist erforderlich.',
         'rule_already_exists' => 'Für diese Altersgruppe und dieses Schuljahr gibt es bereits eine Betreuungsschlüssel-Regel.',
         'text_invalid' => 'Der Text enthält nicht zulässige Zeichen.',
+        'text_too_long' => 'Der Text ist zu lang.',
         'date_in_future' => 'Das Datum darf nicht in der Zukunft liegen.',
     ],
 ];

@@ -11,6 +11,7 @@ return [
     ],
     'conflict' => [
         'level_has_groups' => 'Impossible de retirer le marquage du niveau : il comporte des groupes avec une tranche d\'âge.',
+        'ratio_exceeded' => 'Le groupe :group_name ne peut pas accueillir plus d’élèves : capacité :capacity, effectif :occupancy.',
     ],
     'validation' => [
         'academic_year_not_found' => 'L\'année scolaire est introuvable.',
@@ -27,6 +28,7 @@ return [
         'legal_reference_required' => 'La référence réglementaire est obligatoire.',
         'rule_already_exists' => 'Une règle de taux d\'encadrement existe déjà pour cette tranche et cette année.',
         'text_invalid' => 'Le texte contient des caractères non autorisés.',
+        'text_too_long' => 'Le texte est trop long.',
         'date_in_future' => 'La date ne peut pas être dans le futur.',
     ],
 ];

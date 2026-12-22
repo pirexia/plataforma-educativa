@@ -3,6 +3,8 @@
 namespace App\Modules\Inf\Infrastructure;
 
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
+use App\Modules\Alum\Domain\EnrollmentVetoCase;
+use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
@@ -37,6 +39,11 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $structureVetoes = $this->app->make(StructureDeletionVetoRegistry::class);
         $structureVetoes->register(new InfantCycleLevelStructureDeletionVeto);
         $structureVetoes->register(new InfantGroupStructureDeletionVeto);
+
+        // `RN-INF-06`: veto de ratio sobre el alta, la asignación y el cambio de grupo de `alum` (`OPEN-INF-06`).
+        $enrollmentVetoes = $this->app->make(EnrollmentVetoRegistry::class);
+        $enrollmentVetoes->register(new InfantRatioEnrollmentVeto(EnrollmentVetoCase::Creation));
+        $enrollmentVetoes->register(new InfantRatioEnrollmentVeto(EnrollmentVetoCase::GroupChange));
     }
 
     public function moduleDescriptor(): array

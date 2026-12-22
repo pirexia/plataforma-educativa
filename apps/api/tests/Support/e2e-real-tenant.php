@@ -21,6 +21,9 @@
  *
  * Con `alum` (1.15-a, `REQ-ALUM`, `apps/web/scripts/e2e-real-alum.sh`) contrata `alum`, `fam_unit` y `asistencia` (1.13-a2, `REQ-ACAD-003`) y deja un tutor sintético con el rol `tutor_legal`.
  *
+ * Con `inf` (1.18-a1, `REQ-INF-001`, `apps/web/scripts/e2e-real-inf.sh`) es el modo `alum` más `inf` contratado; la estructura de
+ * Infantil la crea el *spec* por la API.
+ *
  * Con `showcase` (landing, ADR-074 §4.4, `apps/web/scripts/landing-shots.sh`) crea el centro de escaparate de la landing: nombre visible
  * ficticio y legible (no la marca técnica de abajo), slug `demo` (el único origen que la CORS de desarrollo permite, `CORS_ALLOWED_ORIGINS`), `acad`, `fam_unit`, `prl` y `alum` contratados, el
  * administrador y tres docentes activos con nombres fijos e inventados y correos `@example.com`. El resto de datos los crea el *spec* por la API.
@@ -98,7 +101,8 @@ $mode = $argv[1] ?? '';
 $slug = $argv[2] ?? 'demo';
 $door = ($argv[3] ?? '') === 'door';
 $academic = $door && ($argv[4] ?? '') === 'academico';
-$alum = ($argv[3] ?? '') === 'alum';
+$inf = ($argv[3] ?? '') === 'inf';
+$alum = $inf || ($argv[3] ?? '') === 'alum';
 $showcase = ($argv[3] ?? '') === 'showcase';
 
 if (! in_array($mode, ['setup', 'teardown'], true) || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $slug) !== 1) {
@@ -181,7 +185,7 @@ $soloStudent = null;
 $tutorUser = null;
 $alumUsers = [];
 
-app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$soloStudent, &$tutorUser, &$alumUsers): void {
+app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $inf, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$soloStudent, &$tutorUser, &$alumUsers): void {
     // El administrador aprovisionado queda invitado (sin contraseña) y su rol
     // obliga a MFA: se activa con contraseña conocida y una excepción de MFA
     // viva (REQ-AUTH-003) para que el login real no pida inscribir un factor.
@@ -240,7 +244,7 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
     // REQ-ALUM (1.15-a): `alum` y `fam_unit` contratados y un tutor sintético activo con el rol predefinido `tutor_legal`
     // (`alumno.leer` con ámbito `unidad_familiar`) y contraseña conocida; el alumnado y los vínculos los crea el test por la API.
     if ($alum) {
-        foreach (['alum', 'fam_unit', 'asistencia', 'calif'] as $module) {
+        foreach (['alum', 'fam_unit', 'asistencia', 'calif', ...($inf ? ['inf'] : [])] as $module) {
             ModuleSubscription::on('pgsql_platform')->create([
                 'module_code' => $module, 'enabled' => true, 'enabled_at' => now(), 'reason' => 'Test e2e de alumnado con datos sintéticos.',
             ]);

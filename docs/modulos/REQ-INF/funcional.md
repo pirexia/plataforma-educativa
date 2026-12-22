@@ -403,7 +403,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 ### 12.1 `1.18-a` Ciclo, tramos y ratio
 
 - **CA-INF-001** *Dado* un centro con `inf` contratado, *cuando* se ejecuta `platform:sync-registry`, *entonces* existen el módulo `inf` y sus permisos con `applicable_scopes` explícito y ninguno con `is_special_category = true`.
-- **CA-INF-002** *Dada* una etapa `infantil` y `privado`, *cuando* dirección la marca como primer ciclo con fecha de corte, *entonces* `200` y queda auditado. *Dada* una etapa `primaria` o `concertado`, *entonces* `422` (`RN-INF-01`).
+- **CA-INF-002** *Dada* una etapa `infantil` y `privado`, *cuando* dirección la marca como primer ciclo con fecha de corte, *entonces* `201` y queda auditado. *Dada* una etapa `primaria` o `concertado`, *entonces* `422` (`RN-INF-01`).
 - **CA-INF-003** *Dado* un grupo de una etapa no marcada, *cuando* se le asigna tramo, *entonces* `422` (`RN-INF-03`).
 - **CA-INF-004** *Dada* una regla de ratio sin referencia normativa o con máximo 0, *cuando* se guarda, *entonces* `422` (`RN-INF-04`).
 - **CA-INF-005** (criterio 1 del documento) *Dado* un grupo de 1-2 años con tantas matrículas activas como su máximo, *cuando* secretaría matricula a otro alumno en ese grupo, *entonces* `409 inf.conflict.ratio_exceeded` y no se crea la matrícula.

@@ -1,17 +1,19 @@
 <?php
 
 /**
- * Proceso hijo de `tests/Concurrency/InfConcurrencyTest.php` (REQ-INF, 1.18-a1; CA-INF-017). No es un test: arranca la
+ * Proceso hijo de `tests/Concurrency/InfConcurrencyTest.php` (REQ-INF, 1.18-a1; CA-INF-009, -017). No es un test: arranca la
  * aplicación en su propio proceso y conexión, ejecuta UNA operación con el mismo servicio que la API e imprime una línea
  * JSON.
  *
  * Uso: php inf-worker.php <tenantId> <actorPublicId> <operación> <argumento…>
  *   mark <academicYearPublicId> <levelPublicId>
  *   delete-level <levelPublicId>
+ *   enroll <studentPublicId> <academicYearPublicId> <coursePublicId> <groupPublicId>
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\EducationLevelService;
+use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Inf\Application\InfantCycleLevelService;
 use App\Support\Api\ApiException;
 use App\Support\Tenancy\TenantContext;
@@ -47,6 +49,7 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
         match ($operation) {
             'mark' => app(InfantCycleLevelService::class)->create(['academic_year' => $args[0], 'education_level' => $args[1], 'age_cutoff_date' => '2026-12-31'], $actor),
             'delete-level' => app(EducationLevelService::class)->delete($args[0], $actor),
+            'enroll' => app(EnrollmentService::class)->create($actor, ['student' => $args[0], 'academic_year' => $args[1], 'course' => $args[2], 'group' => $args[3], 'enrolled_on' => '2026-09-10']),
         };
 
         return ['outcome' => 'ok'];

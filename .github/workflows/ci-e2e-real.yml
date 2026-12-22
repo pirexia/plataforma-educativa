@@ -92,17 +92,17 @@ jobs:
             ordenes: "test:e2e:real"
             solo: "core"
             claves: "core"
-          # `resto`: las otras seis suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`) y `prl` (E2E-CI-c3).
+          # `resto`: las otras seis suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`), `prl` (E2E-CI-c3) e `inf` (1.18-a1).
           - grupo: resto
-            ordenes: "test:e2e:real test:e2e:real:prl"
+            ordenes: "test:e2e:real test:e2e:real:prl test:e2e:real:inf"
             solo: "acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
-            claves: "acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl"
+            claves: "acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http"
     env:
       GRUPO: ${{ matrix.grupo }}
       ORDENES: ${{ matrix.ordenes }}
       CLAVES_GRUPO: ${{ matrix.claves }}
       # Suites de `e2e-real-api.sh` que ejecuta este grupo (`E2E_ONLY`, lista separada por comas; vacía = todas). Solo la lee
-      # `test:e2e:real`: `alum` y `prl` no la usan (E2E-CI-c3).
+      # `test:e2e:real`: `alum`, `prl` e `inf` no la usan (E2E-CI-c3).
       E2E_ONLY: ${{ matrix.solo }}
       # Un único *runtime* (ADR-091 §2.2): nunca el alias CONTAINER_CLI (los guiones abortan si difieren).
       CONTAINER_RUNTIME: docker

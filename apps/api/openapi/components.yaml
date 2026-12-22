@@ -3267,7 +3267,7 @@ components:
         academic_year: { $ref: '#/components/schemas/PublicId' }
         age_band: { $ref: '#/components/schemas/InfAgeBand' }
         max_students_per_group: { type: integer, minimum: 1 }
-        legal_reference: { type: string }
+        legal_reference: { type: string, maxLength: 500 }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
@@ -3278,13 +3278,13 @@ components:
         academic_year: { $ref: '#/components/schemas/PublicId' }
         age_band: { $ref: '#/components/schemas/InfAgeBand' }
         max_students_per_group: { type: integer, minimum: 1 }
-        legal_reference: { type: string, minLength: 1 }
+        legal_reference: { type: string, minLength: 1, maxLength: 500 }
 
     InfRatioRulePatch:
       type: object
       properties:
         max_students_per_group: { type: integer, minimum: 1 }
-        legal_reference: { type: string, minLength: 1 }
+        legal_reference: { type: string, minLength: 1, maxLength: 500 }
 
     InfRatioStatus:
       type: object

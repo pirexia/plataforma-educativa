@@ -27,7 +27,7 @@ Recurso de permisos: `ciclo_infantil` (`permisos.md §2`), siempre ámbito `todo
 | Verbo y ruta | Permiso · ámbito | Cuerpo / parámetros | Respuesta | Errores propios |
 |--------------|------------------|---------------------|-----------|-----------------|
 | `GET /infant-cycle-levels` | `ciclo_infantil.leer` · `todos` | `academic_year` (obligatorio) | `200` lista sin paginar (pocas filas por curso) | — |
-| `POST /infant-cycle-levels` | `ciclo_infantil.actualizar` · `todos` | `academic_year`, `education_level`, `age_cutoff_date` | `201` + `Location` | `422 inf.validation.level_not_first_cycle` (no `infantil` o no `privado`, `RN-INF-01`), `level_already_marked`, `cutoff_outside_academic_year` (`RN-INF-02`) |
+| `POST /infant-cycle-levels` | `ciclo_infantil.actualizar` · `todos` | `academic_year`, `education_level`, `age_cutoff_date` | `201` + `Location` | `422 inf.validation.level_not_first_cycle` (no `infantil` o no `privado`, `RN-INF-01`), `level_already_marked`, `cutoff_required` (sin fecha de corte o mal formada), `cutoff_outside_academic_year` (`RN-INF-02`) |
 | `GET /infant-cycle-levels/{public_id}` | `ciclo_infantil.leer` · `todos` | — | `200` | — |
 | `PATCH /infant-cycle-levels/{public_id}` | `ciclo_infantil.actualizar` · `todos` | `age_cutoff_date`; desde `1.18-c`, `development_scale` (`OPEN-INF-09`, `datos.md §1.1`) | `200` | `422 cutoff_outside_academic_year`, `scale_not_found` |
 | `DELETE /infant-cycle-levels/{public_id}` | `ciclo_infantil.actualizar` · `todos` | — | `204` | `409 inf.conflict.level_has_groups` si algún grupo de la etapa tiene tramo |
@@ -50,7 +50,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 | Verbo y ruta | Permiso · ámbito | Cuerpo / parámetros | Respuesta | Errores propios |
 |--------------|------------------|---------------------|-----------|-----------------|
 | `GET /infant-ratio-rules` | `ciclo_infantil.leer` · `todos` | `academic_year` (obligatorio) | `200` sin paginar (≤ 3 filas por curso) | — |
-| `POST /infant-ratio-rules` | `ciclo_infantil.actualizar` · `todos` | `academic_year`, `age_band`, `max_students_per_group` (entero ≥ 1), `legal_reference` (no vacío) | `201` | `422 inf.validation.max_invalid`, `legal_reference_required`, `rule_already_exists` (`RN-INF-04`) |
+| `POST /infant-ratio-rules` | `ciclo_infantil.actualizar` · `todos` | `academic_year`, `age_band`, `max_students_per_group` (entero ≥ 1), `legal_reference` (no vacío, máximo 500 caracteres) | `201` | `422 inf.validation.max_invalid`, `legal_reference_required`, `text_too_long`, `rule_already_exists` (`RN-INF-04`) |
 | `PATCH /infant-ratio-rules/{public_id}` | `ciclo_infantil.actualizar` · `todos` | `max_students_per_group`, `legal_reference` | `200` (bajar por debajo de la ocupación se admite, `RN-INF-08`) | `422` como en `POST` |
 | `DELETE /infant-ratio-rules/{public_id}` | `ciclo_infantil.actualizar` · `todos` | — | `204`; los grupos del tramo pasan a «sin control» (`RN-INF-05`) | — |
 
@@ -61,6 +61,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 - **Parámetros**: `academic_year` (obligatorio), `date` (opcional, por defecto hoy en la zona del centro; no futura).
 - **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments` (a la fecha pedida), `total_active_enrollments` (todas las activas del curso), `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`; desde `-a2`, más las excepciones consumidas por matrículas activas, `OPEN-INF-32` = A), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`), calculado con `total_active_enrollments` (`OPEN-INF-29` = A). Más el estado de la autorización vigente (`§1.7`) en `authorization_state`.
 - Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`. Este recuento es a la fecha pedida; el veto cuenta todas las activas del curso (`funcional.md §13.1.2`, punto 3), que es lo que devuelve `total_active_enrollments`.
+- **Errores**: `404` (curso inexistente o ilegible); `422 inf.validation.date_in_future` (fecha futura o mal formada).
 
 ### 1.5 Excepciones de ratio (solo anexar)
 
@@ -106,7 +107,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 | `DELETE /groups/{public_id}`, `DELETE /education-levels/{public_id}`, `DELETE /academic-periods/{public_id}` (`acad`) | Veto de borrado si hay tramo, marca, partes, informes o planes (`RN-ACAD-21`) | `409 acad.conflict.has_dependents` con la lista de dependientes de `inf` |
 | `DELETE /enrollments/{public_id}` (`alum`, anulación) | Veto si hay partes, informes, planes o un consumo de excepción (`REQ-ALUM §7.2`) | `409 alum.conflict.has_dependents` |
 
-El `409` de ratio lleva en `errors[]` el grupo, la capacidad y la ocupación, nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas de `acad` (`/education-levels`, `/groups`, `/academic-periods`) existen (comprobado en `Acad/Http/routes.php`, 2026-12-22). El registro de vetos de `alum` no puede emitir hoy `inf.conflict.ratio_exceeded`: `OPEN-INF-27`.
+El `409` de ratio lleva en `errors.group[0].params` el grupo (`group`, su `public_id`, y `group_name`), la capacidad (`capacity`) y la ocupación (`occupancy`), nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas de `acad` (`/education-levels`, `/groups`, `/academic-periods`) existen (comprobado en `Acad/Http/routes.php`, 2026-12-22). El registro de vetos de `alum` no puede emitir hoy `inf.conflict.ratio_exceeded`: `OPEN-INF-27`.
 
 ---
 

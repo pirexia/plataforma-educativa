@@ -2,11 +2,12 @@
 
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\AlumTestHelpers;
 use Tests\Support\InfTestHelpers as Inf;
 
 /**
- * Concurrencia REAL de REQ-INF (1.18-a1): `CA-INF-017`, marcar una etapa como primer ciclo mientras `acad` la borra
- * (`OPEN-INF-28`, `INV-015`). Dos procesos PHP, cada uno con su conexión, y un bloqueo de tabla retenido por el test para
+ * Concurrencia REAL de REQ-INF (1.18-a1): `CA-INF-009`, dos altas simultáneas a la última plaza (`RN-INF-06`), y
+ * `CA-INF-017`, marcar una etapa como primer ciclo mientras `acad` la borra (`OPEN-INF-28`, `INV-015`). Dos procesos PHP, cada uno con su conexión, y un bloqueo de tabla retenido por el test para
  * que la carrera sea determinista (mismo método que `CalifConcurrencyTest`).
  */
 afterEach(function (): void {
@@ -136,4 +137,33 @@ test('CA-INF-017: si el borrado gana, la marca recibe 422 y no queda marcada una
     expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
         ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 422, 'code' => 'inf.validation.education_level_not_found'])
         ->and(infLive($s, 'education_levels', $level))->toBeFalse();
+});
+
+test('CA-INF-009: de dos altas simultáneas a la última plaza, una entra y la otra recibe 409', function (): void {
+    $s = Inf::world('inf-conc-ratio');
+    Inf::mark($s);
+    Inf::band($s, $s['groupA']);
+    Inf::rule($s, 1);
+    $students = array_map(
+        fn (string $name): string => AlumTestHelpers::student($s['tenant'], $s['admin'], ['given_name' => 'Alumno', 'family_name_1' => $name, 'birth_date' => '2025-03-01'])['public_id'],
+        ['Uno', 'Dos'],
+    );
+    $args = [$s['year']->public_id, $s['course'], $s['groupA']];
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // Deja contar matrículas pero no insertarlas: la primera alta se para con la plaza ya contada.
+    $holder->exec('lock table enrollments in share row exclusive mode');
+    $children = [infSpawn($s, 'enroll', $students[0], ...$args)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'enroll', $students[1], ...$args);
+        // La segunda espera el bloqueo por grupo; sin él contaría cero y se pararía en la inserción, y entrarían las dos.
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.ratio_exceeded']);
 });

@@ -11,6 +11,7 @@ return [
     ],
     'conflict' => [
         'level_has_groups' => 'No se puede desmarcar la etapa: tiene grupos con tramo de edad.',
+        'ratio_exceeded' => 'El grupo :group_name no admite más alumnos: capacidad :capacity, ocupación :occupancy.',
     ],
     'validation' => [
         'academic_year_not_found' => 'No se ha encontrado el curso académico.',
@@ -27,6 +28,7 @@ return [
         'legal_reference_required' => 'La referencia normativa es obligatoria.',
         'rule_already_exists' => 'Ya existe una regla de ratio para este tramo y curso.',
         'text_invalid' => 'El texto contiene caracteres no admitidos.',
+        'text_too_long' => 'El texto es demasiado largo.',
         'date_in_future' => 'La fecha no puede ser futura.',
     ],
 ];

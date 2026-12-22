@@ -14,6 +14,9 @@ abstract class InfWriteRequest extends ApiFormRequest
 {
     private const CONTROL_CHARACTERS = '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/';
 
+    /** La misma longitud que el `CHECK` de `infant_ratio_rules.legal_reference` (datos.md §1.3). */
+    private const LEGAL_REFERENCE_MAX = 500;
+
     public function authorize(): bool
     {
         return true;
@@ -92,6 +95,8 @@ abstract class InfWriteRequest extends ApiFormRequest
             $errors->add('legal_reference', 'inf.validation.legal_reference_required', 'inf.validation.legal_reference_required');
         } elseif (! mb_check_encoding($text, 'UTF-8') || preg_match(self::CONTROL_CHARACTERS, $text) === 1) {
             $errors->add('legal_reference', 'inf.validation.text_invalid', 'inf.validation.text_invalid');
+        } elseif (mb_strlen($text) > self::LEGAL_REFERENCE_MAX) {
+            $errors->add('legal_reference', 'inf.validation.text_too_long', 'inf.validation.text_too_long');
         }
 
         return $text;
