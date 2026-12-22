@@ -9,6 +9,7 @@ use App\Modules\Acad\Domain\GradingScaleValueSummary;
 use App\Modules\Acad\Domain\Models\GradingScale;
 use App\Modules\Acad\Domain\Models\GradingScaleValue;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 
 /**
  * INV-001: las consultas pasan por `TenantScope` y por el borrado lógico (también la de los valores). Memoiza por
@@ -39,6 +40,40 @@ final class EloquentGradingScaleDirectory implements GradingScaleDirectory
         $scale = GradingScale::query()->with('values')->whereKey($id)->first();
 
         return $scale === null ? null : $this->remember($scale);
+    }
+
+    public function findManyById(array $ids): array
+    {
+        $tenantId = $this->tenantContext->tenantId();
+        $unique = array_values(array_unique($ids));
+        $missing = array_values(array_filter($unique, fn (int $id): bool => ! isset($this->byId[$tenantId][$id])));
+
+        if ($missing !== []) {
+            foreach (GradingScale::query()->with('values')->whereIn('id', $missing)->get() as $model) {
+                $this->remember($model);
+            }
+        }
+
+        $result = [];
+
+        foreach ($unique as $id) {
+            if (isset($this->byId[$tenantId][$id])) {
+                $result[$id] = $this->byId[$tenantId][$id];
+            }
+        }
+
+        return $result;
+    }
+
+    public function lockAliveForShare(int $id): ?GradingScaleSummary
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('lockAliveForShare() exige una transacción abierta.');
+        }
+
+        $model = GradingScale::query()->with('values')->whereKey($id)->sharedLock()->first();
+
+        return $model === null ? null : $this->remember($model);
     }
 
     private function remember(GradingScale $scale): GradingScaleSummary

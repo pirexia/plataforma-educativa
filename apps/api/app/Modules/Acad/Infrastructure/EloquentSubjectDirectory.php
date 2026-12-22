@@ -19,6 +19,13 @@ final class EloquentSubjectDirectory implements SubjectDirectory
 
     public function __construct(private readonly TenantContext $tenantContext) {}
 
+    public function findByPublicId(string $publicId): ?SubjectSummary
+    {
+        $id = Subject::query()->where('public_id', $publicId)->value('id');
+
+        return $id === null ? null : ($this->findManyById([(int) $id])[(int) $id] ?? null);
+    }
+
     public function findManyById(array $ids): array
     {
         $tenantId = $this->tenantContext->tenantId();

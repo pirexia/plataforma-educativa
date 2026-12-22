@@ -23,4 +23,7 @@ interface SubjectDirectory
      * @return list<SubjectSummary>
      */
     public function subjectsOfGroup(int $groupId): array;
+
+    /** REQ-CALIF/funcional.md §7.3 (1.16-a; ampliación aditiva): la asignatura viva de ese `public_id`, o `null`. */
+    public function findByPublicId(string $publicId): ?SubjectSummary;
 }

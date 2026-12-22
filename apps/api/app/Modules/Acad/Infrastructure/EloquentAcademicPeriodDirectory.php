@@ -8,6 +8,7 @@ use App\Modules\Acad\Domain\Models\AcademicPeriod;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 /**
  * INV-001: la consulta pasa por `TenantScope` y por el borrado lógico. Memoiza por petición y centro (registrado con
@@ -69,6 +70,40 @@ final class EloquentAcademicPeriodDirectory implements AcademicPeriodDirectory
         }
 
         return null;
+    }
+
+    public function findManyById(array $ids): array
+    {
+        $tenantId = $this->tenantContext->tenantId();
+        $unique = array_values(array_unique($ids));
+        $missing = array_values(array_filter($unique, fn (int $id): bool => ! isset($this->byId[$tenantId][$id])));
+
+        if ($missing !== []) {
+            foreach (AcademicPeriod::query()->whereIn('id', $missing)->get() as $model) {
+                $this->remember($model);
+            }
+        }
+
+        $result = [];
+
+        foreach ($unique as $id) {
+            if (isset($this->byId[$tenantId][$id])) {
+                $result[$id] = $this->byId[$tenantId][$id];
+            }
+        }
+
+        return $result;
+    }
+
+    public function lockAliveForShare(int $id): ?AcademicPeriodSummary
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('lockAliveForShare() exige una transacción abierta.');
+        }
+
+        $model = AcademicPeriod::query()->whereKey($id)->sharedLock()->first();
+
+        return $model === null ? null : $this->remember($model);
     }
 
     private function remember(AcademicPeriod $period): AcademicPeriodSummary

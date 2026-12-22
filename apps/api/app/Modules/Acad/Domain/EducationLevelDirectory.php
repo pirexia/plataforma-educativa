@@ -16,4 +16,15 @@ interface EducationLevelDirectory
      * @return array<int, EducationLevelSummary> por id interno
      */
     public function findManyById(array $ids): array;
+
+    /** REQ-CALIF/funcional.md §7.3 (1.16-a; ampliación aditiva): la etapa viva de ese `public_id`, o `null`. */
+    public function findByPublicId(string $publicId): ?EducationLevelSummary;
+
+    /**
+     * REQ-CALIF/funcional.md §7.3 (1.16-a; ampliación aditiva): como `GroupDirectory::lockAliveForShare()`. Quien vaya a
+     * referenciar la etapa y además otra fila suya la bloquea **primero** (orden de `acad`: etapa → período lectivo).
+     *
+     * @throws \LogicException si no hay una transacción abierta
+     */
+    public function lockAliveForShare(int $id): ?EducationLevelSummary;
 }
