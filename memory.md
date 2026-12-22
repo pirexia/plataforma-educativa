@@ -19,6 +19,8 @@
 
 ## Trabajo en curso
 
+**Auditoría de instrucciones de Claude (2026-12-22, rama `chore/auditoria-instrucciones-claude`)**: contradicciones y datos caducados corregidos en `CLAUDE.md` 2.27.0, agentes y skills. Decisión del usuario: los textos legales los traducen `implementer` y `traductor`, con aviso siempre (`ADR-097`). Abierto #939. Pendiente de decidir: unificar `CLAUDE.md §2` con `ahorro-de-cuota`, que ahora se cargan siempre los dos.
+
 **`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
 **Tests intermitentes (lote B, 2026-12-22)**: #535, #889, #814 y #866 corregidos (Auth, Prl y escalas: 437/437); #493 ya estaba corregido. Sin confirmar que el DNS fuera la causa de #814/#866 en el CI. Entorno de Pest en la nube: imagen propia `ubuntu:25.10` + `postgres:18` + `redis:8` con `dockerd`.

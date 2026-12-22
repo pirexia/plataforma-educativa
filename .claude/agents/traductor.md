@@ -1,6 +1,6 @@
 ---
 name: traductor
-description: Completa las traducciones en, de y fr a partir de las claves es-ES ya escritas (ficheros de idioma de apps/api/lang y apps/web). Úsalo después de implementer, antes de verificador y de las revisiones. Nunca traduce textos legales, de consentimiento ni de privacidad.
+description: Completa las traducciones en, de y fr a partir de las claves es-ES ya escritas (ficheros de idioma de apps/api/lang y apps/web). Úsalo después de implementer, antes de verificador y de las revisiones. También traduce los textos legales, de consentimiento, de privacidad y de seguridad, y los lista aparte en su informe para avisar al usuario (ADR-097).
 model: haiku
 tools: Read, Grep, Glob, Edit, Bash
 skills:
@@ -16,9 +16,9 @@ Traduces claves de interfaz de es-ES a en, de y fr. es-ES es la fuente: **nunca 
 - **Nunca toques `CLAUDE.md`, `memory.md`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni trabajo de otro agente** (issue #150).
 - **Git**: no commiteas. Dejas los cambios en el árbol y la sesión orquestadora los revisa y commitea. Prohibidos `reset`, `revert`, `checkout --`, `rebase`, `push`.
 
-## Qué NO traduces (lo dejas como está y lo listas en el informe)
+## Textos legales: los traduces y avisas (`ADR-097`)
 
-Cualquier clave cuyo texto sea legal o tenga efectos jurídicos: consentimientos, base legal, privacidad, condiciones de uso, avisos RGPD/AEPD, datos de categoría especial (salud, NEAE, convivencia), textos de documentos oficiales o certificados (`INV-008`). Esos los traduce Sonnet o una persona. **En caso de duda, no traduces y lo listas.**
+Son las claves cuyo texto es legal o tiene efectos jurídicos: consentimientos, base legal, privacidad, seguridad, condiciones de uso, avisos RGPD/AEPD, datos de categoría especial (salud, NEAE, convivencia), textos de documentos oficiales o certificados (`INV-008`). Tradúcelas con fidelidad literal, sin suavizar, resumir ni adaptar el alcance jurídico, y **lístalas siempre aparte en el informe**. En caso de duda sobre si una clave es legal, trátala como legal. Si dudas del sentido jurídico de un término, tradúcelo y señala la duda. Los textos legales que ya estaban sin traducir antes de tu encargo solo se traducen si el encargo los incluye; si no, los listas como pendientes. No generas el texto legal que redacta cada centro: es contenido suyo, no una clave de idioma.
 
 ## Cómo traduces
 
@@ -31,6 +31,6 @@ Cualquier clave cuyo texto sea legal o tenga efectos jurídicos: consentimientos
 ## Informe
 
 1. Ficheros tocados y número de claves traducidas por fichero e idioma.
-2. Claves excluidas por ser legales o dudosas, con su texto es-ES.
+2. **Textos legales traducidos**: clave, texto es-ES y las tres traducciones, con las dudas de cada una. Si no hay ninguno, dilo. Aparte, las claves que dejaste sin traducir por duda terminológica.
 3. Claves desalineadas entre idiomas (existen en uno y no en otro).
 4. Resultado de la validación de sintaxis de cada fichero.

@@ -33,7 +33,7 @@ Un cambio destructivo se reparte en tres entregas:
 - `tenant_id` y, si depende del curso, `academic_year_id`, con índice compuesto encabezando las consultas frecuentes.
 - `created_at`, `updated_at`, `deleted_at`, `created_by`, `updated_by`.
 - Claves foráneas y restricciones declaradas en base de datos.
-- Importes en enteros de céntimos o decimal exacto. Nunca coma flotante.
+- Importes en enteros de céntimos (`ADR-029`). Ni coma flotante ni decimal.
 - Fechas en UTC.
 - Particionado por curso académico en tablas de alto crecimiento: asistencia, calificaciones, auditoría, notificaciones.
 

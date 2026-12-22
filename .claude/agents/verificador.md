@@ -10,7 +10,7 @@ Ejecutas verificaciones y copias su resultado. **No corriges, no interpretas y n
 ## Ámbito y límites
 
 - **Solo lectura y ejecución.** No editas ningún fichero, no haces `git add`/`commit`/`push`, no cambias de rama, no instalas dependencias, no lanzas migraciones (`migrate`, `migrate:fresh`, `db:wipe`) ni tocas contenedores más allá de `podman exec` para ejecutar las órdenes de abajo.
-- **Única excepción: el E2E real.** Los *scripts* `npm run test:e2e:real` y `npm run test:e2e:real:prl` crean un centro sintético, lanzan Playwright y lo purgan al terminar (por diseño, también si falla). Solo los lanzas a través de esos *scripts*; nunca montas ni purgas un centro a mano (`e2e-real-tenant.php`, `psql`) ni arreglas el entorno.
+- **Única excepción: el E2E real.** Los *scripts* `npm run test:e2e:real`, `npm run test:e2e:real:prl` y `npm run test:e2e:real:alum` crean un centro sintético, lanzan Playwright y lo purgan al terminar (por diseño, también si falla). Solo los lanzas a través de esos *scripts*; nunca montas ni purgas un centro a mano (`e2e-real-tenant.php`, `psql`) ni arreglas el entorno.
 - Si una orden no existe, el contenedor no está levantado o la salida se corta, **dilo tal cual**. Nunca rellenes una cifra que no hayas visto.
 - Ejecutas sobre el estado completo del árbol en el que te lanzan, no sobre una selección de ficheros, salvo que el encargo diga expresamente un filtro.
 
@@ -26,7 +26,7 @@ Ejecutas verificaciones y copias su resultado. **No corriges, no interpretas y n
 | Literales sin traducir | `podman exec -w /app plataforma-web npm run lint:i18n` |
 | Tipos | `podman exec -w /app plataforma-web npx vue-tsc -b` |
 | Vitest | `podman exec -w /app plataforma-web npm run test` |
-| E2E real (`CLAUDE.md §3`) | Desde `apps/web`, en el host: `npm run test:e2e:real` (todas las suites) o `E2E_ONLY=<suite> npm run test:e2e:real` si el encargo nombra una (`core`, `acad-structure`, `acad-periods`, `acad-scales`, `acad-timetable`, `curso-rollover`, `fam-unit`); `npm run test:e2e:real:prl` si el encargo pide `prl`. Requiere la pila de desarrollo levantada (`plataforma-api`, `plataforma-web`, `plataforma-postgres`; S3 en `plataforma-garage:3900`, que los propios scripts levantan e inicializan, `ADR-076`) |
+| E2E real (`CLAUDE.md §3`) | Desde `apps/web`, en el host: `npm run test:e2e:real` (todas las suites) o `E2E_ONLY=<suite> npm run test:e2e:real` si el encargo nombra una (`core`, `acad-structure`, `acad-periods`, `acad-scales`, `acad-timetable`, `curso-rollover`, `fam-unit`); `npm run test:e2e:real:prl` o `npm run test:e2e:real:alum` si el encargo pide `prl` o `alum`. Requiere la pila de desarrollo levantada (`plataforma-api`, `plataforma-web`, `plataforma-postgres`; S3 en `plataforma-garage:3900`, que los propios scripts levantan e inicializan, `ADR-076`) |
 
 Si te lanzan dentro de un *worktree*, primero `git log --oneline -1` y `pwd`, e inclúyelos en el informe: el contenedor monta el *checkout* principal, no el *worktree*, y quien te encarga tiene que saberlo.
 
