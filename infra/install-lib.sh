@@ -8,7 +8,7 @@ ACME_CA_STAGING="https://acme-staging-v02.api.letsencrypt.org/directory"
 ACME_CA_PRODUCTION="https://acme-v02.api.letsencrypt.org/directory"
 # Imagen de Traefik definida en UN solo sitio (Image= y ExecStartPre de
 # traefik.container).
-TRAEFIK_IMAGE="docker.io/library/traefik:v3.7.19"
+TRAEFIK_IMAGE="docker.io/library/traefik:v3.7.19@sha256:a6c0194dda77bcb804824580f36fa7edc56e315b1acfe933366c8b52844a78a4"
 
 # Lectura simple de valores del env file, sin exportarlo entero. Una clave
 # ausente devuelve cadena vacía (no aborta con pipefail).

@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `ci`: imágenes por digest y acciones por SHA (`0.10g-b`) [ADR-090]
+
+- Imágenes de terceros (Containerfile, Quadlet, `install-lib.sh`, compose y *workflows*) fijadas por etiqueta y digest; acciones de CI fijadas por SHA con la versión en comentario (#626, #781). `compose.prodlike.yaml` usa el mismo Traefik que el servidor (`v3.7.19`).
+- `.github/scripts/comprobar-fijado.sh` falla el PR si algo queda sin fijar; prueba en `test-fijado.sh`.
+- Renovate: digests y SHA al día; sin mayores de PostgreSQL, Node ni FrankenPHP.
+
 ## 2026-12-22 · `1.16-a`: calificaciones, API del módulo `calif` sin pantallas [REQ-CALIF-001]
 
 - Módulo `calif` nuevo: períodos de evaluación, asignación de escalas por etapa y asignatura, apertura de evaluaciones de grupo y calificaciones por conjunto con comentario, resolutores `clase`, `grupo` y `unidad_familiar`, límite de escrituras (`config/calif.php`) y comando `calif:grant-permissions`.

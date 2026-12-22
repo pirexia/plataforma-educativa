@@ -9,13 +9,15 @@
 
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es el paso `1.14c`, cerrado y mezclado; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
 
-**Ramas (2026-12-12)**: `main`=`12a9834` (`v0.1.0`); `staging`=`c961fca` (promocionada y desplegada en el VPS el 2026-12-12; por detrás de `develop`: no incluye `1.14d-a`, PR #868, `8b443f0`).
+**Ramas (2026-12-12)**: `main`=`12a9834` (`v0.1.0`); `staging`=`7b91419` (promocionada el 2026-12-22, sin desplegar: el usuario no quiere desplegar de momento); en el VPS, `c961fca` (2026-12-12).
 
 **Centro `demo`**: `tests/Support/e2e-real-tenant.php setup demo` (admin `e2e-admin@example.com`); `npm run test:e2e:real` lo recrea con otra contraseña (permitido sin pedir permiso). Demo persistente = `REQ-SEED` (`1.15b`).
 
 **Lecciones para subagentes en *worktrees***: (1) comparten `.git`: antes de commitear, `git fetch` + `git log --oneline -3`; (2) `isolation: "worktree"` debe partir de la rama actual (comprobar dentro la primera vez); (3) `curl` no sustituye una prueba de navegador real (#71). Vigilar informes poco fiables de agentes Haiku.
 
 ## Trabajo en curso
+
+**`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
 **`1.16-a` (calificaciones, solo API) TERMINADO el 2026-12-22, PR a `develop` desde `feature/REQ-CALIF-001-calif-api`.** 16 rutas, 4 tablas, permisos (el `docente` lista las evaluaciones de sus clases, decisión del usuario), #897 corregido. Verificado: suite completa 2681 + 25 omitidos, concurrencia 84 + 1; E2E real principal y `:alum` en verde (no `:prl`). Codex, security, db y doc: sin Críticos ni Altos, corregidos. Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry`, `calif:grant-permissions`. **Deuda**: bloque `REQ-SEED` de calificaciones tras `1.15b`. Siguiente: elegir paso (`1.16-b` requiere `OPEN-CALIF-07` a `-09`).
 

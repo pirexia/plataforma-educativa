@@ -20,7 +20,7 @@ volumes:
 
 services:
   postgres:
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     container_name: plataforma-postgres
     restart: unless-stopped
     env_file: .env
@@ -43,7 +43,7 @@ services:
       retries: 10
 
   redis:
-    image: docker.io/library/redis:8-alpine
+    image: docker.io/library/redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: plataforma-redis
     restart: unless-stopped
     volumes:
