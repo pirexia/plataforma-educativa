@@ -37,7 +37,8 @@
  * Escribe y borra de verdad, así que exige a la vez: ejecución por CLI,
  * `E2E_ALLOW_DESTRUCTIVE=1` (lo pasa `apps/web/scripts/e2e-real-api.sh`),
  * entorno `local`/`testing` y base `plataforma`/`plataforma_test`. `teardown`
- * solo borra la fila de `tenants` de un centro que lleve la marca de abajo;
+ * solo borra la fila de `tenants` de un centro que lleve la marca de abajo y,
+ * además, contenga a su administrador e2e o ningún usuario (#620);
  * las filas del centro NO tienen cascada (31 tablas con `tenant_id`, sin
  * `ON DELETE CASCADE`) y el rol de plataforma no puede borrar de las tablas
  * de solo anexar: las purga `e2e-real-api.sh` con el superusuario del
@@ -128,7 +129,11 @@ $app->make(Kernel::class)->bootstrap();
 // Escribe y borra de verdad: solo contra una base de desarrollo o de test.
 $database = DB::connection()->selectOne('select current_database() as name')->name;
 
-if (! in_array($app->environment(), ['local', 'testing'], true) || ! in_array($database, ['plataforma', 'plataforma_test'], true)) {
+// En `testing` se admiten además las bases por proceso de la suite en paralelo (`plataforma_test_N`, `tests/bootstrap.php`).
+$isDisposable = in_array($database, ['plataforma', 'plataforma_test'], true)
+    || ($app->environment() === 'testing' && preg_match('/^plataforma_test_[0-9]+$/', $database) === 1);
+
+if (! in_array($app->environment(), ['local', 'testing'], true) || ! $isDisposable) {
     fwrite(STDERR, "e2e-real-tenant aborta: entorno «{$app->environment()}» y base «{$database}», se esperaba local/testing y plataforma/plataforma_test.\n");
     exit(2);
 }
@@ -147,7 +152,13 @@ if ($mode === 'teardown') {
         && $existing->name === SHOWCASE_NAME
         && $platform->table('users')->where('tenant_id', $existing->id)->where('email', SHOWCASE_ADMIN_EMAIL)->exists();
 
-    if ($existing->name !== E2E_TENANT_MARK && ! $isShowcase) {
+    // Centro e2e (#620): el nombre marca no basta. Además debe tener dentro al administrador e2e o no tener ningún usuario
+    // (`setup` a medias).
+    $isE2e = $existing->name === E2E_TENANT_MARK
+        && ($platform->table('users')->where('tenant_id', $existing->id)->where('email', E2E_ADMIN_EMAIL)->exists()
+            || ! $platform->table('users')->where('tenant_id', $existing->id)->exists());
+
+    if (! $isE2e && ! $isShowcase) {
         fwrite(STDERR, "teardown aborta: el centro «{$slug}» no lo creó este script, no se toca.\n");
         exit(2);
     }

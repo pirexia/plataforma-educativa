@@ -49,6 +49,8 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 | P-61 | **Lista blanca de IP** (con el aviso de `api.md §2.3`: borrar no comprueba autobloqueo) | `GET/POST /ip-allowlist`, `DELETE /ip-allowlist/{id}` | `ip_allowlist.*` | Sí (alta y baja) | `REQ-BO-007` |
 | P-62 | **Registro de acciones de plataforma** (cursor; filtros de `api.md §3.3`; **sin exportación**, `api.md §2.9`) | `GET /admin-action-logs` | `auditoria_plataforma.leer` | — | `REQ-BO-007` |
 
+> **Estado de la implementación (`1.6f-a`)**, sin cambiar lo aprobado: en **P-03** la API no acepta el código de respaldo en `POST /auth/session/mfa`, así que la pantalla solo pide el TOTP (issue [#931](https://github.com/pirexia/plataforma-educativa/issues/931)); en **P-10** los filtros `autonomous_community` y `provisioning` no se ofrecen (issue [#933](https://github.com/pirexia/plataforma-educativa/issues/933)).
+
 ### 1.2 Fuera de alcance
 
 Todo lo que `funcional.md §2.2` excluye sigue fuera y **no tiene pantalla**: planes y facturación (`REQ-BO-003`), impersonación (`REQ-SUP-003`), ventanas de mantenimiento y avisos (`REQ-BO-005` puntos 3-4), exportación durante la baja, purga física, aprovisionamiento *enterprise*. Tampoco hay exportación CSV de ningún listado (no existe en la API). Ninguna pantalla muestra datos personales de alumnos, familias o personal de los centros (`RN-BO-33`).
@@ -151,7 +153,7 @@ Política propuesta para la SPA del backoffice (el valor exacto se valida en la 
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 | `Cache-Control` | `index.html` sin caché; activos con *hash*, inmutables |
 
-**Pendiente para `1.6f-a`** (`ADR-096`, visto en el paquete `reka-ui` 2.11.0, no en navegador): el `Select` copiado inserta un `<style>` en línea que `style-src 'self'` bloquea; se resuelve con el *hash* de ese estilo o sin `Select`, nunca con `'unsafe-inline'`.
+**Pendiente para `1.6f-a`** (`ADR-096`, visto en el paquete `reka-ui` 2.11.0, no en navegador): el `Select` copiado inserta un `<style>` en línea que `style-src 'self'` bloquea; se resuelve con el *hash* de ese estilo o sin `Select`, nunca con `'unsafe-inline'`. **Estado (`1.6f-a`)**: resuelto sin `Select`; la copia de `reka-ui` `select` no se importa en ninguna pantalla (se usa el `<select>` nativo).
 
 En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En desarrollo y E2E, si la API va en otro puerto (§5.1), el `connect-src` de **desarrollo** incluye ese origen; la política de producción no cambia.
 
@@ -199,7 +201,7 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 - **`CA-BOUI-012`** (`REQ-BO-001`) · *Dado* un superadministrador reautenticado, *cuando* da de alta un centro en P-11, *entonces* se crea con `201`, se muestra `provisioning.state` hasta `completado` y aparece en P-10; *y* un doble clic o un reintento tras corte de red **no** crea dos centros (misma `Idempotency-Key`).
 - **`CA-BOUI-013`** (`REQ-BO-001`, `RN-BO-49`) · *Dado* el formulario de alta, *cuando* el `slug` es la etiqueta reservada o ya existe, *entonces* se muestra el error del campo con la clave `bo.tenant.slug_reserved`/`slug_taken` traducida.
 - **`CA-BOUI-014`** · *Dado* cada pantalla de la entrega en los cuatro idiomas, *entonces* no hay claves sin traducir y la paridad de claves pasa.
-- **`CA-BOUI-015`** · *Dado* cada pantalla de la entrega, *cuando* se analiza con la herramienta de accesibilidad que ya use `apps/web` (sin introducir una nueva), *entonces* no hay infracciones WCAG 2.2 AA de nivel serio o crítico.
+- **`CA-BOUI-015`** · *Dado* cada pantalla de la entrega, *cuando* se analiza con la herramienta de accesibilidad que ya use `apps/web` (sin introducir una nueva), *entonces* no hay infracciones WCAG 2.2 AA de nivel serio o crítico. *(Estado `1.6f-a`: **pendiente**, issue [#932](https://github.com/pirexia/plataforma-educativa/issues/932).)*
 
 - **`CA-BOUI-016`** · *Dado* las rutas copiadas de `ADR-096`, *cuando* se ejecuta `sync-ui.mjs --check` en el CI, *entonces* pasa sin deriva y falla en cada caso de la tabla «Verificación» del ADR.
 

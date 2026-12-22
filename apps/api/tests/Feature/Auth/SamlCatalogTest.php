@@ -468,7 +468,7 @@ test('CA-AUTH-324: unos metadatos válidos dejan issuer=entityID, authorization_
     expect($store->json('is_enabled'))->toBeFalse()
         ->and($store->json('protocol'))->toBe('saml')
         ->and($store->json('issuer'))->toContain('/_sso-simulator/saml/entity')
-        ->and($store->json('authorization_endpoint'))->toBe('http://localhost:8000/api/_sso-simulator/saml/sso');
+        ->and($store->json('authorization_endpoint'))->toBe('http://127.0.0.1:8000/api/_sso-simulator/saml/sso');
 
     $detail = test()->actingAs($admin)
         ->getJson(coreApiUrl($tenant->slug, "/identity-providers/{$store->json('public_id')}"))

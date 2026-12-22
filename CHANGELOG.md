@@ -6,11 +6,50 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `feat(backoffice)`: interfaz de plataforma `1.6f-a` [REQ-BO-007] [REQ-BO-001]
+
+- `apps/backoffice`: SPA propia con acceso, segundo factor, reautenticación, inventario y alta de centros, en cuatro idiomas; código de interfaz copiado de `apps/web` con control de deriva (`ADR-096`). `GET /me` devuelve las capacidades; el alta y la clonación exigen `Idempotency-Key`.
+- Despliegue: imagen `plataforma-backoffice` con cabeceras y CSP propias, unidad `backoffice.container` con su *router* de Traefik, servicio de desarrollo en `compose.yaml`.
+- E2E real contra la imagen de producción y la API real (grupo `backoffice` de la matriz de `ci-e2e-real.yml`). Sin migraciones.
+- Correcciones de revisión: el registro de acceso de `nginx` no anota `/activar/…` (token de invitación); la idempotencia de plataforma no guarda ni reproduce un 5xx; la reversión y el cambio de `BACKOFFICE_ALLOWED_IPS` incluyen `backoffice.service` (`RUNBOOK.md §3b`).
+
+---
+
+---
+
+---
+
+## 2026-12-22 · `landing`: favicon propio (#593)
+
+- `favicon.svg` enlazado en todas las páginas y comprobado por `npm run check`. Ya no se pide `/favicon.ico`.
+
+## 2026-12-22 · `chore(claude)`: carga asegurada de skills
+
+- `CLAUDE.md` 2.26.0: importa `asignacion-de-modelos` y `ahorro-de-cuota` en todas las sesiones y añade la tabla de acciones con su skill obligatoria.
+- Gancho nuevo `.claude/hooks/require-skills.sh` (con `test-require-skills.sh`): bloquea abrir un PR, mezclarlo o lanzar el E2E real sin su skill cargada. Solo en local y Remote Control; los hilos en la nube de un proyecto no ejecutan hooks.
+- Precargas: `implementer` suma `postgres-rendimiento`; `architect` suma `aislamiento-tenant` y `datos-personales`.
+
+---
+
+## 2026-12-22 · `tests`: cuatro tests intermitentes corregidos (#535, #814, #866, #889)
+
+- Sin barrido de sesiones al azar en los tests, segundo apellido fijo en las personas de prueba y simulador SSO por `127.0.0.1`. Sin cambios en el producto.
+
+## 2026-12-22 · `fix(core)`: las purgas no borran objetos de otro centro [INV-001]
+
+- `PurgeExpiredExports` y `PurgeImportArtifacts` borran a través de `PrivateObjectStore`: una clave ajena al prefijo del centro no se borra, su fila queda intacta, deja un `Log::error` sin la clave y el trabajo termina fallando (#612, `OPEN-CORE-71`).
+- Soporte e2e: `teardown` solo retira un centro con la marca e2e si además tiene a su administrador e2e o ningún usuario; en `testing` admite las bases `plataforma_test_N` de la suite en paralelo (#620).
+- Test guarda de que las escrituras de `familia` y `vinculo_tutor` solo admiten el ámbito `todos` (#867).
+
+---
+
 ## 2026-12-22 · `1.16-a`: calificaciones, API del módulo `calif` sin pantallas [REQ-CALIF-001]
 
 - Módulo `calif` nuevo: períodos de evaluación, asignación de escalas por etapa y asignatura, apertura de evaluaciones de grupo y calificaciones por conjunto con comentario, resolutores `clase`, `grupo` y `unidad_familiar`, límite de escrituras (`config/calif.php`) y comando `calif:grant-permissions`.
 - Cuatro tablas nuevas y vacías, y una migración de `acad` con índices únicos en `subjects`, `grading_scales` y `grading_scale_values`. Interfaces `AcademicPeriodDirectory` y `GradingScaleDirectory` de `acad` construidas, con sus registros de vetos; vetos de `calif` en `acad` y en `alum`.
 - Estado: en la rama `feature/REQ-CALIF-001-calif-api`, sin PR ni mezcla. Sin pantallas (`1.16-d`). Documentación en `docs/modulos/REQ-CALIF/` y `REQ-ACAD`; despliegue en `REQ-CALIF/operacion.md §9` y `SYSADMIN.md`.
+
+---
 
 ## 2026-12-22 · `ci`: escaneo de imágenes y de lo desplegado (`0.10g-a`) [ADR-090]
 

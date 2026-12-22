@@ -7,6 +7,8 @@
 
 ## Estado actual
 
+**Lote C de seguridad (2026-12-22, rama `claude/project-thread-kl5aur`)**: #612 (purgas con `PrivateObjectStore`, `OPEN-CORE-71` = A; el resto de llamadas a `Storage` sigue en `S-2`), #867 (no explotable: las escrituras de `familia` solo admiten `todos`) y #620 (teardown E2E). Bajos abiertos de la revisión: resolutor sin `applicableScopes` y borrado S3 fallido no detectado.
+
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es el paso `1.14c`, cerrado y mezclado; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
 
 **Ramas (2026-12-12)**: `main`=`12a9834` (`v0.1.0`); `staging`=`c961fca` (promocionada y desplegada en el VPS el 2026-12-12; por detrás de `develop`: no incluye `1.14d-a`, PR #868, `8b443f0`).
@@ -18,10 +20,13 @@
 ## Trabajo en curso
 
 **`1.18-a1` (REQ-INF) en curso, rama `claude/project-thread-nilcyi` (sin push): los tres tramos implementados.** Tramo 1 verificado hasta `d4cba86`, tramo 2 hasta `82a2901` y tramo 3 (veto de ratio con bloqueo por grupo, límite de 500 en la referencia normativa, E2E real `test:e2e:real:inf`, CA-INF-085 a -089, registrado en el grupo `resto` del CI) hasta `c7b292a` (2026-12-22): 461/461 Pest de `Inf`, `Alum`, `Architecture` y las concurrencias de `Inf` y `Alum`; Pint, Larastan, E2E 5/5 y Vitest de `scripts`. Sabotajes de `funcional.md §13.1.3` comprobados, salvo que el doble de CA-INF-088 (ámbito y RLS de las tablas de `inf`) no hace fallar el E2E: lo cubre además el aislamiento del curso académico y solo falla si también se quita ese. Quedan: suite completa, E2E real completo y revisiones.
+**Tests intermitentes (lote B, 2026-12-22)**: #535, #889, #814 y #866 corregidos (Auth, Prl y escalas: 437/437); #493 ya estaba corregido. Sin confirmar que el DNS fuera la causa de #814/#866 en el CI. Entorno de Pest en la nube: imagen propia `ubuntu:25.10` + `postgres:18` + `redis:8` con `dockerd`.
 
 **`1.16-a` (calificaciones, solo API) TERMINADO el 2026-12-22, PR a `develop` desde `feature/REQ-CALIF-001-calif-api`.** 16 rutas, 4 tablas, permisos (el `docente` lista las evaluaciones de sus clases, decisión del usuario), #897 corregido. Verificado: suite completa 2681 + 25 omitidos, concurrencia 84 + 1; E2E real principal y `:alum` en verde (no `:prl`). Codex, security, db y doc: sin Críticos ni Altos, corregidos. Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry`, `calif:grant-permissions`. **Deuda**: bloque `REQ-SEED` de calificaciones tras `1.15b`. Siguiente: elegir paso (`1.16-b` requiere `OPEN-CALIF-07` a `-09`).
 
 **`0.10g-a` CERRADO y mezclado el 2026-12-22 (PR #909, `073dc00`, CI en verde)**: Trivy de imagen al construir y escaneo diario de lo desplegado. Comprobado en GitHub: las dos imágenes se construyen y escanean, el SARIF se sube; `workflow_dispatch` (run 51110442293) falla solo por `vite` 8.3.4 CRITICAL en el *lockfile* de `staging` (esperado hasta promover `develop`); con `simular_critico` (run 51112303772) falla además «Imagen · simulada». `main` solo avisa hasta la primera `v*` posterior a `v0.1.0`. *Code scanning* crea el check «Trivy» en los PR; no apareció en el commit de `develop` tras el run manual. Seguimiento: #903 a #908 (`postgres` caduca el 2027-01-05). Opcional sin hacer: hacer requerido «Prueba de los controles de escaneo». Siguiente de la serie: `0.10g-b`.
+
+**`1.6f-a` (interfaz del backoffice, PR #930 desde `claude/project-thread-q8mj6l`, 2026-12-22)**: tramos 1-3 y correcciones de revisión hechos (`450e366` verificado: Pest Backoffice 209/209, Vitest backoffice 51/51, E2E real del backoffice 11/11; suite completa solo en el CI). Cierra #902. Revisiones: security y doc sin Críticos ni Altos, corregidos; sin Codex. Abiertos: #931 (códigos de respaldo no sirven, Media), #932 (accesibilidad sin verificar, Media), #933 (API de `/tenants`, Baja), #935 (5xx guardados en idempotencia de tenant, Media). Traducciones en/de/fr de MFA y códigos **revisadas por el usuario el 2026-12-22**. **Decisión del usuario (2026-12-22)**: `1.6f-b` incluye el arreglo de #931 (códigos de respaldo en el desafío y la reautenticación). Falta: CI en verde y mezclar; después `1.6f-b`.
 
 **Proceso (2026-12-16)**: `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron, con Copilot de reserva (`ADR-093`, `ADR-095`). **Pendiente para la sesión**: anotar cada consulta en `docs/metricas-agentes.md` («Piloto: uso de Nemotron y Copilot», que dice cómo medirlo) y decidir el piloto el 2026-12-28. El CI · API de `develop` salió rojo en `7c73be4` (solo documentación) por dos tests intermitentes: #535 y el de `DoorApiTest` (#889).
 
@@ -109,7 +114,7 @@ Canónicas en `docs/adr/` y `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md §18`. Las 
 
 La lista completa está en GitHub (`gh issue list`). Los que conviene tener presentes:
 
-- **Media**: #6, #45, #60, #69, #81, #89, #141, #142, #261, #305, #348, #453, #457, #582, #583, #606, #612, #621, #704, #737, #742, #744.
+- **Media**: #6, #45, #60, #69, #81, #89, #141, #142, #261, #305, #348, #453, #457, #582, #583, #606, #621, #704, #737, #742, #744.
 - **Antes de datos reales**: #371 (purga física de tenant, `1.23b`).
 - **De `1.14`**: consentimiento de imagen en en/de/fr, `CA-FAM-UNIT-084`, #470, #471, #475; `SECURITY.md`/`PRIVACY.md` sin reflejar la salida de código hacia Codex (#446 cerrado: comprobar).
 - **Del E2E en el CI**: #793, #796, #805, #811, #814, #815, #817, #818, #836.

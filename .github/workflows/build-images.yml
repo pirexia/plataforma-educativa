@@ -18,6 +18,7 @@ env:
   REGISTRY: ghcr.io
   IMAGE_API: ${{ github.repository_owner }}/plataforma-api
   IMAGE_WEB: ${{ github.repository_owner }}/plataforma-web
+  IMAGE_BACKOFFICE: ${{ github.repository_owner }}/plataforma-backoffice
 
 # Issue #401: el GITHUB_TOKEN solo lee por defecto; los jobs que escriben
 # declaran sus propios permisos.
@@ -37,8 +38,8 @@ jobs:
           # Solo directivas reales (línea que empieza, tras espacios, por
           # "proxy_pass"), no comentarios que citen la palabra para explicar
           # la propia prohibición (issue #131).
-          if grep -rE '^\s*proxy_pass\b' infra/containers/web/; then
-            echo "::error::proxy_pass encontrado bajo infra/containers/web/ — ADR-037 §3.4 lo prohíbe: el frontend no hace de proxy hacia la API."
+          if grep -rE '^\s*proxy_pass\b' infra/containers/web/ infra/containers/backoffice/; then
+            echo "::error::proxy_pass encontrado bajo infra/containers/web/ o backoffice/ — ADR-037 §3.4 lo prohíbe: el frontend no hace de proxy hacia la API."
             exit 1
           fi
           echo "Sin proxy_pass. Correcto."
@@ -303,12 +304,110 @@ jobs:
           timeout: 15m
           skip-setup-trivy: "true"
 
+  build-backoffice:
+    name: Construir plataforma-backoffice
+    runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
+    needs: [guard-no-proxy-pass, require-ci-green]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Metadatos y etiquetas
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_BACKOFFICE }}
+          tags: |
+            type=sha,format=short,prefix=sha-
+            type=raw,value=develop,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+
+      - name: Login en GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        id: build
+        with:
+          # Raíz del repo, no apps/backoffice: la etapa prod necesita
+          # infra/containers/backoffice/nginx.conf, fuera de apps/backoffice.
+          context: .
+          file: infra/containers/backoffice/Containerfile
+          target: prod
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          # En PR se carga en el runner con una etiqueta local para escanearla (ADR-090); no se publica.
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            ${{ github.event_name == 'pull_request' && 'local/plataforma-backoffice:ci' || '' }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=backoffice
+          cache-to: type=gha,mode=max,scope=backoffice
+
+      # ADR-090 §2.1 (OPEN-090-14 y -17): en PR se escanea la imagen cargada en el runner, sin publicar; en push a
+      # develop y en etiquetas, la imagen ya publicada, por digest. Revisar este orden antes de la siguiente
+      # etiqueta v*: las imágenes con versión no se purgan.
+      - name: Imagen que se escanea
+        id: objetivo
+        env:
+          EVENTO: ${{ github.event_name }}
+          PUBLICADA: ${{ env.REGISTRY }}/${{ env.IMAGE_BACKOFFICE }}@${{ steps.build.outputs.digest }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then ref="local/plataforma-backoffice:ci"; else ref="$PUBLICADA"; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      # Informe completo (HIGH y CRITICAL, también sin arreglo y linux-libc-dev): no hace fallar.
+      - name: Trivy · informe SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: "true"
+          format: sarif
+          output: trivy-backoffice.sarif
+          exit-code: "0"
+          timeout: 15m
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sarif-backoffice
+          path: trivy-backoffice.sarif
+          retention-days: 7
+
+      # El control: CRITICAL con arreglo (.github/trivy/bloqueo-imagen.yaml). Salida ante un bloqueo legítimo:
+      # exclusión con caducidad en .trivyignore e issue `vuln-seguimiento` (OPEN-090-17).
+      - name: Trivy · bloqueo por CRITICAL con arreglo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          trivy-config: .github/trivy/bloqueo-imagen.yaml
+          timeout: 15m
+          skip-setup-trivy: "true"
+
   # ADR-090 §2.1: SARIF a code scanning, en un job aparte y NO requerido; es el único de este flujo con
   # security-events: write. En PR de un fork o de Dependabot el token es de solo lectura: se omite.
   subir-sarif:
     name: Subir SARIF de las imágenes
     runs-on: ubuntu-26.04
-    needs: [build-api, build-web]
+    needs: [build-api, build-web, build-backoffice]
     if: >-
       !cancelled() && (github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
@@ -318,7 +417,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servicio: [api, web]
+        servicio: [api, web, backoffice]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -341,7 +440,7 @@ jobs:
   prune-old-images:
     name: Purgar imágenes antiguas de develop
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
-    needs: [build-api, build-web]
+    needs: [build-api, build-web, build-backoffice]
     # !cancelled(): desde ADR-090 los jobs de construcción fallan también por el escaneo, DESPUÉS de publicar; la
     # purga no puede depender de eso o las imágenes se acumularían mientras haya un CRITICAL sin corregir.
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
@@ -355,8 +454,10 @@ jobs:
       group: purga-imagenes-${{ matrix.package }}
       cancel-in-progress: false
     strategy:
+      # Un paquete que aún no existe (su primera construcción falló antes de publicar) no cancela las otras purgas.
+      fail-fast: false
       matrix:
-        package: [plataforma-api, plataforma-web]
+        package: [plataforma-api, plataforma-web, plataforma-backoffice]
     steps:
       - uses: actions/checkout@v7
         with:

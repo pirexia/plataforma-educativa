@@ -1,0 +1,298 @@
+{
+  "app": {
+    "title": "Administración de la plataforma",
+    "skipToContent": "Saltar al contenido"
+  },
+  "dataTable": {
+    "emptyMark": "—",
+    "emptyValue": "Sin valor",
+    "scrollRegion": "Tabla «{name}»: desplázate en horizontal con las flechas del teclado",
+    "search": {
+      "label": "Buscar",
+      "placeholder": "Buscar…"
+    },
+    "filters": {
+      "clear": "Limpiar filtros",
+      "all": "Todos",
+      "yes": "Sí",
+      "no": "No",
+      "from": "Desde",
+      "to": "Hasta",
+      "rangeInvalid": "La fecha «desde» es posterior a la fecha «hasta».",
+      "notApplied": "El filtro no se ha aplicado: la lista sigue mostrando los resultados anteriores.",
+      "triggerWithCount": "{label} ({count})",
+      "booleanTrigger": "{label}: {value}",
+      "entitySearch": "Buscar: {label}",
+      "entityPlaceholder": "Escriba para buscar",
+      "entityActive": "Filtrado por: {name}",
+      "entityRemove": "Quitar el filtro «{label}»",
+      "entityLoading": "Cargando…",
+      "entityUnknown": "Elemento no disponible",
+      "entityResults": "Ningún resultado | Un resultado | {count} resultados",
+      "entityError": "No se ha podido buscar. Inténtelo de nuevo."
+    },
+    "columns": {
+      "menu": "Columnas",
+      "label": "Columnas visibles",
+      "reset": "Restablecer columnas"
+    },
+    "sort": {
+      "ascending": "{column}, ordenar de forma ascendente",
+      "descending": "{column}, ordenar de forma descendente",
+      "remove": "{column}, quitar la ordenación",
+      "cardsTrigger": "Ordenar",
+      "cardsColumn": "Ordenar por",
+      "cardsDirection": "Sentido",
+      "none": "Sin ordenar",
+      "directionAscending": "Ascendente",
+      "directionDescending": "Descendente"
+    },
+    "pagination": {
+      "ariaLabel": "Paginación",
+      "first": "Primera página",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "last": "Última página",
+      "pageOf": "Página {page} de {lastPage}",
+      "total": "Sin resultados | {count} resultado | {count} resultados",
+      "perPage": "{count} por página",
+      "perPageLabel": "Filas por página"
+    },
+    "empty": {
+      "filteredTitle": "Sin resultados",
+      "filteredText": "Ningún resultado con estos filtros."
+    },
+    "loadMore": {
+      "button": "Cargar más",
+      "loading": "Cargando…",
+      "end": "No hay más filas.",
+      "cap": "Has cargado el máximo de {max} filas; acota los filtros o exporta."
+    },
+    "announce": {
+      "results": "Sin resultados | {count} resultado | {count} resultados",
+      "loaded": "Sin resultados | {count} fila cargada | {count} filas cargadas",
+      "more": "No se han cargado más filas | {count} fila más cargada | {count} filas más cargadas",
+      "local": "{count} de {total} resultados | {count} de {total} resultado | {count} de {total} resultados"
+    },
+    "export": {
+      "button": "Exportar",
+      "searchActive": "Borra la búsqueda para exportar; los demás filtros sí se aplican.",
+      "preparing": "Preparando exportación…",
+      "leaveWarning": "La exportación seguirá preparándose, pero si sales de esta vista no podrás descargarla desde aquí.",
+      "download": "Descargar exportación",
+      "expiresAt": "Caduca el {date}",
+      "timedOut": "La exportación tarda más de lo esperado.",
+      "checkAgain": "Comprobar de nuevo",
+      "failed": "No se ha podido generar la exportación.",
+      "errors": {
+        "core": {
+          "export": {
+            "generation_failed": "No se ha podido generar la exportación. Inténtalo de nuevo."
+          }
+        }
+      },
+      "expired": "La exportación ha caducado; vuelve a solicitarla.",
+      "requestAgain": "Volver a solicitar",
+      "requestError": "No se ha podido solicitar la exportación.",
+      "statusError": "No se ha podido comprobar el estado de la exportación."
+    }
+  },
+  "shell": {
+    "states": {
+      "loading": "Cargando…",
+      "empty": {
+        "shortcuts": {
+          "title": "Sin accesos directos",
+          "text": "Todavía no tienes ningún acceso directo disponible."
+        }
+      },
+      "error": {
+        "retry": "Reintentar",
+        "requestId": "Referencia: {requestId}",
+        "offline": {
+          "title": "Sin conexión",
+          "text": "No se ha podido contactar con el servidor. Comprueba tu conexión e inténtalo de nuevo."
+        },
+        "forbidden": {
+          "title": "Sin acceso",
+          "text": "No tienes permiso para ver este contenido."
+        },
+        "moduleDisabled": {
+          "title": "Módulo no disponible"
+        },
+        "notFound": {
+          "title": "Página no encontrada",
+          "text": "La página que buscas no existe o se ha movido."
+        },
+        "tooManyRequests": {
+          "title": "Demasiadas peticiones",
+          "text": "Inténtalo de nuevo en {seconds} segundos.",
+          "textUnknown": "Inténtalo de nuevo en unos instantes."
+        },
+        "unexpected": {
+          "title": "Error inesperado",
+          "text": "Ha ocurrido un error inesperado. Inténtalo de nuevo."
+        }
+      }
+    }
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Cerrar"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "tenants": "Centros",
+    "tenantNew": "Alta de centro",
+    "signOut": "Cerrar sesión"
+  },
+  "roles": {
+    "soporte": "Soporte",
+    "operaciones": "Operaciones",
+    "comercial": "Comercial",
+    "superadministrador": "Superadministrador"
+  },
+  "fields": {
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "newPassword": "Contraseña nueva",
+    "passwordConfirmation": "Repita la contraseña",
+    "totp": "Código de verificación"
+  },
+  "errors": {
+    "network": "No se ha podido contactar con el servidor. Compruebe su conexión e inténtelo de nuevo.",
+    "tooManyRequests": "Demasiados intentos. Espere antes de volver a intentarlo.",
+    "tooManyRequestsWithSeconds": "Demasiados intentos. Vuelva a intentarlo en {seconds} segundos.",
+    "forbidden": "No tiene permiso para realizar esta operación.",
+    "validation": "Revise los campos señalados.",
+    "unexpected": "Ha ocurrido un error inesperado. Inténtelo de nuevo."
+  },
+  "activate": {
+    "title": "Activar la cuenta",
+    "intro": "Elija su contraseña. Después deberá iniciar sesión y configurar el segundo factor.",
+    "submit": "Activar la cuenta",
+    "gone": "El enlace ya no es válido. Pida una invitación nueva.",
+    "toLogin": "Ir al inicio de sesión"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "submit": "Entrar",
+    "codeTitle": "Verificación en dos pasos",
+    "codeIntro": "Introduzca el código de seis cifras de su aplicación de autenticación.",
+    "verify": "Verificar",
+    "back": "Volver",
+    "invalidCredentials": "El correo o la contraseña no son correctos.",
+    "invalidCode": "El código no es válido o ha caducado. Espere al siguiente código o vuelva a iniciar sesión.",
+    "expired": "Su sesión ha caducado. Vuelva a iniciar sesión.",
+    "activated": "Cuenta activada. Ya puede iniciar sesión."
+  },
+  "enrol": {
+    "title": "Configurar el segundo factor",
+    "intro": "Escanee el código QR con su aplicación de autenticación y escriba el código que le muestre.",
+    "qrLabel": "Código QR para la aplicación de autenticación",
+    "manualKey": "Si no puede escanearlo, introduzca esta clave a mano:",
+    "confirm": "Confirmar",
+    "codesTitle": "Códigos de respaldo",
+    "codesWarning": "Solo se muestran esta vez. Guárdelos en un lugar seguro y no los comparta con nadie.",
+    "codesSaved": "He guardado los códigos"
+  },
+  "reauth": {
+    "title": "Confirme su identidad",
+    "intro": "Esta operación es sensible. Introduzca su contraseña y un código de verificación.",
+    "codeHint": "Si acaba de usar un código, espere al siguiente.",
+    "submit": "Confirmar",
+    "invalid": "La contraseña o el código no son correctos."
+  },
+  "tenants": {
+    "title": "Centros",
+    "caption": "Inventario de centros",
+    "new": "Alta de centro",
+    "empty": "Todavía no hay centros.",
+    "columns": {
+      "name": "Nombre",
+      "slug": "Identificador",
+      "status": "Estado",
+      "provisioning": "Aprovisionamiento",
+      "createdAt": "Fecha de alta"
+    },
+    "filters": {
+      "status": "Estado",
+      "module": "Módulo contratado",
+      "graceExpired": "Plazo de gracia vencido"
+    },
+    "status": {
+      "en_alta": "En alta",
+      "activo": "Activo",
+      "suspendido": "Suspendido",
+      "en_baja": "En baja",
+      "eliminado": "Eliminado"
+    },
+    "provisioning": {
+      "en_curso": "En curso",
+      "fallido": "Fallido",
+      "completado": "Completado"
+    }
+  },
+  "tenantNew": {
+    "title": "Alta de centro",
+    "sections": {
+      "tenant": "Centro",
+      "settings": "Configuración inicial",
+      "administrator": "Primer administrador del centro"
+    },
+    "fields": {
+      "name": "Nombre del centro",
+      "slug": "Identificador (subdominio)",
+      "reason": "Motivo del alta",
+      "defaultLocale": "Idioma por defecto",
+      "activeLocales": "Idiomas activos",
+      "timezone": "Zona horaria",
+      "currency": "Moneda (código de tres letras)",
+      "community": "Comunidad autónoma",
+      "givenName": "Nombre",
+      "familyName": "Apellidos"
+    },
+    "slugHint": "Minúsculas, números y guiones.",
+    "reasonHint": "Queda en el registro de acciones de la plataforma.",
+    "choose": "Elija una opción",
+    "submit": "Crear centro",
+    "submitting": "Creando…",
+    "reauthCancelled": "No se ha creado el centro: era necesario confirmar su identidad.",
+    "created": "Centro «{name}» creado",
+    "provisioning": {
+      "en_curso": "Aprovisionamiento en curso…",
+      "fallido": "El aprovisionamiento ha fallado. Revíselo con operaciones.",
+      "completado": "Aprovisionamiento completado."
+    },
+    "checkAgain": "Comprobar de nuevo",
+    "toList": "Ver el inventario de centros",
+    "another": "Dar de alta otro centro"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
+  }
+}

@@ -194,6 +194,11 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
 | Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
 | Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
+| Issues lote B (2026-12-22) | test-writer | cuatro tests intermitentes | 153777 | 29 | 40.8 | 5303 | cortado por el límite de 5 h con 3 commits hechos; hilo en la nube, sin modelos externos |
+| Issues lote B (2026-12-22) | security-reviewer | ronda única | 86450 | 8 | 0.6 | 10806 | Sonnet (sin Codex); sin Crítico/Alto/Medio; 1 Bajo (#919) |
+| Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |
+| #593 favicon (2026-12-22) | security-reviewer | ronda única | 69172 | 2 | 0.1 | 34586 | Sonnet (sin Codex); sin hallazgos |
+| #593 favicon (2026-12-22) | doc-reviewer | ronda única | 73626 | 2 | 0.1 | 36813 | Sonnet; 1 Bajo (README), corregido |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
@@ -364,6 +369,24 @@ Ola sin código: 7 ADR y 7 especificaciones, 4 revisiones críticas, 3 rondas de
 **Lo que dicen los datos.** (1) Un agente de especificación o ADR consume unos 150-340 mil tokens nuevos por entrega, con 30-90 llamadas, aunque la cifra real es mayor por las lecturas de caché. (2) **Fable agotó la ventana de 5 horas tres veces** con 3 a 7 agentes simultáneos y después se quedó **sin créditos** (Opus la agotó una vez más); los cortes costaron reanudaciones y dos *worktrees* vacíos que hubo que recrear. Concurrencia de 2 a 3 agentes fue la que terminó trabajos. (3) Los revisores críticos con Opus encontraron 63 hallazgos (11 Altos) en 4 informes; el que más aportó fue C3, porque tenía `Grep` y `Bash` y comprobó el código que los autores no pudieron (B1, B2, B4 y B5 a B7 no los tenían). (4) La revisión de coherencia de `doc-reviewer` (Sonnet) cazó 8 Medios que ningún revisor anterior vio, todos de **coherencia entre documentos**. (5) Un `architect` no puede escribir fuera de `docs/adr/` y §18 de REQUISITOS por su definición: A7 y la rama de ficheros compartidos lo muestran.
 
 Con estas observaciones no hay aún base para comparar coste Fable frente a Opus por entrega: A y B de Fable no tienen un equivalente Opus del mismo documento, salvo B6 y B7.
+| lote C seguridad | implementer | #612, #867, #620 (agente único) | 205240 | 29 | 6.0 | 7077 | nube, sin podman; lote pequeño |
+| lote C seguridad | security-reviewer (sonnet) | ronda 1 | 140759 | 14 | 1.1 | 10054 | sin Codex en la nube; solo Bajos |
+| lote C seguridad | doc-precheck | ronda 1 | 86984 | 8 | 0.7 | 10873 | sin Nemotron ni Copilot (nube): 0 ahorro |
+| lote C seguridad | doc-reviewer (sonnet) | ronda 1 | 98197 | 4 | 0.4 | 24549 | 1 Medio real (OPEN-CORE-71) |
+| 1.6f-a | explorer · briefing | T1 | 129463 | 49 | 2.4 | 2642 | nube: sin Nemotron/Copilot (0 ahorro externo) |
+| 1.6f-a | implementer | T1 API y esqueleto SPA | 274914 | 50 | 11.6 | 5498 | halló #902 |
+| 1.6f-a | explorer · briefing | T2 | 124400 | 63 | 2.7 | 1975 | |
+| 1.6f-a | implementer | T2 pantallas y #902 | 276345 | 31 | 10.9 | 8914 | |
+| 1.6f-a | implementer | T3 despliegue y E2E | — | — | — | — | cortado por límite de cuota; dejó 4 commits; sin cifras |
+| 1.6f-a | implementer | T3 cierre y fusión | 184615 | 31 | 31.3 | 5955 | 9 sabotajes de E2E |
+| 1.6f-a | security-reviewer (sonnet) | ronda 1 | 183788 | 21 | 2.0 | 8752 | sin Codex en la nube; 3 Medios, 2 Bajos |
+| 1.6f-a | doc-precheck | ronda 1 | 114690 | 12 | 1.3 | 9558 | sin Nemotron |
+| 1.6f-a | doc-reviewer (sonnet) | ronda 1 | 192111 | 21 | 1.5 | 9148 | 9 Medios, 5 Bajos |
+| 1.6f-a | implementer | correcciones | 218829 | 33 | 11.3 | 6631 | una sola reanudación |
+| 1.6f-a | doc-precheck | ronda 2 | 100865 | 7 | 0.6 | 14409 | |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
+| Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
