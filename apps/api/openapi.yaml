@@ -34,6 +34,7 @@ tags:
   - name: Asistencia / Pase de lista
   - name: Asistencia / Justificación e informes
   - name: Asistencia / Ajustes y alertas
+  - name: Calif / Evaluación
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -542,3 +543,23 @@ paths:
     $ref: "openapi/paths/prl.yaml#/paths/~1api~1v1~1pickup-alerts"
   /api/v1/pickup-alerts/{publicId}:
     $ref: "openapi/paths/prl.yaml#/paths/~1api~1v1~1pickup-alerts~1{publicId}"
+  /api/v1/evaluation-periods:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1evaluation-periods"
+  /api/v1/evaluation-periods/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1evaluation-periods~1{publicId}"
+  /api/v1/grading-scale-assignments:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grading-scale-assignments"
+  /api/v1/grading-scale-assignments/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grading-scale-assignments~1{publicId}"
+  /api/v1/evaluation-periods/{publicId}/group-evaluations:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1evaluation-periods~1{publicId}~1group-evaluations"
+  /api/v1/group-evaluations:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations"
+  /api/v1/group-evaluations/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}"
+  /api/v1/group-evaluations/{publicId}/grades:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1grades"
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1grades"
+  /api/v1/grades/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grades~1{publicId}"

@@ -1,0 +1,370 @@
+# REQ-CALIF-001 (paso 1.16-a), docs/modulos/REQ-CALIF/api.md §2. Convenciones de ADR-038. Sin `Idempotency-Key`: idempotencia natural.
+paths:
+  /api/v1/evaluation-periods:
+    get:
+      operationId: listEvaluationPeriods
+      summary: Lista los períodos de evaluación
+      description: >
+        Permiso `configuracion_evaluacion.leer`. Sin curso activo, `404 curso.no_active_year`; curso cerrado sin `curso_historico.leer`, `404`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, description: '`public_id` del curso académico; omitido, el activo.', schema: { type: string } }
+        - { name: education_level, in: query, description: '`public_id` de etapas, separados por comas.', schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [position, '-position'] } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifEvaluationPeriod' } }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createEvaluationPeriod
+      summary: Crea un período de evaluación
+      description: >
+        Permiso `configuracion_evaluacion.crear`. RN-CALIF-10 a -12. Un reintento es `422 calif.validation.evaluation_period_exists`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifEvaluationPeriodCreate' }
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifEvaluationPeriod' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/evaluation-periods/{publicId}:
+    get:
+      operationId: getEvaluationPeriod
+      summary: Detalle de un período de evaluación
+      description: >
+        Permiso `configuracion_evaluacion.leer`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: El período
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifEvaluationPeriod' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+    patch:
+      operationId: updateEvaluationPeriod
+      summary: Cambia el nombre o la posición
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifEvaluationPeriodPatch' }
+      responses:
+        '200':
+          description: El período
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifEvaluationPeriod' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+    delete:
+      operationId: deleteEvaluationPeriod
+      summary: Borra un período de evaluación
+      description: >
+        Permiso `configuracion_evaluacion.eliminar`. `409 calif.conflict.has_dependents` si tiene evaluaciones de grupo (RN-CALIF-13).
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '204': { description: Borrado }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/grading-scale-assignments:
+    get:
+      operationId: listGradingScaleAssignments
+      summary: Lista las asignaciones de escala
+      description: >
+        Permiso `configuracion_evaluacion.leer`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, description: '`public_id` del curso académico; omitido, el activo.', schema: { type: string } }
+        - { name: education_level, in: query, description: '`public_id` de etapas, separados por comas.', schema: { type: string } }
+        - { name: subject, in: query, description: '`public_id` de asignaturas, separados por comas.', schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at'] } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifGradingScaleAssignment' } }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createGradingScaleAssignment
+      summary: Asigna una escala
+      description: >
+        Permiso `configuracion_evaluacion.crear`. `422 calif.validation.assignment_exists`, `subject_not_in_level`, `parent_not_found`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifGradingScaleAssignmentCreate' }
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGradingScaleAssignment' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/grading-scale-assignments/{publicId}:
+    patch:
+      operationId: updateGradingScaleAssignment
+      summary: Cambia la escala asignada
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`. `409 calif.conflict.scale_in_use` si hay calificaciones que la usan (RN-CALIF-16).
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifGradingScaleAssignmentPatch' }
+      responses:
+        '200':
+          description: La asignación
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGradingScaleAssignment' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+    delete:
+      operationId: deleteGradingScaleAssignment
+      summary: Borra una asignación de escala
+      description: >
+        Permiso `configuracion_evaluacion.eliminar`. `409 calif.conflict.scale_in_use`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '204': { description: Borrado }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/evaluation-periods/{publicId}/group-evaluations:
+    post:
+      operationId: openGroupEvaluations
+      summary: Abre la evaluación de los grupos
+      description: >
+        Permiso `evaluacion.crear`. Idempotente (RN-CALIF-21). `409 calif.conflict.scale_not_assigned`, `422 calif.validation.group_not_in_level`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluationsOpen' }
+      responses:
+        '200':
+          description: Las evaluaciones de grupo resultantes y cuántas se han creado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluation' } }
+                  meta:
+                    type: object
+                    required: [created]
+                    properties:
+                      created: { type: integer, minimum: 0 }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/group-evaluations:
+    get:
+      operationId: listGroupEvaluations
+      summary: Lista las evaluaciones de grupo
+      description: >
+        Permiso `evaluacion.leer` (`todos`, `grupo`, `clase`). Curso cerrado sin `curso_historico.leer`, `404`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, description: '`public_id` del curso académico; omitido, el activo.', schema: { type: string } }
+        - { name: evaluation_period, in: query, description: '`public_id` de períodos de evaluación, separados por comas.', schema: { type: string } }
+        - { name: group, in: query, description: '`public_id` de grupos, separados por comas.', schema: { type: string } }
+        - { name: status, in: query, description: '`abierta`, `cerrada`, separados por comas.', schema: { type: string } }
+        - { name: published, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at'] } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { type: object, required: [data, meta], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluation' } }, meta: { $ref: '../components.yaml#/components/schemas/PageMeta' } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/group-evaluations/{publicId}:
+    get:
+      operationId: getGroupEvaluation
+      summary: Detalle de una evaluación de grupo
+      description: >
+        Permiso `evaluacion.leer`. Incluye las asignaturas que cursa el grupo y la escala resuelta de cada una (RN-CALIF-15). Fuera de ámbito, `404`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluationDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/group-evaluations/{publicId}/grades:
+    get:
+      operationId: getGradeGrid
+      summary: Rejilla de calificaciones
+      description: >
+        Permiso `calificacion.leer` (`todos`, `grupo`, `clase`, `unidad_familiar`): solo las celdas alcanzables. Sin paginar, tope 2.000 celdas (`422 calif.validation.view_too_large`). Deja auditoría de lectura.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: subject, in: query, description: '`public_id` de una asignatura.', schema: { type: string } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGradeGrid' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades:
+    put:
+      operationId: putClassGrades
+      summary: Guarda las calificaciones de una clase
+      description: >
+        Permiso `calificacion.actualizar` (`todos`, `clase`). Todo o nada, idempotente (RN-CALIF-33). `409 calif.conflict.evaluation_closed`, `scale_not_assigned`, curso cerrado. La respuesta solo lleva las matrículas enviadas.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: subjectPublicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifGradesPut' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGradesPutResult' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/grades/{publicId}:
+    get:
+      operationId: getGrade
+      summary: Detalle de una calificación
+      description: >
+        Permiso `calificacion.leer`; para `unidad_familiar`, solo publicada (RN-CALIF-26). Deja auditoría de lectura.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGradeDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }

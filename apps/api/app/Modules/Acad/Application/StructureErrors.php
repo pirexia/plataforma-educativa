@@ -11,13 +11,13 @@ use App\Support\Api\ApiException;
 final class StructureErrors
 {
     /** Orden de los nombres de dependientes en el mensaje de `has_dependents`. */
-    private const DEPENDENT_KEYS = ['courses', 'academic_periods', 'groups', 'subgroups', 'subjects', 'group_tutors', 'teaching_assignments', 'timetable_frames', 'timetable_sessions', 'facility_bookings', 'enrollments'];
+    private const DEPENDENT_KEYS = ['courses', 'academic_periods', 'groups', 'subgroups', 'subjects', 'group_tutors', 'teaching_assignments', 'timetable_frames', 'timetable_sessions', 'facility_bookings', 'enrollments', 'evaluation_periods', 'grading_scale_assignments', 'group_evaluations', 'grades'];
 
     /**
      * `RN-ACAD-20`, api.md §5: `409 acad.conflict.has_dependents`, con
      * `params.dependents` (nombres técnicos) en `errors.dependents[0]`.
      *
-     * @param  list<string>  $dependents  de `courses`, `academic_periods`, `groups`, `subgroups`, `subjects`, `group_tutors`, `teaching_assignments`, `timetable_frames`, `timetable_sessions`, `facility_bookings`, `enrollments`
+     * @param  list<string>  $dependents  de `courses`, `academic_periods`, `groups`, `subgroups`, `subjects`, `group_tutors`, `teaching_assignments`, `timetable_frames`, `timetable_sessions`, `facility_bookings`, `enrollments`, `evaluation_periods`, `grading_scale_assignments`, `group_evaluations`, `grades`
      */
     public static function hasDependents(string $entity, string $code, array $dependents): ApiException
     {
@@ -27,6 +27,23 @@ final class StructureErrors
 
         return ApiException::conflict($key, $messageParams, [
             'dependents' => [['code' => $key, 'message' => __($key, $messageParams), 'params' => ['dependents' => $dependents]]],
+        ]);
+    }
+
+    /**
+     * RN-ACAD-63, RN-ACAD-77 (1.16-a): como `hasDependents` (mismo `code` en `errors.dependents[0]`), con un mensaje de
+     * «no se puede cambiar» para las ediciones vetadas de un recurso referenciado.
+     *
+     * @param  list<string>  $dependents
+     */
+    public static function changeBlocked(string $entity, string $code, array $dependents): ApiException
+    {
+        $names = implode(', ', array_map(static fn (string $d): string => __("acad.dependents.{$d}"), $dependents));
+        $messageParams = ['entity' => __("acad.entities.{$entity}"), 'code' => $code, 'dependents' => $names];
+        $message = 'acad.conflict.change_blocked';
+
+        return ApiException::conflict($message, $messageParams, [
+            'dependents' => [['code' => 'acad.conflict.has_dependents', 'message' => __($message, $messageParams), 'params' => ['dependents' => $dependents]]],
         ]);
     }
 

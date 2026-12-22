@@ -9,4 +9,5 @@ return [
     'prl' => 'Tür und Übergabe Minderjähriger',
     'alum' => 'Schülerverwaltung und Einschreibung',
     'asistencia' => 'Anwesenheit',
+    'calif' => 'Noten und Bewertung',
 ];

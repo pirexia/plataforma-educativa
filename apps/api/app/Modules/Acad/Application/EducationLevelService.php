@@ -7,6 +7,7 @@ use App\Modules\Acad\Domain\Models\AcademicPeriod;
 use App\Modules\Acad\Domain\Models\Course;
 use App\Modules\Acad\Domain\Models\EducationLevel;
 use App\Modules\Acad\Domain\Models\TimetableFrame;
+use App\Modules\Acad\Domain\StructureEntity;
 use App\Support\Api\ValidationErrorBag;
 use App\Support\I18n\TranslationsValidator;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ final class EducationLevelService
     public function __construct(
         private readonly StructureYears $years,
         private readonly TranslationsValidator $translations,
+        private readonly StructureVetoes $vetoes,
     ) {}
 
     /** Detalle: `404` si no existe o es de otro centro; `404` también si su curso es de solo lectura sin `curso_historico.leer` (`RN-ACAD-08`). */
@@ -120,6 +122,9 @@ final class EducationLevelService
             if (TimetableFrame::query()->where('education_level_id', $level->id)->exists()) {
                 $dependents[] = 'timetable_frames';
             }
+
+            // Vetos de otros módulos (issue #897: períodos de evaluación y asignaciones de escala de `calif`).
+            $dependents = [...$dependents, ...$this->vetoes->dependents(StructureEntity::EducationLevel, $level->id)];
 
             if ($dependents !== []) {
                 throw StructureErrors::hasDependents('education_level', $level->code, $dependents);

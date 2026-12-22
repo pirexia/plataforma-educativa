@@ -1,0 +1,45 @@
+name: Vulnerabilidad aceptada en seguimiento
+description: Hallazgo sin arreglo aplicable que se acepta con fecha de revisión y caducidad (ADR-090, anexo §1.4)
+title: "[vuln] <paquete> en <imagen o lockfile>: <CVE>"
+labels: ["vuln-seguimiento"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Un issue por hallazgo aceptado (o por paquete). Añade además la etiqueta de severidad. Los hallazgos **con**
+        arreglo no llevan issue: se corrigen.
+  - type: textarea
+    id: identificadores
+    attributes:
+      label: Identificadores
+      description: CVE o GHSA, severidad, paquete y versión instalada.
+    validations: { required: true }
+  - type: input
+    id: donde
+    attributes:
+      label: Imagen o lockfile
+    validations: { required: true }
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Motivo de la aceptación
+      description: Por qué no se corrige ahora y qué exposición real tiene.
+    validations: { required: true }
+  - type: input
+    id: revision
+    attributes:
+      label: Fecha de revisión (AAAA-MM-DD)
+      description: "Crítica: cada 7 días. Alta: cada 30."
+    validations: { required: true }
+  - type: input
+    id: caducidad
+    attributes:
+      label: Fecha de caducidad (AAAA-MM-DD)
+      description: "Máximo: Crítica 14 días, Alta 30, Media 90."
+    validations: { required: true }
+  - type: input
+    id: exclusion
+    attributes:
+      label: Fichero de exclusiones
+      description: ".trivyignore o .github/trivy/<imagen>.trivyignore, con la misma caducidad (exp:). «Ninguno» si no hace fallar ningún control."
+    validations: { required: true }

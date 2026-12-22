@@ -63,7 +63,9 @@
       "teaching_assignments": "Lehraufträge",
       "timetable_frames": "Stundenplanrahmen",
       "timetable_sessions": "Unterrichtsstunden",
-      "facility_bookings": "Raumreservierungen"
+      "facility_bookings": "Raumreservierungen",
+      "evaluation_periods": "Beurteilungszeiträume",
+      "grading_scale_assignments": "Skalenzuordnungen"
     },
     "structure": {
       "title": "Akademische Struktur",

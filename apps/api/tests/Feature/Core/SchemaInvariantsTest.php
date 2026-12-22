@@ -61,10 +61,16 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         'enrollments_tenant_year_id_unique',
         // 1.13-a2 (REQ-ACAD/asistencia.md §5.2): destino de la FK compuesta de attendance_marks hacia el pase.
         'attendance_rolls_tenant_year_id_unique',
+        // 1.16-a (REQ-CALIF/datos.md §1): destinos de las FK compuestas de grading_scale_assignments, group_evaluations y grades.
+        'subjects_tenant_year_id_unique',
+        'grading_scales_tenant_year_id_unique',
+        'evaluation_periods_tenant_year_id_unique',
+        'group_evaluations_tenant_year_id_unique',
         'subjects_tenant_course_id_unique',
         'academic_periods_tenant_year_id_unique',
         'grading_scales_tenant_year_id_type_unique',
         'grading_scale_values_tenant_year_id_unique',
+        'grading_scale_values_tenant_year_scale_id_unique',
         // 1.12-a (REQ-ACAD/datos.md §9.1): destino de la FK con discriminador de las sesiones
         // (tenant_id, facility_id, facility_type); los espacios borrados lógicamente conservan
         // su id y su tipo, que no se reutilizan.

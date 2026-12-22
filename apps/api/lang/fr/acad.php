@@ -146,6 +146,7 @@ return [
 
     'conflict' => [
         'has_dependents' => 'Impossible de supprimer « :code » (:entity) : il a des éléments dépendants (:dependents). Supprimez-les d\'abord.',
+        'change_blocked' => 'Impossible de modifier « :code » (:entity) : il a des éléments dépendants (:dependents).',
         'periods_outside_academic_year' => 'Des périodes scolaires se trouveraient en dehors de l’année scolaire : ses dates doivent inclure la période du :periods_starts_on au :periods_ends_on.',
         'schedule_outside_academic_year' => 'Des cadres d’emploi du temps spéciaux ou des réservations se trouveraient en dehors de l’année scolaire : ses dates doivent inclure la période du :schedule_starts_on au :schedule_ends_on.',
     ],
@@ -159,6 +160,8 @@ return [
         'facility' => 'espace',
         'timetable_frame' => 'cadre d’emploi du temps',
         'teaching_assignment' => 'affectation d’enseignement',
+        'academic_period' => 'période scolaire',
+        'grading_scale' => 'barème de notation',
     ],
 
     'dependents' => [
@@ -175,5 +178,9 @@ return [
         'enrollments' => 'inscriptions',
         'group_change_requests' => 'demandes de changement de groupe',
         'attendance_rolls' => 'appels',
+        'evaluation_periods' => 'périodes d’évaluation',
+        'grading_scale_assignments' => 'affectations d’échelle',
+        'group_evaluations' => 'évaluations de groupe',
+        'grades' => 'notes',
     ],
 ];

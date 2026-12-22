@@ -63,7 +63,9 @@
       "teaching_assignments": "Affectations d'enseignement",
       "timetable_frames": "Cadres d'emploi du temps",
       "timetable_sessions": "Séances d'emploi du temps",
-      "facility_bookings": "Réservations d'espaces"
+      "facility_bookings": "Réservations d'espaces",
+      "evaluation_periods": "Périodes d'évaluation",
+      "grading_scale_assignments": "Attributions de barème"
     },
     "structure": {
       "title": "Structure académique",

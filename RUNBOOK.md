@@ -1,6 +1,6 @@
 # RUNBOOK.md
 
-> **Versión 0.3.29** · 2026-11-16
+> **Versión 0.3.30** · 2026-12-22
 > Documento vivo: se actualiza en cada fase (`CLAUDE.md` §6). Cubre el entorno de **desarrollo** en WSL2 (`ADR-030`) y, desde `§3b.9`, el de **staging** en un VPS (con datos sintéticos) — no hay producción, piloto ni usuarios reales todavía. Los procedimientos de guardia, alertas y recuperación ante desastre de un entorno real se documentarán aquí cuando `OPEN-11` (alojamiento del piloto) se resuelva.
 
 ---
@@ -44,7 +44,7 @@ podman compose logs -f <servicio>
 
 ### 2.3 Si CI falla en un PR
 
-- Revisar el check concreto (`ci-api.yml`, `ci-web.yml`, `dependency-scan.yml`) antes de reintentar sin más.
+- Revisar el check concreto (`ci-api.yml`, `ci-web.yml`, `dependency-scan.yml`, `build-images.yml`) antes de reintentar sin más. Si es el escaneo de vulnerabilidades, `§2.9`.
 - **Checks requeridos (verificados el 2026-11-18 con la API de GitHub, `gh api repos/.../rules/branches/<rama>`)**: la protección está como *rulesets* (migrados desde la protección clásica por el usuario) y exige, en `develop`, 11 checks: `E2E real (API)`, `Tests (Pest)`, `Lint (Pint)`, `Análisis estático (Larastan)`, `Lint (ESLint)`, `Typecheck y build (vue-tsc + Vite)`, `Tests unitarios (Vitest)`, `Tests e2e (Playwright)`, `Trivy (composer.lock, package-lock.json)`, `Construir plataforma-api` y `Construir plataforma-web`; en `staging` y `main`, los mismos **sin Trivy** (Trivy solo corre en `pull_request` y el commit promocionado por avance rápido no lo tiene). No son requeridos, a propósito, los jobs de `ci-landing.yml` (filtro `paths:`: un *check* requerido que no se dispara bloquea el PR para siempre), `Exigir CI en verde antes de publicar una versión`, `Generador de módulos (make:module)` ni `Conformidad del almacén (Garage)`. Antes del 2026-11-18 el único requerido era `E2E real (API)`, y lo que aquí se decía de «ocho checks required desde 0.7» no era cierto. Excepción de administrador (`RepositoryRole/5`, modo `always`) y *Require branches to be up to date* desactivado (`strict=false`). Sin verificar: si estos checks frenan el *push* de avance rápido a `staging` y `main` (lo dirá la primera promoción).
 
 ### 2.4 Si `db-reviewer` o `security-reviewer` encuentran un hallazgo Crítico o Alto
@@ -160,6 +160,20 @@ systemctl --user status worker.service                        # servidor
 
 
 **Copia del curso siguiente atascada (`1.12b`).** La copia y la reversión del *rollover* van por la cola `long`, que consume **otro** proceso: `worker-long` (`podman compose --profile worker up -d worker-long`; `systemctl --user status worker-long.service`). Síntoma: una copia en «En cola» (`pendiente`) o «En curso» durante más de unos minutos. Comprobar (1) que `worker-long` existe y está `(healthy)`; (2) si el trabajo sigue en `jobs` (cola `long`) o está en `failed_jobs` (el *worker* era de una versión anterior y no conocía la clase): `podman exec plataforma-api php artisan tinker --execute='echo DB::table("jobs")->where("queue","long")->count();'`. Con un *worker* correcto, un trabajo que sigue en `jobs` se procesa solo. Si está en `failed_jobs` o no está en ninguna parte, **no se reencola** (`queue:retry` está prohibido para estos trabajos: un intento, sin reentrega): pasados 30 minutos desde el último cambio, «Cancelar copia» en la pantalla de la copia, o desde la consola `php artisan curso:rollover-reset <public_id> --tenant=<slug>` (con `--force` se salta la espera, tras confirmación, y queda un aviso en el registro); después se pide la copia de nuevo. **No** se cambia el estado de la copia con SQL. Mientras la copia siga viva, el curso destino no se puede activar (`409 rollover_in_progress`). Detalle: `docs/modulos/REQ-CURSO/operacion.md §7`.
+
+### 2.9 Si falla el escaneo de vulnerabilidades (`ADR-090`, `0.10g-a`)
+
+Aplica a «Construir plataforma-api»/«-web» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado».
+
+1. Leer en el log del paso el CVE, el paquete y la versión corregida.
+2. **Si hay arreglo alcanzable**: subir la dependencia o la imagen base (PR de Renovate, o forzarlo desde el *Dependency Dashboard*). En lo desplegado, además, promover a `staging` y desplegar (`§3b.2`).
+3. **Si no se puede corregir aún**: *issue* `vuln-seguimiento` (plantilla) y entrada en `.trivyignore` (o `.github/trivy/postgres.trivyignore`) con `exp:AAAA-MM-DD` y el número del *issue*. Máximo: Crítica 14 días, Alta 30. La exclusión es por CVE, no por paquete.
+4. **PHP atrasado**: esperar el *digest* nuevo de FrankenPHP; con una Crítica explotable sin imagen corregida, decidir (`ADR-090` anexo `§2.3`).
+5. **«No existe la imagen desplegada»**: la `sha-<7>` de la rama no está en GHCR (purgada o el flujo de imágenes falló en ese commit). Revisar `build-images.yml` de ese commit; no desplegar otra cosa a ciegas.
+6. Para comprobar en local que los controles siguen fallando: `.github/scripts/test-escaneo.sh` (necesita `docker`, `trivy` y `jq`).
+
+---
+
 ## 3. Guardias (on-call)
 
 **No aplica todavía.** No hay entorno de producción, no hay usuarios reales, no hay SLA que cumplir. Esta sección se escribe cuando exista alojamiento del piloto (`OPEN-11`) y el primer centro real.
@@ -286,6 +300,8 @@ systemctl --user restart api@1.service web.service traefik.service worker.servic
 **Bloqueos de la puerta y restricciones de `prl` (`1.14b-d1`)**: imagen anterior; la migración **puede** revertirse (`down()` no se niega con datos y devuelve `GRANT DELETE`; `CA-PRL-034`), pero no hace falta: el código anterior funciona con el esquema nuevo. Señales nuevas a vigilar (`REQ-PRL/operacion.md §12.5` y `§12.6b`): respuestas `503 prl.errors.busy` en la puerta (una transacción ajena retiene un bloqueo más de `prl.lock_timeout_ms`, 3 s; el conserje reintenta), reintentos por interbloqueo y posibles `500` por interbloqueo en escrituras de `fam_unit` (limitación B-1: el orden de bloqueo no es compartido, `fam_unit` no reintenta; un reintento manual lo resuelve). Si los `503` no son casi cero, hay una transacción larga en `fam_unit` o `Core` que investigar. **No probado** sobre un servidor.
 
 **Salida autónoma (`1.14c-a`, `fam_unit` y `prl`)**: antes de desplegar, contratar `alum` (con `curso` y `acad`) en todo centro con `prl`; después, 4 migraciones (`migrate --database=pgsql_owner`), `platform:sync-registry` y `fam_unit:grant-permissions`. **Reversión condicionada**: imagen anterior **solo si no se ha registrado ninguna salida autónoma** (la versión anterior no sabe representar una salida sin persona que recoge). Con salidas registradas no se revierte: se borran las reglas de edad (nadie sale solo) y se corrige hacia delante. Los `down()` se niegan con evidencia (`REQ-PRL/operacion.md §12.8`). **No probado** sobre un servidor.
+
+**Calificaciones, configuración, apertura y notas (`1.16-a`, `calif`)**: imagen anterior **sin** `migrate:rollback` (las tablas `evaluation_periods`, `grading_scale_assignments`, `group_evaluations` y `grades` y las restricciones `UNIQUE` añadidas en `acad` son aditivas; los `down()` de `calif` borrarían las calificaciones del centro). Efectos de volver atrás: las rutas de `calif` desaparecen, sus permisos quedan inertes tras el `sync-registry` y los vetos de `calif` sobre `acad` y `alum` dejan de ejecutarse, así que la versión anterior puede borrar lógicamente etapas, asignaturas, grupos o matrículas referenciadas; no hay pérdida de filas, pero conviene no reorganizar la estructura mientras dure. Al volver a la versión nueva: `php artisan migrate --database=pgsql_owner --force`, `php artisan platform:sync-registry` y `php artisan calif:grant-permissions`. Sin variables de entorno, servicios ni colas nuevos. **No probado** sobre un servidor (`OPEN-11`).
 
 **Qué se probó y qué no (2026-10-17)**: *probado* sobre la base de desarrollo, con la tabla vacía, `down()` y `up()` de `2026_10_17_100100_create_academic_periods_table.php` (tabla, disparador `academic_year_write_guard`, política y RLS con `FORCE`, 4 `CHECK`, 6 índices y clave foránea de tres columnas idénticos antes y después; 0 migraciones pendientes), y por lectura del código que la auditoría muestra `auditable_type` como cadena, así que un alias desconocido no falla. *No probado*: el despliegue real de la imagen anterior con datos de períodos ya creados (mismo bloqueo que en pasos anteriores: no hay entorno de despliegue en desarrollo); queda para el primer *staging* (`0.10e`).
 
