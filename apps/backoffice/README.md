@@ -10,3 +10,6 @@ SPA propia del backoffice de plataforma (`REQ-BO-007`, `ADR-046 §4.1`). Especif
   mismo PR; el CI ejecuta `npm run sync-ui:check`. La lista de rutas está en `scripts/sync-ui.mjs`.
 - Checks: `npm run lint`, `lint:i18n`, `typecheck`, `test`, `build`.
 - Datos para desarrollo (solo local/testing): `apps/api/tests/Support/e2e-real-platform.php setup`.
+- **E2E real** (`e2e-real/`, `npm run test:e2e:real`): necesita la API en `:8000` y el *worker*; construye la imagen de producción
+  (`infra/containers/backoffice`) y la une a la API con `scripts/e2e-edge.mjs`, como Traefik. Número de tests en
+  `e2e-real-esperados.json`. Detalle: `SYSADMIN.md §2d.0`.

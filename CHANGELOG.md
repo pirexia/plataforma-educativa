@@ -6,6 +6,14 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `feat(backoffice)`: interfaz de plataforma `1.6f-a` [REQ-BO-007] [REQ-BO-001]
+
+- `apps/backoffice`: SPA propia con acceso, segundo factor, reautenticación, inventario y alta de centros, en cuatro idiomas; código de interfaz copiado de `apps/web` con control de deriva (`ADR-096`). `GET /me` devuelve las capacidades; el alta y la clonación exigen `Idempotency-Key`.
+- Despliegue: imagen `plataforma-backoffice` con cabeceras y CSP propias, unidad `backoffice.container` con su *router* de Traefik, servicio de desarrollo en `compose.yaml`.
+- E2E real contra la imagen de producción y la API real (grupo `backoffice` de la matriz de `ci-e2e-real.yml`). Sin migraciones.
+
+---
+
 ## 2026-12-22 · `docs(adr)`: código de interfaz compartido del backoffice [REQ-BO-007]
 
 - `ADR-096` (`ACEPTADA`) resuelve `OPEN-BO-UI-01`: `apps/backoffice` recibirá una copia de los componentes, la tabla de datos y los tokens de `apps/web`, con un control en el CI que falla si divergen. Colores neutros. Solo documentación; la SPA aún no existe.

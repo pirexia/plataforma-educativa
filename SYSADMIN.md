@@ -53,6 +53,7 @@ Vive en la raíz del repositorio. Perfil reducido por defecto (`ADR-030`): solo 
 | `redis` (7) | por defecto | `127.0.0.1:6379` |
 | `api` (Laravel, PHP 8.4) | por defecto | `127.0.0.1:8000` |
 | `web` (Vue 3 + Vite) | por defecto | `127.0.0.1:5173` |
+| `backoffice` (SPA de plataforma, Vue 3 + Vite, `§2d.0`) | por defecto | `127.0.0.1:5174` |
 | `worker` (`queue:work`, misma imagen que `api`) | `worker`, `full` | ninguno |
 | `worker-long` (`queue:work database_long --queue=long`, copia y reversión del rollover del curso, `1.12b`) | `worker`, `full` | ninguno |
 | `garage` (S3 de desarrollo, CI y E2E, `ADR-076`) | `full` | `127.0.0.1:3900` (API S3) |
@@ -346,6 +347,14 @@ php artisan bo:create-admin --email=b@proveedor.example --role=superadministrado
 ```
 
 `bo:create-admin` crea la cuenta sin contraseña utilizable y emite automáticamente una invitación (`platform_admin_invitations`, issue [#173](https://github.com/pirexia/plataforma-educativa/issues/173)): el administrador la canjea en `POST /admin-invitation-redemptions` (token de un solo uso) para fijar su contraseña, y entra después por `POST /auth/session`, donde sin MFA confirmado solo alcanza `/mfa/*` (`RN-BO-05`). **Lo único pendiente es la entrega real del correo** (`OPEN-09`, proveedor transaccional sin elegir): en desarrollo, el contenido del correo se inspecciona en el *log mailer* o Mailpit, no llega a una bandeja real. Tareas programadas nuevas: `bo:expire-dual-authorizations`, `bo:close-orphaned-sessions` (cada 15 min), `bo:purge-mfa-challenges` (cada hora).
+
+### 2d.0 SPA del backoffice (`apps/backoffice`, `1.6f-a`)
+
+**Servidor**: contenedor propio de estáticos `backoffice.service` (`infra/quadlet/backoffice.container`, imagen `plataforma-backoffice`, `127.0.0.1:18081`), publicado por Traefik en `/` de `BACKOFFICE_HOST` con la misma lista blanca que la API de plataforma; las cabeceras de seguridad y la CSP van en la imagen. `infra/install.sh` no necesita variables nuevas. Arranque: `systemctl start backoffice.service`. **Reversión**: parar la unidad, retirar `backoffice.container` y `daemon-reload` (la API sigue funcionando; detalle en `docs/modulos/REQ-BO/operacion.md §0.5`).
+
+**Desarrollo**: servicio `backoffice` de `compose.yaml` (Vite en `http://panel.plataforma-bo.test:5174`; necesita `127.0.0.1 panel.plataforma-bo.test` en el `hosts` y `npm ci` en `apps/backoffice`).
+
+**E2E real**: `npm run test:e2e:real` en `apps/backoffice`, con la API y el *worker* levantados. Construye la imagen de producción, siembra la plataforma (`apps/api/tests/Support/e2e-real-platform.php`, solo `local`/`testing`) y la retira al terminar. El canje de invitación admite 10 por hora e IP: unas tres ejecuciones completas por hora. En el CI es el grupo `backoffice` de `ci-e2e-real.yml`.
 
 ### 2d.1 Contratación de módulos (`REQ-BO-002`, `1.6c`)
 

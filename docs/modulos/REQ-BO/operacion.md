@@ -31,7 +31,7 @@
 | 1 | `PathPrefix(...)` pasa a **`Host(...) && PathPrefix(...)`** en los dos *routers* existentes | **`1.6`** | `infra/quadlet/web.container`, `infra/quadlet/api@.container` |
 | 2 | ***Router* nuevo para `/api/platform`** bajo el *host* del backoffice | **`1.6`** | `infra/quadlet` |
 | 3 | *Middleware* **`ipallowlist`** de Traefik aplicado **sólo** a los *routers* del backoffice | **`1.6`** | Ídem |
-| 4 | ***Router* nuevo para la SPA** del backoffice, más la unidad y el `Containerfile` de su contenedor de estáticos, con `Wants=`+`After=` y **nunca** `Requires=` ni `BindsTo=` (`ADR-028`, `CLAUDE.md §9`) | **El paso de interfaz**, posterior a `1.7`/`1.9` | Ídem |
+| 4 | ***Router* nuevo para la SPA** del backoffice, más la unidad y el `Containerfile` de su contenedor de estáticos, con `Wants=`+`After=` y **nunca** `Requires=` ni `BindsTo=` (`ADR-028`, `CLAUDE.md §9`) | **Hecha en `1.6f-a`** (§0.5) | Ídem |
 
 Todo dentro de `ADR-028 §1` (Traefik como único punto de entrada) y **sin tocar `ADR-037`**.
 
@@ -50,6 +50,18 @@ Es el motivo por el que `RN-BO-06` y `RN-BO-07` se cumplen **también en la apli
 ### 0.4 Y el *host* no puede ser cualquiera
 
 `BACKOFFICE_HOST` **no puede ser un subdominio de `TENANCY_BASE_DOMAIN`** (`RN-BO-49`, `ADR-046 §4.4`): `TenantHost::slugFrom()` devuelve la etiqueta más a la izquierda de **cualquier** *host* que termine en `.{TENANCY_BASE_DOMAIN}`, de modo que un backoffice en `admin.{dominio_base}` resolvería el *slug* `admin`, y lo único que impediría que resolviera un centro sería que ninguno se llame así. El nombre concreto sigue bloqueado por `OPEN-08` (`OPEN-BO-12`); **la restricción que ese nombre deberá cumplir ya está decidida**.
+
+### 0.5 La SPA del backoffice (`1.6f-a`, `interfaz.md §2.3` y `§2.5`)
+
+| Pieza | Valor |
+|---|---|
+| Unidad | `infra/quadlet/backoffice.container`, imagen `ghcr.io/pirexia/plataforma-backoffice:<tag>` (`infra/containers/backoffice/`), publicada **solo** en `127.0.0.1:18081`. `Wants=`+`After=` sobre la red; sin relación con la API |
+| *Router* `plataforma-backoffice` | ``Host(BACKOFFICE_HOST) && PathPrefix(`/`)``, prioridad **5** (menor que la 20 de `/api/platform`), *middleware* `platform-ipallowlist` con los mismos valores que en `api@.container` |
+| Cabeceras y CSP | En el `nginx.conf` de la imagen (`OPEN-BO-UI-03` A), no en Traefik. Sin `unsafe-inline` ni `unsafe-eval`; HSTS sin `preload` mientras el dominio sea de pruebas; `index.html` sin caché y `/assets/` inmutables. Ningún `location` declara `add_header` (anularía las cabeceras heredadas) |
+| Instalación | `infra/install.sh <tag>` la renderiza con `BACKOFFICE_HOST` y `BACKOFFICE_ALLOWED_IPS`; arrancar con `systemctl start backoffice.service` |
+| Comprobación | `curl -sI https://<BACKOFFICE_HOST>/` desde una IP permitida: `200` con `content-security-policy`; fuera de la lista, `403` |
+
+**Reversión de la SPA** (no toca base de datos ni API): `systemctl stop backoffice.service`, retirar `backoffice.container` del directorio de unidades y `systemctl daemon-reload`. El *host* de plataforma sigue sirviendo `/api/platform` y el backoffice vuelve a operarse por API; `/` responde `404`. Para volver a una versión anterior de la SPA, `install.sh` con la etiqueta anterior.
 
 ---
 
@@ -488,7 +500,7 @@ Trabajo de cierre del paso, **no opcional** (`CLAUDE.md §6`, regla 7):
 | # | Paso | Nota |
 |---|---|---|
 | 1 | Desplegar la versión anterior | |
-| 2 | Retirar de Traefik los *routers* del backoffice que estén desplegados | Sin ellos, la superficie deja de existir aunque el código siga desplegado (§0.2) |
+| 2 | Retirar de Traefik los *routers* del backoffice que estén desplegados (incluida la unidad `backoffice.container` de la SPA, §0.5) | Sin ellos, la superficie deja de existir aunque el código siga desplegado (§0.2) |
 | 3 | **Decidir qué se hace con las reglas `Host()` de `plataforma-web` y `plataforma-api`** | **No se revierten sin pensarlo.** Volver a `PathPrefix` restituye el estado de §0.1, en el que cualquier *host* alcanza la API. Con el backoffice retirado eso es lo que había antes de este paso y es tolerable; **si el backoffice se va a volver a desplegar, se dejan puestas** |
 | 4 | `down()` de las migraciones, **en orden inverso** | Las de tabla son `DROP` limpios: nada las referencia desde el producto. `DROP TABLE platform_sessions` **cierra todas las sesiones de plataforma vivas**, que es el efecto correcto de retirar la superficie |
 | 5 | Restituir los privilegios de `module_subscriptions` | `GRANT UPDATE, INSERT ON module_subscriptions TO plataforma_app` |
