@@ -11,7 +11,7 @@
 
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es el paso `1.14c`, cerrado y mezclado; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
 
-**Ramas (2026-12-12)**: `main`=`12a9834` (`v0.1.0`); `staging`=`c961fca` (promocionada y desplegada en el VPS el 2026-12-12; por detrás de `develop`: no incluye `1.14d-a`, PR #868, `8b443f0`).
+**Ramas (2026-12-12)**: `main`=`12a9834` (`v0.1.0`); `staging`=`7b91419` (promocionada el 2026-12-22, sin desplegar: el usuario no quiere desplegar de momento); en el VPS, `c961fca` (2026-12-12).
 
 **Centro `demo`**: `tests/Support/e2e-real-tenant.php setup demo` (admin `e2e-admin@example.com`); `npm run test:e2e:real` lo recrea con otra contraseña (permitido sin pedir permiso). Demo persistente = `REQ-SEED` (`1.15b`).
 
@@ -20,6 +20,8 @@
 ## Trabajo en curso
 
 **Auditoría de instrucciones de Claude (2026-12-22, rama `chore/auditoria-instrucciones-claude`)**: contradicciones y datos caducados corregidos en `CLAUDE.md` 2.27.0, agentes y skills. Decisión del usuario: los textos legales los traducen `implementer` y `traductor`, con aviso siempre (`ADR-097`). Abierto #939. Pendiente de decidir: unificar `CLAUDE.md §2` con `ahorro-de-cuota`, que ahora se cargan siempre los dos.
+
+**`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
 **Tests intermitentes (lote B, 2026-12-22)**: #535, #889, #814 y #866 corregidos (Auth, Prl y escalas: 437/437); #493 ya estaba corregido. Sin confirmar que el DNS fuera la causa de #814/#866 en el CI. Entorno de Pest en la nube: imagen propia `ubuntu:25.10` + `postgres:18` + `redis:8` con `dockerd`.
 

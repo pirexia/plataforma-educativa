@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "Europe/Madrid",
   "schedule": ["before 6am on monday"],
   "semanticCommits": "enabled",
@@ -21,6 +21,15 @@
   },
   "customManagers": [
     {
+      "description": "ADR-090 §2.5: imagen de Traefik definida en install-lib.sh (Containerfile, compose y Quadlet tienen gestor propio)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^infra/install-lib\\.sh$/"],
+      "matchStrings": [
+        "TRAEFIK_IMAGE=\"(?<depName>[^:\"]+):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
       "description": "ADR-076 §2.2: imagen de Garage fijada por digest en ci-api.yml (compose.yaml la cubre el gestor docker-compose)",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/ci-api\\.ya?ml$/"],
@@ -30,6 +39,12 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "ADR-090 §2.5: imágenes base y de terceros por etiqueta y digest, agrupadas en un PR semanal",
+      "matchDatasources": ["docker"],
+      "pinDigests": true,
+      "groupName": "imágenes base y de terceros"
+    },
     {
       "matchFileNames": ["apps/api/**"],
       "groupName": "api dependencies (composer)",
@@ -56,6 +71,20 @@
     {
       "matchDepNames": ["docker.io/dxflrs/garage", "dxflrs/garage"],
       "groupName": "garage (compose y CI, ADR-076)"
+    },
+    {
+      "description": "ADR-090 §2.5: PostgreSQL mayor va por ADR; node y frankenphp no cambian de línea sin decisión (§2.8)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "docker.io/library/postgres", "node", "docker.io/library/node", "dunglas/frankenphp"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "ADR-090 §2.5: Redis y Traefik mayores, un PR propio sin grupo",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["redis", "docker.io/library/redis", "traefik", "docker.io/library/traefik"],
+      "matchUpdateTypes": ["major"],
+      "groupName": null
     }
   ]
 }

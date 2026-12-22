@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Imágenes de terceros que se despliegan, leídas de un checkout (ADR-090, anexo §2.2; OPEN-090-16). Se leen del
-# commit de `staging`, no de `develop`: lo que corre puede ir por detrás del repositorio. Hasta la entrega E2 van
-# por etiqueta. Garage no entra: solo existe en desarrollo y CI (ADR-076).
+# commit de `staging`, no de `develop`: lo que corre puede ir por detrás del repositorio. Desde la entrega E2 van
+# por etiqueta y digest; las de un
+# commit de `staging` anterior, solo por etiqueta. Garage no entra: solo existe en desarrollo y CI (ADR-076).
 # Uso: imagenes-desplegadas.sh <directorio-del-checkout>   → una línea `id referencia` por imagen.
 # Falla si no encuentra alguna: una imagen que desaparece del escaneo sin aviso es el peor resultado.
 set -euo pipefail

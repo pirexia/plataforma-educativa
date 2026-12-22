@@ -194,6 +194,9 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
 | Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
 | Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
+| 0.10g-b | security-reviewer | ronda única | 115457 | 9 | 1.0 | 12829 | Sonnet (sin Codex); 2 Altas, 1 Media, 2 Bajas; corregidas salvo parte de la Media. Implementó la sesión, sin `implementer`. Hilo en la nube: sin Nemotron, Copilot ni Codex; ahorro por terceros 0 |
+| 0.10g-b | doc-precheck | pasada mecánica | 81413 | 9 | 0.9 | 9046 | sin fallos del diff; sin Nemotron |
+| 0.10g-b | doc-reviewer | ronda única | 140825 | 10 | 0.8 | 14083 | Sonnet (sin Codex); 2 Medios (#922) y Bajos |
 | Issues lote B (2026-12-22) | test-writer | cuatro tests intermitentes | 153777 | 29 | 40.8 | 5303 | cortado por el límite de 5 h con 3 commits hechos; hilo en la nube, sin modelos externos |
 | Issues lote B (2026-12-22) | security-reviewer | ronda única | 86450 | 8 | 0.6 | 10806 | Sonnet (sin Codex); sin Crítico/Alto/Medio; 1 Bajo (#919) |
 | Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |

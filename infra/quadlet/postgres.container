@@ -6,7 +6,7 @@ After=plataforma-network.service
 Wants=plataforma-network.service
 
 [Container]
-Image=docker.io/library/postgres:18
+Image=docker.io/library/postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 ContainerName=plataforma-postgres
 Network=plataforma.network
 Volume=postgres-cluster.volume:/var/lib/postgresql:Z
