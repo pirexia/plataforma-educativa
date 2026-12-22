@@ -26,7 +26,7 @@ merge() {
   gh pr merge "$N" --squash --match-head-commit "$HEAD" 2>&1 | tail -2
   # La rama solo se borra con la mezcla confirmada: borrarla antes cierra el PR sin mezclar (#942).
   if [ "$(gh pr view "$N" --json state -q .state)" != "MERGED" ]; then
-    echo "NO MEZCLADO: la mezcla ha fallado; la rama remota se conserva"; return 1
+    echo "NO MEZCLADO: no se ha podido confirmar la mezcla; la rama remota se conserva"; return 1
   fi
   git push -q origin --delete <RAMA> 2>&1 | tail -1   # <RAMA>: nombre LITERAL, ver la nota de debajo
   git fetch -q origin develop:develop 2>&1 | tail -1   # actualiza develop sin cambiar de rama el checkout
@@ -75,7 +75,7 @@ Máximo ~30 min. Solo mezcla si hay checks y ninguno está `pending` ni `fail`, 
 ## Al terminar
 
 - **Mezclado**: confirma `git log --oneline -1 develop` y `gh pr view N --json state -q .state` = `MERGED`; borra la rama local si queda y ningún *worktree* la usa (`git worktree list`; `git branch -d`). Si el PR se mezcló **sin CI** (`SIN CHECKS`), dilo explícitamente en el informe: no cuenta como «CI en verde».
-- **`NO MEZCLADO`**: el CI pasó pero la mezcla falló, casi siempre porque `develop` avanzó y hay conflicto. La rama y el PR siguen intactos: fusiona `origin/develop` en la rama, resuelve, sube y vuelve a esperar el CI.
+- **`NO MEZCLADO`**: el CI pasó pero la mezcla no se confirmó; la rama se conserva. Mira la salida de `gh pr merge` y `gh pr view N --json state,headRefOid,mergeable`: si ya está `MERGED`, solo falta borrar la rama; si entró un commit nuevo durante la espera, vuelve a esperar; si hay conflicto, fusiona `origin/develop` en la rama, resuelve, sube y vuelve a esperar el CI.
 - **Sin checks en un PR que toca código o CI**: no mezcles. Un PR de código sin checks suele indicar un filtro de rutas, un workflow roto o checks aún sin registrar; averígualo (`gh run list --branch <rama>`) antes de decidir.
 - **Fallo**: no mezcles. Muestra el check que falla y las últimas líneas: `gh run view <run-id> --log-failed | tail -40` (el id sale de la URL del check). Diagnostica con la skill `depuracion` antes de tocar nada. **No** uses `--admin`, `--no-verify`, ni relances en bucle hasta que pase: un test intermitente se documenta (issue) y se avisa.
 - `skipping` (p. ej. «Purgar imágenes antiguas de develop») es normal en un PR; no cuenta como fallo.

@@ -52,7 +52,7 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 
 ## 2. Modelos y agentes
 
-Las normas de modelos, delegación y ahorro de cuota viven en dos skills que se importan aquí y están siempre en contexto, también en la nube. **Obligan igual que este fichero** y no se repiten en él. Una cita antigua a `CLAUDE.md §2.N` o «§2, punto N» se refiere al punto N de `ahorro-de-cuota`.
+Las normas de modelos, delegación y ahorro de cuota viven en dos skills que se importan aquí y están siempre en contexto, también en la nube. **Obligan igual que este fichero** y no se repiten en él; si una contradice otra sección de este fichero, prevalece este fichero y se corrige en el mismo PR. Una cita antigua a `CLAUDE.md §2.N` o «§2, punto N» se refiere al punto N de `ahorro-de-cuota`.
 
 @.claude/skills/asignacion-de-modelos/SKILL.md
 @.claude/skills/ahorro-de-cuota/SKILL.md

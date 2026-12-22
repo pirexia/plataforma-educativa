@@ -393,6 +393,8 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 1; sin Nemotron | 116875 | 10 | 1.4 | 11688 | 2 restos reales de `ADR-097` y 1 falso (`REQ-INF`) |
 | Auditoría de instrucciones (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 171450 | 14 | 1.5 | 12246 | 3 Medios y 9 Bajos; útil |
 | Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 2, lista cerrada | 97788 | 10 | 0.9 | 9779 | 8/8 correctas |
+| #942, #939 y `§2` sin duplicar (2026-12-22) | doc-precheck | ronda única; sin Nemotron | 113012 | 7 | 1.3 | 16145 | 3 referencias antiguas; útil |
+| #942, #939 y `§2` sin duplicar (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 140316 | 9 | 1.2 | 15591 | 4 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
