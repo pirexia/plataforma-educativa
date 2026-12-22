@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `feat(inf)`: ciclo, grupos y control de ratio de Infantil 0-3, `1.18-a1` [REQ-INF-001]
+
+- Módulo nuevo `inf` (solo API): etapas de primer ciclo, tramo de cada grupo, máximos por tramo con referencia normativa y estado de ratio. Permisos `ciclo_infantil.leer` y `.actualizar` para dirección y secretaría según `REQ-INF/permisos.md`.
+- La matrícula, la asignación y el cambio de grupo se rechazan con `409 inf.conflict.ratio_exceeded` al alcanzar el máximo, también con dos altas simultáneas.
+- `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
+- Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
+
 ## 2026-12-22 · `feat(backoffice)`: interfaz de plataforma `1.6f-a` [REQ-BO-007] [REQ-BO-001]
 
 - `apps/backoffice`: SPA propia con acceso, segundo factor, reautenticación, inventario y alta de centros, en cuatro idiomas; código de interfaz copiado de `apps/web` con control de deriva (`ADR-096`). `GET /me` devuelve las capacidades; el alta y la clonación exigen `Idempotency-Key`.
