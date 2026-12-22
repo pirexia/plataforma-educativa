@@ -42,7 +42,7 @@ Reglas: antes de la suite, `podman start plataforma-api`; nunca dos `composer te
 2. Documentación del módulo en `docs/modulos/REQ-XXX/` al día; si hay endpoints, OpenAPI.
 3. Textos visibles en los cuatro idiomas (`INV-009`); `lint:i18n` limpio. Si se tradujeron textos legales, el PR lleva la sección «Textos legales traducidos» (`ADR-097`).
 4. `memory.md`: actualizado **en la última rama del paso, antes de mezclar**, no en un PR aparte. Solo se **comprueba**: `janitor` no edita `memory.md` (ni `CLAUDE.md`, `docs/adr/` ni `PLAN-IMPLEMENTACION.md`); si falta, ❌ y lo hace la sesión.
-5. Revisiones del paso hechas según `CLAUDE.md §2` punto 3 (skill `revision-con-codex`; `doc-precheck` antes de `doc-reviewer`).
+5. Revisiones del paso hechas según la skill `ahorro-de-cuota`, puntos 3 y 8 (`revision-con-codex`; `doc-precheck` antes de `doc-reviewer`).
 
 ## 5. Resultado
 

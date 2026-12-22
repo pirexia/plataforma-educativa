@@ -390,12 +390,15 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
 | Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
 | Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
-| Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda única; sin Nemotron | 116875 | 10 | 1.4 | 11688 | 2 restos reales de `ADR-097` y 1 falso (`REQ-INF`) |
+| Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 1; sin Nemotron | 116875 | 10 | 1.4 | 11688 | 2 restos reales de `ADR-097` y 1 falso (`REQ-INF`) |
 | Auditoría de instrucciones (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 171450 | 14 | 1.5 | 12246 | 3 Medios y 9 Bajos; útil |
+| Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 2, lista cerrada | 97788 | 10 | 0.9 | 9779 | 8/8 correctas |
+| #942, #939 y `§2` sin duplicar (2026-12-22) | doc-precheck | ronda única; sin Nemotron | 113012 | 7 | 1.3 | 16145 | 3 referencias antiguas; útil |
+| #942, #939 y `§2` sin duplicar (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 140316 | 9 | 1.2 | 15591 | 4 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
-Por decisión del usuario, `security-reviewer`, `db-reviewer` y `doc-reviewer` pasan de Sonnet a Haiku (contra el criterio de la sesión; ver `CLAUDE.md §2`). **Vigilar la calidad de sus hallazgos**: en cada paso, anotar aquí cuántos hallazgos de cada revisor confirmó Codex, cuántos Codex encontró que el revisor Haiku no vio (falsos negativos) y cuántos hallazgos del revisor eran falsos. **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15); en ese caso se anota en la fila del paso que el revisor corrió en Sonnet. Criterio de vuelta a Sonnet propuesto: un solo Crítico o Alto que Codex o un humano encuentre y el revisor Haiku haya pasado por alto, o más de la mitad de hallazgos falsos en dos pasos seguidos.
+Por decisión del usuario, `security-reviewer`, `db-reviewer` y `doc-reviewer` pasan de Sonnet a Haiku (contra el criterio de la sesión; ver la skill `asignacion-de-modelos`, regla 3). **Vigilar la calidad de sus hallazgos**: en cada paso, anotar aquí cuántos hallazgos de cada revisor confirmó Codex, cuántos Codex encontró que el revisor Haiku no vio (falsos negativos) y cuántos hallazgos del revisor eran falsos. **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15); en ese caso se anota en la fila del paso que el revisor corrió en Sonnet. Criterio de vuelta a Sonnet propuesto: un solo Crítico o Alto que Codex o un humano encuentre y el revisor Haiku haya pasado por alto, o más de la mitad de hallazgos falsos en dos pasos seguidos.
 
 | Paso | Revisor | Hallazgos | Confirmados por Codex | Perdidos (los vio Codex) | Falsos | Notas |
 |------|---------|----------:|----------------------:|-------------------------:|-------:|-------|

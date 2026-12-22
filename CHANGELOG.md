@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `chore(claude)`: `espera-ci`, `test-writer` y contexto sin duplicar (#942, #939)
+
+- `espera-ci`: la rama remota solo se borra con la mezcla confirmada; si falla, el PR sigue abierto y el guion termina con error.
+- `test-writer` trabaja en el *checkout* principal, en secuencia: el contenedor no ve un *worktree*.
+- `CLAUDE.md` 2.28.0: `§2` deja de repetir `asignacion-de-modelos` y `ahorro-de-cuota`, que importa en cada sesión y son la fuente única.
+
 ## 2026-12-22 · `chore(claude)`: auditoría de instrucciones y `ADR-097`
 
 - `ADR-097` (`ACEPTADA`): `implementer` y `traductor` traducen los textos legales fijos del producto y se avisa siempre al usuario. Sustituye en parte a `ADR-072`, `ADR-078`, `ADR-079` y `ADR-082`.
