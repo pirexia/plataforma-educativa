@@ -564,7 +564,7 @@ API: `403 urn:pge:error:module-disabled` en toda ruta (`RMOD-009`). SPA: sin ent
 
 ### 9.3 Textos (`INV-009`)
 
-Todo literal en `lang/{es,en,de,fr}/<código>.php` y `apps/web/src/modules/<módulo>/locales/{es,en,de,fr}.json`; paridad por `AR-12` y `lint:i18n`. Tratamiento formal en `de` («Sie») y `fr` («vous»). Términos de partida: «Pase de lista» / «Roll call» / «Anwesenheitskontrolle» / «Appel»; «Falta» / «Absence» / «Fehlzeit» / «Absence»; «Retraso» / «Late arrival» / «Verspätung» / «Retard»; «Justificada» / «Excused» / «Entschuldigt» / «Justifiée». Los revisa `traductor` (más de 15 claves). **No son textos legales**, salvo el aviso de privacidad del modo sin conexión (§10.6), que **no se traduce automáticamente** y necesita redacción y revisión humana en los cuatro idiomas.
+Todo literal en `lang/{es,en,de,fr}/<código>.php` y `apps/web/src/modules/<módulo>/locales/{es,en,de,fr}.json`; paridad por `AR-12` y `lint:i18n`. Tratamiento formal en `de` («Sie») y `fr` («vous»). Términos de partida: «Pase de lista» / «Roll call» / «Anwesenheitskontrolle» / «Appel»; «Falta» / «Absence» / «Fehlzeit» / «Absence»; «Retraso» / «Late arrival» / «Verspätung» / «Retard»; «Justificada» / «Excused» / «Entschuldigt» / «Justifiée». Los revisa `traductor` (más de 15 claves). **No son textos legales**, salvo el aviso de privacidad del modo sin conexión (§10.6), que necesita redacción humana y se traduce con aviso al usuario (`ADR-097`).
 
 ---
 
@@ -641,7 +641,7 @@ Por qué no «gana el último que escribe»: dos docentes de la misma clase (`RN
 
 - La caché y la cola están **atadas a un usuario y un centro**. Otro usuario en el mismo dispositivo nunca ve la hoja del día ni la cola del anterior.
 - **Cerrar sesión con pases sin enviar** (H7, `OPEN-ACAD-52`). Recomendación: se avisa («Tienes N pases sin enviar; si cierras sesión se perderán») y, si se confirma, **se borra todo**, como manda `RMOB-COM-004`. No se conserva nada cifrado «para luego».
-- **Aviso de privacidad** al activar el modo sin conexión por primera vez en un dispositivo: qué se guarda, cuánto tiempo, y que no debe usarse en un dispositivo compartido sin cerrar sesión. Texto **legal**: redacción y traducción humanas (§9.3).
+- **Aviso de privacidad** al activar el modo sin conexión por primera vez en un dispositivo: qué se guarda, cuánto tiempo, y que no debe usarse en un dispositivo compartido sin cerrar sesión. Texto **legal**: redacción humana; se traduce con aviso al usuario (`ADR-097`, §9.3).
 - **Dispositivos personales del profesorado**: que el centro permita guardar nombres de alumnos en el móvil personal de un docente es una decisión del responsable del tratamiento (el centro). **Pendiente de validación jurídica** (`OPEN-ACAD-47`); técnicamente se ofrece un ajuste del centro para desactivar el modo sin conexión.
 - **Versión incompatible** (`RMOB-COM-002`): la aplicación comprueba `min_client_format` de la hoja antes de enviar y obliga a actualizar sin perder la cola (`ADR-084 §8`).
 

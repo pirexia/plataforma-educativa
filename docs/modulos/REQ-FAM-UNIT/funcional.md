@@ -1610,7 +1610,7 @@ Todas **resueltas por el usuario el 2026-11-02** salvo `-40`, que sigue abierta 
 
 | ID | Pregunta | Impacto en UI | Estado y decisión |
 |----|----------|---------------|-------------------|
-| `OPEN-FAM-UNIT-40` | Protocolo ante persona no autorizada: texto del centro o mínimo del producto | La SPA pinta el `protocol` del servidor sin transformarlo; no tiene clave propia. Hoy `prl.protocol.minimal` existe en los cuatro ficheros de `apps/api/lang` **con el texto en español** (paridad de `AR-12` sin traducción, por ser texto de seguridad). El texto se muestra en español también con la interfaz en en/de/fr | **Abierta.** Recomendación vigente: mantener el texto solo en español hasta que una persona lo traduzca y lo valide el centro (no traducción automática). En `1.14b-c` la interfaz lo pinta tal cual con `lang="es-ES"` (§23.7). La traducción humana y el texto propio del centro siguen siendo decisión del usuario |
+| `OPEN-FAM-UNIT-40` | Protocolo ante persona no autorizada: texto del centro o mínimo del producto | La SPA pinta el `protocol` del servidor sin transformarlo; no tiene clave propia. Hoy `prl.protocol.minimal` existe en los cuatro ficheros de `apps/api/lang` **con el texto en español** (paridad de `AR-12` sin traducción, por ser texto de seguridad). El texto se muestra en español también con la interfaz en en/de/fr | **Abierta.** Desde `ADR-097` (2026-12-22) la traducción la pueden hacer los agentes con aviso al usuario; sigue pendiente la validación del centro. Recomendación anterior: mantener el texto solo en español hasta que una persona lo traduzca y lo valide el centro (no traducción automática). En `1.14b-c` la interfaz lo pinta tal cual con `lang="es-ES"` (§23.7). La traducción humana y el texto propio del centro siguen siendo decisión del usuario |
 | `OPEN-FAM-UNIT-47` | Almacenamiento caído en la puerta: ¿se entrega sin ver la foto? | Con la foto no disponible (UI-4), ¿se deja habilitado «Por la fotografía»? | **Resuelta 2026-11-02: sí a quien figura, exigiendo el documento.** Si la imagen de una persona con `has_photo = true` falla al cargar, el diálogo de salida deshabilita «Por la fotografía» y «Por la fotografía y el documento» y preselecciona «Por el documento», con `verification.photoUnavailable` visible (§23.5.3, UI-4, `CA-PRL-024`). Solo cliente: el servidor acepta `documento` siempre y no se bloquea la salida del resto del alumnado |
 
 **Nuevas de esta especificación:**
@@ -1632,7 +1632,7 @@ Todas **resueltas por el usuario el 2026-11-02** salvo `-40`, que sigue abierta 
 
 - No hace falta **ADR** para `1.14b-c` (`OPEN-FAM-UNIT-56` A).
 - `OPEN-FAM-UNIT-54` opción C y `OPEN-FAM-UNIT-58` opción B serían cambios de API: no caben en una entrega «solo frontend».
-- La traducción humana de los textos **[NT]** necesita un responsable (usuario o centro piloto) y un commit aparte; sin él queda abierta la última parte de `CA-FAM-UNIT-143`.
+- (Superado: [NT] traducidas el 2026-11-06 y `ADR-097`.) La traducción humana de los textos **[NT]** necesita un responsable (usuario o centro piloto) y un commit aparte; sin él queda abierta la última parte de `CA-FAM-UNIT-143`.
 
 ---
 

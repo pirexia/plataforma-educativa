@@ -29,3 +29,4 @@ El criterio de la sesión era mantener la traducción humana: una traducción im
 ## Consecuencias
 
 - Los textos legales que hoy siguen en es-ES no se traducen con este cambio: se hará cuando se toque su módulo o cuando el usuario lo pida.
+- `ADR-081` sigue en `PROPUESTA` y pide traducción humana del mandato SEPA y del preaviso (`OPEN-PAY-06`). No se modifica aquí: se resuelve al aceptarlo, teniendo en cuenta este ADR.
