@@ -67,6 +67,19 @@ describe('arquitectura del backoffice', () => {
     expect(violations(importsTanStack)).toEqual([])
   })
 
+  // La segunda mitad de `CA-BOUI-002` (el `dist` sin ficheros del de `apps/web`) se garantiza por construcción: la imagen solo
+  // copia `apps/backoffice` y la configuración de nginx. No se comparan los dos `dist` (el CI no construye ambos en el mismo job).
+  it('la imagen de producción no copia nada de apps/web', () => {
+    const containerfile = readFileSync(
+      resolve(APP_ROOT, '../../infra/containers/backoffice/Containerfile'),
+      'utf-8',
+    )
+    const copies = containerfile.split('\n').filter((line) => /^(COPY|ADD) /.test(line))
+
+    expect(copies.length).toBeGreaterThan(0)
+    expect(copies.filter((line) => /apps\/web|COPY \. /.test(line))).toEqual([])
+  })
+
   it('las reglas detectan la infracción', () => {
     const file = resolve(APP_ROOT, 'src/views/X.vue')
 

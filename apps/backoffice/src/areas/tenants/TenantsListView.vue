@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * P-10 (`CA-BOUI-011`, `REQ-BO-001`): inventario de centros, paginado en servidor, filtros en la URL y `q` fuera de ella
- * (`RN-CORE-54`). `autonomous_community` y `provisioning` no se ofrecen: la API no filtra por ellos (`TenantsController`).
+ * (`RN-CORE-54`). `autonomous_community` y `provisioning` no se ofrecen (issue #933): la API no filtra por comunidad, y con `provisioning`
+ * filtra por que el parámetro esté presente, sin distinguir su valor (`TenantsController`).
  */
 import { onMounted, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
