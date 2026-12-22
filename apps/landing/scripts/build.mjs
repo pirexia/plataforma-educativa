@@ -186,6 +186,7 @@ export function build({ root, langs = LANGS }) {
     ),
   )
   cpSync(join(root, 'src', 'styles.css'), join(dist, 'styles.css'))
+  cpSync(join(root, 'src', 'favicon.svg'), join(dist, 'favicon.svg'))
   // Único script propio (ADR-075): se copia tal cual; check.mjs vigila su contenido y su peso.
   const jsSrc = join(root, 'src', 'js')
   if (existsSync(jsSrc)) cpSync(jsSrc, join(dist, 'js'), { recursive: true })

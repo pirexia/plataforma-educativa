@@ -197,6 +197,8 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Issues lote B (2026-12-22) | test-writer | cuatro tests intermitentes | 153777 | 29 | 40.8 | 5303 | cortado por el límite de 5 h con 3 commits hechos; hilo en la nube, sin modelos externos |
 | Issues lote B (2026-12-22) | security-reviewer | ronda única | 86450 | 8 | 0.6 | 10806 | Sonnet (sin Codex); sin Crítico/Alto/Medio; 1 Bajo (#919) |
 | Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |
+| #593 favicon (2026-12-22) | security-reviewer | ronda única | 69172 | 2 | 0.1 | 34586 | Sonnet (sin Codex); sin hallazgos |
+| #593 favicon (2026-12-22) | doc-reviewer | ronda única | 73626 | 2 | 0.1 | 36813 | Sonnet; 1 Bajo (README), corregido |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 

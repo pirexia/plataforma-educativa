@@ -24,6 +24,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `landing`: favicon propio (#593)
+
+- `favicon.svg` enlazado en todas las páginas y comprobado por `npm run check`. Ya no se pide `/favicon.ico`.
+
 ## 2026-12-22 · `chore(claude)`: carga asegurada de skills
 
 - `CLAUDE.md` 2.26.0: importa `asignacion-de-modelos` y `ahorro-de-cuota` en todas las sesiones y añade la tabla de acciones con su skill obligatoria.
