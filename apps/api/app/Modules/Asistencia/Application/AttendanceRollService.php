@@ -75,6 +75,7 @@ final class AttendanceRollService
         private readonly TeachingMembership $membership,
         private readonly AttendanceScopeService $scope,
         private readonly AttendanceAlertService $alerts,
+        private readonly AttendanceReadAudit $readAudit,
     ) {}
 
     // ------------------------------------------------------------------ lectura
@@ -455,6 +456,10 @@ final class AttendanceRollService
     public function update(User $actor, PermissionDecision $decision, string $publicId, array $payload): AttendanceRoll
     {
         $found = $this->findScoped($publicId, $decision, $actor);
+
+        // `RN-ACAD-194`: la corrección devuelve las marcas vigentes también cuando no cambia nada y en el `409` de versión caducada, que
+        // deshace la transacción. Por eso la fila `read` se escribe aquí, fuera de ella y antes de cualquier respuesta.
+        $this->readAudit->roll($found, AttendanceMark::query()->where('roll_id', $found->id)->count(), AttendanceReadAudit::PURPOSE_ROLL_UPDATE);
 
         return DB::transaction(function () use ($actor, $decision, $found, $payload): AttendanceRoll {
             $roll = $this->lockForWrite($found, $decision, $actor);
