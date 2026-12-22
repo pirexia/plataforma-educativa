@@ -154,6 +154,10 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | 1.16-a T2 | explorer · briefing | 1.16-a T2 | 79830 | 14 | 1.4 | 5702 | consultó a Nemotron una vez |
 | 1.16-a T2 | nemotron-ask (ultra) | lanzada por `explorer`: localizar §1.1 en `funcional.md` | 28825 | 1 | sin medir | n/d | tokens de NVIDIA (no gastan cuota de Claude); **errónea**: daba líneas ~298-332 y son 76-88; evitados: sin medir (el agente leyó igualmente las secciones con grep) |
 | 1.16-a T2 | implementer | datos, permisos, ámbitos y vetos (incluye reanudación tras reinicio) | 336170 | 56 | 31.9 (última pasada) | n/d | Sonnet 5.6; no consultó a Nemotron (ficheros cortos o necesarios literales como molde); ahorro de terceros: 0 |
+| 1.16-a T3 | explorer · briefing | 1.16-a T3 | 114828 | 22 | 4.3 | 5219 | Haiku; consultó a Nemotron una vez |
+| 1.16-a T3 | nemotron-ask (lightning) | lanzada por `explorer`: resumen de `funcional.md` | 37026 | 1 | sin medir | n/d | tokens de NVIDIA; **útil** como pista (secciones comprobadas después); evitados: sin medir |
+| 1.16-a T3a | implementer | endpoints 1 a 10 | 316047 | 42 | 25.1 | 7525 | Sonnet 5.6; sin Nemotron (necesitaba el texto literal) |
+| 1.16-a T3b | implementer | endpoints 11 a 15, #897 y E2E | 325938 | 60 | 33.8 | 5432 | Sonnet 5.6; sin Nemotron (código que había que tener en contexto) |
 | 1.6f (ADR-096) | architect | redacción del ADR de OPEN-BO-UI-01 | 141872 | 13 | 1.9 | 10913 | sesión remota; útil (detectó acoplamiento de `data-table` y choque de CSP con `Select`, sin verificar en navegador) |
 | 1.6f (ADR-096) | nemotron-ask (lightning) | sesión, comprobación de disponibilidad | sin medir | 1 | n/d | n/d | salida 4 (sin `NVIDIA_API_KEY` en el entorno remoto); evitados 0. `copilot-ask` tampoco: CLI no instalada |
 | 1.6f (ADR-096) | doc-precheck | previa de documentación | 70043 | 5 | 0.4 | 14009 | útil (2 referencias desfasadas); sin Nemotron (diff corto y sin clave) |
