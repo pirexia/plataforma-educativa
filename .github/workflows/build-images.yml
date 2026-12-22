@@ -73,33 +73,31 @@ jobs:
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     permissions:
       checks: read
+      contents: read
+      actions: read
     steps:
+      - uses: actions/checkout@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          sparse-checkout: .github/scripts
       - name: Comprobar check runs del commit (solo en tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           sha="${{ github.sha }}"
           # Se excluyen los check runs de ESTE mismo run de workflow (Guarda, Lint de Quadlet y este
           # propio gate): están en curso por definición y hacían fallar toda etiqueta (#668).
-          runs=$(gh api "repos/${{ github.repository }}/commits/$sha/check-runs" --paginate --jq '.check_runs[]' \
-            | jq -s --arg rid "${{ github.run_id }}" '[.[] | select((.details_url // "") | test("/actions/runs/" + $rid + "/") | not)]')
-          count=$(echo "$runs" | jq 'length')
-
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No hay check runs para $sha — ci-api.yml/ci-web.yml no llegaron a ejecutarse sobre este commit. No se puede publicar una versión sin CI."
-            exit 1
-          fi
-
-          pending=$(echo "$runs" | jq '[.[] | select(.status != "completed")] | length')
-          failed=$(echo "$runs" | jq '[.[] | select(.conclusion != null and .conclusion != "success" and .conclusion != "neutral")] | length')
-
-          if [ "$pending" -gt 0 ] || [ "$failed" -gt 0 ]; then
-            echo "::error::CI no está en verde para $sha (pendientes: $pending, fallidos: $failed). ADR-037 §5.3 exige CI en verde antes de publicar una versión."
-            exit 1
-          fi
-
-          echo "CI en verde para $sha ($count check runs completados)."
+          excluir=(--excluir-run "${{ github.run_id }}")
+          # ADR-090: el escaneo programado mira lo desplegado, no el código de este commit. Si la consulta
+          # falla no se excluye nada (el gate queda más estricto, no más laxo).
+          for id in $(gh api "repos/${{ github.repository }}/actions/workflows/escaneo-desplegado.yml/runs?head_sha=$sha&per_page=100" \
+              --jq '.workflow_runs[].id' || true); do
+            [[ "$id" =~ ^[0-9]+$ ]] && excluir+=(--excluir-run "$id")
+          done
+          gh api "repos/${{ github.repository }}/commits/$sha/check-runs" --paginate --jq '.check_runs[]' \
+            | jq -s . | .github/scripts/evaluar-checks.sh "${excluir[@]}"
       - name: No aplica (no es un tag de versión)
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: echo "Push a develop, no tag de versión — este gate solo aplica a vX.Y.Z (ADR-037 §5.3)."
@@ -138,16 +136,74 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/build-push-action@v7
+        id: build
         with:
           context: apps/api
           file: infra/containers/api/Containerfile
           target: prod
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          # En PR se carga en el runner con una etiqueta local para escanearla (ADR-090); no se publica.
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            ${{ github.event_name == 'pull_request' && 'local/plataforma-api:ci' || '' }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
+
+      # ADR-090 §2.1 (OPEN-090-14 y -17): en PR se escanea la imagen cargada en el runner, sin publicar; en push a
+      # develop y en etiquetas, la imagen ya publicada, por digest. Revisar este orden antes de la siguiente
+      # etiqueta v*: las imágenes con versión no se purgan.
+      - name: Imagen que se escanea
+        id: objetivo
+        env:
+          EVENTO: ${{ github.event_name }}
+          PUBLICADA: ${{ env.REGISTRY }}/${{ env.IMAGE_API }}@${{ steps.build.outputs.digest }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then ref="local/plataforma-api:ci"; else ref="$PUBLICADA"; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      # Informe completo (HIGH y CRITICAL, también sin arreglo y linux-libc-dev): no hace fallar.
+      - name: Trivy · informe SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ github.token }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: "true"
+          format: sarif
+          output: trivy-api.sarif
+          exit-code: "0"
+          timeout: 15m
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sarif-api
+          path: trivy-api.sarif
+          retention-days: 7
+
+      # El control: CRITICAL con arreglo (.github/trivy/bloqueo-imagen.yaml). Salida ante un bloqueo legítimo:
+      # exclusión con caducidad en .trivyignore e issue `vuln-seguimiento` (OPEN-090-17).
+      - name: Trivy · bloqueo por CRITICAL con arreglo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ github.token }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          trivy-config: .github/trivy/bloqueo-imagen.yaml
+          timeout: 15m
+          skip-setup-trivy: "true"
+
+      # ADR-090 §2.3: Trivy no ve el PHP enlazado en FrankenPHP. Aquí solo avisa; falla el escaneo programado.
+      - name: PHP embebido (aviso)
+        run: .github/scripts/comprobar-php.sh --modo aviso --imagen "${{ steps.objetivo.outputs.ref }}"
 
   build-web:
     name: Construir plataforma-web
@@ -180,6 +236,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/build-push-action@v7
+        id: build
         with:
           # Raíz del repo, no apps/web: la etapa prod necesita
           # infra/containers/web/nginx.conf, fuera de apps/web.
@@ -188,10 +245,92 @@ jobs:
           target: prod
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          # En PR se carga en el runner con una etiqueta local para escanearla (ADR-090); no se publica.
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            ${{ github.event_name == 'pull_request' && 'local/plataforma-web:ci' || '' }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+
+      # ADR-090 §2.1 (OPEN-090-14 y -17): en PR se escanea la imagen cargada en el runner, sin publicar; en push a
+      # develop y en etiquetas, la imagen ya publicada, por digest. Revisar este orden antes de la siguiente
+      # etiqueta v*: las imágenes con versión no se purgan.
+      - name: Imagen que se escanea
+        id: objetivo
+        env:
+          EVENTO: ${{ github.event_name }}
+          PUBLICADA: ${{ env.REGISTRY }}/${{ env.IMAGE_WEB }}@${{ steps.build.outputs.digest }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then ref="local/plataforma-web:ci"; else ref="$PUBLICADA"; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      # Informe completo (HIGH y CRITICAL, también sin arreglo y linux-libc-dev): no hace fallar.
+      - name: Trivy · informe SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ github.token }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: "true"
+          format: sarif
+          output: trivy-web.sarif
+          exit-code: "0"
+          timeout: 15m
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sarif-web
+          path: trivy-web.sarif
+          retention-days: 7
+
+      # El control: CRITICAL con arreglo (.github/trivy/bloqueo-imagen.yaml). Salida ante un bloqueo legítimo:
+      # exclusión con caducidad en .trivyignore e issue `vuln-seguimiento` (OPEN-090-17).
+      - name: Trivy · bloqueo por CRITICAL con arreglo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ github.token }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          trivy-config: .github/trivy/bloqueo-imagen.yaml
+          timeout: 15m
+          skip-setup-trivy: "true"
+
+  # ADR-090 §2.1: SARIF a code scanning, en un job aparte y NO requerido; es el único de este flujo con
+  # security-events: write. En PR de un fork o de Dependabot el token es de solo lectura: se omite.
+  subir-sarif:
+    name: Subir SARIF de las imágenes
+    runs-on: ubuntu-26.04
+    needs: [build-api, build-web]
+    if: >-
+      !cancelled() && (github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        id: informe
+        continue-on-error: true
+        with:
+          name: sarif-${{ matrix.servicio }}
+      - uses: github/codeql-action/upload-sarif@v4
+        if: steps.informe.outcome == 'success'
+        with:
+          sarif_file: trivy-${{ matrix.servicio }}.sarif
+          category: trivy-imagen-${{ matrix.servicio }}
 
   # ADR-037 §5.1: política de retención desde el primer commit del
   # workflow, no "para después" — el plan Free de GHCR da del orden de
@@ -203,7 +342,9 @@ jobs:
     name: Purgar imágenes antiguas de develop
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     needs: [build-api, build-web]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    # !cancelled(): desde ADR-090 los jobs de construcción fallan también por el escaneo, DESPUÉS de publicar; la
+    # purga no puede depender de eso o las imágenes se acumularían mientras haya un CRITICAL sin corregir.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
     permissions:
       contents: read
       packages: write
