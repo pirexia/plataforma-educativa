@@ -371,6 +371,17 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | lote C seguridad | security-reviewer (sonnet) | ronda 1 | 140759 | 14 | 1.1 | 10054 | sin Codex en la nube; solo Bajos |
 | lote C seguridad | doc-precheck | ronda 1 | 86984 | 8 | 0.7 | 10873 | sin Nemotron ni Copilot (nube): 0 ahorro |
 | lote C seguridad | doc-reviewer (sonnet) | ronda 1 | 98197 | 4 | 0.4 | 24549 | 1 Medio real (OPEN-CORE-71) |
+| 1.6f-a | explorer · briefing | T1 | 129463 | 49 | 2.4 | 2642 | nube: sin Nemotron/Copilot (0 ahorro externo) |
+| 1.6f-a | implementer | T1 API y esqueleto SPA | 274914 | 50 | 11.6 | 5498 | halló #902 |
+| 1.6f-a | explorer · briefing | T2 | 124400 | 63 | 2.7 | 1975 | |
+| 1.6f-a | implementer | T2 pantallas y #902 | 276345 | 31 | 10.9 | 8914 | |
+| 1.6f-a | implementer | T3 despliegue y E2E | — | — | — | — | cortado por límite de cuota; dejó 4 commits; sin cifras |
+| 1.6f-a | implementer | T3 cierre y fusión | 184615 | 31 | 31.3 | 5955 | 9 sabotajes de E2E |
+| 1.6f-a | security-reviewer (sonnet) | ronda 1 | 183788 | 21 | 2.0 | 8752 | sin Codex en la nube; 3 Medios, 2 Bajos |
+| 1.6f-a | doc-precheck | ronda 1 | 114690 | 12 | 1.3 | 9558 | sin Nemotron |
+| 1.6f-a | doc-reviewer (sonnet) | ronda 1 | 192111 | 21 | 1.5 | 9148 | 9 Medios, 5 Bajos |
+| 1.6f-a | implementer | correcciones | 218829 | 33 | 11.3 | 6631 | una sola reanudación |
+| 1.6f-a | doc-precheck | ronda 2 | 100865 | 7 | 0.6 | 14409 | |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
