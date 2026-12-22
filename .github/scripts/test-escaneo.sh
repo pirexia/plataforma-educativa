@@ -98,13 +98,23 @@ PHP_DE_LA_IMAGEN='' CONTAINER_CLI=false espera 1 '' 'no se puede ejecutar la ima
 echo "== Plan del escaneo programado"
 a="$(printf 'a%.0s' {1..40})"
 b="$(printf 'b%.0s' {1..40})"
-plan() { STAGING_SHA="$1" MAIN_SHA="$2" HAY_ETIQUETA="$3" STAGING_DIR="${4:-$raiz}" PREFIJO=ghcr.io/x "$dir/planificar-escaneo.sh"; }
+plan() { STAGING_SHA="$1" MAIN_SHA="$2" HAY_ETIQUETA="$3" STAGING_DIR="${4:-$raiz}" MAIN_DIR="${5:-$raiz}" PREFIJO=ghcr.io/x "$dir/planificar-escaneo.sh"; }
 de() { plan "$@" | sed -n 's/^imagenes=//p' | jq -r '.[] | "\(.id) \(.imagen) \(.obligatoria) \(.ignorefile)"'; }
 espera 0 'main-api ghcr.io/x/plataforma-api:sha-bbbbbbb false' 'sin etiqueta v*: main solo avisa' de "$a" "$b" 0
 espera 0 'main-api ghcr.io/x/plataforma-api:sha-bbbbbbb true' 'con etiqueta v*: main es obligatoria' de "$a" "$b" 1
 espera 0 'staging-web ghcr.io/x/plataforma-web:sha-aaaaaaa true' 'staging siempre obligatoria' de "$a" "$b" 0
 pg="$(sed -n 's/^Image=//p' "$raiz/infra/quadlet/postgres.container")"
 espera 0 "postgres $pg true .github/trivy/postgres.trivyignore" 'postgres con su fichero de exclusiones' de "$a" "$b" 0
+espera 0 'staging-backoffice ghcr.io/x/plataforma-backoffice:sha-aaaaaaa true' 'backoffice de staging, obligatorio' de "$a" "$b" 0
+espera 0 'main-backoffice ghcr.io/x/plataforma-backoffice:sha-bbbbbbb false' 'backoffice de main sin etiqueta v*: solo avisa' de "$a" "$b" 0
+# Un commit anterior al backoffice (sin su Containerfile) no publicó imagen: no se planifica y el resto sí.
+mkdir -p "$tmp/viejo/infra/quadlet"
+cp infra/quadlet/postgres.container infra/quadlet/redis.container infra/quadlet/mailpit.container "$tmp/viejo/infra/quadlet/"
+cp infra/install-lib.sh "$tmp/viejo/infra/"
+sin_bo() { local s; s="$(de "$@")" || return 1; printf '%s\n' "$s"; ! grep -q "^$SIN-backoffice " <<<"$s"; }
+SIN=staging espera 0 'staging-web ' 'staging anterior al backoffice: sin su imagen' sin_bo "$a" "$b" 1 "$tmp/viejo"
+SIN=main espera 0 'main-web ' 'main anterior al backoffice: sin su imagen' sin_bo "$a" "$b" 1 "$raiz" "$tmp/viejo"
+espera 1 'checkout de main' 'sin checkout de main: falla' plan "$a" "$b" 1 "$raiz" "$tmp/no-existe"
 for t in redis traefik mailpit; do espera 0 "$t docker.io/" "incluye la imagen de $t" de "$a" "$b" 0; done
 espera 1 'staging' 'sin commit de staging: falla' plan "" "$b" 0
 espera 1 'main' 'con etiqueta y sin commit de main: falla' plan "$a" "" 1

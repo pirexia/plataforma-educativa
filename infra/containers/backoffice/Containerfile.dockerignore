@@ -1,0 +1,10 @@
+# Docker (BuildKit) solo lee <Containerfile>.dockerignore; Podman lee .containerignore de la raíz. El código del host
+# (node_modules, dist, .env) no entra en la imagen: `npm ci` instala dentro.
+**/node_modules
+**/vendor
+**/dist
+**/.env
+**/.env.*
+.git
+docs
+marketing

@@ -1,0 +1,298 @@
+{
+  "app": {
+    "title": "Administration de la plateforme",
+    "skipToContent": "Aller au contenu"
+  },
+  "dataTable": {
+    "emptyMark": "—",
+    "emptyValue": "Aucune valeur",
+    "scrollRegion": "Tableau « {name} » : faites défiler horizontalement avec les flèches du clavier",
+    "search": {
+      "label": "Rechercher",
+      "placeholder": "Rechercher…"
+    },
+    "filters": {
+      "clear": "Effacer les filtres",
+      "all": "Tous",
+      "yes": "Oui",
+      "no": "Non",
+      "from": "Du",
+      "to": "Au",
+      "rangeInvalid": "La date « du » est postérieure à la date « au ».",
+      "notApplied": "Le filtre n'a pas été appliqué : la liste affiche toujours les résultats précédents.",
+      "triggerWithCount": "{label} ({count})",
+      "booleanTrigger": "{label} : {value}",
+      "entitySearch": "Rechercher : {label}",
+      "entityPlaceholder": "Saisir pour rechercher",
+      "entityActive": "Filtré par : {name}",
+      "entityRemove": "Retirer le filtre « {label} »",
+      "entityLoading": "Chargement…",
+      "entityUnknown": "Élément indisponible",
+      "entityResults": "Aucun résultat | Un résultat | {count} résultats",
+      "entityError": "La recherche n’a pas pu aboutir. Veuillez réessayer."
+    },
+    "columns": {
+      "menu": "Colonnes",
+      "label": "Colonnes visibles",
+      "reset": "Réinitialiser les colonnes"
+    },
+    "sort": {
+      "ascending": "{column}, trier par ordre croissant",
+      "descending": "{column}, trier par ordre décroissant",
+      "remove": "{column}, supprimer le tri",
+      "cardsTrigger": "Trier",
+      "cardsColumn": "Trier par",
+      "cardsDirection": "Sens",
+      "none": "Sans tri",
+      "directionAscending": "Croissant",
+      "directionDescending": "Décroissant"
+    },
+    "pagination": {
+      "ariaLabel": "Pagination",
+      "first": "Première page",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "last": "Dernière page",
+      "pageOf": "Page {page} sur {lastPage}",
+      "total": "Aucun résultat | {count} résultat | {count} résultats",
+      "perPage": "{count} par page",
+      "perPageLabel": "Lignes par page"
+    },
+    "empty": {
+      "filteredTitle": "Aucun résultat",
+      "filteredText": "Aucun résultat avec ces filtres."
+    },
+    "loadMore": {
+      "button": "Charger plus",
+      "loading": "Chargement…",
+      "end": "Il n'y a plus de lignes.",
+      "cap": "Vous avez chargé le maximum de {max} lignes ; affinez les filtres ou exportez."
+    },
+    "announce": {
+      "results": "Aucun résultat | {count} résultat | {count} résultats",
+      "loaded": "Aucun résultat | {count} ligne chargée | {count} lignes chargées",
+      "more": "Aucune ligne supplémentaire chargée | {count} ligne supplémentaire chargée | {count} lignes supplémentaires chargées",
+      "local": "{count} sur {total} résultats | {count} sur {total} résultat | {count} sur {total} résultats"
+    },
+    "export": {
+      "button": "Exporter",
+      "searchActive": "Effacez la recherche pour exporter ; les autres filtres sont appliqués.",
+      "preparing": "Préparation de l'export…",
+      "leaveWarning": "L'export continuera à être préparé, mais si vous quittez cette vue, vous ne pourrez plus le télécharger d'ici.",
+      "download": "Télécharger l'export",
+      "expiresAt": "Expire le {date}",
+      "timedOut": "L'export prend plus de temps que prévu.",
+      "checkAgain": "Vérifier à nouveau",
+      "failed": "L'export n'a pas pu être généré.",
+      "errors": {
+        "core": {
+          "export": {
+            "generation_failed": "L'export n'a pas pu être généré. Veuillez réessayer."
+          }
+        }
+      },
+      "expired": "L'export a expiré ; demandez-le à nouveau.",
+      "requestAgain": "Demander à nouveau",
+      "requestError": "L'export n'a pas pu être demandé.",
+      "statusError": "L'état de l'export n'a pas pu être vérifié."
+    }
+  },
+  "shell": {
+    "states": {
+      "loading": "Chargement…",
+      "empty": {
+        "shortcuts": {
+          "title": "Aucun raccourci",
+          "text": "Vous n'avez encore aucun raccourci disponible."
+        }
+      },
+      "error": {
+        "retry": "Réessayer",
+        "requestId": "Référence : {requestId}",
+        "offline": {
+          "title": "Pas de connexion",
+          "text": "Impossible de contacter le serveur. Vérifiez votre connexion et réessayez."
+        },
+        "forbidden": {
+          "title": "Accès refusé",
+          "text": "Vous n'avez pas l'autorisation de voir ce contenu."
+        },
+        "moduleDisabled": {
+          "title": "Module non disponible"
+        },
+        "notFound": {
+          "title": "Page introuvable",
+          "text": "La page que vous cherchez n'existe pas ou a été déplacée."
+        },
+        "tooManyRequests": {
+          "title": "Trop de requêtes",
+          "text": "Réessayez dans {seconds} secondes.",
+          "textUnknown": "Réessayez dans un instant."
+        },
+        "unexpected": {
+          "title": "Erreur inattendue",
+          "text": "Une erreur inattendue s'est produite. Merci de réessayer."
+        }
+      }
+    }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "tenants": "Établissements",
+    "tenantNew": "Nouvel établissement",
+    "signOut": "Se déconnecter"
+  },
+  "roles": {
+    "soporte": "Assistance",
+    "operaciones": "Exploitation",
+    "comercial": "Commercial",
+    "superadministrador": "Super-administrateur"
+  },
+  "fields": {
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "passwordConfirmation": "Répétez le mot de passe",
+    "totp": "Code de vérification"
+  },
+  "errors": {
+    "network": "Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Veuillez patienter avant de réessayer.",
+    "tooManyRequestsWithSeconds": "Trop de tentatives. Veuillez réessayer dans {seconds} secondes.",
+    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette opération.",
+    "validation": "Veuillez vérifier les champs signalés.",
+    "unexpected": "Une erreur inattendue s’est produite. Veuillez réessayer."
+  },
+  "activate": {
+    "title": "Activer votre compte",
+    "intro": "Choisissez votre mot de passe. Vous devrez ensuite vous connecter et configurer le second facteur.",
+    "submit": "Activer le compte",
+    "gone": "Ce lien n’est plus valide. Veuillez demander une nouvelle invitation.",
+    "toLogin": "Aller à la connexion"
+  },
+  "login": {
+    "title": "Connexion",
+    "submit": "Se connecter",
+    "codeTitle": "Vérification en deux étapes",
+    "codeIntro": "Saisissez le code à six chiffres de votre application d’authentification.",
+    "verify": "Vérifier",
+    "back": "Retour",
+    "invalidCredentials": "L’adresse e-mail ou le mot de passe est incorrect.",
+    "invalidCode": "Le code est invalide ou a expiré. Attendez le code suivant ou reconnectez-vous.",
+    "expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "activated": "Compte activé. Vous pouvez maintenant vous connecter."
+  },
+  "enrol": {
+    "title": "Configurer le second facteur",
+    "intro": "Scannez le code QR avec votre application d’authentification et saisissez le code qu’elle affiche.",
+    "qrLabel": "Code QR pour l’application d’authentification",
+    "manualKey": "Si vous ne pouvez pas le scanner, saisissez cette clé manuellement :",
+    "confirm": "Confirmer",
+    "codesTitle": "Codes de secours",
+    "codesWarning": "Ils ne sont affichés que cette fois. Conservez-les en lieu sûr et ne les communiquez à personne.",
+    "codesSaved": "J’ai enregistré les codes"
+  },
+  "reauth": {
+    "title": "Confirmez votre identité",
+    "intro": "Cette opération est sensible. Saisissez votre mot de passe et un code de vérification.",
+    "codeHint": "Si vous venez d’utiliser un code, attendez le suivant.",
+    "submit": "Confirmer",
+    "invalid": "Le mot de passe ou le code est incorrect."
+  },
+  "tenants": {
+    "title": "Établissements",
+    "caption": "Inventaire des établissements",
+    "new": "Nouvel établissement",
+    "empty": "Il n’y a pas encore d’établissements.",
+    "columns": {
+      "name": "Nom",
+      "slug": "Identifiant",
+      "status": "Statut",
+      "provisioning": "Provisionnement",
+      "createdAt": "Créé le"
+    },
+    "filters": {
+      "status": "Statut",
+      "module": "Module souscrit",
+      "graceExpired": "Délai de grâce expiré"
+    },
+    "status": {
+      "en_alta": "En cours de création",
+      "activo": "Actif",
+      "suspendido": "Suspendu",
+      "en_baja": "En cours de résiliation",
+      "eliminado": "Supprimé"
+    },
+    "provisioning": {
+      "en_curso": "En cours",
+      "fallido": "Échec",
+      "completado": "Terminé"
+    }
+  },
+  "tenantNew": {
+    "title": "Nouvel établissement",
+    "sections": {
+      "tenant": "Établissement",
+      "settings": "Configuration initiale",
+      "administrator": "Premier administrateur de l’établissement"
+    },
+    "fields": {
+      "name": "Nom de l’établissement",
+      "slug": "Identifiant (sous-domaine)",
+      "reason": "Motif de la création",
+      "defaultLocale": "Langue par défaut",
+      "activeLocales": "Langues actives",
+      "timezone": "Fuseau horaire",
+      "currency": "Devise (code à trois lettres)",
+      "community": "Communauté autonome",
+      "givenName": "Prénom",
+      "familyName": "Nom de famille"
+    },
+    "slugHint": "Lettres minuscules, chiffres et traits d’union.",
+    "reasonHint": "Il est conservé dans le journal des actions de la plateforme.",
+    "choose": "Choisissez une option",
+    "submit": "Créer l’établissement",
+    "submitting": "Création…",
+    "reauthCancelled": "L’établissement n’a pas été créé : vous deviez confirmer votre identité.",
+    "created": "Établissement « {name} » créé",
+    "provisioning": {
+      "en_curso": "Provisionnement en cours…",
+      "fallido": "Le provisionnement a échoué. Veuillez le vérifier avec l’exploitation.",
+      "completado": "Provisionnement terminé."
+    },
+    "checkAgain": "Vérifier à nouveau",
+    "toList": "Voir l’inventaire des établissements",
+    "another": "Créer un autre établissement"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
+  }
+}

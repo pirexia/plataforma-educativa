@@ -31,7 +31,7 @@
 | 1 | `PathPrefix(...)` pasa a **`Host(...) && PathPrefix(...)`** en los dos *routers* existentes | **`1.6`** | `infra/quadlet/web.container`, `infra/quadlet/api@.container` |
 | 2 | ***Router* nuevo para `/api/platform`** bajo el *host* del backoffice | **`1.6`** | `infra/quadlet` |
 | 3 | *Middleware* **`ipallowlist`** de Traefik aplicado **sólo** a los *routers* del backoffice | **`1.6`** | Ídem |
-| 4 | ***Router* nuevo para la SPA** del backoffice, más la unidad y el `Containerfile` de su contenedor de estáticos, con `Wants=`+`After=` y **nunca** `Requires=` ni `BindsTo=` (`ADR-028`, `CLAUDE.md §9`) | **El paso de interfaz**, posterior a `1.7`/`1.9` | Ídem |
+| 4 | ***Router* nuevo para la SPA** del backoffice, más la unidad y el `Containerfile` de su contenedor de estáticos, con `Wants=`+`After=` y **nunca** `Requires=` ni `BindsTo=` (`ADR-028`, `CLAUDE.md §9`) | **Hecha en `1.6f-a`** (§0.5) | Ídem |
 
 Todo dentro de `ADR-028 §1` (Traefik como único punto de entrada) y **sin tocar `ADR-037`**.
 
@@ -50,6 +50,20 @@ Es el motivo por el que `RN-BO-06` y `RN-BO-07` se cumplen **también en la apli
 ### 0.4 Y el *host* no puede ser cualquiera
 
 `BACKOFFICE_HOST` **no puede ser un subdominio de `TENANCY_BASE_DOMAIN`** (`RN-BO-49`, `ADR-046 §4.4`): `TenantHost::slugFrom()` devuelve la etiqueta más a la izquierda de **cualquier** *host* que termine en `.{TENANCY_BASE_DOMAIN}`, de modo que un backoffice en `admin.{dominio_base}` resolvería el *slug* `admin`, y lo único que impediría que resolviera un centro sería que ninguno se llame así. El nombre concreto sigue bloqueado por `OPEN-08` (`OPEN-BO-12`); **la restricción que ese nombre deberá cumplir ya está decidida**.
+
+### 0.5 La SPA del backoffice (`1.6f-a`, `interfaz.md §2.3` y `§2.5`)
+
+| Pieza | Valor |
+|---|---|
+| Unidad | `infra/quadlet/backoffice.container`, imagen `ghcr.io/pirexia/plataforma-backoffice:<tag>` (`infra/containers/backoffice/`), publicada **solo** en `127.0.0.1:18081`. `Wants=`+`After=` sobre la red; sin relación con la API |
+| *Router* `plataforma-backoffice` | ``Host(BACKOFFICE_HOST) && PathPrefix(`/`)``, prioridad **5** (menor que la 20 de `/api/platform`), *middleware* `platform-ipallowlist` con los mismos valores que en `api@.container` |
+| Cabeceras y CSP | En el `nginx.conf` de la imagen (`OPEN-BO-UI-03` A), no en Traefik. Sin `unsafe-inline` ni `unsafe-eval`; HSTS sin `preload` mientras el dominio sea de pruebas; `index.html` sin caché y `/assets/` inmutables. Ningún `location` declara `add_header` (anularía las cabeceras heredadas) |
+| Instalación | `infra/install.sh <tag>` la renderiza con `BACKOFFICE_HOST` y `BACKOFFICE_ALLOWED_IPS`; arrancar con `systemctl start backoffice.service`. **Al desplegar o revertir** se reinicia con las demás (`restart … backoffice.service`, `RUNBOOK.md §3b.3`) |
+| Cambiar `BACKOFFICE_ALLOWED_IPS` | Repetir `install.sh <tag>`, `daemon-reload` y reiniciar **`api@N` y `backoffice.service`**: la lista está en etiquetas de los dos contenedores |
+| Registro de acceso | `nginx` no registra las rutas `/activar/…` (llevan el token de invitación) |
+| Comprobación | `curl -sI https://<BACKOFFICE_HOST>/` desde una IP permitida: `200` con `content-security-policy`; fuera de la lista, `403` |
+
+**Reversión de la SPA** (no toca base de datos ni API): `systemctl stop backoffice.service`, retirar `backoffice.container` del directorio de unidades y `systemctl daemon-reload`. El *host* de plataforma sigue sirviendo `/api/platform` y el backoffice vuelve a operarse por API; `/` responde `404`. Para volver a una versión anterior de la SPA, `install.sh` con la etiqueta anterior y `restart backoffice.service`. Una reversión a una etiqueta **sin imagen `plataforma-backoffice`** (anterior a `1.6f-a`) exige retirar la unidad (procedimiento en `RUNBOOK.md §3b.3`).
 
 ---
 
@@ -245,6 +259,8 @@ Es el escenario que hay que tener escrito **antes** de que ocurra: la lista blan
 | **`1.6b`** · Un tenant se queda atascado en `en_alta` porque su aprovisionamiento falló | `php artisan bo:retry-provisioning <slug>`, que reencola un trabajo **idempotente** (§6.1). Auditado como `console`. **No es un *endpoint***: no hace falta capacidad nueva ni pantalla, y el camino de recuperación de este módulo ya es la consola. **Y nunca se arregla escribiendo `status = 'activo'` a mano**: dejaría un centro marcado como listo sin roles, sin configuración y sin administrador (`RN-BO-52`, `funcional.md §5.3.5`). **`1.6d` lo arregla**: hoy ese comando consulta `failed_jobs` por la conexión equivocada y **falla por privilegios** en cualquier entorno con los tres roles de `ADR-033 §5` aprovisionados (`funcional.md §5.9.1`); pasa a usar el servicio de reintento del módulo, por `pgsql_platform`, y gana su primer test (`CA-BO-164`) |
 | **`1.6d`** · Hay que reintentar un trabajo fallido y no hay pantalla ni sesión de plataforma a mano | `POST /api/platform/v1/tenants/{public_id}/failed-jobs/{uuid}/retry` con `curl`, desde una IP de la lista blanca, con motivo. **No hay comando de consola equivalente y no se crea uno**: a diferencia de `bo:retry-provisioning`, que repara un estado del que no se sale de otra forma, aquí sí existe el camino por API, y un segundo camino de escritura sería un segundo sitio donde olvidarse de la auditoría |
 | **Todo el backoffice responde `404`** | `BACKOFFICE_HOST` no coincide con el *host* por el que se entra, o la regla `Host()` de Traefik apunta a otro nombre. Se corrige en configuración y despliegue (§0), **no en la aplicación**: `RequirePlatformHost` está haciendo exactamente lo que debe (`RN-BO-48`) |
+
+**Alta o clonación por `curl`**: `POST /api/platform/v1/tenants` y `POST …/tenants/{public_id}/clone` exigen la cabecera `Idempotency-Key` (un ULID; sin ella, `400`). Ante un corte, se repite la petición **con la misma clave y el mismo cuerpo**: no crea un segundo centro (`api.md §6`, `#902`).
 
 **Los cuatro comandos exigen acceso de consola al servidor y los cuatro escriben en `admin_action_logs`** —los tres del chasis y el que añade `1.6b`—. Un mecanismo de recuperación sin rastro sería una puerta trasera con otro nombre.
 
@@ -486,7 +502,7 @@ Trabajo de cierre del paso, **no opcional** (`CLAUDE.md §6`, regla 7):
 | # | Paso | Nota |
 |---|---|---|
 | 1 | Desplegar la versión anterior | |
-| 2 | Retirar de Traefik los *routers* del backoffice que estén desplegados | Sin ellos, la superficie deja de existir aunque el código siga desplegado (§0.2) |
+| 2 | Retirar de Traefik los *routers* del backoffice que estén desplegados (incluida la unidad `backoffice.container` de la SPA, §0.5) | Sin ellos, la superficie deja de existir aunque el código siga desplegado (§0.2) |
 | 3 | **Decidir qué se hace con las reglas `Host()` de `plataforma-web` y `plataforma-api`** | **No se revierten sin pensarlo.** Volver a `PathPrefix` restituye el estado de §0.1, en el que cualquier *host* alcanza la API. Con el backoffice retirado eso es lo que había antes de este paso y es tolerable; **si el backoffice se va a volver a desplegar, se dejan puestas** |
 | 4 | `down()` de las migraciones, **en orden inverso** | Las de tabla son `DROP` limpios: nada las referencia desde el producto. `DROP TABLE platform_sessions` **cierra todas las sesiones de plataforma vivas**, que es el efecto correcto de retirar la superficie |
 | 5 | Restituir los privilegios de `module_subscriptions` | `GRANT UPDATE, INSERT ON module_subscriptions TO plataforma_app` |

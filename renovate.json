@@ -51,13 +51,14 @@
       "commitMessageSuffix": "[apps/api]"
     },
     {
-      "matchFileNames": ["apps/web/**"],
+      "description": "ADR-096: apps/backoffice exige las mismas versiones que apps/web en lo que copia; van en el mismo grupo.",
+      "matchFileNames": ["apps/web/**", "apps/backoffice/**"],
       "groupName": "web dependencies (npm)",
-      "commitMessageSuffix": "[apps/web]"
+      "commitMessageSuffix": "[apps/web, apps/backoffice]"
     },
     {
       "description": "#717: las subidas MAYORES van una por PR (sin grupo); menores y parches siguen agrupadas. Una mayor que no resuelve el lock no bloquea al resto. Debe ir después de las reglas de grupo de arriba.",
-      "matchFileNames": ["apps/web/**", "apps/api/**"],
+      "matchFileNames": ["apps/web/**", "apps/backoffice/**", "apps/api/**"],
       "matchUpdateTypes": ["major"],
       "groupName": null
     },

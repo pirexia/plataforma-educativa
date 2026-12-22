@@ -14,6 +14,16 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `feat(backoffice)`: interfaz de plataforma `1.6f-a` [REQ-BO-007] [REQ-BO-001]
+
+- `apps/backoffice`: SPA propia con acceso, segundo factor, reautenticación, inventario y alta de centros, en cuatro idiomas; código de interfaz copiado de `apps/web` con control de deriva (`ADR-096`). `GET /me` devuelve las capacidades; el alta y la clonación exigen `Idempotency-Key`.
+- Despliegue: imagen `plataforma-backoffice` con cabeceras y CSP propias, unidad `backoffice.container` con su *router* de Traefik, servicio de desarrollo en `compose.yaml`.
+- E2E real contra la imagen de producción y la API real (grupo `backoffice` de la matriz de `ci-e2e-real.yml`). Sin migraciones.
+- Correcciones de revisión: el registro de acceso de `nginx` no anota `/activar/…` (token de invitación); la idempotencia de plataforma no guarda ni reproduce un 5xx; la reversión y el cambio de `BACKOFFICE_ALLOWED_IPS` incluyen `backoffice.service` (`RUNBOOK.md §3b`).
+
+
+---
+
 ## 2026-12-22 · `landing`: favicon propio (#593)
 
 - `favicon.svg` enlazado en todas las páginas y comprobado por `npm run check`. Ya no se pide `/favicon.ico`.
