@@ -3,6 +3,8 @@
  * el host de plataforma sirve la SPA del backoffice (`CA-BOUI-001`; el enrutado de Traefik entre hosts lo comprueba
  * `infra/test-install-env.sh`). Las peticiones van directas al contenedor, sin el borde del E2E.
  */
+import { spawnSync } from 'node:child_process'
+
 import { expect, test } from './support/fixtures'
 
 const SPA = process.env.E2E_SPA_URL ?? 'http://127.0.0.1:18081'
@@ -55,4 +57,27 @@ test('CA-BOUI-001 y CA-BOUI-003 (REQ-BO-007): todas las cabeceras, sin unsafe-in
   await page.goto('/')
   await expect(page).toHaveURL(/\/entrar/)
   await expect(page).toHaveTitle(/Administración de la plataforma/)
+})
+
+test('CA-BOUI-004 (REQ-BO-007): el token de invitación de la URL no llega al registro de acceso del contenedor', async ({
+  request,
+}) => {
+  const runtime = process.env.CONTAINER_RUNTIME ?? 'podman'
+  const container = process.env.E2E_SPA_CONTAINER ?? 'plataforma-backoffice-e2e'
+  const marker = `marca${Date.now()}`
+
+  expect((await request.get(`${SPA}/activar/${marker}-token`)).status()).toBe(200)
+  expect((await request.get(`${SPA}/centros?${marker}-control`)).status()).toBe(200)
+
+  const logs = () => {
+    const result = spawnSync(runtime, ['logs', container], { encoding: 'utf-8' })
+
+    expect(result.status, result.stderr).toBe(0)
+
+    return result.stdout + result.stderr
+  }
+
+  // El control positivo demuestra que se están leyendo los registros de ese contenedor.
+  await expect.poll(logs).toContain(`${marker}-control`)
+  expect(logs()).not.toContain(`${marker}-token`)
 })

@@ -19,6 +19,8 @@ resolve_container_runtime || exit 2
 API_CONTAINER="${API_CONTAINER:-plataforma-api}"
 SPA_CONTAINER="plataforma-backoffice-e2e"
 export E2E_SPA_URL="http://127.0.0.1:18081"
+# bo-headers-csp.spec.ts lee el registro de acceso del contenedor.
+export CONTAINER_RUNTIME E2E_SPA_CONTAINER="$SPA_CONTAINER"
 
 support() { "$CONTAINER_RUNTIME" exec -e E2E_ALLOW_DESTRUCTIVE=1 "$API_CONTAINER" php tests/Support/e2e-real-platform.php "$@"; }
 
