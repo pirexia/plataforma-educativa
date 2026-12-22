@@ -108,17 +108,17 @@ test.describe('CA-CALIF-001..024 (REQ-CALIF-001): configurar, abrir, calificar y
         subject: structure.subject,
       })
 
-      // CA-CALIF-005: listado y detalle, con la escala resuelta de la asignatura. Los pide el administrador: el rol `docente` no
-      // tiene `evaluacion.leer` (`permisos.md §4`) y el docente recibe el identificador de fuera.
-      const listed = await admin.json('GET', `group-evaluations?evaluation_period=${period}`, 200)
+      // CA-CALIF-005, RN-CALIF-35: el docente lista y ve solo las evaluaciones de sus clases (`evaluacion.leer` en `clase`), con la
+      // escala resuelta de la asignatura; la ajena es `404`, igual que cualquiera para un docente sin asignación.
+      const listed = await docente.json('GET', `group-evaluations?evaluation_period=${period}`, 200)
 
-      expect((listed.data as any[]).map((e) => e.public_id).sort()).toEqual(
-        [evaluation, foreign].sort(),
-      )
+      expect((listed.data as any[]).map((e) => e.public_id)).toEqual([evaluation])
 
-      const detail = await admin.json('GET', `group-evaluations/${evaluation}`, 200)
+      const detail = await docente.json('GET', `group-evaluations/${evaluation}`, 200)
 
       expect(detail.subjects[0].grading_scale.public_id).toBe(scale)
+      expect((await docente.send('GET', `group-evaluations/${foreign}`)).status()).toBe(404)
+      expect((await otro.send('GET', `group-evaluations/${evaluation}`)).status()).toBe(404)
 
       // CA-CALIF-011 y -019: guarda su clase.
       const putPath = `group-evaluations/${evaluation}/subjects/${structure.subject}/grades`

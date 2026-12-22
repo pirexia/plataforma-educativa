@@ -166,3 +166,14 @@ test('REQ-CALIF-001 api.md §1: las escrituras tienen límite de tasa por usuari
     Calif::send($s, 'POST', '/evaluation-periods', Calif::periodBody($s))->assertStatus(429)->assertHeader('Retry-After');
     Calif::send($s, 'GET', '/evaluation-periods')->assertOk();
 });
+
+test('RN-CALIF-03: un grupo de otro curso académico, aunque el actor pueda leerlo, es 422 parent_not_found y no abre nada', function (): void {
+    [$s, $period] = califOpening('calif-api-otheryear');
+    $other = En::planningYear($s);
+    $foreign = Calif::send($s, 'POST', '/groups', ['course' => $other['api']['course'], 'code' => 'Z', 'name' => 'Grupo'])->assertCreated()->json('public_id');
+
+    $response = Calif::send($s, 'POST', "/evaluation-periods/{$period}/group-evaluations", ['groups' => [$s['api']['group'], $foreign]])->assertStatus(422);
+
+    expect(Scales::errorCode($response, 'groups.1'))->toBe('calif.validation.parent_not_found')
+        ->and(Tt::count($s['tenant'], 'group_evaluations', false))->toBe(0);
+});

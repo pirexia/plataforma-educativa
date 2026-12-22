@@ -42,8 +42,8 @@ Cadena de *middleware* de toda ruta: `RequireAuthenticatedUser` → `module-enab
 | Verbo y ruta | Permiso | Notas |
 |--------------|---------|-------|
 | `POST /evaluation-periods/{public_id}/group-evaluations` | `evaluacion.crear` · `todos` | Cuerpo: `groups` (lista de `public_id`) o `all: true`. `200` con las evaluaciones de grupo resultantes y `created` (recuento). **Idempotente** (`RN-CALIF-21`). `409 scale_not_assigned`, `422 group_not_in_level` |
-| `GET /group-evaluations` | `evaluacion.leer` · `todos`, `grupo` | Filtros `academic_year`, `evaluation_period`, `group`, `status`, `published`. Con `grupo`, solo las de `groupIdsFor` |
-| `GET /group-evaluations/{public_id}` | `evaluacion.leer` · `todos`, `grupo` | Incluye período, grupo, estado, publicación y las asignaturas que cursa el grupo con su escala resuelta |
+| `GET /group-evaluations` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Filtros `academic_year`, `evaluation_period`, `group`, `status`, `published`. Con `grupo`, solo las de `groupIdsFor`; con `clase`, solo las de los grupos con asignación docente viva del usuario |
+| `GET /group-evaluations/{public_id}` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Incluye período, grupo, estado, publicación y las asignaturas que cursa el grupo con su escala resuelta |
 
 ### Calificaciones
 
@@ -69,6 +69,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 
 ### 2.2 Precisiones de implementación (`1.16-a`, T3b)
 
+- **Finalidad de la auditoría de lectura**: `gestion` para el personal y `consulta_familiar` cuando solo el ámbito `unidad_familiar` da acceso.
 - **`PUT …/grades`**: la respuesta lleva solo las matrículas enviadas, en su orden, y no es una consulta: no deja fila `read` (`CA-CALIF-018`). Una matrícula no enviada no se toca; un elemento sin `value`, `scale_value` ni `comment` la borra.
 - **Códigos añadidos a `§8`**: `calif.validation.grades_required`, `duplicate_enrollment`, `comment_invalid`. Un valor no decimal es `value_out_of_range`.
 - **Rejilla**: sin ninguna asignatura alcanzable, `404`; un `subject` no alcanzable devuelve listas vacías. Las filas son las matrículas activas hoy (fecha del centro) más las que tienen notas visibles (`RN-CALIF-37`).

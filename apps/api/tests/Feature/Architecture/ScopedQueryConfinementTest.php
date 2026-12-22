@@ -184,7 +184,7 @@ function scopedResourceMap(): array
             ],
         ],
         // 1.16-a (REQ-CALIF/permisos.md §3.1, ampliación del mapa aprobada con la especificación, `OPEN-CALIF-05`):
-        // `evaluacion.leer` admite `grupo`; `calificacion.leer` y `.actualizar`, `grupo`, `clase` y `unidad_familiar`.
+        // `evaluacion.leer` admite `grupo` y `clase` (decisión del usuario, 2026-12-22); `calificacion.leer` y `.actualizar`, `grupo`, `clase` y `unidad_familiar`.
         // Sancionados: el servicio de ámbito que consultan los resolutores y los vetos (cuentan filas del centro entero,
         // sin ámbito de actor). Los servicios de T3 y los elementos de `1.16-b` se añaden aquí con su `arch()`.
         'evaluacion' => [

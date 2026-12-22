@@ -46,7 +46,8 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         $resolvers = $this->app->make(ScopeResolverRegistry::class);
         $resolvers->register(new CalifGrupoScopeResolver('evaluacion'));
         $resolvers->register(new CalifGrupoScopeResolver('calificacion'));
-        $resolvers->register(new CalifClaseScopeResolver);
+        $resolvers->register(new CalifClaseScopeResolver('evaluacion'));
+        $resolvers->register(new CalifClaseScopeResolver('calificacion'));
         $resolvers->register(new CalifUnidadFamiliarScopeResolver);
 
         // RN-CALIF-14, -17 y -29: vetos sobre la estructura de `acad`.
@@ -89,7 +90,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
                 'eliminar' => ['todos'],
             ],
             'evaluacion' => [
-                'leer' => ['todos', 'grupo'],
+                'leer' => ['todos', 'grupo', 'clase'],
                 'crear' => ['todos'],
             ],
             'calificacion' => [

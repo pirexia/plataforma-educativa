@@ -423,9 +423,9 @@ final class ProvisionTenantDefaults implements TenantProvisioner
         'tutor_grupo' => ['evaluacion.leer', 'calificacion.leer'],
     ];
 
-    /** permisos.md §4: `docente` lee y califica las clases que imparte. @var array<string, list<string>> */
+    /** permisos.md §4: `docente` ve las evaluaciones de grupo de sus clases, y las lee y califica. @var array<string, list<string>> */
     public const CALIF_PERMISSION_CLASE_GRANTS = [
-        'docente' => ['calificacion.leer', 'calificacion.actualizar'],
+        'docente' => ['evaluacion.leer', 'calificacion.leer', 'calificacion.actualizar'],
     ];
 
     /** permisos.md §4, `RN-CALIF-26`: `tutor_legal` lee lo publicado de sus alumnos. @var array<string, list<string>> */

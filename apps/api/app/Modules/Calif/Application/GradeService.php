@@ -38,6 +38,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class GradeService
 {
+    /** Finalidad de la auditoría de lectura (`ADR-035 §5`): personal del centro. */
+    public const PURPOSE_STAFF = 'gestion';
+
+    /** Finalidad cuando solo el vínculo familiar (`unidad_familiar`) da acceso. */
+    public const PURPOSE_FAMILY = 'consulta_familiar';
+
     public const MAX_ITEMS = 100;
 
     public const MAX_CELLS = 2000;
@@ -166,7 +172,11 @@ final class GradeService
         $scales = $this->scalesOf([...array_values($scaleIds), ...$grades->pluck('grading_scale_id')->all()]);
 
         $this->audit->recordRead('group_evaluation', (int) $evaluation->id, (string) $evaluation->public_id, array_filter(
-            ['purpose' => 'gestion', 'entries' => $cellCount, 'subject' => count($subjects) === 1 ? $subjects[0]->publicId : null],
+            [
+                'purpose' => ! $wholeGroup && $staffSubjects === [] ? self::PURPOSE_FAMILY : self::PURPOSE_STAFF,
+                'entries' => $cellCount,
+                'subject' => count($subjects) === 1 ? $subjects[0]->publicId : null,
+            ],
             static fn ($v): bool => $v !== null,
         ));
 
@@ -305,7 +315,10 @@ final class GradeService
         $name = $entry === null ? '' : ($this->people->refsByIds([$entry->studentPersonId])[$entry->studentPersonId]->displayName ?? '');
         $subject = $this->subjects->findManyById([(int) $grade->subject_id])[(int) $grade->subject_id] ?? null;
 
-        $this->audit->recordRead('grade', (int) $grade->id, (string) $grade->public_id, ['purpose' => 'gestion', 'entries' => 1]);
+        $this->audit->recordRead('grade', (int) $grade->id, (string) $grade->public_id, [
+            'purpose' => $this->reachedAsStaff($grade, $evaluation, $actor, $decision) ? self::PURPOSE_STAFF : self::PURPOSE_FAMILY,
+            'entries' => 1,
+        ]);
 
         return [
             'evaluation' => $evaluation,
@@ -315,6 +328,20 @@ final class GradeService
             'subject' => $subject,
             'scales' => $this->scalesOf([$grade->grading_scale_id]),
         ];
+    }
+
+    /** ¿Alcanza el sujeto esta nota por un ámbito de personal (`todos`, `grupo`, `clase`)? Si no, es la familia. */
+    private function reachedAsStaff(Grade $grade, GroupEvaluation $evaluation, User $actor, PermissionDecision $decision): bool
+    {
+        $groupId = (int) $evaluation->group_id;
+
+        return $decision->isUnrestricted()
+            || ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->scope->groupIdsOf($actor), true))
+            || ($decision->hasScope(Scope::Clase) && in_array(
+                ['group_id' => $groupId, 'subject_id' => (int) $grade->subject_id],
+                $this->scope->classPairsOf($actor),
+                false,
+            ));
     }
 
     /**

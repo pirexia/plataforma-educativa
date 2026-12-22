@@ -27,7 +27,7 @@ test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-
         'configuracion_evaluacion.crear' => ['todos'],
         'configuracion_evaluacion.actualizar' => ['todos'],
         'configuracion_evaluacion.eliminar' => ['todos'],
-        'evaluacion.leer' => ['todos', 'grupo'],
+        'evaluacion.leer' => ['todos', 'grupo', 'clase'],
         'evaluacion.crear' => ['todos'],
         'calificacion.leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
         'calificacion.actualizar' => ['todos', 'clase'],

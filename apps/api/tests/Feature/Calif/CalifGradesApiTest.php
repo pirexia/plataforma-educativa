@@ -284,3 +284,40 @@ test('INV-001 INV-002 RMOD-009: otro centro, sin permiso y módulo no contratado
     app()->forgetScopedInstances();
     Calif::send($b, 'GET', '/group-evaluations')->assertForbidden()->assertJsonPath('type', 'urn:pge:error:module-disabled');
 });
+
+test('RN-CALIF-35 (2026-12-22): con evaluacion.leer en clase el docente lista y abre las evaluaciones de sus clases; las ajenas son 404', function (): void {
+    $s = califGradesWorld('calif-eval-clase');
+    $teacher = Alum::userWithScopes($s['tenant'], $s['admin'], 'docenteclase', ['evaluacion.leer' => 'clase']);
+    Calif::send($s, 'GET', '/group-evaluations', [], $teacher)->assertOk()->assertJsonCount(0, 'data');
+    Calif::send($s, 'GET', "/group-evaluations/{$s['evaluation']['A']}", [], $teacher)->assertNotFound();
+
+    Tt::postAssignment($s['tenant'], $s['admin'], $teacher, $s['groupB'], $s['api']['subject'])->assertCreated();
+
+    Calif::send($s, 'GET', '/group-evaluations', [], $teacher)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.public_id', $s['evaluation']['B']);
+    Calif::send($s, 'GET', "/group-evaluations/{$s['evaluation']['B']}", [], $teacher)->assertOk()->assertJsonCount(1, 'subjects');
+    Calif::send($s, 'GET', "/group-evaluations/{$s['evaluation']['A']}", [], $teacher)->assertNotFound();
+});
+
+test('RN-CALIF-08 ADR-035: la finalidad de la lectura distingue al personal de la familia', function (): void {
+    $s = califGradesWorld('calif-read-purpose');
+    $grades = Calif::grades($s);
+    $unit = Fam::unitId($s['tenant'], $s['admin'], 'U1');
+    $person = Alum::person($s['tenant'], $s['students'][0]['person']['public_id']);
+    Fam::addStudent($s['tenant'], $s['admin'], $unit, $person)->assertCreated();
+    $tutor = Alum::userWithScopes($s['tenant'], $s['admin'], 'familia1', ['calificacion.leer' => 'unidad_familiar', 'familia.leer' => 'unidad_familiar', 'vinculo_tutor.leer' => 'unidad_familiar']);
+    $guardian = Fam::guardian($s['tenant'], $s['admin'], $tutor, $unit)->assertCreated()->json('public_id');
+    Fam::link($s['tenant'], $s['admin'], $guardian, $person)->assertCreated();
+    Calif::as($s, fn (): bool => $s['evaluations']['A']->fill([
+        'status' => 'cerrada', 'closed_at' => now(), 'closed_by' => $s['admin']->id, 'published_at' => now(), 'published_by' => $s['admin']->id,
+    ])->save());
+    $purposes = fn (string $type): array => Scales::audit($s['tenant'], $type, 'read')
+        ->map(static fn ($row): string => $row->context['purpose'])->sort()->values()->all();
+
+    foreach ([$tutor, $s['users']['p']] as $user) {
+        Calif::send($s, 'GET', "/group-evaluations/{$s['evaluation']['A']}/grades", [], $user)->assertOk();
+        Calif::send($s, 'GET', "/grades/{$grades['e0mat']->public_id}", [], $user)->assertOk();
+    }
+
+    expect($purposes('group_evaluation'))->toBe(['consulta_familiar', 'gestion'])
+        ->and($purposes('grade'))->toBe(['consulta_familiar', 'gestion']);
+});

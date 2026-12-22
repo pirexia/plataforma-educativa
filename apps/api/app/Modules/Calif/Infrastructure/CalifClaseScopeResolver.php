@@ -5,18 +5,24 @@ namespace App\Modules\Calif\Infrastructure;
 use App\Models\User;
 use App\Modules\Calif\Application\CalifScopeService;
 use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Support\Authorization\Contracts\ScopeResolver;
 use App\Support\Authorization\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * REQ-CALIF/permisos.md §3.1 (1.16-a, `RN-CALIF-34`, `-35`): `clase` sobre `calificacion`. Calificaciones cuyo par
- * (grupo de la evaluación de grupo, asignatura) está en `TeachingMembership::classPairsFor`. Las tutorías no cuentan.
+ * REQ-CALIF/permisos.md §3.1 (1.16-a, `RN-CALIF-34`, `-35`): `clase` sobre `calificacion` y sobre `evaluacion` (dos
+ * instancias, el registro es por par). Calificaciones cuyo par (grupo de la evaluación de grupo, asignatura) está en
+ * `TeachingMembership::classPairsFor`; evaluaciones de grupo de los grupos de esos pares (decisión del usuario,
+ * 2026-12-22: el docente ve las de sus clases). Las tutorías no cuentan.
  *
  * Falla en cerrado: modelo inesperado o usuario sin asignación ⇒ ninguna fila. No consulta los modelos (`AR-10`).
  */
 final class CalifClaseScopeResolver implements ScopeResolver
 {
+    /** @param  'evaluacion'|'calificacion'  $resourceName */
+    public function __construct(private readonly string $resourceName) {}
+
     public function scope(): Scope
     {
         return Scope::Clase;
@@ -24,7 +30,7 @@ final class CalifClaseScopeResolver implements ScopeResolver
 
     public function resource(): string
     {
-        return 'calificacion';
+        return $this->resourceName;
     }
 
     /**
@@ -37,7 +43,9 @@ final class CalifClaseScopeResolver implements ScopeResolver
     {
         $model = $query->getModel();
 
-        if (! $model instanceof Grade) {
+        $expected = $this->resourceName === 'evaluacion' ? GroupEvaluation::class : Grade::class;
+
+        if (! $model instanceof $expected) {
             return $query->whereRaw('1 = 0');
         }
 
@@ -50,6 +58,10 @@ final class CalifClaseScopeResolver implements ScopeResolver
 
         if ($subjectsByGroup === []) {
             return $query->whereRaw('1 = 0');
+        }
+
+        if ($model instanceof GroupEvaluation) {
+            return $query->whereIn($model->qualifyColumn('group_id'), array_keys($subjectsByGroup));
         }
 
         return $query->where(function (Builder $outer) use ($model, $service, $subjectsByGroup): void {

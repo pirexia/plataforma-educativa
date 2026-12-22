@@ -203,7 +203,8 @@ final class GroupEvaluationService
                 $field = "groups.{$index}";
                 $group = $this->groups->findByPublicId($publicId);
 
-                if ($group === null || ($group->academicYearId !== (int) $period->academic_year_id && ! $this->years->isReadable($group->academicYearId, $actor))) {
+                // Un grupo de otro curso, legible o no, es como inexistente: nunca llega a la FK compuesta.
+                if ($group === null || $group->academicYearId !== (int) $period->academic_year_id) {
                     $errors->add($field, 'calif.validation.parent_not_found', 'calif.validation.parent_not_found');
                 } elseif ($group->educationLevelId !== $levelId) {
                     $errors->add($field, 'calif.validation.group_not_in_level', 'calif.validation.group_not_in_level');

@@ -33,7 +33,7 @@ function expectCalifSeed(): void
     expect(califGrantsOf('administrador_centro'))->toBe($all)
         ->and(califGrantsOf('direccion'))->toBe(['calificacion.leer:todos', ...$config, 'evaluacion.crear:todos', 'evaluacion.leer:todos'])
         ->and(califGrantsOf('secretaria'))->toBe(['calificacion.leer:todos', 'configuracion_evaluacion.leer:todos', 'evaluacion.leer:todos'])
-        ->and(califGrantsOf('docente'))->toBe(['calificacion.actualizar:clase', 'calificacion.leer:clase', 'configuracion_evaluacion.leer:todos'])
+        ->and(califGrantsOf('docente'))->toBe(['calificacion.actualizar:clase', 'calificacion.leer:clase', 'configuracion_evaluacion.leer:todos', 'evaluacion.leer:clase'])
         ->and(califGrantsOf('tutor_grupo'))->toBe(['calificacion.leer:grupo', 'evaluacion.leer:grupo'])
         ->and(califGrantsOf('tutor_legal'))->toBe(['calificacion.leer:unidad_familiar']);
 

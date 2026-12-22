@@ -23,7 +23,7 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | `configuracion_evaluacion.crear` | `['todos']` | `POST` de períodos y asignaciones | `1.16-a` |
 | `configuracion_evaluacion.actualizar` | `['todos']` | `PATCH` de períodos, asignaciones y ajustes | `1.16-a` |
 | `configuracion_evaluacion.eliminar` | `['todos']` | `DELETE` de períodos y asignaciones | `1.16-a` |
-| `evaluacion.leer` | `['todos','grupo']` | `GET /group-evaluations…`, `…/transitions` | `1.16-a` |
+| `evaluacion.leer` | `['todos','grupo','clase']` | `GET /group-evaluations…`, `…/transitions` | `1.16-a` |
 | `evaluacion.crear` | `['todos']` | `POST /evaluation-periods/{id}/group-evaluations` | `1.16-a` |
 | `evaluacion.aprobar` | `['todos','grupo']` | `…/closure`, `…/reopening` | `1.16-b` |
 | `evaluacion.publicar` | `['todos']` | `…/publication` (una y en bloque) | `1.16-b` |
@@ -44,14 +44,14 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | `propios` | `OPEN-CALIF-05`: llega con `1.23` (ampliar `applicable_scopes` es compatible) |
 | `departamento` | Sin dueño ni resolutor (`ADR-063 §5.5`) |
 | `grupo` en `calificacion.actualizar` | Un tutor de grupo no califica asignaturas que no imparte (`RN-CALIF-34`) |
-| `clase` en `evaluacion.*` y `boletin.*` | El cierre y el boletín son del grupo entero |
+| `clase` en `evaluacion.*` (salvo `evaluacion.leer`) y `boletin.*` | El cierre y el boletín son del grupo entero. `evaluacion.leer` sí lo admite para que el docente encuentre las evaluaciones de sus clases (decisión del usuario, 2026-12-22) |
 
 ## 3. Matriz recurso × acción × ámbito
 
 | Recurso | crear | leer | actualizar | eliminar | exportar | importar | aprobar | firmar | publicar |
 |---------|-------|------|------------|----------|----------|----------|---------|--------|----------|
 | `configuracion_evaluacion` | `todos` | `todos` | `todos` | `todos` | — | — | — | — | — |
-| `evaluacion` | `todos` | `todos`, `grupo` | — | — | — | — | `todos`, `grupo` | — | `todos` |
+| `evaluacion` | `todos` | `todos`, `grupo`, `clase` | — | — | — | — | `todos`, `grupo` | — | `todos` |
 | `calificacion` | — | `todos`, `grupo`, `clase`, `unidad_familiar` | `todos`, `clase` | — | — | — | — | — | — |
 | `boletin` | `todos`, `grupo` | `todos`, `grupo`, `unidad_familiar` | — | — | — | — | — | `todos`, `grupo` | — |
 
@@ -61,6 +61,7 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 
 | Par (ámbito, recurso) | Restricción |
 |-----------------------|-------------|
+| (`clase`, `evaluacion`) | `group_evaluations.group_id` en los grupos de `TeachingMembership::classPairsFor(u, academic_year_id)` (asignaciones docentes vivas; las tutorías no cuentan) |
 | (`grupo`, `evaluacion`) | `group_evaluations.group_id IN TeachingMembership::groupIdsFor(u, academic_year_id)` |
 | (`grupo`, `calificacion`) | Calificaciones (y elementos, notas de elemento) cuya evaluación de grupo cumple lo anterior |
 | (`clase`, `calificacion`) | Pares (`group_id` de la evaluación de grupo, `subject_id`) ∈ `TeachingMembership::classPairsFor(u, academic_year_id)`. **Primer uso del ámbito `clase` en el producto** |
@@ -89,7 +90,7 @@ Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para
 | `administrador_centro` | Todos | `todos` | Gestión completa |
 | `direccion` | `configuracion_evaluacion.*`, `evaluacion.*`, `calificacion.leer`, `boletin.leer`, `boletin.crear` | `todos` | «Informes académicos, aprobaciones»; es quien publica (`REQ-CALIF-001`). Sin `calificacion.actualizar`: no pone notas de clases ajenas |
 | `secretaria` | `configuracion_evaluacion.leer`, `evaluacion.leer`, `calificacion.leer`, `boletin.leer` | `todos` | «Documentación» |
-| `docente` | `configuracion_evaluacion.leer`, `calificacion.leer`, `calificacion.actualizar` | **`clase`** (`configuracion_evaluacion.leer` en `todos`) | «Sus clases, calificaciones». Nunca `todos` (`ADR-063 §5.4`, #471) |
+| `docente` | `configuracion_evaluacion.leer`, `evaluacion.leer`, `calificacion.leer`, `calificacion.actualizar` | **`clase`** (`configuracion_evaluacion.leer` en `todos`) | «Sus clases, calificaciones». Nunca `todos` (`ADR-063 §5.4`, #471) |
 | `tutor_grupo` | `evaluacion.leer`, `evaluacion.aprobar`, `calificacion.leer`, `boletin.leer`, `boletin.crear`, `boletin.firmar` | **`grupo`** | «Acceso ampliado a su grupo: seguimiento, boletines». `evaluacion.aprobar`, `boletin.crear` y `boletin.firmar` quedan acotados a los grupos que tutoriza (`§3.1`, `RN-CALIF-09`), no a todos los de `groupIdsFor` |
 | `tutor_legal` | `calificacion.leer`, `boletin.leer` | **`unidad_familiar`** | «Información de los estudiantes vinculados» (API; pantallas en `1.22`) |
 | `orientador`, `estudiante`, `administrativo` y resto | — | — | Sin base suficiente en este paso (`OPEN-CALIF-05`) |

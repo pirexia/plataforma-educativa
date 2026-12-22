@@ -255,7 +255,7 @@ paths:
       operationId: listGroupEvaluations
       summary: Lista las evaluaciones de grupo
       description: >
-        Permiso `evaluacion.leer` (`todos`, `grupo`). Curso cerrado sin `curso_historico.leer`, `404`.
+        Permiso `evaluacion.leer` (`todos`, `grupo`, `clase`). Curso cerrado sin `curso_historico.leer`, `404`.
       tags: ['Calif / Evaluación']
       security: [{ SessionCookie: [] }]
       parameters:
