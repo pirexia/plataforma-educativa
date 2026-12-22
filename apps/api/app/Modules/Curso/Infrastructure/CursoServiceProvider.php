@@ -18,6 +18,7 @@ use App\Modules\Curso\Domain\Models\AcademicYearReopening;
 use App\Modules\Curso\Domain\Models\YearRollover;
 use App\Modules\Curso\Domain\Models\YearRolloverItem;
 use App\Modules\Curso\Infrastructure\Console\RolloverResetCommand;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -76,13 +77,15 @@ class CursoServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         // OPEN-CURSO-03: el MISMO alias `academic_year` que tenía
         // AppServiceProvider — `audit_logs` guarda el alias, nunca el FQCN
         // (ADR-034 §3): ninguna fila de auditoría cambia de significado.
-        Relation::enforceMorphMap([
+        $morphMap = [
             'academic_year' => AcademicYear::class,
             'academic_year_reopening' => AcademicYearReopening::class,
             // 1.12b (datos.md §1.6, §1.7).
             'year_rollover' => YearRollover::class,
             'year_rollover_item' => YearRolloverItem::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('curso', array_keys($morphMap));
 
         $this->registerErrorTranslation();
 

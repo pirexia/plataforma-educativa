@@ -15,6 +15,7 @@ use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
 use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
 use App\Modules\FamUnit\Domain\StudentStageReader;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -50,12 +51,14 @@ class AlumServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->loadMigrationsFrom(app_path('Modules/Alum/Database/migrations'));
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN.
-        Relation::enforceMorphMap([
+        $morphMap = [
             'alum_student' => Student::class,
             'alum_enrollment' => Enrollment::class,
             'alum_group_change_request' => GroupChangeRequest::class,
             'alum_student_photo' => StudentPhoto::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('alum', array_keys($morphMap));
 
         // permisos.md §3.1 (`ADR-044 §3.4`): cuatro resolutores; los de `matricula` cubren también `GroupChangeRequest` (1.15-c, `RN-ALUM-46`).
         $resolvers = $this->app->make(ScopeResolverRegistry::class);

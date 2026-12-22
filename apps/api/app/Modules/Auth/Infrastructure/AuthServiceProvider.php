@@ -49,6 +49,7 @@ use App\Modules\Auth\Infrastructure\Listeners\RevokeSessionsOnUserDeactivated;
 use App\Modules\Core\Domain\Events\RoleMfaRequirementChanged;
 use App\Modules\Core\Domain\Events\TenantSettingsUpdated;
 use App\Modules\Core\Domain\Events\UserDeactivated;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use App\Support\Sessions\ActiveSessionCloser;
 use App\Support\Sessions\SessionWallRegistry;
@@ -138,7 +139,7 @@ class AuthServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->loadViewsFrom(app_path('Modules/Auth/Infrastructure/resources/views'), 'auth');
 
         // merge=true: se suma al morph map de AppServiceProvider (INV-007).
-        Relation::enforceMorphMap([
+        $morphMap = [
             'account_lockout' => AccountLockout::class,
             'user_session' => UserSession::class,
             'user_known_device' => UserKnownDevice::class,
@@ -164,7 +165,9 @@ class AuthServiceProvider extends ServiceProvider implements DeclaresModuleRegis
             // `None` (datos.md §G.4), no implementan Auditable.
             'saml_identity_provider_settings' => SamlIdentityProviderSettings::class,
             'identity_provider_certificate' => IdentityProviderCertificate::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('auth', array_keys($morphMap));
 
         // ADR-067 §5.2, §5.6: el muro de alta de MFA, primero en el orden cerrado L6. Se registra la clase: el
         // middleware la resuelve en cada petición (MfaPolicy es scoped).

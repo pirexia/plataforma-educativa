@@ -30,6 +30,7 @@ use App\Modules\Acad\Domain\TeachingMembership;
 use App\Modules\Acad\Domain\TimetableSessionDirectory;
 use App\Modules\Curso\Domain\AcademicYearDateChangeRegistry;
 use App\Modules\Curso\Domain\AcademicYearRolloverRegistry;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -82,7 +83,7 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->loadMigrationsFrom(app_path('Modules/Acad/Database/migrations'));
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN.
-        Relation::enforceMorphMap([
+        $morphMap = [
             'education_level' => EducationLevel::class,
             'course' => Course::class,
             'group' => Group::class,
@@ -102,7 +103,9 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
             'timetable_session' => TimetableSession::class,
             // 1.12-b (datos.md §9.6).
             'facility_booking' => FacilityBooking::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('acad', array_keys($morphMap));
 
         // permisos.md §10.2 (`OPEN-ACAD-42`): `reservas.eliminar` admite `propios`.
         $this->app->make(ScopeResolverRegistry::class)->register(new ReservasPropiosScopeResolver);
