@@ -412,6 +412,10 @@
         "subject": "Subject",
         "group_subject": "Group subject",
         "academic_period": "Assessment period",
+        "evaluation_period": "Evaluation period",
+        "grade": "Grade",
+        "grading_scale_assignment": "Scale assignment",
+        "group_evaluation": "Group evaluation",
         "grading_scale": "Grading scale",
         "grading_scale_value": "Scale value",
         "timetable": "Timetable",
@@ -427,6 +431,7 @@
         "acad": "Academic structure",
         "alum": "Students",
         "asistencia": "Attendance",
+        "calif": "Grades",
         "curso": "Academic year",
         "fam_unit": "Families",
         "prl": "Safety and movements"

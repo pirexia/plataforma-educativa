@@ -412,6 +412,10 @@
         "subject": "Fach",
         "group_subject": "Klassenfach",
         "academic_period": "Bewertungszeitraum",
+        "evaluation_period": "Beurteilungszeitraum",
+        "grade": "Note",
+        "grading_scale_assignment": "Skalenzuordnung",
+        "group_evaluation": "Gruppenbeurteilung",
         "grading_scale": "Notenskala",
         "grading_scale_value": "Skalenwert",
         "timetable": "Stundenplan",
@@ -427,6 +431,7 @@
         "acad": "Schulstruktur",
         "alum": "Schülerschaft",
         "asistencia": "Anwesenheit",
+        "calif": "Noten",
         "curso": "Schuljahr",
         "fam_unit": "Familien",
         "prl": "Sicherheit und Bewegungen"

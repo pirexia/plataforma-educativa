@@ -412,6 +412,10 @@
         "subject": "Asignatura",
         "group_subject": "Asignatura de grupo",
         "academic_period": "Periodo de evaluación",
+        "evaluation_period": "Período de evaluación",
+        "grade": "Calificación",
+        "grading_scale_assignment": "Asignación de escala",
+        "group_evaluation": "Evaluación de grupo",
         "grading_scale": "Escala de calificación",
         "grading_scale_value": "Valor de escala",
         "timetable": "Horario",
@@ -427,6 +431,7 @@
         "acad": "Estructura académica",
         "alum": "Alumnado",
         "asistencia": "Asistencia",
+        "calif": "Calificaciones",
         "curso": "Curso académico",
         "fam_unit": "Familias",
         "prl": "Seguridad y movimientos"

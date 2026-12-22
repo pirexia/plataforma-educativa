@@ -412,6 +412,10 @@
         "subject": "Matière",
         "group_subject": "Matière du groupe",
         "academic_period": "Période d’évaluation",
+        "evaluation_period": "Période d’évaluation des notes",
+        "grade": "Note",
+        "grading_scale_assignment": "Affectation du barème",
+        "group_evaluation": "Évaluation du groupe",
         "grading_scale": "Barème de notation",
         "grading_scale_value": "Valeur du barème",
         "timetable": "Emploi du temps",
@@ -427,6 +431,7 @@
         "acad": "Structure académique",
         "alum": "Élèves",
         "asistencia": "Assiduité",
+        "calif": "Notes",
         "curso": "Année scolaire",
         "fam_unit": "Familles",
         "prl": "Sécurité et mouvements"
