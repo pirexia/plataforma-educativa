@@ -14,6 +14,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `docs(adr)`: paso de lista sin conexión [REQ-ACAD-003]
+
+- `ADR-084` `ACEPTADO` (cola propia en IndexedDB, *service worker* a mano). `1.13-c` queda en dos entregas y se construirá antes del primer centro con datos reales. Solo documentación.
+
+---
+
 ## 2026-12-22 · `docs(adr)`: preguntas de `0.10g-a` resueltas [ADR-090]
 
 - El usuario aprueba las resoluciones de `OPEN-090-13` a `-19` (anexo de `ADR-090`, `§6.2`). `OPEN-090-19` queda sin objeto: la rama por defecto es `develop`. Ningún cambio de código ni de CI.
