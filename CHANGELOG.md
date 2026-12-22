@@ -6,6 +6,15 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `fix(web)`: idioma, almacenamiento bloqueado, descargas y `401` (#674, #676, #619, #334)
+
+- Con `localStorage` bloqueado, `resolveInitialLocale` ya no lanza al arrancar (#676).
+- La descarga de una exportación solo se ofrece por `https:`; `http:` únicamente si la propia SPA se sirve por `http` (#619).
+- `SessionsView` y `AdminSsoView` dejan de navegar por su cuenta ante un `401` de carga: la redirección a `/entrar` la hace solo `apiFetch` (#334).
+- #674 (la resolución automática de idioma no se guarda como elección) ya estaba corregido desde `1.15a-a`; se añade su E2E real (`core-public-locale-real.spec.ts`, suite `core`, 24 a 26 tests), que cubre también #676.
+
+---
+
 ## 2026-12-22 · `ci`: escaneo de imágenes y de lo desplegado (`0.10g-a`) [ADR-090]
 
 - `build-images.yml` escanea `plataforma-api` y `plataforma-web` con Trivy (en PR, sin publicar; en `develop` y etiquetas, la imagen publicada por digest) y falla por `CRITICAL` con arreglo, sin contar `linux-libc-dev`. El informe completo va a *code scanning* desde un job aparte.
