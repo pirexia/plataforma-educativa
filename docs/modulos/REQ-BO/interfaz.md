@@ -101,7 +101,7 @@ Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), compr
 | `src/data-table/` (TanStack, modos página y cursor, `ADR-054`) | Ídem. El backoffice usa página (`/tenants`, `/admins`, `/ip-allowlist`, `/dual-authorizations`, `/feature-flags`) y cursor (`/admin-action-logs`, `/lifecycle-events`, `/failed-jobs`) |
 | `src/api/client.ts` (`apiFetch`, lectura de `XSRF-TOKEN`, `X-XSRF-TOKEN` en métodos no seguros, `credentials: 'include'`) | **Patrón**, no el fichero: el manejo de `401`/`403` de `apps/web` (`redirectToSessionWall`) es del tenant. El cliente del backoffice se escribe propio |
 | Tokens de `ADR-052` y reglas de `design-system.md §22` | Mismos tokens y reglas; **sin** capa de marca por tenant (`useTenantBranding` no aplica) |
-| `apps/web/src/i18n` | Mismo mecanismo (vue-i18n, códigos `es`/`en`/`de`/`fr`); claves propias. Correspondencia `platform_admins.locale` (`es-ES`…) → código de la SPA en un único sitio |
+| `apps/web/src/i18n` | Mismo mecanismo (vue-i18n, códigos `es`/`en`/`de`/`fr`); claves propias, salvo los bloques `dataTable` y `shell.states`, idénticos a los de `apps/web` (`ADR-096`). Correspondencia `platform_admins.locale` (`es-ES`…) → código de la SPA en un único sitio |
 
 > **Lo que `ADR-046` no decide**: dice que no se comparte *bundle*, pero no si el código fuente se comparte por copia o por paquete. Es una decisión estructural del monorepo (hoy no hay `package.json` raíz, ni *workspaces*, ni `packages/`) y afecta a `ADR-052` (fuente única del *design system*). Resuelto por `ADR-096` (`ACEPTADA`, 2026-12-22).
 
@@ -200,6 +200,8 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 - **`CA-BOUI-013`** (`REQ-BO-001`, `RN-BO-49`) · *Dado* el formulario de alta, *cuando* el `slug` es la etiqueta reservada o ya existe, *entonces* se muestra el error del campo con la clave `bo.tenant.slug_reserved`/`slug_taken` traducida.
 - **`CA-BOUI-014`** · *Dado* cada pantalla de la entrega en los cuatro idiomas, *entonces* no hay claves sin traducir y la paridad de claves pasa.
 - **`CA-BOUI-015`** · *Dado* cada pantalla de la entrega, *cuando* se analiza con la herramienta de accesibilidad que ya use `apps/web` (sin introducir una nueva), *entonces* no hay infracciones WCAG 2.2 AA de nivel serio o crítico.
+
+- **`CA-BOUI-016`** · *Dado* las rutas copiadas de `ADR-096`, *cuando* se ejecuta `sync-ui.mjs --check` en el CI, *entonces* pasa sin deriva y falla en cada caso de la tabla «Verificación» del ADR.
 
 ### 4.2 `1.6f-b`
 
