@@ -848,7 +848,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 | Exclusión diario/sesión no garantizada por el motor | Media | Un solo servicio, serialización (§5.4), `CA-ACAD-170` con dos procesos, `db-reviewer` |
 | «Presente» implícito: un pase de sesión de subgrupo da por presentes a alumnos que no eran de esa sesión | Baja | Solo afecta al contrato de presencia (§8.3), que usa la `falta` y la existencia de pase, no el «presente»; `OPEN-ACAD-55` |
 | Punto 3 del requisito (alertas a tutores) sin envío hasta `1.19` | Media | Dicho en §1.2, §8.4 y en el plan; la alerta existe y se ve en la aplicación |
-| La especificación envejece si `acad`/`alum` cambian antes de implementarse | Baja | Briefing de `explorer` antes de cada tramo (`CLAUDE.md §2`) |
+| La especificación envejece si `acad`/`alum` cambian antes de implementarse | Baja | Briefing de `explorer` antes de cada tramo (skill `ahorro-de-cuota`, punto 2) |
 
 ### 15.2 Lo que no he podido comprobar (sin `Bash` ni búsqueda local; solo lecturas dirigidas y la búsqueda de código de GitHub sobre `b7995bc`)
 
