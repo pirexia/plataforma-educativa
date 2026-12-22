@@ -235,7 +235,7 @@ else
     GOUT="$TMP/gen-707"; rm -rf "$GOUT"; mkdir -p "$GOUT"
     QUADLET_UNIT_DIRS="$U" "$GEN" --user "$GOUT" "$GOUT" "$GOUT" >/dev/null 2>&1
     bad=""
-    for svc in api@1 plataforma-network postgres redis traefik web worker worker-long; do
+    for svc in api@1 plataforma-network postgres redis traefik web backoffice worker worker-long; do
         [[ -e "$GOUT/default.target.wants/$svc.service" ]] || bad="$bad $svc;"
     done
     [[ -e "$U/mailpit.container" ]] && { [[ -e "$GOUT/default.target.wants/mailpit.service" ]] || bad="$bad mailpit;"; }
@@ -260,6 +260,22 @@ grep -q 'routers\.plataforma-api-platform\.middlewares=platform-ipallowlist@dock
 grep -q 'platform-ipallowlist\.ipallowlist\.sourcerange=203.0.113.7/32,198.51.100.0/24' "$UD/api@.container" || bad="$bad backoffice sin su sourcerange;"
 grep -q 'plataforma-api-platform\.middlewares=tenant' "$UD/api@.container" && bad="$bad backoffice con middleware de centros;"
 if [[ -z "$bad" ]]; then echo "ok     routers de centros con tenant-ipallowlist y backoffice con el suyo"; else echo "FALLA  middlewares de lista blanca:$bad"; FAILS=$((FAILS + 1)); fi
+# REQ-BO-007 (1.6f-a, interfaz.md §2.3, CA-BOUI-001): router de la SPA del backoffice (T-1..T-3). Host propio, prioridad menor
+# que la de /api/platform, mismo middleware de lista blanca y publicado solo en 127.0.0.1.
+BO="$UD/backoffice.container"; bad=""
+grep -qxF 'Label=traefik.http.routers.plataforma-backoffice.rule=Host(`panel.adagiox.eu`)&&PathPrefix(`/`)' "$BO" || bad="$bad regla;"
+prio_bo="$(sed -n 's/^Label=traefik[.]http[.]routers[.]plataforma-backoffice[.]priority=//p' "$BO")"
+prio_api="$(sed -n 's/^Label=traefik[.]http[.]routers[.]plataforma-api-platform[.]priority=//p' "$UD/api@.container")"
+[[ -n "$prio_bo" && -n "$prio_api" && "$prio_bo" -lt "$prio_api" ]] || bad="$bad prioridad ($prio_bo >= $prio_api);"
+grep -q 'routers\.plataforma-backoffice\.middlewares=platform-ipallowlist@docker' "$BO" || bad="$bad sin middleware;"
+a="$(grep -h 'platform-ipallowlist\.ipallowlist\.sourcerange=' "$UD/api@.container")"
+b="$(grep -h 'platform-ipallowlist\.ipallowlist\.sourcerange=' "$BO")"
+[[ -n "$a" && "$a" == "$b" ]] || bad="$bad lista blanca distinta de la de la API;"
+grep -q '^PublishPort=127.0.0.1:18081:80$' "$BO" || bad="$bad puerto;"
+grep -q '^Image=ghcr.io/pirexia/plataforma-backoffice:sha-test$' "$BO" || bad="$bad imagen;"
+grep -qE '^(Requires|BindsTo)=' "$BO" && bad="$bad Requires/BindsTo;"
+grep -q 'start api@1.service web.service backoffice.service' <<<"$out" || bad="$bad sin arranque en la ayuda;"
+if [[ -z "$bad" ]]; then echo "ok     router plataforma-backoffice (host propio, prioridad < 20, lista blanca de plataforma)"; else echo "FALLA  backoffice:$bad"; FAILS=$((FAILS + 1)); fi
 H3="$TMP/home3"; mkdir -p "$H3/.config"; cp -r "$H/.config/plataforma" "$H3/.config/plataforma"
 sed -i '/^TENANT_ALLOWED_IPS=/d' "$H3/.config/plataforma/plataforma.env"
 out3="$(HOME="$H3" PATH="$TMP/bin:$PATH" bash "$HERE/install.sh" sha-test --user 2>&1)"; rc3=$?

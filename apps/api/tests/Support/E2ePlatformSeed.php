@@ -19,7 +19,7 @@ use RuntimeException;
 /**
  * `REQ-BO-007`, `interfaz.md §5.1`, `OPEN-BO-UI-04` A: semilla de plataforma **solo** para desarrollo y E2E. Sin ella no hay
  * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea dos superadministradores, uno de cada rol
- * restante, uno sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
+ * restante, dos sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
  * generan en cada ejecución (nada en Git) y se devuelven a quien la llama. Es repetible: restablece las cuentas que ya existan.
  *
  * Nunca en staging ni en producción: `refusalReason()` exige entorno `local`/`testing` y base `plataforma`/`plataforma_test`
@@ -41,6 +41,8 @@ final class E2ePlatformSeed
         'comercial' => ['e2e-bo-comercial@example.com', PlatformRole::Comercial, true, true],
         'sinFactor' => ['e2e-bo-sinfactor@example.com', PlatformRole::Operaciones, false, true],
         'invitado' => ['e2e-bo-invitado@example.com', PlatformRole::Comercial, false, false],
+        // CA-BOUI-009: alta de factor (códigos de respaldo) y reautenticación en el mismo test.
+        'sinFactorStorage' => ['e2e-bo-sinfactor-almacen@example.com', PlatformRole::Superadministrador, false, true],
     ];
 
     public static function refusalReason(string $environment, string $database): ?string
@@ -161,6 +163,9 @@ final class E2ePlatformSeed
             PlatformAdminInvitation::query()->whereIn('platform_admin_id', $ids)->whereNull('accepted_at')->whereNull('revoked_at')
                 ->update(['revoked_at' => now()]);
             PlatformAdmin::query()->whereIn('id', $ids)->delete();
+            // Centros que dan de alta los E2E (slug `e2e-bo-…`): borrado lógico, sus filas son sintéticas.
+            DB::connection('pgsql_platform')->table('tenants')->where('slug', 'like', 'e2e-bo-%')->whereNull('deleted_at')
+                ->update(['deleted_at' => now()]);
             PlatformIpAllowlistEntry::query()->where('description', self::ALLOWLIST_DESCRIPTION)->delete();
         });
     }

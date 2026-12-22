@@ -59,9 +59,9 @@ test('REQ-BO-007: la semilla deja las cuentas, la invitación y la lista blanca,
 
     $roles = PlatformAdmin::query()->get()->map(fn (PlatformAdmin $admin): string => $admin->roles()[0]->value)->countBy()->all();
 
-    expect(PlatformAdmin::query()->count())->toBe(7)
-        ->and($roles)->toMatchArray(['superadministrador' => 2, 'soporte' => 1, 'operaciones' => 2, 'comercial' => 2])
-        ->and(PlatformAdmin::query()->whereNull('mfa_enrolled_at')->count())->toBe(2)
+    expect(PlatformAdmin::query()->count())->toBe(8)
+        ->and($roles)->toMatchArray(['superadministrador' => 3, 'soporte' => 1, 'operaciones' => 2, 'comercial' => 2])
+        ->and(PlatformAdmin::query()->whereNull('mfa_enrolled_at')->count())->toBe(3)
         ->and(PlatformAdminInvitation::query()->whereNull('accepted_at')->whereNull('revoked_at')->count())->toBe(1)
         ->and(PlatformIpAllowlistEntry::query()->count())->toBe(count(E2ePlatformSeed::DEFAULT_CIDRS))
         ->and($second['invitation']['token'])->toMatch('/^[0-9a-f]{64}$/')
