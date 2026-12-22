@@ -13,6 +13,10 @@ return [
         ],
     ],
 
+    'errors' => [
+        'export_rate_limited' => 'Sie haben das Limit für Exportanfragen erreicht. Versuchen Sie es in etwa :minutes Minuten erneut.',
+    ],
+
     'validation' => [
         'locale_not_active' => 'Die Sprache „:locale" ist für diese Schule nicht aktiv.',
         'default_locale_not_active' => 'Die Standardsprache muss unter den aktiven Sprachen sein.',
