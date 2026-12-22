@@ -87,7 +87,10 @@ services:
       # origen permitido ya no es localhost:5173 sino el mismo host con el
       # puerto de Vite. Requiere "127.0.0.1 demo.plataforma.test" en el
       # hosts de Windows (documentado en SYSADMIN.md §2c).
-      CORS_ALLOWED_ORIGINS: "http://demo.plataforma.test:5173"
+      # REQ-BO-007 (1.6f-a, OPEN-BO-UI-04 A): host de plataforma de desarrollo (nunca bajo TENANCY_BASE_DOMAIN, RN-BO-49) y
+      # origen de la SPA del backoffice (apps/backoffice, Vite en 5174). Requiere "127.0.0.1 panel.plataforma-bo.test" en hosts.
+      BACKOFFICE_HOST: panel.plataforma-bo.test
+      CORS_ALLOWED_ORIGINS: "http://demo.plataforma.test:5173,http://panel.plataforma-bo.test:5174"
       # REQ-AUTH-002 (1.4), operacion.md §E.2.1, issue #140: AUTH_OAUTH_DRIVER
       # ya no hereda `fake` de un valor por defecto implícito (el defecto del
       # código es ahora `none`, seguro en cualquier entorno) — el entorno de
@@ -177,6 +180,8 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: database
       TENANCY_BASE_DOMAIN: plataforma.test
+      # REQ-BO-007: el enlace del correo de invitación de plataforma se construye con este host.
+      BACKOFFICE_HOST: panel.plataforma-bo.test
       DB_QUEUE_RETRY_AFTER: "180"
       # Almacenamiento privado S3 compatible (ADR-013, ADR-068 §5.3, ADR-076): Garage en desarrollo, CI y E2E (perfil `full`).
       # `PrivateObjectStore` rechaza un disco `local` en `production` y `staging`: el perfil reducido de desarrollo
@@ -304,6 +309,28 @@ services:
       - api
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5173/"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  # SPA del backoffice en desarrollo (REQ-BO-007, interfaz.md §5.1): Vite en 127.0.0.1:5174, API directa en el puerto de la API
+  # (sin proxy desde el frontend, ADR-028). Requiere "127.0.0.1 panel.plataforma-bo.test" en hosts y `npm ci` en apps/backoffice.
+  backoffice:
+    build:
+      context: infra/containers/backoffice
+      dockerfile: Containerfile
+      target: dev
+    container_name: plataforma-backoffice
+    restart: unless-stopped
+    volumes:
+      - ./apps/backoffice:/app:Z
+    ports:
+      - "127.0.0.1:5174:5174"
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5174/').then((r)=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s
       timeout: 3s
       retries: 10

@@ -1,0 +1,173 @@
+<?php
+
+namespace Tests\Support;
+
+use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaFactor;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaRecoveryCode;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminRole;
+use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
+use App\Modules\Backoffice\Domain\PlatformAdminStatus;
+use App\Modules\Backoffice\Domain\PlatformRole;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use PragmaRX\Google2FA\Google2FA;
+use RuntimeException;
+
+/**
+ * `REQ-BO-007`, `interfaz.md §5.1`, `OPEN-BO-UI-04` A: semilla de plataforma **solo** para desarrollo y E2E. Sin ella no hay
+ * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea dos superadministradores, uno de cada rol
+ * restante, dos sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
+ * generan en cada ejecución (nada en Git) y se devuelven a quien la llama. Es repetible: restablece las cuentas que ya existan.
+ *
+ * Nunca en staging ni en producción: `refusalReason()` exige entorno `local`/`testing` y base `plataforma`/`plataforma_test`
+ * (mismo criterio que `tests/Support/e2e-real-tenant.php`), y `tests/` no viaja en la imagen de producción.
+ */
+final class E2ePlatformSeed
+{
+    public const ALLOWLIST_DESCRIPTION = 'E2E backoffice (datos sintéticos)';
+
+    /** Loopback y redes privadas: el origen que ve la API en desarrollo (host, red de compose o Podman). */
+    public const DEFAULT_CIDRS = ['127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
+
+    /** clave => [correo, rol, con segundo factor, con contraseña] */
+    public const ACCOUNTS = [
+        'superadmin' => ['e2e-bo-superadmin@example.com', PlatformRole::Superadministrador, true, true],
+        'superadmin2' => ['e2e-bo-superadmin2@example.com', PlatformRole::Superadministrador, true, true],
+        'soporte' => ['e2e-bo-soporte@example.com', PlatformRole::Soporte, true, true],
+        'operaciones' => ['e2e-bo-operaciones@example.com', PlatformRole::Operaciones, true, true],
+        'comercial' => ['e2e-bo-comercial@example.com', PlatformRole::Comercial, true, true],
+        'sinFactor' => ['e2e-bo-sinfactor@example.com', PlatformRole::Operaciones, false, true],
+        'invitado' => ['e2e-bo-invitado@example.com', PlatformRole::Comercial, false, false],
+        // CA-BOUI-009: alta de factor (códigos de respaldo) y reautenticación en el mismo test.
+        'sinFactorStorage' => ['e2e-bo-sinfactor-almacen@example.com', PlatformRole::Superadministrador, false, true],
+    ];
+
+    public static function refusalReason(string $environment, string $database): ?string
+    {
+        if (! in_array($environment, ['local', 'testing'], true)) {
+            return "entorno «{$environment}»: la semilla de plataforma solo corre en local/testing";
+        }
+
+        // `plataforma_test_N`: las bases que crea Pest en paralelo (una por proceso).
+        if ($database !== 'plataforma' && preg_match('/^plataforma_test(_\d+)?$/D', $database) !== 1) {
+            return "base «{$database}»: se esperaba plataforma/plataforma_test";
+        }
+
+        return null;
+    }
+
+    private static function guard(): void
+    {
+        $database = DB::connection('pgsql_platform')->selectOne('select current_database() as name')->name;
+        $reason = self::refusalReason((string) app()->environment(), $database);
+
+        if ($reason !== null) {
+            throw new RuntimeException("Semilla de plataforma rechazada, {$reason}.");
+        }
+    }
+
+    /**
+     * @param  list<string>  $cidrs
+     * @return array{admins: array<string, array<string, ?string>>, invitation: array{email: string, token: string, path: string}}
+     */
+    public static function setup(array $cidrs = self::DEFAULT_CIDRS): array
+    {
+        self::guard();
+
+        return DB::connection('pgsql_platform')->transaction(function () use ($cidrs): array {
+            $admins = [];
+            $token = bin2hex(random_bytes(32));
+
+            foreach (self::ACCOUNTS as $key => [$email, $role, $factor, $withPassword]) {
+                $password = 'E2e-'.Str::random(24);
+                $secret = $factor ? (new Google2FA)->generateSecretKey() : null;
+
+                $admin = PlatformAdmin::withTrashed()->where('email', $email)->first() ?? new PlatformAdmin;
+                $admin->forceFill([
+                    'email' => $email,
+                    'name' => "E2E {$key}",
+                    'password' => $password,
+                    'status' => PlatformAdminStatus::Activo,
+                    'locale' => 'es-ES',
+                    'password_changed_at' => now(),
+                    'mfa_enrolled_at' => $factor ? now() : null,
+                    'deleted_at' => null,
+                ])->save();
+
+                PlatformAdminRole::withTrashed()->where('platform_admin_id', $admin->id)->forceDelete();
+                PlatformAdminMfaFactor::withTrashed()->where('platform_admin_id', $admin->id)->forceDelete();
+                PlatformAdminMfaRecoveryCode::query()->where('platform_admin_id', $admin->id)->delete();
+                PlatformAdminMfaChallenge::query()->where('platform_admin_id', $admin->id)->delete();
+                PlatformAdminInvitation::query()->where('platform_admin_id', $admin->id)->delete();
+
+                PlatformAdminRole::create(['platform_admin_id' => $admin->id, 'role' => $role]);
+
+                if ($secret !== null) {
+                    PlatformAdminMfaFactor::create([
+                        'platform_admin_id' => $admin->id,
+                        'type' => 'totp',
+                        'secret_encrypted' => $secret,
+                        'confirmed_at' => now(),
+                    ]);
+                }
+
+                if ($key === 'invitado') {
+                    PlatformAdminInvitation::create([
+                        'platform_admin_id' => $admin->id,
+                        'token_hash' => hash('sha256', $token),
+                        'expires_at' => now()->addDays(7),
+                    ]);
+                }
+
+                $admins[$key] = [
+                    'email' => $email,
+                    'password' => $withPassword ? $password : null,
+                    'totp_secret' => $secret,
+                ];
+            }
+
+            foreach ($cidrs as $cidr) {
+                $exists = PlatformIpAllowlistEntry::query()
+                    ->where('description', self::ALLOWLIST_DESCRIPTION)
+                    ->whereRaw('cidr = ?::cidr', [$cidr])
+                    ->exists();
+
+                if (! $exists) {
+                    PlatformIpAllowlistEntry::create(['cidr' => $cidr, 'description' => self::ALLOWLIST_DESCRIPTION, 'enabled' => true]);
+                }
+            }
+
+            return [
+                'admins' => $admins,
+                'invitation' => [
+                    'email' => self::ACCOUNTS['invitado'][0],
+                    'token' => $token,
+                    'path' => "/activar/{$token}",
+                ],
+            ];
+        });
+    }
+
+    /**
+     * Borrado lógico de las cuentas (`admin_action_logs` las referencia y es de solo anexar) y retirada de la lista blanca propia.
+     */
+    public static function teardown(): void
+    {
+        self::guard();
+
+        DB::connection('pgsql_platform')->transaction(function (): void {
+            $ids = PlatformAdmin::query()->whereIn('email', array_column(self::ACCOUNTS, 0))->pluck('id');
+
+            PlatformAdminInvitation::query()->whereIn('platform_admin_id', $ids)->whereNull('accepted_at')->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+            PlatformAdmin::query()->whereIn('id', $ids)->delete();
+            // Centros que dan de alta los E2E (slug `e2e-bo-…`): borrado lógico, sus filas son sintéticas.
+            DB::connection('pgsql_platform')->table('tenants')->where('slug', 'like', 'e2e-bo-%')->whereNull('deleted_at')
+                ->update(['deleted_at' => now()]);
+            PlatformIpAllowlistEntry::query()->where('description', self::ALLOWLIST_DESCRIPTION)->delete();
+        });
+    }
+}

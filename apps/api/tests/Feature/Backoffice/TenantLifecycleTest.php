@@ -9,6 +9,7 @@ use App\Modules\Backoffice\Application\DualAuthorizationService;
 use App\Modules\Backoffice\Application\TenantLifecycleService;
 use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\DualAuthorization;
+use App\Modules\Backoffice\Domain\Models\PlatformIdempotencyKey;
 use App\Modules\Backoffice\Domain\Models\TenantLifecycleEvent;
 use App\Modules\Backoffice\Infrastructure\Jobs\ProvisionTenant;
 use App\Modules\Core\Domain\TenantAdministrator;
@@ -91,7 +92,7 @@ test('CA-BO-106: el alta responde 201 en en_alta y, tras la fase 2, el tenant qu
 
     $payload = boValidTenantPayload();
 
-    $response = $client->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', $payload);
+    $response = $client->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', $payload, ['Idempotency-Key' => (string) Str::ulid()]);
 
     $response->assertStatus(201);
     // La respuesta 201 no miente sobre el instante en que se construyó
@@ -134,7 +135,7 @@ test('CA-BO-107: alta sin motivo o con motivo vacío responde 422 y no crea el t
 
     $payload = boValidTenantPayload(['reason' => '']);
 
-    $response = $client->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', $payload);
+    $response = $client->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', $payload, ['Idempotency-Key' => (string) Str::ulid()]);
 
     $response->assertStatus(422);
     expect(Tenant::query()->where('slug', $payload['slug'])->exists())->toBeFalse();
@@ -147,7 +148,7 @@ test('CA-BO-107: un slug con formato inválido responde 422 sin usar el código 
 
     $payload = boValidTenantPayload(['slug' => 'NO_Valido!']);
 
-    $response = $client->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', $payload);
+    $response = $client->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', $payload, ['Idempotency-Key' => (string) Str::ulid()]);
 
     $response->assertStatus(422);
     $codes = collect($response->json('errors.slug') ?? [])->pluck('code')->all();
@@ -703,4 +704,89 @@ test('bo:check-grace-periods (issues #211/#243/#244): un tenant que deja de cump
 
     $mutatedTenant = Tenant::query()->find($mutatedId);
     expect($mutatedTenant->grace_period_expired_at)->toBeNull();
+});
+
+// ---------------------------------------------------------------------
+// Idempotencia del alta (#902, ADR-038 §8, REQ-BO-001)
+// ---------------------------------------------------------------------
+
+test('#902 REQ-BO-001: reintentar el alta con la misma Idempotency-Key reproduce el 201 sin crear dos centros', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = 'http://'.boPlatformHost().'/api/platform/v1/tenants';
+    $payload = boValidTenantPayload();
+    $headers = ['Idempotency-Key' => (string) Str::ulid()];
+
+    $first = $client->postJson($url, $payload, $headers)->assertStatus(201);
+    $second = $client->postJson($url, $payload, $headers)->assertStatus(201)->assertHeader('Idempotency-Replayed', 'true');
+
+    expect($second->json('public_id'))->toBe($first->json('public_id'));
+    expect(Tenant::query()->where('slug', $payload['slug'])->count())->toBe(1);
+    expect(AdminActionLog::query()->where('action', 'tenant.creado')->count())->toBe(1);
+});
+
+test('#902 REQ-BO-001: el alta sin Idempotency-Key o con una que no es ULID responde 400 y no crea nada', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = 'http://'.boPlatformHost().'/api/platform/v1/tenants';
+    $payload = boValidTenantPayload();
+
+    $client->postJson($url, $payload)->assertStatus(400);
+    $client->postJson($url, $payload, ['Idempotency-Key' => 'no-es-un-ulid'])->assertStatus(400);
+
+    expect(Tenant::query()->where('slug', $payload['slug'])->exists())->toBeFalse();
+});
+
+test('#902 REQ-BO-001: la misma clave con otro cuerpo responde 409 y no crea el segundo centro', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = 'http://'.boPlatformHost().'/api/platform/v1/tenants';
+    $headers = ['Idempotency-Key' => (string) Str::ulid()];
+    $other = boValidTenantPayload();
+
+    $client->postJson($url, boValidTenantPayload(), $headers)->assertStatus(201);
+    $client->postJson($url, $other, $headers)->assertStatus(409);
+
+    expect(Tenant::query()->where('slug', $other['slug'])->exists())->toBeFalse();
+});
+
+test('REQ-BO-001: un 500 no se guarda con la Idempotency-Key y el reintento con la misma clave crea el centro', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = 'http://'.boPlatformHost().'/api/platform/v1/tenants';
+    $payload = boValidTenantPayload();
+    $key = (string) Str::ulid();
+
+    $fail = true;
+    Tenant::creating(function () use (&$fail): void {
+        if ($fail) {
+            throw new RuntimeException('fallo forzado');
+        }
+    });
+
+    $client->postJson($url, $payload, ['Idempotency-Key' => $key])->assertStatus(500);
+    expect(PlatformIdempotencyKey::query()->where('idempotency_key', $key)->count())->toBe(0);
+
+    $fail = false;
+
+    $client->postJson($url, $payload, ['Idempotency-Key' => $key])
+        ->assertStatus(201)
+        ->assertHeaderMissing('Idempotency-Replayed');
+    expect(Tenant::query()->where('slug', $payload['slug'])->count())->toBe(1);
+});
+
+test('#902 REQ-BO-001: sin reautenticación la clave no se consume (la idempotencia va después)', function (): void {
+    [$admin] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+
+    $key = (string) Str::ulid();
+
+    $this->postJson('http://'.boPlatformHost().'/api/platform/v1/tenants', boValidTenantPayload(), ['Idempotency-Key' => $key])
+        ->assertStatus(403);
+
+    expect(PlatformIdempotencyKey::query()->where('idempotency_key', $key)->count())->toBe(0);
 });

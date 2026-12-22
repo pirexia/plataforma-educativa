@@ -163,7 +163,7 @@ systemctl --user status worker.service                        # servidor
 
 ### 2.9 Si falla el escaneo de vulnerabilidades (`ADR-090`, `0.10g-a`)
 
-Aplica a «Construir plataforma-api»/«-web» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado».
+Aplica a «Construir plataforma-api»/«-web»/«-backoffice» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado» (la imagen del backoffice se escanea solo si el commit de la rama ya la contiene).
 
 1. Leer en el log del paso el CVE, el paquete y la versión corregida.
 2. **Si hay arreglo alcanzable**: subir la dependencia o la imagen base (PR de Renovate, o forzarlo desde el *Dependency Dashboard*). En lo desplegado, además, promover a `staging` y desplegar (`§3b.2`).
@@ -253,9 +253,11 @@ No hay salida por la aplicación: es intervención directa sobre la base de dato
 ./infra/install.sh <tag> --user       # WSL2, systemd de usuario
 ```
 
-`<tag>` es siempre una versión exacta (`X.Y.Z` en producción, `sha-<7>` en *staging*; la etiqueta móvil `develop` deja de usarse para desplegar en *staging*, `ADR-080 §4.5`) — nunca `latest` (`ADR-037 §5.2`). El script sustituye el *tag* en las unidades y recarga systemd; no arranca nada por sí solo. Después: `systemctl --user daemon-reload`; `systemctl --user restart plataforma-migrate.service` y comprobar `systemctl --user show plataforma-migrate.service -p Result --value` = `success` antes de reiniciar API y *workers*; el resto de unidades generadas, con `start` (no `enable --now`, #695). Es `restart` y no `start` porque `plataforma-migrate` es `oneshot` con `RemainAfterExit`: ya activa, `start` no ejecuta el contenedor y las migraciones del tag nuevo no correrían (#698). En sistema, sin `--user`.
+`<tag>` es siempre una versión exacta (`X.Y.Z` en producción, `sha-<7>` en *staging*; la etiqueta móvil `develop` deja de usarse para desplegar en *staging*, `ADR-080 §4.5`) — nunca `latest` (`ADR-037 §5.2`). El script sustituye el *tag* en las unidades y recarga systemd; no arranca nada por sí solo. Después: `systemctl --user daemon-reload`; `systemctl --user restart plataforma-migrate.service` y comprobar `systemctl --user show plataforma-migrate.service -p Result --value` = `success` antes de reiniciar API y *workers*; el resto de unidades generadas, con `start` (no `enable --now`, #695); al redesplegar, las que ya corren se reinician con `restart`, **incluida `backoffice.service`** (la SPA del backoffice, `1.6f-a`). Es `restart` y no `start` porque `plataforma-migrate` es `oneshot` con `RemainAfterExit`: ya activa, `start` no ejecuta el contenedor y las migraciones del tag nuevo no correrían (#698). En sistema, sin `--user`.
 
 **Escrito, no ejecutado de extremo a extremo en este host** (`SYSADMIN.md §6.2`): `install.sh --user` requiere escribir en `~/.config/containers/systemd/`, bloqueado por el propietario incorrecto del directorio. La lógica que sí se ha ejercido — sustitución de `__TAG__`, generación de unidades systemd válidas a partir de estos ficheros — está verificada por separado (`SYSADMIN.md §6.1`); lo que falta es la instalación automática en este directorio concreto, no el contenido de las unidades.
+
+**Cambiar `BACKOFFICE_ALLOWED_IPS`** (en `plataforma.env`): la lista viaja en etiquetas de Traefik de `api@` y de `backoffice`, así que hay que repetir `install.sh <tag>`, `daemon-reload` y **reiniciar las dos** (`systemctl --user restart api@1.service backoffice.service`, y `api@2` si está activa). Si se reinicia solo una, los dos contenedores declaran el middleware `platform-ipallowlist` con valores distintos.
 
 **Paso 0b, una sola vez por base de datos (`1.11-a`, endurecimiento de `TEMP`)**: `REVOKE TEMPORARY ON DATABASE … FROM PUBLIC` y `GRANT TEMPORARY … TO plataforma_owner` sobre la base de la aplicación, procedimiento y comprobación en `SYSADMIN.md §2` («Endurecimiento de `TEMP`»). El orden respecto al despliegue no es crítico: el código nuevo funciona con y sin el `REVOKE`, y el código anterior funciona con él. Un volumen nuevo ya lo recibe de `01-tenancy.sql.tpl`.
 
@@ -266,21 +268,35 @@ Mismo mecanismo que el despliegue: bajar el *tag* a la versión anterior y reini
 ```bash
 ./infra/install.sh <tag-anterior> --user
 systemctl --user daemon-reload
+systemctl --user restart api@1.service web.service backoffice.service traefik.service worker.service worker-long.service
+```
+
+`backoffice.service` es la SPA del backoffice (`1.6f-a`): sin reiniciarla sigue sirviendo la imagen anterior.
+
+**Volver a una etiqueta sin imagen `plataforma-backoffice`** (anterior a `1.6f-a`): `install.sh` renderiza igualmente `backoffice.container` con esa etiqueta y la unidad no arrancaría. Tras `install.sh` hay que retirarla, antes del `daemon-reload`, y no incluir `backoffice.service` en ningún `restart`:
+
+```bash
+systemctl --user stop backoffice.service
+./infra/install.sh <tag-anterior> --user
+rm ~/.config/containers/systemd/backoffice.container   # modo sistema: /etc/containers/systemd/backoffice.container
+systemctl --user daemon-reload
 systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service
 ```
+
+`/` del host del backoffice responde `404` y el backoffice se opera por API (`docs/modulos/REQ-BO/operacion.md §0.5`). Sin probar en un servidor.
 
 **Módulo `acad` (`1.11-b`)**: se revierte con la imagen anterior; sus migraciones **no** se revierten (aditivas; la versión anterior no usa las tablas y su `down()` borraría datos de estructura). El siguiente `platform:sync-registry` de la versión anterior marca `acad` y sus permisos con `retired_at` (concesiones inertes). Detalle en `SYSADMIN.md §2g` y `docs/modulos/REQ-ACAD/operacion.md §9`.
 
 **Períodos lectivos y validación del cambio de fechas (`1.11d-a`, `acad` + `curso`)**: la reversión es **conjunta** (un solo cambio de imagen) y también es «imagen anterior, migraciones sin revertir» (`REQ-ACAD/operacion.md §11.6`, `REQ-CURSO/operacion.md §9.2`):
 
-1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service traefik.service worker.service worker-long.service`, como en el resto de pasos.
+1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service backoffice.service traefik.service worker.service worker-long.service`, como en el resto de pasos.
 2. **No se ejecuta `migrate:rollback`**: la tabla `academic_periods` es aditiva y la versión anterior no la usa; su `down()` (`DROP TABLE`) borraría períodos configurados por los centros.
 3. Efectos de volver atrás: el `PATCH` de fechas de un curso deja de validar los períodos (los cambios hechos así pueden dejar períodos fuera de las fechas del curso, hay que revisarlos al volver a la versión nueva), `acad` deja de exigir `configuracion_academica` y `sync-registry` de la versión anterior marca sus cuatro códigos con `retired_at` (concesiones inertes); `acad:grant-structure-permissions` vuelve a sembrar solo los cuatro de `estructura_academica`. Una etapa con períodos podría borrarse (lógicamente) sin la regla `RN-ACAD-61`: sin daño de integridad, los períodos quedan huérfanos y la versión nueva los lee igualmente (la relación con la etapa usa `withTrashed()`).
 4. Al **volver a la versión nueva**: ejecutar `php artisan migrate --database=pgsql_owner --force` (las migraciones de este proyecto se aplican con la conexión propietaria; sin ella `TenantMigration` aborta con «debe ejecutarse dentro de una transacción de pgsql_owner» y la tabla puede quedar a medias: en ese caso, si está vacía, `DROP TABLE academic_periods` y repetir) y `php artisan acad:grant-structure-permissions` para recuperar las ocho concesiones.
 
 **Horarios y asignación docente (`1.12-a`, `acad`)**: también «imagen anterior, migraciones sin revertir» (`REQ-ACAD/operacion.md §12.5`).
 
-1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service traefik.service worker.service worker-long.service`.
+1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service backoffice.service traefik.service worker.service worker-long.service`.
 2. **No se ejecuta `migrate:rollback`**: las siete tablas nuevas (`facilities`, `timetables`, `teaching_assignments`, `group_tutors`, `timetable_frames`, `time_slots`, `timetable_sessions`) y los dos únicos de `group_subjects` y `subgroups` son aditivos; la versión anterior no los usa y su `down()` borraría el horario de los centros.
 3. Efectos de volver atrás: `sync-registry` de la versión anterior marca los permisos de `asignacion_docente`, `espacios` y `horarios` con `retired_at` (concesiones inertes); `RN-ACAD-96` deja de aplicarse, así que se podría borrar (lógicamente) un grupo, un subgrupo, una asignatura o una etapa con tutores, asignaciones o marcos vivos: huérfanos lógicos sin daño de integridad (FK `NO ACTION`, borrado lógico), que la versión nueva lee igualmente (las relaciones usan `withTrashed()`).
 4. Al **volver a la versión nueva**: `php artisan migrate --database=pgsql_owner --force`, `php artisan platform:sync-registry` y `php artisan acad:grant-structure-permissions` para recuperar las concesiones.
@@ -384,7 +400,7 @@ Staging se instala sin privilegios con `./infra/install.sh <tag> --user` (`SYSAD
 ```bash
 ./infra/install.sh <tag-anterior> --user
 systemctl --user daemon-reload
-systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service   # la reversión NO migra: las migraciones no se revierten
+systemctl --user restart api@1.service web.service backoffice.service traefik.service worker.service worker-long.service   # la reversión NO migra: las migraciones no se revierten
 ```
 
 Sin `migrate:rollback` (las migraciones son aditivas, `CLAUDE.md §9`).

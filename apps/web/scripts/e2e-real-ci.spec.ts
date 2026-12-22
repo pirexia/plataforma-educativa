@@ -5,7 +5,7 @@
  * instrumentación de tiempos (CA-E2ECI-06). Lo que solo se ve en GitHub Actions lo prueba la ejecución del CI, no este fichero.
  */
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -102,6 +102,9 @@ describe('e2e-real-verificar.mjs: un verde exige tests ejecutados (CA-E2ECI-12)'
 describe('e2e-real-cambios.sh: regla de rutas del job cambios (CA-E2ECI-02, ADR-091 §2.3)', () => {
   it.each([
     'apps/web/src/main.ts',
+    'apps/backoffice/src/main.ts',
+    'infra/containers/backoffice/nginx.conf',
+    'apps/api/app/Modules/Backoffice/Http/routes.php',
     'apps/api/app/Modules/Core/X.php',
     'compose.yaml',
     'infra/containers/api/Containerfile',
@@ -219,14 +222,14 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(workflow).toMatch(/Comprobar que se ejecutaron[\s\S]*?if: \$\{\{ !cancelled\(\)/)
   })
 
-  it('la matriz reparte las suites en tres jobs sin perder ninguna y sin cortar a los otros (E2E-CI-c3, CA-E2ECI-47)', () => {
+  it('la matriz reparte las suites en tres jobs de apps/web y uno del backoffice sin perder ninguna y sin cortar a los otros (E2E-CI-c3, CA-E2ECI-47)', () => {
     expect(workflow).toMatch(/strategy:\n(?:\s*#[^\n]*\n)* {6}fail-fast: false/)
     const grupos = [
       ...workflow.matchAll(
         /- grupo: (\S+)\n\s+ordenes: "([^"]+)"\n\s+solo: "([^"]*)"\n\s+claves: "([^"]+)"/g,
       ),
     ]
-    expect(grupos.map((g) => g[1])).toEqual(['alum', 'core', 'resto'])
+    expect(grupos.map((g) => g[1])).toEqual(['alum', 'core', 'resto', 'backoffice'])
     expect(grupos[0][2]).toBe('test:e2e:real:alum')
     expect(grupos[0][3]).toBe('')
     expect(grupos[0][4]).toBe('alum-http alum-browser')
@@ -240,7 +243,8 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(grupos[2][4]).toBe(
       'acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl',
     )
-    const claves = grupos.flatMap((g) => g[4].split(' '))
+    expect(grupos[3].slice(2, 5)).toEqual(['test:e2e:real', '', 'backoffice'])
+    const claves = grupos.slice(0, 3).flatMap((g) => g[4].split(' '))
     // La unión de las claves de los tres grupos es exactamente la de esperados.json, sin repetidas (cada suite en un solo grupo).
     const esperadas = Object.keys(
       JSON.parse(readFileSync(resolve(__dirname, '../e2e/e2e-real-esperados.json'), 'utf8')),
@@ -255,6 +259,24 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(workflow).toContain('name: e2e-real-tiempos-${{ matrix.grupo }}')
     expect(workflow).toContain('name: e2e-real-informe-fallo-${{ matrix.grupo }}')
     expect(workflow).toContain('suite=ci-$GRUPO fase=total')
+  })
+
+  it('REQ-BO-007: el job backoffice ejecuta su suite en apps/backoffice y verifica sus tests esperados', () => {
+    expect(workflow).toMatch(/claves: "backoffice"\n\s+directorio: apps\/backoffice/)
+    expect(workflow).toContain('working-directory: ${{ matrix.directorio }}')
+    expect(workflow).toContain(
+      'scripts/e2e-real-verificar.mjs "$E2E_INFORMES_DIR/backoffice.json" backoffice ../backoffice/e2e-real-esperados.json',
+    )
+    const esperados = JSON.parse(
+      readFileSync(resolve(raiz, 'apps/backoffice/e2e-real-esperados.json'), 'utf8'),
+    )
+    expect(Number.isInteger(esperados.backoffice) && esperados.backoffice >= 1).toBe(true)
+    // El número declarado es el de tests de sus specs.
+    const carpeta = resolve(raiz, 'apps/backoffice/e2e-real')
+    const declarados = readdirSync(carpeta)
+      .filter((f) => f.endsWith('.spec.ts'))
+      .flatMap((f) => readFileSync(join(carpeta, f), 'utf8').match(/^test\(/gm) ?? [])
+    expect(declarados).toHaveLength(esperados.backoffice)
   })
 
   it('el agregador conserva su nombre y es el único job con nombre de check requerido (CA-E2ECI-48)', () => {

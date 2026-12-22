@@ -120,7 +120,7 @@ test('CA-BO-123: la clonación copia configuración operativa, roles (predefinid
             'given_name' => 'Nuevo',
             'family_name' => 'Administrador',
         ],
-    ]);
+    ], ['Idempotency-Key' => (string) Str::ulid()]);
 
     $response->assertStatus(201);
     $target = Tenant::query()->where('slug', $targetSlug)->firstOrFail();
@@ -186,7 +186,7 @@ test('CA-BO-124: el clon tiene exactamente un administrador nuevo, con su propia
             'given_name' => 'Nuevo',
             'family_name' => 'Administrador',
         ],
-    ]);
+    ], ['Idempotency-Key' => (string) Str::ulid()]);
 
     $response->assertStatus(201);
     $target = Tenant::query()->where('slug', $targetSlug)->firstOrFail();
@@ -213,14 +213,14 @@ test('CA-BO-125: un origen eliminado o en_alta no se puede clonar; uno suspendid
     $response = $client->postJson('http://'.boPlatformHost()."/api/platform/v1/tenants/{$eliminado->public_id}/clone", [
         'name' => 'X', 'slug' => 'clon-invalido-1', 'reason' => 'Prueba',
         'administrator' => ['email' => 'x@example.com', 'given_name' => 'X', 'family_name' => 'Y'],
-    ]);
+    ], ['Idempotency-Key' => (string) Str::ulid()]);
     $response->assertStatus(422);
 
     $enAlta = Tenant::factory()->create(['status' => 'en_alta']);
     $response2 = $client->postJson('http://'.boPlatformHost()."/api/platform/v1/tenants/{$enAlta->public_id}/clone", [
         'name' => 'X', 'slug' => 'clon-invalido-2', 'reason' => 'Prueba',
         'administrator' => ['email' => 'x2@example.com', 'given_name' => 'X', 'family_name' => 'Y'],
-    ]);
+    ], ['Idempotency-Key' => (string) Str::ulid()]);
     $response2->assertStatus(422);
 
     [$suspendidoSource] = provisionCoreTenant();
@@ -229,7 +229,7 @@ test('CA-BO-125: un origen eliminado o en_alta no se puede clonar; uno suspendid
     $response3 = $client->postJson('http://'.boPlatformHost()."/api/platform/v1/tenants/{$suspendidoSource->public_id}/clone", [
         'name' => 'Clon de suspendido', 'slug' => 'clon-valido-1', 'reason' => 'Prueba',
         'administrator' => ['email' => 'x3@example.com', 'given_name' => 'X', 'family_name' => 'Y'],
-    ]);
+    ], ['Idempotency-Key' => (string) Str::ulid()]);
     $response3->assertStatus(201);
 });
 
@@ -256,7 +256,7 @@ test('reintentar la fase 2 de una clonación no falla por las suscripciones de m
         'slug' => $targetSlug,
         'reason' => 'Clonación de prueba',
         'administrator' => ['email' => 'admin-reintento@example.com', 'given_name' => 'Nuevo', 'family_name' => 'Administrador'],
-    ])->assertStatus(201);
+    ], ['Idempotency-Key' => (string) Str::ulid()])->assertStatus(201);
 
     $target = Tenant::query()->where('slug', $targetSlug)->firstOrFail();
 
@@ -358,4 +358,30 @@ test('CA-BO-126: operar sobre un tenant a lo largo de todo su ciclo de vida no a
     // A sí quedó eliminado.
     expect(Tenant::withTrashed()->find($tenantA->id)->status)->toBe(TenantStatus::Eliminado);
     expect(Tenant::withTrashed()->find($tenantA->id)->deleted_at)->not->toBeNull();
+});
+
+test('#902 REQ-BO-001: el clon reintentado no duplica, y la misma clave sobre otro origen responde 409', function (): void {
+    [$source] = provisionCoreTenant();
+    [$otherSource] = provisionCoreTenant();
+    [$admin, $secret] = boCreateEnrolledAdmin('superadministrador');
+    $this->actingAs($admin, 'platform');
+    $client = boCloneClient($admin, $secret);
+    $slug = 'clon-idem-'.Str::lower(Str::random(8));
+    $body = [
+        'name' => 'Colegio Idempotente',
+        'slug' => $slug,
+        'reason' => 'Clonación de prueba',
+        'administrator' => ['email' => 'admin-idem@example.com', 'given_name' => 'Nuevo', 'family_name' => 'Administrador'],
+    ];
+    $headers = ['Idempotency-Key' => (string) Str::ulid()];
+    $url = fn (Tenant $tenant): string => 'http://'.boPlatformHost()."/api/platform/v1/tenants/{$tenant->public_id}/clone";
+
+    $client->postJson($url($source), $body)->assertStatus(400);
+
+    $first = $client->postJson($url($source), $body, $headers)->assertStatus(201);
+    $client->postJson($url($source), $body, $headers)->assertStatus(201)->assertHeader('Idempotency-Replayed', 'true');
+    $client->postJson($url($otherSource), $body, $headers)->assertStatus(409);
+
+    expect(Tenant::query()->where('slug', $slug)->count())->toBe(1);
+    expect(Tenant::query()->where('slug', $slug)->value('public_id'))->toBe($first->json('public_id') ?? $first->json('data.public_id'));
 });

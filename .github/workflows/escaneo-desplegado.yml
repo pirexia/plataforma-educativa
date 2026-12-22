@@ -57,6 +57,11 @@ jobs:
         with:
           ref: ${{ steps.ramas.outputs.staging }}
           path: _staging
+      - uses: actions/checkout@v7
+        if: steps.ramas.outputs.main != ''
+        with:
+          ref: ${{ steps.ramas.outputs.main }}
+          path: _main
       - name: Plan
         id: plan
         env:
@@ -64,6 +69,7 @@ jobs:
           MAIN_SHA: ${{ steps.ramas.outputs.main }}
           HAY_ETIQUETA: ${{ steps.ramas.outputs.etiqueta }}
           STAGING_DIR: _staging
+          MAIN_DIR: _main
           PREFIJO: ghcr.io/${{ github.repository_owner }}
           SIMULAR: ${{ inputs.simular_critico || false }}
         run: |
