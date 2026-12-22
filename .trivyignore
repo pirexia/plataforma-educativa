@@ -1,3 +1,5 @@
-# Riesgo aceptado por el usuario el 2026-11-17 con caducidad; seguimiento en #734 (relacionados #144, #366, #430).
-# decode-uri-component 0.2.2 (HIGH, DoS): solo marcado del lock (devOptional por el peer opcional vite de vue-router 5); no va en el bundle.
-CVE-2026-118664 exp:2026-12-17
+# Exclusiones de Trivy de las imágenes propias y de los lockfiles (ADR-090, anexo §1.4). Formato, una por línea:
+#   CVE-AAAA-NNNNN exp:AAAA-MM-DD
+# Toda entrada lleva encima el motivo y el número de su issue `vuln-seguimiento`, con la misma caducidad. Al caducar,
+# Trivy deja de ignorarla. La lista es global por CVE (no filtra por paquete). postgres tiene la suya en
+# .github/trivy/postgres.trivyignore. Hoy no hay ninguna.

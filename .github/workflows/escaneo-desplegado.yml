@@ -1,0 +1,233 @@
+name: Escaneo de lo desplegado
+
+# ADR-090, anexo §2.2 (entrega 0.10g-a). Escanea LO DESPLEGADO, no develop: las imágenes `sha-<7>` de `staging` y
+# `main`, las imágenes de terceros que fija el commit de `staging` y los lockfiles de esos commits. El flujo y las
+# exclusiones son los de la rama por defecto (develop).
+#
+# No abre issues: informa en code scanning y falla (rojo en Actions) con un CRITICAL con arreglo, con una exclusión
+# caducada que vuelva a marcarse, con PHP atrasado o si falta la imagen de staging. Un rojo aquí NO impide etiquetar
+# una versión (.github/scripts/evaluar-checks.sh).
+on:
+  schedule:
+    # 06:30 en Europe/Madrid en invierno (07:30 en verano). GitHub puede retrasar u omitir ejecuciones y desactiva
+    # el schedule tras 60 días sin actividad.
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+    inputs:
+      simular_critico:
+        description: Añadir una imagen de prueba con un CRITICAL con arreglo (el flujo DEBE fallar)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: escaneo-desplegado
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan (qué hay desplegado)
+    runs-on: ubuntu-26.04
+    outputs:
+      imagenes: ${{ steps.plan.outputs.imagenes }}
+      lockfiles: ${{ steps.plan.outputs.lockfiles }}
+      sarif: ${{ steps.plan.outputs.sarif }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Commits de staging y main, y etiquetas de versión
+        id: ramas
+        run: |
+          set -euo pipefail
+          remoto="https://github.com/${GITHUB_REPOSITORY}.git"
+          # Asignaciones aparte: así un fallo de git ls-remote detiene el paso (set -e).
+          staging="$(git ls-remote "$remoto" refs/heads/staging | cut -f1)"
+          main="$(git ls-remote "$remoto" refs/heads/main | cut -f1)"
+          etiquetas="$(git ls-remote --tags "$remoto" 'refs/tags/v*')"
+          if [ -z "$main" ]; then echo "::warning::No se pudo leer la rama main: no se escanea"; fi
+          echo "staging=$staging" >> "$GITHUB_OUTPUT"
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+          # main solo es obligatoria desde la primera versión posterior a v0.1.0, que se etiquetó antes de que se
+          # publicaran imágenes de main (decisión del usuario del 2026-12-22, anexo §6.2).
+          posteriores="$(grep -vE 'refs/tags/v0\.1\.0(\^\{\})?$' <<<"$etiquetas" || true)"
+          if [ -n "$posteriores" ]; then etiqueta=1; else etiqueta=0; fi
+          echo "etiqueta=$etiqueta" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.ramas.outputs.staging }}
+          path: _staging
+      - name: Plan
+        id: plan
+        env:
+          STAGING_SHA: ${{ steps.ramas.outputs.staging }}
+          MAIN_SHA: ${{ steps.ramas.outputs.main }}
+          HAY_ETIQUETA: ${{ steps.ramas.outputs.etiqueta }}
+          STAGING_DIR: _staging
+          PREFIJO: ghcr.io/${{ github.repository_owner }}
+          SIMULAR: ${{ inputs.simular_critico || false }}
+        run: |
+          set -euo pipefail
+          .github/scripts/planificar-escaneo.sh | tee -a "$GITHUB_OUTPUT"
+
+  imagen:
+    name: Imagen · ${{ matrix.id }}
+    needs: plan
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.imagenes) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construir la imagen de prueba
+        if: matrix.id == 'simulada'
+        env:
+          IMAGEN: ${{ matrix.imagen }}
+        run: .github/scripts/imagen-de-prueba.sh critico "$IMAGEN"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Obligatoria y ausente: falla. No obligatoria (main antes de la primera etiqueta v*): solo avisa.
+      - name: Comprobar que la imagen existe
+        id: existe
+        env:
+          IMAGEN: ${{ matrix.imagen }}
+          OBLIGATORIA: ${{ matrix.obligatoria }}
+        run: |
+          if docker image inspect "$IMAGEN" >/dev/null 2>&1 || docker manifest inspect "$IMAGEN" >/dev/null; then
+            echo "si=true" >> "$GITHUB_OUTPUT"
+          elif [ "$OBLIGATORIA" = "true" ]; then
+            echo "::error::No existe (o no se puede leer) la imagen desplegada $IMAGEN"
+            exit 1
+          else
+            echo "::warning::No existe la imagen $IMAGEN: no se escanea"
+          fi
+
+      - name: Trivy · informe SARIF
+        if: steps.existe.outputs.si == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ startsWith(matrix.imagen, 'ghcr.io/') && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ startsWith(matrix.imagen, 'ghcr.io/') && github.token || '' }}
+        with:
+          scan-type: image
+          image-ref: ${{ matrix.imagen }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: "true"
+          format: sarif
+          output: trivy.sarif
+          exit-code: "0"
+          timeout: 15m
+
+      - uses: actions/upload-artifact@v7
+        if: steps.existe.outputs.si == 'true'
+        with:
+          name: sarif-${{ matrix.id }}
+          path: trivy.sarif
+          retention-days: 7
+
+      - name: Trivy · bloqueo por CRITICAL con arreglo
+        if: steps.existe.outputs.si == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ startsWith(matrix.imagen, 'ghcr.io/') && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ startsWith(matrix.imagen, 'ghcr.io/') && github.token || '' }}
+        with:
+          scan-type: image
+          image-ref: ${{ matrix.imagen }}
+          trivy-config: .github/trivy/bloqueo-imagen.yaml
+          # Vacío = .trivyignore de la raíz; postgres tiene el suyo (OPEN-090-18).
+          trivyignores: ${{ matrix.ignorefile }}
+          exit-code: ${{ matrix.obligatoria && '1' || '0' }}
+          timeout: 15m
+          skip-setup-trivy: "true"
+
+      - name: PHP embebido
+        if: ${{ !cancelled() && matrix.php && steps.existe.outputs.si == 'true' }}
+        env:
+          MODO: ${{ matrix.obligatoria && 'fallo' || 'aviso' }}
+          IMAGEN: ${{ matrix.imagen }}
+        run: .github/scripts/comprobar-php.sh --modo "$MODO" --imagen "$IMAGEN"
+
+  lockfiles:
+    name: Lockfiles · ${{ matrix.id }}
+    needs: plan
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.lockfiles) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.sha }}
+          path: objetivo
+
+      - name: Trivy · informe SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: objetivo
+          vuln-type: library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: "true"
+          format: sarif
+          output: trivy.sarif
+          exit-code: "0"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sarif-lockfiles-${{ matrix.id }}
+          path: trivy.sarif
+          retention-days: 7
+
+      # OPEN-090-13: mismo umbral que en los PR (HIGH y CRITICAL con arreglo).
+      - name: Trivy · bloqueo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: objetivo
+          vuln-type: library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: ${{ matrix.obligatoria && '1' || '0' }}
+          skip-setup-trivy: "true"
+
+  subir-sarif:
+    name: SARIF · ${{ matrix.id }}
+    needs: [plan, imagen, lockfiles]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.sarif) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        id: informe
+        if: matrix.id != 'simulada'
+        continue-on-error: true
+        with:
+          name: sarif-${{ matrix.id }}
+      - uses: github/codeql-action/upload-sarif@v4
+        if: steps.informe.outcome == 'success'
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-desplegado-${{ matrix.id }}
