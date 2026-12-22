@@ -73,6 +73,16 @@ printf '%s' "${PHP_DE_LA_IMAGEN:-8.4.20}"
 CLI
 chmod +x "$tmp/cli"
 php() { CONTAINER_CLI="$tmp/cli" "$dir/comprobar-php.sh" --imagen prueba --modo "$1"; }
+
+# Máximo de 90 días (anexo §1.2): una fecha lejana anularía la caducidad.
+limite="$(date -u -d '+90 days' +%F)"
+lejanas="$(grep -hvE '^\s*(#|$)' .trivyignore .github/trivy/*.trivyignore | sed -nE 's/.*exp:([0-9-]{10}).*/\1/p' | awk -v l="$limite" '$0 > l')"
+if [ -n "$lejanas" ]; then
+  : >"$tmp/salida"; ko "hay exclusiones que caducan después del $limite"
+else
+  ok 'ninguna exclusión caduca a más de 90 días'
+fi
+
 hace() { date -u -d "$1 days ago" '+%d %b %Y'; }
 PHP_ULTIMA=8.4.999 PHP_ULTIMA_FECHA="$(hace 30)" espera 1 'va por detrás de 8.4.999' 'última forzada por encima, >7 días: falla' php fallo
 PHP_ULTIMA=8.4.999 PHP_ULTIMA_FECHA="$(hace 30)" espera 0 '::warning::' 'en PR solo avisa' php aviso

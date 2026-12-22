@@ -41,9 +41,14 @@ jobs:
         run: |
           set -euo pipefail
           remoto="https://github.com/${GITHUB_REPOSITORY}.git"
-          echo "staging=$(git ls-remote "$remoto" refs/heads/staging | cut -f1)" >> "$GITHUB_OUTPUT"
-          echo "main=$(git ls-remote "$remoto" refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
-          if [ -n "$(git ls-remote --tags "$remoto" 'refs/tags/v*')" ]; then etiqueta=1; else etiqueta=0; fi
+          # Asignaciones aparte: así un fallo de git ls-remote detiene el paso (set -e).
+          staging="$(git ls-remote "$remoto" refs/heads/staging | cut -f1)"
+          main="$(git ls-remote "$remoto" refs/heads/main | cut -f1)"
+          etiquetas="$(git ls-remote --tags "$remoto" 'refs/tags/v*')"
+          if [ -z "$main" ]; then echo "::warning::No se pudo leer la rama main: no se escanea"; fi
+          echo "staging=$staging" >> "$GITHUB_OUTPUT"
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+          if [ -n "$etiquetas" ]; then etiqueta=1; else etiqueta=0; fi
           echo "etiqueta=$etiqueta" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
@@ -78,7 +83,9 @@ jobs:
 
       - name: Construir la imagen de prueba
         if: matrix.id == 'simulada'
-        run: .github/scripts/imagen-de-prueba.sh critico "${{ matrix.imagen }}"
+        env:
+          IMAGEN: ${{ matrix.imagen }}
+        run: .github/scripts/imagen-de-prueba.sh critico "$IMAGEN"
 
       - uses: docker/login-action@v4
         with:
