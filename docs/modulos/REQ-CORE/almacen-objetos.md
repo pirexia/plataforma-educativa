@@ -147,6 +147,8 @@ Lista exacta de `Storage::disk(config(` en `apps/api/app` fuera de `App\Support\
 
 ### 5.1 Grupo A: leen o borran una clave guardada (no necesitan nada nuevo del contrato)
 
+> **Avance (2026-12-22, issue #612)**: las órdenes 1 y 2 ya borran a través de `PrivateObjectStore` y aplican `OPEN-CORE-71` = A. Quedan para `S-2` la comprobación de contexto de las purgas (`RN-STO-08`, `CA-STO-15`), el contrato `TenantObjectStore` y el resto de llamadas. Las líneas de la tabla son las de antes de este cambio.
+
 | Orden | Fichero y línea | Operación | Origen de la clave | Riesgo | Por qué |
 |---|---|---|---|---|---|
 | 1 | `Core/Infrastructure/Jobs/PurgeExpiredExports.php:33` (borra en `:40`) | `delete` | `data_exports.object_key` | **Alto** | Es el issue #612: borra lo que diga la fila. Además hace `forceDelete` de la fila: decidir qué pasa con una clave ajena es `OPEN-CORE-71` |
