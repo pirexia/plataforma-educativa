@@ -170,6 +170,11 @@ function brokenDist(rel, fn) {
   return run(root)
 }
 
+test('favicon: sin <link rel="icon"> o con un fichero inexistente, error (#593)', () => {
+  const link = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+  assert.ok(has(brokenDist('index.html', (h) => h.replace(link, '')), /falta <link rel="icon">/))
+  assert.ok(has(brokenDist('404.html', (h) => h.replace('/favicon.svg', '/no.svg')), /favicon inexistente/))
+})
 test('<script> en dist: error', () => {
   assert.ok(
     has(
