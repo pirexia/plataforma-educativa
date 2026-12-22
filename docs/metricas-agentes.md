@@ -152,6 +152,8 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Lectura asistencia (2026-12-22) | nemotron-ask (ultra) | sesión, caminos sin auditar en 7 ficheros (85 KB) | 0 | 1 | <0.1 | n/d | fallida: código 5, HTTP 404 (la función no existe para la cuenta); evitados 0 |
 | Lectura asistencia (2026-12-22) | nemotron-ask (lightning) | sesión, misma consulta | n/d | 1 | 1.8 | n/d | fallida: sin respuesta en 110 s, cortada; evitados 0. No se pasó a `copilot-ask`: la misma pregunta es el enfoque de Codex |
 | Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |
+| Lectura asistencia (2026-12-22) | doc-precheck | pasada mecánica | 111155 | 8 | 0.6 | 13894 | 2 fallos reales; no consultó a Nemotron (le bastó `grep`, `ADR-093`); evitados 0 |
+| Lectura asistencia (2026-12-22) | doc-reviewer | ronda única | 110733 | 8 | 1.1 | 13842 | Haiku; 1 Medio y 2 Bajos, todos aceptados |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 

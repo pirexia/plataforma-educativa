@@ -158,9 +158,6 @@ final class AttendanceAlertService
     {
         $found = $this->findScoped($publicId, $decision, $actor);
 
-        // La respuesta lleva nombre y recuento aunque la alerta ya estuviera atendida (`RN-ACAD-194`).
-        $this->readAudit->alerts([$found]);
-
         return DB::transaction(function () use ($actor, $decision, $found): AttendanceAlert {
             $year = $this->sharedLock->lockForShareById((int) $found->academic_year_id) ?? throw ApiException::notFound();
 
@@ -177,6 +174,9 @@ final class AttendanceAlertService
                 $alert->attended_at = Carbon::now();
                 $alert->save();
             }
+
+            // La respuesta lleva nombre y recuento aunque la alerta ya estuviera atendida (`RN-ACAD-194`).
+            $this->readAudit->alerts([$alert]);
 
             return $alert->refresh();
         });
