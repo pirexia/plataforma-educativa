@@ -99,6 +99,7 @@ return [
     ],
 
     'errors' => [
+        'rate_limited' => 'You have reached the request limit for families and guardians. Try again in about :minutes minutes.',
         'consent_rate_limited' => 'You have reached the limit of image decisions or consent reports. Try again in about :minutes minutes.',
         'revocation_rate_limited' => 'You have reached the limit of revocations or revocation lifts. Try again in about :minutes minutes.',
         'pickup_read_rate_limited' => 'You have reached the limit of pickup list and photo lookups. Try again in about :minutes minutes.',

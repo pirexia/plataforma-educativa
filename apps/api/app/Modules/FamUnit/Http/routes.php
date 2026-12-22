@@ -32,9 +32,10 @@ use App\Modules\FamUnit\Http\Controllers\PickupListsController;
 use App\Modules\FamUnit\Http\Controllers\PickupPersonsController;
 use App\Modules\FamUnit\Http\Controllers\TermsAcceptancesController;
 use App\Modules\FamUnit\Http\Controllers\TermsVersionsController;
+use App\Modules\FamUnit\Http\Middleware\ThrottleFamUnitRequests;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:fam_unit'])->group(function (): void {
+Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:fam_unit', ThrottleFamUnitRequests::class])->group(function (): void {
     // api.md §2.1: unidades familiares.
     Route::get('/family-units', [FamilyUnitsController::class, 'index'])->middleware('permission:familia.leer')->name('fam-unit.family-units.index');
     Route::post('/family-units', [FamilyUnitsController::class, 'store'])->middleware('permission:familia.crear')->name('fam-unit.family-units.store');
