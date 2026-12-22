@@ -128,3 +128,23 @@ test('RN-ACAD-21: sin fallo en el veto (matrículas inexistentes) el borrado pro
 
     expect($groupVeto->calls)->toBe(1)->and($courseVeto->calls)->toBe(1);
 });
+
+test('REQ-INF-001 CA-INF-015 RN-ACAD-21: un veto de etapa bloquea su borrado aunque no tenga cursos; retirado el veto, se borra', function (): void {
+    [$tenant, $admin, $year] = Api::setup('veto-level');
+    contractModule($tenant, 'alum');
+    $tree = Api::tree($tenant, $admin, $year);
+    vetoDelete($tenant, $admin, "/subgroups/{$tree['subgroup']}")->assertNoContent();
+    vetoDelete($tenant, $admin, "/subjects/{$tree['subject']}")->assertNoContent();
+    vetoDelete($tenant, $admin, "/groups/{$tree['group']}")->assertNoContent();
+    vetoDelete($tenant, $admin, "/courses/{$tree['course']}")->assertNoContent();
+    $veto = vetoDouble('alum', StructureEntity::EducationLevel);
+    app(StructureDeletionVetoRegistry::class)->register($veto);
+
+    $response = vetoDelete($tenant, $admin, "/education-levels/{$tree['level']}")->assertStatus(409);
+
+    expect($response->json('errors.dependents.0.params.dependents'))->toBe(['enrollments'])
+        ->and($veto->calls)->toBe(1);
+
+    app()->forgetInstance(StructureDeletionVetoRegistry::class);
+    vetoDelete($tenant, $admin, "/education-levels/{$tree['level']}")->assertNoContent();
+});

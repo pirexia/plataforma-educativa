@@ -34,7 +34,7 @@ final class EloquentEducationLevelDirectory implements EducationLevelDirectory
 
         $level = EducationLevel::query()->whereKey($id)->sharedLock()->first();
 
-        return $level === null ? null : new EducationLevelSummary($level->id, $level->public_id, $level->academic_year_id, (string) $level->stage, (string) $level->regime);
+        return $level === null ? null : $this->summary($level);
     }
 
     public function findManyById(array $ids): array
@@ -45,13 +45,7 @@ final class EloquentEducationLevelDirectory implements EducationLevelDirectory
 
         if ($missing !== []) {
             foreach (EducationLevel::query()->whereIn('id', $missing)->get() as $level) {
-                $this->byId[$tenantId][$level->id] = new EducationLevelSummary(
-                    $level->id,
-                    $level->public_id,
-                    $level->academic_year_id,
-                    (string) $level->stage,
-                    (string) $level->regime,
-                );
+                $this->byId[$tenantId][$level->id] = $this->summary($level);
             }
         }
 
@@ -64,5 +58,18 @@ final class EloquentEducationLevelDirectory implements EducationLevelDirectory
         }
 
         return $result;
+    }
+
+    private function summary(EducationLevel $level): EducationLevelSummary
+    {
+        return new EducationLevelSummary(
+            $level->id,
+            $level->public_id,
+            $level->academic_year_id,
+            (string) $level->stage,
+            (string) $level->regime,
+            (string) $level->code,
+            (array) $level->name_translations,
+        );
     }
 }
