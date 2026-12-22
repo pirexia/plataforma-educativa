@@ -67,7 +67,7 @@ test('CA-CORE-042: ninguna fila de permission_role tiene scope distinto de todos
         $offending = PermissionRole::query()->where(fn ($q) => $q->where('scope', '!=', 'todos')->orWhereNull('scope'))
             ->get()->map(fn (PermissionRole $g): string => $g->role->code.':'.$g->permission_code.':'.$g->scope)->sort()->values()->all();
 
-        expect($offending)->toBe(['docente:alumno.leer:grupo', 'docente:asistencia.actualizar:clase', 'docente:asistencia.crear:clase', 'docente:asistencia.leer:clase', 'docente:calificacion.actualizar:clase', 'docente:calificacion.leer:clase', 'docente:matricula.leer:grupo', 'docente:reservas.eliminar:propios', 'tutor_grupo:alumno.leer:grupo', 'tutor_grupo:asistencia.actualizar:grupo', 'tutor_grupo:asistencia.aprobar:grupo', 'tutor_grupo:asistencia.crear:grupo', 'tutor_grupo:asistencia.eliminar:grupo', 'tutor_grupo:asistencia.leer:grupo', 'tutor_grupo:calificacion.leer:grupo', 'tutor_grupo:evaluacion.leer:grupo', 'tutor_grupo:matricula.leer:grupo', 'tutor_grupo:reservas.eliminar:propios', 'tutor_legal:alumno.leer:unidad_familiar', 'tutor_legal:asistencia.leer:unidad_familiar', 'tutor_legal:autorizado_recogida.leer:unidad_familiar', 'tutor_legal:calificacion.leer:unidad_familiar', 'tutor_legal:consentimiento_imagen.actualizar:unidad_familiar', 'tutor_legal:consentimiento_imagen.leer:unidad_familiar', 'tutor_legal:familia.leer:unidad_familiar', 'tutor_legal:matricula.leer:unidad_familiar', 'tutor_legal:vinculo_tutor.leer:unidad_familiar'])
+        expect($offending)->toBe(['docente:alumno.leer:grupo', 'docente:asistencia.actualizar:clase', 'docente:asistencia.crear:clase', 'docente:asistencia.leer:clase', 'docente:calificacion.actualizar:clase', 'docente:calificacion.leer:clase', 'docente:evaluacion.leer:clase', 'docente:matricula.leer:grupo', 'docente:reservas.eliminar:propios', 'tutor_grupo:alumno.leer:grupo', 'tutor_grupo:asistencia.actualizar:grupo', 'tutor_grupo:asistencia.aprobar:grupo', 'tutor_grupo:asistencia.crear:grupo', 'tutor_grupo:asistencia.eliminar:grupo', 'tutor_grupo:asistencia.leer:grupo', 'tutor_grupo:calificacion.leer:grupo', 'tutor_grupo:evaluacion.leer:grupo', 'tutor_grupo:matricula.leer:grupo', 'tutor_grupo:reservas.eliminar:propios', 'tutor_legal:alumno.leer:unidad_familiar', 'tutor_legal:asistencia.leer:unidad_familiar', 'tutor_legal:autorizado_recogida.leer:unidad_familiar', 'tutor_legal:calificacion.leer:unidad_familiar', 'tutor_legal:consentimiento_imagen.actualizar:unidad_familiar', 'tutor_legal:consentimiento_imagen.leer:unidad_familiar', 'tutor_legal:familia.leer:unidad_familiar', 'tutor_legal:matricula.leer:unidad_familiar', 'tutor_legal:vinculo_tutor.leer:unidad_familiar'])
             ->and(PermissionRole::query()->count())->toBeGreaterThan(0);
     });
 });
@@ -118,7 +118,7 @@ test('administrador_centro recibe los 32 permisos previos más los cuatro de REQ
                 default => ['asistencia.leer'],
             }, ...match ($code) {
                 // REQ-CALIF/permisos.md §4 (1.16-a).
-                'docente' => ['calificacion.actualizar', 'calificacion.leer', 'configuracion_evaluacion.leer'],
+                'docente' => ['calificacion.actualizar', 'calificacion.leer', 'configuracion_evaluacion.leer', 'evaluacion.leer'],
                 'tutor_grupo' => ['calificacion.leer', 'evaluacion.leer'],
                 default => [],
             }];

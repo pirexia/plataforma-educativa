@@ -44,6 +44,9 @@ final class GradeService
     /** Finalidad cuando solo el vínculo familiar (`unidad_familiar`) da acceso. */
     public const PURPOSE_FAMILY = 'consulta_familiar';
 
+    /** Una rejilla con celdas de las dos bases (docente que además es tutor legal): los recuentos van en `purposes`. */
+    public const PURPOSE_MIXED = 'mixta';
+
     public const MAX_ITEMS = 100;
 
     public const MAX_CELLS = 2000;
@@ -143,6 +146,8 @@ final class GradeService
         $names = $this->people->refsByIds(array_values(array_map(static fn (RosterEntry $e): int => $e->studentPersonId, $entries)));
         $rows = [];
         $cellCount = 0;
+        $staffCellCount = 0;
+        $staffSubjectIds = array_fill_keys($staffSubjects, true);
 
         foreach ($visible as $enrollmentId => $subjectIds) {
             $cells = [];
@@ -158,6 +163,7 @@ final class GradeService
             }
 
             $cellCount += count($cells);
+            $staffCellCount += count(array_filter($cells, static fn (array $c): bool => isset($staffSubjectIds[$c['subject']->id])));
             $entry = $entries[$enrollmentId];
             $rows[] = ['entry' => $entry, 'name' => $names[$entry->studentPersonId]->displayName ?? '', 'cells' => $cells];
         }
@@ -171,9 +177,19 @@ final class GradeService
         $scaleIds = $this->scaleResolver->scaleIds($this->evaluations->educationLevelOf($evaluation), array_map(static fn (SubjectSummary $s): int => $s->id, $subjects));
         $scales = $this->scalesOf([...array_values($scaleIds), ...$grades->pluck('grading_scale_id')->all()]);
 
+        // `RN-CALIF-08`: una fila por consulta. Una celda que se alcanza como personal cuenta como `gestion`; el resto, como
+        // familia. Si hay de las dos, la fila registra ambas finalidades con sus recuentos.
+        $familyCellCount = $cellCount - $staffCellCount;
+        $mixed = $staffCellCount > 0 && $familyCellCount > 0;
+
         $this->audit->recordRead('group_evaluation', (int) $evaluation->id, (string) $evaluation->public_id, array_filter(
             [
-                'purpose' => ! $wholeGroup && $staffSubjects === [] ? self::PURPOSE_FAMILY : self::PURPOSE_STAFF,
+                'purpose' => match (true) {
+                    $mixed => self::PURPOSE_MIXED,
+                    ! $wholeGroup && $staffSubjects === [] => self::PURPOSE_FAMILY,
+                    default => self::PURPOSE_STAFF,
+                },
+                'purposes' => $mixed ? [self::PURPOSE_STAFF => $staffCellCount, self::PURPOSE_FAMILY => $familyCellCount] : null,
                 'entries' => $cellCount,
                 'subject' => count($subjects) === 1 ? $subjects[0]->publicId : null,
             ],

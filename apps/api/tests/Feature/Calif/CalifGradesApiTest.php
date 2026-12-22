@@ -321,3 +321,33 @@ test('RN-CALIF-08 ADR-035: la finalidad de la lectura distingue al personal de l
     expect($purposes('group_evaluation'))->toBe(['consulta_familiar', 'gestion'])
         ->and($purposes('grade'))->toBe(['consulta_familiar', 'gestion']);
 });
+
+test('RN-CALIF-08 RPERM-007 ADR-035: una rejilla leída a la vez como docente y como tutor legal deja una fila con las dos finalidades y sus recuentos', function (): void {
+    $s = califGradesWorld('calif-read-mixed');
+    Calif::grades($s);
+    $multi = Fam::userWithRoles($s['tenant'], $s['admin'], 'multi', [
+        'docente' => ['calificacion.leer' => ['allow', 'clase']],
+        'familia' => ['calificacion.leer' => ['allow', 'unidad_familiar'], 'familia.leer' => ['allow', 'unidad_familiar'], 'vinculo_tutor.leer' => ['allow', 'unidad_familiar']],
+    ]);
+    Tt::postAssignment($s['tenant'], $s['admin'], $multi, $s['api']['group'], $s['mat'])->assertCreated();
+    $unit = Fam::unitId($s['tenant'], $s['admin'], 'U1');
+    $person = Alum::person($s['tenant'], $s['students'][0]['person']['public_id']);
+    Fam::addStudent($s['tenant'], $s['admin'], $unit, $person)->assertCreated();
+    $guardian = Fam::guardian($s['tenant'], $s['admin'], $multi, $unit)->assertCreated()->json('public_id');
+    Fam::link($s['tenant'], $s['admin'], $guardian, $person)->assertCreated();
+    Calif::as($s, fn (): bool => $s['evaluations']['A']->fill([
+        'status' => 'cerrada', 'closed_at' => now(), 'closed_by' => $s['admin']->id, 'published_at' => now(), 'published_by' => $s['admin']->id,
+    ])->save());
+
+    Calif::send($s, 'GET', "/group-evaluations/{$s['evaluation']['A']}/grades", [], $multi)->assertOk();
+
+    $rows = Scales::audit($s['tenant'], 'group_evaluation', 'read');
+
+    // Como docente de MAT ve MAT de los dos alumnos; LEN de su hijo solo como familia.
+    expect($rows)->toHaveCount(1)
+        ->and($rows->first()->context['purpose'])->toBe('mixta')
+        ->and($rows->first()->context['purposes'])->toEqualCanonicalizing(['gestion' => 2, 'consulta_familiar' => 1])
+        ->and($rows->first()->context['purposes']['gestion'])->toBe(2)
+        ->and($rows->first()->context['purposes']['consulta_familiar'])->toBe(1)
+        ->and($rows->first()->context['entries'])->toBe(3);
+});

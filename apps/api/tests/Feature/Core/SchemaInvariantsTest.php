@@ -70,6 +70,7 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         'academic_periods_tenant_year_id_unique',
         'grading_scales_tenant_year_id_type_unique',
         'grading_scale_values_tenant_year_id_unique',
+        'grading_scale_values_tenant_year_scale_id_unique',
         // 1.12-a (REQ-ACAD/datos.md §9.1): destino de la FK con discriminador de las sesiones
         // (tenant_id, facility_id, facility_type); los espacios borrados lógicamente conservan
         // su id y su tipo, que no se reutilizan.

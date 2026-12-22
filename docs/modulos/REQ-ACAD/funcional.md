@@ -433,9 +433,9 @@ Borrado lógico (`INV-004`), solo sin hijos vivos (`RN-ACAD-20`). Sin restauraci
 
 ### 7.2 Interfaces públicas (`Acad\Domain`, nunca `Domain\Models`)
 
-> **Estado (2026-12-22)**: las interfaces de `1.16-a` de esta sección están **construidas** en la rama `feature/REQ-CALIF-001-calif-api` (sin mezclar): `AcademicPeriodDirectory`, `GradingScaleDirectory`, los registros de vetos de períodos y escalas (`AcademicPeriodVetoRegistry`, `GradingScaleVetoRegistry`). `calif` es su primer consumidor. El registro de vetos de borrado de estructura (`StructureDeletionVetoRegistry`) es anterior (`1.15-b-t1a`) y no cambia en `1.16-a`. Lo que sigue dice «escrita, no construida» describe el estado en `1.11d` y se conserva como historial. No he comprobado en esta pasada el resto de filas (`SubjectDirectory`, `TeachingMembership`).
+> **Estado (2026-12-22)**: las interfaces de `1.16-a` de esta sección están **construidas** en la rama `feature/REQ-CALIF-001-calif-api` (sin mezclar): `AcademicPeriodDirectory`, `GradingScaleDirectory`, los registros de vetos de períodos y escalas (`AcademicPeriodVetoRegistry`, `GradingScaleVetoRegistry`). `calif` es su primer consumidor. El registro de vetos de borrado de estructura (`StructureDeletionVetoRegistry`) es anterior (`1.15-b-t1a`) y no cambia en `1.16-a`. Lo que sigue dice «escrita, no construida» describe el estado en `1.11d` y se conserva como historial.
 
-**`1.11` no expone ninguna**: ninguna tiene consumidor fuera del módulo todavía (`ADR-048`). Quedan escritas:
+**`1.11` no expuso ninguna**: entonces ninguna tenía consumidor fuera del módulo (`ADR-048`). La tabla indica cuáles están construidas hoy:
 
 | Interfaz futura | Para qué | Primer consumidor previsto |
 |-----------------|----------|----------------------------|

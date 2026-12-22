@@ -4,7 +4,7 @@
 
 ## 1. Variables de entorno
 
-Ninguna nueva en `1.16`. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). En `1.16-a` el único parámetro de `apps/api/config/calif.php` es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (no he comprobado si el tope de celdas de `1.16-a` es una constante en el código):
+Ninguna nueva en `1.16`. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). En `1.16-a` el único parámetro de `apps/api/config/calif.php` es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
 
 | Clave | Propuesta | Uso |
 |-------|-----------|-----|
@@ -31,7 +31,7 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 - `platform:sync-registry` materializa el descriptor `calif` (`depends_on` de `OPEN-CALIF-01`), su catálogo de permisos (`permisos.md §2`) y ningún *feature flag*. Aborta si `depends_on` cita un código inexistente o forma ciclo: `calif` depende de `curso`, `acad` y `alum`, y ninguno de ellos depende de `calif` (los vetos y validaciones se registran por interfaces de **sus** `Domain`, en el sentido permitido).
 - Tras el despliegue de cada entrega con permisos nuevos: `php artisan calif:grant-permissions` para los centros existentes (idempotente). Sin él, los roles predefinidos de esos centros no ven el módulo.
 - Contratar `calif` en un centro exige `curso`, `acad` y `alum` contratados (`RMOD-006`); el backoffice lo resuelve en la vista previa de impacto.
-- **Migraciones expand/contract** (`CLAUDE.md §9`): las de este módulo son tablas nuevas. Excepción de `1.16-a`: la migración `2026_12_22_100100` de `acad` añade índices únicos a `subjects` y `grading_scales`, que son tablas existentes (`REQ-ACAD/datos.md §7`). Las demás ampliaciones de `acad` y `alum` (`funcional.md §7.3`) son de código, sin migración. Reversión de cada entrega: revertir el despliegue y, si procede, `migrate:rollback` de sus tablas, que solo es seguro **antes** de que un centro haya escrito calificaciones; después, la reversión es de código y las tablas se quedan (se documenta en el procedimiento de la entrega).
+- **Migraciones expand/contract** (`CLAUDE.md §9`): las de este módulo son tablas nuevas. Excepción de `1.16-a`: la migración `2026_12_22_100100` de `acad` añade índices únicos a `subjects`, `grading_scales` y `grading_scale_values`, que son tablas existentes (`REQ-ACAD/datos.md §7`). Las demás ampliaciones de `acad` y `alum` (`funcional.md §7.3`) son de código, sin migración. Reversión de cada entrega: revertir el despliegue y, si procede, `migrate:rollback` de sus tablas, que solo es seguro **antes** de que un centro haya escrito calificaciones; después, la reversión es de código y las tablas se quedan (se documenta en el procedimiento de la entrega).
 - Si `sync-registry` aborta: no se abre tráfico; se corrige el descriptor y se repite.
 
 ## 4. Tareas programadas y jobs
@@ -92,6 +92,8 @@ Límite conocido heredado (#597): con `calif` descontratado en un centro, sus ve
 
 Cada entrega con *endpoints* lleva su E2E real (HTTP con cookie de sesión y CSRF) ejecutado por `verificador`: `1.16-a` (configurar, abrir, calificar como docente, denegación de otra clase), `1.16-b` (cerrar, publicar, lectura como tutor legal antes y después), `1.17-a` (emisión y descarga desde el almacén, `CA-CALIF-064`), `1.16-d` y `1.17-b` de navegador. El S3 real del proveedor no se prueba en desarrollo (`ADR-076 §2.3`): se dice en el informe del paso.
 
+El E2E `CA-CALIF-001` de `1.16-a` se demostró rojo al romper la comprobación de clase de la escritura (`writableClass`: esperaba `404`) y al quitar `evaluacion.leer` al `docente` en la siembra (esperaba `200`, recibió `403`).
+
 ## 9. Despliegue de `1.16-a` (API, sin pantallas)
 
 Estado: implementado en la rama `feature/REQ-CALIF-001-calif-api`; **no está en `develop` ni desplegado**. Orden para cada centro, con la versión que lo contenga:
@@ -103,4 +105,4 @@ Estado: implementado en la rama `feature/REQ-CALIF-001-calif-api`; **no está en
 
 **Variables de entorno, colas y tareas programadas**: ninguna nueva. El diff de la rama no toca `compose.yaml` ni las plantillas de entorno, y no añade jobs ni tareas programadas.
 
-**Reversión**: desplegar la imagen anterior. No ejecutar `migrate:rollback` sin revisarlo antes: no he comprobado los `down()` de las cinco migraciones. Si un centro ya tiene calificaciones, las tablas se quedan.
+**Reversión**: desplegar la imagen anterior. No ejecutar `migrate:rollback` sin revisarlo antes: los `down()` de las migraciones de `calif` hacen `DROP TABLE` y borrarían las calificaciones. Si un centro ya tiene calificaciones, las tablas se quedan.

@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) sigue como propuesta del 2026-11-12. Los de `1.16-c` no se listan (`OPEN-CALIF-12`). No he comprobado esta tabla contra el código endpoint a endpoint en esta pasada.
+> **Estado**: los *endpoints* de `1.16-a` están **implementados en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) sigue como propuesta del 2026-11-12. Los de `1.16-c` no se listan (`OPEN-CALIF-12`). Las 16 operaciones de `1.16-a` coinciden entre las rutas y OpenAPI (revisión de documentación, 2026-12-22).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -69,7 +69,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 
 ### 2.2 Precisiones de implementación (`1.16-a`, T3b)
 
-- **Finalidad de la auditoría de lectura**: `gestion` para el personal y `consulta_familiar` cuando solo el ámbito `unidad_familiar` da acceso.
+- **Finalidad de la auditoría de lectura**: `gestion` para el personal y `consulta_familiar` cuando solo el ámbito `unidad_familiar` da acceso. Una rejilla con celdas de las dos bases (un docente que además es tutor legal) sigue dejando **una** fila, con `purpose` = `mixta` y `purposes` = `{gestion, consulta_familiar}` (celdas de cada una; una celda alcanzable como personal cuenta como `gestion`).
 - **`PUT …/grades`**: la respuesta lleva solo las matrículas enviadas, en su orden, y no es una consulta: no deja fila `read` (`CA-CALIF-018`). Una matrícula no enviada no se toca; un elemento sin `value`, `scale_value` ni `comment` la borra.
 - **Códigos añadidos a `§8`**: `calif.validation.grades_required`, `duplicate_enrollment`, `comment_invalid`. Un valor no decimal es `value_out_of_range`.
 - **Rejilla**: sin ninguna asignatura alcanzable, `404`; un `subject` no alcanzable devuelve listas vacías. Las filas son las matrículas activas hoy (fecha del centro) más las que tienen notas visibles (`RN-CALIF-37`).
@@ -127,7 +127,7 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`).
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` salvo estos, que **aún no existen** y llegan con su entrega: `1.16-b`, `already_closed`, `not_closed`, `missing_grades`, `unpublished_evaluations`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class` y `reason_required`; `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
 
 | Estado | Códigos |
 |--------|---------|
