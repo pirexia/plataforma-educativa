@@ -373,6 +373,9 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | lote C seguridad | security-reviewer (sonnet) | ronda 1 | 140759 | 14 | 1.1 | 10054 | sin Codex en la nube; solo Bajos |
 | lote C seguridad | doc-precheck | ronda 1 | 86984 | 8 | 0.7 | 10873 | sin Nemotron ni Copilot (nube): 0 ahorro |
 | lote C seguridad | doc-reviewer (sonnet) | ronda 1 | 98197 | 4 | 0.4 | 24549 | 1 Medio real (OPEN-CORE-71) |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
+| Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
