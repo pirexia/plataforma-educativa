@@ -1,0 +1,298 @@
+{
+  "app": {
+    "title": "Platform administration",
+    "skipToContent": "Skip to content"
+  },
+  "dataTable": {
+    "emptyMark": "—",
+    "emptyValue": "No value",
+    "scrollRegion": "Table \"{name}\": scroll horizontally with the arrow keys",
+    "search": {
+      "label": "Search",
+      "placeholder": "Search…"
+    },
+    "filters": {
+      "clear": "Clear filters",
+      "all": "All",
+      "yes": "Yes",
+      "no": "No",
+      "from": "From",
+      "to": "To",
+      "rangeInvalid": "The \"from\" date is later than the \"to\" date.",
+      "notApplied": "The filter was not applied: the list still shows the previous results.",
+      "triggerWithCount": "{label} ({count})",
+      "booleanTrigger": "{label}: {value}",
+      "entitySearch": "Search: {label}",
+      "entityPlaceholder": "Type to search",
+      "entityActive": "Filtered by: {name}",
+      "entityRemove": "Remove the \"{label}\" filter",
+      "entityLoading": "Loading…",
+      "entityUnknown": "Item not available",
+      "entityResults": "No results | One result | {count} results",
+      "entityError": "The search could not be completed. Please try again."
+    },
+    "columns": {
+      "menu": "Columns",
+      "label": "Visible columns",
+      "reset": "Reset columns"
+    },
+    "sort": {
+      "ascending": "{column}, sort ascending",
+      "descending": "{column}, sort descending",
+      "remove": "{column}, remove sorting",
+      "cardsTrigger": "Sort",
+      "cardsColumn": "Sort by",
+      "cardsDirection": "Direction",
+      "none": "Not sorted",
+      "directionAscending": "Ascending",
+      "directionDescending": "Descending"
+    },
+    "pagination": {
+      "ariaLabel": "Pagination",
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "last": "Last page",
+      "pageOf": "Page {page} of {lastPage}",
+      "total": "No results | {count} result | {count} results",
+      "perPage": "{count} per page",
+      "perPageLabel": "Rows per page"
+    },
+    "empty": {
+      "filteredTitle": "No results",
+      "filteredText": "No results match these filters."
+    },
+    "loadMore": {
+      "button": "Load more",
+      "loading": "Loading…",
+      "end": "There are no more rows.",
+      "cap": "You have loaded the maximum of {max} rows; narrow the filters or export."
+    },
+    "announce": {
+      "results": "No results | {count} result | {count} results",
+      "loaded": "No results | {count} row loaded | {count} rows loaded",
+      "more": "No more rows were loaded | {count} more row loaded | {count} more rows loaded",
+      "local": "{count} of {total} results | {count} of {total} result | {count} of {total} results"
+    },
+    "export": {
+      "button": "Export",
+      "searchActive": "Clear the search to export; the other filters are applied.",
+      "preparing": "Preparing export…",
+      "leaveWarning": "The export will keep being prepared, but if you leave this view you will not be able to download it from here.",
+      "download": "Download export",
+      "expiresAt": "Expires on {date}",
+      "timedOut": "The export is taking longer than expected.",
+      "checkAgain": "Check again",
+      "failed": "The export could not be generated.",
+      "errors": {
+        "core": {
+          "export": {
+            "generation_failed": "The export could not be generated. Please try again."
+          }
+        }
+      },
+      "expired": "The export has expired; request it again.",
+      "requestAgain": "Request again",
+      "requestError": "The export could not be requested.",
+      "statusError": "The export status could not be checked."
+    }
+  },
+  "shell": {
+    "states": {
+      "loading": "Loading…",
+      "empty": {
+        "shortcuts": {
+          "title": "No shortcuts",
+          "text": "You don’t have any shortcut available yet."
+        }
+      },
+      "error": {
+        "retry": "Retry",
+        "requestId": "Reference: {requestId}",
+        "offline": {
+          "title": "No connection",
+          "text": "We could not reach the server. Check your connection and try again."
+        },
+        "forbidden": {
+          "title": "No access",
+          "text": "You do not have permission to see this content."
+        },
+        "moduleDisabled": {
+          "title": "Module not available"
+        },
+        "notFound": {
+          "title": "Page not found",
+          "text": "The page you are looking for does not exist or has moved."
+        },
+        "tooManyRequests": {
+          "title": "Too many requests",
+          "text": "Try again in {seconds} seconds.",
+          "textUnknown": "Try again in a moment."
+        },
+        "unexpected": {
+          "title": "Unexpected error",
+          "text": "An unexpected error occurred. Please try again."
+        }
+      }
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "tenants": "Schools",
+    "tenantNew": "New school",
+    "signOut": "Sign out"
+  },
+  "roles": {
+    "soporte": "Support",
+    "operaciones": "Operations",
+    "comercial": "Sales",
+    "superadministrador": "Super administrator"
+  },
+  "fields": {
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordConfirmation": "Repeat the password",
+    "totp": "Verification code"
+  },
+  "errors": {
+    "network": "The server could not be reached. Check your connection and try again.",
+    "tooManyRequests": "Too many attempts. Please wait before trying again.",
+    "tooManyRequestsWithSeconds": "Too many attempts. Please try again in {seconds} seconds.",
+    "forbidden": "You do not have permission to perform this operation.",
+    "validation": "Please check the highlighted fields.",
+    "unexpected": "An unexpected error occurred. Please try again."
+  },
+  "activate": {
+    "title": "Activate your account",
+    "intro": "Choose your password. You will then need to sign in and set up the second factor.",
+    "submit": "Activate account",
+    "gone": "This link is no longer valid. Please ask for a new invitation.",
+    "toLogin": "Go to sign in"
+  },
+  "login": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "codeTitle": "Two-step verification",
+    "codeIntro": "Enter the six-digit code from your authenticator app.",
+    "verify": "Verify",
+    "back": "Back",
+    "invalidCredentials": "The email address or password is incorrect.",
+    "invalidCode": "The code is invalid or has expired. Wait for the next code or sign in again.",
+    "expired": "Your session has expired. Please sign in again.",
+    "activated": "Account activated. You can now sign in."
+  },
+  "enrol": {
+    "title": "Set up the second factor",
+    "intro": "Scan the QR code with your authenticator app and enter the code it shows.",
+    "qrLabel": "QR code for the authenticator app",
+    "manualKey": "If you cannot scan it, enter this key manually:",
+    "confirm": "Confirm",
+    "codesTitle": "Backup codes",
+    "codesWarning": "They are shown only this once. Keep them somewhere safe and do not share them with anyone.",
+    "codesSaved": "I have saved the codes"
+  },
+  "reauth": {
+    "title": "Confirm your identity",
+    "intro": "This is a sensitive operation. Enter your password and a verification code.",
+    "codeHint": "If you have just used a code, wait for the next one.",
+    "submit": "Confirm",
+    "invalid": "The password or code is incorrect."
+  },
+  "tenants": {
+    "title": "Schools",
+    "caption": "School inventory",
+    "new": "New school",
+    "empty": "There are no schools yet.",
+    "columns": {
+      "name": "Name",
+      "slug": "Identifier",
+      "status": "Status",
+      "provisioning": "Provisioning",
+      "createdAt": "Created"
+    },
+    "filters": {
+      "status": "Status",
+      "module": "Subscribed module",
+      "graceExpired": "Grace period expired"
+    },
+    "status": {
+      "en_alta": "Being set up",
+      "activo": "Active",
+      "suspendido": "Suspended",
+      "en_baja": "Being closed",
+      "eliminado": "Deleted"
+    },
+    "provisioning": {
+      "en_curso": "In progress",
+      "fallido": "Failed",
+      "completado": "Completed"
+    }
+  },
+  "tenantNew": {
+    "title": "New school",
+    "sections": {
+      "tenant": "School",
+      "settings": "Initial settings",
+      "administrator": "First school administrator"
+    },
+    "fields": {
+      "name": "School name",
+      "slug": "Identifier (subdomain)",
+      "reason": "Reason for the registration",
+      "defaultLocale": "Default language",
+      "activeLocales": "Active languages",
+      "timezone": "Time zone",
+      "currency": "Currency (three-letter code)",
+      "community": "Autonomous community",
+      "givenName": "Given name",
+      "familyName": "Family name"
+    },
+    "slugHint": "Lowercase letters, numbers and hyphens.",
+    "reasonHint": "It is kept in the platform action log.",
+    "choose": "Choose an option",
+    "submit": "Create school",
+    "submitting": "Creating…",
+    "reauthCancelled": "The school was not created: you needed to confirm your identity.",
+    "created": "School “{name}” created",
+    "provisioning": {
+      "en_curso": "Provisioning in progress…",
+      "fallido": "Provisioning failed. Please check it with operations.",
+      "completado": "Provisioning completed."
+    },
+    "checkAgain": "Check again",
+    "toList": "View the school inventory",
+    "another": "Register another school"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
+  }
+}

@@ -2,13 +2,13 @@ name: CI · E2E real (API)
 
 # E2E real contra la API real en una pila efímera del runner (issue #737, ADR-091,
 # docs/proceso/e2e-real-ci.md §3 y §12). E2E-CI-c2 y -c3: todas las suites (las siete de `e2e-real-api.sh`, `:prl` y `:alum`) repartidas en una
-# matriz de tres jobs paralelos (`alum`, `core` y `resto`; E2E-CI-c3), cada uno con su propia pila y su propio centro (nada compartido).
+# matriz de cuatro jobs paralelos (`alum`, `core` y `resto`, E2E-CI-c3; `backoffice`, 1.6f-a, OPEN-BO-UI-10 A), cada uno con su propia pila y su propio centro (nada compartido).
 #
 # Tres etapas lógicas (cambios, e2e-real en matriz y agregador), mismo patrón que ADR-089:
 #   cambios   -> decide con `git diff` si el cambio toca algo que el E2E real ejercita
 #                (sin filtro `paths:` en `on:`: un check requerido que no se dispara bloquea el PR
 #                para siempre, SYSADMIN.md §4, y sin acción de terceros, CLAUDE.md §1).
-#   e2e-real  -> matriz de tres jobs (`alum`, `core`, `resto`): cada uno levanta su pila de compose.yaml y ejecuta Playwright sin reintentos.
+#   e2e-real  -> matriz de cuatro jobs (`alum`, `core`, `resto`, `backoffice`): cada uno levanta su pila de compose.yaml y ejecuta Playwright sin reintentos.
 #   agregador -> «E2E real (API)», el único nombre que se marca como required check (a mano). `needs.e2e-real.result` de una
 #                matriz es `success` solo si TODOS los hijos lo son; con uno en `failure` o `cancelled` el resultado no es `success`.
 #
@@ -87,16 +87,26 @@ jobs:
             ordenes: "test:e2e:real:alum"
             solo: ""
             claves: "alum-http alum-browser"
+            directorio: apps/web
           # `core`: solo la suite `core` de `e2e-real-api.sh` (~151 s de Playwright), sola en su job (E2E-CI-c3).
           - grupo: core
             ordenes: "test:e2e:real"
             solo: "core"
             claves: "core"
+            directorio: apps/web
           # `resto`: las otras seis suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`) y `prl` (E2E-CI-c3).
           - grupo: resto
             ordenes: "test:e2e:real test:e2e:real:prl"
             solo: "acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
             claves: "acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl"
+            directorio: apps/web
+          # `backoffice`: la SPA de plataforma (apps/backoffice), contra la imagen de producción de su contenedor de estáticos.
+          # Sus tests esperados están en apps/backoffice/e2e-real-esperados.json.
+          - grupo: backoffice
+            ordenes: "test:e2e:real"
+            solo: ""
+            claves: "backoffice"
+            directorio: apps/backoffice
     env:
       GRUPO: ${{ matrix.grupo }}
       ORDENES: ${{ matrix.ordenes }}
@@ -126,11 +136,19 @@ jobs:
         with:
           node-version: "26"
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/backoffice/package-lock.json
 
       # Pasos separados para que el CI muestre cuánto tarda cada parte (el paso único tardó 61-257 s, E2E-CI-c1).
       - name: Dependencias del frontend
         working-directory: apps/web
+        run: npm ci
+
+      # La versión de Playwright es la misma que la de apps/web (el navegador instalado abajo sirve para las dos).
+      - name: Dependencias del backoffice
+        if: ${{ matrix.grupo == 'backoffice' }}
+        working-directory: apps/backoffice
         run: npm ci
 
       - name: Versión de Playwright (clave de la caché del navegador)
@@ -216,7 +234,7 @@ jobs:
           poner DB_PLATFORM_PASSWORD "$platform"
 
       - name: Resolver los nombres de los centros de prueba
-        run: echo "127.0.0.1 demo.plataforma.test demo2.plataforma.test" | sudo tee -a /etc/hosts
+        run: echo "127.0.0.1 demo.plataforma.test demo2.plataforma.test panel.plataforma-bo.test" | sudo tee -a /etc/hosts
 
       - name: Crear la red externa de compose
         run: docker network create plataforma-net
@@ -263,7 +281,7 @@ jobs:
       # Con E2E_INFORMES_DIR cada suite escribe `<clave>.json`, `playwright-report/<clave>/` y `test-results/<clave>/` (lib/e2e-informe.sh).
       - name: Playwright (E2E real, grupo de suites)
         id: playwright
-        working-directory: apps/web
+        working-directory: ${{ matrix.directorio }}
         run: |
           set -uo pipefail
           mkdir -p "$E2E_INFORMES_DIR"
@@ -282,7 +300,7 @@ jobs:
       # Un verde exige tests ejecutados: ningún `skipped` y no menos pasados que los esperados (apps/web/e2e/e2e-real-esperados.json).
       # Una suite sin informe es una suite no ejecutada: rojo. Se corre aunque Playwright haya fallado, para ver el estado de cada suite.
       - name: Comprobar que se ejecutaron los tests esperados
-        if: ${{ !cancelled() && steps.playwright.conclusion != 'skipped' }}
+        if: ${{ !cancelled() && matrix.grupo != 'backoffice' && steps.playwright.conclusion != 'skipped' }}
         working-directory: apps/web
         run: |
           set -uo pipefail
@@ -319,6 +337,14 @@ jobs:
             node scripts/e2e-real-verificar.mjs "$informe" "$clave" | tee -a "$GITHUB_STEP_SUMMARY" || rojo=1
           done
           exit "$rojo"
+
+      # Misma regla para el backoffice, con su fichero de esperados: sin informe, la suite no se ejecutó.
+      - name: Comprobar que se ejecutaron los tests esperados del backoffice
+        if: ${{ !cancelled() && matrix.grupo == 'backoffice' && steps.playwright.conclusion != 'skipped' }}
+        working-directory: apps/web
+        run: |
+          set -uo pipefail
+          node scripts/e2e-real-verificar.mjs "$E2E_INFORMES_DIR/backoffice.json" backoffice ../backoffice/e2e-real-esperados.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Capturas visuales (E2E-CI-e, docs/proceso/e2e-real-ci.md §9.13): solo `resto`, donde corre `acad-visual-capturas-real.spec.ts`.
       # Se escriben en `E2E_CAPTURAS_DIR`, fuera de `test-results` y de `playwright-report`, para que el artefacto de fallo no las arrastre.
@@ -413,6 +439,7 @@ jobs:
             ${{ runner.temp }}/e2e-informes
             apps/web/playwright-report
             apps/web/test-results
+            apps/backoffice/test-results
           if-no-files-found: ignore
           retention-days: 7
 

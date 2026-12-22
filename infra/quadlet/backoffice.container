@@ -1,0 +1,36 @@
+# SPA del backoffice (REQ-BO-007, interfaz.md §2.3, ADR-046 §4.1). Contenedor de estáticos con imagen propia (ADR-037); las
+# cabeceras de seguridad y la CSP van en su nginx.conf. Sin relación hacia la API (ADR-028).
+[Unit]
+Description=Backoffice — SPA estática de plataforma
+After=plataforma-network.service
+Wants=plataforma-network.service
+
+[Container]
+Image=ghcr.io/pirexia/plataforma-backoffice:__TAG__
+ContainerName=plataforma-backoffice
+Network=plataforma.network
+# Publicado SOLO en 127.0.0.1 para Traefik en red host (ver traefik.container).
+PublishPort=127.0.0.1:18081:80
+HealthCmd=curl -f http://localhost:80/ || exit 1
+HealthInterval=10s
+HealthTimeout=3s
+HealthRetries=10
+HealthStartPeriod=5s
+Notify=healthy
+
+# Regla sin espacios ni barra invertida (#701). Priority 5, menor que la 20 de plataforma-api-platform: /api/platform sigue
+# yendo a la API y todo lo demás del host de plataforma, aquí. El host de los centros usa HostRegexp, disjunto (RN-BO-49).
+Label=traefik.enable=true
+Label=traefik.http.routers.plataforma-backoffice.rule=Host(`__BACKOFFICE_HOST__`)&&PathPrefix(`/`)
+Label=traefik.http.routers.plataforma-backoffice.priority=5
+# ADR-046 §4.3: la SPA tampoco se sirve fuera de la lista blanca. Mismo middleware que plataforma-api-platform, definido aquí
+# con los MISMOS valores (Traefik fusiona definiciones idénticas): si api@ cae, la SPA no pierde el suyo y no responde 404.
+Label=traefik.http.routers.plataforma-backoffice.middlewares=platform-ipallowlist@docker
+Label=traefik.http.middlewares.platform-ipallowlist.ipallowlist.sourcerange=__BACKOFFICE_ALLOWED_IPS__
+Label=traefik.http.services.plataforma-backoffice.loadbalancer.server.port=80
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

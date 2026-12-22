@@ -106,7 +106,7 @@ Route::get('/tenants/{public_id}/admin-action-logs', [AdminActionLogsController:
 Route::get('/tenants', [TenantsController::class, 'index'])
     ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.leer'])->name('platform.tenants.index');
 Route::post('/tenants', [TenantsController::class, 'store'])
-    ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.crear', 'require-platform-reauthentication'])
+    ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.crear', 'require-platform-reauthentication', 'idempotent-platform:bo.tenants.store'])
     ->name('platform.tenants.store');
 Route::get('/tenants/{public_id}', [TenantsController::class, 'show'])
     ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.leer'])->name('platform.tenants.show');
@@ -117,7 +117,7 @@ Route::post('/tenants/{public_id}/transitions', [TenantsController::class, 'tran
 Route::get('/tenants/{public_id}/lifecycle-events', [TenantsController::class, 'lifecycleEvents'])
     ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.leer'])->name('platform.tenants.lifecycle-events.index');
 Route::post('/tenants/{public_id}/clone', [TenantsController::class, 'clone'])
-    ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.crear', 'require-platform-reauthentication'])
+    ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.crear', 'require-platform-reauthentication', 'idempotent-platform:bo.tenants.clone.store'])
     ->name('platform.tenants.clone.store');
 Route::post('/tenants/{public_id}/slug', [TenantsController::class, 'updateSlug'])
     ->middleware(['require-platform-mfa', 'require-platform-capability:tenant.actualizar', 'require-platform-reauthentication'])

@@ -12,6 +12,7 @@ seed/venv/
 /dist/
 /build/
 apps/web/dist/
+apps/backoffice/dist/
 apps/api/public/build/
 apps/api/public/hot
 apps/api/bootstrap/cache/*.php
@@ -105,6 +106,7 @@ marketing/build/
 
 # Informe de cobertura de Vitest (apps/web)
 apps/web/coverage/
+apps/backoffice/coverage/
 
 # Landing pública (ADR-072): artefacto de construcción
 apps/landing/dist/

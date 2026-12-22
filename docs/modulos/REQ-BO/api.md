@@ -81,7 +81,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 | `POST /auth/session/mfa` | — | Resuelve el desafío. Emite la sesión plena |
 | `DELETE /auth/session` | Identidad | Cierre de sesión |
 | `POST /auth/reauthenticate` | Identidad | Contraseña **y** segundo factor. Marca la sesión como reautenticada (§4) |
-| `GET /me` | Identidad | El administrador y sus roles. **Sin permiso, por identidad del portador**, igual que `GET /me` en `REQ-CORE` |
+| `GET /me` | Identidad | El administrador, sus roles y sus capacidades (`capabilities`, `OPEN-BO-UI-02` A, `1.6f-a`; unión desde `PlatformCapabilityMap`, solo en este recurso). **Sin permiso, por identidad del portador**, igual que `GET /me` en `REQ-CORE` |
 | `POST /mfa/factors` · `POST /mfa/factors/{public_id}/confirm` · `GET /mfa/recovery-codes` | Identidad | Alta y confirmación del segundo factor. Únicos endpoints alcanzables sin factor confirmado |
 | `POST /admin-invitation-redemptions` | — | **Añadido por el issue [#173](https://github.com/pirexia/plataforma-educativa/issues/173)**: `CreateAdminCommand` no emitía ninguna invitación pese a documentarlo, dejando el chasis inutilizable de extremo a extremo. Anónimo, autorizado por posesión del token — mismo criterio que `POST /api/v1/auth/invitation-redemptions` de `REQ-AUTH`. Fija la contraseña; **no** abre sesión (mismo criterio que `RN-AUTH-21`). `410` si el token no es válido, caducado, revocado o ya canjeado. **No existe todavía un `CA-BO` numerado para este endpoint** — hueco real de la especificación detectado al resolver el issue, pendiente de que `funcional.md` lo incorpore |
 
@@ -885,6 +885,8 @@ Las **veintiséis** —diecinueve del chasis, del ciclo de vida y de los módulo
 ## 6. Idempotencia (`ADR-038 §8.1`)
 
 **Obligatoria** en: `POST /tenants` (envía la invitación del primer administrador **y** ejecuta un proceso por lotes: criterios 2 y 3), `POST /tenants/{id}/clone` (criterio 3) y `POST /module-rollouts` (criterios 2 y 3).
+
+Las tres usan el *middleware* `idempotent-platform`, declarado **después** de la reautenticación (un `403` de reautenticación no consume la clave). La huella que se compara incluye el cuerpo y los parámetros de la ruta: la misma clave sobre el clon de **otro** centro de origen responde `409`, nunca reproduce la respuesta del primero (`#902`). Falta de clave o clave que no es un ULID: `400`.
 
 **No obligatoria** en `PUT /tenants/{id}/modules/{code}`: el índice único `(tenant_id, module_code) WHERE deleted_at IS NULL` **existe ya** (verificado, `datos.md §7.5`) y hace la operación naturalmente idempotente, y `ADR-038 §8.1` dice explícitamente que la idempotencia se pone donde falta protección, no donde queda bonita. **Y lo es de verdad, no sólo en la fila**: `RN-BO-69` extiende la idempotencia al efecto completo —reenviar el mismo cuerpo no reescribe `enabled_at`, **ni `reason`**, no emite evento, no invalida caché y no audita—, que es lo que hace que un reintento no produzca un segundo aviso al centro en 1.19.
 

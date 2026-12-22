@@ -96,6 +96,21 @@ final class PlatformCapabilityMap
     ];
 
     /**
+     * `GET /me` (`OPEN-BO-UI-02` A, `REQ-BO-007`): unión de capacidades de los roles, sin repetidos y en el orden del
+     * `enum`. Solo sirve para que la SPA muestre u oculte; la autorización sigue en cada *endpoint* (`INV-002`).
+     *
+     * @param  list<PlatformRole>  $roles
+     * @return list<string>
+     */
+    public static function capabilitiesFor(array $roles): array
+    {
+        return array_values(array_map(
+            fn (PlatformCapability $capability): string => $capability->value,
+            array_filter(PlatformCapability::cases(), fn (PlatformCapability $capability): bool => self::grants($roles, $capability)),
+        ));
+    }
+
+    /**
      * @param  list<PlatformRole>  $roles
      */
     public static function grants(array $roles, PlatformCapability $capability): bool

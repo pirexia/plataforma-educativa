@@ -103,7 +103,7 @@ echo "  $SYSTEMCTL start postgres.service redis.service"
 # usar "restart" y comprobar el resultado antes de seguir.
 echo "  $SYSTEMCTL restart plataforma-migrate.service   # restart y no start: la unidad (oneshot + RemainAfterExit) queda activa y start no migra"
 echo "  $SYSTEMCTL show plataforma-migrate.service -p Result --value   # debe ser 'success' antes de seguir"
-echo "  $SYSTEMCTL start api@1.service web.service traefik.service"
+echo "  $SYSTEMCTL start api@1.service web.service backoffice.service traefik.service"
 # Worker de colas (issue #128): sin él, los trabajos de cola (correos de
 # MFA, invitaciones, restablecimiento de contraseña, exportaciones) quedan
 # en la tabla `jobs` sin procesar. Lee su propio fichero de entorno,

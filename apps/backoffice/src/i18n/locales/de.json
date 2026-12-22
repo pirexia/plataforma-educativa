@@ -1,0 +1,298 @@
+{
+  "app": {
+    "title": "Plattformverwaltung",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "dataTable": {
+    "emptyMark": "—",
+    "emptyValue": "Kein Wert",
+    "scrollRegion": "Tabelle „{name}“: mit den Pfeiltasten horizontal scrollen",
+    "search": {
+      "label": "Suchen",
+      "placeholder": "Suchen…"
+    },
+    "filters": {
+      "clear": "Filter zurücksetzen",
+      "all": "Alle",
+      "yes": "Ja",
+      "no": "Nein",
+      "from": "Von",
+      "to": "Bis",
+      "rangeInvalid": "Das Datum „von“ liegt nach dem Datum „bis“.",
+      "notApplied": "Der Filter wurde nicht angewendet: Die Liste zeigt weiterhin die vorherigen Ergebnisse.",
+      "triggerWithCount": "{label} ({count})",
+      "booleanTrigger": "{label}: {value}",
+      "entitySearch": "Suchen: {label}",
+      "entityPlaceholder": "Zum Suchen eingeben",
+      "entityActive": "Gefiltert nach: {name}",
+      "entityRemove": "Filter „{label}“ entfernen",
+      "entityLoading": "Wird geladen …",
+      "entityUnknown": "Eintrag nicht verfügbar",
+      "entityResults": "Keine Ergebnisse | Ein Ergebnis | {count} Ergebnisse",
+      "entityError": "Die Suche konnte nicht durchgeführt werden. Bitte versuchen Sie es erneut."
+    },
+    "columns": {
+      "menu": "Spalten",
+      "label": "Sichtbare Spalten",
+      "reset": "Spalten zurücksetzen"
+    },
+    "sort": {
+      "ascending": "{column}, aufsteigend sortieren",
+      "descending": "{column}, absteigend sortieren",
+      "remove": "{column}, Sortierung entfernen",
+      "cardsTrigger": "Sortieren",
+      "cardsColumn": "Sortieren nach",
+      "cardsDirection": "Richtung",
+      "none": "Nicht sortiert",
+      "directionAscending": "Aufsteigend",
+      "directionDescending": "Absteigend"
+    },
+    "pagination": {
+      "ariaLabel": "Seitennavigation",
+      "first": "Erste Seite",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "last": "Letzte Seite",
+      "pageOf": "Seite {page} von {lastPage}",
+      "total": "Keine Ergebnisse | {count} Ergebnis | {count} Ergebnisse",
+      "perPage": "{count} pro Seite",
+      "perPageLabel": "Zeilen pro Seite"
+    },
+    "empty": {
+      "filteredTitle": "Keine Ergebnisse",
+      "filteredText": "Keine Ergebnisse für diese Filter."
+    },
+    "loadMore": {
+      "button": "Mehr laden",
+      "loading": "Wird geladen…",
+      "end": "Es gibt keine weiteren Zeilen.",
+      "cap": "Sie haben die maximale Anzahl von {max} Zeilen geladen; grenzen Sie die Filter ein oder exportieren Sie."
+    },
+    "announce": {
+      "results": "Keine Ergebnisse | {count} Ergebnis | {count} Ergebnisse",
+      "loaded": "Keine Ergebnisse | {count} Zeile geladen | {count} Zeilen geladen",
+      "more": "Keine weiteren Zeilen geladen | {count} weitere Zeile geladen | {count} weitere Zeilen geladen",
+      "local": "{count} von {total} Ergebnissen | {count} von {total} Ergebnis | {count} von {total} Ergebnissen"
+    },
+    "export": {
+      "button": "Exportieren",
+      "searchActive": "Löschen Sie die Suche, um zu exportieren; die übrigen Filter werden angewendet.",
+      "preparing": "Export wird vorbereitet…",
+      "leaveWarning": "Der Export wird weiter vorbereitet, aber wenn Sie diese Ansicht verlassen, können Sie ihn von hier aus nicht mehr herunterladen.",
+      "download": "Export herunterladen",
+      "expiresAt": "Läuft ab am {date}",
+      "timedOut": "Der Export dauert länger als erwartet.",
+      "checkAgain": "Erneut prüfen",
+      "failed": "Der Export konnte nicht erstellt werden.",
+      "errors": {
+        "core": {
+          "export": {
+            "generation_failed": "Der Export konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+          }
+        }
+      },
+      "expired": "Der Export ist abgelaufen; fordern Sie ihn erneut an.",
+      "requestAgain": "Erneut anfordern",
+      "requestError": "Der Export konnte nicht angefordert werden.",
+      "statusError": "Der Status des Exports konnte nicht geprüft werden."
+    }
+  },
+  "shell": {
+    "states": {
+      "loading": "Wird geladen…",
+      "empty": {
+        "shortcuts": {
+          "title": "Keine Verknüpfungen",
+          "text": "Du hast noch keine verfügbare Verknüpfung."
+        }
+      },
+      "error": {
+        "retry": "Erneut versuchen",
+        "requestId": "Referenz: {requestId}",
+        "offline": {
+          "title": "Keine Verbindung",
+          "text": "Der Server konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+        },
+        "forbidden": {
+          "title": "Kein Zugriff",
+          "text": "Du hast keine Berechtigung, diesen Inhalt zu sehen."
+        },
+        "moduleDisabled": {
+          "title": "Modul nicht verfügbar"
+        },
+        "notFound": {
+          "title": "Seite nicht gefunden",
+          "text": "Die gesuchte Seite existiert nicht mehr oder wurde verschoben."
+        },
+        "tooManyRequests": {
+          "title": "Zu viele Anfragen",
+          "text": "Versuche es in {seconds} Sekunden erneut.",
+          "textUnknown": "Versuche es in Kürze erneut."
+        },
+        "unexpected": {
+          "title": "Unerwarteter Fehler",
+          "text": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es erneut."
+        }
+      }
+    }
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "tenants": "Schulen",
+    "tenantNew": "Schule anlegen",
+    "signOut": "Abmelden"
+  },
+  "roles": {
+    "soporte": "Support",
+    "operaciones": "Betrieb",
+    "comercial": "Vertrieb",
+    "superadministrador": "Superadministrator"
+  },
+  "fields": {
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "newPassword": "Neues Passwort",
+    "passwordConfirmation": "Passwort wiederholen",
+    "totp": "Bestätigungscode"
+  },
+  "errors": {
+    "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "tooManyRequests": "Zu viele Versuche. Bitte warten Sie, bevor Sie es erneut versuchen.",
+    "tooManyRequestsWithSeconds": "Zu viele Versuche. Bitte versuchen Sie es in {seconds} Sekunden erneut.",
+    "forbidden": "Sie haben keine Berechtigung für diesen Vorgang.",
+    "validation": "Bitte prüfen Sie die markierten Felder.",
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+  },
+  "activate": {
+    "title": "Konto aktivieren",
+    "intro": "Wählen Sie Ihr Passwort. Anschließend müssen Sie sich anmelden und den zweiten Faktor einrichten.",
+    "submit": "Konto aktivieren",
+    "gone": "Dieser Link ist nicht mehr gültig. Bitte fordern Sie eine neue Einladung an.",
+    "toLogin": "Zur Anmeldung"
+  },
+  "login": {
+    "title": "Anmelden",
+    "submit": "Anmelden",
+    "codeTitle": "Bestätigung in zwei Schritten",
+    "codeIntro": "Geben Sie den sechsstelligen Code aus Ihrer Authentifizierungs-App ein.",
+    "verify": "Bestätigen",
+    "back": "Zurück",
+    "invalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
+    "invalidCode": "Der Code ist ungültig oder abgelaufen. Warten Sie auf den nächsten Code oder melden Sie sich erneut an.",
+    "expired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "activated": "Konto aktiviert. Sie können sich jetzt anmelden."
+  },
+  "enrol": {
+    "title": "Zweiten Faktor einrichten",
+    "intro": "Scannen Sie den QR-Code mit Ihrer Authentifizierungs-App und geben Sie den angezeigten Code ein.",
+    "qrLabel": "QR-Code für die Authentifizierungs-App",
+    "manualKey": "Falls Sie ihn nicht scannen können, geben Sie diesen Schlüssel manuell ein:",
+    "confirm": "Bestätigen",
+    "codesTitle": "Wiederherstellungscodes",
+    "codesWarning": "Sie werden nur dieses eine Mal angezeigt. Bewahren Sie sie sicher auf und geben Sie sie an niemanden weiter.",
+    "codesSaved": "Ich habe die Codes gespeichert"
+  },
+  "reauth": {
+    "title": "Bestätigen Sie Ihre Identität",
+    "intro": "Dies ist ein sensibler Vorgang. Geben Sie Ihr Passwort und einen Bestätigungscode ein.",
+    "codeHint": "Falls Sie gerade einen Code verwendet haben, warten Sie auf den nächsten.",
+    "submit": "Bestätigen",
+    "invalid": "Passwort oder Code ist falsch."
+  },
+  "tenants": {
+    "title": "Schulen",
+    "caption": "Schulverzeichnis",
+    "new": "Schule anlegen",
+    "empty": "Es gibt noch keine Schulen.",
+    "columns": {
+      "name": "Name",
+      "slug": "Kennung",
+      "status": "Status",
+      "provisioning": "Bereitstellung",
+      "createdAt": "Angelegt am"
+    },
+    "filters": {
+      "status": "Status",
+      "module": "Gebuchtes Modul",
+      "graceExpired": "Kulanzfrist abgelaufen"
+    },
+    "status": {
+      "en_alta": "In Einrichtung",
+      "activo": "Aktiv",
+      "suspendido": "Gesperrt",
+      "en_baja": "In Kündigung",
+      "eliminado": "Gelöscht"
+    },
+    "provisioning": {
+      "en_curso": "Läuft",
+      "fallido": "Fehlgeschlagen",
+      "completado": "Abgeschlossen"
+    }
+  },
+  "tenantNew": {
+    "title": "Schule anlegen",
+    "sections": {
+      "tenant": "Schule",
+      "settings": "Grundeinstellungen",
+      "administrator": "Erste Schuladministration"
+    },
+    "fields": {
+      "name": "Name der Schule",
+      "slug": "Kennung (Subdomain)",
+      "reason": "Grund für die Anlage",
+      "defaultLocale": "Standardsprache",
+      "activeLocales": "Aktive Sprachen",
+      "timezone": "Zeitzone",
+      "currency": "Währung (Code mit drei Buchstaben)",
+      "community": "Autonome Gemeinschaft",
+      "givenName": "Vorname",
+      "familyName": "Nachname"
+    },
+    "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
+    "reasonHint": "Wird im Aktionsprotokoll der Plattform gespeichert.",
+    "choose": "Option wählen",
+    "submit": "Schule anlegen",
+    "submitting": "Wird angelegt…",
+    "reauthCancelled": "Die Schule wurde nicht angelegt: Sie mussten Ihre Identität bestätigen.",
+    "created": "Schule „{name}“ angelegt",
+    "provisioning": {
+      "en_curso": "Bereitstellung läuft…",
+      "fallido": "Die Bereitstellung ist fehlgeschlagen. Bitte prüfen Sie sie mit dem Betrieb.",
+      "completado": "Bereitstellung abgeschlossen."
+    },
+    "checkAgain": "Erneut prüfen",
+    "toList": "Zum Schulverzeichnis",
+    "another": "Weitere Schule anlegen"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
+  }
+}
