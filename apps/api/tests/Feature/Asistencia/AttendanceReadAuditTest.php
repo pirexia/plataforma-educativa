@@ -8,7 +8,7 @@ use Tests\Support\AlumTestHelpers as Alum;
 use Tests\Support\AsistenciaTestHelpers as Att;
 use Tests\Support\FamUnitTestHelpers as Fam;
 
-// REQ-ACAD-003, asistencia.md §3.7 y §11.2 (decisión del usuario del 2026-12-22), RN-ACAD-194 a -196, CA-ACAD-201 a -207, INV-003,
+// REQ-ACAD-003, asistencia.md §3.7 y §11.2 (decisión del usuario del 2026-12-22), RN-ACAD-194 a -196, CA-ACAD-201 a -207, -209 y -210, INV-003,
 // INV-008, INV-015: toda respuesta con marcas de asistencia, o recuentos derivados de ellas, deja filas `read` sin valores antes de salir.
 
 afterEach(function (): void {
