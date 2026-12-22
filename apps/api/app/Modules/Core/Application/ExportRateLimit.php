@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Issue #296 (`INV-012`): cada petición de `POST /users/exports` y `POST /audit-logs/exports` cuenta filas y encola un
- * trabajo. Límite por centro y usuario, un cubo por exportación, contando todos los intentos (también los rechazados).
+ * trabajo. Límite por centro y usuario, un cubo por exportación, contando las peticiones que llegan al
+ * controlador con permiso (en `/users/exports`, además, ya validadas).
  * Límite en `config/core.php` (`export_rate_limit`). Al agotarse: `429 too-many-requests` con `Retry-After` y el texto
  * `core.errors.export_rate_limited` en el idioma de la petición.
  */

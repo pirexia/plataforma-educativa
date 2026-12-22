@@ -846,7 +846,7 @@ Todos son aditivos en el sentido de `ADR-038 §7`: un cliente que envíe un solo
 }
 ```
 
-- **Implementado en `1.9d`.** Los valores del ejemplo son ilustrativos: los reales los fija el código (`App\Modules\Core\Domain\AuditCatalog`, que usan también el filtro y la validación de `GET /audit-logs`). Cada módulo declara sus alias al arrancar, junto a su *morph map*, en `App\Support\Audit\AuditTypeRegistry` (issues #490 y #318): `modules` contiene `acad`, `alum`, `asistencia`, `auth`, `core`, `curso`, `fam_unit` y `prl`; `academic_year` pertenece a `curso` y `permission_role` a `core`. Sale del catálogo declarado en código (`ModuleCatalog`, *morph map* y vocabularios del `CHECK`), no de consultar `audit_logs`: sin coste por volumen y sin revelar qué entidades tienen registros.
+- **Implementado en `1.9d`.** Los valores del ejemplo son ilustrativos: los reales los fija el código (`App\Modules\Core\Domain\AuditCatalog`, que usan también el filtro y la validación de `GET /audit-logs`). Cada módulo declara sus alias al arrancar, junto a su *morph map*, en `App\Support\Audit\AuditTypeRegistry` (issues #490 y #318): `modules` contiene `acad`, `alum`, `asistencia`, `auth`, `calif`, `core`, `curso`, `fam_unit` y `prl`; `academic_year` pertenece a `curso` y `permission_role` a `core`. Sale del catálogo declarado en código (`ModuleCatalog`, *morph map* y vocabularios del `CHECK`), no de consultar `audit_logs`: sin coste por volumen y sin revelar qué entidades tienen registros.
 - **Errores**: 401, 403.
 
 ### 14.5 Lo que 1.9b consume sin cambiar
