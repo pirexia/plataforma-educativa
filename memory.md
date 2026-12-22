@@ -55,7 +55,7 @@
 
 **Otros pendientes sin fecha**:
 - `decode-uri-component` (alerta 69): resuelta el 2026-12-10 (PR #860, `cd8e4fb`) con `override` a 0.5.1 en `apps/web` (la 0.5.1 es solo ESM; el único consumidor, `source-map-resolve` de `stylus`, no se usa en el proyecto). Retirar el `override` cuando `stylus`/`shadcn-vue` dejen de depender de él (#430, #144).
-- `0.10g-a` (Trivy de imágenes), tras decidir `OPEN-090-13` a `-19`.
+- `0.10g-a` (Trivy de imágenes): `OPEN-090-13` a `-19` resueltas el 2026-12-22 (`ADR-090`, anexo `§6.2`); listo para especificar e implementar. `.trivyignore` conserva una entrada caducada y sobrante, y #734 se puede cerrar (#144 sigue abierto mientras exista el `override`).
 - Desplegar `develop` en staging (hecho el 2026-12-12 hasta `c961fca`; falta `1.14d-a`): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`; se accede con `ssh -i ~/.ssh/staging_ed25519 -o IdentitiesOnly=yes deploy@panel.adagiox.eu` (certificado de pruebas; `panel` solo responde en `/api/platform`).
 - #844 (2026-12-08): resuelto con `overrides` de npm: `glob` 14.0.6 en `apps/web` y `apps/landing`; `minimatch` 11.0.11 solo en `apps/web` (la 11.0.9 recibió una alerta baja el 2026-12-08). Retirarlos cuando los paquetes padre pidan versiones corregidas. Quedan 8 altas de `npm audit` en `apps/web` (`decode-uri-component`, `zod`; ya existían, #366).
 - Renovate (cierre 2026-12-08): ningún PR abierto. #840, #841 y #843 (Dependabot) mezclados el 2026-12-07.
