@@ -5,14 +5,14 @@ description: Qué modelo (Opus, Sonnet, Haiku) y qué agente usar para cada tare
 
 # Asignación de modelos y agentes
 
-Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de diseño (`CLAUDE.md §2`, «Ahorro de cuota»). Esta skill es la fuente de la asignación; las definiciones de `.claude/agents/*.md` son la fuente de lo que cada agente *hace* y *no puede hacer*. Si una contradice a la otra, es un fallo de documentación: corrígelo en el mismo PR.
+Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de diseño (skill `ahorro-de-cuota`). Esta skill es la fuente de la asignación; las definiciones de `.claude/agents/*.md` son la fuente de lo que cada agente *hace* y *no puede hacer*. Si una contradice a la otra, es un fallo de documentación: corrígelo en el mismo PR.
 
-## Reglas que no dependen de esta skill (siguen también en `CLAUDE.md §2`)
+## Reglas duras
 
 1. **La sesión orquestadora es siempre Sonnet** (`.claude/settings.json`). Opus solo lo usan `architect` y `spec-writer` como agentes con su propio modelo; no se cambia el modelo de la sesión a Opus para orquestar. Al arrancar, comprueba el modelo activo: si no es Sonnet, `/model sonnet` antes de nada. Causa conocida de arrancar en Opus: `model` en `~/.claude/settings.json` y las sesiones iniciadas desde la app (Remote Control), que no leen `.claude/settings.json` del proyecto.
    Un subagente con nombre usa **el modelo de su definición**: al lanzarlo no se pasa `model` salvo orden explícita del usuario o la excepción de la regla 3 (sin cuota de Codex).
 2. Los agentes declaran el modelo con alias (`haiku`, `sonnet`, `opus`), **nunca con un ID de versión**.
-3. `security-reviewer`, `db-reviewer` y `doc-reviewer` corren en **Haiku** por decisión del usuario (2026-12-15; piloto vigilado en `docs/metricas-agentes.md`). **Codex sigue siendo la revisión independiente** (`ADR-069`) y no se sustituye. Si la calidad de sus hallazgos cae, vuelven a Sonnet.
+3. `security-reviewer`, `db-reviewer` y `doc-reviewer` corren en **Haiku** por decisión del usuario (2026-12-15, contra el criterio de la sesión: un revisor menos capaz puede pasar por alto un hallazgo; piloto vigilado en `docs/metricas-agentes.md`). **Codex sigue siendo la revisión independiente** (`ADR-069`) y no se sustituye. Si la calidad de sus hallazgos cae, vuelven a Sonnet sin más.
    **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15): si Codex no está disponible (sin cuota, error o no se lanza), la sesión lanza `security-reviewer`, `db-reviewer` y `doc-reviewer` con `model: sonnet` explícito, porque Haiku sin la segunda revisión independiente no basta. Es la única excepción a no pasar `model` al lanzar un subagente.
 4. Un subagente no lanza subagentes: quien encadena `implementer` → `traductor` → `verificador` → revisores es la sesión orquestadora.
 
@@ -36,7 +36,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 | `renovate-triage` | Haiku | Inventario de PR de Renovate y Dependabot (CI, obsoleto, `security`) para el cierre de sesión; no mezcla ni comenta |
 | `verificador` | Haiku | Ejecuta suite, linters y E2E real y devuelve el resultado literal; no corrige ni diagnostica |
 | `traductor` | Haiku | Completa en/de/fr a partir de es-ES, incluidos los textos legales, que lista para avisar al usuario (`ADR-097`) |
-| `doc-precheck` | Haiku | Pasada mecánica previa a `doc-reviewer` (existencia, formato de commits, enlaces rotos, paridad de claves de idioma); no lo sustituye en la primera ronda (sí en la segunda, skill `ahorro-de-cuota`, punto 8; resumen en `CLAUDE.md §2`) |
+| `doc-precheck` | Haiku | Pasada mecánica previa a `doc-reviewer` (existencia, formato de commits, enlaces rotos, paridad de claves de idioma); no lo sustituye en la primera ronda (sí en la segunda, skill `ahorro-de-cuota`, punto 8) |
 | `janitor` | Haiku | `.gitignore`, formateo, commits rutinarios, issues ya clasificados, PR, ramas, `CHANGELOG.md`, correcciones textuales de documentación con hallazgo cerrado, filas de `docs/metricas-agentes.md`, retirada de *worktrees* mezclados |
 
 > **Fuera de la cuota de Claude (`ADR-093`).** `infra/tools/nemotron-ask` (Nemotron, NVIDIA, gratuito) lee y resume ficheros y logs largos, tría fallos de CI o E2E y redacta borradores, siempre como pista que la sesión verifica. `explorer`, `triage-ci` y `doc-precheck` lo consultan primero por su cuenta. Protocolo: skill `consulta-nemotron`. Si Nemotron no sirve, `infra/tools/copilot-ask` (Copilot Free, `ADR-095`, con reserva de cuota para el usuario). Ninguno de los dos escribe código ni sustituye a ningún agente de esta tabla.
@@ -54,8 +54,6 @@ Orden de preferencia para lectura y comprobación, de menos a más cuota de Clau
 1. `infra/tools/nemotron-ask` o `copilot-ask` (fuera de la cuota; skill `consulta-nemotron`).
 2. **Haiku**: `explorer` (buscar, resumir), `triage-ci` (logs), `renovate-triage` (dependencias), `verificador` (ejecutar), `doc-precheck` (mecánico), `traductor` (claves de idioma), `janitor` (trámites).
 3. Sonnet solo si hay que juzgar o escribir código.
-
-No bajan a Haiku: código de negocio, tests (`INV-015`), migraciones, permisos, aislamiento de tenant ni auditoría. Los tres revisores obligatorios corren en Haiku como piloto (regla 3).
 
 ## Cómo decidir una tarea nueva (o si una puede bajar de modelo)
 

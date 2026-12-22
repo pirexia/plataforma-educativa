@@ -19,7 +19,7 @@
 
 ## Trabajo en curso
 
-**Auditoría de instrucciones de Claude (2026-12-22, rama `chore/auditoria-instrucciones-claude`)**: contradicciones y datos caducados corregidos en `CLAUDE.md` 2.27.0, agentes y skills. Decisión del usuario: los textos legales los traducen `implementer` y `traductor`, con aviso siempre (`ADR-097`). Abierto #939. Pendiente de decidir: unificar `CLAUDE.md §2` con `ahorro-de-cuota`, que ahora se cargan siempre los dos.
+**Auditoría de instrucciones de Claude (2026-12-22)**: PR #941 mezclado (`b8022ce`): `ADR-097` y datos caducados. Segundo PR desde `chore/espera-ci-test-writer-contexto`: #942 (`espera-ci`), #939 (`test-writer` sin *worktree*) y `CLAUDE.md §2` sin duplicar las dos skills importadas (fuente única: las skills). `ADR-077` y `ADR-081` (`PROPUESTA`) piden traducción humana: se resuelve al decidirlos.
 
 **`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
