@@ -19,7 +19,7 @@
 
 **Proceso (2026-12-16)**: `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron, con Copilot de reserva (`ADR-093`, `ADR-095`). **Pendiente para la sesión**: anotar cada consulta en `docs/metricas-agentes.md` («Piloto: uso de Nemotron y Copilot», que dice cómo medirlo) y decidir el piloto el 2026-12-28. El CI · API de `develop` salió rojo en `7c73be4` (solo documentación) por dos tests intermitentes: #535 y el de `DoorApiTest` (#889).
 
-**`ADR-084` (2026-12-22)**: redactado, en `PROPUESTA` (rama `claude/project-thread-wtzq9z`); decide el usuario `OPEN-084-01` a `-03`. Al aceptarlo, corregir `asistencia.md §10` (quitar las 18 h, borrar la cola a los 14 días, `401` conserva la cola, nueva partición `1.13-c1`/`-c2`) y `PLAN-IMPLEMENTACION.md`.
+**`ADR-084` (2026-12-22)**: ACEPTADO (`OPEN-084-01` B: construir antes del primer centro con datos reales, no ahora; `-02` A: nombres de hoy visibles sin sesión; `-03` A: Andres prueba en iPhone y Android con certificado válido en staging). `1.13-c` = `-c1` + `-c2`.
 
 **Auditoría de lectura de asistencia (2026-12-22, decisión del usuario, sustituye a la confirmación del 2026-12-16 de no auditar)**: toda consulta de marcas o recuentos deja fila `read` (`asistencia.md §3.7`, `RN-ACAD-194` a `-196`). Listados: solo pases con marcas; sin cupo de lectura. Rama `claude/project-thread-c0ntsj`. E2E HTTP real verde, y rojo con la función rota. Para no competir por la base de pruebas con otro hilo, sirve un pod efímero propio (Postgres en `tmpfs`, Redis y API) con el *worktree* montado y `vendor` como `:O`.
 

@@ -5,7 +5,7 @@
 | Código | `REQ-ACAD-003` (`docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md §5.4`), con `RMOB-COM-001` (`§14.3`) en lo que toca al paso de lista sin conexión |
 | Prioridad | MUST |
 | Fase | 1 · paso **`1.13`** del plan, partido en **`1.13-a`** (a su vez **`1.13-a1`** y **`1.13-a2`**), **`1.13-b`** y **`1.13-c`** (§12) |
-| Estado | **APROBADO `1.13-a` y `1.13-b`** (2026-11-14, el usuario); **IMPLEMENTADAS `1.13-a` (2026-12-15) y `1.13-b` (2026-12-16)**; **`1.13-c` PARADO** hasta escribir y aceptar `ADR-084` (aplazado). `OPEN-ACAD-45`, `-46`, `-47` y `-52` decididas; `OPEN-ACAD-56` = A **sujeta a la revisión de `architect` y `security-reviewer` antes de `1.13-a`**; no bloqueantes con su recomendación. **Condición antes de datos reales**: validación jurídica de `OPEN-ACAD-47` y `-57` (retención) |
+| Estado | **APROBADO `1.13-a` y `1.13-b`** (2026-11-14, el usuario); **IMPLEMENTADAS `1.13-a` (2026-12-15) y `1.13-b` (2026-12-16)**; `1.13-c` con `ADR-084` **ACEPTADO** (2026-12-22): se construye antes del primer centro con datos reales. `OPEN-ACAD-45`, `-46`, `-47` y `-52` decididas; `OPEN-ACAD-56` = A **sujeta a la revisión de `architect` y `security-reviewer` antes de `1.13-a`**; no bloqueantes con su recomendación. **Condición antes de datos reales**: validación jurídica de `OPEN-ACAD-47` y `-57` (retención) |
 | Clasificación del paso | **crítico** en las tres entregas (§11) |
 
 | Depende de | Documento: `CORE` (`§5.4`). Real: `curso`, `acad`, `alum` y, en `1.13-b`, `fam_unit` (§8.1). **El módulo que la aloja está sin decidir** (`OPEN-ACAD-45`, bloqueante) |
@@ -570,7 +570,7 @@ Todo literal en `lang/{es,en,de,fr}/<código>.php` y `apps/web/src/modules/<mód
 
 ## 10. Paso de lista sin conexión: decisión de arquitectura (borrador de ADR)
 
-> **Esta sección es una propuesta, no una decisión.** Introduce (o extiende, §10.9) el *service worker* del producto, el primer almacenamiento de datos personales de menores en el dispositivo y, según la opción, una dependencia nueva. Es una decisión estructural que `CLAUDE.md §6.3` manda fijar en un ADR: **`ADR-084`** (número asignado por la orquestadora, §10.9). `1.13-c` no se implementa hasta que `ADR-084` esté aceptado.
+> **Esta sección fue el borrador de `ADR-084`, ACEPTADO el 2026-12-22.** Donde difieran, **manda el ADR**. `1.13-c` se construye antes del primer centro con datos reales.
 
 ### 10.1 Contexto y restricciones
 
@@ -603,20 +603,20 @@ Lo que hace difícil el problema: (1) cuando el docente recupera cobertura, **su
 | Dato | Para qué | Caducidad propuesta |
 |------|----------|---------------------|
 | Armazón de la aplicación (sin datos) | Abrir sin red | Hasta la siguiente versión |
-| **Hoja del día** del usuario (sesiones, grupos, y por alumno **nombre y `public_id` de matrícula**; `RN-ACAD-162`) con la versión de cada pase existente | Pasar lista sin red | **Solo la fecha de hoy**; se borra al acabar el día (zona del centro) o a las **18 horas** de descargarse, lo que ocurra antes; y siempre al cerrar sesión |
-| **Cola de salida**: pases pendientes (`public_id` de grupo, sesión y matrículas, tipo de marca, `recorded_at`, versión de base, clave de idempotencia). **Sin nombres** | Enviar al recuperar red | Hasta enviarse o hasta que el usuario lo descarte. A los 7 días sin enviar se marca «caducado: revisar» y no se envía solo (`OPEN-ACAD-52`) |
+| **Hoja del día** del usuario (sesiones, grupos, y por alumno **nombre y `public_id` de matrícula**; `RN-ACAD-162`) con la versión de cada pase existente | Pasar lista sin red | **Solo la fecha de hoy**; se borra al acabar el día en la zona del centro (`ADR-084 §5`) y siempre al cerrar sesión |
+| **Cola de salida**: pases pendientes (`public_id` de grupo, sesión y matrículas, tipo de marca, `recorded_at`, marcas y versión de base, clave de idempotencia). **Sin nombres** | Enviar al recuperar red | Hasta enviarse o hasta que el usuario lo descarte. A los 7 días sin enviar se marca «caducado: revisar» y no se envía solo; a los 14 días se borra y se avisa (`ADR-084 §5`) |
 | Identidad mínima (centro, `public_id` del usuario) | Atar caché y cola a un usuario y un centro | Con la caché |
 
 Nunca en el dispositivo: fotografías, contacto, documentos, justificaciones, alertas, informes, listas de otros días, credenciales ni *tokens*.
 
 **Cifrado en reposo** (`RMOB-COM-003`): lo guardado en IndexedDB va cifrado con una clave simétrica generada en el navegador como **no extraíble** (Web Crypto). Hay que decir con claridad lo que esto protege y lo que no (revisión C3-03). **No** protege frente a un XSS ni frente a quien usa el navegador desbloqueado del docente. Que proteja frente a quien lee los ficheros del perfil del navegador está **sin verificar y probablemente no se cumple**: una clave no extraíble impide sacarla por la API de JavaScript, pero, para que sobreviva entre sesiones, el navegador previsiblemente la guarda dentro del propio perfil, junto a los datos que cifra, y quien copia el perfil podría llevarse ambas (razonamiento no contrastado con la documentación de cada navegador). Lo decide `ADR-084` con fuentes actuales; esta especificación no lo da por hecho. **La defensa real es guardar poco y poco tiempo** (tabla de arriba), más la CSP estricta que ya exige `CLAUDE.md §8`; el cifrado es, como mucho, una capa adicional.
 
-**Revocación remota** (`RMOB-COM-004`): un dispositivo sin red no puede recibirla. La garantía es la **caducidad corta** de la hoja del día; al primer contacto con la API, un `401`, un `403` del módulo o un cambio de usuario borran caché y, según `OPEN-ACAD-52`, la cola.
+**Revocación remota** (`RMOB-COM-004`): un dispositivo sin red no puede recibirla. La garantía es la **caducidad corta** de la hoja del día. Al primer contacto con la API, un `401` o un `403` borran la hoja y **conservan la cola** (excepción aceptada en `ADR-084 §5`); el cierre de sesión o la entrada de otro usuario lo borran todo.
 
 ### 10.4 Sincronización
 
 1. **Precarga**: al abrir «Pasar lista» con red, la aplicación descarga la hoja del día (`GET /attendance/day-sheet`) y la guarda cifrada. Sin esa precarga no hay modo sin conexión ese día: la pantalla lo dice («Abre Pasar lista con conexión al empezar la jornada»).
-2. **Trabajo sin red**: cada «Guardar» escribe un elemento en la cola con una **clave de idempotencia** nueva (ULID) y `recorded_at`. La interfaz lo muestra como «Pendiente de enviar».
+2. **Trabajo sin red**: **un elemento pendiente por pase**, con `recorded_at` y clave de idempotencia (ULID); las reglas de sustitución de un elemento ya intentado están en `ADR-084 §8`. La interfaz lo muestra como «Pendiente de enviar».
 3. **Envío**: con la aplicación abierta y red, la cola se envía **en orden y de uno en uno** por el cliente de API normal: `POST /attendance-rolls` si el pase no existía en la precarga, `PUT /attendance-rolls/{id}` con `version` si existía.
 4. **Sesión caducada** (`401` o `419`): el envío se detiene, la cola **se conserva** y se pide iniciar sesión (con MFA si el rol lo exige). Solo se reanuda si quien entra es **el mismo usuario del mismo centro**; si es otro, `OPEN-ACAD-52`.
 5. **Reintentos**: error de red o `5xx` ⇒ reintento con espera creciente, con la **misma** clave de idempotencia (`INV-011`); `429` respeta `Retry-After`. Un `4xx` de negocio no se reintenta: pasa a «Requiere revisión» con el mensaje del servidor.
@@ -643,7 +643,7 @@ Por qué no «gana el último que escribe»: dos docentes de la misma clase (`RN
 - **Cerrar sesión con pases sin enviar** (H7, `OPEN-ACAD-52`). Recomendación: se avisa («Tienes N pases sin enviar; si cierras sesión se perderán») y, si se confirma, **se borra todo**, como manda `RMOB-COM-004`. No se conserva nada cifrado «para luego».
 - **Aviso de privacidad** al activar el modo sin conexión por primera vez en un dispositivo: qué se guarda, cuánto tiempo, y que no debe usarse en un dispositivo compartido sin cerrar sesión. Texto **legal**: redacción y traducción humanas (§9.3).
 - **Dispositivos personales del profesorado**: que el centro permita guardar nombres de alumnos en el móvil personal de un docente es una decisión del responsable del tratamiento (el centro). **Pendiente de validación jurídica** (`OPEN-ACAD-47`); técnicamente se ofrece un ajuste del centro para desactivar el modo sin conexión.
-- **Versión incompatible** (`RMOB-COM-002`): cada elemento de la cola lleva la versión de su formato; si la API deja de admitirla, responde con un error específico y la aplicación obliga a actualizar **antes** de enviar, sin perder la cola. El *service worker* nuevo no toma el control con una cola a medio enviar.
+- **Versión incompatible** (`RMOB-COM-002`): la aplicación comprueba `min_client_format` de la hoja antes de enviar y obliga a actualizar sin perder la cola (`ADR-084 §8`).
 
 ### 10.7 Límites conocidos de la plataforma web (a contrastar en el ADR)
 
@@ -659,7 +659,7 @@ Sincronización con la aplicación cerrada; consulta de informes sin conexión; 
 
 ### 10.9 Solicitud de ADR
 
-**Número asignado por la orquestadora: `ADR-084`**, «Paso de lista sin conexión en la PWA: almacenamiento local de datos de menores, sincronización y conflictos». Debe decidir, con fuentes actuales: opción A/B/C/D, librería o *service worker* propio, cifrado y caducidades de §10.3, política de conflictos de §10.5, cierre de sesión con cola pendiente, y la matriz de navegadores soportados. Autor: `architect`. Estado de salida: `PROPUESTA`. Las secciones §10.1 a §10.8 son su borrador.
+**Número asignado por la orquestadora: `ADR-084`**, «Paso de lista sin conexión en la PWA: almacenamiento local de datos de menores, sincronización y conflictos». Debe decidir, con fuentes actuales: opción A/B/C/D, librería o *service worker* propio, cifrado y caducidades de §10.3, política de conflictos de §10.5, cierre de sesión con cola pendiente, y la matriz de navegadores soportados. Autor: `architect`. Estado: **ACEPTADA** (2026-12-22), `docs/adr/ADR-084-paso-de-lista-sin-conexion.md`. Las secciones §10.1 a §10.8 son su borrador.
 
 **Un solo *service worker* y un solo manifiesto en `apps/web`** (revisión de coherencia H6, 2026-11-13). Web Push de `REQ-COM` (`1.19e`, `ADR-079 §4.5`) necesita también *service worker* y manifiesto. Regla: **los crea la primera entrega que llegue** (`1.13-c` o `1.19e`) y **la otra los extiende**; nunca dos *service workers* ni dos manifiestos. `ADR-084` y `ADR-079` lo acuerdan en su texto y se anota en `PLAN-IMPLEMENTACION.md` (§16). Consecuencia para `1.13-c`: si `1.19e` ya está mezclada, su T1 extiende el *service worker* existente (añade la caché del armazón y lo que fije `ADR-084`) en vez de crearlo, y su reversión (§11.4) no puede desregistrar el *service worker* entero sin romper Web Push: retira solo lo suyo.
 
@@ -723,9 +723,8 @@ El paso **no cabe en tres tramos**: se parte en tres entregas, cada una de ≤ 3
 | **`1.13-b`** | T1 | Datos y permisos | Tablas de ajustes y alertas; `asistencia.aprobar`, `configuracion_asistencia.*`; ampliación de `alum` («matrículas por persona», §8.2.1) y resolutor `unidad_familiar` | `CA-ACAD-185`, `-186`, `-189` | 60-80 |
 | | T2 | Servicios y *endpoints* | *Endpoints* 7 a 14; umbral en la transacción del pase | `CA-ACAD-180` a `-184`, `-187`, `-188` | 80-100 |
 | | T3 | Interfaz | Informes, ficha del alumno, alertas, ajustes; E2E | `CA-ACAD-190` | 60-80 |
-| **`1.13-c`** | T1 | Almacén local | *Service worker* y manifiesto únicos (los crea si `1.19e` no lo ha hecho; si no, los extiende, §10.9), almacén cifrado, precarga y caducidades, borrado al cerrar sesión | `CA-ACAD-191`, `-192`, `-196` | 60-90 |
-| | T2 | Sincronización | Cola, envío, reanudación tras iniciar sesión, fusión y pantalla de conflicto, versión incompatible | `CA-ACAD-193` a `-195`, `-197`, `-200` | 80-100 |
-| | T3 | E2E | Playwright con red cortada contra la API real; prueba manual en iPhone | `CA-ACAD-198`, `-199` | 40-60 |
+| **`1.13-c1`** | T1-T3 | Base | *Service worker*, manifiesto, E2E en contexto seguro, cambios de servidor, almacén cifrado, apertura sin red en solo lectura (`ADR-084 §9`) | `CA-ACAD-191`, `-192` | 3 tramos |
+| **`1.13-c2`** | T1-T3 | Sincronización | Cola, envío, fusión y conflictos, ajuste del centro, aviso de privacidad, E2E y prueba en iPhone y Android | `CA-ACAD-193` a `-200` | 3 tramos |
 
 **Plan por defecto (revisión C3-16): T1 de `1.13-a` se parte desde el principio** en dos tramos secuenciales, `1.13-a1` «interfaces de `acad` y `alum`» (`classPairsFor`, `TimetableSessionDirectory`, `EnrollmentRoster`, registro de vetos) y `1.13-a2` «módulo, migraciones y permisos» (`make:module`, tablas, catálogo, resolutores, mapa de `AR-10`, siembra). Cuatro interfaces en dos módulos ajenos más el módulo nuevo no caben con holgura en 80-100 llamadas; partirlo deja `1.13-a` en cuatro tramos (a1, a2, T2, T3), por encima de los ≤3 de `CLAUDE.md §2.7`, así que **`1.13-a` se convierte en dos entregas**: `1.13-a1` (interfaces, un tramo) y `1.13-a2` (T1 restante, T2, T3). Los criterios de `1.13-a1` son los tests de cada interfaz (`CA-ACAD-114` para `classPairsFor` y los que fije el briefing); los de T1 de la tabla pasan a `1.13-a2`. Orden: `-a` → `-b` → `-c`; `-c` puede ir antes que `-b` si el usuario prioriza el modo sin conexión (solo depende de `-a` y de `ADR-084`).
 
@@ -790,7 +789,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 
 ### 13.5 Sin conexión (`1.13-c`; condicionados a `ADR-084`, §10.9)
 
-- **`CA-ACAD-191`** (§10.3) — Tras abrir «Pasar lista» con red, el almacén local contiene la hoja del día cifrada (ningún nombre de alumno legible en IndexedDB) y solo la de hoy; pasadas 18 horas o al cambiar el día del centro, deja de estar disponible y se borra.
+- **`CA-ACAD-191`** (§10.3) — Tras abrir «Pasar lista» con red, el almacén local contiene la hoja del día cifrada (ningún nombre de alumno legible en IndexedDB) y solo la de hoy; al cambiar el día del centro, deja de estar disponible y se borra.
 - **`CA-ACAD-192`** (`RMOB-COM-004`, §10.6) — Al cerrar sesión sin pendientes, el almacén queda vacío; con pendientes, se pide confirmación y, confirmada, queda vacío; otro usuario que inicia sesión en el mismo navegador no ve ni hoja ni cola del anterior.
 - **`CA-ACAD-193`** (`RMOB-COM-001`, §10.4) — Con la red cortada, guardar un pase lo deja «Pendiente de enviar» y sobrevive a recargar la página; al volver la red se envía solo, el servidor tiene el pase con `recorded_at` del momento sin red, y el estado pasa a «Guardado». Un corte **después** de que el servidor lo aceptara y antes de recibir la respuesta no crea un segundo pase al reintentar (misma `Idempotency-Key`).
 - **`CA-ACAD-200`** (§10.4 punto 6, revisión C3-04) — *Dado* un pase en la cola cuyo primer envío llegó al servidor y lo creó, pero cuya respuesta no recibió el dispositivo, y la fila de su `Idempotency-Key` en `idempotency_keys` ya caducada y purgada (el reloj de la prueba avanza **25 horas**), *cuando* la cola lo reenvía con la misma clave, *entonces* el servidor responde `409 roll_exists` con el `public_id` y la versión del pase, el cliente lo trata como corrección (§10.5), al final hay **un solo** pase con las marcas del dispositivo y nunca dos. Lo mismo para una corrección reenviada a las 25 horas: la versión decide (`409 roll_version_conflict` si otro escribió entretanto) y nada se pisa en silencio.
@@ -817,7 +816,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 | `OPEN-ACAD-46` | **Grano del pase de lista** (H2) | **A** · Solo por sesión del horario. **B** · Solo diario por grupo. **C** · Ambos en una tabla, excluyentes por grupo y día (`RN-ACAD-163`) | **C.** A obliga a componer el horario para poder pasar lista (y deja fuera Infantil y Primaria, que suelen pasar una vez); B impide el control por asignatura de Secundaria y deja sin uso el ámbito `clase`. C cuesta una regla de exclusión y dos contadores en los informes. Si el usuario prefiere simplicidad, B es la más barata y C la contiene | `1.13-a` (tablas) | Usuario (negocio) |
 | `OPEN-ACAD-47` | **Base legal del registro de asistencia y permiso para guardar nombres de alumnos en el dispositivo del docente** | **DECIDIDA: A (usuario, 2026-11-14)** · Obligación legal/interés público, sin consentimiento; modo sin conexión permitido con ajuste del centro para desactivarlo. **B** · Modo sin conexión solo en dispositivos del centro. **C** · Sin modo sin conexión | **A**, con **validación jurídica antes de datos reales** (no antes de implementar con datos de `REQ-SEED`). Impacto: texto en `PRIVACY.md` y aviso legal de §10.6 | Datos reales; `1.13-c` | Legal y usuario |
 | `OPEN-ACAD-52` | **Cerrar sesión, o entrar otro usuario, con pases sin enviar** (H7) | **A** · Avisar y, si se confirma, borrar todo (`RMOB-COM-004` literal). **B** · Conservar la cola cifrada (sin nombres) hasta que vuelva el mismo usuario. **C** · Impedir cerrar sesión sin red | **A.** B deja datos de un usuario en un dispositivo donde ya no tiene sesión, contra el requisito; C atrapa al usuario. Impacto: un docente que cierre sesión sin cobertura pierde esos pases (avisado) | `1.13-c` | Usuario |
-| `ADR-084` (§10.9) | Arquitectura del modo sin conexión | §10.2 | **A** (cola propia) · **APLAZADO por el usuario (2026-11-14)**: el `architect` no lo redacta todavía; `1.13-c` queda parado hasta que se pida | `1.13-c` | Usuario, con ADR de `architect` |
+| `ADR-084` (§10.9) | Arquitectura del modo sin conexión | §10.2 | **A** (cola propia) · **ACEPTADO** (2026-12-22) | `1.13-c` | Usuario, con ADR de `architect` |
 
 ### 14.2 No bloqueantes: se puede implementar con la recomendación y cambiar después
 
@@ -842,7 +841,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 
 | Riesgo | Severidad | Mitigación |
 |--------|-----------|------------|
-| Nombres de menores en dispositivos personales, fuera del control del centro | **Alta** | Solo hoy, 18 horas, cifrado, borrado al cerrar sesión, ajuste para desactivar, aviso legal; `OPEN-ACAD-47`; ADR |
+| Nombres de menores en dispositivos personales, fuera del control del centro | **Alta** | Solo hoy, cifrado, borrado al cerrar sesión, ajuste para desactivar, aviso legal; `OPEN-ACAD-47`; ADR |
 | Pases perdidos en iOS por el borrado de almacenamiento a los siete días o por cerrar sesión sin red | Media | Aviso de pendientes, instalación en pantalla de inicio, `CA-ACAD-199` en dispositivo real; sin verificar en versiones actuales |
 | Primer resolutor `clase` y primera escritura con ámbito: un error abre o cierra de más | **Alta** | `CA-ACAD-171` a `-173` con accesos denegados en listado, detalle y escritura; `security-reviewer`; `AR-10` |
 | El trabajo en `acad` y `alum` (cuatro interfaces) alarga T1 de `1.13-a` | Media | Costura de reserva (§12); son interfaces ya especificadas salvo `TimetableSessionDirectory` |

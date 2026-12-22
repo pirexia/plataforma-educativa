@@ -8,7 +8,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ## 2026-12-22 · `docs(adr)`: paso de lista sin conexión [REQ-ACAD-003]
 
-- `ADR-084` redactado en `PROPUESTA` (cola propia en IndexedDB, *service worker* a mano, `1.13-c` en dos entregas). Pendiente de que el usuario lo acepte; `1.13-c` sigue parado. Solo documentación.
+- `ADR-084` `ACEPTADO` (cola propia en IndexedDB, *service worker* a mano). `1.13-c` queda en dos entregas y se construirá antes del primer centro con datos reales. Solo documentación.
 
 ---
 

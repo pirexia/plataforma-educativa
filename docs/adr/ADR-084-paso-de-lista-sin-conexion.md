@@ -1,6 +1,6 @@
 # ADR-084 · Paso de lista sin conexión en la PWA: almacenamiento local, sincronización y conflictos
 
-**Estado**: **PROPUESTA** (2026-12-22). Redactado por `architect`; la acepta el usuario. `1.13-c` no se implementa hasta entonces. Al aceptarlo se corrigen `asistencia.md §10`, `§13.5` y `§14`, que aún lo dan por aplazado, y el plan.
+**Estado**: **ACEPTADA** (2026-12-22, el usuario, con `OPEN-084-01` = B, `-02` = A y `-03` = A). Redactado por `architect`. `1.13-c` queda diseñado y **se construye antes del primer centro con datos reales**, no ahora.
 **Fecha**: 2026-12-22
 **Resuelve**: la solicitud de `docs/modulos/REQ-ACAD/asistencia.md §10.9`. Parte de dos decisiones ya tomadas por el usuario (2026-11-14) que aquí no se reabren: `OPEN-ACAD-47` = A y `OPEN-ACAD-52` = A.
 **Se apoya en**: `ADR-008` (PWA en fase 1), `ADR-025` (cookie de sesión), `ADR-038 §8` (idempotencia), `ADR-079 §4.4` (Web Push). No sustituye a ninguno.
@@ -163,9 +163,9 @@ No cabe en 3 tramos. Se parte en dos, ambas críticas:
 8. https://raw.githubusercontent.com/vitejs/vite/main/docs/guide/build.md y https://raw.githubusercontent.com/tailwindlabs/tailwindcss.com/main/src/docs/compatibility.mdx.
 9. https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/content-security-policy/worker-src/index.md.
 
-## Decisiones que tocan al usuario
+## Decisiones del usuario (2026-12-22)
 
-| ID | Pregunta | Opciones | Recomendación |
+| ID | Pregunta | Opciones | Decidido (= recomendación) |
 |---|---|---|---|
 | `OPEN-084-01` | ¿Cuándo se construye? | **A** · Es el siguiente paso. **B** · Antes del primer centro con datos reales, pero no ahora. **C** · Se aplaza a la fase 3 con la aplicación nativa (cambia `RMOB-COM-001`) | **B.** El pase en línea ya funciona y el diseño queda cerrado. A solo compensa si hay ya un centro piloto con mala cobertura |
 | `OPEN-084-02` | Los nombres de las clases de hoy, ¿pueden verse sin red aunque la sesión haya caducado? | **A** · Sí, hasta el final del día. **B** · Sí, tras un PIN propio de la aplicación. **C** · No, solo mientras dure la sesión (30 minutos por defecto) | **A.** Con C el modo casi no sirve para una jornada. B añade otra clave que olvidar y protege poco si el móvil ya tiene bloqueo |
