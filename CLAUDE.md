@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.25.0** · 2026-12-15 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.26.0** · 2026-12-22 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -52,7 +52,28 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 
 ## 2. Modelos y agentes
 
-**Asignación de modelos y agentes: skill `asignacion-de-modelos`** (tablas tarea→modelo y agente→modelo, herencia en `fork`/`general-purpose`/`Plan`): **cárgala antes de elegir agente o modelo al delegar**. **Ahorro de cuota, tramos, revisiones, métricas y caché de prompt: skill `ahorro-de-cuota`**: cárgala al planificar un paso, lanzar un `implementer` o programar una espera. Reglas que rigen aunque no se carguen:
+**Asignación de modelos y agentes: skill `asignacion-de-modelos`** (tablas tarea→modelo y agente→modelo, herencia en `fork`/`general-purpose`/`Plan`): **consúltala antes de elegir agente o modelo al delegar** (se importa abajo). **Ahorro de cuota, tramos, revisiones, métricas y caché de prompt: skill `ahorro-de-cuota`**: también importada; rige al planificar un paso, lanzar un `implementer` o programar una espera. Lo esencial:
+
+**Carga de skills (norma del usuario, 2026-12-22: es muy importante que se carguen).**
+
+- Las dos skills que toda sesión necesita antes de delegar **se importan aquí** y están siempre en contexto, también en la nube:
+
+@.claude/skills/asignacion-de-modelos/SKILL.md
+@.claude/skills/ahorro-de-cuota/SKILL.md
+
+- Antes de estas acciones, **carga la skill con la herramienta `Skill`** (leer el fichero a mano no cuenta) y síguela:
+
+| Acción | Skill |
+|---|---|
+| Abrir un PR | `pr-check` |
+| Esperar el CI y mezclar un PR (las mezclas manuales con `--merge` de `RUNBOOK.md §3c` no usan la skill) | `espera-ci` |
+| Lanzar el E2E real | `espera-e2e` |
+| Revisar con Codex | `revision-con-codex` |
+| Consultar Nemotron o Copilot | `consulta-nemotron` |
+| Empezar o cerrar la sesión | `cierre-de-sesion` |
+
+- En local y por Remote Control, `.claude/hooks/require-skills.sh` bloquea las tres primeras si la skill no está cargada (prueba: `.claude/hooks/test-require-skills.sh`). **Los hilos en la nube de un proyecto no ejecutan hooks**: allí solo rige esta tabla.
+- Los subagentes llevan las suyas en el campo `skills:` de su definición. Una skill nueva que un agente necesite siempre se añade ahí, no se deja a que la cargue.
 
 - **La sesión orquestadora es siempre Sonnet** (`.claude/settings.json`); Opus solo como modelo de `architect` y `spec-writer`, y cada subagente usa el modelo de su definición (no se pasa `model` al lanzarlo). Si la sesión arranca en otro modelo, `/model sonnet` antes de empezar. Agentes con alias (`haiku`, `sonnet`, `opus`), nunca un ID de versión. Trabaja en **modo auto**.
 - `security-reviewer`, `db-reviewer` y `doc-reviewer` corren en **Haiku** (decisión del usuario, 2026-12-15, contra el criterio de la sesión: el riesgo es que un revisor menos capaz pase por alto un hallazgo; se mitiga con Codex como revisión independiente y se vigila su calidad en `docs/metricas-agentes.md`; si falla, se suben a Sonnet sin más). **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15): si Codex no está disponible (sin cuota, error o no se lanza), la sesión lanza `security-reviewer`, `db-reviewer` y `doc-reviewer` con `model: sonnet` explícito, porque Haiku sin la segunda revisión independiente no basta. Es la única excepción a no pasar `model` al lanzar un subagente. Haiku no escribe código de negocio ni tests. No uses Opus en subagentes de ejecución. `fork`, `general-purpose` y `Plan` heredan el modelo de la sesión: para buscar y resumir, `explorer`; para logs de CI, `triage-ci`; para PR de Renovate, `renovate-triage`; para tests y linters, `verificador`. Lectura y comprobaciones mecánicas van a Haiku antes que a Sonnet.

@@ -382,6 +382,9 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | 1.6f-a | doc-reviewer (sonnet) | ronda 1 | 192111 | 21 | 1.5 | 9148 | 9 Medios, 5 Bajos |
 | 1.6f-a | implementer | correcciones | 218829 | 33 | 11.3 | 6631 | una sola reanudación |
 | 1.6f-a | doc-precheck | ronda 2 | 100865 | 7 | 0.6 | 14409 | |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
+| Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
