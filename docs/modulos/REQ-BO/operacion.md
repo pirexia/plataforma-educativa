@@ -58,10 +58,12 @@ Es el motivo por el que `RN-BO-06` y `RN-BO-07` se cumplen **también en la apli
 | Unidad | `infra/quadlet/backoffice.container`, imagen `ghcr.io/pirexia/plataforma-backoffice:<tag>` (`infra/containers/backoffice/`), publicada **solo** en `127.0.0.1:18081`. `Wants=`+`After=` sobre la red; sin relación con la API |
 | *Router* `plataforma-backoffice` | ``Host(BACKOFFICE_HOST) && PathPrefix(`/`)``, prioridad **5** (menor que la 20 de `/api/platform`), *middleware* `platform-ipallowlist` con los mismos valores que en `api@.container` |
 | Cabeceras y CSP | En el `nginx.conf` de la imagen (`OPEN-BO-UI-03` A), no en Traefik. Sin `unsafe-inline` ni `unsafe-eval`; HSTS sin `preload` mientras el dominio sea de pruebas; `index.html` sin caché y `/assets/` inmutables. Ningún `location` declara `add_header` (anularía las cabeceras heredadas) |
-| Instalación | `infra/install.sh <tag>` la renderiza con `BACKOFFICE_HOST` y `BACKOFFICE_ALLOWED_IPS`; arrancar con `systemctl start backoffice.service` |
+| Instalación | `infra/install.sh <tag>` la renderiza con `BACKOFFICE_HOST` y `BACKOFFICE_ALLOWED_IPS`; arrancar con `systemctl start backoffice.service`. **Al desplegar o revertir** se reinicia con las demás (`restart … backoffice.service`, `RUNBOOK.md §3b.3`) |
+| Cambiar `BACKOFFICE_ALLOWED_IPS` | Repetir `install.sh <tag>`, `daemon-reload` y reiniciar **`api@N` y `backoffice.service`**: la lista está en etiquetas de los dos contenedores |
+| Registro de acceso | `nginx` no registra las rutas `/activar/…` (llevan el token de invitación) |
 | Comprobación | `curl -sI https://<BACKOFFICE_HOST>/` desde una IP permitida: `200` con `content-security-policy`; fuera de la lista, `403` |
 
-**Reversión de la SPA** (no toca base de datos ni API): `systemctl stop backoffice.service`, retirar `backoffice.container` del directorio de unidades y `systemctl daemon-reload`. El *host* de plataforma sigue sirviendo `/api/platform` y el backoffice vuelve a operarse por API; `/` responde `404`. Para volver a una versión anterior de la SPA, `install.sh` con la etiqueta anterior.
+**Reversión de la SPA** (no toca base de datos ni API): `systemctl stop backoffice.service`, retirar `backoffice.container` del directorio de unidades y `systemctl daemon-reload`. El *host* de plataforma sigue sirviendo `/api/platform` y el backoffice vuelve a operarse por API; `/` responde `404`. Para volver a una versión anterior de la SPA, `install.sh` con la etiqueta anterior y `restart backoffice.service`. Una reversión a una etiqueta **sin imagen `plataforma-backoffice`** (anterior a `1.6f-a`) exige retirar la unidad (procedimiento en `RUNBOOK.md §3b.3`).
 
 ---
 
