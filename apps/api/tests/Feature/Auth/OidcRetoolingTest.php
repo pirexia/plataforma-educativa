@@ -27,11 +27,11 @@ test('CA-AUTH-295: un usuario con vínculo vivo del proveedor A puede vincular t
 
     loginWithOidcFor($tenant->slug, $providerA['public_id'], [
         'sub' => 'sub-295a', 'email' => 'u295@example.com', 'email_verified' => '1',
-        'iss_override' => 'http://localhost:8000/_sso-simulator-295a',
+        'iss_override' => 'http://127.0.0.1:8000/_sso-simulator-295a',
     ]);
     loginWithOidcFor($tenant->slug, $providerB['public_id'], [
         'sub' => 'sub-295b', 'email' => 'u295@example.com', 'email_verified' => '1',
-        'iss_override' => 'http://localhost:8000/_sso-simulator-295b',
+        'iss_override' => 'http://127.0.0.1:8000/_sso-simulator-295b',
     ]);
 
     app(TenantContext::class)->runFor($tenant->id, function () use ($user): void {

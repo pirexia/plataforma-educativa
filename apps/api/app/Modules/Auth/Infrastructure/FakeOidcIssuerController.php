@@ -71,7 +71,7 @@ class FakeOidcIssuerController extends Controller
                 break;
             case 'endpoint_no_seguro':
                 $document['token_endpoint'] = str_replace('https://', 'http://', $document['token_endpoint']);
-                $document['token_endpoint'] = str_replace('http://localhost', 'ftp://localhost', $document['token_endpoint']);
+                $document['token_endpoint'] = str_replace('http://', 'ftp://', $document['token_endpoint']);
                 break;
             case 'flujo_no_admitido':
                 $document['response_types_supported'] = ['token'];
