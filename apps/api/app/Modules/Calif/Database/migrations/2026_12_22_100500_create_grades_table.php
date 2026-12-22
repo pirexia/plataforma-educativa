@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** En transacción de `pgsql_owner` aunque no se pase `--database`: si no, la migración quedaba a medias. */
+    protected $connection = 'pgsql_owner';
+
     public function up(): void
     {
         TenantMigration::tenantTable('grades', function (Blueprint $table): void {
@@ -31,13 +34,18 @@ return new class extends Migration
                 'enrollment' => 'enrollments',
                 'subject' => 'subjects',
                 'grading_scale' => 'grading_scales',
-                'scale_value' => 'grading_scale_values',
             ] as $parent => $parentTable) {
                 $table->foreign(['tenant_id', 'academic_year_id', "{$parent}_id"], "grades_tenant_year_{$parent}_foreign")
                     ->references(['tenant_id', 'academic_year_id', 'id'])
                     ->on($parentTable);
                 $table->index(['tenant_id', 'academic_year_id', "{$parent}_id"], "grades_tenant_year_{$parent}_idx");
             }
+
+            // El valor cualitativo es de la escala de la nota (`MATCH SIMPLE`: sin valor no se comprueba).
+            $table->foreign(['tenant_id', 'academic_year_id', 'grading_scale_id', 'scale_value_id'], 'grades_tenant_year_scale_value_foreign')
+                ->references(['tenant_id', 'academic_year_id', 'grading_scale_id', 'id'])
+                ->on('grading_scale_values');
+            $table->index(['tenant_id', 'academic_year_id', 'grading_scale_id', 'scale_value_id'], 'grades_tenant_year_scale_value_idx');
 
             // Historial, resolutor `unidad_familiar` y veto de anulación de matrícula.
             $table->index(['tenant_id', 'enrollment_id'], 'grades_tenant_enrollment_idx');
@@ -53,6 +61,8 @@ return new class extends Migration
             ALTER TABLE grades
                 ADD CONSTRAINT grades_single_value_check
                     CHECK (numeric_value IS NULL OR scale_value_id IS NULL),
+                ADD CONSTRAINT grades_comment_length_check
+                    CHECK (comment IS NULL OR char_length(comment) BETWEEN 1 AND 2000),
                 ADD CONSTRAINT grades_not_empty_check
                     CHECK (numeric_value IS NOT NULL OR scale_value_id IS NOT NULL OR comment IS NOT NULL)
             SQL);

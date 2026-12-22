@@ -37,7 +37,7 @@ Que la asignatura sea de un curso de esa etapa lo valida el servicio (`SubjectDi
 | `group_id` | `bigint` | No | — | FK compuesta a `groups` |
 | `status` | `text` | No | `abierta` | `CHECK` ∈ `abierta`, `cerrada` |
 | `closed_at` / `closed_by` | `timestamptz` / `bigint` | Sí | — | `CHECK`: ambos no nulos si y solo si `status = 'cerrada'` |
-| `published_at` / `published_by` | `timestamptz` / `bigint` | Sí | — | `CHECK`: `published_at` nulo si `status = 'abierta'` |
+| `published_at` / `published_by` | `timestamptz` / `bigint` | Sí | — | `CHECK`: `published_at` nulo si `status = 'abierta'`; `published_at` y `published_by` nulos o no nulos a la vez |
 
 ### 1.4 `grades` (`1.16-a`)
 
@@ -49,8 +49,8 @@ Que la asignatura sea de un curso de esa etapa lo valida el servicio (`SubjectDi
 | `subject_id` | `bigint` | No | FK compuesta a `subjects` |
 | `grading_scale_id` | `bigint` | No | Escala con la que se puso (`RN-CALIF-16`) |
 | `numeric_value` | `numeric(5,2)` | Sí | Escalas `numerica` y `mixta` |
-| `scale_value_id` | `bigint` | Sí | FK a `grading_scale_values`; escalas `cualitativa` |
-| `comment` | `text` | Sí | 1-2000; texto plano |
+| `scale_value_id` | `bigint` | Sí | FK a `grading_scale_values` que incluye `grading_scale_id` (el valor es de la escala de la nota); escalas `cualitativa` |
+| `comment` | `text` | Sí | `CHECK` 1-2000; texto plano |
 
 `CHECK`: `numeric_value` y `scale_value_id` no ambos a la vez; al menos uno de `numeric_value`, `scale_value_id`, `comment` no nulo. No hay columnas de «aprobado» ni de estado (`RN-CALIF-36`, provisional/definitiva derivado). No es un importe: `numeric(5,2)` es el tipo de las escalas de `acad` (`RN-ACAD-73`); en PHP se trata como cadena decimal, nunca `float`.
 

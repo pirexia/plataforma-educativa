@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** En transacción de `pgsql_owner` aunque no se pase `--database`: si no, la migración quedaba a medias. */
+    protected $connection = 'pgsql_owner';
+
     public function up(): void
     {
         TenantMigration::tenantTable('grading_scale_assignments', function (Blueprint $table): void {

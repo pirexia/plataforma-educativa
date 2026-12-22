@@ -8,10 +8,14 @@ use Illuminate\Support\Facades\DB;
 /**
  * REQ-CALIF/datos.md §1.3, §3 (1.16-a, `REQ-CALIF-001`, `RN-CALIF-20`). Evaluación de un grupo en un período de
  * evaluación. Las columnas de cierre y publicación se crean ya y se usan desde `1.16-b`, para no migrar dos veces.
- * Migración *expand*: tabla nueva y vacía.
+ * Migración *expand*: tabla nueva y vacía. Los índices `(tenant_id, closed_by)` y `(tenant_id, published_by)` son
+ * soporte de las FK a `users`, no de ninguna consulta.
  */
 return new class extends Migration
 {
+    /** En transacción de `pgsql_owner` aunque no se pase `--database`: si no, la migración quedaba a medias. */
+    protected $connection = 'pgsql_owner';
+
     public function up(): void
     {
         TenantMigration::tenantTable('group_evaluations', function (Blueprint $table): void {
@@ -59,7 +63,9 @@ return new class extends Migration
                 ADD CONSTRAINT group_evaluations_closed_check
                     CHECK ((closed_at IS NOT NULL) = (status = 'cerrada') AND (closed_by IS NOT NULL) = (status = 'cerrada')),
                 ADD CONSTRAINT group_evaluations_published_check
-                    CHECK (status <> 'abierta' OR published_at IS NULL)
+                    CHECK (status <> 'abierta' OR published_at IS NULL),
+                ADD CONSTRAINT group_evaluations_published_by_check
+                    CHECK ((published_at IS NULL) = (published_by IS NULL))
             SQL);
 
         // `RN-CALIF-20`: una viva por (período de evaluación, grupo).

@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * REQ-CALIF/datos.md §1.2, §1.4 (1.16-a, `REQ-CALIF-001`), fase *expand*. Crea `UNIQUE (tenant_id, academic_year_id, id)`
  * en `subjects` y en `grading_scales`: destino de las FK compuestas de `grading_scale_assignments` y `grades`, que impiden
- * que el curso académico de la nota diverja del de la asignatura o la escala. Aditivo y compatible con la versión
+ * que el curso académico de la nota diverja del de la asignatura o la escala. Y
+ * `UNIQUE (tenant_id, academic_year_id, grading_scale_id, id)` en `grading_scale_values`, destino de la FK de
+ * `grades.scale_value_id`: el valor de una nota es de la escala de la nota. Aditivo y compatible con la versión
  * anterior, que no lo usa.
  *
  * `$withinTransaction = false`: el índice se crea con `CONCURRENTLY` y se promueve a restricción con
@@ -19,9 +21,11 @@ return new class extends Migration
 {
     public $withinTransaction = false;
 
+    /** tabla => [nombre, columnas] */
     private const UNIQUES = [
-        'subjects' => 'subjects_tenant_year_id_unique',
-        'grading_scales' => 'grading_scales_tenant_year_id_unique',
+        'subjects' => ['subjects_tenant_year_id_unique', 'tenant_id, academic_year_id, id'],
+        'grading_scales' => ['grading_scales_tenant_year_id_unique', 'tenant_id, academic_year_id, id'],
+        'grading_scale_values' => ['grading_scale_values_tenant_year_scale_id_unique', 'tenant_id, academic_year_id, grading_scale_id, id'],
     ];
 
     private int $maxAttempts = 5;
@@ -37,13 +41,13 @@ return new class extends Migration
     {
         $owner = DB::connection('pgsql_owner');
 
-        foreach (self::UNIQUES as $table => $name) {
+        foreach (self::UNIQUES as $table => [$name, $columns]) {
             if ($this->constraintExists($owner, $table, $name)) {
                 continue;
             }
 
             // Fase 1: el índice. Uno válido de un intento anterior se reutiliza; uno inválido se descarta.
-            $this->withLockTimeout($owner, function () use ($owner, $table, $name): void {
+            $this->withLockTimeout($owner, function () use ($owner, $table, $name, $columns): void {
                 $state = $owner->selectOne(
                     'SELECT i.indisvalid FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = ? AND i.indrelid = ?::regclass',
                     [$name, $table],
@@ -54,7 +58,7 @@ return new class extends Migration
                 }
 
                 $owner->statement("DROP INDEX CONCURRENTLY IF EXISTS {$name}");
-                $owner->statement("CREATE UNIQUE INDEX CONCURRENTLY {$name} ON {$table} (tenant_id, academic_year_id, id)");
+                $owner->statement("CREATE UNIQUE INDEX CONCURRENTLY {$name} ON {$table} ({$columns})");
             });
 
             // Fase 2: promoverlo a restricción (bloqueo breve); su reintento no toca el índice.
@@ -98,7 +102,7 @@ return new class extends Migration
     public function down(): void
     {
         // Aditiva; la versión anterior convive con ella. Falla si las tablas de `calif` ya dependen de ella.
-        foreach (self::UNIQUES as $table => $name) {
+        foreach (self::UNIQUES as $table => [$name]) {
             DB::connection('pgsql_owner')->statement("ALTER TABLE {$table} DROP CONSTRAINT IF EXISTS {$name}");
         }
     }

@@ -6,6 +6,7 @@ use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AcadApiHelpers as Api;
+use Tests\Support\AcadScaleHelpers as Scales;
 use Tests\Support\AlumEnrollmentHelpers as En;
 use Tests\Support\AlumTestHelpers as Alum;
 use Tests\Support\CalifTestHelpers as Calif;
@@ -118,4 +119,27 @@ test('RN-CALIF-07 CA-CALIF-011 INV-003: la auditoría de una calificación regis
         ->and(Alum::audit($s['tenant'], 'evaluation_period', 'created'))->toHaveCount(1)
         ->and(Alum::audit($s['tenant'], 'grading_scale_assignment', 'created'))->toHaveCount(1)
         ->and(Calif::as($s, fn (): ?string => Grade::query()->findOrFail($grade->id)->numeric_value))->toBe('8.00');
+});
+
+test('datos.md §1.3 §1.4: publicación con fecha y autor a la vez, comentario de 1 a 2000 y valor de escala de la misma escala', function (): void {
+    $s = Calif::world('calif-schema-db');
+    [$e0, $e1] = $s['enrollments'];
+    $admin = $s['admin']->id;
+    $make = fn (array $overrides): Closure => fn () => Grade::create(Calif::gradeBody($s, 'A', $e1, 'mat', $overrides));
+    $update = fn (array $values): Closure => fn () => DB::table('group_evaluations')->where('id', $s['evaluations']['A']->id)->update($values);
+    $closed = ['status' => 'cerrada', 'closed_at' => now(), 'closed_by' => $admin];
+
+    expect(califSqlState($s, $update($closed + ['published_at' => now()])))->toBe('23514')
+        ->and(califSqlState($s, $update($closed + ['published_by' => $admin])))->toBe('23514')
+        ->and(califSqlState($s, $update($closed + ['published_at' => now(), 'published_by' => $admin])))->toBeNull()
+        ->and(califSqlState($s, $make(['comment' => ''])))->toBe('23514')
+        ->and(califSqlState($s, $make(['comment' => str_repeat('a', 2001)])))->toBe('23514');
+
+    $qualitative = Scales::create($s['tenant'], $s['admin'], Scales::qualitative($s['year']->public_id));
+    $valueId = (int) Calif::as($s, fn () => DB::table('grading_scale_values')->whereNull('deleted_at')->min('id'));
+
+    // El valor es de la escala cualitativa; la nota dice ser de la numérica.
+    expect($qualitative['public_id'])->not->toBeEmpty()
+        ->and(califSqlState($s, $make(['numeric_value' => null, 'scale_value_id' => $valueId])))->toBe('23503')
+        ->and(califSqlState($s, $make(['numeric_value' => null, 'scale_value_id' => $valueId, 'grading_scale_id' => Api::row($s['tenant'], 'grading_scales', $qualitative['public_id'])->id])))->toBeNull();
 });
