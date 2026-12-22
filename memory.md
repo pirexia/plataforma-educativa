@@ -17,6 +17,8 @@
 
 ## Trabajo en curso
 
+**`1.6f-a` (backoffice SPA, rama `claude/project-thread-q8mj6l`, 2026-12-22)**: hechos tramos 1 (API `capabilities`, semilla E2E, esqueleto `apps/backoffice`) y 2 (`ef70bb7` #902 idempotencia en `POST /tenants` y clone; `a738c0d` pantallas P-01..P-07, P-10, P-11). Verificado en el tramo 2: Pest Backoffice y Architecture (ficheros afectados), Vitest backoffice 41/41, lint, vue-tsc, build. Queda: tramo 3 (contenedor, Traefik, CSP, E2E, CI, CHANGELOG), suite completa, E2E, revisiones (sin Codex en la nube: revisores en Sonnet), PR.
+
 **Proceso (2026-12-16)**: `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron, con Copilot de reserva (`ADR-093`, `ADR-095`). **Pendiente para la sesión**: anotar cada consulta en `docs/metricas-agentes.md` («Piloto: uso de Nemotron y Copilot», que dice cómo medirlo) y decidir el piloto el 2026-12-28. El CI · API de `develop` salió rojo en `7c73be4` (solo documentación) por dos tests intermitentes: #535 y el de `DoorApiTest` (#889).
 
 **Auditoría de lectura de asistencia (2026-12-22, decisión del usuario, sustituye a la confirmación del 2026-12-16 de no auditar)**: toda consulta de marcas o recuentos deja fila `read` (`asistencia.md §3.7`, `RN-ACAD-194` a `-196`). Listados: solo pases con marcas; sin cupo de lectura. Rama `claude/project-thread-c0ntsj`. E2E HTTP real verde, y rojo con la función rota. Para no competir por la base de pruebas con otro hilo, sirve un pod efímero propio (Postgres en `tmpfs`, Redis y API) con el *worktree* montado y `vendor` como `:O`.
