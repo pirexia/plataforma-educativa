@@ -852,6 +852,8 @@ paths:
                     family_name: { type: string }
       responses:
         '201':
+          headers:
+            Idempotency-Replayed: { $ref: '../components.yaml#/components/headers/IdempotencyReplayed' }
           description: Tenant creado, en `en_alta`.
           content:
             application/json:
@@ -859,8 +861,19 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '../components.yaml#/components/schemas/PlatformTenant' }
+        '400':
+          description: Falta `Idempotency-Key` o no es un ULID.
+          content:
+            application/problem+json:
+              schema: { $ref: '../components.yaml#/components/schemas/Problem' }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { $ref: '../components.yaml#/components/responses/PlatformReauthenticationRequired' }
+        '409':
+          description: >
+            `Idempotency-Key` reutilizada con otro cuerpo u otro centro de origen, o la petición original sigue en curso.
+          content:
+            application/problem+json:
+              schema: { $ref: '../components.yaml#/components/schemas/Problem' }
         '422':
           description: "Validación, slug ocupado (bo.tenant.slug_taken) o reservado (bo.tenant.slug_reserved, RN-BO-49)."
           content:
@@ -1053,6 +1066,8 @@ paths:
                     family_name: { type: string }
       responses:
         '201':
+          headers:
+            Idempotency-Replayed: { $ref: '../components.yaml#/components/headers/IdempotencyReplayed' }
           description: Clon creado, en `en_alta`.
           content:
             application/json:
@@ -1060,9 +1075,20 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '../components.yaml#/components/schemas/PlatformTenantClone' }
+        '400':
+          description: Falta `Idempotency-Key` o no es un ULID.
+          content:
+            application/problem+json:
+              schema: { $ref: '../components.yaml#/components/schemas/Problem' }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { $ref: '../components.yaml#/components/responses/PlatformReauthenticationRequired' }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409':
+          description: >
+            `Idempotency-Key` reutilizada con otro cuerpo u otro centro de origen, o la petición original sigue en curso.
+          content:
+            application/problem+json:
+              schema: { $ref: '../components.yaml#/components/schemas/Problem' }
         '422':
           description: "Validación, o origen en estado no clonable (bo.tenant.clone_source_invalid, RN-BO-59)."
           content:

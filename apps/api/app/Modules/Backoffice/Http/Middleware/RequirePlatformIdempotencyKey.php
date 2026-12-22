@@ -39,7 +39,7 @@ class RequirePlatformIdempotencyKey
             throw ApiException::malformed('core.idempotency.malformed');
         }
 
-        $bodyHash = hash('sha256', $request->getContent());
+        $bodyHash = $this->fingerprint($request);
 
         $existing = PlatformIdempotencyKey::query()
             ->where('endpoint', $endpoint)
@@ -51,6 +51,19 @@ class RequirePlatformIdempotencyKey
         }
 
         return $this->processFirstAttempt($request, $next, $endpoint, $key, $bodyHash);
+    }
+
+    /**
+     * Huella de la operación: el cuerpo y, si la ruta tiene parámetros, también ellos. Sin esto, la misma clave con el mismo
+     * cuerpo sobre `POST /tenants/{public_id}/clone` de **otro** origen reproduciría la respuesta del primero (#902); así es un
+     * `409` de cuerpo distinto. Sin parámetros, la huella es la del cuerpo, como hasta ahora.
+     */
+    private function fingerprint(Request $request): string
+    {
+        $parameters = $request->route()?->parameters() ?? [];
+        $content = $request->getContent();
+
+        return hash('sha256', $parameters === [] ? $content : json_encode($parameters, JSON_THROW_ON_ERROR)."\n".$content);
     }
 
     private function replay(PlatformIdempotencyKey $existing, string $bodyHash): Response
