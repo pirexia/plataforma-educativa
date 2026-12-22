@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `chore(claude)`: auditoría de instrucciones y `ADR-097`
+
+- `ADR-097` (`ACEPTADA`): `implementer` y `traductor` traducen los textos legales fijos del producto y se avisa siempre al usuario. Sustituye en parte a `ADR-072`, `ADR-078`, `ADR-079` y `ADR-082`.
+- `CLAUDE.md` 2.27.0: delegar solo lo grande e independiente, esperas elegidas por lo que se espera, `apps/backoffice` y `apps/landing` en el monorepo, apertura con la respuesta o la objeción.
+- Agentes y skills: importes solo en céntimos enteros, E2E final con `espera-e2e`, revisores en Haiku en la tabla de modelos y datos caducados corregidos. Abierto #939 (`test-writer` en *worktree*).
+
 ## 2026-12-22 · `ci`: imágenes por digest y acciones por SHA (`0.10g-b`) [ADR-090]
 
 - Imágenes de terceros (Containerfile, Quadlet, `install-lib.sh`, compose y *workflows*) fijadas por etiqueta y digest; acciones de CI fijadas por SHA con la versión en comentario (#626, #781). `compose.prodlike.yaml` usa el mismo Traefik que el servidor (`v3.7.19`).

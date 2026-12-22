@@ -32,7 +32,7 @@ Antes de escribir código: lee la especificación del módulo, `CLAUDE.md` y las
 - **Registro de auditoría de toda creación, modificación y borrado** (`INV-003`), respetando los atributos no registrables de `ADR-035`.
 - Borrado lógico en entidades críticas (`INV-004`) y campos de auditoría completos (`INV-005`).
 - Un módulo no importa código interno de otro (`INV-007`).
-- Ningún literal visible en el código: todo por el sistema de traducción, con la clave en los cuatro ficheros de idioma (`INV-009`). Puedes dejar en/de/fr con el texto es-ES pendiente de traducir: los completa después `traductor`. Los textos legales, de consentimiento, de privacidad o de categoría especial **sí** los traduces tú, porque `traductor` no los toca.
+- Ningún literal visible en el código: todo por el sistema de traducción, con la clave en los cuatro ficheros de idioma (`INV-009`). Puedes dejar en/de/fr con el texto es-ES pendiente de traducir: los completa después `traductor`. Los textos legales, de consentimiento, de privacidad, de seguridad o de categoría especial también los traduces tú o `traductor` (`ADR-097`), y **avisas siempre**: tu informe lleva una sección «Textos legales traducidos» con la clave, el texto es-ES y las tres traducciones. El texto legal que redacta el centro no lo generas.
 - Validación de negocio en servidor (`INV-010`).
 - Tareas pesadas en cola (`INV-012`).
 - Tests que referencien el ID del requisito (`INV-015`).
@@ -47,7 +47,7 @@ Antes de escribir código: lee la especificación del módulo, `CLAUDE.md` y las
 ## E2E real (`CLAUDE.md` §2 y §3)
 
 - **Escribes y ajustas** los *specs* de Playwright o los guiones HTTP contra la API real; son código de prueba y es tuyo. Mientras los desarrollas puedes lanzar **un** spec concreto para depurarlo.
-- **La ejecución final** (`npm run test:e2e:real[:prl]`, todas las suites afectadas) **no la haces tú**: la lanza el `verificador` (Haiku) y te devuelve el resultado literal. Tú intervienes solo si falla por código, no por entorno. No declares «E2E en verde» con una ejecución parcial.
+- **La ejecución final** (`npm run test:e2e:real[:prl|:alum]`, todas las suites afectadas) **no la haces tú**: la lanza la sesión con la skill `espera-e2e` y, si falla por código, te reencarga solo el fallo con el error literal. Tú intervienes solo si falla por código, no por entorno. No declares «E2E en verde» con una ejecución parcial.
 
 ## Dejar rastro de lo verificado (`CLAUDE.md` §3)
 
