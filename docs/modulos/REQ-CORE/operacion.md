@@ -91,6 +91,8 @@ Reglas transversales de los trabajos:
 | `PurgeExpiredExports` | Artefacto de exportación vencido y su fila | `RN-CORE-21` análogo |
 | `PurgeOrphanBrandingAssets` | Objetos de branding ya no referenciados por `tenant_settings` con más de 24 h | Evita crecimiento indefinido tras cada cambio de logo |
 
+`PurgeImportArtifacts` y `PurgeExpiredExports` borran a través de `PrivateObjectStore` (`INV-001`, #612): una clave ajena al prefijo `tenants/<public_id>/` del centro no se borra, su fila o columna se conserva y se registra un `Log::error` con el `tenant_id` y el `public_id` de la fila, sin la clave.
+
 **Ninguno de estos trabajos toca `audit_logs`.** La purga por retención del registro de auditoría es `REQ-PRIV-006`, se ejecuta con el rol propietario (`REVOKE UPDATE, DELETE` impide lo contrario desde la aplicación) y no existe todavía (`OPEN-CORE-11`).
 
 ---
