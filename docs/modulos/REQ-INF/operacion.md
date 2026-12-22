@@ -1,6 +1,6 @@
 # REQ-INF · Operación
 
-> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 está pendiente de aprobación. Todas las cifras de configuración de §1 son **[DERIVADA]**, revisables, y ninguna procede de una norma: no se ha inventado ningún valor legal (ratio, plazos de retención).
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 está aprobada (usuario, 2026-12-22). Todas las cifras de configuración de §1 son **[DERIVADA]**, revisables, y ninguna procede de una norma: no se ha inventado ningún valor legal (ratio, plazos de retención).
 
 ## 1. Variables de entorno y configuración
 
@@ -91,7 +91,7 @@ Tablas de tenant ordinarias: entran en PITR y en la exportación lógica por ten
 
 ## 8. E2E real (todas las entregas)
 
-> **Revisión de vigencia (2026-12-22, pendiente de aprobación)**: el guion nace en `1.18-a1` con la prueba HTTP real de `funcional.md §13.1.3` (`CA-INF-085` a `-089`), no en `-e1`; el modo `inf` de siembra prepara centros y usuarios, y el *spec* crea la estructura por la API. Lo lanza la sesión con `espera-e2e`, no `verificador`. Lo que sigue describe la suite completa, con las pantallas de `-e1` y `-e2`.
+> **Revisión de vigencia (2026-12-22, aprobada)**: el guion nace en `1.18-a1` con la prueba HTTP real de `funcional.md §13.1.3` (`CA-INF-085` a `-089`), no en `-e1`; el modo `inf` de siembra prepara centros y usuarios, y el *spec* crea la estructura por la API. Lo lanza la sesión con `espera-e2e`, no `verificador`. Lo que sigue describe la suite completa, con las pantallas de `-e1` y `-e2`.
 
 **Cómo se ejecutará** (a crear por `implementer`, siguiendo `REQ-ALUM/operacion.md §9`): `npm run test:e2e:real:inf` con un guion propio que prepara dos centros sintéticos con `curso`, `acad`, `alum`, `fam_unit` e `inf` contratados mediante `apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf` (ampliación de ese ayudante, sin datos reales: `REQ-SEED-005`, dominios `@example.com`); la etapa de primer ciclo, los grupos, las reglas de ratio y los alumnos ficticios los crea cada *spec* por la API (`funcional.md §13.1.3`). Lo lanza la sesión con `espera-e2e` (`CLAUDE.md §3`).
 
