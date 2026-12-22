@@ -1,9 +1,7 @@
 {
   "app": {
-    "title": "Plattformverwaltung"
-  },
-  "home": {
-    "title": "Übersicht"
+    "title": "Plattformverwaltung",
+    "skipToContent": "Zum Inhalt springen"
   },
   "dataTable": {
     "emptyMark": "—",
@@ -137,5 +135,164 @@
         }
       }
     }
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "tenants": "Schulen",
+    "tenantNew": "Schule anlegen",
+    "signOut": "Abmelden"
+  },
+  "roles": {
+    "soporte": "Support",
+    "operaciones": "Betrieb",
+    "comercial": "Vertrieb",
+    "superadministrador": "Superadministrator"
+  },
+  "fields": {
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "newPassword": "Neues Passwort",
+    "passwordConfirmation": "Passwort wiederholen",
+    "totp": "Bestätigungscode"
+  },
+  "errors": {
+    "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "tooManyRequests": "Zu viele Versuche. Bitte warten Sie, bevor Sie es erneut versuchen.",
+    "tooManyRequestsWithSeconds": "Zu viele Versuche. Bitte versuchen Sie es in {seconds} Sekunden erneut.",
+    "forbidden": "Sie haben keine Berechtigung für diesen Vorgang.",
+    "validation": "Bitte prüfen Sie die markierten Felder.",
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+  },
+  "activate": {
+    "title": "Konto aktivieren",
+    "intro": "Wählen Sie Ihr Passwort. Anschließend müssen Sie sich anmelden und den zweiten Faktor einrichten.",
+    "submit": "Konto aktivieren",
+    "gone": "Dieser Link ist nicht mehr gültig. Bitte fordern Sie eine neue Einladung an.",
+    "toLogin": "Zur Anmeldung"
+  },
+  "login": {
+    "title": "Anmelden",
+    "submit": "Anmelden",
+    "codeTitle": "Bestätigung in zwei Schritten",
+    "codeIntro": "Geben Sie den sechsstelligen Code aus Ihrer Authentifizierungs-App ein.",
+    "verify": "Bestätigen",
+    "back": "Zurück",
+    "invalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
+    "invalidCode": "Der Code ist ungültig oder abgelaufen. Warten Sie auf den nächsten Code oder melden Sie sich erneut an.",
+    "expired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "activated": "Konto aktiviert. Sie können sich jetzt anmelden."
+  },
+  "enrol": {
+    "title": "Zweiten Faktor einrichten",
+    "intro": "Scannen Sie den QR-Code mit Ihrer Authentifizierungs-App und geben Sie den angezeigten Code ein.",
+    "qrLabel": "QR-Code für die Authentifizierungs-App",
+    "manualKey": "Falls Sie ihn nicht scannen können, geben Sie diesen Schlüssel manuell ein:",
+    "confirm": "Bestätigen",
+    "codesTitle": "Wiederherstellungscodes",
+    "codesWarning": "Sie werden nur dieses eine Mal angezeigt. Bewahren Sie sie sicher auf und geben Sie sie an niemanden weiter.",
+    "codesSaved": "Ich habe die Codes gespeichert"
+  },
+  "reauth": {
+    "title": "Bestätigen Sie Ihre Identität",
+    "intro": "Dies ist ein sensibler Vorgang. Geben Sie Ihr Passwort und einen Bestätigungscode ein.",
+    "codeHint": "Falls Sie gerade einen Code verwendet haben, warten Sie auf den nächsten.",
+    "submit": "Bestätigen",
+    "invalid": "Passwort oder Code ist falsch."
+  },
+  "tenants": {
+    "title": "Schulen",
+    "caption": "Schulverzeichnis",
+    "new": "Schule anlegen",
+    "empty": "Es gibt noch keine Schulen.",
+    "columns": {
+      "name": "Name",
+      "slug": "Kennung",
+      "status": "Status",
+      "provisioning": "Bereitstellung",
+      "createdAt": "Angelegt am"
+    },
+    "filters": {
+      "status": "Status",
+      "module": "Gebuchtes Modul",
+      "graceExpired": "Kulanzfrist abgelaufen"
+    },
+    "status": {
+      "en_alta": "In Einrichtung",
+      "activo": "Aktiv",
+      "suspendido": "Gesperrt",
+      "en_baja": "In Kündigung",
+      "eliminado": "Gelöscht"
+    },
+    "provisioning": {
+      "en_curso": "Läuft",
+      "fallido": "Fehlgeschlagen",
+      "completado": "Abgeschlossen"
+    }
+  },
+  "tenantNew": {
+    "title": "Schule anlegen",
+    "sections": {
+      "tenant": "Schule",
+      "settings": "Grundeinstellungen",
+      "administrator": "Erste Schuladministration"
+    },
+    "fields": {
+      "name": "Name der Schule",
+      "slug": "Kennung (Subdomain)",
+      "reason": "Grund für die Anlage",
+      "defaultLocale": "Standardsprache",
+      "activeLocales": "Aktive Sprachen",
+      "timezone": "Zeitzone",
+      "currency": "Währung (Code mit drei Buchstaben)",
+      "community": "Autonome Gemeinschaft",
+      "givenName": "Vorname",
+      "familyName": "Nachname"
+    },
+    "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
+    "reasonHint": "Wird im Aktionsprotokoll der Plattform gespeichert.",
+    "choose": "Option wählen",
+    "submit": "Schule anlegen",
+    "submitting": "Wird angelegt…",
+    "reauthCancelled": "Die Schule wurde nicht angelegt: Sie mussten Ihre Identität bestätigen.",
+    "created": "Schule „{name}“ angelegt",
+    "provisioning": {
+      "en_curso": "Bereitstellung läuft…",
+      "fallido": "Die Bereitstellung ist fehlgeschlagen. Bitte prüfen Sie sie mit dem Betrieb.",
+      "completado": "Bereitstellung abgeschlossen."
+    },
+    "checkAgain": "Erneut prüfen",
+    "toList": "Zum Schulverzeichnis",
+    "another": "Weitere Schule anlegen"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
   }
 }

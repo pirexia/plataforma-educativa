@@ -246,6 +246,8 @@ Es el escenario que hay que tener escrito **antes** de que ocurra: la lista blan
 | **`1.6d`** · Hay que reintentar un trabajo fallido y no hay pantalla ni sesión de plataforma a mano | `POST /api/platform/v1/tenants/{public_id}/failed-jobs/{uuid}/retry` con `curl`, desde una IP de la lista blanca, con motivo. **No hay comando de consola equivalente y no se crea uno**: a diferencia de `bo:retry-provisioning`, que repara un estado del que no se sale de otra forma, aquí sí existe el camino por API, y un segundo camino de escritura sería un segundo sitio donde olvidarse de la auditoría |
 | **Todo el backoffice responde `404`** | `BACKOFFICE_HOST` no coincide con el *host* por el que se entra, o la regla `Host()` de Traefik apunta a otro nombre. Se corrige en configuración y despliegue (§0), **no en la aplicación**: `RequirePlatformHost` está haciendo exactamente lo que debe (`RN-BO-48`) |
 
+**Alta o clonación por `curl`**: `POST /api/platform/v1/tenants` y `POST …/tenants/{public_id}/clone` exigen la cabecera `Idempotency-Key` (un ULID; sin ella, `400`). Ante un corte, se repite la petición **con la misma clave y el mismo cuerpo**: no crea un segundo centro (`api.md §6`, `#902`).
+
 **Los cuatro comandos exigen acceso de consola al servidor y los cuatro escriben en `admin_action_logs`** —los tres del chasis y el que añade `1.6b`—. Un mecanismo de recuperación sin rastro sería una puerta trasera con otro nombre.
 
 ---

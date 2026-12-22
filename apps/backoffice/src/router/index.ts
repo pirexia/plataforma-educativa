@@ -1,9 +1,113 @@
-/** `REQ-BO-007`, `interfaz.md §2.4`: las guardas de sesión, MFA y capacidad llegan con las pantallas (tramo 2). */
-import { createRouter, createWebHistory } from 'vue-router'
+/**
+ * `REQ-BO-007`, `interfaz.md §2.4`: guardas de sesión, segundo factor y capacidad. Son comodidad, no seguridad: el servidor
+ * decide (`INV-002`). Se vuelve a pedir `GET /me` al cambiar de pantalla para que una sesión caducada lleve a P-02.
+ */
+import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 
-import HomeView from '@/views/HomeView.vue'
+import ActivateView from '@/areas/auth/ActivateView.vue'
+import EnrolView from '@/areas/auth/EnrolView.vue'
+import LoginView from '@/areas/auth/LoginView.vue'
+import TenantNewView from '@/areas/tenants/TenantNewView.vue'
+import TenantsListView from '@/areas/tenants/TenantsListView.vue'
+import { can, loadSession } from '@/session/session'
+import NoAccessView from '@/views/NoAccessView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
+import UnavailableView from '@/views/UnavailableView.vue'
 
-export default createRouter({
-  history: createWebHistory(),
-  routes: [{ path: '/', name: 'home', component: HomeView }],
-})
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Clave del título (`document.title`). */
+    title: string
+    /** Sin sesión. */
+    public?: boolean
+    capability?: string
+  }
+}
+
+export function createBackofficeRouter(history: RouterHistory = createWebHistory()) {
+  const router = createRouter({
+    history,
+    routes: [
+      { path: '/', redirect: { name: 'tenants' } },
+      {
+        path: '/activar/:token',
+        name: 'activate',
+        component: ActivateView,
+        meta: { title: 'activate.title', public: true },
+      },
+      {
+        path: '/entrar',
+        name: 'login',
+        component: LoginView,
+        meta: { title: 'login.title', public: true },
+      },
+      {
+        path: '/segundo-factor',
+        name: 'enrol',
+        component: EnrolView,
+        meta: { title: 'enrol.title' },
+      },
+      {
+        path: '/centros',
+        name: 'tenants',
+        component: TenantsListView,
+        meta: { title: 'tenants.title', capability: 'tenant.leer' },
+      },
+      {
+        path: '/centros/nuevo',
+        name: 'tenant-new',
+        component: TenantNewView,
+        meta: { title: 'tenantNew.title', capability: 'tenant.crear' },
+      },
+      {
+        path: '/sin-acceso',
+        name: 'no-access',
+        component: NoAccessView,
+        meta: { title: 'shell.states.error.forbidden.title' },
+      },
+      {
+        path: '/no-disponible',
+        name: 'unavailable',
+        component: UnavailableView,
+        meta: { title: 'shell.states.error.unexpected.title', public: true },
+      },
+      {
+        path: '/:pathMatch(.*)*',
+        name: 'not-found',
+        component: NotFoundView,
+        meta: { title: 'shell.states.error.notFound.title', public: true },
+      },
+    ],
+  })
+
+  router.beforeEach(async (to, from) => {
+    // Cambios solo de consulta (estado de la tabla en la URL) no vuelven a pedir la sesión.
+    if (to.meta.public || (from.name !== undefined && to.path === from.path)) {
+      return true
+    }
+
+    const state = await loadSession()
+
+    if (state === 'anonymous') {
+      return { name: 'login', query: to.path === '/' ? {} : { redirect: to.fullPath } }
+    }
+
+    if (state === 'unavailable') {
+      return { name: 'unavailable', query: { redirect: to.fullPath } }
+    }
+
+    if (state === 'enrolment') {
+      return to.name === 'enrol' ? true : { name: 'enrol' }
+    }
+
+    if (to.name === 'enrol') {
+      return { path: '/' }
+    }
+
+    return to.meta.capability && !can(to.meta.capability) ? { name: 'no-access' } : true
+  })
+
+  return router
+}
+
+export default createBackofficeRouter()

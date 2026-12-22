@@ -1,9 +1,7 @@
 {
   "app": {
-    "title": "Platform administration"
-  },
-  "home": {
-    "title": "Dashboard"
+    "title": "Platform administration",
+    "skipToContent": "Skip to content"
   },
   "dataTable": {
     "emptyMark": "—",
@@ -137,5 +135,164 @@
         }
       }
     }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "tenants": "Schools",
+    "tenantNew": "New school",
+    "signOut": "Sign out"
+  },
+  "roles": {
+    "soporte": "Support",
+    "operaciones": "Operations",
+    "comercial": "Sales",
+    "superadministrador": "Super administrator"
+  },
+  "fields": {
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordConfirmation": "Repeat the password",
+    "totp": "Verification code"
+  },
+  "errors": {
+    "network": "The server could not be reached. Check your connection and try again.",
+    "tooManyRequests": "Too many attempts. Please wait before trying again.",
+    "tooManyRequestsWithSeconds": "Too many attempts. Please try again in {seconds} seconds.",
+    "forbidden": "You do not have permission to perform this operation.",
+    "validation": "Please check the highlighted fields.",
+    "unexpected": "An unexpected error occurred. Please try again."
+  },
+  "activate": {
+    "title": "Activate your account",
+    "intro": "Choose your password. You will then need to sign in and set up the second factor.",
+    "submit": "Activate account",
+    "gone": "This link is no longer valid. Please ask for a new invitation.",
+    "toLogin": "Go to sign in"
+  },
+  "login": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "codeTitle": "Two-step verification",
+    "codeIntro": "Enter the six-digit code from your authenticator app.",
+    "verify": "Verify",
+    "back": "Back",
+    "invalidCredentials": "The email address or password is incorrect.",
+    "invalidCode": "The code is invalid or has expired. Wait for the next code or sign in again.",
+    "expired": "Your session has expired. Please sign in again.",
+    "activated": "Account activated. You can now sign in."
+  },
+  "enrol": {
+    "title": "Set up the second factor",
+    "intro": "Scan the QR code with your authenticator app and enter the code it shows.",
+    "qrLabel": "QR code for the authenticator app",
+    "manualKey": "If you cannot scan it, enter this key manually:",
+    "confirm": "Confirm",
+    "codesTitle": "Backup codes",
+    "codesWarning": "They are shown only this once. Keep them somewhere safe and do not share them with anyone.",
+    "codesSaved": "I have saved the codes"
+  },
+  "reauth": {
+    "title": "Confirm your identity",
+    "intro": "This is a sensitive operation. Enter your password and a verification code.",
+    "codeHint": "If you have just used a code, wait for the next one.",
+    "submit": "Confirm",
+    "invalid": "The password or code is incorrect."
+  },
+  "tenants": {
+    "title": "Schools",
+    "caption": "School inventory",
+    "new": "New school",
+    "empty": "There are no schools yet.",
+    "columns": {
+      "name": "Name",
+      "slug": "Identifier",
+      "status": "Status",
+      "provisioning": "Provisioning",
+      "createdAt": "Created"
+    },
+    "filters": {
+      "status": "Status",
+      "module": "Subscribed module",
+      "graceExpired": "Grace period expired"
+    },
+    "status": {
+      "en_alta": "Being set up",
+      "activo": "Active",
+      "suspendido": "Suspended",
+      "en_baja": "Being closed",
+      "eliminado": "Deleted"
+    },
+    "provisioning": {
+      "en_curso": "In progress",
+      "fallido": "Failed",
+      "completado": "Completed"
+    }
+  },
+  "tenantNew": {
+    "title": "New school",
+    "sections": {
+      "tenant": "School",
+      "settings": "Initial settings",
+      "administrator": "First school administrator"
+    },
+    "fields": {
+      "name": "School name",
+      "slug": "Identifier (subdomain)",
+      "reason": "Reason for the registration",
+      "defaultLocale": "Default language",
+      "activeLocales": "Active languages",
+      "timezone": "Time zone",
+      "currency": "Currency (three-letter code)",
+      "community": "Autonomous community",
+      "givenName": "Given name",
+      "familyName": "Family name"
+    },
+    "slugHint": "Lowercase letters, numbers and hyphens.",
+    "reasonHint": "It is kept in the platform action log.",
+    "choose": "Choose an option",
+    "submit": "Create school",
+    "submitting": "Creating…",
+    "reauthCancelled": "The school was not created: you needed to confirm your identity.",
+    "created": "School “{name}” created",
+    "provisioning": {
+      "en_curso": "Provisioning in progress…",
+      "fallido": "Provisioning failed. Please check it with operations.",
+      "completado": "Provisioning completed."
+    },
+    "checkAgain": "Check again",
+    "toList": "View the school inventory",
+    "another": "Register another school"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
   }
 }

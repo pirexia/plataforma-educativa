@@ -1,9 +1,7 @@
 {
   "app": {
-    "title": "Administration de la plateforme"
-  },
-  "home": {
-    "title": "Tableau de bord"
+    "title": "Administration de la plateforme",
+    "skipToContent": "Aller au contenu"
   },
   "dataTable": {
     "emptyMark": "—",
@@ -137,5 +135,164 @@
         }
       }
     }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "tenants": "Établissements",
+    "tenantNew": "Nouvel établissement",
+    "signOut": "Se déconnecter"
+  },
+  "roles": {
+    "soporte": "Assistance",
+    "operaciones": "Exploitation",
+    "comercial": "Commercial",
+    "superadministrador": "Super-administrateur"
+  },
+  "fields": {
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "passwordConfirmation": "Répétez le mot de passe",
+    "totp": "Code de vérification"
+  },
+  "errors": {
+    "network": "Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Veuillez patienter avant de réessayer.",
+    "tooManyRequestsWithSeconds": "Trop de tentatives. Veuillez réessayer dans {seconds} secondes.",
+    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette opération.",
+    "validation": "Veuillez vérifier les champs signalés.",
+    "unexpected": "Une erreur inattendue s’est produite. Veuillez réessayer."
+  },
+  "activate": {
+    "title": "Activer votre compte",
+    "intro": "Choisissez votre mot de passe. Vous devrez ensuite vous connecter et configurer le second facteur.",
+    "submit": "Activer le compte",
+    "gone": "Ce lien n’est plus valide. Veuillez demander une nouvelle invitation.",
+    "toLogin": "Aller à la connexion"
+  },
+  "login": {
+    "title": "Connexion",
+    "submit": "Se connecter",
+    "codeTitle": "Vérification en deux étapes",
+    "codeIntro": "Saisissez le code à six chiffres de votre application d’authentification.",
+    "verify": "Vérifier",
+    "back": "Retour",
+    "invalidCredentials": "L’adresse e-mail ou le mot de passe est incorrect.",
+    "invalidCode": "Le code est invalide ou a expiré. Attendez le code suivant ou reconnectez-vous.",
+    "expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "activated": "Compte activé. Vous pouvez maintenant vous connecter."
+  },
+  "enrol": {
+    "title": "Configurer le second facteur",
+    "intro": "Scannez le code QR avec votre application d’authentification et saisissez le code qu’elle affiche.",
+    "qrLabel": "Code QR pour l’application d’authentification",
+    "manualKey": "Si vous ne pouvez pas le scanner, saisissez cette clé manuellement :",
+    "confirm": "Confirmer",
+    "codesTitle": "Codes de secours",
+    "codesWarning": "Ils ne sont affichés que cette fois. Conservez-les en lieu sûr et ne les communiquez à personne.",
+    "codesSaved": "J’ai enregistré les codes"
+  },
+  "reauth": {
+    "title": "Confirmez votre identité",
+    "intro": "Cette opération est sensible. Saisissez votre mot de passe et un code de vérification.",
+    "codeHint": "Si vous venez d’utiliser un code, attendez le suivant.",
+    "submit": "Confirmer",
+    "invalid": "Le mot de passe ou le code est incorrect."
+  },
+  "tenants": {
+    "title": "Établissements",
+    "caption": "Inventaire des établissements",
+    "new": "Nouvel établissement",
+    "empty": "Il n’y a pas encore d’établissements.",
+    "columns": {
+      "name": "Nom",
+      "slug": "Identifiant",
+      "status": "Statut",
+      "provisioning": "Provisionnement",
+      "createdAt": "Créé le"
+    },
+    "filters": {
+      "status": "Statut",
+      "module": "Module souscrit",
+      "graceExpired": "Délai de grâce expiré"
+    },
+    "status": {
+      "en_alta": "En cours de création",
+      "activo": "Actif",
+      "suspendido": "Suspendu",
+      "en_baja": "En cours de résiliation",
+      "eliminado": "Supprimé"
+    },
+    "provisioning": {
+      "en_curso": "En cours",
+      "fallido": "Échec",
+      "completado": "Terminé"
+    }
+  },
+  "tenantNew": {
+    "title": "Nouvel établissement",
+    "sections": {
+      "tenant": "Établissement",
+      "settings": "Configuration initiale",
+      "administrator": "Premier administrateur de l’établissement"
+    },
+    "fields": {
+      "name": "Nom de l’établissement",
+      "slug": "Identifiant (sous-domaine)",
+      "reason": "Motif de la création",
+      "defaultLocale": "Langue par défaut",
+      "activeLocales": "Langues actives",
+      "timezone": "Fuseau horaire",
+      "currency": "Devise (code à trois lettres)",
+      "community": "Communauté autonome",
+      "givenName": "Prénom",
+      "familyName": "Nom de famille"
+    },
+    "slugHint": "Lettres minuscules, chiffres et traits d’union.",
+    "reasonHint": "Il est conservé dans le journal des actions de la plateforme.",
+    "choose": "Choisissez une option",
+    "submit": "Créer l’établissement",
+    "submitting": "Création…",
+    "reauthCancelled": "L’établissement n’a pas été créé : vous deviez confirmer votre identité.",
+    "created": "Établissement « {name} » créé",
+    "provisioning": {
+      "en_curso": "Provisionnement en cours…",
+      "fallido": "Le provisionnement a échoué. Veuillez le vérifier avec l’exploitation.",
+      "completado": "Provisionnement terminé."
+    },
+    "checkAgain": "Vérifier à nouveau",
+    "toList": "Voir l’inventaire des établissements",
+    "another": "Créer un autre établissement"
+  },
+  "languages": {
+    "es-ES": "Español",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "communities": {
+    "AN": "Andalucía",
+    "AR": "Aragón",
+    "AS": "Principado de Asturias",
+    "IB": "Illes Balears",
+    "CN": "Canarias",
+    "CB": "Cantabria",
+    "CL": "Castilla y León",
+    "CM": "Castilla-La Mancha",
+    "CT": "Catalunya",
+    "EX": "Extremadura",
+    "GA": "Galicia",
+    "MD": "Comunidad de Madrid",
+    "MC": "Región de Murcia",
+    "NC": "Comunidad Foral de Navarra",
+    "PV": "Euskadi",
+    "RI": "La Rioja",
+    "VC": "Comunitat Valenciana",
+    "CE": "Ceuta",
+    "ML": "Melilla"
   }
 }
