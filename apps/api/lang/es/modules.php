@@ -11,4 +11,5 @@ return [
     'prl' => 'Puerta y entrega de menores',
     'alum' => 'Alumnado y matrícula',
     'asistencia' => 'Asistencia',
+    'calif' => 'Calificaciones y evaluación',
 ];
