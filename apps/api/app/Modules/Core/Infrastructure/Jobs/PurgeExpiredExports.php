@@ -3,17 +3,25 @@
 namespace App\Modules\Core\Infrastructure\Jobs;
 
 use App\Modules\Core\Domain\Models\DataExport;
+use App\Support\Files\ForeignObjectKeyException;
+use App\Support\Files\PrivateObjectStore;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 /**
  * operacion.md §4/datos.md §A.9: el artefacto es regenerable. Se borra el
  * objeto **y** la fila (borrado físico: una exportación vencida no es un
  * registro de negocio que conservar, a diferencia de `user_imports`).
+ *
+ * `INV-001` (#612): el objeto se borra con `PrivateObjectStore`, que solo
+ * admite claves bajo el prefijo del centro en curso. Con una clave ajena
+ * (`OPEN-CORE-71` = A) no se borra el objeto ni la fila, el resto se sigue
+ * purgando y el trabajo termina fallando para que quede en `failed_jobs`.
  */
 class PurgeExpiredExports implements ShouldQueue
 {
@@ -28,19 +36,33 @@ class PurgeExpiredExports implements ShouldQueue
         $this->onQueue('core-maintenance');
     }
 
-    public function handle(): void
+    public function handle(PrivateObjectStore $objects): void
     {
-        $disk = Storage::disk(config('filesystems.default'));
+        $foreign = 0;
 
         DataExport::query()
             ->where('expires_at', '<', now())
             ->get()
-            ->each(function (DataExport $export) use ($disk): void {
+            ->each(function (DataExport $export) use ($objects, &$foreign): void {
                 if ($export->object_key !== null) {
-                    $disk->delete($export->object_key);
+                    try {
+                        $objects->delete($export->object_key);
+                    } catch (ForeignObjectKeyException) {
+                        Log::error('Purga de exportaciones: clave de objeto ajena al centro; no se borra.', [
+                            'tenant_id' => $this->tenantId,
+                            'data_export' => $export->public_id,
+                        ]);
+                        $foreign++;
+
+                        return;
+                    }
                 }
 
                 $export->forceDelete();
             });
+
+        if ($foreign > 0) {
+            throw new RuntimeException("Purga de exportaciones: {$foreign} clave(s) de objeto ajena(s) al centro.");
+        }
     }
 }

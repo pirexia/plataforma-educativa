@@ -364,6 +364,10 @@ Ola sin código: 7 ADR y 7 especificaciones, 4 revisiones críticas, 3 rondas de
 **Lo que dicen los datos.** (1) Un agente de especificación o ADR consume unos 150-340 mil tokens nuevos por entrega, con 30-90 llamadas, aunque la cifra real es mayor por las lecturas de caché. (2) **Fable agotó la ventana de 5 horas tres veces** con 3 a 7 agentes simultáneos y después se quedó **sin créditos** (Opus la agotó una vez más); los cortes costaron reanudaciones y dos *worktrees* vacíos que hubo que recrear. Concurrencia de 2 a 3 agentes fue la que terminó trabajos. (3) Los revisores críticos con Opus encontraron 63 hallazgos (11 Altos) en 4 informes; el que más aportó fue C3, porque tenía `Grep` y `Bash` y comprobó el código que los autores no pudieron (B1, B2, B4 y B5 a B7 no los tenían). (4) La revisión de coherencia de `doc-reviewer` (Sonnet) cazó 8 Medios que ningún revisor anterior vio, todos de **coherencia entre documentos**. (5) Un `architect` no puede escribir fuera de `docs/adr/` y §18 de REQUISITOS por su definición: A7 y la rama de ficheros compartidos lo muestran.
 
 Con estas observaciones no hay aún base para comparar coste Fable frente a Opus por entrega: A y B de Fable no tienen un equivalente Opus del mismo documento, salvo B6 y B7.
+| lote C seguridad | implementer | #612, #867, #620 (agente único) | 205240 | 29 | 6.0 | 7077 | nube, sin podman; lote pequeño |
+| lote C seguridad | security-reviewer (sonnet) | ronda 1 | 140759 | 14 | 1.1 | 10054 | sin Codex en la nube; solo Bajos |
+| lote C seguridad | doc-precheck | ronda 1 | 86984 | 8 | 0.7 | 10873 | sin Nemotron ni Copilot (nube): 0 ahorro |
+| lote C seguridad | doc-reviewer (sonnet) | ronda 1 | 98197 | 4 | 0.4 | 24549 | 1 Medio real (OPEN-CORE-71) |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
