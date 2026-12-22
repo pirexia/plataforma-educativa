@@ -6,6 +6,14 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `ci`: escaneo de imágenes y de lo desplegado (`0.10g-a`) [ADR-090]
+
+- `build-images.yml` escanea `plataforma-api` y `plataforma-web` con Trivy (en PR, sin publicar; en `develop` y etiquetas, la imagen publicada por digest) y falla por `CRITICAL` con arreglo, sin contar `linux-libc-dev`. El informe completo va a *code scanning* desde un job aparte.
+- Flujo nuevo `escaneo-desplegado.yml` (diario y a mano): imágenes `sha-<7>` de `staging` y `main`, imágenes de terceros fijadas en `staging`, *lockfiles* de esos commits y versión de PHP embebida.
+- `aquasecurity/trivy-action` fijada por SHA; prueba `.github/scripts/test-escaneo.sh` de que los controles fallan cuando deben; el rojo del escaneo programado no impide etiquetar una versión; retirada la exclusión sobrante de `.trivyignore`.
+
+---
+
 ## 2026-12-22 · `docs(adr)`: preguntas de `0.10g-a` resueltas [ADR-090]
 
 - El usuario aprueba las resoluciones de `OPEN-090-13` a `-19` (anexo de `ADR-090`, `§6.2`). `OPEN-090-19` queda sin objeto: la rama por defecto es `develop`. Ningún cambio de código ni de CI.

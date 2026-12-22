@@ -1,6 +1,6 @@
 # RUNBOOK.md
 
-> **Versión 0.3.29** · 2026-11-16
+> **Versión 0.3.30** · 2026-12-22
 > Documento vivo: se actualiza en cada fase (`CLAUDE.md` §6). Cubre el entorno de **desarrollo** en WSL2 (`ADR-030`) y, desde `§3b.9`, el de **staging** en un VPS (con datos sintéticos) — no hay producción, piloto ni usuarios reales todavía. Los procedimientos de guardia, alertas y recuperación ante desastre de un entorno real se documentarán aquí cuando `OPEN-11` (alojamiento del piloto) se resuelva.
 
 ---
@@ -44,7 +44,7 @@ podman compose logs -f <servicio>
 
 ### 2.3 Si CI falla en un PR
 
-- Revisar el check concreto (`ci-api.yml`, `ci-web.yml`, `dependency-scan.yml`) antes de reintentar sin más.
+- Revisar el check concreto (`ci-api.yml`, `ci-web.yml`, `dependency-scan.yml`, `build-images.yml`) antes de reintentar sin más. Si es el escaneo de vulnerabilidades, `§2.9`.
 - **Checks requeridos (verificados el 2026-11-18 con la API de GitHub, `gh api repos/.../rules/branches/<rama>`)**: la protección está como *rulesets* (migrados desde la protección clásica por el usuario) y exige, en `develop`, 11 checks: `E2E real (API)`, `Tests (Pest)`, `Lint (Pint)`, `Análisis estático (Larastan)`, `Lint (ESLint)`, `Typecheck y build (vue-tsc + Vite)`, `Tests unitarios (Vitest)`, `Tests e2e (Playwright)`, `Trivy (composer.lock, package-lock.json)`, `Construir plataforma-api` y `Construir plataforma-web`; en `staging` y `main`, los mismos **sin Trivy** (Trivy solo corre en `pull_request` y el commit promocionado por avance rápido no lo tiene). No son requeridos, a propósito, los jobs de `ci-landing.yml` (filtro `paths:`: un *check* requerido que no se dispara bloquea el PR para siempre), `Exigir CI en verde antes de publicar una versión`, `Generador de módulos (make:module)` ni `Conformidad del almacén (Garage)`. Antes del 2026-11-18 el único requerido era `E2E real (API)`, y lo que aquí se decía de «ocho checks required desde 0.7» no era cierto. Excepción de administrador (`RepositoryRole/5`, modo `always`) y *Require branches to be up to date* desactivado (`strict=false`). Sin verificar: si estos checks frenan el *push* de avance rápido a `staging` y `main` (lo dirá la primera promoción).
 
 ### 2.4 Si `db-reviewer` o `security-reviewer` encuentran un hallazgo Crítico o Alto
@@ -160,6 +160,19 @@ systemctl --user status worker.service                        # servidor
 
 
 **Copia del curso siguiente atascada (`1.12b`).** La copia y la reversión del *rollover* van por la cola `long`, que consume **otro** proceso: `worker-long` (`podman compose --profile worker up -d worker-long`; `systemctl --user status worker-long.service`). Síntoma: una copia en «En cola» (`pendiente`) o «En curso» durante más de unos minutos. Comprobar (1) que `worker-long` existe y está `(healthy)`; (2) si el trabajo sigue en `jobs` (cola `long`) o está en `failed_jobs` (el *worker* era de una versión anterior y no conocía la clase): `podman exec plataforma-api php artisan tinker --execute='echo DB::table("jobs")->where("queue","long")->count();'`. Con un *worker* correcto, un trabajo que sigue en `jobs` se procesa solo. Si está en `failed_jobs` o no está en ninguna parte, **no se reencola** (`queue:retry` está prohibido para estos trabajos: un intento, sin reentrega): pasados 30 minutos desde el último cambio, «Cancelar copia» en la pantalla de la copia, o desde la consola `php artisan curso:rollover-reset <public_id> --tenant=<slug>` (con `--force` se salta la espera, tras confirmación, y queda un aviso en el registro); después se pide la copia de nuevo. **No** se cambia el estado de la copia con SQL. Mientras la copia siga viva, el curso destino no se puede activar (`409 rollover_in_progress`). Detalle: `docs/modulos/REQ-CURSO/operacion.md §7`.
+### 2.9 Si falla el escaneo de vulnerabilidades (`ADR-090`, `0.10g-a`)
+
+Aplica a «Construir plataforma-api»/«-web» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado».
+
+1. Leer en el log del paso el CVE, el paquete y la versión corregida.
+2. **Si hay arreglo alcanzable**: subir la dependencia o la imagen base (PR de Renovate, o forzarlo desde el *Dependency Dashboard*). En lo desplegado, además, promover a `staging` y desplegar (`§3b.2`).
+3. **Si no se puede corregir aún**: *issue* `vuln-seguimiento` (plantilla) y entrada en `.trivyignore` (o `.github/trivy/postgres.trivyignore`) con `exp:AAAA-MM-DD` y el número del *issue*. Máximo: Crítica 14 días, Alta 30. La exclusión es por CVE, no por paquete.
+4. **PHP atrasado**: esperar el *digest* nuevo de FrankenPHP; con una Crítica explotable sin imagen corregida, decidir (`ADR-090` anexo `§2.3`).
+5. **«No existe la imagen desplegada»**: la `sha-<7>` de la rama no está en GHCR (purgada o el flujo de imágenes falló en ese commit). Revisar `build-images.yml` de ese commit; no desplegar otra cosa a ciegas.
+6. Para comprobar en local que los controles siguen fallando: `.github/scripts/test-escaneo.sh` (necesita `docker`, `trivy` y `jq`).
+
+---
+
 ## 3. Guardias (on-call)
 
 **No aplica todavía.** No hay entorno de producción, no hay usuarios reales, no hay SLA que cumplir. Esta sección se escribe cuando exista alojamiento del piloto (`OPEN-11`) y el primer centro real.
