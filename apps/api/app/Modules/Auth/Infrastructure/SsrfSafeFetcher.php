@@ -27,6 +27,15 @@ namespace App\Modules\Auth\Infrastructure;
 final class SsrfSafeFetcher
 {
     /**
+     * Issue #158: el transporte (una petición, sin seguir redirecciones) es sustituible **solo** para poder ejercitar en test
+     * las guardas en cada salto. Las guardas 1 y 2 viven en `fetch()` y se aplican antes de llamar al transporte: sustituirlo
+     * no las relaja. En producción es `null` y se usa `fetchOnce()` (cURL con la IP ya validada).
+     *
+     * @param  (\Closure(string $url, string $ip): array{0: int, 1: string, 2: ?string})|null  $transport
+     */
+    public function __construct(private readonly ?\Closure $transport = null) {}
+
+    /**
      * @throws SsrfGuardException
      */
     public function fetch(
@@ -43,7 +52,9 @@ final class SsrfSafeFetcher
             $this->guardScheme($url, $insecureAllowed);
             $ip = $this->resolvePublicIp($url, $insecureAllowed);
 
-            [$status, $body, $redirectUrl] = $this->fetchOnce($url, $ip, $acceptHeader, $timeoutSeconds, $maxBytes);
+            [$status, $body, $redirectUrl] = $this->transport !== null
+                ? ($this->transport)($url, $ip)
+                : $this->fetchOnce($url, $ip, $acceptHeader, $timeoutSeconds, $maxBytes);
 
             if (in_array($status, [301, 302, 303, 307, 308], true)) {
                 $redirects++;

@@ -1,6 +1,11 @@
 <?php
 
+use App\Modules\Auth\Domain\DiscoveryValidationException;
 use App\Modules\Auth\Domain\Models\IdentityProvider;
+use App\Modules\Auth\Domain\SamlMetadataValidator;
+use App\Modules\Auth\Infrastructure\CurlDiscoveryDocumentValidator;
+use App\Modules\Auth\Infrastructure\CurlSamlMetadataValidator;
+use App\Modules\Auth\Infrastructure\SsrfSafeFetcher;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -295,21 +300,68 @@ test('CA-AUTH-319: una URL de metadatos que resuelve a una dirección privada se
     });
 });
 
-// CA-AUTH-320: pendiente, sin infraestructura de test que lo permita
-// ejercitar honestamente. `RN-AUTH-113` exige que la guarda de destino
-// privado se repita EN CADA REDIRECCIÓN, no solo sobre la URL inicial —
-// pero para observar esa repetición hace falta un primer salto que pase
-// la guarda (`allow_insecure_metadata = false`, así que HTTPS + IP
-// pública real) y que además devuelva un 30x hacia una dirección privada.
-// `SsrfSafeFetcher` usa cURL crudo con `CURLOPT_RESOLVE` fijado a mano
-// (sin cliente inyectable ni doble de red) y no hay en este entorno
-// ningún host alcanzable que sea a la vez "público" para
-// `FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE" y realmente
-// enrutable hacia un servidor bajo nuestro control. El mismo problema
-// existe sin resolver desde 1.4b para su criterio hermano
-// (`CA-AUTH-263`, funcional.md línea 3741: tampoco tiene test en todo el
-// repositorio). No se fabrica aquí un test que aparente cubrir esto sin
-// hacerlo de verdad — issue reportado en el resumen de la sesión.
+// CA-AUTH-320, RN-AUTH-113, issue #158: la guarda de destino privado se repite en cada redirección. El primer salto es una
+// IP pública literal (sin DNS ni red) servida por un transporte simulado que responde `302` hacia una dirección privada.
+test('CA-AUTH-320: una URL de metadatos pública que redirige a una dirección privada se rechaza en el segundo salto', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('saml-320');
+
+    // Una sola instancia para todo el test (el controlador queda cacheado en la ruta): el destino se lee por referencia.
+    $target = '';
+    $requested = [];
+    app()->instance(SamlMetadataValidator::class, new CurlSamlMetadataValidator(new SsrfSafeFetcher(
+        function (string $url) use (&$requested, &$target): array {
+            $requested[] = $url;
+
+            return [302, '', $target];
+        },
+    )));
+
+    foreach (['https://127.0.0.1/x', 'https://169.254.169.254/latest', 'https://10.0.0.1/x', 'http://93.184.216.34/x'] as $destination) {
+        config(['auth-local.saml.allow_insecure_metadata' => false]);
+        $target = $destination;
+        $requested = [];
+
+        $response = test()->actingAs($admin)->postJson(coreApiUrl($tenant->slug, '/identity-providers'), [
+            'protocol' => 'saml',
+            'display_name' => 'Proveedor que redirige',
+            'metadata_url' => 'https://93.184.216.34/metadata',
+            'email_attribute' => 'mail',
+        ])->assertStatus(422);
+
+        expect($response->json('errors.metadata_url.0.code'))->toBe(
+            str_starts_with($target, 'http://') ? 'auth.saml.metadata.esquema_no_admitido' : 'auth.saml.metadata.destino_no_publico',
+        )->and($requested)->toBe(['https://93.184.216.34/metadata']);
+    }
+
+    config(['auth-local.saml.allow_insecure_metadata' => true]);
+
+    app(TenantContext::class)->runFor($tenant->id, function (): void {
+        expect(IdentityProvider::query()->count())->toBe(0);
+    });
+});
+
+// CA-AUTH-263, el criterio hermano de 1.4b (descubrimiento OIDC), misma causa raíz (issue #158).
+test('CA-AUTH-263: una URL de descubrimiento pública que redirige a una dirección privada se rechaza', function (): void {
+    config(['auth-local.sso.allow_insecure_discovery' => false]);
+
+    $requested = [];
+    $validator = new CurlDiscoveryDocumentValidator(new SsrfSafeFetcher(
+        function (string $url) use (&$requested): array {
+            $requested[] = $url;
+
+            return [301, '', 'https://192.168.1.1/.well-known/openid-configuration'];
+        },
+    ));
+
+    $code = null;
+    try {
+        $validator->validate('https://93.184.216.34/.well-known/openid-configuration');
+    } catch (DiscoveryValidationException $e) {
+        $code = $e->failureCode->value;
+    }
+
+    expect($code)->toBe('destino_no_publico')->and($requested)->toHaveCount(1);
+});
 
 // CA-AUTH-325
 test('CA-AUTH-325: un refresco de metadatos añade el certificado nuevo que el IdP publica y no retira el ya catalogado', function (): void {
