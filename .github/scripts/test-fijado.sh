@@ -32,6 +32,10 @@ caso 0 'FROM con digest y etapa'   "$c" "FROM nginx:1-alpine@$dg AS base\nFROM b
 caso 1 'FROM sin digest'           "$c" "FROM docker.io/library/nginx:1-alpine AS prod"
 caso 1 'COPY --from sin digest'    "$c" "FROM x/y@$dg\nCOPY --from=docker.io/library/composer:2 /a /b"
 caso 1 'Quadlet sin digest'        infra/quadlet/redis.container "Image=docker.io/library/redis:8-alpine"
+caso 1 'FROM sin etiqueta'          "$c" "FROM alpine"
+caso 1 'from indentado y minúsculas' "$c" "  from alpine:3"
+caso 1 'compose fuera de infra'    apps/web/docker-compose.yml "    image: redis:8"
+caso 1 'imagen ajena plataforma-*' compose.yaml "    image: plataforma-x:latest"
 caso 1 'digest truncado'           infra/quadlet/redis.container "Image=redis:8@sha256:abc"
 caso 0 'Quadlet propio y plantilla' infra/quadlet/a.container "Image=ghcr.io/pirexia/plataforma-api:__TAG__\nImage=__TRAEFIK_IMAGE__\nImage=redis@$dg"
 caso 1 'Traefik del instalador'    infra/install-lib.sh 'TRAEFIK_IMAGE="docker.io/library/traefik:v3"'

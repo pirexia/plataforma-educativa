@@ -103,7 +103,8 @@ de() { plan "$@" | sed -n 's/^imagenes=//p' | jq -r '.[] | "\(.id) \(.imagen) \(
 espera 0 'main-api ghcr.io/x/plataforma-api:sha-bbbbbbb false' 'sin etiqueta v*: main solo avisa' de "$a" "$b" 0
 espera 0 'main-api ghcr.io/x/plataforma-api:sha-bbbbbbb true' 'con etiqueta v*: main es obligatoria' de "$a" "$b" 1
 espera 0 'staging-web ghcr.io/x/plataforma-web:sha-aaaaaaa true' 'staging siempre obligatoria' de "$a" "$b" 0
-espera 0 'postgres docker.io/library/postgres:18 true .github/trivy/postgres.trivyignore' 'postgres con su fichero de exclusiones' de "$a" "$b" 0
+pg="$(sed -n 's/^Image=//p' "$raiz/infra/quadlet/postgres.container")"
+espera 0 "postgres $pg true .github/trivy/postgres.trivyignore" 'postgres con su fichero de exclusiones' de "$a" "$b" 0
 for t in redis traefik mailpit; do espera 0 "$t docker.io/" "incluye la imagen de $t" de "$a" "$b" 0; done
 espera 1 'staging' 'sin commit de staging: falla' plan "" "$b" 0
 espera 1 'main' 'con etiqueta y sin commit de main: falla' plan "$a" "" 1

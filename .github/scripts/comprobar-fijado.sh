@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Falla si una imagen de terceros no va fijada por digest o una acción de CI no va fijada por SHA
 # (ADR-090, anexo §2.5 y §5.1; OPEN-090-10). Exentas: las imágenes propias que se construyen o publican aquí
-# (plataforma-*), las plantillas __X__ de install.sh, las etapas internas de un Containerfile y las acciones
+# (plataforma-api y plataforma-web), las plantillas __X__ de install.sh, las etapas internas de un Containerfile y las acciones
 # locales (./).
 # Uso: comprobar-fijado.sh [raíz-del-repositorio]
 set -euo pipefail
@@ -15,7 +15,7 @@ error() { echo "::error file=$1,line=$2::$3" >&2; fallos=1; }
 imagen() { # <fichero> <línea> <referencia>
   local ref="${3//[\"\']/}"
   case "$ref" in
-    __*__ | plataforma-*:* | ghcr.io/pirexia/plataforma-*) return 0 ;;
+    __*__ | plataforma-api:prodlike | plataforma-web:prodlike | ghcr.io/pirexia/plataforma-api:* | ghcr.io/pirexia/plataforma-web:*) return 0 ;;
   esac
   revisadas=$((revisadas + 1))
   [[ "$ref" =~ @sha256:[0-9a-f]{64}$ ]] || error "$1" "$2" "imagen sin fijar por digest: $ref"
@@ -42,20 +42,23 @@ for f in .github/workflows/*.y*ml .github/actions/**/action.y*ml; do
 done
 
 # Compose.
-for f in compose*.y*ml infra/**/compose*.y*ml; do
+for f in **/compose*.y*ml **/docker-compose*.y*ml; do
+  [[ "$f" == */node_modules/* || "$f" == */vendor/* ]] && continue
   while IFS=: read -r n linea; do
     read -r _ ref _ <<<"$linea"
     imagen "$f" "$n" "$ref"
   done < <(grep -nE '^[[:space:]]*image:' "$f" || true)
 done
 
-# Containerfile: FROM y COPY --from= externos (las etapas propias no llevan `:`, `/` ni `.`).
-for f in infra/**/Containerfile* infra/**/Dockerfile*; do
+# Containerfile: FROM y COPY/RUN ... from= externos (solo se perdonan `scratch` y las etapas declaradas con AS).
+for f in **/Containerfile* **/Dockerfile*; do
+  [[ "$f" == */node_modules/* || "$f" == */vendor/* ]] && continue
+  etapas=" scratch $(sed -nE 's/^[[:space:]]*[Ff][Rr][Oo][Mm][[:space:]].*[[:space:]][Aa][Ss][[:space:]]+([^[:space:]]+).*/\1/p' "$f" | tr '\n' ' ') "
   while IFS=: read -r n linea; do
-    ref="$(sed -E 's/^FROM[[:space:]]+(--platform=[^[:space:]]+[[:space:]]+)?//; s/^.*--from=//; s/[[:space:]].*$//' <<<"$linea")"
-    [[ "$ref" == *[:/.]* ]] || continue
+    ref="$(sed -E 's/^[[:space:]]*[Ff][Rr][Oo][Mm][[:space:]]+(--platform=[^[:space:]]+[[:space:]]+)?//; s/^.*from=//; s/[[:space:],].*$//' <<<"$linea")"
+    [[ "$etapas" == *" $ref "* || "$ref" =~ ^[0-9]+$ ]] && continue
     imagen "$f" "$n" "$ref"
-  done < <(grep -nE '^FROM[[:space:]]|--from=' "$f" || true)
+  done < <(grep -niE '^[[:space:]]*FROM[[:space:]]|(--|,)from=' "$f" || true)
 done
 
 # Quadlet y la imagen de Traefik del instalador.
