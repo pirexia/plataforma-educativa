@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `landing`: favicon propio (#593)
+
+- `favicon.svg` enlazado en todas las páginas y comprobado por `npm run check`. Ya no se pide `/favicon.ico`.
+
 ## 2026-12-22 · `tests`: cuatro tests intermitentes corregidos (#535, #814, #866, #889)
 
 - Sin barrido de sesiones al azar en los tests, segundo apellido fijo en las personas de prueba y simulador SSO por `127.0.0.1`. Sin cambios en el producto.

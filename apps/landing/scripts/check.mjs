@@ -396,6 +396,7 @@ function checkDist(root, publish, report, langs, locales) {
     checkPageImages(rel, imgs, manifestIndex, report)
     checkCarousels(`dist/${rel}`, tokens, report)
     checkScripts(`dist/${rel}`, tokens, report)
+    checkFavicon(rel, tokens, distDir, report)
     if (!lang) report.error(`dist/${rel}: <html> sin lang`)
 
     const url = pageUrlOf(distDir, file)
@@ -540,6 +541,17 @@ function resolveLocal(distDir, pageUrl, value) {
   let path = decodeURIComponent(url.pathname)
   if (path.endsWith('/')) path += 'index.html'
   return join(distDir, path)
+}
+
+// #593: sin <link rel="icon"> el navegador pide /favicon.ico y recibe un 404.
+function checkFavicon(rel, tokens, distDir, report) {
+  const icon = tokens.find((t) => t.type === 'open' && t.name === 'link' && t.attrs.rel === 'icon')
+  if (!icon) {
+    report.error(`dist/${rel}: falta <link rel="icon">`)
+    return
+  }
+  const file = resolveLocal(distDir, '/', icon.attrs.href ?? '')
+  if (!file || !existsSync(file)) report.error(`dist/${rel}: favicon inexistente "${icon.attrs.href}"`)
 }
 
 // Cada URL de un srcset (de <img> y de <source>) es del mismo origen y existe en dist/.
