@@ -19,7 +19,7 @@
 
 ## Trabajo en curso
 
-**`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
+**`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
 **`1.16-a` (calificaciones, solo API) TERMINADO el 2026-12-22, PR a `develop` desde `feature/REQ-CALIF-001-calif-api`.** 16 rutas, 4 tablas, permisos (el `docente` lista las evaluaciones de sus clases, decisión del usuario), #897 corregido. Verificado: suite completa 2681 + 25 omitidos, concurrencia 84 + 1; E2E real principal y `:alum` en verde (no `:prl`). Codex, security, db y doc: sin Críticos ni Altos, corregidos. Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry`, `calif:grant-permissions`. **Deuda**: bloque `REQ-SEED` de calificaciones tras `1.15b`. Siguiente: elegir paso (`1.16-b` requiere `OPEN-CALIF-07` a `-09`).
 

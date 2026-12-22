@@ -259,6 +259,8 @@ No hay salida por la aplicación: es intervención directa sobre la base de dato
 
 **Paso 0b, una sola vez por base de datos (`1.11-a`, endurecimiento de `TEMP`)**: `REVOKE TEMPORARY ON DATABASE … FROM PUBLIC` y `GRANT TEMPORARY … TO plataforma_owner` sobre la base de la aplicación, procedimiento y comprobación en `SYSADMIN.md §2` («Endurecimiento de `TEMP`»). El orden respecto al despliegue no es crítico: el código nuevo funciona con y sin el `REVOKE`, y el código anterior funciona con él. Un volumen nuevo ya lo recibe de `01-tenancy.sql.tpl`.
 
+**Cambio de digest de PostgreSQL o Redis (`0.10g-b`, `ADR-090` anexo `§2.6`)**: `start` no recrea una unidad ya activa. Si el despliegue cambia el `Image=` de `postgres.container` o `redis.container`, tras `daemon-reload` hay que ejecutar `systemctl --user restart redis.service` (o `postgres.service`), solo la que cambia, y comprobar la imagen con `podman ps --format '{{.Names}} {{.Image}}'`. **No ensayado todavía en el servidor.**
+
 ### 3b.3 Reversión
 
 Mismo mecanismo que el despliegue: bajar el *tag* a la versión anterior y reiniciar la unidad.
@@ -268,6 +270,8 @@ Mismo mecanismo que el despliegue: bajar el *tag* a la versión anterior y reini
 systemctl --user daemon-reload
 systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service
 ```
+
+**Volver al digest anterior de una imagen de terceros**: el digest vive en las unidades del repositorio y en `install-lib.sh`, no en el *tag*. Se ejecuta `install.sh` desde un *checkout* del commit anterior (`git checkout <sha>` y `./infra/install.sh sha-<7> --user`, con las opciones habituales), `daemon-reload` y `restart` de la unidad afectada (`redis.service`, `postgres.service` o `traefik.service`). **No ensayado todavía en el servidor.**
 
 **Módulo `acad` (`1.11-b`)**: se revierte con la imagen anterior; sus migraciones **no** se revierten (aditivas; la versión anterior no usa las tablas y su `down()` borraría datos de estructura). El siguiente `platform:sync-registry` de la versión anterior marca `acad` y sus permisos con `retired_at` (concesiones inertes). Detalle en `SYSADMIN.md §2g` y `docs/modulos/REQ-ACAD/operacion.md §9`.
 

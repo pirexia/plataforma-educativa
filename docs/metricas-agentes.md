@@ -194,6 +194,9 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
 | Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
 | Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
+| 0.10g-b | security-reviewer | ronda única | 115457 | 9 | 1.0 | 12829 | Sonnet (sin Codex); 2 Altas, 1 Media, 2 Bajas; corregidas salvo parte de la Media. Implementó la sesión, sin `implementer`. Hilo en la nube: sin Nemotron, Copilot ni Codex; ahorro por terceros 0 |
+| 0.10g-b | doc-precheck | pasada mecánica | 81413 | 9 | 0.9 | 9046 | sin fallos del diff; sin Nemotron |
+| 0.10g-b | doc-reviewer | ronda única | 140825 | 10 | 0.8 | 14083 | Sonnet (sin Codex); 2 Medios (#922) y Bajos |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
