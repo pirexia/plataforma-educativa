@@ -122,6 +122,17 @@ final class CalifScopeService
     }
 
     /**
+     * Subconsulta (`SELECT id`) de las evaluaciones de grupo vivas de esos períodos de evaluación (`RN-CALIF-16`).
+     *
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $periodIds  subconsulta de ids de período
+     * @return Builder<GroupEvaluation>
+     */
+    public function evaluationIdsOfPeriods(Builder $periodIds): Builder
+    {
+        return GroupEvaluation::query()->whereIn('evaluation_period_id', $periodIds)->select('id');
+    }
+
+    /**
      * Subconsulta (`SELECT id`) de las evaluaciones de grupo vivas, `cerrada` y publicadas (`RN-CALIF-26`).
      *
      * @return Builder<GroupEvaluation>

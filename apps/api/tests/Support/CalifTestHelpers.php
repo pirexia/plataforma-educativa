@@ -11,6 +11,7 @@ use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Support\Authorization\PermissionResolver;
 use App\Support\Authorization\ScopedQuery;
 use Closure;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadApiHelpers as Api;
 use Tests\Support\AcadScaleHelpers as Scales;
 use Tests\Support\AcadTimetableHelpers as Tt;
@@ -163,5 +164,56 @@ final class CalifTestHelpers
         return self::as($s, fn (): array => app(ScopedQuery::class)
             ->constrain($model::query(), $resource, app(PermissionResolver::class)->decide($user, $permission), $user)
             ->orderBy('id')->pluck('public_id')->all(), $user);
+    }
+
+    /**
+     * REQ-CALIF-001 (1.16-a T3a): centro para los endpoints de configuración: etapa, curso, grupos A y B de 1ESO y A2 de
+     * 2ESO (la misma etapa), una escala numérica y dos períodos lectivos trimestrales. Sin filas de `calif`.
+     *
+     * @return array<string, mixed>
+     */
+    public static function config(string $slug): array
+    {
+        $s = En::scenario($slug);
+        resetSessionState();
+        contractModule($s['tenant'], 'calif');
+
+        $post = function (string $path, array $body) use ($s): string {
+            return Tt::send($s['tenant'], $s['admin'], 'POST', $path, $body)->assertCreated()->json('public_id');
+        };
+
+        $period = fn (string $name, string $from, string $to): string => $post('/academic-periods', [
+            'education_level' => $s['api']['level'], 'period_type' => 'trimestre', 'name_translations' => ['es-ES' => $name], 'starts_on' => $from, 'ends_on' => $to,
+        ]);
+
+        $s['scale'] = $post('/grading-scales', Scales::numeric($s['year']->public_id));
+        $s['t1'] = $period('Primer trimestre', '2026-09-08', '2026-12-18');
+        $s['t2'] = $period('Segundo trimestre', '2027-01-11', '2027-03-26');
+
+        return $s;
+    }
+
+    /** Petición a la API del centro como el administrador (o `$user`). */
+    public static function send(array $s, string $method, string $path, array $body = [], ?User $user = null): TestResponse
+    {
+        return Tt::send($s['tenant'], $user ?? $s['admin'], $method, $path, $body);
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    public static function periodBody(array $s, array $overrides = []): array
+    {
+        return $overrides + ['education_level' => $s['api']['level'], 'kind' => 'final', 'name_translations' => ['es-ES' => 'Final']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    public static function assignmentBody(array $s, array $overrides = []): array
+    {
+        return $overrides + ['education_level' => $s['api']['level'], 'grading_scale' => $s['scale']];
     }
 }

@@ -10,8 +10,21 @@
 // ordena antes de `resolve-tenant` (500 real).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
+use App\Modules\Calif\Http\Controllers\GradingScaleAssignmentsController;
+use App\Modules\Calif\Http\Controllers\GroupEvaluationsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->group(function (): void {
-    //
+    // api.md §2 (1.16-a T3a). Sin `Idempotency-Key`: idempotencia natural (unicidad) en todas.
+    Route::get('/evaluation-periods', [EvaluationPeriodsController::class, 'index'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.evaluation-periods.index');
+    Route::post('/evaluation-periods', [EvaluationPeriodsController::class, 'store'])->middleware('permission:configuracion_evaluacion.crear')->name('calif.evaluation-periods.store');
+    Route::get('/evaluation-periods/{publicId}', [EvaluationPeriodsController::class, 'show'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.evaluation-periods.show');
+    Route::patch('/evaluation-periods/{publicId}', [EvaluationPeriodsController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.evaluation-periods.update');
+    Route::delete('/evaluation-periods/{publicId}', [EvaluationPeriodsController::class, 'destroy'])->middleware('permission:configuracion_evaluacion.eliminar')->name('calif.evaluation-periods.destroy');
+    Route::get('/grading-scale-assignments', [GradingScaleAssignmentsController::class, 'index'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.grading-scale-assignments.index');
+    Route::post('/grading-scale-assignments', [GradingScaleAssignmentsController::class, 'store'])->middleware('permission:configuracion_evaluacion.crear')->name('calif.grading-scale-assignments.store');
+    Route::patch('/grading-scale-assignments/{publicId}', [GradingScaleAssignmentsController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.grading-scale-assignments.update');
+    Route::delete('/grading-scale-assignments/{publicId}', [GradingScaleAssignmentsController::class, 'destroy'])->middleware('permission:configuracion_evaluacion.eliminar')->name('calif.grading-scale-assignments.destroy');
+    Route::post('/evaluation-periods/{publicId}/group-evaluations', [GroupEvaluationsController::class, 'open'])->middleware('permission:evaluacion.crear')->name('calif.group-evaluations.open');
 });

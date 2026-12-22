@@ -11,4 +11,24 @@ return [
             'calificacion' => 'Calificaciones',
         ],
     ],
+    'conflict' => [
+        'has_dependents' => 'No se puede borrar: el período de evaluación tiene evaluaciones de grupo.',
+        'scale_not_assigned' => 'La etapa no tiene una escala de calificación asignada.',
+        'scale_in_use' => 'No se puede cambiar ni borrar: ya hay calificaciones puestas con esta escala.',
+    ],
+    'validation' => [
+        'kind_invalid' => 'El tipo de período de evaluación no es válido.',
+        'academic_period_required' => 'Un período parcial necesita un período lectivo de la misma etapa.',
+        'not_applicable' => 'Este tipo de período de evaluación no admite período lectivo.',
+        'evaluation_period_exists' => 'Ya existe un período de evaluación equivalente.',
+        'assignment_exists' => 'Ya existe una asignación de escala para esta etapa y asignatura.',
+        'subject_not_in_level' => 'La asignatura no pertenece a la etapa.',
+        'group_not_in_level' => 'El grupo no pertenece a la etapa del período de evaluación.',
+        'parent_not_found' => 'No se ha encontrado el elemento indicado.',
+        'parent_immutable' => 'Este campo no se puede cambiar.',
+        'academic_year_not_allowed' => 'El curso académico no se indica: es el del elemento padre.',
+    ],
+    'errors' => [
+        'write_rate_limited' => 'Has hecho demasiados cambios. Vuelve a intentarlo en :minutes minutos.',
+    ],
 ];

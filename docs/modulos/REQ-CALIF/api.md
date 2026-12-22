@@ -55,6 +55,18 @@ Cadena de *middleware* de toda ruta: `RequireAuthenticatedUser` → `module-enab
 
 No hay `POST` ni `DELETE` de una calificación suelta: se escribe por conjunto [DERIVADA: una sola vía sancionada para `AR-10`]. Un cliente que quiere cambiar una sola envía una lista de un elemento.
 
+### 2.1 Precisiones de implementación (`1.16-a`, T3a)
+
+Huecos que la especificación no cerraba, resueltos por la sesión al implementar los *endpoints* de configuración y la apertura:
+
+- **Códigos de error** siempre con prefijo `calif.`; donde las tablas de arriba lo omiten, se sobreentiende.
+- **Sin cabecera `Idempotency-Key`** en ninguno: la idempotencia es natural (unicidad en los altas; la apertura devuelve lo existente).
+- **Paginación** por página (`page`, `per_page` 25 por defecto y 100 como máximo), como los listados de `acad`. Orden: períodos por `position` (o `-position`); asignaciones por `created_at` (o `-created_at`); desempate por `id`.
+- **Límite de tasa** en las escrituras: 300 por hora, por centro y usuario (`config/calif.php`), contando todos los intentos; `429` con `Retry-After` y `calif.errors.write_rate_limited` (patrón de Asistencia).
+- **Apertura**: responde `{data: [...], meta: {created}}`. Un `groups` con un elemento desconocido o de otra etapa no abre ninguno (`422` en `groups.<n>`). La falta de escala de etapa es `409` también en un reintento.
+- **Período lectivo de otra etapa**: `422 calif.validation.academic_period_required` en `academic_period` (`CA-CALIF-002`).
+- **Bloqueos**: curso → etapa → período lectivo, el orden de `acad`; el alta de una asignación bloquea además la escala, y la apertura, los grupos. Quien escriba calificaciones debe bloquear `FOR SHARE` la asignación que aplica: su cambio y su borrado la bloquean `FOR UPDATE` antes de contar notas (`RN-CALIF-16`).
+
 ## 3. Endpoints de `1.16-b`
 
 | Verbo y ruta | Permiso | Notas |

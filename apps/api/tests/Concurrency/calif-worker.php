@@ -1,0 +1,66 @@
+<?php
+
+/**
+ * Proceso hijo de `tests/Concurrency/CalifConcurrencyTest.php` (REQ-CALIF, 1.16-a; CA-CALIF-003). No es un test: arranca
+ * la aplicación en su propio proceso y conexión, ejecuta UNA operación con el mismo servicio que la API e imprime una
+ * línea JSON.
+ *
+ * Uso: php calif-worker.php <tenantId> <actorPublicId> <operación> <argumento…>
+ *   create-period <levelPublicId> <academicPeriodPublicId>
+ *   delete-academic-period <academicPeriodPublicId>
+ */
+
+use App\Models\User;
+use App\Modules\Acad\Application\AcademicPeriodService;
+use App\Modules\Calif\Application\EvaluationPeriodService;
+use App\Support\Api\ApiException;
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+[, $tenantId, $actorPublicId, $operation] = $argv;
+$args = array_slice($argv, 4);
+
+foreach ($_ENV as $key => $value) {
+    $_SERVER[$key] = $value;
+}
+
+require __DIR__.'/../../vendor/autoload.php';
+
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+// Escribe de verdad: solo contra la base de test.
+$database = DB::connection()->selectOne('select current_database() as name')->name;
+
+if (! $app->environment('testing') || $database !== 'plataforma_test') {
+    fwrite(STDERR, "calif-worker.php aborta: entorno «{$app->environment()}» y base «{$database}», se esperaba «testing» y «plataforma_test».\n");
+    exit(2);
+}
+
+$result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($actorPublicId, $operation, $args): array {
+    $actor = User::query()->where('public_id', $actorPublicId)->firstOrFail();
+    Auth::setUser($actor);
+
+    try {
+        match ($operation) {
+            'create-period' => app(EvaluationPeriodService::class)->create([
+                'education_level' => $args[0],
+                'kind' => 'parcial',
+                'academic_period' => $args[1],
+                'name_translations' => ['es-ES' => 'Primera'],
+                'position' => null,
+            ], $actor),
+            'delete-academic-period' => app(AcademicPeriodService::class)->delete($args[0], $actor),
+        };
+
+        return ['outcome' => 'ok'];
+    } catch (ApiException $e) {
+        $first = array_values($e->errors)[0][0]['code'] ?? null;
+
+        return ['outcome' => 'api_error', 'status' => $e->status, 'code' => $first];
+    }
+});
+
+echo json_encode($result), "\n";
