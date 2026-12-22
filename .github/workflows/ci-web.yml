@@ -26,7 +26,9 @@ jobs:
         with:
           node-version: "26"
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/backoffice/package-lock.json
 
       - run: npm ci
       - run: npm run lint
@@ -35,6 +37,20 @@ jobs:
       # obligatorios de branch protection en GitHub; añadir un job nuevo
       # exigiría también añadirlo allí a mano (ver SYSADMIN.md §4).
       - run: npm run lint:i18n
+      # ADR-096, REQ-BO-007 (1.6f-a): el backoffice copia código de apps/web. Los checks del backoffice van en este job, que ya es
+      # requerido, y sin filtro de rutas: un cambio en apps/web puede romper la copia y tiene que verse en ese mismo PR.
+      - name: Backoffice · sin deriva respecto a apps/web
+        working-directory: apps/backoffice
+        run: node scripts/sync-ui.mjs --check
+      - name: Backoffice · lint, i18n, tipos, tests y build
+        working-directory: apps/backoffice
+        run: |
+          npm ci
+          npm run lint
+          npm run lint:i18n
+          npm run typecheck
+          npm run test
+          npm run build
 
   typecheck-build:
     name: Typecheck y build (vue-tsc + Vite)
