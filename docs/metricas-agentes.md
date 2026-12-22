@@ -194,6 +194,9 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
 | Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
 | Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
+| Issues lote B (2026-12-22) | test-writer | cuatro tests intermitentes | 153777 | 29 | 40.8 | 5303 | cortado por el límite de 5 h con 3 commits hechos; hilo en la nube, sin modelos externos |
+| Issues lote B (2026-12-22) | security-reviewer | ronda única | 86450 | 8 | 0.6 | 10806 | Sonnet (sin Codex); sin Crítico/Alto/Medio; 1 Bajo (#919) |
+| Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
@@ -368,6 +371,9 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | lote C seguridad | security-reviewer (sonnet) | ronda 1 | 140759 | 14 | 1.1 | 10054 | sin Codex en la nube; solo Bajos |
 | lote C seguridad | doc-precheck | ronda 1 | 86984 | 8 | 0.7 | 10873 | sin Nemotron ni Copilot (nube): 0 ahorro |
 | lote C seguridad | doc-reviewer (sonnet) | ronda 1 | 98197 | 4 | 0.4 | 24549 | 1 Medio real (OPEN-CORE-71) |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
+| Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
+| Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 

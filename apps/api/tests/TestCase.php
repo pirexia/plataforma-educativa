@@ -47,6 +47,10 @@ abstract class TestCase extends BaseTestCase
             self::$migrated = true;
         }
 
+        // #535: con SESSION_DRIVER=database, `StartSession` borra sesiones caducadas en el 2 % de las peticiones
+        // (`session.lottery`). Ese `delete` al azar rompe cualquier recuento de consultas; ningún test depende de él.
+        config(['session.lottery' => [0, 100]]);
+
         // ADR-060 §4.1 / CA-060-07 (issue #199): cada test reconstruye la
         // aplicación, y las conexiones de la anterior (tres roles, ADR-033 §5)
         // no se cierran hasta que el recolector de basura las alcanza. Con un

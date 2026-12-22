@@ -24,6 +24,18 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `chore(claude)`: carga asegurada de skills
+
+- `CLAUDE.md` 2.26.0: importa `asignacion-de-modelos` y `ahorro-de-cuota` en todas las sesiones y añade la tabla de acciones con su skill obligatoria.
+- Gancho nuevo `.claude/hooks/require-skills.sh` (con `test-require-skills.sh`): bloquea abrir un PR, mezclarlo o lanzar el E2E real sin su skill cargada. Solo en local y Remote Control; los hilos en la nube de un proyecto no ejecutan hooks.
+- Precargas: `implementer` suma `postgres-rendimiento`; `architect` suma `aislamiento-tenant` y `datos-personales`.
+
+---
+
+## 2026-12-22 · `tests`: cuatro tests intermitentes corregidos (#535, #814, #866, #889)
+
+- Sin barrido de sesiones al azar en los tests, segundo apellido fijo en las personas de prueba y simulador SSO por `127.0.0.1`. Sin cambios en el producto.
+
 ## 2026-12-22 · `fix(core)`: las purgas no borran objetos de otro centro [INV-001]
 
 - `PurgeExpiredExports` y `PurgeImportArtifacts` borran a través de `PrivateObjectStore`: una clave ajena al prefijo del centro no se borra, su fila queda intacta, deja un `Log::error` sin la clave y el trabajo termina fallando (#612, `OPEN-CORE-71`).

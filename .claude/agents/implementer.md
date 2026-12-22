@@ -11,6 +11,7 @@ skills:
   - colas-y-workers
   - datos-personales
   - frontend-spa
+  - postgres-rendimiento
 ---
 
 Implementas siguiendo la especificación aprobada. **No la reinterpretas.**

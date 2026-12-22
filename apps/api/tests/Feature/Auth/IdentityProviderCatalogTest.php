@@ -29,10 +29,10 @@ test('CA-AUTH-260: alta con URL de descubrimiento válida guarda el issuer y los
     $response->assertJsonPath('is_enabled', false)
         ->assertJsonPath('provisioning_mode', 'desactivado')
         ->assertJsonPath('discovery_url', OIDC_DISCOVERY_URL)
-        ->assertJsonPath('authorization_endpoint', 'http://localhost:8000/api/_sso-simulator/authorize')
-        ->assertJsonPath('token_endpoint', 'http://localhost:8000/api/_sso-simulator/token');
+        ->assertJsonPath('authorization_endpoint', 'http://127.0.0.1:8000/api/_sso-simulator/authorize')
+        ->assertJsonPath('token_endpoint', 'http://127.0.0.1:8000/api/_sso-simulator/token');
 
-    expect($response->json('issuer'))->toBe('http://localhost:8000/_sso-simulator');
+    expect($response->json('issuer'))->toBe('http://127.0.0.1:8000/_sso-simulator');
 });
 
 // CA-AUTH-261
@@ -281,7 +281,7 @@ test('CA-AUTH-272: la URL de autorización lleva response_type=code, state, nonc
 
     [$authorizationUrl] = beginOidcFlow($tenant->slug, $provider['public_id']);
 
-    expect($authorizationUrl)->toStartWith('http://localhost:8000/api/_sso-simulator/authorize?');
+    expect($authorizationUrl)->toStartWith('http://127.0.0.1:8000/api/_sso-simulator/authorize?');
 
     $query = [];
     parse_str((string) parse_url($authorizationUrl, PHP_URL_QUERY), $query);
