@@ -48,7 +48,7 @@
 | Tablas avanzadas (TanStack Table) | **1.9** | `table` se adapta a las reglas de color, nada más |
 | Pantalla de configuración de marca (con previsualización de contraste, `ADR-052 §4`) | Posterior a 1.8 (pantallas de `REQ-CORE`, `OPEN-CORE-02`) | 1.7 deja la función reutilizable (§6) y `refresh()` (§7) listos para ella |
 | Validación de contraste en servidor contra los fondos | No se hace | `ADR-052 §4` |
-| Extracción a `packages/ui` y acento del backoffice | ADR propio al abrir la SPA del backoffice | `ADR-052 §5` |
+| Extracción a `packages/ui` y acento del backoffice | Resuelto por `ADR-096`: copia verificada en el CI, sin paquete ni acento propio | `ADR-052 §5`, `ADR-096` |
 | *Restyle* general de las pantallas de `REQ-AUTH` | Sin paso | `REQ-AUTH/funcional.md §1.6` lo asumía «cuando 1.7 exista»; 1.7 solo las migra al mecanismo global y a las reglas de §10 |
 
 ### 1.3 Dependencias
@@ -96,7 +96,7 @@ apps/web/src/
 
 Motivos de la ubicación:
 
-- **`src/design-system/`** agrupa todo lo que `ADR-052 §5` declara extraíble (hoja de tokens, capa A, modo de color), para que la futura extracción a `packages/ui` sea mover una carpeta más `components/ui/`. `components/ui/` no se mueve: es la ruta del alias `ui` de `components.json` que usa la CLI de shadcn-vue.
+- **`src/design-system/`** agrupa todo lo que `ADR-052 §5` declara extraíble (hoja de tokens, capa A, modo de color), para que la copia al backoffice (`ADR-096`), o una futura extracción a `packages/ui`, sea tomar una carpeta más `components/ui/`. `components/ui/` no se mueve: es la ruta del alias `ui` de `components.json` que usa la CLI de shadcn-vue.
 - **`src/tenant/`** es de nivel de aplicación, como `src/i18n/`: la consumen módulos distintos (`auth` hoy, el *layout* de 1.8 mañana). No va dentro de `src/modules/core/` para no convertir un *composable* de presentación en parte de la superficie pública del módulo `core` (`INV-007`); consume `getTenantBranding()` de `@/modules/core/api`, que sí es su superficie pública.
 
 ---

@@ -149,6 +149,10 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | proceso (2026-12-16) | triage-ci | prueba sin Nemotron | 42377 | 8 | 0.9 | 5297 | la sesión tenía cargada la definición anterior |
 | proceso (2026-12-16) | triage-ci | prueba con Nemotron | 50947 | 7 | 1.4 | 7278 | proceso nuevo; mismo log |
 | proceso (2026-12-16) | nemotron-ask (lightning) | triage-ci, log de CI | 230281 | 1 | n/d | n/d | prueba; pista útil; evitados ≈ 0 (9 k más que sin él) |
+| 1.6f (ADR-096) | architect | redacción del ADR de OPEN-BO-UI-01 | 141872 | 13 | 1.9 | 10913 | sesión remota; útil (detectó acoplamiento de `data-table` y choque de CSP con `Select`, sin verificar en navegador) |
+| 1.6f (ADR-096) | nemotron-ask (lightning) | sesión, comprobación de disponibilidad | sin medir | 1 | n/d | n/d | salida 4 (sin `NVIDIA_API_KEY` en el entorno remoto); evitados 0. `copilot-ask` tampoco: CLI no instalada |
+| 1.6f (ADR-096) | doc-precheck | previa de documentación | 70043 | 5 | 0.4 | 14009 | útil (2 referencias desfasadas); sin Nemotron (diff corto y sin clave) |
+| 1.6f (ADR-096) | doc-reviewer (sonnet) | revisión; sin Codex en el entorno remoto | 98877 | 5 | 0.5 | 19775 | 3 Bajos, corregidos |
 | Lectura asistencia (2026-12-22) | nemotron-ask (ultra) | sesión, caminos sin auditar en 7 ficheros (85 KB) | 0 | 1 | <0.1 | n/d | fallida: código 5, HTTP 404 (la función no existe para la cuenta); evitados 0 |
 | Lectura asistencia (2026-12-22) | nemotron-ask (lightning) | sesión, misma consulta | n/d | 1 | 1.8 | n/d | fallida: sin respuesta en 110 s, cortada; evitados 0. No se pasó a `copilot-ask`: la misma pregunta es el enfoque de Codex |
 | Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |

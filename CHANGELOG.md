@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `docs(adr)`: código de interfaz compartido del backoffice [REQ-BO-007]
+
+- `ADR-096` (`ACEPTADA`) resuelve `OPEN-BO-UI-01`: `apps/backoffice` recibirá una copia de los componentes, la tabla de datos y los tokens de `apps/web`, con un control en el CI que falla si divergen. Colores neutros. Solo documentación; la SPA aún no existe.
+
+---
+
 ## 2026-12-22 · `feat(asistencia)`: auditoría de la lectura de marcas de menores [REQ-ACAD-003]
 
 - Por decisión del usuario, toda respuesta que devuelve marcas de asistencia o recuentos derivados deja filas `read` sin valores en `audit_logs` antes de salir (`RN-ACAD-194` a `-196`, `CA-ACAD-201` a `-210`). Sustituye el «no» de `asistencia.md §11.2`. Si el rastro no se puede escribir, no sale ningún dato.
