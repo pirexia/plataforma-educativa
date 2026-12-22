@@ -216,6 +216,18 @@ Se comprueban **permisos, nunca roles** (`AR-08`); los roles de esta tabla son s
 | `RN-ACAD-192` | Una alerta se **atiende** (`PATCH /attendance-alerts/{id}` con `status: "atendida"`; guarda quién y cuándo) y no se reabre ni se borra por la API. La ve quien alcanza la matrícula con `asistencia.leer` de ámbito `todos` o `grupo` (no `clase` ni `unidad_familiar`: es una herramienta de tutoría) |
 | `RN-ACAD-193` | Cambiar el umbral no recalcula ni borra alertas existentes; rige para las escrituras posteriores |
 
+### 3.7 Auditoría de lectura (2026-12-22)
+
+| ID | Regla |
+|----|-------|
+| `RN-ACAD-194` | Toda respuesta que devuelve marcas de asistencia, o recuentos derivados de ellas, deja filas `read` en `audit_logs` (actor, IP, agente, `request_id`; `changes` nulo) **antes** de devolver los datos; si la escritura falla, la respuesta es un error sin datos. Afecta a la hoja del día, el listado y el detalle de pases, las marcas de una matrícula, el resumen de grupo, la bandeja de alertas, atender una alerta, justificar un intervalo (devuelve cuántas marcas había sin justificar, también cero), corregir un pase (también sin cambios efectivos y en el `409` de versión caducada y el `422 mark_justified`, que informan de marcas vigentes) y la repetición de un alta con la misma `Idempotency-Key`. Rige igual para la familia (`unidad_familiar`) |
+| `RN-ACAD-195` | **Grano** [DERIVADA]: el sujeto es lo consultado. Pase (`attendance_roll`): una fila por pase devuelto. Matrícula (`alum_enrollment`): una por petición de sus marcas o por justificación. Grupo (`group`): una por resumen. Alerta (`attendance_alert`): una por alerta devuelta. Lo pedido expresamente (un pase, una matrícula, un grupo) deja fila **aunque no haya marcas**, porque «no faltó» también es una respuesta; en las respuestas en bloque (listado y hoja del día) solo la dejan los pases **con marcas**, para no llenar el registro |
+| `RN-ACAD-196` | `context` lleva solo `purpose` (`pase`, `listado_pases`, `hoja_del_dia`, `correccion_pase`, `informe_alumno`, `informe_grupo`, `justificacion`, `alertas`), `entries` (marcas, alumnos o alertas devueltos; en una corrección, las vigentes bajo el bloqueo del pase) y, en los informes y la justificación, `from` y `to`; nunca nombres ni tipos de marca (`ADR-035 §5`). Un `403`, un `404` por ámbito o un `422` de los parámetros de una consulta no dejan fila `read` |
+
+**Fuera** [DERIVADA]: el `201` de un alta (quien la hace acaba de escribir esas marcas y ya queda su `created`), la retirada de una justificación (`204` sin datos), la repetición de una justificación con la misma `Idempotency-Key` (devuelve el número ya guardado, sin fila nueva), los ajustes (sin datos de personas) y la lista de alumnos del grupo que acompaña a la hoja del día (nombres sin asistencia; las listas de `alum` tampoco se auditan). **Sin cupo de lectura**, a diferencia de `prl` y `fam_unit`: el ámbito ya limita lo consultable y un `429` podría impedir pasar lista.
+
+**Para saber quién consultó a un alumno** hay que mirar las filas de su matrícula, las de los pases en cuya lista guardada figura, las de sus alertas y las del grupo de esos pases con el intervalo que cubra la fecha. **Límite**: `GET /audit-logs` no devuelve `context`, así que la finalidad y el intervalo de un informe solo se ven hoy en la base de datos; quién, cuándo y sobre qué, sí se ven en pantalla.
+
 ---
 
 ## 4. Casos límite y errores
@@ -669,8 +681,8 @@ Revisión: Codex primero, `security-reviewer` con su columna y `db-reviewer` en 
 
 - Toda alta, corrección, anulación, justificación, retirada de justificación, cambio de umbral y atención de alerta deja su entrada (`created`/`updated`/`deleted`) por los modelos `Auditable` (§5.6), con actor, IP, agente de usuario y valores antes/después.
 - Un pase sincronizado tarde queda auditado **con el instante real de recepción**; `recorded_at` es el declarado.
-- **Auditoría de lectura: no.** No es categoría especial (`RPERM-015` la exige para salud, NEAE y convivencia). Precedente: las listas de `alum` no registran lectura salvo la fotografía.
-- La caché local no se audita (el servidor no la ve): lo auditable es la petición de la hoja del día, que es una lectura ordinaria.
+- **Auditoría de lectura: sí** (decisión del usuario, 2026-12-22; reglas en §3.7). **Sustituye** el «no» con el que se implementó `1.13-b`, que el usuario había confirmado el 2026-12-16 tras la duda del `security-reviewer`. La asistencia **sigue sin ser categoría especial** (`RPERM-015` no la exige): se audita porque son datos de menores y el centro debe poder responder quién consultó las faltas de un alumno. El patrón es el de `ADR-068 §5.4` (`recordRead`, una fila `read` sin valores), sin ADR nuevo: no cambia el núcleo de auditoría.
+- La caché local no se audita (el servidor no la ve): lo auditable es la petición de la hoja del día que la llena.
 
 ### 11.3 Datos de menores (`INV-008`) y protección de datos
 
@@ -765,6 +777,16 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 - **`CA-ACAD-188`** (§8.4, §8.3; principio aplicado en `ADR-048 §4.6`) — El contrato del evento `UnjustifiedAbsenceThresholdReached` está documentado y **no hay código que lo emita** ni *listener* registrado; el contrato `AttendancePresence` está documentado y no construido.
 - **`CA-ACAD-189`** — `CA-ACAD-161`, `-174` y `-175` para los *endpoints* 7 a 14.
 - **`CA-ACAD-190`** (Vitest y Playwright contra la API real) — Justificar un intervalo desde la ficha del alumno, ver el resumen del grupo, fijar el umbral, provocar una alerta y atenderla; textos en los cuatro idiomas (`AR-12`).
+- **`CA-ACAD-201`** (`RN-ACAD-194`, `-195`) — `GET` de un pase con dos marcas y de otro sin ninguna ⇒ una fila `read` cada uno (`entries` 2 y 0), `changes` nulo y el actor correcto.
+- **`CA-ACAD-202`** (`RN-ACAD-195`) — El listado y la hoja del día dejan una fila por pase con marcas y ninguna por los pases sin marcas.
+- **`CA-ACAD-203`** (`RN-ACAD-194`, `-195`) — Las marcas de una matrícula dejan una fila sobre la matrícula, también si no tiene; el resumen, una sobre el grupo con el intervalo.
+- **`CA-ACAD-204`** (`RN-ACAD-194`) — La bandeja deja una fila por alerta devuelta; atender una alerta deja la suya también si ya estaba atendida.
+- **`CA-ACAD-205`** (`RN-ACAD-194`) — Corregir sin cambios efectivos y corregir con versión caducada (`409`) o quitando una marca justificada (`422`) dejan una fila con las marcas vigentes; el alta no, y repetir su `Idempotency-Key`, sí.
+- **`CA-ACAD-206`** (`RN-ACAD-196`) — Un `404` por ámbito, un `403` y un `422` de parámetros no dejan fila; ninguna fila contiene nombres ni tipos de marca.
+- **`CA-ACAD-207`** (`RN-ACAD-194`) — Si la fila `read` no se puede escribir, cada consulta responde `500` sin datos.
+- **`CA-ACAD-209`** (`RN-ACAD-194`) — Justificar un intervalo deja una fila sobre la matrícula con el recuento devuelto, también si es cero.
+- **`CA-ACAD-210`** (`RN-ACAD-194`, `-182`) — Un tutor legal que consulta a su hijo deja la fila con él como actor; si consulta a otro alumno, `404` y ninguna fila.
+- **`CA-ACAD-208`** (E2E HTTP real) — Tras consultar las marcas de una matrícula, `GET /audit-logs` del centro muestra la lectura con su actor; también las de la bandeja de alertas y el `409` de una corrección.
 
 ### 13.5 Sin conexión (`1.13-c`; condicionados a `ADR-084`, §10.9)
 

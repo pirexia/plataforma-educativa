@@ -116,6 +116,8 @@ Las condiciones de uso las publica la administración del centro (`REQ-FAM-UNIT-
 
 ## Asistencia: justificar faltas e informes
 
+Cada consulta de faltas y retrasos queda registrada en la auditoría del centro: quién y cuándo, sin copiar las marcas.
+
 **Informes de asistencia** (`/asistencia/informes`, menú de inicio). Elige el **curso** en la barra superior, un **grupo** y un intervalo de fechas (o un período lectivo como atajo) y pulsa **Ver informe**: una fila por alumno con faltas sin justificar, faltas justificadas, retrasos y número de pases, con el **pase diario** y el **de sesión por separado** (no se suman). El intervalo debe caer dentro de un único curso académico. Pulsa el nombre de un alumno para abrir su **ficha de asistencia**.
 
 **Justificar.** En la ficha, indica el intervalo (**máximo 31 días**, fechas ordenadas) y pulsa **Justificar intervalo**: se justifican de una vez todas las faltas y retrasos sin justificar de ese alumno en esas fechas, y se avisa de cuántas marcas se han justificado; repetirlo no cambia nada. No se guarda motivo ni justificante. Para deshacer una, pulsa **Retirar justificación** en su fila: la marca vuelve a contar como sin justificar. Si el curso es de solo lectura, el servidor rechaza el cambio.

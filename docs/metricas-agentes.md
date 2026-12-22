@@ -151,8 +151,19 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | proceso (2026-12-16) | nemotron-ask (lightning) | triage-ci, log de CI | 230281 | 1 | n/d | n/d | prueba; pista útil; evitados ≈ 0 (9 k más que sin él) |
 | 1.16-a T1 | explorer · briefing | 1.16-a T1 | 141464 | 69 | 2.5 | n/d | sin consulta a Nemotron (material corto y localizable con grep); detectó que `SubjectSummary` es más estrecha de lo que pide §7.3 de REQ-CALIF |
 | 1.16-a T1 | implementer | T1 interfaces y vetos en `acad`, esqueleto `calif` | 268985 | 37 | 37.3 | 7270 | Sonnet 5.6; no consultó a Nemotron (ficheros ya localizados por el briefing; escribe código, no lee ficheros largos); ahorro de terceros: 0, sin medir |
-| 1.16-a T2 | explorer · briefing | 1.16-a T2 | sin medir | sin medir | sin medir | n/d | consultó a Nemotron una vez |
+| 1.16-a T2 | explorer · briefing | 1.16-a T2 | 79830 | 14 | 1.4 | 5702 | consultó a Nemotron una vez |
 | 1.16-a T2 | nemotron-ask (ultra) | lanzada por `explorer`: localizar §1.1 en `funcional.md` | 28825 | 1 | sin medir | n/d | tokens de NVIDIA (no gastan cuota de Claude); **errónea**: daba líneas ~298-332 y son 76-88; evitados: sin medir (el agente leyó igualmente las secciones con grep) |
+| 1.16-a T2 | implementer | datos, permisos, ámbitos y vetos (incluye reanudación tras reinicio) | 336170 | 56 | 31.9 (última pasada) | n/d | Sonnet 5.6; no consultó a Nemotron (ficheros cortos o necesarios literales como molde); ahorro de terceros: 0 |
+| 1.6f (ADR-096) | architect | redacción del ADR de OPEN-BO-UI-01 | 141872 | 13 | 1.9 | 10913 | sesión remota; útil (detectó acoplamiento de `data-table` y choque de CSP con `Select`, sin verificar en navegador) |
+| 1.6f (ADR-096) | nemotron-ask (lightning) | sesión, comprobación de disponibilidad | sin medir | 1 | n/d | n/d | salida 4 (sin `NVIDIA_API_KEY` en el entorno remoto); evitados 0. `copilot-ask` tampoco: CLI no instalada |
+| 1.6f (ADR-096) | doc-precheck | previa de documentación | 70043 | 5 | 0.4 | 14009 | útil (2 referencias desfasadas); sin Nemotron (diff corto y sin clave) |
+| 1.6f (ADR-096) | doc-reviewer (sonnet) | revisión; sin Codex en el entorno remoto | 98877 | 5 | 0.5 | 19775 | 3 Bajos, corregidos |
+| Lectura asistencia (2026-12-22) | nemotron-ask (ultra) | sesión, caminos sin auditar en 7 ficheros (85 KB) | 0 | 1 | <0.1 | n/d | fallida: código 5, HTTP 404 (la función no existe para la cuenta); evitados 0 |
+| Lectura asistencia (2026-12-22) | nemotron-ask (lightning) | sesión, misma consulta | n/d | 1 | 1.8 | n/d | fallida: sin respuesta en 110 s, cortada; evitados 0. No se pasó a `copilot-ask`: la misma pregunta es el enfoque de Codex |
+| Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |
+| Lectura asistencia (2026-12-22) | doc-precheck | pasada mecánica | 111155 | 8 | 0.6 | 13894 | 2 fallos reales; no consultó a Nemotron (le bastó `grep`, `ADR-093`); evitados 0 |
+| Lectura asistencia (2026-12-22) | doc-reviewer | ronda única | 110733 | 8 | 1.1 | 13842 | Haiku; 1 Medio y 2 Bajos, todos aceptados |
+| Lectura asistencia (2026-12-22) | Codex `adversarial-review` | ronda 2 (base `c4c0c31`) | sin medir | n/d | n/d | n/d | approve, 0 hallazgos |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
@@ -268,6 +279,7 @@ Solo cuota de OpenAI; no se mide en tokens de Claude. Registrar por revisión: p
 | #844 (2026-12-08) | adversarial-review | 1 Alto (rebajado a Bajo) | 1 (mecanismo real, no alcanzable) | 0 | Reprodujo el fallo con un patrón que ningún consumidor pasa |
 | 1.14c-a | adversarial-review --base develop | 0 | 0 | 0 | approve; después doc-reviewer 6 Medios y db-reviewer 4 Bajos (columnas ajenas a Codex); no ejecutó Pest ni E2E |
 | 1.14c-a | adversarial-review --base 278f005 (ronda 2) | 0 | 0 | 0 | approve sobre las correcciones |
+| Lectura asistencia (2026-12-22) | adversarial-review --base origin/develop | 2 Medios | 2 (el de cobertura, en parte) | 0 | Recuento de la corrección desfasado; E2E ampliado con alertas y `409`, familia en Pest; el fallo de auditoría no se puede provocar por HTTP. Tokens: sin medir |
 
 Medias por tipo de `1.15-a` sin recalcular: el paso `1.15` no está cerrado (faltan `-b`..`-d`); se recalculan al cerrar `1.15`.
 

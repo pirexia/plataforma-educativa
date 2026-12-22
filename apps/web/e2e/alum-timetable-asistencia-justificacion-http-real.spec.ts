@@ -17,7 +17,8 @@ import {
  * `CA-ACAD-184` (la segunda falta sin justificar crea una alerta en la transacción del pase), `CA-ACAD-180` (justificar un intervalo,
  * repetirlo con la misma `Idempotency-Key`), `CA-ACAD-181` (retirar la justificación), `CA-ACAD-182` (el resumen con diario y sesión
  * separados), `CA-ACAD-183` (marcas de la matrícula, `-fecha`), `CA-ACAD-185` (atender la alerta) y `RN-ACAD-183` (un docente sin
- * asignación en el grupo recibe `404` idéntico al de lo inexistente, y `403` sin `asistencia.aprobar`).
+ * asignación en el grupo recibe `404` idéntico al de lo inexistente, y `403` sin `asistencia.aprobar`). `CA-ACAD-208` (`RN-ACAD-194`):
+ * las lecturas de las marcas y del resumen aparecen en el registro de auditoría del centro con su actor, y la denegada no.
  *
  * Datos: estructura y alumnado sintéticos (`REQ-SEED-005`) que el propio test crea; tres pases diarios en las tres primeras fechas del
  * curso activo. **ORDEN**: el nombre lo ordena DESPUÉS de `alum-enrollments-real.spec.ts` y de `alum-timetable-asistencia-http-real.spec.ts`
@@ -86,7 +87,7 @@ test.describe('CA-ACAD-180..187 (REQ-ACAD-003): justificación, informes, ajuste
           { 'Idempotency-Key': ulid() },
         )
 
-      await roll(days[0])
+      const firstRoll = await roll(days[0])
 
       const noAlerts = await admin.json('GET', `attendance-alerts?academic_year=${year.id}`, 200)
 
@@ -236,6 +237,49 @@ test.describe('CA-ACAD-180..187 (REQ-ACAD-003): justificación, informes, ajuste
           )
         ).status(),
       ).toBe(403)
+      // CA-ACAD-208 (RN-ACAD-194): las dos consultas de marcas del administrador y sus dos justificaciones constan en la auditoría, sin valores; el 404 del
+      // docente, no. El resumen consta sobre el grupo.
+      const reads = await admin.json(
+        'GET',
+        `audit-logs?event=read&auditable_id=${enrolmentOne}`,
+        200,
+      )
+
+      expect(reads.data).toHaveLength(4)
+
+      for (const read of reads.data) {
+        expect(read).toMatchObject({ event: 'read', actor_type: 'user' })
+        expect(read.changes ?? null).toBeNull()
+      }
+
+      expect(new Set(reads.data.map((r: any) => r.actor.public_id)).size).toBe(1)
+      expect(JSON.stringify(reads.data)).not.toContain(`Uno${label}`)
+
+      const groupReads = await admin.json(
+        'GET',
+        `audit-logs?event=read&auditable_id=${structure.groupFrom}`,
+        200,
+      )
+
+      expect(groupReads.data).toHaveLength(1)
+
+      // La bandeja, atender dos veces y el `409` de una corrección con versión caducada (que devuelve las marcas) también constan.
+      const readsOf = async (id: string): Promise<number> =>
+        (await admin.json('GET', `audit-logs?event=read&auditable_id=${id}`, 200)).data.length
+
+      expect(await readsOf(alerts[0].public_id)).toBe(3)
+
+      const rollReads = await readsOf(firstRoll.public_id)
+
+      expect(
+        (
+          await admin.send('PUT', `attendance-rolls/${firstRoll.public_id}`, {
+            version: 99,
+            marks: [],
+          })
+        ).status(),
+      ).toBe(409)
+      expect(await readsOf(firstRoll.public_id)).toBe(rollReads + 1)
       expect((await docente.send('GET', 'attendance-settings')).status()).toBe(403)
       expect(
         (

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |-------|-------|
 | Paso | `1.6f` de `PLAN-IMPLEMENTACION.md` (añadido el 2026-12-12 por decisión del usuario) |
-| Estado | **APROBADA por el usuario el 2026-12-14**, con las diez `OPEN-BO-UI-NN` de §8 resueltas en su opción A (recomendada). `OPEN-BO-UI-01` exige ADR antes de `1.6f-a` |
+| Estado | **APROBADA por el usuario el 2026-12-14**, con las diez `OPEN-BO-UI-NN` de §8 resueltas en su opción A (recomendada). `OPEN-BO-UI-01` resuelta por `ADR-096` (`ACEPTADA`, 2026-12-22) |
 | Requisitos | `REQ-BO-001`, `-002`, `-004` (reducido), `-005` (puntos 1-2), `-006` (reducido), `-007`. Los mismos que `1.6`-`1.6e`; **esta especificación no añade requisitos funcionales** |
 | Depende de | API `/api/platform/v1` de `1.6`-`1.6e` (**implementada**, 53 rutas en `apps/api/app/Modules/Backoffice/Http/routes.php`); `ADR-046 §4.1` y `§4.6`; `ADR-088` (**PROPUESTA**, ver §2.4); `ADR-052`/`ADR-064` y `docs/design-system.md §22`; `ADR-054` (tablas); `ADR-025`/`ADR-038` |
 | **Clasificación del paso** | **crítico** (§7) |
@@ -81,8 +81,8 @@ apps/backoffice/
 │   ├── main.ts · App.vue · router/ (guardas: sesión, MFA, capacidad)
 │   ├── api/            client.ts (CSRF, 401, 403 reauth, Idempotency-Key), recursos tipados por área
 │   ├── session/        estado de sesión (/me), diálogo de reautenticación (P-06)
-│   ├── components/ui/  componentes shadcn-vue (origen: OPEN-BO-UI-01)
-│   ├── data-table/     componente de tablas (origen: OPEN-BO-UI-01)
+│   ├── components/ui/  componentes shadcn-vue (copia verificada, ADR-096)
+│   ├── data-table/     componente de tablas (copia verificada, ADR-096)
 │   ├── i18n/           index.ts + locales/{es,en,de,fr}.json
 │   ├── areas/          auth · tenants · dual-auth · modules · health · metrics · flags · admins · ip-allowlist · audit
 │   └── style.css       tokens de ADR-052 (sin tema por tenant: no hay tenant)
@@ -91,19 +91,19 @@ infra/containers/backoffice/ Containerfile (etapas dev/build/prod) · nginx.conf
 infra/quadlet/backoffice.container   router Traefik de `/` (§2.3)
 ```
 
-Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), comprobado por regla de ESLint o test de arquitectura en `apps/backoffice` (`CA-BOUI-002`); y **ningún `import` de `apps/backoffice` en `apps/web`**. Lo que se reutilice entra por el mecanismo que decida `OPEN-BO-UI-01`.
+Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), comprobado por regla de ESLint o test de arquitectura en `apps/backoffice` (`CA-BOUI-002`); y **ningún `import` de `apps/backoffice` en `apps/web`**. Lo que se reutilice entra por la copia verificada de `ADR-096`.
 
 ### 2.2 Qué se reutiliza de `apps/web` y cómo
 
 | Pieza de `apps/web` | Uso en el backoffice |
 |---|---|
-| `src/components/ui/*` (16 componentes vendorizados, `components.json` estilo `reka-nova`) | Mismos componentes. **Mecanismo: `OPEN-BO-UI-01`** |
+| `src/components/ui/*` (15 componentes vendorizados, `components.json` estilo `reka-nova`) | Mismos componentes. **Mecanismo: `ADR-096`** (copia verificada en el CI; la lista cerrada de rutas copiadas es la del ADR, que amplía esta tabla) |
 | `src/data-table/` (TanStack, modos página y cursor, `ADR-054`) | Ídem. El backoffice usa página (`/tenants`, `/admins`, `/ip-allowlist`, `/dual-authorizations`, `/feature-flags`) y cursor (`/admin-action-logs`, `/lifecycle-events`, `/failed-jobs`) |
 | `src/api/client.ts` (`apiFetch`, lectura de `XSRF-TOKEN`, `X-XSRF-TOKEN` en métodos no seguros, `credentials: 'include'`) | **Patrón**, no el fichero: el manejo de `401`/`403` de `apps/web` (`redirectToSessionWall`) es del tenant. El cliente del backoffice se escribe propio |
 | Tokens de `ADR-052` y reglas de `design-system.md §22` | Mismos tokens y reglas; **sin** capa de marca por tenant (`useTenantBranding` no aplica) |
-| `apps/web/src/i18n` | Mismo mecanismo (vue-i18n, códigos `es`/`en`/`de`/`fr`); claves propias. Correspondencia `platform_admins.locale` (`es-ES`…) → código de la SPA en un único sitio |
+| `apps/web/src/i18n` | Mismo mecanismo (vue-i18n, códigos `es`/`en`/`de`/`fr`); claves propias, salvo los bloques `dataTable` y `shell.states`, idénticos a los de `apps/web` (`ADR-096`). Correspondencia `platform_admins.locale` (`es-ES`…) → código de la SPA en un único sitio |
 
-> **Lo que `ADR-046` no decide**: dice que no se comparte *bundle*, pero no si el código fuente se comparte por copia o por paquete. Es una decisión estructural del monorepo (hoy no hay `package.json` raíz, ni *workspaces*, ni `packages/`) y afecta a `ADR-052` (fuente única del *design system*). **Propongo que salga un ADR** tras resolver `OPEN-BO-UI-01`.
+> **Lo que `ADR-046` no decide**: dice que no se comparte *bundle*, pero no si el código fuente se comparte por copia o por paquete. Es una decisión estructural del monorepo (hoy no hay `package.json` raíz, ni *workspaces*, ni `packages/`) y afecta a `ADR-052` (fuente única del *design system*). Resuelto por `ADR-096` (`ACEPTADA`, 2026-12-22).
 
 ### 2.3 Enrutado de Traefik para la raíz de `panel.<dominio>`
 
@@ -151,6 +151,8 @@ Política propuesta para la SPA del backoffice (el valor exacto se valida en la 
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 | `Cache-Control` | `index.html` sin caché; activos con *hash*, inmutables |
 
+**Pendiente para `1.6f-a`** (`ADR-096`, visto en el paquete `reka-ui` 2.11.0, no en navegador): el `Select` copiado inserta un `<style>` en línea que `style-src 'self'` bloquea; se resuelve con el *hash* de ese estilo o sin `Select`, nunca con `'unsafe-inline'`.
+
 En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En desarrollo y E2E, si la API va en otro puerto (§5.1), el `connect-src` de **desarrollo** incluye ese origen; la política de producción no cambia.
 
 ### 2.6 i18n, accesibilidad y diseño
@@ -168,7 +170,7 @@ Cada entrega ≤ 3 tramos de `implementer` (`CLAUDE.md §2` punto 6), con su E2E
 
 | Entrega | Contenido | Tramos estimados |
 |---|---|---|
-| **`1.6f-a`** · Chasis de la SPA, despliegue y acceso | Andamiaje de `apps/backoffice` (Vite, Tailwind, componentes por `OPEN-BO-UI-01`, i18n, cliente HTTP de §2.4); contenedor de estáticos, *router* T-1..T-5 y cabeceras/CSP; servicio de desarrollo y E2E (§5.1) y semilla de plataforma (`OPEN-BO-UI-04`); P-01 a P-07; **P-10** (inventario, solo lectura) y **P-11** (alta de centro, que es el camino para crear los centros de staging sin `bo:create-admin`). Resolución de H-1 si `OPEN-BO-UI-02` = A | 3 |
+| **`1.6f-a`** · Chasis de la SPA, despliegue y acceso | Andamiaje de `apps/backoffice` (Vite, Tailwind, componentes según `ADR-096`, i18n, cliente HTTP de §2.4); contenedor de estáticos, *router* T-1..T-5 y cabeceras/CSP; servicio de desarrollo y E2E (§5.1) y semilla de plataforma (`OPEN-BO-UI-04`); P-01 a P-07; **P-10** (inventario, solo lectura) y **P-11** (alta de centro, que es el camino para crear los centros de staging sin `bo:create-admin`). Resolución de H-1 si `OPEN-BO-UI-02` = A | 3 |
 | **`1.6f-b`** · Ciclo de vida y doble autorización | P-12 a P-16 y P-20 | 2-3 |
 | **`1.6f-c`** · Módulos, salud y métricas | P-30 a P-32, P-40 a P-42 | 3 |
 | **`1.6f-d`** · *Flags* y administración de plataforma | P-50 a P-53, P-60 a P-62 | 3 |
@@ -198,6 +200,8 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 - **`CA-BOUI-013`** (`REQ-BO-001`, `RN-BO-49`) · *Dado* el formulario de alta, *cuando* el `slug` es la etiqueta reservada o ya existe, *entonces* se muestra el error del campo con la clave `bo.tenant.slug_reserved`/`slug_taken` traducida.
 - **`CA-BOUI-014`** · *Dado* cada pantalla de la entrega en los cuatro idiomas, *entonces* no hay claves sin traducir y la paridad de claves pasa.
 - **`CA-BOUI-015`** · *Dado* cada pantalla de la entrega, *cuando* se analiza con la herramienta de accesibilidad que ya use `apps/web` (sin introducir una nueva), *entonces* no hay infracciones WCAG 2.2 AA de nivel serio o crítico.
+
+- **`CA-BOUI-016`** · *Dado* las rutas copiadas de `ADR-096`, *cuando* se ejecuta `sync-ui.mjs --check` en el CI, *entonces* pasa sin deriva y falla en cada caso de la tabla «Verificación» del ADR.
 
 ### 4.2 `1.6f-b`
 
@@ -295,11 +299,11 @@ No hay matriz nueva: la UI aplica la de `permisos.md §4` sin cambiarla. Cada ac
 
 ## 8. Preguntas abiertas
 
-> **Resueltas el 2026-12-14**: el usuario aprobó la opción A (recomendada) de `OPEN-BO-UI-01` a `-10`. Las demás opciones quedan como registro. Pendiente derivado: ADR de reutilización de componentes (`OPEN-BO-UI-01`), a cargo de `architect` antes del primer tramo de `1.6f-a`.
+> **Resueltas el 2026-12-14**: el usuario aprobó la opción A (recomendada) de `OPEN-BO-UI-01` a `-10`. Las demás opciones quedan como registro. El ADR derivado de `OPEN-BO-UI-01` es `ADR-096` (`ACEPTADA`, 2026-12-22).
 
 Opción recomendada, la primera. No se resuelve ninguna aquí.
 
-- **`OPEN-BO-UI-01` · Cómo reutilizar componentes de `apps/web` sin compartir *bundle*.** **Arquitectónica: propongo ADR.**
+- **`OPEN-BO-UI-01` · Cómo reutilizar componentes de `apps/web` sin compartir *bundle*.** **Resuelta: `ADR-096`, opción A.**
   - **A (recomendada)** · Copia vendorizada en `apps/backoffice/src/components/ui` y `src/data-table`, como ya hace shadcn-vue, con un test que compare los ficheros copiados con su origen y avise de la deriva. Sin herramientas nuevas en el monorepo.
   - B · Paquete compartido (`packages/ui`) con *workspaces* npm. Fuente única, pero cambia la estructura del monorepo, el `Containerfile` y el CI de `apps/web`.
   - C · Copia sin test de deriva.
