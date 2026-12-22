@@ -230,6 +230,10 @@ Tratamiento nuevo: decidir si un **menor** puede salir solo del centro. Usa su *
 | Retención | **Evidencia** de las salidas que la referencian: no hay borrado y la retirada no elimina la fila. Plazo: catálogo de `1.23b` |
 | Base legal | **Validación jurídica pendiente** (`OPEN-FAM-UNIT-31`): condición previa a datos reales; hasta entonces solo datos de `REQ-SEED` |
 
+### 2.16 Lectura de las marcas de asistencia de menores (`REQ-ACAD-003`, 2026-12-22)
+
+Las faltas y retrasos son datos de menores, aunque no de categoría especial. Toda consulta que los devuelve, también la de una familia, deja en el registro de auditoría quién, cuándo, desde qué IP y sobre qué pase, matrícula, grupo o alerta, **sin copiar nombres ni marcas**. Si ese rastro no se puede escribir, no se entregan los datos (`docs/modulos/REQ-ACAD/asistencia.md §3.7`). Es a la vez un tratamiento de datos del personal y de los tutores que consultan: su plazo de conservación es el del registro de auditoría (§5).
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:

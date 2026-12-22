@@ -22,6 +22,6 @@ Antes de iniciar sesión puedes elegir el idioma con el selector del pie de la p
 
 ## Asistencia
 
-El rol de tutor legal ya tiene permiso de lectura de las marcas de asistencia de sus hijos (`asistencia.leer` con ámbito `unidad_familiar`, `RN-ACAD-182`). Esa lectura se limita a la fecha de cada falta o retraso, su tipo, la asignatura y si está justificada. No muestra nombres de otros alumnos ni quién pasó lista.
+El rol de tutor legal ya tiene permiso de lectura de las marcas de asistencia de sus hijos (`asistencia.leer` con ámbito `unidad_familiar`, `RN-ACAD-182`). Esa lectura se limita a la fecha de cada falta o retraso, su tipo, la asignatura y si está justificada. No muestra nombres de otros alumnos ni quién pasó lista. Cada consulta de faltas y retrasos queda registrada en la auditoría del centro: quién y cuándo, sin copiar las marcas.
 
 La pantalla para consultar la asistencia desde la aplicación de familias llega con el paso `1.22`. Hasta entonces, este manual no describe ninguna pantalla de asistencia para familias.

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asistencia\Http\Controllers;
 
+use App\Modules\Asistencia\Application\AttendanceReadAudit;
 use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Modules\Asistencia\Application\AttendanceRollWriteRateLimit;
 use App\Modules\Asistencia\Application\DaySheetService;
@@ -26,7 +27,7 @@ class AttendanceRollsController extends AsistenciaController
         return response()->json($sheet->build($this->actor($request), $this->decision($request), $request->dateParam(), $request->groupParam()));
     }
 
-    public function index(IndexRollsRequest $request, AttendanceRollService $service): JsonResponse
+    public function index(IndexRollsRequest $request, AttendanceRollService $service, AttendanceReadAudit $readAudit): JsonResponse
     {
         $page = $service->page(
             $this->decision($request),
@@ -36,17 +37,21 @@ class AttendanceRollsController extends AsistenciaController
             $request->integer('per_page', 25),
         );
 
-        $views = $service->present(array_values($page->items()), false);
+        $rolls = array_values($page->items());
+        $views = $service->present($rolls, false);
+        $readAudit->rolls($rolls, $views, AttendanceReadAudit::PURPOSE_ROLL_LIST);
         $page->setCollection(collect($views));
 
         return PagePaginatedResponse::make($page, AttendanceRollResource::class);
     }
 
-    public function show(Request $request, string $publicId, AttendanceRollService $service): AttendanceRollResource
+    public function show(Request $request, string $publicId, AttendanceRollService $service, AttendanceReadAudit $readAudit): AttendanceRollResource
     {
         $roll = $service->findScoped($publicId, $this->decision($request), $this->actor($request));
+        $view = $service->present([$roll], true)[0];
+        $readAudit->roll($roll, count($view['marks']));
 
-        return new AttendanceRollResource($service->present([$roll], true)[0]);
+        return new AttendanceRollResource($view);
     }
 
     public function store(StoreRollRequest $request, AttendanceRollService $service, AttendanceRollWriteRateLimit $rateLimit): JsonResponse

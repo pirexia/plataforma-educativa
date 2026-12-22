@@ -149,6 +149,11 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | proceso (2026-12-16) | triage-ci | prueba sin Nemotron | 42377 | 8 | 0.9 | 5297 | la sesión tenía cargada la definición anterior |
 | proceso (2026-12-16) | triage-ci | prueba con Nemotron | 50947 | 7 | 1.4 | 7278 | proceso nuevo; mismo log |
 | proceso (2026-12-16) | nemotron-ask (lightning) | triage-ci, log de CI | 230281 | 1 | n/d | n/d | prueba; pista útil; evitados ≈ 0 (9 k más que sin él) |
+| Lectura asistencia (2026-12-22) | nemotron-ask (ultra) | sesión, caminos sin auditar en 7 ficheros (85 KB) | 0 | 1 | <0.1 | n/d | fallida: código 5, HTTP 404 (la función no existe para la cuenta); evitados 0 |
+| Lectura asistencia (2026-12-22) | nemotron-ask (lightning) | sesión, misma consulta | n/d | 1 | 1.8 | n/d | fallida: sin respuesta en 110 s, cortada; evitados 0. No se pasó a `copilot-ask`: la misma pregunta es el enfoque de Codex |
+| Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |
+| Lectura asistencia (2026-12-22) | doc-precheck | pasada mecánica | 111155 | 8 | 0.6 | 13894 | 2 fallos reales; no consultó a Nemotron (le bastó `grep`, `ADR-093`); evitados 0 |
+| Lectura asistencia (2026-12-22) | doc-reviewer | ronda única | 110733 | 8 | 1.1 | 13842 | Haiku; 1 Medio y 2 Bajos, todos aceptados |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
@@ -264,6 +269,7 @@ Solo cuota de OpenAI; no se mide en tokens de Claude. Registrar por revisión: p
 | #844 (2026-12-08) | adversarial-review | 1 Alto (rebajado a Bajo) | 1 (mecanismo real, no alcanzable) | 0 | Reprodujo el fallo con un patrón que ningún consumidor pasa |
 | 1.14c-a | adversarial-review --base develop | 0 | 0 | 0 | approve; después doc-reviewer 6 Medios y db-reviewer 4 Bajos (columnas ajenas a Codex); no ejecutó Pest ni E2E |
 | 1.14c-a | adversarial-review --base 278f005 (ronda 2) | 0 | 0 | 0 | approve sobre las correcciones |
+| Lectura asistencia (2026-12-22) | adversarial-review --base origin/develop | 2 Medios | 2 (el de cobertura, en parte) | 0 | Recuento de la corrección desfasado; E2E ampliado con alertas y `409`, familia en Pest; el fallo de auditoría no se puede provocar por HTTP. Tokens: sin medir |
 
 Medias por tipo de `1.15-a` sin recalcular: el paso `1.15` no está cerrado (faltan `-b`..`-d`); se recalculan al cerrar `1.15`.
 
