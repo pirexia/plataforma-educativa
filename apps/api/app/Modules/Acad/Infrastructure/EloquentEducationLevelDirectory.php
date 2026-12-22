@@ -6,6 +6,7 @@ use App\Modules\Acad\Domain\EducationLevelDirectory;
 use App\Modules\Acad\Domain\EducationLevelSummary;
 use App\Modules\Acad\Domain\Models\EducationLevel;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 
 /**
  * INV-001: la consulta pasa por `TenantScope` y por el borrado lógico. Memoiza por petición y centro (registrado con
@@ -17,6 +18,24 @@ final class EloquentEducationLevelDirectory implements EducationLevelDirectory
     private array $byId = [];
 
     public function __construct(private readonly TenantContext $tenantContext) {}
+
+    public function findByPublicId(string $publicId): ?EducationLevelSummary
+    {
+        $id = EducationLevel::query()->where('public_id', $publicId)->value('id');
+
+        return $id === null ? null : ($this->findManyById([(int) $id])[(int) $id] ?? null);
+    }
+
+    public function lockAliveForShare(int $id): ?EducationLevelSummary
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('lockAliveForShare() exige una transacción abierta.');
+        }
+
+        $level = EducationLevel::query()->whereKey($id)->sharedLock()->first();
+
+        return $level === null ? null : new EducationLevelSummary($level->id, $level->public_id, $level->academic_year_id, (string) $level->stage, (string) $level->regime);
+    }
 
     public function findManyById(array $ids): array
     {

@@ -4065,3 +4065,189 @@ namespace App\Support\Tenancy{
 	class IdeHelperTenant {}
 }
 
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * REQ-CALIF/datos.md §1.1, §4 (1.16-a, `REQ-CALIF-001`). Período de evaluación de una etapa. ADR-035: `Full`, sin datos
+ * personales. Escrituras por instancia, nunca masivas (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $education_level_id
+ * @property string $kind
+ * @property int|null $academic_period_id
+ * @property array<array-key, mixed> $name_translations
+ * @property int $position
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereAcademicPeriodId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereEducationLevelId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereNameTranslations($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod wherePosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EvaluationPeriod withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperEvaluationPeriod {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * REQ-CALIF/datos.md §1.2, §4 (1.16-a, `REQ-CALIF-001`, `RN-CALIF-15`). Escala por defecto de una etapa o propia de una
+ * asignatura. ADR-035: `Full`, sin datos personales. Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $education_level_id
+ * @property int|null $subject_id
+ * @property int $grading_scale_id
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereEducationLevelId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereGradingScaleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereSubjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GradingScaleAssignment withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperGradingScaleAssignment {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * REQ-CALIF/datos.md §1.3, §4 (1.16-a, `REQ-CALIF-001`). Evaluación de un grupo en un período. ADR-035: `Full`. Toda
+ * consulta pasa por los ficheros sancionados de AR-10 (recurso `evaluacion`). Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $evaluation_period_id
+ * @property int $group_id
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $closed_at
+ * @property int|null $closed_by
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property int|null $published_by
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereClosedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereClosedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereEvaluationPeriodId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation wherePublishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation wherePublishedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GroupEvaluation withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperGroupEvaluation {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * REQ-CALIF/datos.md §1.4, §4 (1.16-a, `REQ-CALIF-001`). Calificación de un menor. ADR-035: `Selective`; se registra el
+ * valor y **no** el comentario (texto libre, `RN-CALIF-07`). El valor numérico se trata como cadena decimal, nunca
+ * `float`. Toda consulta pasa por los ficheros sancionados de AR-10 (recurso `calificacion`). Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $group_evaluation_id
+ * @property int $enrollment_id
+ * @property int $subject_id
+ * @property int $grading_scale_id
+ * @property string|null $numeric_value
+ * @property int|null $scale_value_id
+ * @property string|null $comment
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Modules\Calif\Domain\Models\GroupEvaluation|null $groupEvaluation
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereGradingScaleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereGroupEvaluationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereNumericValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereScaleValueId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereSubjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Grade withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperGrade {}
+}

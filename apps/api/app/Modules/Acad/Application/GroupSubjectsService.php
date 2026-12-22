@@ -17,7 +17,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class GroupSubjectsService
 {
-    public function __construct(private readonly StructureYears $years) {}
+    public function __construct(
+        private readonly StructureYears $years,
+        private readonly StructureVetoes $vetoes,
+    ) {}
 
     /**
      * Las asignaturas asignadas (representación `Subject`), en el orden de
@@ -58,11 +61,18 @@ final class GroupSubjectsService
             $current = GroupSubject::query()->where('group_id', $group->id)->get()->keyBy('subject_id');
             $wantedIds = $subjects->pluck('id')->all();
 
-            // RN-ACAD-96 (1.12-a): quitar una asignatura con asignaciones docentes vivas en este grupo
-            // es `409 has_dependents` y no cambia nada (se comprueba antes de escribir).
+            // RN-ACAD-96 (1.12-a) y RN-CALIF-29: quitar una asignatura con asignaciones docentes vivas en este grupo, o que
+            // otro módulo vete, es `409 has_dependents` y no cambia nada (se comprueba antes de escribir).
             foreach ($current as $subjectId => $assignment) {
-                if (! in_array($subjectId, $wantedIds, true) && TeachingAssignment::query()->where('group_subject_id', $assignment->id)->exists()) {
-                    throw StructureErrors::hasDependents('subject', Subject::query()->whereKey($subjectId)->value('code') ?? '', ['teaching_assignments']);
+                if (in_array($subjectId, $wantedIds, true)) {
+                    continue;
+                }
+
+                $dependents = TeachingAssignment::query()->where('group_subject_id', $assignment->id)->exists() ? ['teaching_assignments'] : [];
+                $dependents = [...$dependents, ...$this->vetoes->subjectRemovalDependents((int) $subjectId, (int) $group->id)];
+
+                if ($dependents !== []) {
+                    throw StructureErrors::hasDependents('subject', Subject::query()->whereKey($subjectId)->value('code') ?? '', $dependents);
                 }
             }
 

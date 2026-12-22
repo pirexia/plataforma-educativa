@@ -3,8 +3,12 @@
 namespace App\Modules\Acad\Infrastructure;
 
 use App\Modules\Acad\Application\StaffDirectory;
+use App\Modules\Acad\Domain\AcademicPeriodDirectory;
+use App\Modules\Acad\Domain\AcademicPeriodVetoRegistry;
 use App\Modules\Acad\Domain\CourseDirectory;
 use App\Modules\Acad\Domain\EducationLevelDirectory;
+use App\Modules\Acad\Domain\GradingScaleDirectory;
+use App\Modules\Acad\Domain\GradingScaleVetoRegistry;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\Models\AcademicPeriod;
 use App\Modules\Acad\Domain\Models\Course;
@@ -60,6 +64,15 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
 
         // RN-ACAD-21: registro de vetos de borrado (vacío hasta que un módulo registra el suyo).
         $this->app->singleton(StructureDeletionVetoRegistry::class, InMemoryStructureDeletionVetoRegistry::class);
+
+        // RN-ACAD-63, RN-ACAD-77 (1.16-a): vetos sobre períodos lectivos y escalas referenciados.
+        $this->app->singleton(AcademicPeriodVetoRegistry::class, InMemoryAcademicPeriodVetoRegistry::class);
+        $this->app->singleton(GradingScaleVetoRegistry::class, InMemoryGradingScaleVetoRegistry::class);
+        // §7.2 (1.16-a, primer consumidor `CALIF`): memoizadas por petición.
+        $this->app->scoped(EloquentAcademicPeriodDirectory::class);
+        $this->app->bind(AcademicPeriodDirectory::class, static fn ($app): AcademicPeriodDirectory => $app->make(EloquentAcademicPeriodDirectory::class));
+        $this->app->scoped(EloquentGradingScaleDirectory::class);
+        $this->app->bind(GradingScaleDirectory::class, static fn ($app): GradingScaleDirectory => $app->make(EloquentGradingScaleDirectory::class));
 
         // §7.2 y §18.7 (1.15-b-t1a): interfaces para `ALUM`, memoizadas por petición.
         $this->app->scoped(EloquentGroupDirectory::class);

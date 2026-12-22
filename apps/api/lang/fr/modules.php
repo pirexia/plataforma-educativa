@@ -9,4 +9,5 @@ return [
     'prl' => 'Porte et remise des mineurs',
     'alum' => 'Élèves et inscription',
     'asistencia' => 'Assiduité',
+    'calif' => 'Notes et évaluation',
 ];

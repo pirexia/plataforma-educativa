@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: PROPUESTO (2026-11-12) junto con `funcional.md`. Los *endpoints* de `1.16-c` no se listan (`OPEN-CALIF-12`).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) sigue como propuesta del 2026-11-12. Los de `1.16-c` no se listan (`OPEN-CALIF-12`). Las 16 operaciones de `1.16-a` coinciden entre las rutas y OpenAPI (revisión de documentación, 2026-12-22).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -42,8 +42,8 @@ Cadena de *middleware* de toda ruta: `RequireAuthenticatedUser` → `module-enab
 | Verbo y ruta | Permiso | Notas |
 |--------------|---------|-------|
 | `POST /evaluation-periods/{public_id}/group-evaluations` | `evaluacion.crear` · `todos` | Cuerpo: `groups` (lista de `public_id`) o `all: true`. `200` con las evaluaciones de grupo resultantes y `created` (recuento). **Idempotente** (`RN-CALIF-21`). `409 scale_not_assigned`, `422 group_not_in_level` |
-| `GET /group-evaluations` | `evaluacion.leer` · `todos`, `grupo` | Filtros `academic_year`, `evaluation_period`, `group`, `status`, `published`. Con `grupo`, solo las de `groupIdsFor` |
-| `GET /group-evaluations/{public_id}` | `evaluacion.leer` · `todos`, `grupo` | Incluye período, grupo, estado, publicación y las asignaturas que cursa el grupo con su escala resuelta |
+| `GET /group-evaluations` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Filtros `academic_year`, `evaluation_period`, `group`, `status`, `published`. Con `grupo`, solo las de `groupIdsFor`; con `clase`, solo las de los grupos con asignación docente viva del usuario |
+| `GET /group-evaluations/{public_id}` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Incluye período, grupo, estado, publicación y las asignaturas que cursa el grupo con su escala resuelta |
 
 ### Calificaciones
 
@@ -54,6 +54,26 @@ Cadena de *middleware* de toda ruta: `RequireAuthenticatedUser` → `module-enab
 | `GET /grades/{public_id}` (L) | `calificacion.leer` · los cuatro ámbitos | Detalle; para `unidad_familiar`, solo publicada (`RN-CALIF-26`) |
 
 No hay `POST` ni `DELETE` de una calificación suelta: se escribe por conjunto [DERIVADA: una sola vía sancionada para `AR-10`]. Un cliente que quiere cambiar una sola envía una lista de un elemento.
+
+### 2.1 Precisiones de implementación (`1.16-a`, T3a)
+
+Huecos que la especificación no cerraba, resueltos por la sesión al implementar los *endpoints* de configuración y la apertura:
+
+- **Códigos de error** siempre con prefijo `calif.`; donde las tablas de arriba lo omiten, se sobreentiende.
+- **Sin cabecera `Idempotency-Key`** en ninguno: la idempotencia es natural (unicidad en los altas; la apertura devuelve lo existente).
+- **Paginación** por página (`page`, `per_page` 25 por defecto y 100 como máximo), como los listados de `acad`. Orden: períodos por `position` (o `-position`); asignaciones por `created_at` (o `-created_at`); desempate por `id`.
+- **Límite de tasa** en las escrituras: 300 por hora, por centro y usuario (`config/calif.php`), contando todos los intentos; `429` con `Retry-After` y `calif.errors.write_rate_limited` (patrón de Asistencia).
+- **Apertura**: responde `{data: [...], meta: {created}}`. Un `groups` con un elemento desconocido o de otra etapa no abre ninguno (`422` en `groups.<n>`). La falta de escala de etapa es `409` también en un reintento.
+- **Período lectivo de otra etapa**: `422 calif.validation.academic_period_required` en `academic_period` (`CA-CALIF-002`).
+- **Bloqueos**: curso → etapa → período lectivo, el orden de `acad`; el alta de una asignación bloquea además la escala, y la apertura, los grupos. Quien escriba calificaciones debe bloquear `FOR SHARE` la asignación que aplica: su cambio y su borrado la bloquean `FOR UPDATE` antes de contar notas (`RN-CALIF-16`).
+
+### 2.2 Precisiones de implementación (`1.16-a`, T3b)
+
+- **Finalidad de la auditoría de lectura**: `gestion` para el personal y `consulta_familiar` cuando solo el ámbito `unidad_familiar` da acceso. Una rejilla con celdas de las dos bases (un docente que además es tutor legal) sigue dejando **una** fila, con `purpose` = `mixta` y `purposes` = `{gestion, consulta_familiar}` (celdas de cada una; una celda alcanzable como personal cuenta como `gestion`).
+- **`PUT …/grades`**: la respuesta lleva solo las matrículas enviadas, en su orden, y no es una consulta: no deja fila `read` (`CA-CALIF-018`). Una matrícula no enviada no se toca; un elemento sin `value`, `scale_value` ni `comment` la borra.
+- **Códigos añadidos a `§8`**: `calif.validation.grades_required`, `duplicate_enrollment`, `comment_invalid`. Un valor no decimal es `value_out_of_range`.
+- **Rejilla**: sin ninguna asignatura alcanzable, `404`; un `subject` no alcanzable devuelve listas vacías. Las filas son las matrículas activas hoy (fecha del centro) más las que tienen notas visibles (`RN-CALIF-37`).
+- **`GET /group-evaluations`**: `sort` `created_at` (por defecto) o `-created_at`; `published` es `true` o `false`.
 
 ## 3. Endpoints de `1.16-b`
 
@@ -107,12 +127,12 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`).
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` salvo estos, que **aún no existen** y llegan con su entrega: `1.16-b`, `already_closed`, `not_closed`, `missing_grades`, `unpublished_evaluations`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class` y `reason_required`; `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
 
 | Estado | Códigos |
 |--------|---------|
 | `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`) |
-| `422` | `calif.validation.kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required` |
+| `422` | `calif.validation.kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid` |
 
 Ningún `params` lleva nombres, documentos ni valores de calificaciones (`ADR-035 §5`).
 

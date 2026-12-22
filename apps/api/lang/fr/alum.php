@@ -63,6 +63,7 @@ return [
         'self_approval' => 'Vous ne pouvez pas approuver une demande que vous avez faite vous-même.',
     ],
     'dependents' => [
+        'grades' => 'notes',
         'attendance_marks' => "marques d'assiduité",
     ],
 ];

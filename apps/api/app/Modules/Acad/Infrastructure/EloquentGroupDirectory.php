@@ -61,6 +61,29 @@ final class EloquentGroupDirectory implements GroupDirectory
         return $result;
     }
 
+    public function liveOfEducationLevel(int $educationLevelId): array
+    {
+        $tenantId = $this->tenantContext->tenantId();
+        $groups = Group::query()
+            ->whereHas('course', fn ($course) => $course->where('education_level_id', $educationLevelId))
+            ->with('course.educationLevel')
+            ->orderBy('code')
+            ->orderBy('id')
+            ->get();
+
+        $result = [];
+
+        foreach ($groups as $group) {
+            $summary = $this->summarize($group, $tenantId);
+
+            if ($summary !== null) {
+                $result[] = $summary;
+            }
+        }
+
+        return $result;
+    }
+
     public function lockAliveForShare(int $id): ?GroupSummary
     {
         if (DB::transactionLevel() === 0) {

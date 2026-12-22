@@ -63,6 +63,7 @@ return [
         'self_approval' => 'You cannot approve a request that you made yourself.',
     ],
     'dependents' => [
+        'grades' => 'grades',
         'attendance_marks' => 'attendance marks',
     ],
 ];
