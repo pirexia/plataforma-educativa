@@ -60,7 +60,7 @@ No bajan a Haiku: código de negocio, tests (`INV-015`), migraciones, permisos, 
 ## Cómo decidir una tarea nueva (o si una puede bajar de modelo)
 
 - **Haiku** solo si el resultado se **verifica mecánicamente o se copia literal** (salida de una orden, una lista, una sustitución con texto exacto) y no exige juzgar código ni contrastar con una especificación. Si su error pasaría desapercibido hasta producción, no es Haiku.
-- **Sonnet** si hay que juzgar o escribir código, tests, revisiones o diagnosticar un fallo.
+- **Sonnet** si hay que juzgar o escribir código, tests, revisiones (salvo los tres revisores obligatorios, regla 3) o diagnosticar un fallo.
 - **Opus** si la decisión es cara de revertir (modelo de datos núcleo, dependencia nueva, ADR, partición de entregas). Separa siempre la **recopilación** (Haiku/Sonnet) de la **decisión** (Opus).
 - **Nunca Haiku**: código de negocio, tests que son la red de seguridad (`INV-015`), aislamiento de tenant, permisos, auditoría, migraciones y **redactar** textos legales o de consentimiento (traducirlos sí, `ADR-097`); revisar todo ello sí es posible en el piloto de los revisores, con Codex detrás.
 - Una ejecución corta cuesta 50-100 k tokens solo de arranque (`docs/metricas-agentes.md`): no partas un agente en varios si cada trozo es pequeño.

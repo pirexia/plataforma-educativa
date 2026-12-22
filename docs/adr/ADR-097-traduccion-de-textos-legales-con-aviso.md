@@ -3,7 +3,7 @@
 **Estado**: **ACEPTADA** (2026-12-22, el usuario).
 **Fecha**: 2026-12-22
 **Origen**: auditoría de instrucciones de Claude Code del 2026-12-22. `implementer` tenía orden de traducir los textos legales y `CLAUDE.md §2` lo prohibía «en ningún caso». La sesión propuso mantener la prohibición; el usuario decidió lo contrario.
-**Sustituye en parte a**: `ADR-079` (`§4.6`, punto 4, traducción humana de las plantillas legales), `ADR-082` (`§4.6.1`, justificante de firma, y fila `INV-009`, solo para textos fijos del producto), `ADR-078` (la frase sobre textos legales de un documento) y `ADR-072` (la frase sobre el aviso legal y la política de privacidad). El resto de esos ADR sigue vigente.
+**Sustituye en parte a**: `ADR-079` (`§4.6`, punto 4, traducción humana de las plantillas legales), `ADR-082` (`§4.5`, texto de la acción de firmar cuando lo redacta la plataforma; `§4.6.1`, justificante de firma; y fila `INV-009`; en los tres casos solo textos fijos del producto), `ADR-078` (la frase sobre textos legales de un documento) y `ADR-072` (`§4.2`, la frase sobre el aviso legal y la política de privacidad, y la condición de traducción humana de `OPEN-072-05`). El resto de esos ADR sigue vigente.
 
 ## Contexto
 
@@ -29,4 +29,4 @@ El criterio de la sesión era mantener la traducción humana: una traducción im
 ## Consecuencias
 
 - Los textos legales que hoy siguen en es-ES no se traducen con este cambio: se hará cuando se toque su módulo o cuando el usuario lo pida.
-- `ADR-081` sigue en `PROPUESTA` y pide traducción humana del mandato SEPA y del preaviso (`OPEN-PAY-06`). No se modifica aquí: se resuelve al aceptarlo, teniendo en cuenta este ADR.
+- `ADR-077` (certificado de destrucción, `OPEN-PURGA-09`) y `ADR-081` (mandato SEPA y preaviso, `OPEN-PAY-06`) siguen en `PROPUESTA` y piden traducción humana. No se modifican aquí: se resuelve al aceptarlos, teniendo en cuenta este ADR.

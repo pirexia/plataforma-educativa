@@ -295,7 +295,7 @@ No hay matriz nueva: la UI aplica la de `permisos.md §4` sin cambiarla. Cada ac
 | `security-reviewer` | Cada entrega (paso crítico), con su columna del reparto; en `1.6f-a` con foco en sesión, CSRF, CSP, enrutado y semilla |
 | `doc-precheck` → `doc-reviewer` | Cada entrega (manual de usuario, `operacion.md`, `SYSADMIN.md`, `CHANGELOG.md`) |
 | `db-reviewer` | Solo si aparece una migración (no se prevé ninguna) |
-| `traductor` | Si una entrega añade más de ~15 claves no legales |
+| `traductor` | Si una entrega añade más de ~15 claves no legales; los textos legales y de seguridad, `implementer` o `traductor` sea cual sea el número (`ADR-097`) |
 
 ---
 

@@ -193,7 +193,7 @@ Todas se validan en servidor (`INV-010`).
 - **RN-INF-20** Un parte por alumno (matrícula) y fecha. Solo para alumnos con matrícula activa ese día en un grupo infantil.
 - **RN-INF-21** La fecha no puede ser futura. El día se calcula en la zona horaria del centro.
 - **RN-INF-22** Anotaciones con **vocabulario cerrado** por tipo (`datos.md §1.7`): comida (servicio, cantidad, detalle), descanso (minutos, calidad), higiene (clase, hora), hito, reposición (artículo). El ánimo, en la cabecera. Los valores se muestran por el sistema de traducción (`INV-009`).
-- **RN-INF-23** Los textos libres (detalle, observaciones del día) son contenido del educador: no se traducen automáticamente, tienen longitud máxima y la interfaz advierte que **no deben contener información sanitaria** (C3, `OPEN-INF-04`). Esa advertencia es texto de privacidad: se traduce a los cuatro idiomas con aviso al usuario (`ADR-097`) (§11.4).
+- **RN-INF-23** Los textos libres (detalle, observaciones del día) son contenido del educador: no se traducen automáticamente, tienen longitud máxima y la interfaz advierte que **no deben contener información sanitaria** (C3, `OPEN-INF-04`). Esa advertencia es texto de privacidad: se traduce a los cuatro idiomas con aviso al usuario (`ADR-097`, §11.4).
 - **RN-INF-24** Estados `borrador` y `publicado`. La familia nunca ve un parte en `borrador`, ni en listado ni en detalle (`404`).
 - **RN-INF-25** Publicar exige `agenda_infantil.publicar`. Publicar el grupo publica todos los partes en borrador del grupo y día en una operación.
 - **RN-INF-26** Registro masivo: aplica las mismas anotaciones a todos los alumnos del grupo en la fecha salvo los excluidos; crea el parte donde no exista; todo o nada.
