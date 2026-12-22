@@ -27,7 +27,7 @@ volumes:
 
 services:
   postgres:
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     environment:
       POSTGRES_DB: plataforma
       POSTGRES_USER: plataforma
@@ -45,7 +45,7 @@ services:
       retries: 10
 
   redis:
-    image: docker.io/library/redis:8-alpine
+    image: docker.io/library/redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -110,7 +110,7 @@ services:
       traefik.http.services.web.loadbalancer.server.port: "80"
 
   traefik:
-    image: docker.io/library/traefik:v3
+    image: docker.io/library/traefik:v3.7.19@sha256:a6c0194dda77bcb804824580f36fa7edc56e315b1acfe933366c8b52844a78a4
     command:
       - --providers.docker=true
       - --providers.docker.endpoint=unix:///var/run/docker.sock
