@@ -69,3 +69,30 @@ test('CA-CALIF-020 RN-CALIF-29: una asignatura con calificaciones no se quita de
     Calif::as($s, fn () => Grade::query()->findOrFail($grade->id)->delete());
     $subjects($s['api']['group'], [$s['len']])->assertOk();
 });
+
+test('RN-CALIF-38 (issue #897): una etapa con período de evaluación o asignación vivos y una asignatura con asignación propia no se borran; retirarla del grupo sí', function (): void {
+    $s = Calif::config('calif-veto-897');
+    $send = fn (string $method, string $path, array $body = []) => Tt::send($s['tenant'], $s['admin'], $method, $path, $body);
+    $level = Api::level($s['tenant'], $s['admin'], $s['year'], 'BAC');
+    $course = $send('POST', '/courses', ['education_level' => $level, 'code' => '1BAC', 'name_translations' => ['es-ES' => 'Primero']])->assertCreated()->json('public_id');
+    $subject = $send('POST', '/subjects', ['course' => $course, 'code' => 'FIL', 'name_translations' => ['es-ES' => 'Filosofía']])->assertCreated()->json('public_id');
+
+    $assignment = $send('POST', '/grading-scale-assignments', ['education_level' => $level, 'subject' => $subject, 'grading_scale' => $s['scale']])->assertCreated()->json('public_id');
+    expect(califDependents($send('DELETE', "/subjects/{$subject}")))->toBe(['grading_scale_assignments']);
+
+    $group = $send('POST', '/groups', ['course' => $course, 'code' => 'A', 'name' => 'Grupo'])->assertCreated()->json('public_id');
+    $send('PUT', "/groups/{$group}/subjects", ['subjects' => [$subject]])->assertOk();
+    $send('PUT', "/groups/{$group}/subjects", ['subjects' => []])->assertOk();
+    $send('DELETE', "/groups/{$group}")->assertNoContent();
+    $send('DELETE', "/grading-scale-assignments/{$assignment}")->assertNoContent();
+    $send('DELETE', "/subjects/{$subject}")->assertNoContent();
+    $send('DELETE', "/courses/{$course}")->assertNoContent();
+
+    $period = $send('POST', '/evaluation-periods', Calif::periodBody($s, ['education_level' => $level]))->assertCreated()->json('public_id');
+    $default = $send('POST', '/grading-scale-assignments', ['education_level' => $level, 'grading_scale' => $s['scale']])->assertCreated()->json('public_id');
+    expect(califDependents($send('DELETE', "/education-levels/{$level}")))->toEqualCanonicalizing(['evaluation_periods', 'grading_scale_assignments']);
+
+    $send('DELETE', "/evaluation-periods/{$period}")->assertNoContent();
+    $send('DELETE', "/grading-scale-assignments/{$default}")->assertNoContent();
+    $send('DELETE', "/education-levels/{$level}")->assertNoContent();
+});

@@ -230,6 +230,7 @@ Con `evaluacion.crear`: `POST /evaluation-periods/{id}/group-evaluations` para t
 | `RN-CALIF-27` | Rectificar una nota tras el cierre del **curso académico** exige reabrir el curso (`ADR-059`), después la evaluación de grupo. No hay otra vía (`OPEN-CALIF-19`, resuelve `OPEN-CURSO-19`) |
 | `RN-CALIF-28` | `calif` registra en `curso` (`RN-CURSO-30`) la validación de cierre del curso: falla si alguna evaluación de grupo viva está `abierta` o `cerrada` sin publicar (`REQ-CURSO-005`: «no se puede cerrar con calificaciones sin publicar»). Entrada sin identificadores ni nombres: `code` `calif.conflict.unpublished_evaluations`, `params` = `{open, unpublished}` |
 | `RN-CALIF-29` | No se borra un grupo con evaluaciones de grupo vivas, ni una asignatura (ni se quita de un grupo) con calificaciones vivas: `calif` lo registra en los vetos de `acad` (`RN-ACAD-21`, ampliado, §7.3). No se anula una matrícula con calificaciones vivas: veto en `alum` (`REQ-ALUM §7.2`) |
+| `RN-CALIF-38` | Complemento de `RN-CALIF-14` y `-29` (issue #897): `calif` registra en `acad` el veto de **borrado** de una etapa con períodos de evaluación o asignaciones de escala vivos, y de una asignatura con asignación de escala viva ⇒ `409 acad.conflict.has_dependents` (`evaluation_periods`, `grading_scale_assignments`). Retirar la asignatura de un grupo no lo activa. Con `calif` no contratado no se ejecuta (`RN-CURSO-60`) |
 
 ### 5.4 Calificaciones
 

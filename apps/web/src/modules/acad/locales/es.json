@@ -63,7 +63,9 @@
       "teaching_assignments": "Asignaciones docentes",
       "timetable_frames": "Marcos horarios",
       "timetable_sessions": "Sesiones de horario",
-      "facility_bookings": "Reservas de espacios"
+      "facility_bookings": "Reservas de espacios",
+      "evaluation_periods": "Períodos de evaluación",
+      "grading_scale_assignments": "Asignaciones de escala"
     },
     "structure": {
       "title": "Estructura académica",

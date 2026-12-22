@@ -5,6 +5,7 @@ namespace App\Modules\Calif\Infrastructure;
 use App\Modules\Acad\Domain\AcademicPeriodVetoRegistry;
 use App\Modules\Acad\Domain\GradingScaleVetoRegistry;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
+use App\Modules\Acad\Domain\StructureEntity;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Calif\Application\CalifScopeService;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
@@ -56,6 +57,10 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         $structureVetoes = $this->app->make(StructureDeletionVetoRegistry::class);
         $structureVetoes->register(new GroupEvaluationStructureDeletionVeto);
         $structureVetoes->register(new GradeSubjectStructureDeletionVeto);
+        // RN-CALIF-38 (issue #897): configuración de la evaluación que referencia etapas y asignaturas.
+        $structureVetoes->register(new EvaluationPeriodStructureDeletionVeto);
+        $structureVetoes->register(new ScaleAssignmentStructureDeletionVeto(StructureEntity::EducationLevel));
+        $structureVetoes->register(new ScaleAssignmentStructureDeletionVeto(StructureEntity::Subject));
 
         // RN-CALIF-29: veto de anulación de matrícula con calificaciones vivas, en el registro único de `alum`.
         $this->app->make(EnrollmentVetoRegistry::class)->register(new GradeEnrollmentVeto);

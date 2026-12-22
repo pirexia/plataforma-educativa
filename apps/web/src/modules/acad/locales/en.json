@@ -63,7 +63,9 @@
       "teaching_assignments": "Teaching assignments",
       "timetable_frames": "Timetable frames",
       "timetable_sessions": "Timetable sessions",
-      "facility_bookings": "Facility bookings"
+      "facility_bookings": "Facility bookings",
+      "evaluation_periods": "Assessment periods",
+      "grading_scale_assignments": "Scale assignments"
     },
     "structure": {
       "title": "Academic structure",
