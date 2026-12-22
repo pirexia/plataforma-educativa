@@ -41,6 +41,7 @@ final class DaySheetService
         private readonly EnrollmentRoster $roster,
         private readonly SubjectDirectory $subjects,
         private readonly TenantSettingsReader $settings,
+        private readonly AttendanceReadAudit $readAudit,
     ) {}
 
     /**
@@ -84,6 +85,7 @@ final class DaySheetService
         $sessionIds = array_map(static fn ($s): int => $s->id, $mine);
         $found = $this->rolls->rollsForSheet($decision, $actor, $day, $sessionIds, $group?->id);
         $presented = $this->rolls->present($found, false);
+        $this->readAudit->rolls($found, $presented, AttendanceReadAudit::PURPOSE_DAY_SHEET);
 
         $bySession = [];
         $dailyByGroup = [];

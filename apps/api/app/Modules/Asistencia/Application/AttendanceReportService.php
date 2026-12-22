@@ -20,7 +20,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /**
  * REQ-ACAD/asistencia.md §3.5, §6.1 endpoints 7 y 8 (1.13-b T2, `RN-ACAD-187` a `-189`, `RN-ACAD-182`, `-183`): informes de
  * asistencia (solo lectura). Fichero sancionado por `AR-10` (recurso `asistencia`, modelos `AttendanceRoll` y `AttendanceMark`).
- * Todo acotado por ámbito con `ScopedQuery`; sin auditoría de lectura (`§11.2`: la asistencia no es categoría especial).
+ * Todo acotado por ámbito con `ScopedQuery`; cada consulta deja su fila `read` antes de devolver (`RN-ACAD-194`).
  *
  * **Por alumno** (`marksOfEnrollment`): las marcas de una matrícula, paginadas, `-fecha`. **Por grupo e intervalo** (`summary`): una
  * fila por matrícula que figura en la **lista guardada** de algún pase del grupo en el intervalo (nunca la lista actual del grupo,
@@ -33,6 +33,7 @@ final class AttendanceReportService
         private readonly AttendanceRollService $rolls,
         private readonly AttendanceScopeService $scope,
         private readonly AttendanceNameResolver $names,
+        private readonly AttendanceReadAudit $readAudit,
         private readonly GroupDirectory $groups,
         private readonly AcademicYearDirectory $years,
         private readonly AcademicYearReadAccess $readAccess,
@@ -97,10 +98,14 @@ final class AttendanceReportService
             $this->readAccess->assertCanRead($year, $actor);
         }
 
-        return $query
+        $marks = $query
             ->orderByDesc(AttendanceRoll::query()->select('roll_date')->whereColumn('attendance_rolls.id', 'attendance_marks.roll_id'))
             ->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page);
+
+        $this->readAudit->enrollment($entry, count($marks->items()), $from, $to);
+
+        return $marks;
     }
 
     /**
@@ -274,6 +279,8 @@ final class AttendanceReportService
         }
 
         usort($out, static fn (array $a, array $b): int => mb_strtolower($a['name']) <=> mb_strtolower($b['name']));
+
+        $this->readAudit->group($group, count($out), $from, $to);
 
         return [
             'group' => ['public_id' => $group->publicId, 'name' => $group->name],

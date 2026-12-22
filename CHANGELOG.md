@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `feat(asistencia)`: auditoría de la lectura de marcas de menores [REQ-ACAD-003]
+
+- Por decisión del usuario, toda respuesta que devuelve marcas de asistencia o recuentos derivados deja filas `read` sin valores en `audit_logs` antes de salir (`RN-ACAD-194` a `-196`, `CA-ACAD-201` a `-210`). Sustituye el «no» de `asistencia.md §11.2`. Si el rastro no se puede escribir, no sale ningún dato.
+- Sin migraciones, permisos ni cambios en las respuestas de la API.
+
+---
+
 ## 2026-12-16 · `chore(proceso)`: los agentes de lectura consultan primero a Nemotron [ADR-093]
 
 - `explorer`, `triage-ci` y `doc-precheck` consultan primero a `infra/tools/nemotron-ask` para resumir o localizar en material de más de ~300 líneas, triar logs y preparar borradores, con `copilot-ask` solo de reserva. La respuesta sigue siendo una pista: las citas y los veredictos salen del material, no de Nemotron. No cambian `implementer`, los revisores, Codex ni el modelo de la sesión.

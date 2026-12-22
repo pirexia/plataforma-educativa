@@ -75,6 +75,7 @@ final class AttendanceRollService
         private readonly TeachingMembership $membership,
         private readonly AttendanceScopeService $scope,
         private readonly AttendanceAlertService $alerts,
+        private readonly AttendanceReadAudit $readAudit,
     ) {}
 
     // ------------------------------------------------------------------ lectura
@@ -456,11 +457,16 @@ final class AttendanceRollService
     {
         $found = $this->findScoped($publicId, $decision, $actor);
 
-        return DB::transaction(function () use ($actor, $decision, $found, $payload): AttendanceRoll {
+        // `RN-ACAD-194`: la corrección devuelve marcas también en el `409` de versión caducada y en el `422 mark_justified`. Ambos se
+        // detectan antes de escribir nada, así que la transacción los DEVUELVE en vez de lanzarlos: la fila `read` se confirma con el
+        // recuento leído bajo el bloqueo y la excepción sale después.
+        $result = DB::transaction(function () use ($actor, $decision, $found, $payload): AttendanceRoll|ApiException {
             $roll = $this->lockForWrite($found, $decision, $actor);
 
             if ((int) $roll->version !== $payload['version']) {
-                throw $this->versionConflict($roll);
+                $this->auditUpdate($roll);
+
+                return $this->versionConflict($roll);
             }
 
             $date = CarbonImmutable::createFromFormat('!Y-m-d', $roll->roll_date->format('Y-m-d'), $this->settings->timezone());
@@ -494,7 +500,9 @@ final class AttendanceRollService
             if ($blocked !== []) {
                 $entries = $this->roster->entriesByIds(array_values($blocked));
 
-                throw AsistenciaErrors::invalid('marks', 'asistencia.validation.mark_justified', ['enrollments' => array_values(array_map(static fn (RosterEntry $e): string => $e->publicId, $entries))]);
+                $this->auditUpdate($roll);
+
+                return AsistenciaErrors::invalid('marks', 'asistencia.validation.mark_justified', ['enrollments' => array_values(array_map(static fn (RosterEntry $e): string => $e->publicId, $entries))]);
             }
 
             $changed = false;
@@ -547,8 +555,12 @@ final class AttendanceRollService
             $this->lockEnrollments($gainedAbsence);
             $this->alerts->evaluate($roll, $gainedAbsence);
 
+            $this->auditUpdate($roll);
+
             return $roll->refresh();
         });
+
+        return $result instanceof ApiException ? throw $result : $result;
     }
 
     // ------------------------------------------------------------------ anulación
@@ -638,6 +650,9 @@ final class AttendanceRollService
                 $mark->justified_by = $actor->id;
                 $mark->save();
             }
+
+            // `RN-ACAD-194`: el recuento dice algo del alumno también cuando es cero. Dentro de la transacción: si el rastro falla, no se justifica.
+            $this->readAudit->justification($entry, $marks->count(), $payload['from'], $payload['to']);
 
             return $marks->count();
         });
@@ -897,6 +912,12 @@ final class AttendanceRollService
         }
 
         return $wanted;
+    }
+
+    /** Lectura que hace una corrección, con las marcas vigentes bajo el bloqueo del pase (`RN-ACAD-194`). */
+    private function auditUpdate(AttendanceRoll $roll): void
+    {
+        $this->readAudit->roll($roll, AttendanceMark::query()->where('roll_id', $roll->id)->count(), AttendanceReadAudit::PURPOSE_ROLL_UPDATE);
     }
 
     /** `409 roll_version_conflict` con el estado actual del pase en `params` (`RN-ACAD-170`); el actor ya alcanza este pase. */
