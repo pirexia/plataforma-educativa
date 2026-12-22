@@ -71,8 +71,9 @@ test('CA-BOUI-007 (REQ-BO-007): al cerrar sesión o perderla se vuelve al acceso
 
   // Sesión perdida (caducada) sin cerrar: la siguiente navegación lleva al acceso.
   await signIn(page, who)
-  // Con la tabla ya pintada no queda ninguna petición en vuelo: una respuesta tardía volvería a fijar la cookie.
-  await expect(page.getByRole('table')).toBeVisible()
+  // Sin ninguna petición en vuelo: una respuesta tardía volvería a fijar la cookie. No se espera la tabla:
+  // sin centros (pila nueva del CI) el inventario pinta el estado vacío.
+  await page.waitForLoadState('networkidle')
   await context.clearCookies()
   await page.reload()
   await expect(page).toHaveURL(/\/entrar/)
