@@ -237,7 +237,7 @@ test.describe('CA-ACAD-180..187 (REQ-ACAD-003): justificación, informes, ajuste
           )
         ).status(),
       ).toBe(403)
-      // CA-ACAD-208 (RN-ACAD-194): las dos consultas de marcas del administrador constan en la auditoría, sin valores; el 404 del
+      // CA-ACAD-208 (RN-ACAD-194): las dos consultas de marcas del administrador y sus dos justificaciones constan en la auditoría, sin valores; el 404 del
       // docente, no. El resumen consta sobre el grupo.
       const reads = await admin.json(
         'GET',
@@ -245,7 +245,7 @@ test.describe('CA-ACAD-180..187 (REQ-ACAD-003): justificación, informes, ajuste
         200,
       )
 
-      expect(reads.data).toHaveLength(2)
+      expect(reads.data).toHaveLength(4)
 
       for (const read of reads.data) {
         expect(read).toMatchObject({ event: 'read', actor_type: 'user' })

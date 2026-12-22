@@ -644,6 +644,9 @@ final class AttendanceRollService
                 $mark->save();
             }
 
+            // `RN-ACAD-194`: el recuento dice algo del alumno también cuando es cero. Dentro de la transacción: si el rastro falla, no se justifica.
+            $this->readAudit->justification($entry, $marks->count(), $payload['from'], $payload['to']);
+
             return $marks->count();
         });
     }

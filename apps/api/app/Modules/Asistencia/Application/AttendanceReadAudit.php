@@ -30,6 +30,8 @@ final class AttendanceReadAudit
 
     public const PURPOSE_GROUP_REPORT = 'informe_grupo';
 
+    public const PURPOSE_JUSTIFICATION = 'justificacion';
+
     public const PURPOSE_ALERTS = 'alertas';
 
     public function __construct(private readonly AuditRecorder $audit) {}
@@ -69,6 +71,14 @@ final class AttendanceReadAudit
             ['purpose' => self::PURPOSE_STUDENT_REPORT, 'entries' => $marks, 'from' => $from, 'to' => $to],
             static fn (mixed $value): bool => $value !== null,
         ));
+    }
+
+    /** Justificar un intervalo devuelve cuántas marcas había sin justificar. */
+    public function justification(RosterEntry $entry, int $marks, string $from, string $to): void
+    {
+        $this->audit->recordRead('alum_enrollment', $entry->enrollmentId, $entry->publicId, [
+            'purpose' => self::PURPOSE_JUSTIFICATION, 'entries' => $marks, 'from' => $from, 'to' => $to,
+        ]);
     }
 
     /** Resumen de un grupo en un intervalo: una sola fila, sobre el grupo; `$students` es el número de alumnos devueltos. */

@@ -18,7 +18,7 @@ afterEach(function (): void {
 function readAuditWorld(string $slug): array
 {
     $s = Att::world($slug);
-    $s['users']['todos'] = Api::userWith($s['tenant'], $s['admin'], 'jefatura', ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar']);
+    $s['users']['todos'] = Api::userWith($s['tenant'], $s['admin'], 'jefatura', ['asistencia.leer', 'asistencia.crear', 'asistencia.actualizar', 'asistencia.aprobar']);
     $roster = [$s['enrollments'][0], $s['enrollments'][1]];
     $s['con'] = Att::roll($s, 'groupA', null, '2026-11-03', $roster);
     $s['sin'] = Att::roll($s, 'groupA', null, '2026-11-04', $roster);
@@ -132,6 +132,18 @@ test('CA-ACAD-205 RN-ACAD-194: corregir un pase deja su lectura sin cambios efec
 
     Att::send($s, $s['users']['todos'], 'POST', '/attendance-rolls', $body, $key)->assertCreated()->assertJsonPath('public_id', $created);
     expect(array_slice(readAuditRows($s), 2))->toEqual([readAuditRow($s, 'attendance_roll', $created, ['purpose' => 'pase', 'entries' => 1])]);
+});
+
+test('CA-ACAD-209 RN-ACAD-194: justificar un intervalo deja una fila con el recuento devuelto, también si es cero', function (): void {
+    $s = readAuditWorld('ra-209');
+    $e0 = Att::publicOf($s, 'enrollments', $s['enrollments'][0]);
+    $body = ['enrollment' => $e0, 'from' => '2026-11-01', 'to' => '2026-11-30'];
+
+    Att::send($s, $s['users']['todos'], 'POST', '/attendance-justifications', $body)->assertOk()->assertJsonPath('justified', 1);
+    Att::send($s, $s['users']['todos'], 'POST', '/attendance-justifications', $body)->assertOk()->assertJsonPath('justified', 0);
+
+    $row = fn (int $n): array => readAuditRow($s, 'alum_enrollment', $e0, ['purpose' => 'justificacion', 'entries' => $n, 'from' => '2026-11-01', 'to' => '2026-11-30']);
+    expect(readAuditRows($s))->toEqual([$row(1), $row(0)]);
 });
 
 test('CA-ACAD-206 RN-ACAD-196 RN-ACAD-183: lo que responde 404, 403 o 422 no deja fila read, y las filas no llevan nombres ni tipos de marca', function (): void {
