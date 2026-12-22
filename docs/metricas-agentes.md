@@ -158,6 +158,10 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |
 | Lectura asistencia (2026-12-22) | doc-precheck | pasada mecánica | 111155 | 8 | 0.6 | 13894 | 2 fallos reales; no consultó a Nemotron (le bastó `grep`, `ADR-093`); evitados 0 |
 | Lectura asistencia (2026-12-22) | doc-reviewer | ronda única | 110733 | 8 | 1.1 | 13842 | Haiku; 1 Medio y 2 Bajos, todos aceptados |
+| ADR-084 (2026-12-22) | architect (Opus) | redacción del ADR | 188915 | 30 | 4.3 | 6297 | sesión remota; 17 hechos de código y fuentes web comprobados |
+| ADR-084 (2026-12-22) | nemotron-ask / copilot-ask | no lanzados | 0 | 0 | 0 | n/d | entorno remoto sin `NVIDIA_API_KEY` ni CLI de Copilot; evitados 0 |
+| ADR-084 (2026-12-22) | doc-precheck | pasada mecánica | 95135 | 10 | 1.3 | 9514 | 5 fallos de citas, todos corregidos; sin Nemotron (sin clave) |
+| ADR-084 (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en el entorno remoto | 124678 | 9 | 1.2 | 13853 | 0 C/A, 5 Medios y 6 Bajos, corregidos |
 | Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
 | Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
 | Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
