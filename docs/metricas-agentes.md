@@ -158,6 +158,12 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Lectura asistencia (2026-12-22) | security-reviewer | ronda única, columna acotada | 108717 | 13 | 1.4 | 8363 | Haiku; 0 C/A, 1 Medio (recuento de la justificación sin auditar), 3 Bajos |
 | Lectura asistencia (2026-12-22) | doc-precheck | pasada mecánica | 111155 | 8 | 0.6 | 13894 | 2 fallos reales; no consultó a Nemotron (le bastó `grep`, `ADR-093`); evitados 0 |
 | Lectura asistencia (2026-12-22) | doc-reviewer | ronda única | 110733 | 8 | 1.1 | 13842 | Haiku; 1 Medio y 2 Bajos, todos aceptados |
+| 1.18-a1 (vigencia spec, 2026-12-22) | explorer | contraste spec frente al código | 96545 | 23 | 2.0 | 4198 | Haiku; útil (7 puntos, 5 divergencias); no usó Nemotron |
+| 1.18-a1 (vigencia spec, 2026-12-22) | spec-writer | revisión de vigencia de 1.18-a1 | 320394 | 77 | 3.4 | 4161 | Opus; 6 preguntas nuevas (OPEN-INF-27 a -32) |
+| 1.18-a1 (vigencia spec, 2026-12-22) | doc-precheck | previa de documentación | 85097 | 8 | 0.9 | 10637 | solo Bajas esperadas |
+| 1.18-a1 (vigencia spec, 2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube | 119879 | 8 | 0.9 | 14985 | 2 Medios y 3 Bajos, todos corregidos |
+| 1.18-a1 (vigencia spec, 2026-12-22) | doc-precheck | segunda ronda, lista cerrada | 66100 | 3 | 0.2 | 22033 | 4/4 cumplidos |
+| 1.18-a1 (vigencia spec, 2026-12-22) | nemotron-ask / copilot-ask | hilo en la nube | 0 | 0 | 0 | n/d | no disponibles (sin clave ni CLI); ahorro 0 |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 

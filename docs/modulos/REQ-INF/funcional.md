@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **No se implementa** hasta que existan `1.13` (asistencia), `1.16-a` (calificaciones) y el veto de ratio en el registro único de `alum`. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16` |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **No se implementa** hasta que se mezcle `1.16-a` (calificaciones); `1.13` (asistencia) y el registro único de vetos de `alum` ya existen (§13.1.1). Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **pendientes de aprobación del usuario** |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -271,11 +271,11 @@ Toda interfaz vive en `Domain` (nunca `Domain\Models`); `inf` no lee tablas de o
 |----|-----|--------|
 | `curso` | `AcademicYearContext`, `AcademicYearDirectory`, `AcademicYearReadAccess` | Existen |
 | `acad` | `GroupDirectory` (`findById`, `findManyById`, `lockAliveForShare`); `TeachingMembership::groupIdsFor()` | Construidas en `1.15-b`. `GroupDirectory` solo ofrece bloqueo **compartido**: no sirve para serializar la ratio (§7.5) |
-| `acad` | Lectura de etapa (`stage`, `regime`) | **Existe** desde `1.14c-a` (2026-12-08): `Acad\Domain\EducationLevelDirectory` (`REQ-ACAD/funcional.md §7.5`). `inf` la consume |
+| `acad` | Lectura de etapa (`stage`, `regime`) | **Existe en parte** desde `1.14c-a` (2026-12-08): `Acad\Domain\EducationLevelDirectory` (`REQ-ACAD/funcional.md §7.5`) solo ofrece `findManyById(ids internos)`, sin nombre ni bloqueo; a `inf` no le basta (`OPEN-INF-28`) |
 | `acad` | Lectura de períodos y de escalas con sus valores | No verificado en esta corrección; si falta, se especifica y construye en `acad` con `inf` como primer consumidor (`ADR-048`) y aprobación del usuario (`OPEN-INF-09`). `REQ-CALIF` (B5) consume las mismas: coordinar |
 | `acad` | Registro de vetos de borrado de estructura (`RN-ACAD-21`) | Creado en `1.15-b`, pero `StructureEntity` solo cubre `Group` y `Course` (comprobado): la etapa necesita ampliarlo y el período depende del registro de `1.16-a` (§7.5) |
-| `alum` | `EnrollmentRoster`, operación «matrículas por persona» y **registro único de vetos** (anulación de matrícula, alta y cambio de grupo) (`REQ-ALUM §7.2`) | Los **construye `1.13`**; `1.18-a1` y `1.18-b` **solo los consumen** y no construyen nada en `alum`. Fuente: tabla de dueños de `docs/modulos/REQ-ACAD/asistencia.md §8.2.1` (revisión de coherencia H5, 2026-11-13). `StudentEnrollmentDirectory`, si hace falta además, sigue la misma tabla |
-| `alum` | **Veto de alta, asignación y cambio de grupo** por ratio | Con `OPEN-INF-06` (a) = A, `inf` registra su veto en ese registro único; no hay registro aparte. Sin `1.13` mezclada, `1.18-a1` queda bloqueada |
+| `alum` | `EnrollmentRoster`, operación «matrículas por persona» y **registro único de vetos** (anulación de matrícula, alta y cambio de grupo) (`REQ-ALUM §7.2`) | **Construidos** por `1.13` (comprobado, 2026-12-22); `1.18-a1` y `1.18-b` **solo los consumen** y no construyen nada en `alum`, salvo lo que decida `OPEN-INF-27` (código de error del veto). Fuente: tabla de dueños de `docs/modulos/REQ-ACAD/asistencia.md §8.2.1` (revisión de coherencia H5, 2026-11-13). `StudentEnrollmentDirectory`, si hace falta además, sigue la misma tabla |
+| `alum` | **Veto de alta, asignación y cambio de grupo** por ratio | Con `OPEN-INF-06` (a) = A, `inf` registra su veto en ese registro único; no hay registro aparte. `1.13` está mezclada: ya no bloquea. Un veto declara **un solo** caso (`appliesTo()`), así que `inf` registra dos: `Creation` y `GroupChange` (este cubre también la asignación del primer grupo) |
 | `fam_unit` | `FamilyMembership` (alumnos alcanzados por vínculos activos) | Existe |
 | `fam_unit` | `ImageConsentPolicy`, `ImageConsentLevel` | Existen; se usan en `1.18-f`, no antes |
 | `Core` | `PersonDirectory` (nombre y fecha de nacimiento para la vista del día) | Existe |
@@ -304,7 +304,7 @@ Todos son **aditivos** sobre interfaces aprobadas y necesitan aprobación expres
 | Módulo | Cambio | Por qué | Comprobado |
 |--------|--------|---------|------------|
 | `acad` | `StructureEntity` gana el caso de la **etapa** (`EducationLevel`) | Vetar el borrado de una etapa marcada como primer ciclo (`CA-INF-015`, §6) | Hoy `StructureEntity` solo tiene `Group` y `Course` (código, 2026-11-13) |
-| `acad` | Interfaz **`EducationLevelDirectory`**: resumen de una etapa viva del centro con su `stage` y su `regime` (forma de `CourseDirectory`) | `RN-INF-01` y el veto de §4.1 | **Ya construida** en `1.14c-a`: `1.18-a1` la reutiliza |
+| `acad` | Interfaz **`EducationLevelDirectory`**: resumen de una etapa viva del centro con su `stage` y su `regime` (forma de `CourseDirectory`) | `RN-INF-01` y el veto de §4.1 | Construida en `1.14c-a` solo con `findManyById`: `1.18-a1` la reutiliza y necesita ampliarla (`OPEN-INF-28`) |
 | `acad` | **Registro de vetos de borrado de períodos** | Vetar el borrado de un período con informes (`CA-INF-054`) | Lo construye `REQ-CALIF` en `1.16-a`, que además amplía `StructureEntity` con la asignatura (`subject`), según la revisión C4; no se ha leído en la especificación de B5 |
 | `alum` | Registro del veto de `inf` (alta, asignación y cambio de grupo) en el registro único de vetos de `alum` | `RN-INF-06` | El registro lo construye `1.13` (`REQ-ACAD/asistencia.md §8.2.1`); `inf` solo registra su veto (`OPEN-INF-06`) |
 | `alum`/`acad` | **Bloqueo exclusivo por grupo** para la ratio | `RN-INF-06`, `CA-INF-009` | `GroupDirectory` solo tiene `lockAliveForShare` (código, 2026-11-13) |
@@ -315,7 +315,7 @@ Todos son **aditivos** sobre interfaces aprobadas y necesitan aprobación expres
 
 | Opción | Cómo | Ventajas | Riesgos |
 |--------|------|----------|---------|
-| **A (Recomendada)**: bloqueo de aviso | El veto de `inf`, dentro de la transacción de `alum`, llama a `pg_advisory_xact_lock` con una clave de 64 bits derivada de `(tenant_id, group_id)` y con un espacio de nombres propio de `inf`, **antes** de contar. Se libera solo al confirmar o revertir | No toca `acad` ni el orden de bloqueos existente: es independiente de los bloqueos de fila, así que convive con el `FOR SHARE` de `alum` y con el `FOR UPDATE` del borrado de `acad` sin crear ciclos de espera. Solo serializa las altas al mismo grupo infantil | Es el primer bloqueo de aviso del proyecto (no se ha comprobado si hay precedente): la fórmula de la clave (la forma de dos argumentos de PostgreSQL es `int4`, insuficiente para dos `bigint`) y el espacio de nombres los revisa `db-reviewer` |
+| **A (Recomendada)**: bloqueo de aviso | El veto de `inf`, dentro de la transacción de `alum`, llama a `pg_advisory_xact_lock` con una clave de 64 bits derivada de `(tenant_id, group_id)` y con un espacio de nombres propio de `inf`, **antes** de contar. Se libera solo al confirmar o revertir | No toca `acad` ni el orden de bloqueos existente: es independiente de los bloqueos de fila, así que convive con el `FOR SHARE` de `alum` y con el `FOR UPDATE` del borrado de `acad` sin crear ciclos de espera. Solo serializa las altas al mismo grupo infantil | Corregido el 2026-12-22: **no** es el primero del proyecto; hay precedentes (§13.1.2, punto 4). La clave sigue la forma de `AttendanceRollService` (`hashtextextended` de 64 bits sobre un texto con prefijo de módulo), no la de dos argumentos `int4`. Una colisión de clave solo añade espera, nunca un recuento erróneo. Lo revisa `db-reviewer` |
 | B: método aditivo `GroupDirectory::lockAliveForUpdate()` en `acad` | `SELECT … FOR UPDATE` sobre la fila del grupo | Bloqueo de fila, patrón ya usado en `acad` | Si `alum` ya retiene el `FOR SHARE` del grupo y el veto lo **sube** a `FOR UPDATE`, dos altas simultáneas que tengan ambas el `FOR SHARE` se esperan mutuamente: interbloqueo (`40P01`), una acaba en `500` salvo reintento. Para evitarlo, `alum` tendría que tomar el `FOR UPDATE` en lugar del `FOR SHARE` en los grupos infantiles, lo que cambia un flujo aprobado de `alum`. Además bloquea toda escritura de `acad` sobre la fila mientras dura la matrícula |
 | C: contador con `UPDATE` atómico | Fila de ocupación por grupo en `inf` actualizada con `UPDATE … WHERE ocupación < máximo` | Sin bloqueos explícitos | Segunda fuente de verdad de la ocupación que hay que mantener en altas, bajas y cambios de grupo hechos por `alum`; se desincroniza ante cualquier camino que no pase por el veto |
 
@@ -417,6 +417,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-013** *Dada* una autorización con fecha de fin dentro del umbral, *cuando* se consulta, *entonces* su estado es `proxima_a_caducar`; pasada la fecha, `caducada`; ninguna operación queda bloqueada (`RN-INF-10`, `-11`).
 - **CA-INF-014** *Dado* `inf` no contratado, *cuando* se matricula en un grupo lleno, *entonces* `alum` responde `201` (§9) y toda ruta de `inf` responde `403 module-disabled`.
 - **CA-INF-015** *Dada* una etapa marcada o un grupo con tramo, *cuando* `acad` intenta borrarlos, *entonces* `409`.
+- **CA-INF-016**, **CA-INF-017** y los criterios de E2E real **CA-INF-085** a **-089**: en §13.1 (2026-12-22, pendientes de aprobación).
 
 ### 12.2 `1.18-b` Parte diario
 
@@ -498,7 +499,74 @@ Cada entrega cabe en ≤3 tramos secuenciales de `implementer`; cada una con su 
 | `1.18-e1` | Módulo web, configuración del ciclo y ratio | Día del grupo, parte, masivo | Adaptación; *specs* de E2E real (`CA-INF-081`, `-083`) |
 | `1.18-e2` | Indicadores | Informes: redacción, bandeja, validación, publicación, versiones | *Specs* de E2E real (`CA-INF-082`) |
 
-La ejecución final del E2E real la lanza `verificador`.
+La ejecución final del E2E real la lanza la sesión con la skill `espera-e2e` (`CLAUDE.md §3`). Cada entrega lleva su propio E2E real, también las que son solo API (§13.1.3 y §13.1.4): `-e1` y `-e2` añaden los de pantalla, no los sustituyen.
+
+### 13.1 Revisión de vigencia de `1.18-a1` (2026-12-22)
+
+> **Pendiente de aprobación del usuario.** Contrastada con el código de `develop` (`c415293`). No cambia el alcance ni ninguna `OPEN-INF` decidida. Lo que exige decidir está en §14.4.
+
+#### 13.1.1 Precondiciones
+
+| Precondición | Estado |
+|--------------|--------|
+| `1.13`: registro único de vetos y `EnrollmentRoster` en `alum` | **Cumplida**. El veto corre dentro de la transacción, tras el `FOR SHARE` de curso y grupo |
+| `1.16-a` mezclada (amplía `StructureEntity` con `Subject`) | **Pendiente**: en curso en `feature/REQ-CALIF-001-calif-api`. **Bloquea `-a1`** (orden fijado en §7.5 y §13: `-a1` añade la etapa sobre lo que deje `1.16-a`); el registro de vetos de períodos lo usa además `-c` |
+| `OPEN-INF-27` (código de error del veto) y `OPEN-INF-28` (`EducationLevelDirectory`) | **Pendientes**: bloquean el tramo 1 |
+| Códigos `inf`, `ciclo_infantil` e `infant_*` libres | **Cumplida** |
+| Planificador (#453) | No afecta a `-a1`; sí a `-a2` (`OPEN-INF-26`) |
+| `REQ-SEED` en código | **No existe** (`apps/api/tests/Support/Seed/`, la ruta de `RN-SEED-04`, no está). Sustituto en §13.1.3. No bloquea |
+
+#### 13.1.2 Correcciones de detalle
+
+1. **Error del veto.** `EnrollmentVetoes::assertAllowed()` responde siempre `409 alum.conflict.has_dependents` («tiene datos dependientes») con el nombre del dependiente. El `409 inf.conflict.ratio_exceeded` con grupo, capacidad y ocupación de `CA-INF-005` y `api.md §1.8` **no se puede emitir hoy**: `OPEN-INF-27`.
+2. **Borrado de etapa.** `EducationLevelService::delete()` ya toma `FOR UPDATE`, pero **no consulta los vetos**. Además del caso nuevo de `StructureEntity`, el tramo 1 añade esa llamada con la forma de `GroupService::delete()`, y las claves de dependiente de `inf` en `acad.dependents.*` (cuatro idiomas) y en `StructureErrors`.
+3. **Qué cuenta el veto.** `EnrollmentRoster::activeEnrollmentsOfGroup()` solo devuelve matrículas con `enrolled_on` hasta la fecha pedida. Con la fecha de hoy, varias matrículas a futuro (lo normal antes de septiembre) rebasarían el máximo sin que el veto las viera. `RN-INF-06` habla de matrículas activas sin fecha: el veto pide la lista **a la fecha de fin del curso académico**, que las incluye todas (`RN-ALUM-29` impide fechas posteriores) [DERIVADA]. El estado de ratio es otra cosa: `OPEN-INF-29`.
+4. **Bloqueo (`OPEN-INF-06` (b), decisión sin cambios).** El motivo se refuerza: el patrón ya está en uso en `AttendanceRollService` (`hashtextextended`), `FamUnit` y `AdministrationCapacityGuard` (dos argumentos). Se sigue el primero, con un texto del tipo `inf-ratio:{tenant}:{grupo}`; el tercero trunca el centro a `int4` y no se copia. Orden: el bloqueo es el **último** que toma la transacción antes de contar, y uno solo por operación, así que no crea ciclos. Es compatible con el contrato de `EnrollmentVeto`, que prohíbe bloquear filas de otros módulos, no bloqueos de aviso.
+5. **Trampa de `CA-INF-015`.** `acad` ya responde `409` si la etapa tiene cursos o el grupo tiene asignaturas o tutores. La prueba usa una etapa marcada **sin cursos** y un grupo con tramo **sin otros dependientes**, y comprueba la clave de `inf` en `params.dependents`; si no, pasaría sin el veto.
+6. **Siembra de permisos.** Constante propia en `ProvisionTenantDefaults` y comando `inf:grant-permissions`, forma de `ASISTENCIA_PERMISSION_GRANTS`; en `-a1`, `ciclo_infantil.leer` y `.actualizar`. Sin entrada en el mapa de `AR-10` (solo ámbito `todos`).
+
+Criterios añadidos (Pest):
+
+- **CA-INF-016** *Dado* un grupo con máximo 1 y una matrícula activa con `enrolled_on` futuro, *cuando* se matricula a otro alumno, *entonces* `409` por ratio.
+- **CA-INF-017** *Dado* el borrado de una etapa en curso en otra transacción, *cuando* se marca como primer ciclo, *entonces* o la marca se crea y el borrado recibe `409`, o el borrado gana y la marca recibe `422`; nunca queda marcada una etapa borrada (depende de `OPEN-INF-28`).
+
+#### 13.1.3 E2E real de `-a1`
+
+Prueba HTTP real con cookie de sesión y CSRF, sin navegador: `apps/web/e2e/inf-ratio-http-real.spec.ts`, con el cliente `fixtures/realSession.ts`.
+
+- **Registro**: guion propio `npm run test:e2e:real:inf` (`operacion.md §8`), que se adelanta de `-e1` a `-a1`; clave `inf-http` en `e2e/e2e-real-esperados.json` con su número de tests; y la orden y la clave añadidas a un grupo de la matriz de `ci-e2e-real.yml` (propuesta: `resto`). Sin esto último el CI no la ejecutaría.
+- **Datos**: sin `REQ-SEED` en código, el sustituto es `apps/api/tests/Support/e2e-real-tenant.php` con un modo nuevo `inf`: el modo `alum` (administrador, secretaría, dirección, docentes) más `inf` contratado, en dos centros, con la convención de `REQ-SEED-005`. El propio *spec* crea por la API el curso activo, una etapa `infantil`/`privado` y otra `primaria`, un curso con dos grupos y los alumnos ficticios; para `CA-INF-089`, además, una segunda etapa `infantil` marcada y sin cursos y un grupo con tramo sin matrículas. Los modos de E2E existentes siembran sus etapas como `concertado`: no valen.
+
+| CA | *Dado / cuando / entonces* | Sabotaje que debe hacerlo fallar |
+|----|----------------------------|----------------------------------|
+| **CA-INF-085** (`REQ-INF-001`, criterio 1) | *Dado* dirección que marca la etapa (`201`; la de primaria, `422`), asigna tramo y fija máximo 1, *cuando* secretaría matricula a dos alumnos en el grupo, *entonces* `201` y `409 inf.conflict.ratio_exceeded`, sin nombres en el error y con una sola matrícula al releer la lista; en un grupo sin tramo, `201` | No registrar el veto en `InfServiceProvider`; y, aparte, comparar con una plaza de más |
+| **CA-INF-086** (`RN-INF-06`) | *Dado* el grupo lleno, *cuando* se le asigna una matrícula sin grupo o dirección aprueba un cambio pedido por secretaría, *entonces* `409`, la matrícula no cambia y la solicitud sigue pendiente; al subir el máximo a 2, la aprobación funciona y el estado de ratio lo refleja | Registrar solo el veto de `Creation` |
+| **CA-INF-087** (`INV-002`) | *Dado* secretaría, *entonces* lee el estado de ratio y recibe `403` al crear una regla; docente, `403` al leer; sin sesión, `401` | Cambiar en la ruta de alta de reglas `.actualizar` por `.leer` |
+| **CA-INF-088** (`INV-001`) | *Dado* el centro B, *cuando* lee por `public_id`, modifica o borra (`PATCH`/`DELETE`) la marca, el tramo o la regla de A, *entonces* `404`, en listado no aparecen, y usar una etapa o un grupo de A es `422`; A no cambia | Doble, solo en local y sin commitear: quitar **a la vez** el ámbito de centro del modelo y la RLS de la tabla (quitar una sola no lo rompe; cada una la cubre además la batería de aislamiento de Pest) |
+| **CA-INF-089** (`CA-INF-015`) | *Dada* una etapa marcada sin cursos y un grupo con tramo sin otros dependientes, *cuando* se borran por `acad`, *entonces* `409` con la clave de `inf`; quitados el tramo y la marca, `204` | Quitar la consulta de vetos de `EducationLevelService::delete()` |
+
+Fuera de este E2E, y dicho en el informe: la **simultaneidad** (`CA-INF-009`: la API de E2E se sirve con `php artisan serve` y no garantiza dos peticiones a la vez; la cubre el grupo `Concurrency`), el centro **sin `inf` contratado** (`CA-INF-014`) y el curso cerrado (`CA-INF-071`), que cubre Pest.
+
+#### 13.1.4 E2E real de las demás entregas de solo API
+
+Mismo guion y mismos centros; cada una detalla sus CA en su propia revisión de vigencia.
+
+| Entrega | E2E real mínimo | Sabotaje |
+|---------|-----------------|----------|
+| `-a2` | Excepción concedida → matrícula `201` → la siguiente `409`; anulada, no da plaza | No consumir la excepción |
+| `-b` | Registro masivo con un excluido; la familia recibe `404` antes de publicar y `200` después; tutor revocado, `404` | Quitar la condición `publicado` del resolutor de familia |
+| `-c` | Borrador → validación por otra persona → publicación; la familia no ve nada antes, tampoco en el total | Quitar `publicado` del resolutor; permitir autovalidación |
+| `-d` | Plan en borrador `404` para la familia; publicado, `200` con la evolución | Quitar la condición `publicado` |
+
+#### 13.1.5 Reparto de tramos de `-a1` (sustituye a su fila de §13 si se aprueba)
+
+| Tramo | Contenido |
+|-------|-----------|
+| 1 · Contratos | `acad`: etapa en `StructureEntity`, vetos en el borrado de etapa, `EducationLevelDirectory` (`OPEN-INF-28`). `alum`: error propio del veto (`OPEN-INF-27`). Con sus tests y sin cambiar el comportamiento de `asistencia` |
+| 2 · Módulo | `make:module`, tres tablas, permisos y siembra, *endpoints* de configuración y estado de ratio, vetos de borrado de etapa y grupo, OpenAPI, traducciones. `CA-INF-001` a `-004`, `-015`, `-017` y transversales |
+| 3 · Ratio y E2E | Dos vetos con el bloqueo; `CA-INF-005`, `-006`, `-009` (`Concurrency`), `-011`, `-014`, `-016`; modo `inf` de siembra, guion, *spec*, registro en el CI y sabotajes |
+
+Estimación sin medir. El tramo 3 es el que más crece con el E2E: si no cabe, el E2E no se aplaza a otra entrega; se para y se propone partir `-a1`.
 
 ---
 
@@ -546,6 +614,19 @@ Ninguna se resuelve aquí. La opción **A es siempre la recomendada**. «Decide�
 | `OPEN-INF-24` | Vocabularios del parte: fijos o configurables por centro | **A (Recomendada)**: fijos y traducidos en `1.18` (un valor configurable por el centro no se traduce solo a la familia alemana). B: configurables con `ADR-062`. Cambiar después es migración | Usuario |
 | `OPEN-INF-25` | ¿Se audita también la lectura de la familia de su propio hijo? | **A (Recomendada)**: sí, una fila por petición, con cupo. B: solo la del personal | Usuario |
 | `OPEN-INF-26` | El registro diario de ratio (`RN-INF-09`) es la **primera tarea programada** que necesita el planificador, que sigue sin desplegar (#453; `REQ-ALUM/operacion.md §4`) | **A (Recomendada)**: implementar el comando y su entrada en el planificador en `1.18-a` (con test), y que la tarea no corra en servidores hasta que se despliegue #453; el estado de ratio en directo (`GET /infant-ratio-status`) no depende de ella. B: desplegar #453 dentro de `1.18-a` (un tramo más, ámbito ajeno). C: temporizador de systemd que ejecute el comando en el contenedor (`operacion.md §4`) hasta #453. Impacto de A: sin histórico diario de ratio en producción hasta #453 | Usuario (técnico) |
+
+### 14.4 Abiertas por la revisión de vigencia (2026-12-22)
+
+Sin resolver. Las dos primeras bloquean el tramo 1 de `1.18-a1`.
+
+| ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
+|----|----------|----------|-------------------------|---------|--------|
+| `OPEN-INF-27` | El registro de vetos de `alum` solo sabe responder `409 alum.conflict.has_dependents`. ¿Cómo sale `inf.conflict.ratio_exceeded`? | **A (Recomendada)**: ampliar de forma aditiva `EnrollmentVetoFailure` con un código de error y unos parámetros opcionales; si vienen, `alum` responde con ellos. B: usar el error actual con un dependiente `infant_ratio` | A cumple `CA-INF-005` tal como se aprobó y no cambia `asistencia`, que no los rellena; amplía un contrato de `alum` más allá de lo aprobado en `OPEN-INF-06` (a). B no toca el contrato, pero cambia un error aprobado y secretaría leería «tiene datos dependientes» en un alta | `-a1`, tramo 1 | Usuario |
+| `OPEN-INF-28` | `EducationLevelDirectory` no resuelve un `public_id`, no da el nombre de la etapa ni la bloquea | **A (Recomendada)**: ampliación aditiva con `findByPublicId`, `lockAliveForShare` y código y nombre en el resumen, con la forma de `CourseDirectory`. B: solo `findByPublicId` y nombre, sin bloqueo | Sin `findByPublicId` no se puede marcar una etapa. Con B, marcar y borrar a la vez puede dejar marcada una etapa borrada (borrado lógico: la clave foránea no lo impide). `ADR-048` pide aprobación expresa | `-a1`, tramo 1 | Usuario |
+| `OPEN-INF-29` | El estado de ratio cuenta las matrículas **de la fecha** (`OPEN-INF-07`) y el veto cuenta **todas** las activas: antes de septiembre, el estado diría «con plazas» y la matrícula se rechazaría | **A (Recomendada)**: añadir a `GET /infant-ratio-status` el total de matrículas activas del curso y calcular `state` con él; `active_enrollments` sigue siendo el de la fecha. B: dejarlo y documentar la diferencia | A añade un campo a la respuesta y hace que el estado y el veto coincidan. B no cuesta nada y confunde a secretaría en plena matrícula | `-a1`, tramo 2 (solo ese *endpoint*) | Usuario |
+| `OPEN-INF-30` | `acad` permite cambiar `stage` y `regime` de una etapa ya marcada, y `RN-INF-01` deja de cumplirse | **A (Recomendada)**: no impedirlo en `-a1`; la regla se comprueba al marcar y el control de ratio sigue activo, porque depende del tramo. B: veto de modificación en `acad` | A no amplía más `acad`; queda una marca incoherente que dirección puede quitar. B es un contrato nuevo para un caso raro | No bloquea | Usuario |
+| `OPEN-INF-31` | El veto de alta corre **antes** de que exista la matrícula, y la tabla de excepciones es de solo anexar y exige `enrollment_id` en el consumo: `-a2` no puede anotarlo | **A (Recomendada)**: contribución síncrona de `alum` tras guardar la matrícula, en la misma transacción, donde `inf` anota el consumo. B: anotar el alumno en vez de la matrícula (cambia `datos.md §1.4`) | A conserva el modelo aprobado y añade otro contrato a `alum`; conviene decidirla junto con `OPEN-INF-27` | `-a2` | Usuario |
+| `OPEN-INF-32` | Con aforo = `max + excepciones vigentes`, una excepción **consumida** deja de sumar: el grupo queda «excedido» y una segunda excepción no da plaza | **A (Recomendada)**: sumar también las consumidas por matrículas que siguen activas en el grupo. B: fórmula actual, una excepción útil por grupo | Ejemplo con máximo 8: ocupación 9 por una excepción consumida; otra concesión da aforo 9 y la décima se rechaza pese a estar autorizada. A precisa `RN-INF-06` | `-a2` | Usuario |
 
 ---
 

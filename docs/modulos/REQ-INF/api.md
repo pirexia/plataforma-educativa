@@ -1,6 +1,6 @@
 # REQ-INF · API
 
-> **Estado**: **PROPUESTO** (2026-11-12/13, ola 1, agente B6), junto con `funcional.md`. Sin aprobar. Nombres de ruta, de campo y de código de error son **[DERIVADA]** salvo cita: los fija esta especificación siguiendo los precedentes de `REQ-ALUM/api.md` y `REQ-FAM-UNIT`. Lo que depende de una `OPEN-INF` se indica en cada sección.
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 (`funcional.md §13.1`) está pendiente de aprobación. Nombres de ruta, de campo y de código de error son **[DERIVADA]** salvo cita: los fija esta especificación siguiendo los precedentes de `REQ-ALUM/api.md` y `REQ-FAM-UNIT`. Lo que depende de una `OPEN-INF` se indica en cada sección.
 
 Prefijo: `/api/v1`. Todo se ajusta a `ADR-038`: envoltura (`§3`), paginación (`§4`), filtros y orden (`§5`), errores RFC 9457 con `type` URN (`§6`), compatibilidad (`§7`) e idempotencia (`§8`). Toda ruta lleva `RequireAuthenticatedUser`, `module-enabled:inf` **antes** de `permission:` (`AR-07a`, `AR-07b`) y pasa por el muro de sesión (`ADR-067`). Validación siempre en servidor (`INV-010`). Documentación OpenAPI en `apps/api/openapi/paths/inf.yaml` al implementar (definición de terminado, `CLAUDE.md §10`).
 
@@ -60,7 +60,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 - **Permiso**: `ciclo_infantil.leer` · `todos`
 - **Parámetros**: `academic_year` (obligatorio), `date` (opcional, por defecto hoy en la zona del centro; no futura).
 - **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments`, `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`). Más el estado de la autorización vigente (`§1.7`) en `authorization_state`.
-- Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`.
+- Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`. Este recuento es a la fecha pedida; el veto cuenta todas las activas del curso (`funcional.md §13.1.2`, punto 3): `OPEN-INF-29`.
 
 ### 1.5 Excepciones de ratio (solo anexar)
 
@@ -106,7 +106,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 | `DELETE /groups/{public_id}`, `DELETE /education-levels/{public_id}`, `DELETE /academic-periods/{public_id}` (`acad`) | Veto de borrado si hay tramo, marca, partes, informes o planes (`RN-ACAD-21`) | `409 acad.conflict.has_dependents` con la lista de dependientes de `inf` |
 | `DELETE /enrollments/{public_id}` (`alum`, anulación) | Veto si hay partes, informes, planes o un consumo de excepción (`REQ-ALUM §7.2`) | `409 alum.conflict.has_dependents` |
 
-El `409` de ratio lleva en `errors[]` el grupo, la capacidad y la ocupación, nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas exactas de `acad` (`/education-levels`, `/academic-periods`) **no se han verificado** contra `apps/api/openapi/paths/acad.yaml`.
+El `409` de ratio lleva en `errors[]` el grupo, la capacidad y la ocupación, nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas de `acad` (`/education-levels`, `/groups`, `/academic-periods`) existen (comprobado en `Acad/Http/routes.php`, 2026-12-22). El registro de vetos de `alum` no puede emitir hoy `inf.conflict.ratio_exceeded`: `OPEN-INF-27`.
 
 ---
 
