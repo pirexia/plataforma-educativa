@@ -38,7 +38,7 @@ Razonamiento del coste aproximado: `k·R + c·n²/(2k)`, con k = número de tram
 
 Motiva: §2 «Aprovechamiento de la caché de prompt».
 
-La caché solo acierta si el prefijo de la petición (system prompt, definiciones de herramientas, turnos previos) coincide byte a byte con el de una petición reciente; vigencia por defecto de 5 minutos desde el último acierto. Cada fallo reprocesa el contexto entero. Un `fork` comparte la caché de quien lo lanza; un subagente nuevo empieza siempre en frío. Cada herramienta nueva cargada a mitad de sesión cambia el bloque de definiciones e invalida el prefijo cacheado. Las normas de higiene de contexto (cierre por cuota, cierre entre pasos) priman sobre el ahorro de caché.
+La caché solo acierta si el prefijo de la petición (system prompt, definiciones de herramientas, turnos previos) coincide byte a byte con el de una petición reciente; vigencia de ~1 h en la sesión (baja a 5 minutos si la cuenta entra en uso excedente). Cada fallo reprocesa el contexto entero. Un `fork` comparte la caché de quien lo lanza; un subagente nuevo empieza siempre en frío. Cada herramienta nueva cargada a mitad de sesión cambia el bloque de definiciones e invalida el prefijo cacheado. Las normas de higiene de contexto (cierre por cuota, cierre entre pasos) priman sobre el ahorro de caché.
 
 ## codex-prueba-cerrada
 

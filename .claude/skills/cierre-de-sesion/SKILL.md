@@ -13,9 +13,7 @@ El protocolo de arranque (leer `memory.md` y el plan, comprobar rama y trabajo s
 
 ## Cierre automático por límite de cuota
 
-No hay herramienta que consulte el porcentaje de cuota consumida ni la hora de reset. La señal que yo recibo es **reactiva y sin esa hora**: un aviso de sistema inyectado en la conversación (visto literalmente como *"Usage limit approaching. Checkpoint now..."*).
-
-**La hora de reset sí existe, pero no me llega a mí.** Confirmado por el usuario el 2026-08-18: la app cliente (probado en Android) consulta el estado de la cuenta por su cuenta y muestra una tarjeta propia de interfaz ("Cerca del límite · Se restablece el &lt;día&gt; a las &lt;hora&gt;") que **no forma parte de lo que se me inyecta como modelo**. Es una pieza de UI del cliente, no texto de sistema — no asumas que la vas a poder leer ni parsear, no está en tu contexto.
+No hay herramienta que consulte el porcentaje de cuota consumida ni la hora de reset. La señal es **reactiva**: un aviso de sistema en la conversación (p. ej. *"Usage limit approaching. Checkpoint now..."*), que no trae la hora. La tarjeta de la app que sí la muestra es interfaz del cliente y no llega a tu contexto.
 
 En cuanto aparezca el aviso de sistema, **no esperes a que el usuario lo pida** — actúa igual que en un cierre de sesión normal, con dos añadidos:
 

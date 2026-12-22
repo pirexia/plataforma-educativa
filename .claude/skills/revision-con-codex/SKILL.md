@@ -88,19 +88,14 @@ Un hallazgo de Codex es un **candidato**, nunca un veredicto. Contrástalo contr
 
 - **Aceptado** → entra por la tabla de severidad de `CLAUDE.md §5` exactamente igual que cualquier otro hallazgo, con su issue, su reproducción, sus ficheros y su propuesta. A partir de ahí es un issue del proyecto, no "un issue de Codex".
 - **Rechazado** → se anota en una línea, con el motivo, en la nota de cierre del paso (en `memory.md`). Sin ese registro, el mismo hallazgo rechazado vuelve en cada ejecución.
-- **Un hallazgo que contradiga un ADR vigente no es un hallazgo, es ruido.** Codex no ha leído ni un solo ADR de este proyecto. Se cierra citando el ADR, sin discutirlo. Ejemplos ya anticipados en `ADR-049 §7.2`: mover `ProvisionTenantDefaults` a `Eloquent*` (`ADR-048 §4.4` lo descartó), renombrar `affected_tenant_id` a `tenant_id` (`ADR-047` lo prohíbe), sustituir un contrato síncrono por un evento (`ADR-048 §3.1`), añadir exenciones a los tests de esquema (`ADR-047` lo prohíbe expresamente).
+- **Un hallazgo que contradiga un ADR vigente no es un hallazgo, es ruido.** Se cierra citando el ADR, sin discutirlo. Ejemplos ya anticipados en `ADR-049 §7.2`: mover `ProvisionTenantDefaults` a `Eloquent*` (`ADR-048 §4.4` lo descartó), renombrar `affected_tenant_id` a `tenant_id` (`ADR-047` lo prohíbe), sustituir un contrato síncrono por un evento (`ADR-048 §3.1`), añadir exenciones a los tests de esquema (`ADR-047` lo prohíbe expresamente).
 
 `CLAUDE.md §0` manda en los dos sentidos: tampoco se acepta un hallazgo solo porque venga de Codex.
 
-## La prueba terminó (`ADR-050`)
+## Procedencia de los hallazgos
 
-Los tres puntos de medición de `ADR-049 §8` ya se ejecutaron y evaluaron (calibrado sobre PR #204 + `1.6c` + `1.6d`). El umbral formal no se cumplió (falló el eje de Cobertura, medido una sola vez en el calibrado y sin repetición posible), pero el usuario decidió expresamente mantener la herramienta a la vista del resultado completo — `ADR-050` retira `ADR-049 §8` y conserva `§9` como procedimiento **ordinario** de retirada, no como consecuencia de una prueba. **Ya no hay "prueba abierta" ni "pasos de prueba"**, y ya no se anota en `memory.md` un recuento de propuestos/aceptados/descartados como registro de evaluación.
-
-Lo que sigue vigente, sin ritual nuevo, porque ya lo exige `ADR-049 §7.2` de arriba:
 - **Todo hallazgo aceptado** lleva su procedencia (`/codex:review`, `/codex:adversarial-review`) etiquetada en el issue y en la entrada de `CHANGELOG.md` del paso.
 - **Todo hallazgo descartado** se anota con su motivo en la nota de cierre del paso.
-
-**En el régimen de respaldo es opcional, no obligatoria** (con `ADR-069` confirmada pasa a ser obligatoria por el proceso, sin entrar en `CLAUDE.md §10`). No invocarla en un paso no es un incumplimiento de proceso, no bloquea un cierre y no forma parte de la definición de terminado (`CLAUDE.md §10`, `ADR-050 §5.5`). Que acierte muchas veces seguidas **no le da autoridad** — sigue siendo un candidato a triar, nunca un veredicto.
 
 ## Antes de la primera vez en una máquina nueva
 

@@ -213,7 +213,7 @@ Documentación de la resolución judicial asociada a una revocación. Es la part
 - **Versionado**: `borrador` → `publicada` → `retirada`. Como mucho una versión `publicada` a la vez **por tipo**; numeración correlativa por centro y tipo.
 - Al publicar una versión nueva **de condiciones de uso**, el centro decide si **exige re-aceptación** (`REQ-FAM-UNIT-003`: «posibilidad de requerir re-aceptación»). En los tipos de imagen la re-aceptación no tiene sentido (`CHECK` de `datos.md §1.8`): publicar un texto nuevo de imagen no altera ningún estado (`RN-FAM-UNIT-70`).
 - Cada aceptación es una fila inmutable con usuario, versión, fecha y hora, IP y agente de usuario (`REQ-FAM-UNIT-003`: «fecha, hora, IP y versión»).
-- Las traducciones del texto legal las escribe el centro. El agente `traductor` **no** las genera (`CLAUDE.md §2`: nunca textos legales ni de consentimiento).
+- Las traducciones del texto legal las escribe el centro. El agente `traductor` **no** las genera: es contenido del centro (`ADR-097`).
 
 ---
 
@@ -494,7 +494,7 @@ Accesibilidad (WCAG 2.2 AA): los estados `autorizo`/`no_autorizo`/`pendiente` y 
 - Claves de interfaz en `apps/web/src/modules/fam-unit/locales/{es,en,de,fr}.json` y de servidor en `apps/api/lang/{es,en,de,fr}/fam_unit.php`: nombres de recurso (`resource_label_key`), códigos de error, tipos de relación, niveles y estados de consentimiento, estados de vínculo, categorías restringidas, estados de versión.
 - **Ningún literal** en código. Los enumerados viajan sin traducir en la API (`ADR-038 §3.2`) y se traducen en la SPA.
 - Contenido del centro traducible: título y texto de cada versión de `terms_versions` (`ADR-062`), es decir, las condiciones de uso y el texto de cada nivel de consentimiento de imagen (`ADR-066 §5.5`).
-- **Textos legales y de consentimiento**: las claves de interfaz que rodean el consentimiento («Autorizo», «No autorizo») se traducen como el resto; el **texto legal** lo redacta el centro. El agente `traductor` no traduce textos legales ni de consentimiento (`CLAUDE.md §2`): esas claves, si las hubiera fijas en código, las revisa una persona.
+- **Textos legales y de consentimiento**: las claves de interfaz que rodean el consentimiento («Autorizo», «No autorizo») se traducen como el resto; el **texto legal** lo redacta el centro. Las claves legales fijas en código, si las hubiera, las traducen `implementer` o `traductor` con aviso al usuario (`ADR-097`).
 - El informe CSV es contrato técnico estable sin literales de interfaz (`ADR-055`).
 
 ---

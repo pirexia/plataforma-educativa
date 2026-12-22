@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `chore(claude)`: auditoría de instrucciones y `ADR-097`
+
+- `ADR-097` (`ACEPTADA`): `implementer` y `traductor` traducen los textos legales fijos del producto y se avisa siempre al usuario. Sustituye en parte a `ADR-072`, `ADR-078`, `ADR-079` y `ADR-082`.
+- `CLAUDE.md` 2.27.0: delegar solo lo grande e independiente, esperas elegidas por lo que se espera, `apps/backoffice` y `apps/landing` en el monorepo, apertura con la respuesta o la objeción.
+- Agentes y skills: importes solo en céntimos enteros, E2E final con `espera-e2e`, revisores en Haiku en la tabla de modelos y datos caducados corregidos. Abierto #939 (`test-writer` en *worktree*).
+
 ## 2026-12-22 · `feat(backoffice)`: interfaz de plataforma `1.6f-a` [REQ-BO-007] [REQ-BO-001]
 
 - `apps/backoffice`: SPA propia con acceso, segundo factor, reautenticación, inventario y alta de centros, en cuatro idiomas; código de interfaz copiado de `apps/web` con control de deriva (`ADR-096`). `GET /me` devuelve las capacidades; el alta y la clonación exigen `Idempotency-Key`.

@@ -19,6 +19,8 @@
 
 ## Trabajo en curso
 
+**Auditoría de instrucciones de Claude (2026-12-22, rama `chore/auditoria-instrucciones-claude`)**: contradicciones y datos caducados corregidos en `CLAUDE.md` 2.27.0, agentes y skills. Decisión del usuario: los textos legales los traducen `implementer` y `traductor`, con aviso siempre (`ADR-097`). Abierto #939. Pendiente de decidir: unificar `CLAUDE.md §2` con `ahorro-de-cuota`, que ahora se cargan siempre los dos.
+
 **Tests intermitentes (lote B, 2026-12-22)**: #535, #889, #814 y #866 corregidos (Auth, Prl y escalas: 437/437); #493 ya estaba corregido. Sin confirmar que el DNS fuera la causa de #814/#866 en el CI. Entorno de Pest en la nube: imagen propia `ubuntu:25.10` + `postgres:18` + `redis:8` con `dockerd`.
 
 **`1.16-a` (calificaciones, solo API) TERMINADO el 2026-12-22, PR a `develop` desde `feature/REQ-CALIF-001-calif-api`.** 16 rutas, 4 tablas, permisos (el `docente` lista las evaluaciones de sus clases, decisión del usuario), #897 corregido. Verificado: suite completa 2681 + 25 omitidos, concurrencia 84 + 1; E2E real principal y `:alum` en verde (no `:prl`). Codex, security, db y doc: sin Críticos ni Altos, corregidos. Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry`, `calif:grant-permissions`. **Deuda**: bloque `REQ-SEED` de calificaciones tras `1.15b`. Siguiente: elegir paso (`1.16-b` requiere `OPEN-CALIF-07` a `-09`).

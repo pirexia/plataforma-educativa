@@ -159,7 +159,7 @@ En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En
 
 ### 2.6 i18n, accesibilidad y diseño
 
-- Cuatro idiomas (`es` por defecto, `en`, `de`, `fr`), ningún literal en plantillas (`INV-009`), comprobación de paridad de claves equivalente a `lint:i18n` de `apps/web`. Los textos de seguridad (MFA, códigos de respaldo, eliminación) **no se traducen automáticamente** (`CLAUDE.md §2` punto 8).
+- Cuatro idiomas (`es` por defecto, `en`, `de`, `fr`), ningún literal en plantillas (`INV-009`), comprobación de paridad de claves equivalente a `lint:i18n` de `apps/web`. Los textos de seguridad (MFA, códigos de respaldo, eliminación) se traducen con aviso al usuario (`ADR-097`).
 - Idioma inicial: `locale` de `GET /me`; antes de la sesión, el del navegador acotado a los cuatro.
 - WCAG 2.2 AA: foco gestionado en diálogos (P-06, confirmaciones), objetivos de 44 px, *reflow* a 320 px, estados de carga y vacío en todo listado (`design-system.md §22`).
 - Sin tema por tenant; modo oscuro como `apps/web` (`ADR-052`).
