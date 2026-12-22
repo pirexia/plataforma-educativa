@@ -11,6 +11,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 /**
  * operacion.md §4/§5, `RN-CORE-21`, `CA-CORE-035`: el CSV fuente y el
@@ -19,8 +20,10 @@ use Illuminate\Support\Facades\Log;
  * el registro de que hubo una importación (datos.md §A.9).
  *
  * `INV-001` (#612): los objetos se borran con `PrivateObjectStore`, que solo
- * admite claves bajo el prefijo del centro en curso. Una clave ajena no se
- * borra ni se anula su columna; el resto se sigue purgando.
+ * admite claves bajo el prefijo del centro en curso. Con una clave ajena
+ * (`OPEN-CORE-71` = A) ese objeto no se borra y la fila no se modifica; los
+ * objetos propios se purgan igual y el trabajo termina fallando para que
+ * quede en `failed_jobs`.
  */
 class PurgeImportArtifacts implements ShouldQueue
 {
@@ -39,14 +42,16 @@ class PurgeImportArtifacts implements ShouldQueue
     {
         $cutoff = now()->subDays((int) config('core.import_retention_days'));
 
+        $foreign = 0;
+
         UserImport::query()
             ->where('created_at', '<', $cutoff)
             ->where(function ($query): void {
                 $query->whereNotNull('source_object_key')->orWhereNotNull('report_object_key');
             })
             ->get()
-            ->each(function (UserImport $import) use ($objects): void {
-                $purged = [];
+            ->each(function (UserImport $import) use ($objects, &$foreign): void {
+                $intact = false;
 
                 foreach (['source_object_key', 'report_object_key'] as $column) {
                     $objectKey = $import->{$column};
@@ -57,19 +62,24 @@ class PurgeImportArtifacts implements ShouldQueue
 
                     try {
                         $objects->delete($objectKey);
-                        $purged[$column] = null;
                     } catch (ForeignObjectKeyException) {
                         Log::error('Purga de importaciones: clave de objeto ajena al centro; no se borra.', [
                             'tenant_id' => $this->tenantId,
                             'user_import' => $import->public_id,
                             'column' => $column,
                         ]);
+                        $intact = true;
+                        $foreign++;
                     }
                 }
 
-                if ($purged !== []) {
-                    $import->update($purged);
+                if (! $intact) {
+                    $import->update(['source_object_key' => null, 'report_object_key' => null]);
                 }
             });
+
+        if ($foreign > 0) {
+            throw new RuntimeException("Purga de importaciones: {$foreign} clave(s) de objeto ajena(s) al centro.");
+        }
     }
 }

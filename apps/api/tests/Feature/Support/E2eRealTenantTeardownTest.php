@@ -16,21 +16,33 @@ use Symfony\Component\Process\Process;
 const E2E_GUARD_MARK = 'Centro ficticio e2e (CA-PERM-133)';
 const E2E_GUARD_SLUG = 'e2e-guard-620';
 
-function e2eGuardCleanup(): void
+/** `teardown` borra solo la fila de `tenants` (sin cascada): los ids se recuerdan para no dejar usuarios ni personas. */
+function e2eGuardCleanup(?int $created = null): void
 {
+    static $ids = [];
+
+    if ($created !== null) {
+        $ids[] = $created;
+
+        return;
+    }
+
     $platform = DB::connection('pgsql_platform');
 
-    foreach ($platform->table('tenants')->where('slug', E2E_GUARD_SLUG)->pluck('id') as $id) {
+    foreach ([...$ids, ...$platform->table('tenants')->where('slug', E2E_GUARD_SLUG)->pluck('id')->all()] as $id) {
         $platform->table('users')->where('tenant_id', $id)->delete();
         $platform->table('people')->where('tenant_id', $id)->delete();
         $platform->table('tenants')->where('id', $id)->delete();
     }
+
+    $ids = [];
 }
 
 /** Centro con la marca e2e y, opcionalmente, un usuario con `$email`; devuelve el resultado de `teardown`. */
 function e2eGuardTeardown(?string $email): Process
 {
     $tenant = Tenant::factory()->create(['slug' => E2E_GUARD_SLUG, 'name' => E2E_GUARD_MARK]);
+    e2eGuardCleanup($tenant->id);
 
     if ($email !== null) {
         $platform = DB::connection('pgsql_platform');

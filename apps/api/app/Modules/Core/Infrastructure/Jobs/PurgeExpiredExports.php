@@ -11,6 +11,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 /**
  * operacion.md §4/datos.md §A.9: el artefacto es regenerable. Se borra el
@@ -18,8 +19,9 @@ use Illuminate\Support\Facades\Log;
  * registro de negocio que conservar, a diferencia de `user_imports`).
  *
  * `INV-001` (#612): el objeto se borra con `PrivateObjectStore`, que solo
- * admite claves bajo el prefijo del centro en curso. Una clave ajena no se
- * borra, la fila se conserva para investigarla y el resto se sigue purgando.
+ * admite claves bajo el prefijo del centro en curso. Con una clave ajena
+ * (`OPEN-CORE-71` = A) no se borra el objeto ni la fila, el resto se sigue
+ * purgando y el trabajo termina fallando para que quede en `failed_jobs`.
  */
 class PurgeExpiredExports implements ShouldQueue
 {
@@ -36,10 +38,12 @@ class PurgeExpiredExports implements ShouldQueue
 
     public function handle(PrivateObjectStore $objects): void
     {
+        $foreign = 0;
+
         DataExport::query()
             ->where('expires_at', '<', now())
             ->get()
-            ->each(function (DataExport $export) use ($objects): void {
+            ->each(function (DataExport $export) use ($objects, &$foreign): void {
                 if ($export->object_key !== null) {
                     try {
                         $objects->delete($export->object_key);
@@ -48,6 +52,7 @@ class PurgeExpiredExports implements ShouldQueue
                             'tenant_id' => $this->tenantId,
                             'data_export' => $export->public_id,
                         ]);
+                        $foreign++;
 
                         return;
                     }
@@ -55,5 +60,9 @@ class PurgeExpiredExports implements ShouldQueue
 
                 $export->forceDelete();
             });
+
+        if ($foreign > 0) {
+            throw new RuntimeException("Purga de exportaciones: {$foreign} clave(s) de objeto ajena(s) al centro.");
+        }
     }
 }

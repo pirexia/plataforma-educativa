@@ -110,9 +110,10 @@ test('INV-001 #612: PurgeExpiredExports no borra el objeto de otro centro, conse
 
     Log::spy();
 
-    app(TenantContext::class)->runFor($a->id, function () use ($a): void {
+    // `OPEN-CORE-71` = A: el trabajo purga lo demás y termina fallando.
+    expect(fn () => app(TenantContext::class)->runFor($a->id, function () use ($a): void {
         PurgeExpiredExports::dispatch($a->id);
-    });
+    }))->toThrow(RuntimeException::class, 'ajena(s) al centro');
 
     Storage::disk('local')->assertExists($foreignKey);
     Storage::disk('local')->assertMissing($ownKey);
@@ -127,7 +128,7 @@ test('INV-001 #612: PurgeExpiredExports no borra el objeto de otro centro, conse
     );
 });
 
-test('INV-001 #612: PurgeImportArtifacts no borra el objeto de otro centro ni anula su columna, y purga lo propio', function (): void {
+test('INV-001 #612: PurgeImportArtifacts no borra el objeto de otro centro ni modifica su fila, y purga lo propio', function (): void {
     [$a, $adminA] = provisionCoreTenant('purge-imports-a');
     [$b] = provisionCoreTenant('purge-imports-b');
 
@@ -152,17 +153,18 @@ test('INV-001 #612: PurgeImportArtifacts no borra el objeto de otro centro ni an
 
     Log::spy();
 
-    app(TenantContext::class)->runFor($a->id, function () use ($a): void {
+    // `OPEN-CORE-71` = A: el trabajo purga lo demás y termina fallando.
+    expect(fn () => app(TenantContext::class)->runFor($a->id, function () use ($a): void {
         PurgeImportArtifacts::dispatch($a->id);
-    });
+    }))->toThrow(RuntimeException::class, 'ajena(s) al centro');
 
     Storage::disk('local')->assertExists($foreignKey);
     Storage::disk('local')->assertMissing($ownReportKey);
     Storage::disk('local')->assertMissing($ownSourceKey);
 
-    app(TenantContext::class)->runFor($a->id, function () use ($mixed, $own, $foreignKey): void {
+    app(TenantContext::class)->runFor($a->id, function () use ($mixed, $own, $foreignKey, $ownReportKey): void {
         expect($mixed->refresh()->source_object_key)->toBe($foreignKey)
-            ->and($mixed->report_object_key)->toBeNull()
+            ->and($mixed->report_object_key)->toBe($ownReportKey)
             ->and($own->refresh()->source_object_key)->toBeNull();
     });
 

@@ -8,7 +8,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ## 2026-12-22 · `fix(core)`: las purgas no borran objetos de otro centro [INV-001]
 
-- `PurgeExpiredExports` y `PurgeImportArtifacts` borran a través de `PrivateObjectStore`: una clave ajena al prefijo del centro se conserva (objeto y fila o columna) y deja un `Log::error` sin la clave (#612).
+- `PurgeExpiredExports` y `PurgeImportArtifacts` borran a través de `PrivateObjectStore`: una clave ajena al prefijo del centro no se borra, su fila queda intacta, deja un `Log::error` sin la clave y el trabajo termina fallando (#612, `OPEN-CORE-71`).
 - Soporte e2e: `teardown` solo retira un centro con la marca e2e si además tiene a su administrador e2e o ningún usuario; en `testing` admite las bases `plataforma_test_N` de la suite en paralelo (#620).
 - Test guarda de que las escrituras de `familia` y `vinculo_tutor` solo admiten el ámbito `todos` (#867).
 
