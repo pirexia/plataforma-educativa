@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.26.0** · 2026-12-22 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.28.0** · 2026-12-22 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -18,7 +18,7 @@ Esta regla tiene prioridad sobre cualquier otra instrucción de este fichero.
 - Si tras exponer tu objeción el usuario mantiene su decisión, **ejecútala** y registra la discrepancia como ADR o comentario en el issue. Discrepar no es bloquear.
 - **Nunca declares algo terminado, probado o funcionando si no lo has verificado.** Si no has ejecutado los tests, dilo.
 
-Frases prohibidas: "¡Excelente idea!", "Tienes toda la razón" como apertura refleja, y cualquier confirmación de éxito no verificada.
+Abre con la respuesta o con la objeción, no con una valoración de la petición.
 
 ---
 
@@ -36,7 +36,7 @@ Frases prohibidas: "¡Excelente idea!", "Tienes toda la razón" como apertura re
 | PDF | **Elegido y no instalado**: WeasyPrint tras la interfaz propia `PdfRenderer` (`ADR-078`, `ACEPTADA`), con Gotenberg como vuelta atrás; no hay servicio ni código (paso `P`). Detalle: `docs/proceso/normas-detalle.md#stack-pdf` |
 | Tests | Pest (backend; en el CI, 4 *shards* más `Concurrency` aparte, `ADR-089`), Vitest + Playwright (frontend). **E2E real contra la API** (`npm run test:e2e:real[:prl\|:alum]`): en el CI corren **todas las suites** (`core`, `:prl`, `:alum` y `curso-rollover`) en una matriz de tres jobs paralelos (`alum`, `core` y `resto`), reloj mediano ~7 min (`ci-e2e-real.yml`, agregador «E2E real (API)» como único check requerido, `ADR-091`, `E2E-CI-c2` y `-c3`) y `ci-web.yml` sigue ejecutando los E2E con datos simulados |
 | Contenedores | **Podman**; WSL2 en desarrollo (`ADR-030`), `compose.yaml` con `podman compose`, Quadlet/systemd en producción, Kubernetes desde 3-5 centros. **Nivel 1 implementado** (`0.10e-b`, `ADR-080 §5`): `CONTAINER_RUNTIME` (`podman` por defecto; `docker` admitido: verificado en `init.sh` y en el E2E real completo del CI (`ADR-091 §4.3`, verde en `develop` el 2026-11-18), sin verificar fuera de ahí; `CONTAINER_CLI` como alias) en los guiones de E2E, `init.sh` y `landing-shots.sh`, vía `infra/lib/container-runtime.sh`; Quadlet sigue siendo la referencia de producción. Detalle: `docs/proceso/normas-detalle.md#stack-contenedores` |
-| Repositorio | Monorepo: `apps/api`, `apps/web`, `infra`, `docs` |
+| Repositorio | Monorepo: `apps/api`, `apps/web`, `apps/backoffice`, `apps/landing`, `infra`, `docs` |
 
 **Esta tabla dice qué está elegido, no qué está instalado.** Cuando no coinciden, la fila lo dice con el issue que lo sigue. Antes de apoyarse en una pieza de esta tabla, se comprueba en `composer.json`/`package.json`. Motivo: `docs/proceso/casos-reales.md#horizon-no-instalado`.
 
@@ -52,14 +52,12 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 
 ## 2. Modelos y agentes
 
-**Asignación de modelos y agentes: skill `asignacion-de-modelos`** (tablas tarea→modelo y agente→modelo, herencia en `fork`/`general-purpose`/`Plan`): **consúltala antes de elegir agente o modelo al delegar** (se importa abajo). **Ahorro de cuota, tramos, revisiones, métricas y caché de prompt: skill `ahorro-de-cuota`**: también importada; rige al planificar un paso, lanzar un `implementer` o programar una espera. Lo esencial:
-
-**Carga de skills (norma del usuario, 2026-12-22: es muy importante que se carguen).**
-
-- Las dos skills que toda sesión necesita antes de delegar **se importan aquí** y están siempre en contexto, también en la nube:
+Las normas de modelos, delegación y ahorro de cuota viven en dos skills que se importan aquí y están siempre en contexto, también en la nube. **Obligan igual que este fichero** y no se repiten en él; si una contradice otra sección de este fichero, prevalece este fichero y se corrige en el mismo PR. Una cita antigua a `CLAUDE.md §2.N` o «§2, punto N» se refiere al punto N de `ahorro-de-cuota`.
 
 @.claude/skills/asignacion-de-modelos/SKILL.md
 @.claude/skills/ahorro-de-cuota/SKILL.md
+
+**Carga de skills (norma del usuario, 2026-12-22: es muy importante que se carguen).**
 
 - Antes de estas acciones, **carga la skill con la herramienta `Skill`** (leer el fichero a mano no cuenta) y síguela:
 
@@ -75,25 +73,12 @@ Reglas de composición visual del frontend: `docs/design-system.md §22`.
 - En local y por Remote Control, `.claude/hooks/require-skills.sh` bloquea las tres primeras si la skill no está cargada (prueba: `.claude/hooks/test-require-skills.sh`). **Los hilos en la nube de un proyecto no ejecutan hooks**: allí solo rige esta tabla.
 - Los subagentes llevan las suyas en el campo `skills:` de su definición. Una skill nueva que un agente necesite siempre se añade ahí, no se deja a que la cargue.
 
-- **La sesión orquestadora es siempre Sonnet** (`.claude/settings.json`); Opus solo como modelo de `architect` y `spec-writer`, y cada subagente usa el modelo de su definición (no se pasa `model` al lanzarlo). Si la sesión arranca en otro modelo, `/model sonnet` antes de empezar. Agentes con alias (`haiku`, `sonnet`, `opus`), nunca un ID de versión. Trabaja en **modo auto**.
-- `security-reviewer`, `db-reviewer` y `doc-reviewer` corren en **Haiku** (decisión del usuario, 2026-12-15, contra el criterio de la sesión: el riesgo es que un revisor menos capaz pase por alto un hallazgo; se mitiga con Codex como revisión independiente y se vigila su calidad en `docs/metricas-agentes.md`; si falla, se suben a Sonnet sin más). **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15): si Codex no está disponible (sin cuota, error o no se lanza), la sesión lanza `security-reviewer`, `db-reviewer` y `doc-reviewer` con `model: sonnet` explícito, porque Haiku sin la segunda revisión independiente no basta. Es la única excepción a no pasar `model` al lanzar un subagente. Haiku no escribe código de negocio ni tests. No uses Opus en subagentes de ejecución. `fork`, `general-purpose` y `Plan` heredan el modelo de la sesión: para buscar y resumir, `explorer`; para logs de CI, `triage-ci`; para PR de Renovate, `renovate-triage`; para tests y linters, `verificador`. Lectura y comprobaciones mecánicas van a Haiku antes que a Sonnet.
-- Delega en subagentes todo lo que no necesite el contexto principal (exploración, lectura de documentación, revisiones, suite): es un recurso escaso.
-- **Un subagente no lanza subagentes.** Quien encadena `implementer` → `traductor` → `verificador` → revisores es la sesión orquestadora.
+**Otras normas de esta sección:**
+
+- Trabaja en **modo auto**.
 - **Revisión con Codex** (`ADR-049`/`050`/`069`, skill `revision-con-codex`): con `ADR-069` (`OPEN-069-01` confirmada por el usuario el 2026-11-02) Codex revisa **primero** y es obligatorio por el proceso en todo paso con código (no entra en §10); lo lanza la sesión solo con `review` y `adversarial-review`; `rescue` prohibido; sin autoridad de bloqueo; un hallazgo contra un ADR vigente se cierra citándolo. Si `OPEN-069-01` dejara de estar confirmada, no se lanza sobre código del proyecto y rige `ADR-050`. Detalle: `docs/proceso/normas-detalle.md#codex`.
 - **Lectura gratuita con Nemotron** (`ADR-093`, skill `consulta-nemotron`): ficheros o logs largos, triaje de fallos y borradores se consultan con `infra/tools/nemotron-ask`; si Nemotron no sirve y compensa, con `infra/tools/copilot-ask` (`ADR-095`, 200 peticiones al mes con 50 de reserva para el usuario). Solo lectura, solo como pista, nunca en lugar de un revisor ni con datos que no sean del repositorio o de `REQ-SEED`).
 - **Restauración de la configuración del 08/10/2026** (etiqueta `config-claude-2026-10-08`): solo si el usuario la pide; procedimiento en `docs/proceso/restauracion-configuracion.md`; `PLAN-IMPLEMENTACION.md` no se restaura entero y la etiqueta no se mueve ni se borra.
-
-**Ahorro de cuota (norma del usuario, 2026-11-02; detalle y motivo en la skill `ahorro-de-cuota`).** El gasto de tokens es una restricción de diseño:
-
-1. **Tramos de `implementer`**, nunca uno largo por paso: **secuenciales** (jamás en paralelo: el checkout y la pila de desarrollo son compartidos, también para `verificador` y los E2E; lo que solo escribe documentos va en un `git worktree` propio), de ~60-100 llamadas o <1 h. Cada tramo cierra con un commit `Verificado: X/X …` y deja la nota viva de §3. La ejecución final del E2E real no es un tramo: la lanza la sesión con `espera-e2e`.
-2. **Prompt mínimo por tramo**: solo las secciones de la especificación que necesita y las decisiones ya aprobadas, más el briefing de `explorer` antes de cada tramo de código.
-3. **Revisiones acotadas**: los revisores se lanzan **una vez**, al final del paso, sobre el diff. Codex primero (`ADR-069`); `spec-writer` clasifica el paso y la duda es crítico; `security-reviewer` en paso crítico solo con su columna del reparto, o en ordinario solo si Codex trae un Crítico o Alto o no está disponible; `db-reviewer` siempre que haya migraciones. Segunda ronda: la verifica Codex si hubo Medios o Bajos; el revisor de Claude solo reentra por un Crítico o un Alto (régimen `ADR-050`: si trae Críticos, Altos o Medios). Los Bajos se corrigen directamente. Las correcciones, en **una sola reanudación** tras **todos** los informes.
-4. **Métricas**: una fila por subagente en `docs/metricas-agentes.md`; al cerrar el paso se recalculan por tipo de agente.
-5. **Contexto principal pequeño y salidas cortas**: lectura, búsqueda y ejecución en subagentes; se reinicia la sesión por encima de ~50 % de contexto; tests y linters resumidos con `tail`/`grep`.
-6. **Entregas de ≤3 tramos de `implementer`** (≈250 llamadas); si no cabe, se parte con sufijo de letra (`1.14b-a`..`1.14b-d`).
-7. **Documentación**: `doc-precheck` (Haiku) siempre antes de `doc-reviewer`; la segunda ronda (si la primera trajo Medios) la hace `doc-precheck` sobre la lista cerrada de hallazgos, y `doc-reviewer` solo reentra si se corrigió un Crítico o un Alto (`OPEN-069-05`).
-8. **Traducciones**: hasta ~15 claves nuevas no legales las traduce la sesión; con más, `traductor`. Tratamiento formal, placeholders intactos, paridad con `TranslationParityTest`. Los textos legales, de consentimiento, de privacidad y de seguridad no se traducen automáticamente **en ningún caso**.
-9. **Caché de prompt**: al esperar evita ~300 s (<270 s, o 1200-1800 s si es de fondo); con contexto acumulado usa `fork`; no cargues herramientas a mitad de sesión. El cierre de §3 prima sobre el ahorro de caché.
 
 ---
 

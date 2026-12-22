@@ -35,7 +35,7 @@ jobs:
       lockfiles: ${{ steps.plan.outputs.lockfiles }}
       sarif: ${{ steps.plan.outputs.sarif }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Commits de staging y main, y etiquetas de versión
         id: ramas
         run: |
@@ -53,11 +53,11 @@ jobs:
           posteriores="$(grep -vE 'refs/tags/v0\.1\.0(\^\{\})?$' <<<"$etiquetas" || true)"
           if [ -n "$posteriores" ]; then etiqueta=1; else etiqueta=0; fi
           echo "etiqueta=$etiqueta" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.ramas.outputs.staging }}
           path: _staging
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.ramas.outputs.main != ''
         with:
           ref: ${{ steps.ramas.outputs.main }}
@@ -88,7 +88,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.imagenes) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Construir la imagen de prueba
         if: matrix.id == 'simulada'
@@ -96,7 +96,7 @@ jobs:
           IMAGEN: ${{ matrix.imagen }}
         run: .github/scripts/imagen-de-prueba.sh critico "$IMAGEN"
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -135,7 +135,7 @@ jobs:
           exit-code: "0"
           timeout: 15m
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.existe.outputs.si == 'true'
         with:
           name: sarif-${{ matrix.id }}
@@ -174,8 +174,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.lockfiles) }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ matrix.sha }}
           path: objetivo
@@ -193,7 +193,7 @@ jobs:
           output: trivy.sarif
           exit-code: "0"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sarif-lockfiles-${{ matrix.id }}
           path: trivy.sarif
@@ -225,14 +225,14 @@ jobs:
       matrix:
         id: ${{ fromJSON(needs.plan.outputs.sarif) }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         id: informe
         if: matrix.id != 'simulada'
         continue-on-error: true
         with:
           name: sarif-${{ matrix.id }}
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: steps.informe.outcome == 'success'
         with:
           sarif_file: trivy.sarif

@@ -38,7 +38,7 @@ jobs:
     # con las políticas ausentes.
     services:
       postgres:
-        image: postgres:18
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -51,7 +51,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
         ports:
           - 6379:6379
         options: >-
@@ -75,15 +75,15 @@ jobs:
       # arranque sin esto (issue #132).
       SESSION_LIFETIME: "480"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: pdo_pgsql, pgsql, zip, intl, mbstring, redis, gd, exif, pcntl
           coverage: none
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/api/vendor
           key: composer-${{ runner.os }}-${{ hashFiles('apps/api/composer.lock') }}
@@ -208,7 +208,7 @@ jobs:
     # (issue #132) — sin ellos el job se cuelga en vez de fallar rápido.
     services:
       postgres:
-        image: postgres:18
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -221,7 +221,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
         ports:
           - 6379:6379
         options: >-
@@ -237,14 +237,14 @@ jobs:
       REDIS_HOST: 127.0.0.1
       SESSION_LIFETIME: "480"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           coverage: none
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/api/vendor
           key: composer-${{ runner.os }}-${{ hashFiles('apps/api/composer.lock') }}
@@ -262,7 +262,7 @@ jobs:
     # Ver comentario del job "lint" sobre los servicios.
     services:
       postgres:
-        image: postgres:18
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -275,7 +275,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
         ports:
           - 6379:6379
         options: >-
@@ -291,14 +291,14 @@ jobs:
       REDIS_HOST: 127.0.0.1
       SESSION_LIFETIME: "480"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           coverage: none
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/api/vendor
           key: composer-${{ runner.os }}-${{ hashFiles('apps/api/composer.lock') }}
@@ -321,7 +321,7 @@ jobs:
     runs-on: ubuntu-26.04  # fijada por #609
     services:
       postgres:
-        image: postgres:18
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -334,7 +334,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
         ports:
           - 6379:6379
         options: >-
@@ -358,15 +358,15 @@ jobs:
       # renovate: datasource=docker depName=docker.io/dxflrs/garage
       GARAGE_IMAGE: docker.io/dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: pdo_pgsql, pgsql, zip, intl, mbstring, redis, gd, exif, pcntl
           coverage: none
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/api/vendor
           key: composer-${{ runner.os }}-${{ hashFiles('apps/api/composer.lock') }}
@@ -450,7 +450,7 @@ jobs:
     # Mismos servicios que "test": hay que migrar y correr tests de tenant.
     services:
       postgres:
-        image: postgres:18
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -463,7 +463,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       redis:
-        image: redis:8-alpine
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
         ports:
           - 6379:6379
         options: >-
@@ -484,15 +484,15 @@ jobs:
       REDIS_HOST: 127.0.0.1
       SESSION_LIFETIME: "480"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: pdo_pgsql, pgsql, zip, intl, mbstring, redis, gd, exif, pcntl
           coverage: none
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/api/vendor
           key: composer-${{ runner.os }}-${{ hashFiles('apps/api/composer.lock') }}

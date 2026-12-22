@@ -159,7 +159,7 @@ En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En
 
 ### 2.6 i18n, accesibilidad y diseño
 
-- Cuatro idiomas (`es` por defecto, `en`, `de`, `fr`), ningún literal en plantillas (`INV-009`), comprobación de paridad de claves equivalente a `lint:i18n` de `apps/web`. Los textos de seguridad (MFA, códigos de respaldo, eliminación) **no se traducen automáticamente** (`CLAUDE.md §2` punto 8).
+- Cuatro idiomas (`es` por defecto, `en`, `de`, `fr`), ningún literal en plantillas (`INV-009`), comprobación de paridad de claves equivalente a `lint:i18n` de `apps/web`. Los textos de seguridad (MFA, códigos de respaldo, eliminación) se traducen con aviso al usuario (`ADR-097`).
 - Idioma inicial: `locale` de `GET /me`; antes de la sesión, el del navegador acotado a los cuatro.
 - WCAG 2.2 AA: foco gestionado en diálogos (P-06, confirmaciones), objetivos de 44 px, *reflow* a 320 px, estados de carga y vacío en todo listado (`design-system.md §22`).
 - Sin tema por tenant; modo oscuro como `apps/web` (`ADR-052`).
@@ -168,7 +168,7 @@ En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En
 
 ## 3. Partición en entregas
 
-Cada entrega ≤ 3 tramos de `implementer` (`CLAUDE.md §2` punto 6), con su E2E real, su revisión y su cierre.
+Cada entrega ≤ 3 tramos de `implementer` (skill `ahorro-de-cuota`, punto 7), con su E2E real, su revisión y su cierre.
 
 | Entrega | Contenido | Tramos estimados |
 |---|---|---|
@@ -295,7 +295,7 @@ No hay matriz nueva: la UI aplica la de `permisos.md §4` sin cambiarla. Cada ac
 | `security-reviewer` | Cada entrega (paso crítico), con su columna del reparto; en `1.6f-a` con foco en sesión, CSRF, CSP, enrutado y semilla |
 | `doc-precheck` → `doc-reviewer` | Cada entrega (manual de usuario, `operacion.md`, `SYSADMIN.md`, `CHANGELOG.md`) |
 | `db-reviewer` | Solo si aparece una migración (no se prevé ninguna) |
-| `traductor` | Si una entrega añade más de ~15 claves no legales |
+| `traductor` | Si una entrega añade más de ~15 claves no legales; los textos legales y de seguridad, `implementer` o `traductor` sea cual sea el número (`ADR-097`) |
 
 ---
 

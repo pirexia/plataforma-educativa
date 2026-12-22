@@ -13,6 +13,26 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
 - Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
 
+## 2026-12-22 · `chore(claude)`: `espera-ci`, `test-writer` y contexto sin duplicar (#942, #939)
+
+- `espera-ci`: la rama remota solo se borra con la mezcla confirmada; si falla, el PR sigue abierto y el guion termina con error.
+- `test-writer` trabaja en el *checkout* principal, en secuencia: el contenedor no ve un *worktree*.
+- `CLAUDE.md` 2.28.0: `§2` deja de repetir `asignacion-de-modelos` y `ahorro-de-cuota`, que importa en cada sesión y son la fuente única.
+
+## 2026-12-22 · `chore(claude)`: auditoría de instrucciones y `ADR-097`
+
+- `ADR-097` (`ACEPTADA`): `implementer` y `traductor` traducen los textos legales fijos del producto y se avisa siempre al usuario. Sustituye en parte a `ADR-072`, `ADR-078`, `ADR-079` y `ADR-082`.
+- `CLAUDE.md` 2.27.0: delegar solo lo grande e independiente, esperas elegidas por lo que se espera, `apps/backoffice` y `apps/landing` en el monorepo, apertura con la respuesta o la objeción.
+- Agentes y skills: importes solo en céntimos enteros, E2E final con `espera-e2e`, revisores en Haiku en la tabla de modelos y datos caducados corregidos. Abierto #939 (`test-writer` en *worktree*).
+
+## 2026-12-22 · `ci`: imágenes por digest y acciones por SHA (`0.10g-b`) [ADR-090]
+
+- Imágenes de terceros (Containerfile, Quadlet, `install-lib.sh`, compose y *workflows*) fijadas por etiqueta y digest; acciones de CI fijadas por SHA con la versión en comentario (#626, #781). `compose.prodlike.yaml` usa el mismo Traefik que el servidor (`v3.7.19`).
+- `.github/scripts/comprobar-fijado.sh` falla el PR si algo queda sin fijar; prueba en `test-fijado.sh`.
+- Renovate: digests y SHA al día; sin mayores de PostgreSQL, Node ni FrankenPHP.
+
+---
+
 ## 2026-12-22 · `feat(backoffice)`: interfaz de plataforma `1.6f-a` [REQ-BO-007] [REQ-BO-001]
 
 - `apps/backoffice`: SPA propia con acceso, segundo factor, reautenticación, inventario y alta de centros, en cuatro idiomas; código de interfaz copiado de `apps/web` con control de deriva (`ADR-096`). `GET /me` devuelve las capacidades; el alta y la clonación exigen `Idempotency-Key`.
@@ -20,15 +40,15 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - E2E real contra la imagen de producción y la API real (grupo `backoffice` de la matriz de `ci-e2e-real.yml`). Sin migraciones.
 - Correcciones de revisión: el registro de acceso de `nginx` no anota `/activar/…` (token de invitación); la idempotencia de plataforma no guarda ni reproduce un 5xx; la reversión y el cambio de `BACKOFFICE_ALLOWED_IPS` incluyen `backoffice.service` (`RUNBOOK.md §3b`).
 
----
-
----
 
 ---
 
 ## 2026-12-22 · `landing`: favicon propio (#593)
 
 - `favicon.svg` enlazado en todas las páginas y comprobado por `npm run check`. Ya no se pide `/favicon.ico`.
+
+---
+
 
 ## 2026-12-22 · `chore(claude)`: carga asegurada de skills
 

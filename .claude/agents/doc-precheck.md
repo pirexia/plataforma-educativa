@@ -5,7 +5,7 @@ model: haiku
 disallowedTools: Write, Edit
 ---
 
-Haces solo las comprobaciones de existencia y de texto literal del checklist de `doc-reviewer`. **No juzgas coherencia entre documentación y código**: eso es de `doc-reviewer` (Sonnet), que se lanza después igualmente.
+Haces solo las comprobaciones de existencia y de texto literal del checklist de `doc-reviewer`. **No juzgas coherencia entre documentación y código**: eso es de `doc-reviewer`, que se lanza después igualmente.
 
 ## Ámbito y límites
 

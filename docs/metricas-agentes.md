@@ -194,6 +194,9 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Decisiones 0.10g-a (2026-12-22) | architect | segunda opinión sobre `OPEN-090-13` a `-19` | 73227 | 3 | 0.9 | 24409 | Opus; solo lectura; 6 fallos de E1 que la sesión no había visto, 5 aceptados (el sexto, comprobar el lockfile de `staging`, verificado). Hilo en la nube: sin `nemotron-ask`, Copilot ni Codex; ahorro por terceros 0 |
 | Decisiones 0.10g-a (2026-12-22) | doc-precheck | pasada mecánica | 76403 | 8 | 0.6 | 9550 | sin fallos del diff; no consultó a Nemotron |
 | Decisiones 0.10g-a (2026-12-22) | doc-reviewer | ronda única | 93061 | 5 | 0.4 | 18612 | Sonnet (sin Codex en la nube); 2 Medios y 2 Bajos, corregidos |
+| 0.10g-b | security-reviewer | ronda única | 115457 | 9 | 1.0 | 12829 | Sonnet (sin Codex); 2 Altas, 1 Media, 2 Bajas; corregidas salvo parte de la Media. Implementó la sesión, sin `implementer`. Hilo en la nube: sin Nemotron, Copilot ni Codex; ahorro por terceros 0 |
+| 0.10g-b | doc-precheck | pasada mecánica | 81413 | 9 | 0.9 | 9046 | sin fallos del diff; sin Nemotron |
+| 0.10g-b | doc-reviewer | ronda única | 140825 | 10 | 0.8 | 14083 | Sonnet (sin Codex); 2 Medios (#922) y Bajos |
 | Issues lote B (2026-12-22) | test-writer | cuatro tests intermitentes | 153777 | 29 | 40.8 | 5303 | cortado por el límite de 5 h con 3 commits hechos; hilo en la nube, sin modelos externos |
 | Issues lote B (2026-12-22) | security-reviewer | ronda única | 86450 | 8 | 0.6 | 10806 | Sonnet (sin Codex); sin Crítico/Alto/Medio; 1 Bajo (#919) |
 | Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |
@@ -396,10 +399,15 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | 1.18-a1 | db-reviewer (sonnet) | ronda única | 137595 | 12 | 1.3 | 11466 | sin Codex; 4 Bajos (#940) |
 | 1.18-a1 | doc-precheck | ronda 1 | 92450 | 11 | 1.0 | 8404 | sin Nemotron |
 | 1.18-a1 | doc-reviewer (sonnet) | ronda 1 | 212410 | 17 | 1.0 | 12494 | 1 Media, 6 Bajas |
+| Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 1; sin Nemotron | 116875 | 10 | 1.4 | 11688 | 2 restos reales de `ADR-097` y 1 falso (`REQ-INF`) |
+| Auditoría de instrucciones (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 171450 | 14 | 1.5 | 12246 | 3 Medios y 9 Bajos; útil |
+| Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 2, lista cerrada | 97788 | 10 | 0.9 | 9779 | 8/8 correctas |
+| #942, #939 y `§2` sin duplicar (2026-12-22) | doc-precheck | ronda única; sin Nemotron | 113012 | 7 | 1.3 | 16145 | 3 referencias antiguas; útil |
+| #942, #939 y `§2` sin duplicar (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 140316 | 9 | 1.2 | 15591 | 4 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
-Por decisión del usuario, `security-reviewer`, `db-reviewer` y `doc-reviewer` pasan de Sonnet a Haiku (contra el criterio de la sesión; ver `CLAUDE.md §2`). **Vigilar la calidad de sus hallazgos**: en cada paso, anotar aquí cuántos hallazgos de cada revisor confirmó Codex, cuántos Codex encontró que el revisor Haiku no vio (falsos negativos) y cuántos hallazgos del revisor eran falsos. **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15); en ese caso se anota en la fila del paso que el revisor corrió en Sonnet. Criterio de vuelta a Sonnet propuesto: un solo Crítico o Alto que Codex o un humano encuentre y el revisor Haiku haya pasado por alto, o más de la mitad de hallazgos falsos en dos pasos seguidos.
+Por decisión del usuario, `security-reviewer`, `db-reviewer` y `doc-reviewer` pasan de Sonnet a Haiku (contra el criterio de la sesión; ver la skill `asignacion-de-modelos`, regla 3). **Vigilar la calidad de sus hallazgos**: en cada paso, anotar aquí cuántos hallazgos de cada revisor confirmó Codex, cuántos Codex encontró que el revisor Haiku no vio (falsos negativos) y cuántos hallazgos del revisor eran falsos. **Sin cuota de Codex, los tres revisores van en Sonnet** (norma del usuario, 2026-12-15); en ese caso se anota en la fila del paso que el revisor corrió en Sonnet. Criterio de vuelta a Sonnet propuesto: un solo Crítico o Alto que Codex o un humano encuentre y el revisor Haiku haya pasado por alto, o más de la mitad de hallazgos falsos en dos pasos seguidos.
 
 | Paso | Revisor | Hallazgos | Confirmados por Codex | Perdidos (los vio Codex) | Falsos | Notas |
 |------|---------|----------:|----------------------:|-------------------------:|-------:|-------|

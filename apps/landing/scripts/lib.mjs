@@ -20,7 +20,7 @@ export const BASE_LANG = 'en'
 export const LEGAL_LANG = 'es-ES'
 export const ORIGIN = 'https://adagiox.com'
 export const PENDING_KEY = '_pending_translation'
-// Los textos legales no se traducen automáticamente (CLAUDE.md §2.9, OPEN-072-05): se
+// Los textos legales siguen en es-ES (OPEN-072-05; ADR-097 permite traducirlos con aviso): se
 // renderizan siempre desde es-ES, con lang="es-ES", en las cuatro rutas.
 export const LEGAL_PREFIX = 'legal.body.'
 export const PAGES = ['home', 'legal']

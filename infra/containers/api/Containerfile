@@ -8,7 +8,7 @@
 #     └─ build → composer install --no-dev, código copiado
 #          └─ prod → FrankenPHP en modo clásico, sin herramientas de compilación
 
-FROM dunglas/frankenphp:1-php8.4-bookworm AS base
+FROM dunglas/frankenphp:1-php8.4-bookworm@sha256:984d856f4e0e356d60a1e0f62f54dd41c06abc65613ddda809ad0d7258599f50 AS base
 
 # install-php-extensions viene ya en la imagen de FrankenPHP (mismo
 # mecanismo que docker-php-ext-install, pero resuelve dependencias de
@@ -34,7 +34,7 @@ FROM base AS dev
 # Herramientas de desarrollo: Composer para instalar dependencias desde el
 # host (el código vive en el bind mount, no aquí). Servidor embebido de
 # Artisan, igual que la imagen de desarrollo anterior a 0.9b.
-COPY --from=docker.io/library/composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=docker.io/library/composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e /usr/bin/composer /usr/bin/composer
 
 EXPOSE 8000
 
@@ -48,7 +48,7 @@ CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
 # ---------------------------------------------------------------------------
 FROM base AS build
 
-COPY --from=docker.io/library/composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=docker.io/library/composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e /usr/bin/composer /usr/bin/composer
 
 COPY composer.json composer.lock ./
 RUN composer install \

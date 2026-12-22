@@ -564,7 +564,7 @@ API: `403 urn:pge:error:module-disabled` en toda ruta (`RMOD-009`). SPA: sin ent
 
 ### 9.3 Textos (`INV-009`)
 
-Todo literal en `lang/{es,en,de,fr}/<código>.php` y `apps/web/src/modules/<módulo>/locales/{es,en,de,fr}.json`; paridad por `AR-12` y `lint:i18n`. Tratamiento formal en `de` («Sie») y `fr` («vous»). Términos de partida: «Pase de lista» / «Roll call» / «Anwesenheitskontrolle» / «Appel»; «Falta» / «Absence» / «Fehlzeit» / «Absence»; «Retraso» / «Late arrival» / «Verspätung» / «Retard»; «Justificada» / «Excused» / «Entschuldigt» / «Justifiée». Los revisa `traductor` (más de 15 claves). **No son textos legales**, salvo el aviso de privacidad del modo sin conexión (§10.6), que **no se traduce automáticamente** y necesita redacción y revisión humana en los cuatro idiomas.
+Todo literal en `lang/{es,en,de,fr}/<código>.php` y `apps/web/src/modules/<módulo>/locales/{es,en,de,fr}.json`; paridad por `AR-12` y `lint:i18n`. Tratamiento formal en `de` («Sie») y `fr` («vous»). Términos de partida: «Pase de lista» / «Roll call» / «Anwesenheitskontrolle» / «Appel»; «Falta» / «Absence» / «Fehlzeit» / «Absence»; «Retraso» / «Late arrival» / «Verspätung» / «Retard»; «Justificada» / «Excused» / «Entschuldigt» / «Justifiée». Los revisa `traductor` (más de 15 claves). **No son textos legales**, salvo el aviso de privacidad del modo sin conexión (§10.6), que necesita redacción humana y se traduce con aviso al usuario (`ADR-097`).
 
 ---
 
@@ -641,7 +641,7 @@ Por qué no «gana el último que escribe»: dos docentes de la misma clase (`RN
 
 - La caché y la cola están **atadas a un usuario y un centro**. Otro usuario en el mismo dispositivo nunca ve la hoja del día ni la cola del anterior.
 - **Cerrar sesión con pases sin enviar** (H7, `OPEN-ACAD-52`). Recomendación: se avisa («Tienes N pases sin enviar; si cierras sesión se perderán») y, si se confirma, **se borra todo**, como manda `RMOB-COM-004`. No se conserva nada cifrado «para luego».
-- **Aviso de privacidad** al activar el modo sin conexión por primera vez en un dispositivo: qué se guarda, cuánto tiempo, y que no debe usarse en un dispositivo compartido sin cerrar sesión. Texto **legal**: redacción y traducción humanas (§9.3).
+- **Aviso de privacidad** al activar el modo sin conexión por primera vez en un dispositivo: qué se guarda, cuánto tiempo, y que no debe usarse en un dispositivo compartido sin cerrar sesión. Texto **legal**: redacción humana; se traduce con aviso al usuario (`ADR-097`, §9.3).
 - **Dispositivos personales del profesorado**: que el centro permita guardar nombres de alumnos en el móvil personal de un docente es una decisión del responsable del tratamiento (el centro). **Pendiente de validación jurídica** (`OPEN-ACAD-47`); técnicamente se ofrece un ajuste del centro para desactivar el modo sin conexión.
 - **Versión incompatible** (`RMOB-COM-002`): la aplicación comprueba `min_client_format` de la hoja antes de enviar y obliga a actualizar sin perder la cola (`ADR-084 §8`).
 
@@ -711,7 +711,7 @@ Revisión: Codex primero, `security-reviewer` con su columna y `db-reviewer` en 
 
 ---
 
-## 12. Partición en entregas y tramos (skill `ahorro-de-cuota`, puntos 1 y 7; resumen en `CLAUDE.md §2`)
+## 12. Partición en entregas y tramos (skill `ahorro-de-cuota`, puntos 1 y 7)
 
 El paso **no cabe en tres tramos**: se parte en tres entregas, cada una de ≤ 3 tramos secuenciales. Estimaciones **sin calibrar** contra `docs/metricas-agentes.md` (no leído); la sesión las ajusta.
 
@@ -848,7 +848,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 | Exclusión diario/sesión no garantizada por el motor | Media | Un solo servicio, serialización (§5.4), `CA-ACAD-170` con dos procesos, `db-reviewer` |
 | «Presente» implícito: un pase de sesión de subgrupo da por presentes a alumnos que no eran de esa sesión | Baja | Solo afecta al contrato de presencia (§8.3), que usa la `falta` y la existencia de pase, no el «presente»; `OPEN-ACAD-55` |
 | Punto 3 del requisito (alertas a tutores) sin envío hasta `1.19` | Media | Dicho en §1.2, §8.4 y en el plan; la alerta existe y se ve en la aplicación |
-| La especificación envejece si `acad`/`alum` cambian antes de implementarse | Baja | Briefing de `explorer` antes de cada tramo (`CLAUDE.md §2`) |
+| La especificación envejece si `acad`/`alum` cambian antes de implementarse | Baja | Briefing de `explorer` antes de cada tramo (skill `ahorro-de-cuota`, punto 2) |
 
 ### 15.2 Lo que no he podido comprobar (sin `Bash` ni búsqueda local; solo lecturas dirigidas y la búsqueda de código de GitHub sobre `b7995bc`)
 

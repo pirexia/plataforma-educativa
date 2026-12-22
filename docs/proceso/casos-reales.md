@@ -30,15 +30,15 @@ Motiva: §6 regla 7, vigencia de los documentos raíz.
 
 ## coste-tramos
 
-Motiva: §2 «Ahorro de cuota», punto 1 (tramos de `implementer`).
+Motiva: skill `ahorro-de-cuota`, punto 1 (tramos de `implementer`).
 
 Razonamiento del coste aproximado: `k·R + c·n²/(2k)`, con k = número de tramos, R = lectura inicial de cada tramo, n = llamadas totales y c = coste por llamada y unidad de contexto. Los pasos grandes piden más tramos; las lecturas iniciales caras piden menos. Se aplica con las métricas de `docs/metricas-agentes.md`.
 
 ## cache-prompt
 
-Motiva: §2 «Aprovechamiento de la caché de prompt».
+Motiva: skill `ahorro-de-cuota`, «Caché de prompt».
 
-La caché solo acierta si el prefijo de la petición (system prompt, definiciones de herramientas, turnos previos) coincide byte a byte con el de una petición reciente; vigencia por defecto de 5 minutos desde el último acierto. Cada fallo reprocesa el contexto entero. Un `fork` comparte la caché de quien lo lanza; un subagente nuevo empieza siempre en frío. Cada herramienta nueva cargada a mitad de sesión cambia el bloque de definiciones e invalida el prefijo cacheado. Las normas de higiene de contexto (cierre por cuota, cierre entre pasos) priman sobre el ahorro de caché.
+La caché solo acierta si el prefijo de la petición (system prompt, definiciones de herramientas, turnos previos) coincide byte a byte con el de una petición reciente; vigencia de ~1 h en la sesión (baja a 5 minutos si la cuenta entra en uso excedente). Cada fallo reprocesa el contexto entero. Un `fork` comparte la caché de quien lo lanza; un subagente nuevo empieza siempre en frío. Cada herramienta nueva cargada a mitad de sesión cambia el bloque de definiciones e invalida el prefijo cacheado. Las normas de higiene de contexto (cierre por cuota, cierre entre pasos) priman sobre el ahorro de caché.
 
 ## codex-prueba-cerrada
 
@@ -48,6 +48,6 @@ La prueba acotada de `ADR-049 §8` ya terminó (evaluada, umbral formal no cumpl
 
 ## cuota-semanal
 
-Motiva: §2 «Ahorro de cuota».
+Motiva: skill `ahorro-de-cuota`.
 
 Norma del usuario (2026-11-02): la cuota semanal del plan Pro se agota hacia el miércoles o el jueves y el proyecto durará meses; el gasto de tokens es una restricción de diseño del proceso, no un detalle. Sobre el punto 5: con un contexto pequeño (≈16 %) arrastrarlo cuesta menos que releer los ficheros de un arranque en frío; la caché caduca tras ~1 h de inactividad (p. ej. mientras un subagente trabaja más de una hora).
