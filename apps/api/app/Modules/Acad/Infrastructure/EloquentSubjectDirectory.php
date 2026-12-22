@@ -2,6 +2,7 @@
 
 namespace App\Modules\Acad\Infrastructure;
 
+use App\Modules\Acad\Domain\Models\GroupSubject;
 use App\Modules\Acad\Domain\Models\Subject;
 use App\Modules\Acad\Domain\SubjectDirectory;
 use App\Modules\Acad\Domain\SubjectSummary;
@@ -25,12 +26,14 @@ final class EloquentSubjectDirectory implements SubjectDirectory
         $missing = array_values(array_filter($unique, fn (int $id): bool => ! isset($this->byId[$tenantId][$id])));
 
         if ($missing !== []) {
-            foreach (Subject::query()->whereIn('id', $missing)->get() as $subject) {
+            foreach (Subject::query()->with('course')->whereIn('id', $missing)->get() as $subject) {
                 $this->byId[$tenantId][(int) $subject->id] = new SubjectSummary(
                     (int) $subject->id,
                     (string) $subject->public_id,
                     (string) $subject->code,
                     array_map('strval', (array) $subject->name_translations),
+                    (int) $subject->course_id,
+                    (int) $subject->course->education_level_id,
                 );
             }
         }
@@ -44,5 +47,19 @@ final class EloquentSubjectDirectory implements SubjectDirectory
         }
 
         return $result;
+    }
+
+    public function subjectsOfGroup(int $groupId): array
+    {
+        $ids = Subject::query()
+            ->whereIn('id', GroupSubject::query()->where('group_id', $groupId)->select('subject_id'))
+            ->orderBy('position')
+            ->orderBy('code')
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        return array_values($this->findManyById($ids));
     }
 }

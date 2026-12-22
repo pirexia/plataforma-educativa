@@ -146,6 +146,7 @@ return [
 
     'conflict' => [
         'has_dependents' => 'Cannot delete ":code" (:entity): it has dependent items (:dependents). Delete them first.',
+        'change_blocked' => 'Cannot change ":code" (:entity): it has dependent items (:dependents).',
         'periods_outside_academic_year' => 'Some academic periods would fall outside the academic year: its dates must include :periods_starts_on to :periods_ends_on.',
         'schedule_outside_academic_year' => 'Some special timetable frames or bookings would fall outside the academic year: its dates must include :schedule_starts_on to :schedule_ends_on.',
     ],
@@ -159,6 +160,8 @@ return [
         'facility' => 'facility',
         'timetable_frame' => 'timetable frame',
         'teaching_assignment' => 'teaching assignment',
+        'academic_period' => 'academic period',
+        'grading_scale' => 'grading scale',
     ],
 
     'dependents' => [

@@ -30,6 +30,23 @@ final class StructureErrors
         ]);
     }
 
+    /**
+     * RN-ACAD-63, RN-ACAD-77 (1.16-a): como `hasDependents` (mismo `code` en `errors.dependents[0]`), con un mensaje de
+     * «no se puede cambiar» para las ediciones vetadas de un recurso referenciado.
+     *
+     * @param  list<string>  $dependents
+     */
+    public static function changeBlocked(string $entity, string $code, array $dependents): ApiException
+    {
+        $names = implode(', ', array_map(static fn (string $d): string => __("acad.dependents.{$d}"), $dependents));
+        $messageParams = ['entity' => __("acad.entities.{$entity}"), 'code' => $code, 'dependents' => $names];
+        $message = 'acad.conflict.change_blocked';
+
+        return ApiException::conflict($message, $messageParams, [
+            'dependents' => [['code' => 'acad.conflict.has_dependents', 'message' => __($message, $messageParams), 'params' => ['dependents' => $dependents]]],
+        ]);
+    }
+
     /** `422` con un único código `acad.validation.*` en `$field`. */
     public static function invalid(string $field, string $code): ApiException
     {
