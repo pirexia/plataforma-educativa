@@ -168,7 +168,7 @@ jobs:
       - name: Trivy · informe SARIF
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
-          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
           TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
         with:
           scan-type: image
@@ -192,7 +192,7 @@ jobs:
       - name: Trivy · bloqueo por CRITICAL con arreglo
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
-          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
           TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
         with:
           scan-type: image
@@ -270,7 +270,7 @@ jobs:
       - name: Trivy · informe SARIF
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
-          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
           TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
         with:
           scan-type: image
@@ -294,7 +294,7 @@ jobs:
       - name: Trivy · bloqueo por CRITICAL con arreglo
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
-          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
           TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
         with:
           scan-type: image
