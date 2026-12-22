@@ -1,0 +1,18 @@
+# Control que hace fallar el escaneo de una IMAGEN (ADR-090, anexo §2.1 y §2.4): solo CRITICAL con arreglo
+# disponible, en paquetes del sistema y de librerías, sin linux-libc-dev. Lo usan build-images.yml,
+# escaneo-desplegado.yml y la prueba .github/scripts/test-escaneo.sh: se cambia en un único sitio.
+# El SARIF NO usa este fichero (muestra también linux-libc-dev, HIGH y lo que no tiene arreglo).
+# Exclusiones: .trivyignore (raíz) o el fichero propio de la imagen (p. ej. postgres.trivyignore).
+exit-code: 1
+severity:
+  - CRITICAL
+pkg:
+  types:
+    - os
+    - library
+scan:
+  scanners:
+    - vuln
+vulnerability:
+  ignore-unfixed: true
+ignore-policy: .github/trivy/ignorar-linux-libc-dev.rego

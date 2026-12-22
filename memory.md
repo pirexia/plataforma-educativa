@@ -17,6 +17,8 @@
 
 ## Trabajo en curso
 
+**`0.10g-a` (Trivy de imagen y escaneo de lo desplegado, `ADR-090`) · nota viva 2026-12-22**: PR #909 (rama `claude/project-thread-k491ff`). `test-escaneo.sh` 37/37 con Trivy 0.70.0. *Issues* #903 a #906 (CRITICAL sin arreglo de la API, sin entrada en `.trivyignore`), #907 y #908 (`postgres`, caducan el 2027-01-05). `security-reviewer`: sin Críticos ni Altos; Bajos corregidos (Bajo 7, hacer requerido «Prueba de los controles de escaneo», y Bajo 8, fijar la versión de Trivy en los flujos, quedan sin hacer). **Queda**: CI, `workflow_dispatch` tras mezclar (también con `simular_critico`), comprobar si *code scanning* crea un check propio que el gate no excluya. **Decidido (usuario, 2026-12-22)**: `main` solo avisa hasta la primera `v*` posterior a `v0.1.0`. El programado saldrá rojo igualmente hasta promover `develop` a `staging` (`vite` 8.3.4 CRITICAL en su *lockfile*). Sin Codex en la nube. `redis`, Traefik y Mailpit medidos con 0 CRITICAL. Al mezclar: cerrar #734.
+
 **Proceso (2026-12-16)**: `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron, con Copilot de reserva (`ADR-093`, `ADR-095`). **Pendiente para la sesión**: anotar cada consulta en `docs/metricas-agentes.md` («Piloto: uso de Nemotron y Copilot», que dice cómo medirlo) y decidir el piloto el 2026-12-28. El CI · API de `develop` salió rojo en `7c73be4` (solo documentación) por dos tests intermitentes: #535 y el de `DoorApiTest` (#889).
 
 **`ADR-084` (2026-12-22)**: ACEPTADO (`OPEN-084-01` B: construir antes del primer centro con datos reales, no ahora; `-02` A: nombres de hoy visibles sin sesión; `-03` A: Andres prueba en iPhone y Android con certificado válido en staging). `1.13-c` = `-c1` + `-c2`.
@@ -55,7 +57,7 @@
 
 **Otros pendientes sin fecha**:
 - `decode-uri-component` (alerta 69): resuelta el 2026-12-10 (PR #860, `cd8e4fb`) con `override` a 0.5.1 en `apps/web` (la 0.5.1 es solo ESM; el único consumidor, `source-map-resolve` de `stylus`, no se usa en el proyecto). Retirar el `override` cuando `stylus`/`shadcn-vue` dejen de depender de él (#430, #144).
-- `0.10g-a` (Trivy de imágenes): `OPEN-090-13` a `-19` resueltas el 2026-12-22 (`ADR-090`, anexo `§6.2`); listo para especificar e implementar. `.trivyignore` conserva una entrada caducada y sobrante, y #734 se puede cerrar (#144 sigue abierto mientras exista el `override`).
+- `0.10g-a`: ver la nota viva de «Trabajo en curso». La entrada sobrante de `.trivyignore` ya está retirada y #734 se puede cerrar (#144 sigue abierto mientras exista el `override`).
 - Desplegar `develop` en staging (hecho el 2026-12-12 hasta `c961fca`; falta `1.14d-a`): `./infra/install.sh sha-<7> --user --with-mailpit`, `daemon-reload`, `restart plataforma-migrate.service` (`Result=success`), `restart api@1 web traefik worker worker-long`; se accede con `ssh -i ~/.ssh/staging_ed25519 -o IdentitiesOnly=yes deploy@panel.adagiox.eu` (certificado de pruebas; `panel` solo responde en `/api/platform`).
 - #844 (2026-12-08): resuelto con `overrides` de npm: `glob` 14.0.6 en `apps/web` y `apps/landing`; `minimatch` 11.0.11 solo en `apps/web` (la 11.0.9 recibió una alerta baja el 2026-12-08). Retirarlos cuando los paquetes padre pidan versiones corregidas. Quedan 8 altas de `npm audit` en `apps/web` (`decode-uri-component`, `zod`; ya existían, #366).
 - Renovate (cierre 2026-12-08): ningún PR abierto. #840, #841 y #843 (Dependabot) mezclados el 2026-12-07.
