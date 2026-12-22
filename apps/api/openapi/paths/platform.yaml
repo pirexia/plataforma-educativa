@@ -205,7 +205,7 @@ paths:
   /api/platform/v1/me:
     get:
       operationId: getPlatformMe
-      summary: El administrador autenticado y sus roles
+      summary: El administrador autenticado, sus roles y capacidades
       description: api.md §2.1. Sin permiso, por identidad del portador — igual que GET /me en REQ-CORE.
       tags: [Plataforma / Sesión]
       security: [{ PlatformSessionCookie: [] }]
@@ -214,7 +214,7 @@ paths:
           description: El administrador de la sesión actual.
           content:
             application/json:
-              schema: { $ref: '../components.yaml#/components/schemas/PlatformAdmin' }
+              schema: { $ref: '../components.yaml#/components/schemas/PlatformMe' }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { $ref: '../components.yaml#/components/responses/PlatformIpNotAllowed' }
         '404': { $ref: '../components.yaml#/components/responses/PlatformHostMismatch' }

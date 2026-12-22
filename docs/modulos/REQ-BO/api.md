@@ -81,7 +81,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 | `POST /auth/session/mfa` | — | Resuelve el desafío. Emite la sesión plena |
 | `DELETE /auth/session` | Identidad | Cierre de sesión |
 | `POST /auth/reauthenticate` | Identidad | Contraseña **y** segundo factor. Marca la sesión como reautenticada (§4) |
-| `GET /me` | Identidad | El administrador y sus roles. **Sin permiso, por identidad del portador**, igual que `GET /me` en `REQ-CORE` |
+| `GET /me` | Identidad | El administrador, sus roles y sus capacidades (`capabilities`, `OPEN-BO-UI-02` A, `1.6f-a`; unión desde `PlatformCapabilityMap`, solo en este recurso). **Sin permiso, por identidad del portador**, igual que `GET /me` en `REQ-CORE` |
 | `POST /mfa/factors` · `POST /mfa/factors/{public_id}/confirm` · `GET /mfa/recovery-codes` | Identidad | Alta y confirmación del segundo factor. Únicos endpoints alcanzables sin factor confirmado |
 | `POST /admin-invitation-redemptions` | — | **Añadido por el issue [#173](https://github.com/pirexia/plataforma-educativa/issues/173)**: `CreateAdminCommand` no emitía ninguna invitación pese a documentarlo, dejando el chasis inutilizable de extremo a extremo. Anónimo, autorizado por posesión del token — mismo criterio que `POST /api/v1/auth/invitation-redemptions` de `REQ-AUTH`. Fija la contraseña; **no** abre sesión (mismo criterio que `RN-AUTH-21`). `410` si el token no es válido, caducado, revocado o ya canjeado. **No existe todavía un `CA-BO` numerado para este endpoint** — hueco real de la especificación detectado al resolver el issue, pendiente de que `funcional.md` lo incorpore |
 

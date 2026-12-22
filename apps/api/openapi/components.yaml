@@ -1425,6 +1425,22 @@ components:
         last_login_at: { type: string, format: date-time, nullable: true }
         created_at: { type: string, format: date-time }
 
+    PlatformMe:
+      description: >
+        REQ-BO-007 (1.6f-a), OPEN-BO-UI-02 A. `PlatformMeResource`: el `PlatformAdmin` de la sesión más sus
+        capacidades. Las capacidades solo se devuelven al propio portador; `/admins` no las lleva.
+      allOf:
+        - $ref: '#/components/schemas/PlatformAdmin'
+        - type: object
+          required: [capabilities]
+          properties:
+            capabilities:
+              type: array
+              description: >
+                Unión de las capacidades de los roles del administrador (`permisos.md §4`). Sirve para mostrar u
+                ocultar en la SPA; el servidor vuelve a comprobarlas en cada endpoint (INV-002).
+              items: { type: string, example: tenant.leer }
+
     PlatformIpAllowlistEntry:
       type: object
       description: REQ-BO-007 (1.6), api.md §2.3. `PlatformIpAllowlistResource`.

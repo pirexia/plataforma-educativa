@@ -3,7 +3,7 @@
 namespace App\Modules\Backoffice\Http\Controllers;
 
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
-use App\Modules\Backoffice\Http\Resources\PlatformAdminResource;
+use App\Modules\Backoffice\Http\Resources\PlatformMeResource;
 use App\Support\Api\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -20,6 +20,6 @@ class PlatformMeController extends Controller
             throw ApiException::unauthenticated();
         }
 
-        return response()->json(new PlatformAdminResource($admin));
+        return response()->json(new PlatformMeResource($admin));
     }
 }
