@@ -32,6 +32,19 @@ function setOrRemove(link: HTMLLinkElement, attribute: string, value: string | n
   }
 }
 
+/**
+ * Solo `http:` y `https:` (absolutas o relativas al origen). `http:` se admite
+ * porque en desarrollo el S3 firma URL sin TLS; lo que se descarta es
+ * `javascript:`, `data:` y demás esquemas (issue #254).
+ */
+function isAllowedUrl(url: string): boolean {
+  try {
+    return ['http:', 'https:'].includes(new URL(url, window.location.href).protocol)
+  } catch {
+    return false
+  }
+}
+
 export function applyFavicon(url: string | null): void {
   const link = getFaviconLink()
 
@@ -41,7 +54,7 @@ export function applyFavicon(url: string | null): void {
 
   memorizeOriginal(link)
 
-  if (url === null) {
+  if (url === null || !isAllowedUrl(url)) {
     setOrRemove(link, 'href', originalHref)
     setOrRemove(link, 'type', originalType)
     return

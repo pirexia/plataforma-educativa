@@ -80,6 +80,8 @@ const subgroups = ref<Subgroup[]>([])
 const table = ref<{ refresh: () => Promise<void> } | null>(null)
 /** La tabla se monta cuando ya se conocen asignaturas y subgrupos: los usa para etiquetar sus filas. */
 const ready = ref(false)
+/** Sin asignaturas no hay nada que asignar: el diálogo saldría con el selector vacío (#757). */
+const loadFailed = ref(false)
 
 onMounted(async () => {
   if (!canRead.value) return
@@ -93,6 +95,7 @@ onMounted(async () => {
     subjects.value = mine.data
     subgroups.value = subs.data
   } catch (err) {
+    loadFailed.value = true
     actions.actionError.value = problemDetail(err) ?? t('acad.errors.unexpected')
   }
 
@@ -367,7 +370,14 @@ async function saveTutors(): Promise<void> {
         <h3 class="text-sm font-medium">{{ t('acad.teaching.assignments') }}</h3>
         <!-- #741: hasta que no llegan las asignaturas el Select del diálogo se montaría sin opciones y
              Reka UI no lo colocaría nunca (lista fuera de pantalla). -->
-        <Button v-if="canAssign" type="button" size="sm" :disabled="!ready" @click="startAssigning">
+        <Button
+          v-if="canAssign"
+          type="button"
+          size="sm"
+          :disabled="!ready || loadFailed"
+          :aria-busy="ready ? undefined : 'true'"
+          @click="startAssigning"
+        >
           {{ t('acad.teaching.assign') }}
         </Button>
       </div>

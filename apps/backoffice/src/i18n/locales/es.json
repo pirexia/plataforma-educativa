@@ -439,6 +439,7 @@
     }
   },
   "dualAuth": {
+    "executionFailed": "La operación aprobada no se pudo ejecutar. El detalle consta en el registro del servidor.",
     "title": "Doble autorización",
     "detailTitle": "Solicitud de doble autorización",
     "caption": "Solicitudes de doble autorización",

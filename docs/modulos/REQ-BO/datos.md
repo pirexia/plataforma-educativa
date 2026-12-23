@@ -195,7 +195,7 @@ El acceso deliberado a `pgsql_platform` desde el código de este módulo sigue t
 |---|---|---|---|
 | `id` | `bigserial` | No | |
 | `platform_admin_id` | `bigint` | No | FK → `platform_admins.id` |
-| `session_id` | `text` | Sí | Referencia a `platform_sessions.id`, **sin clave foránea** (§2.7.1). **Se pone a nulo al terminar la sesión**, para no conservar un identificador de sesión más de lo necesario |
+| `session_id` | `text` | Sí | Referencia a `platform_sessions.id`, **sin clave foránea** (§2.7.1). **Se pone a nulo al terminar la sesión**, para no conservar un identificador de sesión más de lo necesario. Antes de anularlo se borra esa fila de `platform_sessions`, que es lo que invalida la cookie (#969) |
 | `ip_address` | Igual que en `admin_action_logs` | Sí | |
 | `user_agent` | `text` | Sí | |
 | `started_at` | `timestamptz` | No | |
@@ -294,7 +294,7 @@ La tabla que sostiene «ninguna acción destructiva en un solo paso» (`REQ-BO-0
 | `approved_at` | `timestamptz` | Sí | |
 | `resolution_reason` | `text` | Sí | Motivo de la aprobación o del rechazo |
 | `executed_at` | `timestamptz` | Sí | |
-| `execution_error` | `text` | Sí | |
+| `execution_error` | `text` | Sí | Código estable (`execution_failed`); el detalle de la excepción va solo al registro del servidor |
 | `created_at`, `updated_at` | `timestamptz` | No | |
 
 ### 3.1 La restricción que define el módulo

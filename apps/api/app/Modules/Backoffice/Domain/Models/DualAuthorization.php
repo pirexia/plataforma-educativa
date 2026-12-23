@@ -24,6 +24,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DualAuthorization extends Model
 {
+    /** Código estable de `execution_error` (issue #953): nunca el mensaje de la excepción. */
+    public const EXECUTION_FAILED = 'execution_failed';
+
     use HasPublicId;
 
     protected $connection = 'pgsql_platform';

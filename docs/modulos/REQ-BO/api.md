@@ -39,7 +39,7 @@ Tres precisiones que no son cosméticas:
 | 3 | Cookies (cifrado y cola de cookies) | Estándar del framework. Va después de las dos barreras: una petición que no debe llegar no merece que se le descifre nada |
 | 4 | **Sesión de plataforma** | Fija conexión, tabla `platform_sessions`, nombre de cookie y vida **antes** de `start-session`, y arranca la sesión |
 | 5 | CSRF | `ADR-025`. Después de la sesión, porque necesita el *token* de sesión |
-| 6 | Caducidad de sesión | Vida corta de `RN-BO-09`; y la ventana de reautenticación de `RN-BO-08` para las operaciones de §4 |
+| 6 | Caducidad de sesión | Un administrador que ya no está `activo` recibe `401` y pierde la sesión (#969). Vida corta de `RN-BO-09`; y la ventana de reautenticación de `RN-BO-08` para las operaciones de §4 |
 | 7 | Idioma | Resuelve el idioma del administrador (`platform_admins.locale`), uno de los cuatro de `ADR-021` (`INV-009`) |
 | 8 | **MFA de plataforma** | Sin factor confirmado, sólo `/mfa/*`. **Sin gracia y sin exención** (`RN-BO-05`, `CA-BO-005`, `CA-BO-006`) |
 | 9 | **Capacidad** | La de cada ruta, según `permisos.md §3` y `§4`. Denegar por defecto (`RN-BO-03`) |
@@ -78,7 +78,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 |---|---|---|
 | `GET /csrf-cookie` | — | Sin sesión. **Con límite de tasa desde el primer día**: su ausencia fue un hallazgo Alta en 1.2 (issue [#74](https://github.com/pirexia/plataforma-educativa/issues/74)) y no se repite |
 | `POST /auth/session` | — | Credenciales. `200` con `mfa_required: true` si falta el segundo paso; nunca emite sesión plena antes del factor |
-| `POST /auth/session/mfa` | — | Resuelve el desafío. Emite la sesión plena. Cuerpo: exactamente uno de `code` (TOTP) o `recovery_code` (§2.1.1). Límite de 10 fallos por administrador en 15 minutos sumando todos sus desafíos (`429` con `Retry-After`; acertar la contraseña no lo reinicia, acertar el segundo factor sí; issue [#952](https://github.com/pirexia/plataforma-educativa/issues/952)) |
+| `POST /auth/session/mfa` | — | Resuelve el desafío. Emite la sesión plena. `401` si el administrador se ha suspendido o eliminado desde la contraseña (#969). Cuerpo: exactamente uno de `code` (TOTP) o `recovery_code` (§2.1.1). Límite de 10 fallos por administrador en 15 minutos sumando todos sus desafíos (`429` con `Retry-After`; acertar la contraseña no lo reinicia, acertar el segundo factor sí; issue [#952](https://github.com/pirexia/plataforma-educativa/issues/952)) |
 | `DELETE /auth/session` | Identidad | Cierre de sesión |
 | `POST /auth/reauthenticate` | Identidad | Contraseña **y** segundo factor (`code` o `recovery_code`, §2.1.1). Marca la sesión como reautenticada (§4). Límite de 10 fallos por administrador en 15 minutos (`429` con `Retry-After`; un acierto lo reinicia); cada fallo se audita como `acceso.rechazado` con `context.motivo = reautenticacion` |
 | `GET /me` | Identidad | El administrador, sus roles y sus capacidades (`capabilities`, `OPEN-BO-UI-02` A, `1.6f-a`; unión desde `PlatformCapabilityMap`, solo en este recurso). **Sin permiso, por identidad del portador**, igual que `GET /me` en `REQ-CORE` |

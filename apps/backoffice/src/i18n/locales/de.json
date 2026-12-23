@@ -439,6 +439,7 @@
     }
   },
   "dualAuth": {
+    "executionFailed": "Der genehmigte Vorgang konnte nicht ausgeführt werden. Einzelheiten stehen im Serverprotokoll.",
     "title": "Doppelte Freigabe",
     "detailTitle": "Antrag auf doppelte Freigabe",
     "caption": "Anträge auf doppelte Freigabe",

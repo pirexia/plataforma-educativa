@@ -5,6 +5,7 @@ use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserStatus;
+use App\Modules\Core\Domain\ExportRequestService;
 use App\Modules\Core\Domain\Models\DataExport;
 use App\Modules\Core\Domain\Models\UserInvitation;
 use App\Modules\Core\Http\Controllers\DataExportsController;
@@ -686,4 +687,18 @@ test('CA-CORE-298: si el solicitante pierde usuario.exportar o auditoria.exporta
                 ->and(Storage::disk('local')->exists("tenants/{$tenant->public_id}/exports/{$export->public_id}.csv"))->toBeFalse();
         });
     }
+});
+
+it('#269: un kind sin generador falla a la vista y no deja ninguna exportación pendiente', function (): void {
+    Queue::fake();
+    [$tenant, $admin] = provisionCoreTenant('uexp-269');
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($admin): void {
+        expect(fn () => app(ExportRequestService::class)->request('desconocido', 'csv', [], $admin))
+            ->toThrow(LogicException::class, 'sin generador');
+        expect(DataExport::query()->count())->toBe(0);
+    });
+
+    Queue::assertNotPushed(GenerateAuditLogExport::class);
+    Queue::assertNotPushed(GenerateUserExport::class);
 });
