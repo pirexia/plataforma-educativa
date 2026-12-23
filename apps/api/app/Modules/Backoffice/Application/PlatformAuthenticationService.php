@@ -121,6 +121,11 @@ final class PlatformAuthenticationService
 
         $admin = $challenge->admin;
 
+        // Issue #969: suspendido o eliminado entre la contraseña y el factor.
+        if ($admin === null || $admin->status !== PlatformAdminStatus::Activo) {
+            throw ApiException::unauthenticated();
+        }
+
         // Issue #952: el desafío se renueva con cada acceso (`attempts` vuelve a
         // 0), así que el tope real es por administrador. Acertar la contraseña
         // no lo limpia; solo acertar el segundo factor.
