@@ -1,7 +1,7 @@
 # Servicio de PDF (paso `P`) — especificación ejecutable
 
 > **APROBADO** · 2026-12-23 (el usuario). `OPEN-PDF-08`: sí, veraPDF solo en el CI. `OPEN-PDF-06`: Noto Sans, confirmando la licencia en T1. `OPEN-PDF-10`: conservar todos los boletines hasta asesoría jurídica. Estas decisiones prevalecen sobre §9.
-> Decisión: `ADR-078` (ACEPTADA). Este documento **no la repite ni la cambia**: dice qué se construye, en qué orden y cómo se comprueba. Donde diga «§N» sin más, es `ADR-078 §N`.
+> Decisión: `ADR-078` (ACEPTADA). Este documento **no la repite ni la cambia**: dice qué se construye, en qué orden y cómo se comprueba. Las secciones del ADR se citan como `ADR-078 §N` o, si no existe esa sección en este documento, como «§N».
 > Marcas: **[DERIVADA]** = deducida de un ADR o del código; **[PROPUESTA]** = la fija este documento; **[SIN VERIFICAR]** = se comprueba en el tramo indicado.
 
 **Clasificación del paso: crítico** (`ADR-069 §4.2`). Servicio nuevo que recibe datos personales de menores y produce ficheros. La duda ya bastaría. Revisión: Codex y después `security-reviewer` (columna de paso crítico). Sin migraciones ⇒ sin `db-reviewer`.

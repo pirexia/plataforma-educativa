@@ -9,7 +9,7 @@
 | Depende de | Según el requisito: `CORE`, `CURSO`, `ALUM`, `RRHH`. **`RRHH` no está implementado** (§0.2). Dependencias reales de `1.15b`: `Core`, `Auth`, `Curso`, `Acad`, `Alum`, `FamUnit`, `Prl` y `Backoffice` (aprovisionamiento) |
 | Esencial | No aplica: se propone que no sea un módulo del catálogo (`OPEN-SEED-01`) |
 | Naturaleza | Herramienta interna. **No se despliega en producción** (`§5.53`) |
-| Estado | **APROBADO (2026-12-23, el usuario), con la revisión de vigencia §16 y sus cuatro entregas; decisiones en §17, que prevalecen sobre «abierta» o «PROPUESTO» en el resto del texto.** Historia: PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). **Decididas por el usuario (2026-11-12)**: `OPEN-SEED-01`, `-02`, `-03` y `-06`; el resto de §13 sigue abierto. **Revisión de vigencia del 2026-12-23 en §16, PROPUESTA**: donde §16 y el resto difieran, prevalece §16. **La purga y la medición, llamadas `1.15b-c` hasta esa fecha, son ahora `1.15b-d`** |
+| Estado | **APROBADO (2026-12-23, el usuario), con la revisión de vigencia §16 y sus cuatro entregas; decisiones en §17, que prevalecen sobre «abierta» o «PROPUESTO» en el resto del texto.** Historia: PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). **Decididas por el usuario (2026-11-12)**: `OPEN-SEED-01`, `-02`, `-03` y `-06`; el resto de §13 sigue abierto. **Revisión de vigencia del 2026-12-23 en §16**: donde §16 y el resto difieran, prevalece §16. **La purga y la medición, llamadas `1.15b-c` hasta esa fecha, son ahora `1.15b-d`** |
 | **Clasificación del paso** | **crítico** las cuatro entregas (`ADR-069 §4.2`), motivo por entrega en §11 |
 | Decisiones vinculantes de partida | `ADR-020`, `ADR-029`, `ADR-030`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-039`, `ADR-045`, `ADR-048`, `ADR-057`, `ADR-060`, `ADR-066`, `ADR-068`, `ADR-076`. `ADR-080` (staging, **ACEPTADA** el 2026-11-14; `OPEN-STG-09` decidida allí), `ADR-098` (notas en `docs/pendiente/`). Sigue en `PROPUESTA`: `ADR-077` (purga de tenant). Contraste en §16 |
 
@@ -309,7 +309,7 @@ Concurrencia y picos (`RNF-PERF-002`, `-008`): requieren una herramienta de carg
 |---|---|---|---|
 | **`1.15b-a` Cimientos** | Antes de T1: `db-reviewer` revisa el diseño de las migraciones (`datos.md §1.5`). T1: migraciones (`is_synthetic`, tablas `seed_*`, RLS y `GRANT` de `seed_run_blocks`), guardas, marca en `e2e-real-tenant.php`. T2: `demo:seed` y `demo:status`, cola y modo síncrono, semilla y subsemillas, huella por bloque, bloque `centros`. T3: bloques `curso` y `personal`, contraseñas, verificador, *spec* y guion de E2E | 3 | **crítico**: migraciones, `GRANT` y RLS; tabla de plataforma; cuentas, contraseñas y exención de MFA |
 | **`1.15b-b` Centro completo** | T1: bloque `estructura` (con períodos lectivos y escalas). T2: bloques `inf` y `alumnado`, en ese orden. T3: bloque `familias` y *specs* de E2E | 3 | **crítico**: datos con forma de datos de menores y de terceros; vínculos revocados |
-| **`1.15b-c` Datos operativos** | T1: bloque `asistencia`. T2: bloque `calif`, y `puerta` si se aprueba `OPEN-SEED-13`. T3: ampliación por bloque (§3.3), volumen `full`, *specs* de E2E | 3 | **crítico**: mismos motivos; escribe en tablas de solo anexar |
+| **`1.15b-c` Datos operativos** | T1: bloque `asistencia`. T2: bloque `calif` y `puerta` (`OPEN-SEED-13`). T3: ampliación por bloque (§3.3), volumen `full`, *specs* de E2E | 3 | **crítico**: mismos motivos; escribe en tablas de solo anexar |
 | **`1.15b-d` Purga y medición** | T1: `demo:purge` según `OPEN-SEED-04`, con su E2E. T2: guion de medición y resultados de §10. T3: destino de `seed/` (`OPEN-SEED-16`) y documentación | 3 | **crítico**: borrado físico por encima de RLS y de tablas de solo anexar |
 
 `1.15b-d` no empieza hasta decidir `OPEN-SEED-04` y mezclar `S-2`. Las demás son útiles sin la purga: en desarrollo la base se puede recrear, que es lo que se hace hoy.
@@ -452,7 +452,7 @@ No se tocan desde esta rama; los aplica la sesión orquestadora.
 
 ### 14.1 Texto exacto propuesto para `REQ-SEED-005` y `CLAUDE.md §11` (revisión `C3-11`)
 
-Pendiente de aprobación del usuario. Solo cambia la parte de documentos de identidad; el resto de cada texto queda igual.
+Aprobado y aplicado el 2026-12-23 (§17). Solo cambia la parte de documentos de identidad; el resto de cada texto queda igual.
 
 **`REQ-SEED-005`** (`docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md §5.53`): la cláusula de documentos de identidad del texto vigente se sustituye por esta, literal:
 
@@ -474,7 +474,7 @@ pasa a ser, literal:
 
 Esta sesión no disponía de búsqueda local ni de consola; se localizó con lectura directa y con la búsqueda de código del repositorio. Queda para el briefing de `explorer` de cada tramo:
 
-1. **`ADR-080` y `OPEN-STG-09`**: `ADR-080` ya existe en `PROPUESTA` (ola 1, 2026-11-13) y pide que esta especificación resuelva `OPEN-STG-09` (credenciales de demostración con repositorio público). **No se resuelve aquí**: es decisión del usuario y queda abierta como `OPEN-SEED-05` (§13.2), con su recomendación. Al integrar hay que contrastar el texto de `OPEN-SEED-05` con el de `ADR-080`.
+1. **`ADR-080` y `OPEN-STG-09`**: `ADR-080` (`ACEPTADA` el 2026-11-14) pide que esta especificación resuelva `OPEN-STG-09` (credenciales de demostración con repositorio público). **No se resuelve aquí**: es decisión del usuario y queda abierta como `OPEN-SEED-05` (§13.2), con su recomendación. Al integrar hay que contrastar el texto de `OPEN-SEED-05` con el de `ADR-080`.
 2. **`ADR-077`** (purga de tenant): ya existe en `PROPUESTA` (ola 1, 2026-11-12). Esta especificación se redactó sin leerlo; `OPEN-SEED-04` depende de él y se contrasta con su mecanismo de purga al integrar.
 3. **Cómo se construye la imagen de producción**: comprobado solo que `apps/api/.dockerignore` excluye `tests/Support` (2026-11-13), que es la ruta fijada en `RN-SEED-04`. Sin verificar: el `Containerfile` (si copia `tests/` y si instala dependencias de desarrollo) y cómo se registran comandos cuyo código no está en la imagen. `CA-SEED-007` lo prueba sobre la imagen construida.
 4. **Rango de teléfonos no asignables en España**: no verificado con fuente primaria (CNMC). No se fija ningún rango de memoria.
@@ -573,7 +573,7 @@ Texto literal de `REQ-SEED` en el documento de requisitos durante esta revisión
 
 ---
 
-¿Se aprueba esta especificación, con la revisión de §16, para pasar a implementación? Antes de `1.15b-a` hacen falta además la aprobación del texto de §14.1 (`REQ-SEED-005` y `CLAUDE.md §11`), de la escritura de `seed_run_blocks` por el rol de tenant (`datos.md §1.5`), de `RN-SEED-44`, y las respuestas a `OPEN-SEED-08` y `-20`. `OPEN-SEED-21` se necesita antes de `-c`, y `OPEN-SEED-04` antes de `-d`.
+Resuelto en §17.
 
 ## 17. Decisiones del usuario (2026-12-23)
 
@@ -586,5 +586,6 @@ Texto literal de `REQ-SEED` en el documento de requisitos durante esta revisión
 | `OPEN-SEED-20` | Entran asistencia, calificaciones e Infantil |
 | `OPEN-SEED-21` | Por defecto, el último curso con el primer trimestre terminado |
 | `OPEN-SEED-04` | Reutilizar el guion de purga de los E2E, solo en desarrollo |
+| `OPEN-SEED-13` | Se incluye el bloque `puerta`, en `1.15b-c` T2 |
 | `OPEN-SEED-05` | A: staging se llena a mano por ahora |
 | Resto de preguntas no bloqueantes | Se aplica la recomendación de §13 y §16.6 |

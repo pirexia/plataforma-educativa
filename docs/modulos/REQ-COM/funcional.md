@@ -7,7 +7,7 @@
 | Fase | 1 |
 | Depende de | `core` (`REQUISITOS §5.12`). `depends_on` del descriptor: ver `§7` y `OPEN-COM-05` |
 | Esencial | No (`essential: false`). El motor de avisos vive en `core`, que sí lo es (`ADR-079 §4.1`) |
-| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), también PROPUESTA: prevalece sobre el resto donde lo contradiga** |
+| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), prevalece sobre el resto donde lo contradiga** |
 | Clasificación del paso | **crítico** en las siete entregas (`ADR-069 §4.2`; motivo por entrega en `§0.3`) |
 
 ## 0. Estado, fuentes y partición
@@ -536,7 +536,7 @@ La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de 
 | `OPEN-COM-36` | Mientras no existan planes, ¿dónde viven los topes ya decididos (2.000 y 20 al día)? | A (recomendada): iguales para todos, en la configuración de la plataforma, hasta `REQ-SAAS`. B: ajustables por centro desde el backoffice. C: aplazar los límites a `1.19c` | `1.19a-2`, tramo 2 | Usuario |
 | `OPEN-COM-37` | ¿Se avisa de la reapertura de un curso cerrado (`OPEN-059-05`)? ¿A quién? | No en `1.19a`; decidirlo como mejora de `curso`. Hoy queda auditada | No | Usuario |
 
-**Resolución técnica de `OPEN-COM-33`** (`architect`, 2026-12-23; sin ADR nuevo; **la excepción de `AR-06` necesita aprobación expresa del usuario**, `ADR-056 §3.2`):
+**Resolución técnica de `OPEN-COM-33`** (`architect`, 2026-12-23; sin ADR nuevo; excepción de `AR-06` **aprobada por el usuario el 2026-12-23**, `ADR-056 §3.2`):
 
 - `Notification` y `NotificationDelivery` extienden `TenantModel`, no implementan `Auditable` ni usan `RecordsAuditTrail`, y no tienen alias en el *morph map* (`CoreModelsTest` exige que todo alias sea `Auditable`). Es la forma vigente de `None` (`REQ-AUTH/datos.md §G.4.1`) y cubre también `updated`.
 - Se añaden a `auditableExceptions()` de `AuditableModelsTest` con su motivo (`ADR-079 §4.1.8`); el recuento pasa de 6 a 8.
@@ -554,5 +554,6 @@ La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de 
 | `OPEN-COM-35` | A: dirección de contacto opcional del centro; sin ella, «no responder» |
 | `OPEN-COM-36` | A: topes iguales para todos (2.000 destinatarios, 20 al día) hasta que haya planes |
 | `OPEN-COM-34` | A: entrega corta del aviso por faltas tras `1.19a-2` |
+| `OPEN-COM-33` | Aprobada la excepción de `AR-06`: avisos y entregas no pasan por la auditoría general |
 | `OPEN-COM-37` | No se avisa de la reapertura en `1.19a` |
 | `OPEN-COM-31` | No se reenvían tras restaurar una copia; se marcan como fallidos |
