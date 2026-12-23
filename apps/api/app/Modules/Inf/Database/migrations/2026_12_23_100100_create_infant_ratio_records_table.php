@@ -46,6 +46,8 @@ return new class extends Migration
             'age_band' => "age_band IN ('0-1', '1-2', '2-3')",
             'active_enrollments' => 'active_enrollments >= 0',
             'exception_places' => 'exception_places >= 0',
+            'max_allowed' => 'max_allowed IS NULL OR max_allowed >= 1',
+            'exceeded' => 'exceeded = (max_allowed IS NOT NULL AND active_enrollments > max_allowed + exception_places)',
         ] as $name => $check) {
             DB::connection('pgsql_owner')->statement("ALTER TABLE infant_ratio_records ADD CONSTRAINT infant_ratio_records_{$name}_check CHECK ({$check})");
         }

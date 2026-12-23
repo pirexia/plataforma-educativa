@@ -117,6 +117,25 @@ test('CA-INF-012: excedido solo por encima del máximo más las plazas de excepc
         ->and(array_column(array_column(infDayList($s, '&exceeded=true'), 'group'), 'public_id'))->toBe([$s['groupB']]);
 });
 
+test('CA-INF-103: la excepción consumida por una matrícula aún no iniciada no oculta un exceso (#985)', function (): void {
+    $s = infDayWorld('inf-day-future-exception');
+    Inf::send($s, 'PATCH', "/infant-ratio-rules/{$s['rule']}", ['max_students_per_group' => 2])->assertOk();
+    Inf::enroll($s, $s['groupA'], 'Segundo');
+    Inf::grant($s, $s['groupA'])->assertCreated();
+    Inf::enroll($s, $s['groupA'], 'Futuro', '2026-10-17');
+    Inf::send($s, 'PATCH', "/infant-ratio-rules/{$s['rule']}", ['max_students_per_group' => 1])->assertOk();
+
+    infDayRun();
+
+    expect(infDayRow($s, $s['groupA']))->toMatchArray(['active_enrollments' => 2, 'max_allowed' => 1, 'exception_places' => 0, 'exceeded' => true]);
+
+    // Desde su inicio, la matrícula cuenta y su plaza de excepción también.
+    $this->travelTo('2026-10-17 03:00:00');
+    infDayRun();
+
+    expect(infDayList($s, "&group={$s['groupA']}")[0])->toMatchArray(['active_enrollments' => 3, 'exception_places' => 1, 'exceeded' => true]);
+});
+
 test('CA-INF-012: solo centros con inf contratado; el comando encola un trabajo por centro con la fecha de su zona', function (): void {
     $with = infDayWorld('inf-day-with');
     $without = infDayWorld('inf-day-without', false);

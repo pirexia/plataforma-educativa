@@ -82,7 +82,7 @@ class RecordDailyRatios implements ShouldQueue
                 $roster->occupyingEnrollmentsOfGroup($groupId, $date, startedOnly: true),
             )));
             $maximum = $capacity->maximumOf($yearId, $groupId);
-            $places = $capacity->consumedPlaces($groupId, $date);
+            $places = $capacity->consumedPlaces($groupId, $date, startedOnly: true);
 
             try {
                 return DB::transaction(fn (): InfantRatioRecord => InfantRatioRecord::create([

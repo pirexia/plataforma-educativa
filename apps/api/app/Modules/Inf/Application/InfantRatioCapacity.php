@@ -84,9 +84,10 @@ final class InfantRatioCapacity
     }
 
     /**
-     * Plazas de excepción consumidas por matrículas que ocupan plaza en el grupo en `$date`.
+     * Plazas de excepción consumidas por matrículas que ocupan plaza en el grupo en `$date`. Con `$startedOnly`, solo las ya
+     * iniciadas en la fecha: la misma vara con la que el registro diario cuenta a los alumnos (#985).
      */
-    public function consumedPlaces(int $groupId, CarbonImmutable $date, ?int $excludingEnrollmentId = null): int
+    public function consumedPlaces(int $groupId, CarbonImmutable $date, ?int $excludingEnrollmentId = null, bool $startedOnly = false): int
     {
         $consumers = InfantRatioException::query()
             ->where('group_id', $groupId)
@@ -101,7 +102,7 @@ final class InfantRatioCapacity
             return 0;
         }
 
-        $occupying = array_map(static fn ($entry): int => $entry->enrollmentId, $this->roster->occupyingEnrollmentsOfGroup($groupId, $date));
+        $occupying = array_map(static fn ($entry): int => $entry->enrollmentId, $this->roster->occupyingEnrollmentsOfGroup($groupId, $date, $startedOnly));
 
         return count(array_intersect($consumers, $occupying));
     }
