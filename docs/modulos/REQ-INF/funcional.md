@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`) |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`) |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -137,13 +137,13 @@ Ninguna regla compara roles (`AR-08`): se comprueban permisos, y todo funciona c
 ### 4.2 Matrícula con control de ratio (`1.18-a`, en `alum`)
 
 1. Secretaría matricula en `alum` (flujo de `REQ-ALUM §4.2`) o se aprueba un cambio de grupo.
-2. `alum` consulta su registro de vetos; el veto de `inf`, dentro de la misma transacción, **toma primero un bloqueo exclusivo por grupo** (propuesta de `OPEN-INF-06`: `pg_advisory_xact_lock` sobre una clave derivada de `(tenant_id, group_id)`, §7.5) y solo después cuenta las matrículas activas del grupo destino y las compara con el máximo de su tramo más las excepciones sin consumir. El bloqueo compartido que `alum` ya toma sobre el grupo (`GroupDirectory::lockAliveForShare`, `FOR SHARE`) **no basta**: dos altas simultáneas lo obtienen a la vez, cuentan lo mismo y ambas caben.
+2. `alum` consulta su registro de vetos; el veto de `inf`, dentro de la misma transacción, **toma primero un bloqueo exclusivo por grupo** (propuesta de `OPEN-INF-06`: `pg_advisory_xact_lock` sobre una clave derivada de `(tenant_id, group_id)`, §7.5) y solo después cuenta las plazas ocupadas del grupo destino (`CA-INF-018`) y las compara con el máximo de su tramo más las excepciones sin consumir y, desde `-a2`, las consumidas por matrículas que ocupan plaza en él. El bloqueo compartido que `alum` ya toma sobre el grupo (`GroupDirectory::lockAliveForShare`, `FOR SHARE`) **no basta**: dos altas simultáneas lo obtienen a la vez, cuentan lo mismo y ambas caben.
 3. Si no cabe: `409` con el código de `inf` y sin efecto. Si cabe gracias a una excepción, la excepción queda consumida por esa matrícula.
 4. Para una excepción, quien tiene `ciclo_infantil.aprobar` la registra antes, con justificación obligatoria.
 
 ### 4.3 Registro diario de ratio (`1.18-a`)
 
-Una tarea diaria en cola anota, por cada grupo infantil del curso activo, las matrículas activas, el máximo vigente y si se supera. Solo anexa.
+Una tarea diaria en cola anota, por cada grupo infantil con tramo del curso activo, los alumnos con matrícula iniciada que ocupan plaza, el máximo vigente, las plazas de excepción y si se supera (§13.2.2, punto 7). Solo anexa.
 
 ### 4.4 Parte diario (`1.18-b`)
 
@@ -180,11 +180,11 @@ Todas se validan en servidor (`INV-010`).
 - **RN-INF-03** Solo un grupo de una etapa marcada admite tramo; un grupo tiene un tramo como mucho.
 - **RN-INF-04** Regla de ratio: una por tramo y curso; `max_students_per_group` entero ≥ 1; referencia normativa obligatoria. No hay valores por defecto (`OPEN-INF-07`).
 - **RN-INF-05** Un grupo infantil sin tramo o un tramo sin regla **no** bloquean la matrícula; el estado de ratio lo señala como «sin control» [DERIVADA: fallar en cerrado aquí impediría matricular antes de configurar].
-- **RN-INF-06** Con regla vigente, ninguna alta de matrícula con grupo, asignación de grupo ni cambio de grupo deja al grupo con más matrículas activas que `max + excepciones vigentes + excepciones consumidas por matrículas que siguen activas en el grupo` (`OPEN-INF-32` = A, 2026-12-22; aplica desde `-a2`; criterio 1 del documento). La comprobación es transaccional y **serializada por grupo con un bloqueo exclusivo** tomado antes de contar y retenido hasta el final de la transacción de `alum` (mecanismo en §7.5, decisión en `OPEN-INF-06`). El `FOR SHARE` de `GroupDirectory::lockAliveForShare` no serializa: es compatible consigo mismo. El recuento se lee **después** de obtener el bloqueo, en una sentencia nueva (en `READ COMMITTED` ve la matrícula que confirmó la transacción anterior).
+- **RN-INF-06** Con regla vigente, ninguna alta de matrícula con grupo, asignación de grupo ni cambio de grupo deja al grupo con más plazas ocupadas (`CA-INF-018`) que `max + excepciones vigentes + excepciones consumidas por matrículas que ocupan plaza en el grupo` (`OPEN-INF-32` = A, 2026-12-22; aplica desde `-a2`; criterio 1 del documento). La comprobación es transaccional y **serializada por grupo con un bloqueo exclusivo** tomado antes de contar y retenido hasta el final de la transacción de `alum` (mecanismo en §7.5, decisión en `OPEN-INF-06`). El `FOR SHARE` de `GroupDirectory::lockAliveForShare` no serializa: es compatible consigo mismo. El recuento se lee **después** de obtener el bloqueo, en una sentencia nueva (en `READ COMMITTED` ve la matrícula que confirmó la transacción anterior).
 - **RN-INF-07** Una excepción de ratio exige justificación no vacía, autoriza **una** plaza en **un** grupo, es de solo anexar y se consume con la matrícula que la usa. No se edita ni se borra; se **anula** con otro registro si no se ha consumido.
 - **RN-INF-08** Bajar el máximo por debajo de la ocupación real se admite, no expulsa a nadie y deja el grupo «excedido» en el estado de ratio.
 - **RN-INF-09** El registro diario de ratio es de solo anexar, uno por grupo y fecha; la tarea es idempotente.
-- **RN-INF-10** Autorización administrativa: referencia, organismo, fecha de inicio y fecha de fin opcional. Estado **calculado**, no guardado: `vigente`, `proxima_a_caducar` (umbral configurable por despliegue, `operacion.md`) o `caducada`. El aviso activo espera a `1.19`; hasta entonces el estado se ve en la API y en el bloque del panel.
+- **RN-INF-10** Autorización administrativa: referencia, organismo, fecha de inicio y fecha de fin opcional. Estado **calculado**, no guardado: `no_iniciada` (antes de la fecha de inicio, `OPEN-INF-35`), `vigente`, `proxima_a_caducar` (umbral configurable por despliegue, `operacion.md`) o `caducada`. El aviso activo espera a `1.19`; hasta entonces el estado se ve en la API y en el bloque del panel.
 - **RN-INF-11** Una autorización caducada **no bloquea** ninguna operación: avisa [DERIVADA; el documento dice «alertas»].
 - **RN-INF-12** Un grupo con partes, informes o planes no cambia de tramo ni lo pierde, y una etapa con grupos con tramo no se desmarca: `409` [DERIVADA de la recomendación de `OPEN-INF-15`, «tramo fijo durante el curso»: los indicadores valorados dependen del tramo].
 
@@ -309,6 +309,8 @@ Todos son **aditivos** sobre interfaces aprobadas y necesitan aprobación expres
 | `alum` | Registro del veto de `inf` (alta, asignación y cambio de grupo) en el registro único de vetos de `alum` | `RN-INF-06` | El registro lo construye `1.13` (`REQ-ACAD/asistencia.md §8.2.1`); `inf` solo registra su veto (`OPEN-INF-06`) |
 | `alum`/`acad` | **Bloqueo exclusivo por grupo** para la ratio | `RN-INF-06`, `CA-INF-009` | `GroupDirectory` solo tiene `lockAliveForShare` (código, 2026-11-13) |
 
+`-a2` añade además a `alum` el contrato posterior a guardar la matrícula y un método de lectura en `EnrollmentRoster` (§13.2.2, puntos 1 y 3).
+
 **Coordinación con `REQ-CALIF`.** `StructureEntity` lo amplían las dos especificaciones (etapa aquí, asignatura en `1.16-a`). Para no tocar el mismo enumerado dos veces con dos revisiones, la propuesta es **fijar el orden `1.16-a` → `1.18-a1`** y que `1.18-a1` añada solo la etapa sobre lo que deje `1.16-a`; si el usuario prefiere otro orden, las dos ampliaciones se hacen como un único cambio en la primera entrega que llegue. Sin el registro de períodos de `1.16-a`, `CA-INF-054` no puede cumplirse.
 
 **Mecanismo del bloqueo por grupo** (`OPEN-INF-06`, parte b). Opciones:
@@ -417,7 +419,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-013** *Dada* una autorización con fecha de fin dentro del umbral, *cuando* se consulta, *entonces* su estado es `proxima_a_caducar`; pasada la fecha, `caducada`; ninguna operación queda bloqueada (`RN-INF-10`, `-11`).
 - **CA-INF-014** *Dado* `inf` no contratado, *cuando* se matricula en un grupo lleno, *entonces* `alum` responde `201` (§9) y toda ruta de `inf` responde `403 module-disabled`.
 - **CA-INF-015** *Dada* una etapa marcada o un grupo con tramo, *cuando* `acad` intenta borrarlos, *entonces* `409`.
-- **CA-INF-016**, **CA-INF-017** y los criterios de E2E real **CA-INF-085** a **-089**: en §13.1 (2026-12-22, aprobada).
+- **CA-INF-016**, **CA-INF-017** y los criterios de E2E real **CA-INF-085** a **-089**: en §13.1 (2026-12-22, aprobada). **CA-INF-019**, **-100** a **-103** y los de E2E real **CA-INF-090** a **-095** (`1.18-a2`): en §13.2 (2026-12-23, aprobada).
 
 ### 12.2 `1.18-b` Parte diario
 
@@ -520,7 +522,7 @@ La ejecución final del E2E real la lanza la sesión con la skill `espera-e2e` (
 
 1. **Error del veto.** `EnrollmentVetoes::assertAllowed()` responde siempre `409 alum.conflict.has_dependents` («tiene datos dependientes») con el nombre del dependiente. El `409 inf.conflict.ratio_exceeded` con grupo, capacidad y ocupación de `CA-INF-005` y `api.md §1.8` **no se puede emitir hoy**: se amplía el contrato (`OPEN-INF-27` = A).
 2. **Borrado de etapa.** `EducationLevelService::delete()` ya toma `FOR UPDATE`, pero **no consulta los vetos**. Además del caso nuevo de `StructureEntity`, el tramo 1 añade esa llamada con la forma de `GroupService::delete()`, y las claves de dependiente de `inf` en `acad.dependents.*` (cuatro idiomas) y en `StructureErrors`.
-3. **Qué cuenta el veto.** `EnrollmentRoster::activeEnrollmentsOfGroup()` solo devuelve matrículas con `enrolled_on` hasta la fecha pedida. Con la fecha de hoy, varias matrículas a futuro (lo normal antes de septiembre) rebasarían el máximo sin que el veto las viera. `RN-INF-06` habla de matrículas activas sin fecha: el veto pide la lista **a la fecha de fin del curso académico**, que las incluye todas (`RN-ALUM-29` impide fechas posteriores) [DERIVADA]. El estado de ratio es otra cosa: `OPEN-INF-29`.
+3. **Qué cuenta el veto.** `EnrollmentRoster::activeEnrollmentsOfGroup()` solo devuelve matrículas con `enrolled_on` hasta la fecha pedida. Con la fecha de hoy, varias matrículas a futuro (lo normal antes de septiembre) rebasarían el máximo sin que el veto las viera. `RN-INF-06` habla de matrículas activas sin fecha: el veto pide la lista **a la fecha de fin del curso académico**, que las incluye todas (`RN-ALUM-29` impide fechas posteriores) [DERIVADA]. **Sustituido el 2026-12-23 por `CA-INF-018`**: el código cuenta con `EnrollmentRoster::occupancyOfGroup()` a fecha de hoy, que incluye las matrículas a futuro y las bajas aún no efectivas. El estado de ratio es otra cosa: `OPEN-INF-29`.
 4. **Bloqueo (`OPEN-INF-06` (b), decisión sin cambios).** El motivo se refuerza: el patrón ya está en uso en `AttendanceRollService` (`hashtextextended`), `FamUnit` y `AdministrationCapacityGuard` (dos argumentos). Se sigue el primero, con un texto del tipo `inf-ratio:{tenant}:{grupo}`; el tercero trunca el centro a `int4` y no se copia. Orden: el bloqueo es el **último** que toma la transacción antes de contar, y uno solo por operación, así que no crea ciclos. Es compatible con el contrato de `EnrollmentVeto`, que prohíbe bloquear filas de otros módulos, no bloqueos de aviso.
 5. **Trampa de `CA-INF-015`.** `acad` ya responde `409` si la etapa tiene cursos o el grupo tiene asignaturas o tutores. La prueba usa una etapa marcada **sin cursos** y un grupo con tramo **sin otros dependientes**, y comprueba la clave de `inf` en `params.dependents`; si no, pasaría sin el veto.
 6. **Siembra de permisos.** Constante propia en `ProvisionTenantDefaults` y comando `inf:grant-permissions`, forma de `ASISTENCIA_PERMISSION_GRANTS`; en `-a1`, `ciclo_infantil.leer` y `.actualizar`. Sin entrada en el mapa de `AR-10` (solo ámbito `todos`).
@@ -554,7 +556,7 @@ Mismo guion y mismos centros; cada una detalla sus CA en su propia revisión de 
 
 | Entrega | E2E real mínimo | Sabotaje |
 |---------|-----------------|----------|
-| `-a2` | Excepción concedida → matrícula `201` → la siguiente `409`; anulada, no da plaza | No consumir la excepción |
+| `-a2` | Excepción concedida → matrícula `201` → la siguiente `409`; anulada, no da plaza | No consumir la excepción (detalle y corrección en §13.2.4) |
 | `-b` | Registro masivo con un excluido; la familia recibe `404` antes de publicar y `200` después; tutor revocado, `404` | Quitar la condición `publicado` del resolutor de familia |
 | `-c` | Borrador → validación por otra persona → publicación; la familia no ve nada antes, tampoco en el total | Quitar `publicado` del resolutor; permitir autovalidación |
 | `-d` | Plan en borrador `404` para la familia; publicado, `200` con la evolución | Quitar la condición `publicado` |
@@ -568,6 +570,68 @@ Mismo guion y mismos centros; cada una detalla sus CA en su propia revisión de 
 | 3 · Ratio y E2E | Dos vetos con el bloqueo; `CA-INF-005`, `-006`, `-009` (`Concurrency`), `-011`, `-014`, `-016`; modo `inf` de siembra, guion, *spec*, registro en el CI y sabotajes |
 
 Estimación sin medir. El tramo 3 es el que más crece con el E2E: si no cabe, el E2E no se aplaza a otra entrega; se para y se propone partir `-a1`.
+
+### 13.2 Revisión de vigencia de `1.18-a2` (2026-12-23)
+
+> **APROBADA** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). No cambia el alcance ni ninguna `OPEN-INF` decidida. Lo que exigía decidir está en §14.5. Su aprobación incluye el contrato y el método nuevos de `alum` (§13.2.2, puntos 1 y 3; `ADR-048`). **Clasificación del paso: crítico** (tablas con RLS y `REVOKE`, permiso y *endpoints* nuevos).
+
+#### 13.2.1 Precondiciones
+
+| Precondición | Estado |
+|--------------|--------|
+| `1.18-a1` mezclada en `develop` | **Cumplida** (#944, 2026-12-23). `-a2` parte de ella |
+| Gancho de `alum` posterior a guardar la matrícula (`OPEN-INF-31` = A) | **No existe**: lo construye el tramo 1 |
+| `config/inf.php`, `ciclo_infantil.aprobar` y las tres tablas | **No existen**: tramo 1. La configuración nace solo con las claves de `-a2`: `authorization_expiry_warning_days`, `text.justification_max`, `text.notes_max` |
+| Planificador (#453) | **Sin desplegar**. No bloquea (`OPEN-INF-26` = A): comando y programación con test; no corre sola en servidores |
+| `OPEN-INF-33` a `-35` | **Decididas** (A, 2026-12-23). `-34` y `-35` se aplican en el tramo 1; `-33`, en el 3 |
+
+#### 13.2.2 Correcciones de detalle (todas [DERIVADA])
+
+1. **Contrato posterior a guardar** (`Alum\Domain\EnrollmentPlacementContribution`, nombre orientativo). Extiende `ModuleScopedContribution`, con un registro propio de la forma de `EnrollmentVetoRegistry`. Una sola operación, sin valor de retorno, que recibe solo ids internos: matrícula, alumno, curso académico, curso de etapa, grupo de origen (o nulo) y grupo de destino. `alum` la ejecuta justo después de `save()` y en la misma transacción, en los tres sitios donde una matrícula entra en un grupo: alta con grupo, primer grupo (`update`) y `moveToGroup`. Solo módulos contratados; si lanza, se revierte todo. No se llama en alta sin grupo, baja ni anulación.
+2. **Cuándo se consume.** La contribución toma el mismo bloqueo por grupo que el veto (reentrante) y vuelve a contar: si la ocupación, ya con la matrícula nueva, supera `max + consumidas por otras matrículas que ocupan plaza`, anexa un `consumo` de la concesión abierta más antigua. No rechaza: eso es del veto. Trampa: `create()` traduce cualquier `23505` a `already_enrolled`; un choque en el único de `grant_id` no debe salir con ese error.
+3. **Qué excepción consumida suma** (`OPEN-INF-32`). La misma vara que la ocupación (`CA-INF-018`): suma mientras su matrícula **ocupa plaza en ese grupo**, incluida una baja con fecha futura hasta ese día. Con otra vara, el grupo saldría «excedido» sin estarlo. `inf` no puede saberlo hoy: `RosterEntry` no lleva estado ni grupo. Se añade a `EnrollmentRoster` un método de lectura que devuelve las matrículas que ocupan plaza en un grupo, con la opción de limitarlas a las ya iniciadas en la fecha (punto 7). El aforo se calcula en **una sola clase**, que usan el veto, la contribución, el estado y el registro diario.
+4. **Cambio de grupo, baja y anulación.** La excepción consumida no se recupera ni se traslada: al salir la matrícula del grupo deja de sumar, sin escribir nada. Si vuelve y no cabe, hace falta otra concesión. **Anular** una matrícula que consumió una excepción es `409 alum.conflict.has_dependents` (`api.md §1.8`): tercer veto de `inf` (`Annulment`, clave `infant_ratio_exception` en `alum.dependents.*`, cuatro idiomas), también si después cambió de grupo. Una matrícula creada por error se cierra con la baja.
+5. **Anular una excepción** toma el mismo bloqueo por grupo antes de mirar si sigue abierta: sin él, compite con un consumo y acaba en `500`.
+6. **Base de datos.** Único parcial `(tenant_id, grant_id) WHERE grant_id IS NOT NULL`. La FK de `grant_id` incluye el grupo y el curso, para que un consumo no apunte a la concesión de otro grupo. Faltaban longitudes: `justification` 1.000 y `notes` 2.000 (`operacion.md §1`); `reference` e `issuing_body`, 500, como `legal_reference`. Con `CHECK` y validación. Alias de auditoría sin prefijo `inf.`, como los de `-a1`.
+7. **Registro diario.** Un registro por grupo **con tramo** del curso activo, todos los días naturales. Cuenta alumnos con matrícula iniciada que ocupan plaza ese día: `activeEnrollmentsOfGroup()` no vale, porque omite a quien tiene la baja fechada a futuro y sigue asistiendo. Se inserta por instancia, no con `insertOrIgnore`, que saltaría la auditoría (`INV-003`); el duplicado se absorbe fila a fila con un punto de guardado. El comando filtra con `ModuleAvailability::isEnabled('inf')` (`RunsPerTenant` solo mira que el centro esté activo). La fecha se calcula en la zona del centro y viaja en el *job*; una sola hora de madrugada, válida para la península y Canarias.
+8. **Autorización.** Caduca al día siguiente de `valid_until`; ese día aún es `proxima_a_caducar`. Con varias, `authorization_state` da la mejor de las ya iniciadas (`vigente`, `proxima_a_caducar`, `caducada`); si todas empiezan más adelante, `no_iniciada` (`OPEN-INF-35`), y `null` si no hay ninguna. La fecha de `date` no le afecta, ni a las excepciones: son siempre el estado actual.
+9. **Justificación.** Es texto libre que puede acabar citando a un menor o su salud. No entra en `audit_logs`; el manual y la pantalla de `-e1` advierten de no incluir nombres ni datos sanitarios (texto de privacidad, `ADR-097`).
+10. **Condición de #940**: sigue cumpliéndose que cada transacción coloca una matrícula en **un** grupo, así que no hay que ordenar bloqueos. Los demás Bajos de #940 no entran.
+
+#### 13.2.3 Criterios añadidos (Pest)
+
+- **CA-INF-019** (`OPEN-INF-32`) *Dado* un grupo con máximo 1, una matrícula y dos concesiones, *cuando* se matricula a tres alumnos más, *entonces* `201`, `201` y `409`, con aforo 3. *Cuando* una de las matrículas con excepción se da de baja a futuro, *entonces* el aforo sigue en 3; con la baja efectiva o un cambio de grupo, baja a 2 y otra alta es `409`.
+- **CA-INF-100** *Dado* un fallo al anotar el consumo, *cuando* se matricula, se asigna o se cambia de grupo, *entonces* se revierte la operación entera; con `inf` no contratado, la contribución no se ejecuta.
+- **CA-INF-101** *Dada* una matrícula que consumió una excepción, *cuando* se anula, *entonces* `409` con `infant_ratio_exception`; la baja, `200`.
+- **CA-INF-102** (`Concurrency`) *Dada* una única excepción, *cuando* coinciden dos altas, o un alta y su anulación, *entonces* solo una operación la obtiene, la otra recibe `409` y ninguna un `500`.
+- **CA-INF-103** *Dado* un grupo con una matrícula a futuro y una baja a futuro, *cuando* corre la tarea, *entonces* cuenta la segunda y no la primera, deja su fila de auditoría y, repetida, no duplica; un fallo en un centro no impide los demás.
+
+#### 13.2.4 E2E real de `-a2`
+
+Se amplía `apps/web/e2e/inf-ratio-http-real.spec.ts` con el guion, los centros y el grupo del CI que ya existen; `inf-http` pasa de 5 a 11 en `e2e-real-esperados.json`. La limpieza borra ya toda tabla con `tenant_id`, también las de solo anexar (con el usuario propietario): se comprueba que no quedan filas.
+
+**Corrección a §13.1.4**: «la siguiente matrícula, `409`» **no** detecta que falte el consumo, porque una excepción sin consumir da el mismo aforo que una consumida. La prueba comprueba además su estado y que ya no se puede anular.
+
+| CA | *Dado / cuando / entonces* | Sabotaje que debe hacerlo fallar |
+|----|----------------------------|----------------------------------|
+| **CA-INF-090** (`CA-INF-007`) | *Dado* un grupo con máximo 1 y lleno, *cuando* dirección concede una excepción (repetida con la misma `Idempotency-Key`, una sola), *entonces* la matrícula es `201` y la siguiente `409` con aforo 2; la excepción figura `consumida` por esa matrícula, anularla es `409` y el estado queda `completo` | Contribución que no anota el consumo |
+| **CA-INF-091** (`RN-INF-07`) | *Dada* una excepción concedida y anulada con motivo, *cuando* se matricula, *entonces* `409`; figura `anulada` y anularla otra vez es `409`; sin justificación, `422` | No descontar las anuladas del aforo |
+| **CA-INF-092** (`OPEN-INF-31`, `-32`) | *Dado* un grupo lleno con dos excepciones, *cuando* una matrícula entra por asignación y otra por cambio aprobado, *entonces* cada una consume la suya y el aforo es 3; anular una de ellas es `409`; al pasarla a otro grupo, el aforo baja a 2 y otra alta es `409` | Llamar a la contribución solo en el alta; y, aparte, no sumar las consumidas |
+| **CA-INF-093** (`INV-002`) | *Dada* secretaría, *entonces* lee excepciones, registros y autorizaciones, y recibe `403` al conceder, anular o crear una autorización; docente, `403` al leer; sin sesión, `401` | Cambiar en la ruta de concesión `.aprobar` por `.leer` |
+| **CA-INF-094** (`INV-001`) | *Dado* el centro B, *cuando* lee o anula una excepción de A, o lee, cambia o borra su autorización, *entonces* `404`; no aparecen en sus listados; conceder sobre un grupo de A es `422`; A no cambia | El de `CA-INF-088`: quitar a la vez ámbito de centro, RLS y barrera del curso; solo en local |
+| **CA-INF-095** (`RN-INF-10`, `-11`) | *Dadas* tres autorizaciones (caducada ayer, con fin en 30 días y con fin en un año), *entonces* cada una da su estado; con solo la caducada, `authorization_state` es `caducada` y se sigue matriculando (`201`); un fin anterior al inicio, `422`; en el centro B, una con inicio futuro es `no_iniciada` | Umbral de aviso a 0 |
+
+Fuera de este E2E, y dicho en el informe: la simultaneidad (`CA-INF-102`, `Concurrency`) y la **tarea diaria**, que no se lanza por HTTP ni tiene planificador (#453): la cubre Pest ejecutando el comando y el *job* reales y leyendo `GET /infant-ratio-records`; se anota en #453 su E2E pendiente.
+
+#### 13.2.5 Reparto de tramos de `-a2` (sustituye a su fila de §13)
+
+| Tramo | Contenido |
+|-------|-----------|
+| 1 · Datos, contratos y autorización | Tres tablas y modelos, `config/inf.php`, permiso `ciclo_infantil.aprobar`, siembra y `inf:grant-permissions`. `alum`: contribución posterior a guardar y método de `EnrollmentRoster`, sin cambiar el comportamiento actual. *Endpoints* de autorización. `CA-INF-010`, `-013`, `-100` |
+| 2 · Excepciones | Cálculo único del aforo; concesión, consulta, anulación y consumo; veto de anulación; estado de ratio con excepciones y autorización; OpenAPI y traducciones. `CA-INF-007`, `-008`, `-019`, `-101`, `-102` y transversales |
+| 3 · Registro y E2E | Comando, *job*, programación y `GET /infant-ratio-records`; `CA-INF-012`, `-103`; E2E `CA-INF-090` a `-095` con sus sabotajes |
+
+Estimación sin medir. Si el tramo 3 no cabe, no se aplaza el E2E: se para y se propone partir `-a2`.
 
 ---
 
@@ -628,6 +692,14 @@ Todas decididas con la opción A (usuario, 2026-12-22). `-27` a `-30` se aplican
 | `OPEN-INF-30` | `acad` permite cambiar `stage` y `regime` de una etapa ya marcada, y `RN-INF-01` deja de cumplirse | **A (Recomendada)**: no impedirlo en `-a1`; la regla se comprueba al marcar y el control de ratio sigue activo, porque depende del tramo. B: veto de modificación en `acad` | A no amplía más `acad`; queda una marca incoherente que dirección puede quitar. B es un contrato nuevo para un caso raro | No bloquea | Usuario · **DECIDIDA: A (usuario, 2026-12-22)** |
 | `OPEN-INF-31` | El veto de alta corre **antes** de que exista la matrícula, y la tabla de excepciones es de solo anexar y exige `enrollment_id` en el consumo: `-a2` no puede anotarlo | **A (Recomendada)**: contribución síncrona de `alum` tras guardar la matrícula, en la misma transacción, donde `inf` anota el consumo. B: anotar el alumno en vez de la matrícula (cambia `datos.md §1.4`) | A conserva el modelo aprobado y añade otro contrato a `alum`; conviene decidirla junto con `OPEN-INF-27` | `-a2` | Usuario · **DECIDIDA: A (usuario, 2026-12-22)** |
 | `OPEN-INF-32` | Con aforo = `max + excepciones vigentes`, una excepción **consumida** deja de sumar: el grupo queda «excedido» y una segunda excepción no da plaza | **A (Recomendada)**: sumar también las consumidas por matrículas que siguen activas en el grupo. B: fórmula actual, una excepción útil por grupo | Ejemplo con máximo 8: ocupación 9 por una excepción consumida; otra concesión da aforo 9 y la décima se rechaza pese a estar autorizada. A precisa `RN-INF-06` | `-a2` | Usuario · **DECIDIDA: A (usuario, 2026-12-22)** |
+
+### 14.5 Abiertas por la revisión de vigencia de `1.18-a2` (2026-12-23)
+
+| ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
+|----|----------|----------|-------------------------|---------|--------|
+| `OPEN-INF-33` | Si un día no se guarda la foto diaria de la ratio, ¿se puede rellenar más tarde? El sistema solo sabe en qué grupo está cada alumno **hoy**, no en cuál estaba entonces, y lo escrito no se puede corregir | **A (Recomendada)**: no. La tarea solo anota el día de hoy y el día perdido queda como hueco (cambia el `--date` de `operacion.md §4`). B: permitirlo, con una marca de «reconstruido» | Con A, todo lo que hay en el registro es cierto, pero hasta que se despliegue el planificador (#453) habrá huecos los días que nadie lance la tarea. Con B no hay huecos, pero algunas cifras pueden ser falsas y quedan para siempre | `-a2`, tramo 3 | Usuario · **DECIDIDA: A (usuario, 2026-12-23)** |
+| `OPEN-INF-34` | En el registro diario, ¿un grupo que supera el máximo **con excepciones autorizadas** consta como «superado»? | **A (Recomendada)**: no. Consta como superado solo si pasa del máximo más las plazas autorizadas, y se guarda en una columna más cuántas plazas de excepción había. B: sí, se compara solo con el máximo, sin guardar las excepciones | Ejemplo con máximo 8 y una excepción usada: hay 9 alumnos. A anota «9 de 8, 1 autorizada, no superado», igual que la pantalla de estado. B anota «9 de 8, superado» y no explica por qué. Al no poder corregirse el registro, añadir la columna más tarde dejaría sin ese dato los días anteriores | `-a2`, tramo 1 | Usuario · **DECIDIDA: A (usuario, 2026-12-23)** |
+| `OPEN-INF-35` | ¿Qué estado tiene una autorización administrativa que **aún no ha empezado** (por ejemplo, la renovación registrada con antelación)? Solo hay tres: vigente, próxima a caducar y caducada | **A (Recomendada)**: añadir un cuarto estado, «no iniciada» (`no_iniciada`). B: mostrarla como vigente. C: no dejar registrarla hasta que empiece | A dice la verdad y permite registrar la renovación a tiempo; añade un valor a la API y a las traducciones. B diría que el centro está autorizado cuando todavía no lo está. C obliga a esperar al día exacto | `-a2`, tramo 1 | Usuario · **DECIDIDA: A (usuario, 2026-12-23)** |
 
 ---
 

@@ -6,9 +6,9 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
-## 2026-12-23 · `deps`: alertas de Dependabot en `apps/web` y `apps/backoffice`
+## 2026-12-23 · `docs(inf)`: revisión de vigencia de `1.18-a2` [REQ-INF-001]
 
-- `override` de `css-select` a 7.0.0 (arrastra `domutils` 4.1.2 y `css-what` 8.1.0; solo desarrollo, vía el CLI de `shadcn-vue`; retirarlo cuando `vue-metamorph` use `node-html-parser` 9). `hono` y `postcss-selector-parser` actualizados.
+- `REQ-INF/funcional.md §13.2` aprobada (`OPEN-INF-33` a `-35`, opción A): sin recuperar días perdidos del registro de ratio, columna de plazas de excepción y estado `no_iniciada` de la autorización. Sin código.
 
 ## 2026-12-22 · `feat(inf)`: ciclo, grupos y control de ratio de Infantil 0-3, `1.18-a1` [REQ-INF-001]
 
@@ -16,6 +16,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - La matrícula, la asignación y el cambio de grupo se rechazan con `409 inf.conflict.ratio_exceeded` al alcanzar el máximo, también con dos altas simultáneas.
 - `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
 - Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
+
+## 2026-12-23 · `deps`: alertas de Dependabot en `apps/web` y `apps/backoffice`
+
+- `override` de `css-select` a 7.0.0 (arrastra `domutils` 4.1.2 y `css-what` 8.1.0; solo desarrollo, vía el CLI de `shadcn-vue`; retirarlo cuando `vue-metamorph` use `node-html-parser` 9). `hono` y `postcss-selector-parser` actualizados.
 
 ## 2026-12-23 · `test(e2e)`: E2E real de los arreglos del PR #929 (#927)
 
