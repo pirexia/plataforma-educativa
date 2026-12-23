@@ -202,6 +202,10 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |
 | #593 favicon (2026-12-22) | security-reviewer | ronda única | 69172 | 2 | 0.1 | 34586 | Sonnet (sin Codex); sin hallazgos |
 | #593 favicon (2026-12-22) | doc-reviewer | ronda única | 73626 | 2 | 0.1 | 36813 | Sonnet; 1 Bajo (README), corregido |
+| Issues lote C (2026-12-23) | security-reviewer | ronda única | 106627 | 7 | 0.7 | 15232 | Sonnet (sin Codex); 3 Bajos. Implementó la sesión, sin `implementer`; sin Nemotron ni Copilot (hilo en la nube) |
+| Issues lote C (2026-12-23) | db-reviewer | ronda única | 82939 | 3 | 0.4 | 27646 | Sonnet; 1 Bajo, corregido |
+| Issues lote C (2026-12-23) | doc-precheck | pasada mecánica | 69208 | 6 | 0.4 | 11535 | sin fallos |
+| Issues lote C (2026-12-23) | doc-reviewer | ronda única | 108972 | 7 | 0.6 | 15567 | Sonnet; 1 Medio y 1 Bajo, corregidos |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
