@@ -35,6 +35,11 @@ class PlatformMetricsController extends Controller
             ? Carbon::parse($request->string('occurred_at_to')->value())
             : now();
 
+        // Issue #1010: una fecha sin hora es el día entero.
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->string('occurred_at_to')->value()) === 1) {
+            $to = $to->endOfDay();
+        }
+
         if ($from->greaterThan($to)) {
             throw BoValidationError::forField('occurred_at_from', 'bo.metrics.invalid_period');
         }

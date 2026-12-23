@@ -2,9 +2,11 @@
 
 namespace App\Modules\Backoffice\Http\Controllers;
 
+use App\Modules\Backoffice\Application\PeriodUpperBound;
 use App\Modules\Backoffice\Application\PlatformCursorCodec;
 use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
+use App\Modules\Backoffice\Http\Requests\IndexAdminActionLogsRequest;
 use App\Modules\Backoffice\Http\Resources\AdminActionLogResource;
 use App\Support\Api\ApiException;
 use App\Support\Tenancy\Tenant;
@@ -26,7 +28,7 @@ class AdminActionLogsController extends Controller
         private readonly PlatformCursorCodec $cursorCodec,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminActionLogsRequest $request): JsonResponse
     {
         $filters = array_filter([
             'action' => $request->input('action'),
@@ -79,7 +81,7 @@ class AdminActionLogsController extends Controller
             $query->where('occurred_at', '>=', $filters['occurred_at_from']);
         }
         if (isset($filters['occurred_at_to'])) {
-            $query->where('occurred_at', '<=', $filters['occurred_at_to']);
+            $query->where('occurred_at', ...PeriodUpperBound::for($filters['occurred_at_to']));
         }
 
         $fingerprint = $this->cursorCodec->fingerprint($filters);

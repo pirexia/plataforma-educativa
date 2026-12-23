@@ -142,6 +142,11 @@ final class DualAuthorizationService
     {
         try {
             DB::connection('pgsql_platform')->transaction(function () use ($authorization): void {
+                // RN-BO-20: solo se ejecuta lo que se aprobó.
+                if (! $authorization->payloadMatchesFingerprint()) {
+                    throw new LogicException('La huella de la solicitud no coincide con sus parámetros.');
+                }
+
                 match ($authorization->action) {
                     DualAuthorizationAction::TenantEliminar => $this->tenantLifecycle->executeApprovedDeletion($authorization),
                     // RN-BO-80: "ejecutar" aquí significa encolar el

@@ -30,7 +30,7 @@ class StorePlatformModuleRolloutRequest extends ApiFormRequest
             'cascade' => ['sometimes', 'boolean'],
             // RN-BO-81: lista explícita, no vacía y sin duplicados. Sin
             // selector por filtro.
-            'tenant_public_ids' => ['required', 'array', 'min:1'],
+            'tenant_public_ids' => ['required', 'array', 'list', 'min:1'],
             'tenant_public_ids.*' => ['required', 'string', 'distinct'],
         ];
     }
