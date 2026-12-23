@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Files\GdImageSanitizer;
 use App\Support\Files\ImageSanitizer;
+use App\Support\Pdf\HttpPdfRenderer;
+use App\Support\Pdf\PdfRenderer;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         // ADR-068 §5.3 (1.14b-a): la implementación de `ImageSanitizer` (hoy `gd` y `exif`) queda tras su interfaz
         // (`RNF-MANT-007`); cualquier módulo la resuelve por el contenedor, sin importar la clase concreta.
         $this->app->bind(ImageSanitizer::class, GdImageSanitizer::class);
+
+        // ADR-078 §4: el motor de PDF queda tras `PdfRenderer`; los módulos solo conocen la interfaz.
+        $this->app->bind(PdfRenderer::class, HttpPdfRenderer::class);
     }
 
     /**
