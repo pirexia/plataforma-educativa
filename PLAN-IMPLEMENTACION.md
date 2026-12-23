@@ -275,6 +275,7 @@ Este plan recorta la fase 1 a **17 módulos**: el núcleo académico y de comuni
   Evaluación cualitativa, informes de desarrollo, agenda diaria del aula, ratios.
   **Partición propuesta (`§13`):** `1.18-a1` (veto de `inf` en el registro único de `alum`, cambios en `acad`, ratio; **tras `1.13` y `1.16-a`**), `1.18-a2` (excepciones, registro diario, autorización), `-b` agenda, `-c` informes de desarrollo, `-d` adaptación, `-e1` y `-e2` interfaz. **Diferidas:** `1.18-f` fotos (`S-2`, `OPEN-INF-12`), `-g` PDF y firma (`1.17`, `ADR-078`, `ADR-082`), `-h` salud (**`ADR-085`, reservado, sin redactar: categoría especial de 0-3**, y `REQ-SALUD`), `-i` entradas y salidas, `-j` sin conexión y avisos (`1.13`, `ADR-084`, `1.19`). La tarea diaria de ratio espera al planificador (#453, `OPEN-INF-26`). Incluye su bloque de `REQ-SEED` (0-3 privado en el centro concertado), en este paso. En `1.22`: pantallas de familia de parte, informe y adaptación, y `OPEN-INF-17`.
   **`1.18-a1` HECHA (2026-12-23, PR #944):** ciclo, grupos y ratio, solo API; las bajas fechadas a futuro ocupan plaza hasta esa fecha (decisión del usuario). Siguiente: `1.18-a2`.
+  **`1.18-a2` implementada (2026-12-23, rama `claude/project-thread-ay3hec`, pendiente de suite completa, revisiones y PR):** excepciones de ratio, registro diario y autorización administrativa, solo API, con E2E real `CA-INF-090` a `-095`. Siguiente: `1.18-b`.
 
 ### Bloque F · Comunicación y portales
 

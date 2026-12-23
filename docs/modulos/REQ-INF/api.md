@@ -83,7 +83,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 
 #### `GET /infant-ratio-records`
 - **Permiso**: `ciclo_infantil.leer` · `todos`
-- **Parámetros**: `academic_year` (obligatorio), `group`, `from`, `to`, `exceeded` (booleano), `sort` (`record_date`, por defecto descendente; desempate por `id`).
+- **Parámetros**: `academic_year` (obligatorio), `group`, `from`, `to` (`AAAA-MM-DD`, inclusivas), `exceeded` (`true`/`false`), `sort` (`record_date` o `-record_date`, por defecto descendente; desempate por `id`), `page`, `per_page` (defecto 25, máximo 100). Un `group` que no es del curso da lista vacía.
 - **Respuesta 200**: paginado **por página** (acotado: grupos × días lectivos de un curso). Elementos: `group`, `record_date`, `age_band`, `active_enrollments`, `max_allowed`, `exception_places`, `exceeded` (`OPEN-INF-34`). Aquí `active_enrollments` incluye las bajas fechadas a futuro, a diferencia del estado de ratio (`funcional.md §13.2.2`, punto 7).
 - Escritura solo por la tarea diaria (`operacion.md §4`); ningún *endpoint* escribe aquí.
 
