@@ -14,10 +14,11 @@ use App\Support\Authorization\PermissionResolver;
 use App\Support\Authorization\ScopedQuery;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
+use LogicException;
 
 /**
- * funcional.md §4.6, §7. En 1.1 solo despacha el generador de
- * `audit_logs`; un `kind` futuro añadirá su propio `match` sin tocar el
+ * funcional.md §4.6, §7. Despacha el generador de `audit_logs` o
+ * de `users`; un `kind` futuro añadirá su rama al `match` sin tocar el
  * contrato de la interfaz.
  *
  * REQ-PERM/funcional.md §6.3, `RN-PERM-15` (1.5): la exportación se acota
@@ -37,6 +38,14 @@ final class EloquentExportRequestService implements ExportRequestService
 
     public function request(string $kind, string $format, array $filters, User $requestedBy): DataExport
     {
+        // Issue #269: un `kind` sin generador se rechaza antes de crear nada;
+        // una fila `pendiente` que ningún trabajo va a mover no sirve.
+        $job = match ($kind) {
+            'audit_logs' => GenerateAuditLogExport::class,
+            'users' => GenerateUserExport::class,
+            default => throw new LogicException("Tipo de exportación sin generador: {$kind}"),
+        };
+
         if ($kind === 'audit_logs') {
             $this->assertWithinRowLimit($filters, $requestedBy);
         }
@@ -63,11 +72,7 @@ final class EloquentExportRequestService implements ExportRequestService
 
         $tenant = Tenant::query()->find(app(TenantContext::class)->tenantId());
 
-        match ($kind) {
-            'audit_logs' => GenerateAuditLogExport::dispatch($export->id, $tenant->public_id ?? ''),
-            'users' => GenerateUserExport::dispatch($export->id, $tenant->public_id ?? ''),
-            default => null,
-        };
+        $job::dispatch($export->id, $tenant->public_id ?? '');
 
         return $export;
     }
