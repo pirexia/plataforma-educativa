@@ -51,8 +51,39 @@ export interface AdminActionLogEntry {
   occurred_at: string
   actor_type: 'platform_admin' | 'system' | 'console'
   actor_platform_admin_public_id: string | null
+  affected_tenant_public_id: string | null
+  subject_public_id: string | null
   action: string
   reason: string | null
+}
+
+export type PlatformRole = 'soporte' | 'operaciones' | 'comercial' | 'superadministrador'
+export type PlatformAdminStatus = 'activo' | 'suspendido'
+
+/** `api.md §2.2`: nunca viaja la contraseña. */
+export interface PlatformAdmin extends PlatformAdminSummary {
+  status: PlatformAdminStatus
+  locale: DomainLocale
+  roles: PlatformRole[]
+  mfa_enrolled: boolean
+  last_login_at: string | null
+  created_at: string | null
+}
+
+export interface NewPlatformAdmin {
+  email: string
+  name: string
+  locale: DomainLocale
+  role: PlatformRole
+}
+
+/** `api.md §2.3`. */
+export interface IpAllowlistEntry {
+  public_id: string
+  cidr: string
+  description: string
+  enabled: boolean
+  created_at: string | null
 }
 
 export interface TransitionInput {

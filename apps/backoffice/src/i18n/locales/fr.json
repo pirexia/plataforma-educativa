@@ -147,7 +147,10 @@
     "signOut": "Se déconnecter",
     "dualAuthorizations": "Autorisations",
     "metrics": "Indicateurs",
-    "flags": "Feature flags"
+    "flags": "Feature flags",
+    "admins": "Administrateurs",
+    "ipAllowlist": "Liste blanche d’IP",
+    "audit": "Journal des actions"
   },
   "roles": {
     "soporte": "Assistance",
@@ -438,6 +441,37 @@
       "caducada": "Autorisation expirée",
       "ejecutada": "Autorisation exécutée",
       "fallida": "Autorisation échouée"
+    },
+    "acceso": {
+      "concedido": "Accès accordé",
+      "rechazado": "Accès refusé",
+      "rechazado_por_ip": "Accès refusé à cause de l’adresse IP"
+    },
+    "sesion": {
+      "cerrada": "Session fermée"
+    },
+    "reautenticacion": {
+      "superada": "Identité confirmée"
+    },
+    "admin": {
+      "creado": "Administrateur créé",
+      "actualizado": "Administrateur mis à jour",
+      "suspendido": "Administrateur suspendu",
+      "reactivado": "Administrateur réactivé",
+      "eliminado": "Administrateur supprimé",
+      "rol_concedido": "Rôles accordés",
+      "rol_retirado": "Rôle retiré",
+      "mfa_restablecido": "Second facteur réinitialisé",
+      "invitado": "Invitation envoyée",
+      "invitacion_canjeada": "Invitation utilisée"
+    },
+    "ip": {
+      "permitida_anadida": "Adresse IP autorisée ajoutée",
+      "permitida_retirada": "Adresse IP autorisée retirée"
+    },
+    "flag": {
+      "estado_cambiado": "État d’un flag modifié",
+      "reglas_cambiadas": "Règles d’un flag modifiées"
     }
   },
   "dualAuth": {
@@ -776,6 +810,99 @@
       "module_disabled": "Module non souscrit",
       "role_filtered": "Uniquement pour certains rôles",
       "none": "Aucune règle ne s’applique"
+    }
+  },
+  "admins": {
+    "title": "Administrateurs de la plateforme",
+    "detailTitle": "Administrateur",
+    "caption": "Administrateurs de la plateforme",
+    "empty": "Il n’y a aucun administrateur.",
+    "new": "Nouvel administrateur",
+    "toList": "Retour aux administrateurs",
+    "toDetail": "Voir la fiche",
+    "notFound": "Cet administrateur n’existe pas.",
+    "columns": {
+      "name": "Nom",
+      "status": "État",
+      "roles": "Rôles",
+      "mfa": "Second facteur",
+      "lastLogin": "Dernière connexion"
+    },
+    "status": {
+      "activo": "Actif",
+      "suspendido": "Suspendu"
+    },
+    "pendingActivation": "En attente d’activation : ne s’est pas encore connecté",
+    "locale": "Langue",
+    "role": "Rôle initial",
+    "submit": "Créer et inviter",
+    "created": "Administrateur « {name} » créé",
+    "createdNotice": "Une invitation a été envoyée à {email}. Le compte n’a pas de mot de passe utilisable tant qu’elle n’est pas utilisée.",
+    "edit": "Données",
+    "save": "Enregistrer les données",
+    "saved": "Données enregistrées.",
+    "rolesTitle": "Rôles",
+    "rolesSave": "Enregistrer les rôles",
+    "rolesSaved": "Rôles enregistrés.",
+    "roleRequired": "Choisissez au moins un rôle.",
+    "actionsTitle": "Compte",
+    "actions": {
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "delete": "Supprimer",
+      "resetMfa": "Réinitialiser le second facteur"
+    },
+    "effects": {
+      "suspend": "Le compte ne pourra plus se connecter et ses sessions ouvertes sont fermées.",
+      "reactivate": "Le compte pourra de nouveau se connecter.",
+      "delete": "Le compte est supprimé et ses sessions ouvertes sont fermées. Il vous sera demandé de confirmer votre identité.",
+      "resetMfa": "Le second facteur du compte est supprimé et ses sessions sont fermées : il devra être reconfiguré à la prochaine connexion. Il vous sera demandé de confirmer votre identité."
+    },
+    "done": {
+      "suspend": "Compte suspendu.",
+      "reactivate": "Compte réactivé.",
+      "delete": "Compte supprimé.",
+      "resetMfa": "Second facteur réinitialisé."
+    }
+  },
+  "ipAllowlist": {
+    "title": "Liste blanche d’IP",
+    "caption": "Adresses depuis lesquelles la plateforme est accessible",
+    "empty": "Il n’y a aucune entrée.",
+    "columns": {
+      "cidr": "Adresse ou plage (CIDR)",
+      "description": "Description",
+      "enabled": "Active",
+      "createdAt": "Ajoutée le",
+      "actions": "Actions"
+    },
+    "addTitle": "Ajouter une entrée",
+    "cidrHint": "Par exemple, 203.0.113.0/24. Il vous sera demandé de confirmer votre identité.",
+    "add": "Ajouter",
+    "added": "Entrée ajoutée.",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {cidr}",
+    "removeConfirm": "Retirer {cidr}",
+    "removeWarning": "Rien ne vérifie si le retrait de cette entrée vous prive d’accès, vous ou d’autres personnes. Si votre adresse n’est couverte que par elle, vous ne pourrez plus entrer et il faudra rétablir l’accès depuis la console du serveur.",
+    "removed": "Entrée retirée.",
+    "gone": "Cette entrée ne figure plus dans la liste."
+  },
+  "audit": {
+    "title": "Journal des actions",
+    "caption": "Actions de la plateforme",
+    "empty": "Il n’y a aucune action.",
+    "columns": {
+      "date": "Date",
+      "action": "Action",
+      "actor": "Réalisée par",
+      "tenant": "Établissement concerné",
+      "subject": "Objet"
+    },
+    "filters": {
+      "action": "Action",
+      "actor": "Réalisée par",
+      "tenant": "Établissement concerné",
+      "date": "Date"
     }
   }
 }

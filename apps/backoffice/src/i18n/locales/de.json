@@ -147,7 +147,10 @@
     "signOut": "Abmelden",
     "dualAuthorizations": "Freigaben",
     "metrics": "Kennzahlen",
-    "flags": "Feature-Flags"
+    "flags": "Feature-Flags",
+    "admins": "Administratoren",
+    "ipAllowlist": "IP-Zulassungsliste",
+    "audit": "Aktionsprotokoll"
   },
   "roles": {
     "soporte": "Support",
@@ -438,6 +441,37 @@
       "caducada": "Genehmigung abgelaufen",
       "ejecutada": "Genehmigung ausgeführt",
       "fallida": "Genehmigung fehlgeschlagen"
+    },
+    "acceso": {
+      "concedido": "Zugriff gewährt",
+      "rechazado": "Zugriff verweigert",
+      "rechazado_por_ip": "Zugriff wegen IP-Adresse verweigert"
+    },
+    "sesion": {
+      "cerrada": "Sitzung beendet"
+    },
+    "reautenticacion": {
+      "superada": "Identität bestätigt"
+    },
+    "admin": {
+      "creado": "Administrator angelegt",
+      "actualizado": "Administrator aktualisiert",
+      "suspendido": "Administrator gesperrt",
+      "reactivado": "Administrator entsperrt",
+      "eliminado": "Administrator entfernt",
+      "rol_concedido": "Rollen erteilt",
+      "rol_retirado": "Rolle entzogen",
+      "mfa_restablecido": "Zweiter Faktor zurückgesetzt",
+      "invitado": "Einladung gesendet",
+      "invitacion_canjeada": "Einladung eingelöst"
+    },
+    "ip": {
+      "permitida_anadida": "Zulässige IP-Adresse hinzugefügt",
+      "permitida_retirada": "Zulässige IP-Adresse entfernt"
+    },
+    "flag": {
+      "estado_cambiado": "Status eines Flags geändert",
+      "reglas_cambiadas": "Regeln eines Flags geändert"
     }
   },
   "dualAuth": {
@@ -776,6 +810,99 @@
       "module_disabled": "Modul nicht gebucht",
       "role_filtered": "Nur für bestimmte Rollen",
       "none": "Keine Regel trifft zu"
+    }
+  },
+  "admins": {
+    "title": "Plattformadministratoren",
+    "detailTitle": "Administrator",
+    "caption": "Plattformadministratoren",
+    "empty": "Es gibt keine Administratoren.",
+    "new": "Neuer Administrator",
+    "toList": "Zurück zu den Administratoren",
+    "toDetail": "Datensatz ansehen",
+    "notFound": "Diesen Administrator gibt es nicht.",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "roles": "Rollen",
+      "mfa": "Zweiter Faktor",
+      "lastLogin": "Letzte Anmeldung"
+    },
+    "status": {
+      "activo": "Aktiv",
+      "suspendido": "Gesperrt"
+    },
+    "pendingActivation": "Aktivierung ausstehend: noch nie angemeldet",
+    "locale": "Sprache",
+    "role": "Anfangsrolle",
+    "submit": "Anlegen und einladen",
+    "created": "Administrator „{name}“ angelegt",
+    "createdNotice": "Eine Einladung wurde an {email} gesendet. Bis zu ihrer Einlösung hat das Konto kein nutzbares Passwort.",
+    "edit": "Daten",
+    "save": "Daten speichern",
+    "saved": "Daten gespeichert.",
+    "rolesTitle": "Rollen",
+    "rolesSave": "Rollen speichern",
+    "rolesSaved": "Rollen gespeichert.",
+    "roleRequired": "Wählen Sie mindestens eine Rolle.",
+    "actionsTitle": "Konto",
+    "actions": {
+      "suspend": "Sperren",
+      "reactivate": "Entsperren",
+      "delete": "Entfernen",
+      "resetMfa": "Zweiten Faktor zurücksetzen"
+    },
+    "effects": {
+      "suspend": "Das Konto kann sich nicht anmelden und seine offenen Sitzungen werden beendet.",
+      "reactivate": "Das Konto kann sich wieder anmelden.",
+      "delete": "Das Konto wird entfernt und seine offenen Sitzungen werden beendet. Sie werden gebeten, Ihre Identität zu bestätigen.",
+      "resetMfa": "Der zweite Faktor des Kontos wird entfernt und seine Sitzungen werden beendet: Er muss bei der nächsten Anmeldung neu eingerichtet werden. Sie werden gebeten, Ihre Identität zu bestätigen."
+    },
+    "done": {
+      "suspend": "Konto gesperrt.",
+      "reactivate": "Konto entsperrt.",
+      "delete": "Konto entfernt.",
+      "resetMfa": "Zweiter Faktor zurückgesetzt."
+    }
+  },
+  "ipAllowlist": {
+    "title": "IP-Zulassungsliste",
+    "caption": "Adressen, von denen aus auf die Plattform zugegriffen werden kann",
+    "empty": "Es gibt keine Einträge.",
+    "columns": {
+      "cidr": "Adresse oder Bereich (CIDR)",
+      "description": "Beschreibung",
+      "enabled": "Aktiv",
+      "createdAt": "Hinzugefügt am",
+      "actions": "Aktionen"
+    },
+    "addTitle": "Eintrag hinzufügen",
+    "cidrHint": "Zum Beispiel 203.0.113.0/24. Sie werden gebeten, Ihre Identität zu bestätigen.",
+    "add": "Hinzufügen",
+    "added": "Eintrag hinzugefügt.",
+    "remove": "Entfernen",
+    "removeNamed": "{cidr} entfernen",
+    "removeConfirm": "{cidr} entfernen",
+    "removeWarning": "Es wird nicht geprüft, ob Sie oder andere Personen durch das Entfernen dieses Eintrags den Zugriff verlieren. Ist Ihre Adresse nur durch ihn abgedeckt, können Sie sich nicht mehr anmelden, und der Zugriff muss über die Serverkonsole wiederhergestellt werden.",
+    "removed": "Eintrag entfernt.",
+    "gone": "Dieser Eintrag steht nicht mehr in der Liste."
+  },
+  "audit": {
+    "title": "Aktionsprotokoll",
+    "caption": "Aktionen der Plattform",
+    "empty": "Es gibt keine Aktionen.",
+    "columns": {
+      "date": "Datum",
+      "action": "Aktion",
+      "actor": "Durchgeführt von",
+      "tenant": "Betroffene Schule",
+      "subject": "Objekt"
+    },
+    "filters": {
+      "action": "Aktion",
+      "actor": "Durchgeführt von",
+      "tenant": "Betroffene Schule",
+      "date": "Datum"
     }
   }
 }

@@ -4,6 +4,10 @@
  */
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 
+import AdminDetailView from '@/areas/admins/AdminDetailView.vue'
+import AdminNewView from '@/areas/admins/AdminNewView.vue'
+import AdminsListView from '@/areas/admins/AdminsListView.vue'
+import ActionLogView from '@/areas/audit/ActionLogView.vue'
 import ActivateView from '@/areas/auth/ActivateView.vue'
 import EnrolView from '@/areas/auth/EnrolView.vue'
 import LoginView from '@/areas/auth/LoginView.vue'
@@ -13,6 +17,7 @@ import FlagDetailView from '@/areas/flags/FlagDetailView.vue'
 import FlagsListView from '@/areas/flags/FlagsListView.vue'
 import TenantFlagsView from '@/areas/flags/TenantFlagsView.vue'
 import TenantHealthView from '@/areas/health/TenantHealthView.vue'
+import IpAllowlistView from '@/areas/ip-allowlist/IpAllowlistView.vue'
 import MetricsView from '@/areas/metrics/MetricsView.vue'
 import ModuleRolloutView from '@/areas/modules/ModuleRolloutView.vue'
 import TenantModulesView from '@/areas/modules/TenantModulesView.vue'
@@ -128,6 +133,36 @@ export function createBackofficeRouter(history: RouterHistory = createWebHistory
         name: 'dual-authorization',
         component: DualAuthorizationDetailView,
         meta: { title: 'dualAuth.detailTitle', capability: 'autorizacion.leer' },
+      },
+      {
+        path: '/administradores',
+        name: 'admins',
+        component: AdminsListView,
+        meta: { title: 'admins.title', capability: 'admin.leer' },
+      },
+      {
+        path: '/administradores/nuevo',
+        name: 'admin-new',
+        component: AdminNewView,
+        meta: { title: 'admins.new', capability: 'admin.crear' },
+      },
+      {
+        path: '/administradores/:id',
+        name: 'admin-detail',
+        component: AdminDetailView,
+        meta: { title: 'admins.detailTitle', capability: 'admin.leer' },
+      },
+      {
+        path: '/lista-blanca',
+        name: 'ip-allowlist',
+        component: IpAllowlistView,
+        meta: { title: 'ipAllowlist.title', capability: 'ip_allowlist.leer' },
+      },
+      {
+        path: '/registro',
+        name: 'action-log',
+        component: ActionLogView,
+        meta: { title: 'audit.title', capability: 'auditoria_plataforma.leer' },
       },
       {
         path: '/sin-acceso',

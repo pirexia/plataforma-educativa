@@ -147,7 +147,10 @@
     "signOut": "Sign out",
     "dualAuthorizations": "Authorisations",
     "metrics": "Metrics",
-    "flags": "Feature flags"
+    "flags": "Feature flags",
+    "admins": "Administrators",
+    "ipAllowlist": "IP allowlist",
+    "audit": "Action log"
   },
   "roles": {
     "soporte": "Support",
@@ -438,6 +441,37 @@
       "caducada": "Authorisation expired",
       "ejecutada": "Authorisation executed",
       "fallida": "Authorisation failed"
+    },
+    "acceso": {
+      "concedido": "Access granted",
+      "rechazado": "Access refused",
+      "rechazado_por_ip": "Access refused by IP address"
+    },
+    "sesion": {
+      "cerrada": "Session closed"
+    },
+    "reautenticacion": {
+      "superada": "Identity confirmed"
+    },
+    "admin": {
+      "creado": "Administrator created",
+      "actualizado": "Administrator updated",
+      "suspendido": "Administrator suspended",
+      "reactivado": "Administrator reactivated",
+      "eliminado": "Administrator removed",
+      "rol_concedido": "Roles granted",
+      "rol_retirado": "Role withdrawn",
+      "mfa_restablecido": "Second factor reset",
+      "invitado": "Invitation sent",
+      "invitacion_canjeada": "Invitation redeemed"
+    },
+    "ip": {
+      "permitida_anadida": "Allowed IP address added",
+      "permitida_retirada": "Allowed IP address removed"
+    },
+    "flag": {
+      "estado_cambiado": "Flag status changed",
+      "reglas_cambiadas": "Flag rules changed"
     }
   },
   "dualAuth": {
@@ -776,6 +810,99 @@
       "module_disabled": "Module not subscribed",
       "role_filtered": "Only for some roles",
       "none": "No rule applies"
+    }
+  },
+  "admins": {
+    "title": "Platform administrators",
+    "detailTitle": "Administrator",
+    "caption": "Platform administrators",
+    "empty": "There are no administrators.",
+    "new": "New administrator",
+    "toList": "Back to administrators",
+    "toDetail": "View record",
+    "notFound": "That administrator does not exist.",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "roles": "Roles",
+      "mfa": "Second factor",
+      "lastLogin": "Last sign-in"
+    },
+    "status": {
+      "activo": "Active",
+      "suspendido": "Suspended"
+    },
+    "pendingActivation": "Pending activation: has not signed in yet",
+    "locale": "Language",
+    "role": "Initial role",
+    "submit": "Create and invite",
+    "created": "Administrator “{name}” created",
+    "createdNotice": "An invitation has been sent to {email}. The account has no usable password until it is redeemed.",
+    "edit": "Details",
+    "save": "Save details",
+    "saved": "Details saved.",
+    "rolesTitle": "Roles",
+    "rolesSave": "Save roles",
+    "rolesSaved": "Roles saved.",
+    "roleRequired": "Choose at least one role.",
+    "actionsTitle": "Account",
+    "actions": {
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "delete": "Remove",
+      "resetMfa": "Reset second factor"
+    },
+    "effects": {
+      "suspend": "The account will not be able to sign in and its open sessions are closed.",
+      "reactivate": "The account will be able to sign in again.",
+      "delete": "The account is removed and its open sessions are closed. You will be asked to confirm your identity.",
+      "resetMfa": "The account’s second factor is removed and its sessions are closed: it must be set up again at next sign-in. You will be asked to confirm your identity."
+    },
+    "done": {
+      "suspend": "Account suspended.",
+      "reactivate": "Account reactivated.",
+      "delete": "Account removed.",
+      "resetMfa": "Second factor reset."
+    }
+  },
+  "ipAllowlist": {
+    "title": "IP allowlist",
+    "caption": "Addresses from which the platform can be accessed",
+    "empty": "There are no entries.",
+    "columns": {
+      "cidr": "Address or range (CIDR)",
+      "description": "Description",
+      "enabled": "Enabled",
+      "createdAt": "Added on",
+      "actions": "Actions"
+    },
+    "addTitle": "Add an entry",
+    "cidrHint": "For example, 203.0.113.0/24. You will be asked to confirm your identity.",
+    "add": "Add",
+    "added": "Entry added.",
+    "remove": "Remove",
+    "removeNamed": "Remove {cidr}",
+    "removeConfirm": "Remove {cidr}",
+    "removeWarning": "There is no check on whether removing this entry leaves you or other people without access. If your address is only covered by it, you will no longer be able to get in and access must be recovered from the server console.",
+    "removed": "Entry removed.",
+    "gone": "That entry is no longer in the list."
+  },
+  "audit": {
+    "title": "Action log",
+    "caption": "Platform actions",
+    "empty": "There are no actions.",
+    "columns": {
+      "date": "Date",
+      "action": "Action",
+      "actor": "Performed by",
+      "tenant": "Affected school",
+      "subject": "Subject"
+    },
+    "filters": {
+      "action": "Action",
+      "actor": "Performed by",
+      "tenant": "Affected school",
+      "date": "Date"
     }
   }
 }
