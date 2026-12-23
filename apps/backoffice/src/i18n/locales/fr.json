@@ -145,7 +145,8 @@
     "tenants": "Établissements",
     "tenantNew": "Nouvel établissement",
     "signOut": "Se déconnecter",
-    "dualAuthorizations": "Autorisations"
+    "dualAuthorizations": "Autorisations",
+    "metrics": "Indicateurs"
   },
   "roles": {
     "soporte": "Assistance",
@@ -320,7 +321,8 @@
       "graceEndsAt": "Fin du délai de grâce",
       "graceExpiredAt": "Délai de grâce expiré le"
     },
-    "modules": "Modules de l’établissement"
+    "modules": "Modules de l’établissement",
+    "health": "État de l'établissement"
   },
   "tenantEdit": {
     "title": "Modifier les données",
@@ -573,5 +575,79 @@
     "submit": "Envoyer l’opération",
     "queued": "Opération mise en file pour {count} établissements. Les modifications sont appliquées en arrière-plan.",
     "pending": "En attente d’un second administrateur : aucun établissement ne change avant l’approbation."
+  },
+  "tenantHealth": {
+    "title": "État de l'établissement",
+    "heading": "État de {name}",
+    "blocks": {
+      "tenant": "Établissement",
+      "jobs": "Tâches de l'établissement",
+      "platform_incident": "Incident de plateforme",
+      "modules": "Modules",
+      "platform": "Plateforme"
+    },
+    "jobs": {
+      "queued": "En file d’attente",
+      "failed": "En échec",
+      "failedRecent": "En échec au cours des {hours} dernières heures",
+      "lastFailedAt": "Dernier échec"
+    },
+    "incident": {
+      "action": "Incident"
+    },
+    "modules": {
+      "contracted": "Modules souscrits",
+      "consistent": "Aucune incohérence de dépendances.",
+      "inconsistent": "{module} : il reste à souscrire {modules}"
+    },
+    "platform": {
+      "version": "Version",
+      "migrations": "Dernières migrations",
+      "migration": "{name} (lot {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Tâches en échec",
+    "empty": "Aucune tâche en échec.",
+    "retry": "Relancer",
+    "retryNamed": "Relancer {job}",
+    "confirm": "Relancer {job}",
+    "retried": "La tâche a été remise en file d’attente.",
+    "gone": "Cette tâche ne figure plus dans la liste des échecs.",
+    "columns": {
+      "failedAt": "Date de l’échec",
+      "jobClass": "Type de tâche",
+      "queue": "File",
+      "exception": "Exception",
+      "actions": "Actions"
+    },
+    "filters": {
+      "failedAt": "Date de l’échec",
+      "apply": "Filtrer"
+    }
+  },
+  "metrics": {
+    "title": "Indicateurs",
+    "apply": "Appliquer la période",
+    "periodHeading": "Du {from} au {to}",
+    "byStatus": "Établissements par statut",
+    "series": {
+      "created": "Créations",
+      "closed": "Résiliations",
+      "deleted": "Suppressions"
+    },
+    "adoption": {
+      "title": "Adoption par module",
+      "ofTenants": "Établissements pris en compte : {total}",
+      "phase": "Phase",
+      "kind": "Type",
+      "contracted": "Établissements qui l’ont souscrit",
+      "share": "{count} sur {total}",
+      "essential": "Essentiel",
+      "optional": "Optionnel",
+      "retired": "Retiré",
+      "notApplicable": "Sans objet : toujours inclus",
+      "empty": "Aucun module."
+    }
   }
 }

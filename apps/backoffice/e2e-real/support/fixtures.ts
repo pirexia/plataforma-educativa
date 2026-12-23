@@ -2,6 +2,7 @@
  * Base de los E2E reales del backoffice (`REQ-BO-007`): semilla (`E2E_BO_SEED`, la escribe el guion), escucha de
  * `securitypolicyviolation` en **todos** los tests (`CA-BOUI-003`) y los pasos comunes de acceso, reautenticación y API.
  */
+import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { expect, test as base, type Page } from '@playwright/test'
 
@@ -188,4 +189,24 @@ export async function moduleStates(page: Page, tenantId: string): Promise<Record
   return Object.fromEntries(
     (body as { data: { code: string; state: string }[] }).data.map((row) => [row.code, row.state]),
   )
+}
+
+/** Trabajo fallido sintético del centro: no hay vía por API, lo inserta la semilla de plataforma (solo desarrollo y E2E). */
+export function insertFailedJob(slug: string): string {
+  const output = execFileSync(
+    process.env.CONTAINER_RUNTIME!,
+    [
+      'exec',
+      '-e',
+      'E2E_ALLOW_DESTRUCTIVE=1',
+      process.env.API_CONTAINER!,
+      'php',
+      'tests/Support/e2e-real-platform.php',
+      'failed-job',
+      slug,
+    ],
+    { encoding: 'utf8' },
+  )
+
+  return (JSON.parse(output.trim().split('\n').at(-1)!) as { uuid: string }).uuid
 }

@@ -145,7 +145,8 @@
     "tenants": "Schools",
     "tenantNew": "New school",
     "signOut": "Sign out",
-    "dualAuthorizations": "Authorisations"
+    "dualAuthorizations": "Authorisations",
+    "metrics": "Metrics"
   },
   "roles": {
     "soporte": "Support",
@@ -320,7 +321,8 @@
       "graceEndsAt": "Grace period ends",
       "graceExpiredAt": "Grace period expired on"
     },
-    "modules": "School modules"
+    "modules": "School modules",
+    "health": "Tenant health"
   },
   "tenantEdit": {
     "title": "Edit details",
@@ -573,5 +575,79 @@
     "submit": "Submit the operation",
     "queued": "Operation queued for {count} schools. Changes are applied in the background.",
     "pending": "Awaiting a second administrator: no school changes until it is approved."
+  },
+  "tenantHealth": {
+    "title": "Tenant health",
+    "heading": "Health of {name}",
+    "blocks": {
+      "tenant": "Tenant",
+      "jobs": "Tenant jobs",
+      "platform_incident": "Platform incident",
+      "modules": "Modules",
+      "platform": "Platform"
+    },
+    "jobs": {
+      "queued": "Queued",
+      "failed": "Failed",
+      "failedRecent": "Failed in the last {hours} hours",
+      "lastFailedAt": "Last failure"
+    },
+    "incident": {
+      "action": "Incident"
+    },
+    "modules": {
+      "contracted": "Contracted modules",
+      "consistent": "No dependency inconsistencies.",
+      "inconsistent": "{module}: {modules} still to be contracted"
+    },
+    "platform": {
+      "version": "Version",
+      "migrations": "Latest migrations",
+      "migration": "{name} (batch {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Failed jobs",
+    "empty": "There are no failed jobs.",
+    "retry": "Retry",
+    "retryNamed": "Retry {job}",
+    "confirm": "Retry {job}",
+    "retried": "Job queued again.",
+    "gone": "That job is no longer in the failed list.",
+    "columns": {
+      "failedAt": "Failure date",
+      "jobClass": "Job type",
+      "queue": "Queue",
+      "exception": "Exception",
+      "actions": "Actions"
+    },
+    "filters": {
+      "failedAt": "Failure date",
+      "apply": "Filter"
+    }
+  },
+  "metrics": {
+    "title": "Metrics",
+    "apply": "Apply period",
+    "periodHeading": "From {from} to {to}",
+    "byStatus": "Tenants by status",
+    "series": {
+      "created": "Sign-ups",
+      "closed": "Closures",
+      "deleted": "Deletions"
+    },
+    "adoption": {
+      "title": "Adoption by module",
+      "ofTenants": "Tenants considered: {total}",
+      "phase": "Phase",
+      "kind": "Type",
+      "contracted": "Tenants that have contracted it",
+      "share": "{count} of {total}",
+      "essential": "Essential",
+      "optional": "Optional",
+      "retired": "Retired",
+      "notApplicable": "Not applicable: always included",
+      "empty": "There are no modules."
+    }
   }
 }

@@ -5,9 +5,10 @@
  * la lógica y la negativa en staging/producción están en `tests/Support/E2ePlatformSeed.php`.
  *
  * Uso (donde esté la base de la API):
- *   E2E_ALLOW_DESTRUCTIVE=1 php tests/Support/e2e-real-platform.php setup|teardown
+ *   E2E_ALLOW_DESTRUCTIVE=1 php tests/Support/e2e-real-platform.php setup|teardown|failed-job <slug>
  *
  * `setup` imprime una línea JSON con correos, contraseñas, secretos TOTP, el token de la invitación pendiente y `backoffice_host`.
+ * `failed-job` inserta un trabajo fallido sintético de un centro `e2e-bo-…` e imprime su `uuid`.
  * `E2E_PLATFORM_CIDRS` (lista separada por comas) sustituye a los orígenes permitidos por defecto.
  */
 if (PHP_SAPI !== 'cli') {
@@ -20,8 +21,8 @@ use Tests\Support\E2ePlatformSeed;
 
 $mode = $argv[1] ?? '';
 
-if (! in_array($mode, ['setup', 'teardown'], true)) {
-    fwrite(STDERR, "Uso: php tests/Support/e2e-real-platform.php setup|teardown\n");
+if (! in_array($mode, ['setup', 'teardown', 'failed-job'], true)) {
+    fwrite(STDERR, "Uso: php tests/Support/e2e-real-platform.php setup|teardown|failed-job <slug>\n");
     exit(2);
 }
 
@@ -61,6 +62,11 @@ try {
     if ($mode === 'teardown') {
         E2ePlatformSeed::teardown();
         echo json_encode(['outcome' => 'removed']), "\n";
+        exit(0);
+    }
+
+    if ($mode === 'failed-job') {
+        echo json_encode(['uuid' => E2ePlatformSeed::insertFailedJob($argv[2] ?? '')]), "\n";
         exit(0);
     }
 

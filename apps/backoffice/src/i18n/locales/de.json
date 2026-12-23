@@ -145,7 +145,8 @@
     "tenants": "Schulen",
     "tenantNew": "Schule anlegen",
     "signOut": "Abmelden",
-    "dualAuthorizations": "Freigaben"
+    "dualAuthorizations": "Freigaben",
+    "metrics": "Kennzahlen"
   },
   "roles": {
     "soporte": "Support",
@@ -320,7 +321,8 @@
       "graceEndsAt": "Ende der Nachfrist",
       "graceExpiredAt": "Nachfrist abgelaufen am"
     },
-    "modules": "Module der Schule"
+    "modules": "Module der Schule",
+    "health": "Zustand der Einrichtung"
   },
   "tenantEdit": {
     "title": "Angaben bearbeiten",
@@ -573,5 +575,79 @@
     "submit": "Vorgang absenden",
     "queued": "Vorgang für {count} Schulen eingereiht. Die Änderungen werden im Hintergrund übernommen.",
     "pending": "Wartet auf eine zweite Administratorin oder einen zweiten Administrator: Bis zur Genehmigung ändert sich keine Schule."
+  },
+  "tenantHealth": {
+    "title": "Zustand der Einrichtung",
+    "heading": "Zustand von {name}",
+    "blocks": {
+      "tenant": "Einrichtung",
+      "jobs": "Aufträge der Einrichtung",
+      "platform_incident": "Plattformstörung",
+      "modules": "Module",
+      "platform": "Plattform"
+    },
+    "jobs": {
+      "queued": "In der Warteschlange",
+      "failed": "Fehlgeschlagen",
+      "failedRecent": "Fehlgeschlagen in den letzten {hours} Stunden",
+      "lastFailedAt": "Letzter Fehler"
+    },
+    "incident": {
+      "action": "Störung"
+    },
+    "modules": {
+      "contracted": "Gebuchte Module",
+      "consistent": "Keine Unstimmigkeiten bei den Abhängigkeiten.",
+      "inconsistent": "{module}: {modules} muss noch gebucht werden"
+    },
+    "platform": {
+      "version": "Version",
+      "migrations": "Letzte Migrationen",
+      "migration": "{name} (Stapel {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Fehlgeschlagene Aufträge",
+    "empty": "Es gibt keine fehlgeschlagenen Aufträge.",
+    "retry": "Erneut versuchen",
+    "retryNamed": "{job} erneut versuchen",
+    "confirm": "{job} erneut versuchen",
+    "retried": "Der Auftrag wurde erneut eingereiht.",
+    "gone": "Dieser Auftrag steht nicht mehr in der Fehlerliste.",
+    "columns": {
+      "failedAt": "Fehlerdatum",
+      "jobClass": "Auftragstyp",
+      "queue": "Warteschlange",
+      "exception": "Ausnahme",
+      "actions": "Aktionen"
+    },
+    "filters": {
+      "failedAt": "Fehlerdatum",
+      "apply": "Filtern"
+    }
+  },
+  "metrics": {
+    "title": "Kennzahlen",
+    "apply": "Zeitraum anwenden",
+    "periodHeading": "Vom {from} bis {to}",
+    "byStatus": "Einrichtungen nach Status",
+    "series": {
+      "created": "Neuanlagen",
+      "closed": "Kündigungen",
+      "deleted": "Löschungen"
+    },
+    "adoption": {
+      "title": "Nutzung je Modul",
+      "ofTenants": "Berücksichtigte Einrichtungen: {total}",
+      "phase": "Phase",
+      "kind": "Art",
+      "contracted": "Einrichtungen, die es gebucht haben",
+      "share": "{count} von {total}",
+      "essential": "Grundmodul",
+      "optional": "Optional",
+      "retired": "Eingestellt",
+      "notApplicable": "Entfällt: immer enthalten",
+      "empty": "Es gibt keine Module."
+    }
   }
 }

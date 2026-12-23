@@ -92,3 +92,21 @@ Al terminar se muestra lo que se ha aplicado y lo que no ha cambiado. Si aparece
 2. Elija el módulo, una sola operación (contratar o descontratar) y escriba el motivo.
 3. Pida la **vista previa**. Si no todos los centros cambiarían, se le avisa: se omiten los que ya están en ese estado o no admiten cambios de módulos.
 4. Envíe la operación y confirme su identidad. **Contratar** queda encolado y se aplica en segundo plano. **Descontratar** crea una solicitud de doble autorización: **ningún centro cambia** hasta que otro administrador la apruebe.
+
+## Salud de un centro
+
+En la ficha del centro, pulse **Salud del centro**. Se muestran solo los datos que la plataforma ha podido medir: estado del centro, trabajos en cola y fallidos, módulos contratados y sus incoherencias de dependencias, la versión desplegada y las últimas migraciones. Un apartado que no aparece no se ha medido (no equivale a cero). El apartado **Incidencia de plataforma** solo aparece si ha habido un aprovisionamiento fallido o ha vencido un plazo de gracia.
+
+### Trabajos fallidos y reintento
+
+Debajo está la lista de trabajos fallidos del centro. Puede filtrarla por fecha del fallo, cola y tipo de trabajo (no hay búsqueda de texto libre). **Cargar más** trae los siguientes.
+
+Con el permiso de reintento (soporte no lo tiene):
+
+1. Pulse **Reintentar** en la fila.
+2. Escriba el motivo y confirme su identidad.
+3. El trabajo vuelve a la cola y desaparece de la lista. Si otra persona ya lo había reintentado, se le avisa y la lista se actualiza.
+
+## Métricas
+
+En **Métricas**, del menú principal, están las altas, bajas y eliminaciones del período (tres cifras distintas, que no se suman), los centros por estado y la adopción de cada módulo sobre el número de centros considerados. Los módulos esenciales no tienen recuento porque van incluidos siempre. Para otro período, elija **Desde** y **Hasta** y pulse **Aplicar período**; sin fechas se muestran los últimos 30 días.

@@ -145,7 +145,8 @@
     "tenants": "Centros",
     "tenantNew": "Alta de centro",
     "signOut": "Cerrar sesión",
-    "dualAuthorizations": "Autorizaciones"
+    "dualAuthorizations": "Autorizaciones",
+    "metrics": "Métricas"
   },
   "roles": {
     "soporte": "Soporte",
@@ -320,7 +321,8 @@
       "graceEndsAt": "Fin del plazo de gracia",
       "graceExpiredAt": "Plazo de gracia vencido el"
     },
-    "modules": "Módulos del centro"
+    "modules": "Módulos del centro",
+    "health": "Salud del centro"
   },
   "tenantEdit": {
     "title": "Editar datos",
@@ -573,5 +575,79 @@
     "submit": "Enviar la operación",
     "queued": "Operación encolada en {count} centros. Los cambios se aplican en segundo plano.",
     "pending": "Pendiente de un segundo administrador: ningún centro cambia hasta que se apruebe."
+  },
+  "tenantHealth": {
+    "title": "Salud del centro",
+    "heading": "Salud de {name}",
+    "blocks": {
+      "tenant": "Centro",
+      "jobs": "Trabajos del centro",
+      "platform_incident": "Incidencia de plataforma",
+      "modules": "Módulos",
+      "platform": "Plataforma"
+    },
+    "jobs": {
+      "queued": "En cola",
+      "failed": "Fallidos",
+      "failedRecent": "Fallidos en las últimas {hours} horas",
+      "lastFailedAt": "Último fallo"
+    },
+    "incident": {
+      "action": "Incidencia"
+    },
+    "modules": {
+      "contracted": "Módulos contratados",
+      "consistent": "Sin incoherencias de dependencias.",
+      "inconsistent": "{module}: falta contratar {modules}"
+    },
+    "platform": {
+      "version": "Versión",
+      "migrations": "Últimas migraciones",
+      "migration": "{name} (lote {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Trabajos fallidos",
+    "empty": "No hay trabajos fallidos.",
+    "retry": "Reintentar",
+    "retryNamed": "Reintentar {job}",
+    "confirm": "Reintentar {job}",
+    "retried": "Trabajo reencolado.",
+    "gone": "Ese trabajo ya no está en la lista de fallidos.",
+    "columns": {
+      "failedAt": "Fecha del fallo",
+      "jobClass": "Tipo de trabajo",
+      "queue": "Cola",
+      "exception": "Excepción",
+      "actions": "Acciones"
+    },
+    "filters": {
+      "failedAt": "Fecha del fallo",
+      "apply": "Filtrar"
+    }
+  },
+  "metrics": {
+    "title": "Métricas",
+    "apply": "Aplicar período",
+    "periodHeading": "Del {from} al {to}",
+    "byStatus": "Centros por estado",
+    "series": {
+      "created": "Altas",
+      "closed": "Bajas",
+      "deleted": "Eliminaciones"
+    },
+    "adoption": {
+      "title": "Adopción por módulo",
+      "ofTenants": "Centros considerados: {total}",
+      "phase": "Fase",
+      "kind": "Tipo",
+      "contracted": "Centros que lo tienen contratado",
+      "share": "{count} de {total}",
+      "essential": "Esencial",
+      "optional": "Opcional",
+      "retired": "Retirado",
+      "notApplicable": "No aplica: incluido siempre",
+      "empty": "No hay módulos."
+    }
   }
 }
