@@ -65,7 +65,7 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 | `age_band` | `text` | No | Tramo ese día |
 | `active_enrollments` | `integer` | No | `CHECK (>= 0)`. Matrículas iniciadas que ocupan plaza ese día, bajas a futuro incluidas |
 | `max_allowed` | `integer` | Sí | Nulo si no había regla |
-| `exception_places` | `integer` | No | `CHECK (>= 0)`. Plazas de excepción consumidas que sumaban ese día (`OPEN-INF-34`) |
+| `exception_places` | `integer` | No | `CHECK (>= 0)`. Plazas de excepción consumidas que sumaban ese día (`OPEN-INF-34`), solo de matrículas ya iniciadas, como `active_enrollments` (#985). `CHECK` de `max_allowed >= 1` o nulo y de la fórmula de `exceeded` |
 | `exceeded` | `boolean` | No | `active_enrollments > max_allowed + exception_places`; falso sin regla |
 
 Única: `(tenant_id, group_id, record_date)` (idempotencia de la tarea).

@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'notes',
         'attendance_marks' => "marques d'assiduité",
+        'infant_ratio_exception' => "dérogation au taux d'encadrement de la petite enfance",
     ],
 ];

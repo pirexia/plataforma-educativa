@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'Noten',
         'attendance_marks' => 'Anwesenheitsmarkierungen',
+        'infant_ratio_exception' => 'Ausnahme vom Betreuungsschlüssel im Kleinkindbereich',
     ],
 ];

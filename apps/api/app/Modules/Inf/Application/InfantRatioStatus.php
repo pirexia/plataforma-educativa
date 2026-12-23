@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
  * REQ-INF/api.md §1.4, funcional.md §5.1 (`RN-INF-05`, `-08`; `OPEN-INF-29` = A), 1.18-a1: estado de ratio en directo. Un
  * elemento por grupo vivo de las etapas marcadas, tenga o no tramo. `active_enrollments` es el de la fecha pedida;
  * `total_active_enrollments` (todas las del curso, lo que cuenta el veto) decide `state`. Las matrículas se cuentan por la
- * interfaz de `alum`. Excepciones (`open_exceptions`) y autorización (`authorization_state`) llegan en `1.18-a2`.
+ * interfaz de `alum`. El aforo (con excepciones, 1.18-a2) sale de `InfantRatioCapacity`.
  */
 final class InfantRatioStatus
 {
@@ -24,6 +24,8 @@ final class InfantRatioStatus
         private readonly GroupDirectory $groups,
         private readonly EnrollmentRoster $roster,
         private readonly TenantSettingsReader $settings,
+        private readonly InfantRatioCapacity $ratio,
+        private readonly InfantCycleAuthorizationService $authorizations,
     ) {}
 
     /** La fecha pedida (hoy en la zona del centro si no viene); no puede ser futura. */
@@ -59,19 +61,23 @@ final class InfantRatioStatus
         $bands = InfantGroup::query()->where('academic_year_id', $year->id)->pluck('age_band', 'group_id')->all();
         $maximums = InfantRatioRule::query()->where('academic_year_id', $year->id)->pluck('max_students_per_group', 'age_band')->all();
 
-        return array_map(fn (GroupSummary $group): array => $this->row($group, $bands[$group->id] ?? null, $maximums, $year, $date), $groups);
+        // Las excepciones y la autorización son siempre el estado actual: la fecha pedida no les afecta (§13.2.2, punto 8).
+        $authorization = $this->authorizations->aggregateState()?->value;
+
+        return array_map(fn (GroupSummary $group): array => $this->row($group, $bands[$group->id] ?? null, $maximums, $date, $authorization), $groups);
     }
 
     /**
      * @param  array<string, int>  $maximums
      * @return array<string, mixed>
      */
-    private function row(GroupSummary $group, ?string $band, array $maximums, AcademicYearSummary $year, CarbonImmutable $date): array
+    private function row(GroupSummary $group, ?string $band, array $maximums, CarbonImmutable $date, ?string $authorization): array
     {
         $max = $band !== null && isset($maximums[$band]) ? (int) $maximums[$band] : null;
-        $total = $this->roster->occupancyOfGroup($group->id, CarbonImmutable::now($this->settings->timezone())->startOfDay());
-        $openExceptions = 0;
-        $capacity = $max === null ? null : $max + $openExceptions;
+        $today = $this->ratio->today();
+        $total = $this->ratio->occupancy($group->id, $today);
+        $openExceptions = $this->ratio->openGrants($group->id)->count();
+        $capacity = $max === null ? null : $this->ratio->capacity($max, $openExceptions, $group->id, $today);
 
         return [
             'group' => ['public_id' => $group->publicId, 'code' => $group->code, 'name' => $group->name],
@@ -87,7 +93,7 @@ final class InfantRatioStatus
                 $total === $capacity => 'completo',
                 default => 'excedido',
             },
-            'authorization_state' => null,
+            'authorization_state' => $authorization,
         ];
     }
 }

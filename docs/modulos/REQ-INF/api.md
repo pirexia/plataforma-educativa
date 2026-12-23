@@ -83,7 +83,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 
 #### `GET /infant-ratio-records`
 - **Permiso**: `ciclo_infantil.leer` · `todos`
-- **Parámetros**: `academic_year` (obligatorio), `group`, `from`, `to`, `exceeded` (booleano), `sort` (`record_date`, por defecto descendente; desempate por `id`).
+- **Parámetros**: `academic_year` (obligatorio), `group`, `from`, `to` (`AAAA-MM-DD`, inclusivas), `exceeded` (`true`/`false`), `sort` (`record_date` o `-record_date`, por defecto descendente; desempate por `id`), `page`, `per_page` (defecto 25, máximo 100). Un `group` que no es del curso da lista vacía.
 - **Respuesta 200**: paginado **por página** (acotado: grupos × días lectivos de un curso). Elementos: `group`, `record_date`, `age_band`, `active_enrollments`, `max_allowed`, `exception_places`, `exceeded` (`OPEN-INF-34`). Aquí `active_enrollments` incluye las bajas fechadas a futuro, a diferencia del estado de ratio (`funcional.md §13.2.2`, punto 7).
 - Escritura solo por la tarea diaria (`operacion.md §4`); ningún *endpoint* escribe aquí.
 
@@ -92,7 +92,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 | Verbo y ruta | Permiso · ámbito | Cuerpo / parámetros | Respuesta | Errores propios |
 |--------------|------------------|---------------------|-----------|-----------------|
 | `GET /infant-cycle-authorizations` | `ciclo_infantil.leer` · `todos` | `state` (`no_iniciada`, `vigente`, `proxima_a_caducar`, `caducada`) | `200` sin paginar | — |
-| `POST /infant-cycle-authorizations` | `ciclo_infantil.actualizar` · `todos` | `reference`, `issuing_body`, `valid_from`, `valid_until` (opcional), `notes` (opcional) | `201` | `422 inf.validation.validity_range_invalid` |
+| `POST /infant-cycle-authorizations` | `ciclo_infantil.actualizar` · `todos` | `reference`, `issuing_body`, `valid_from`, `valid_until` (opcional), `notes` (opcional) | `201` | `422 inf.validation.validity_range_invalid`, `reference_required`, `issuing_body_required`, `valid_from_required`, `valid_until_invalid`, `text_invalid`, `text_too_long` (y `state_invalid` en el filtro del listado) |
 | `GET /infant-cycle-authorizations/{public_id}` | `ciclo_infantil.leer` · `todos` | — | `200` | — |
 | `PATCH /infant-cycle-authorizations/{public_id}` | `ciclo_infantil.actualizar` · `todos` | los mismos campos | `200` | ídem |
 | `DELETE /infant-cycle-authorizations/{public_id}` | `ciclo_infantil.actualizar` · `todos` | — | `204` (borrado lógico) | — |

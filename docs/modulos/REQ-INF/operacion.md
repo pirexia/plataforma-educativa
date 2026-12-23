@@ -57,7 +57,7 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
 
 | Elemento | Cola | Notas |
 |----------|------|-------|
-| Comando `inf:record-daily-ratios` [nombre DERIVADA] | — | Recorre los centros **con `inf` contratado** y encola un *job* por centro. Programado una vez al día después de medianoche en la zona del centro [DERIVADA: «foto» del día que empieza]. Solo anota el día de hoy: un día perdido no se recupera (`OPEN-INF-33`) |
+| Comando `inf:record-daily-ratios` [nombre DERIVADA] | — | Recorre los centros activos **con `inf` contratado** y encola un *job* por centro con la fecha de hoy en su zona. Programado en `routes/console.php` una vez al día a las **03:00 UTC** (madrugada en la península y en Canarias) [DERIVADA]. Solo anota el día de hoy: un día perdido no se recupera (`OPEN-INF-33`). Si un centro falla, se anota y sigue con los demás (el comando termina en error) |
 | *Job* `RecordDailyRatios` (por centro) | `default` (conexión `database`) | Con contexto de tenant (`ADR-033`, skill `aislamiento-tenant`); `tries = 3`; idempotente por el único `(tenant_id, group_id, record_date)` (`RN-INF-09`, `CA-INF-012`): un reintento o una segunda ejecución no duplican (el conflicto se absorbe fila a fila, sin `UPDATE` y sin saltarse la auditoría: la tabla es de solo anexar; `funcional.md §13.2.2`, punto 7). Cuenta matrículas por la interfaz de `alum`. `default` y no `long`: decenas de grupos por centro |
 
 **Planificador no desplegado** (#453): hasta que exista, la tarea no corre sola en ningún servidor (`OPEN-INF-26`, recomendación A). Mientras tanto se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy). La opción C (temporizador de systemd que ejecute el comando en el contenedor) es compatible con «el host solo ejecuta contenedores» (`CLAUDE.md §9`), pero adelanta una decisión de #453 y no se toma aquí.
@@ -67,7 +67,7 @@ Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de 
 ## 5. Métricas y alertas
 
 - Sin métricas propias en `1.18-a` a `-d`.
-- La tarea diaria registra en el *log* estructurado una línea por centro con número de grupos registrados y excedidos (sin datos personales). Un día sin filas en `infant_ratio_records` para un centro con `inf` contratado indica que la tarea no corrió (§6).
+- La tarea diaria registra en el *log* estructurado una línea `inf.ratio_records.daily` por centro (`tenant_id`, `record_date`, `groups_recorded`, `groups_exceeded`; sin datos personales). Repetida el mismo día, `groups_recorded` es 0. Un día sin filas en `infant_ratio_records` para un centro con `inf` contratado indica que la tarea no corrió (§6).
 - Rendimiento: si `infant_daily_log_entries` crece por encima de la estimación de `datos.md §4` (≈220.000 filas por centro y curso, **sin medir**), revisar con la medición de `REQ-SEED` (`1.15b`) antes de particionar. `academic_year_write_guard` añade coste a la inserción en masa (cifras de `CA-ALUM-060`); el registro masivo del parte inserta del orden de 10 × 20 filas por petición, muy por debajo.
 
 ## 6. Problemas conocidos y diagnóstico

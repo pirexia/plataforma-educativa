@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'calificaciones',
         'attendance_marks' => 'marcas de asistencia',
+        'infant_ratio_exception' => 'excepción de ratio de Infantil',
     ],
 ];

@@ -236,8 +236,10 @@ jobs:
       - name: Resolver los nombres de los centros de prueba
         run: echo "127.0.0.1 demo.plataforma.test demo2.plataforma.test panel.plataforma-bo.test" | sudo tee -a /etc/hosts
 
-      - name: Crear la red externa de compose
-        run: docker network create plataforma-net
+      - name: Crear las redes externas de compose
+        run: |
+          docker network create plataforma-net
+          docker network create --internal --subnet 10.89.11.0/24 plataforma-pdf
 
       # PostgreSQL y Redis primero: `composer install` arranca Laravel (artisan package:discover) y sin base de datos puede colgarse
       # (issue #132). Sus puertos publicados (127.0.0.1:5432 y :6379) son los de apps/api/.env.example.

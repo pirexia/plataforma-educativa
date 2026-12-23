@@ -1,0 +1,34 @@
+# Motor de PDF (ADR-078 §3.2; REQ-CORE/servicio-pdf.md §4): WeasyPrint tras un envoltorio HTTP propio. Sin puertos
+# publicados, volúmenes, secretos ni variables de entorno; sin red de salida. Solo lo alcanza worker.service.
+#
+# Endurecimiento (§4.1): usuario sin privilegios (en la imagen), raíz de solo lectura con tmpfs, sin capacidades,
+# sin nuevos privilegios y 512 MB de memoria (el límite exige el controlador `memory` de cgroups delegado al usuario
+# en Podman rootless; sin verificar en el VPS). `--memory` va por PodmanArgs por compatibilidad entre versiones.
+#
+# Sin Notify=healthy: el worker no debe esperar a que este servicio esté sano para arrancar.
+
+[Unit]
+Description=Servicio de renderizado PDF
+After=plataforma-pdf-network.service
+Wants=plataforma-pdf-network.service
+
+[Container]
+Image=ghcr.io/pirexia/plataforma-pdf:__TAG__
+ContainerName=plataforma-pdf
+Network=plataforma-pdf.network
+ReadOnly=true
+Tmpfs=/tmp:size=64m
+NoNewPrivileges=true
+DropCapability=ALL
+PodmanArgs=--memory=512m --memory-swap=512m
+HealthCmd=python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=10s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

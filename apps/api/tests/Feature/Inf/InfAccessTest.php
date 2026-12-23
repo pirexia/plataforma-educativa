@@ -39,6 +39,7 @@ function infRoutes(array $id): array
         ['PATCH', "/infant-ratio-rules/{$id['rule']}", ['max_students_per_group' => 3], $write],
         ['DELETE', "/infant-ratio-rules/{$id['rule']}", [], $write],
         ['GET', "/infant-ratio-status?academic_year={$id['year']}", [], $read],
+        ['GET', "/infant-ratio-records?academic_year={$id['year']}", [], $read],
     ];
 }
 

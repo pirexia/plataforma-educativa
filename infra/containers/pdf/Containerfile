@@ -1,0 +1,35 @@
+# Servicio de PDF (ADR-078 §3.2 y §6.2): WeasyPrint tras un envoltorio HTTP de un solo endpoint. Sin Ghostscript,
+# sin credenciales y sin red de salida (la red interna la pone la orquestación, no la imagen). Sin HEALTHCHECK
+# aquí: podman lo ignora en formato OCI; va en Quadlet (HealthCmd=) y en compose.yaml.
+FROM docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 AS prod
+
+# Pango y HarfBuzz para maquetar y recortar fuentes; Noto Sans (cubre es, en, de y fr) incrustada en los PDF
+# (OPEN-PDF-06). La construcción falla si la licencia deja de ser OFL o si algo arrastra Ghostscript
+# (CVE-2026-106443: ejecución de código por EPS si existe).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        fontconfig fonts-noto-core libharfbuzz-subset0 libpango-1.0-0 libpangoft2-1.0-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && grep -q 'OFL' /usr/share/doc/fonts-noto-core/copyright \
+    && ! command -v gs \
+    && fc-cache -f \
+    && fc-match 'Noto Sans' | grep -q 'Noto Sans'
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.txt
+
+COPY app.py gunicorn.conf.py ./
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
+    XDG_CACHE_HOME=/tmp
+
+# Numérico y sin privilegios: la raíz va de solo lectura en la orquestación, con /tmp en tmpfs.
+USER 10001:10001
+
+EXPOSE 8000
+
+CMD ["gunicorn", "--config", "gunicorn.conf.py", "app:app"]

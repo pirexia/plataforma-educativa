@@ -8,6 +8,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminSession;
 use App\Modules\Backoffice\Domain\PlatformAdminSessionEndReason;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * operacion.md §5.1. Salida de un bloqueo total: el único administrador
@@ -32,16 +33,18 @@ class ResetMfaCommand extends Command
             return self::FAILURE;
         }
 
-        $admin->mfaFactors()->delete();
-        $admin->forceFill(['mfa_enrolled_at' => null])->save();
+        DB::connection('pgsql_platform')->transaction(function () use ($admin, $recorder): void {
+            $admin->mfaFactors()->delete();
+            $admin->forceFill(['mfa_enrolled_at' => null])->save();
 
-        PlatformAdminSession::query()
-            ->where('platform_admin_id', $admin->id)
-            ->whereNull('ended_at')
-            ->get()
-            ->each(fn (PlatformAdminSession $session) => $session->close(PlatformAdminSessionEndReason::MfaRestablecido));
+            PlatformAdminSession::query()
+                ->where('platform_admin_id', $admin->id)
+                ->whereNull('ended_at')
+                ->get()
+                ->each(fn (PlatformAdminSession $session) => $session->close(PlatformAdminSessionEndReason::MfaRestablecido));
 
-        $recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id, reason: 'restablecido desde consola');
+            $recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id, reason: 'restablecido desde consola');
+        });
 
         $this->info("Segundo factor restablecido para {$email}. Debe darlo de alta de nuevo al entrar.");
 
