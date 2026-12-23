@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\Support\CommittedTenantRows;
+use Tests\Support\Seed\AcademicCatalog;
+use Tests\Support\Seed\AcademicPlan;
 use Tests\Support\Seed\BatchRunner;
 use Tests\Support\Seed\Blocks\BlockRegistry;
 use Tests\Support\Seed\Blocks\CentrosBlock;
@@ -597,8 +599,99 @@ test('RN-SEED-36 INV-003: las suscripciones están confirmadas y auditadas antes
     expect(seedCommand(['--resume' => seedLastRun()->public_id, '--sync' => true])[0])->toBe(0);
 
     $platform = DB::connection('pgsql_platform');
-    // El intento fallido y, al reanudar, los tres bloques del centro.
-    expect($seen)->toBe(array_fill(0, 4, $modules))
+    // El intento fallido y, al reanudar, los cuatro bloques del centro.
+    expect($seen)->toBe(array_fill(0, 5, $modules))
         ->and($platform->table('module_subscriptions')->count())->toBe($modules)
         ->and($platform->table('audit_logs')->where('auditable_type', (new ModuleSubscription)->getMorphClass())->where('event', 'created')->count())->toBe($modules);
+});
+
+test('CA-SEED-010 RN-SEED-26: el reparto en grupos suma el alumnado, no pasa del máximo y cada perfil tiene sus etapas', function (): void {
+    expect(array_keys(AcademicCatalog::levels(DemoProfile::Concertado)))->toBe(['INF03', 'PRI', 'ESO'])
+        ->and(AcademicCatalog::levels(DemoProfile::Publico))->toBe(['INF36' => 'publico', 'PRI' => 'publico'])
+        ->and(array_keys(AcademicCatalog::levels(DemoProfile::Privado)))->toBe(['INF36', 'PRI', 'ESO', 'BAC']);
+
+    foreach (DemoProfile::cases() as $profile) {
+        $max = [];
+
+        foreach (array_keys(AcademicCatalog::levels($profile)) as $level) {
+            foreach (AcademicCatalog::courses($level) as $course) {
+                $max[$course['code']] = $course['max'];
+            }
+        }
+
+        // Todo el rango de `RN-SEED-28`: el plan de docencia cabe siempre en el horario sin choques.
+        for ($students = 300; $students <= 1200; $students++) {
+            $groups = AcademicPlan::groups($profile, $students);
+            $perCourse = [];
+
+            foreach ($groups as $group) {
+                expect($group['size'])->toBeGreaterThan(0)->toBeLessThanOrEqual($max[$group['course']]);
+                $perCourse[$group['course']] = ($perCourse[$group['course']] ?? 0) + $group['size'];
+            }
+
+            expect(array_sum($perCourse))->toBe($students)->and(count($perCourse))->toBe(count($max))
+                ->and(max($perCourse) - min($perCourse))->toBeLessThanOrEqual(1);
+
+            if ($students % 25 !== 0) {
+                continue;
+            }
+
+            $teachers = PersonalBlock::staff($students)['docente'];
+            $byTeacher = [];
+            $byGroup = [];
+            $plan = AcademicPlan::teaching($profile, $students, $teachers, $students);
+
+            foreach ($plan as $index => $entry) {
+                expect(array_column($entry['subjects'], 'teacher'))->toContain($entry['tutor']);
+
+                foreach ($entry['subjects'] as $teaching) {
+                    foreach ($teaching['slots'] as $slot) {
+                        $byTeacher[] = "{$teaching['teacher']}-{$slot}";
+                        $byGroup[] = "{$index}-{$slot}";
+                    }
+                }
+            }
+
+            expect($byTeacher)->toBe(array_values(array_unique($byTeacher)))
+                ->and($byGroup)->toBe(array_values(array_unique($byGroup)))
+                ->and(count(array_unique(array_map(fn (string $key): string => explode('-', $key)[0], $byTeacher))))->toBe($teachers);
+        }
+    }
+});
+
+test('CA-SEED-010 CA-SEED-032 CA-SEED-034 RN-SEED-27 INV-001 INV-003: estructura deja grupos, docencia, horario, períodos y escalas, auditados', function (): void {
+    [$code, $output] = seedCommand(['--seed' => '31', '--academic-year' => '2025', '--sync' => true]);
+    expect($output)->not->toContain('estructura.')->and($code)->toBe(0);
+    $platform = DB::connection('pgsql_platform');
+
+    foreach ($platform->table('tenants')->get() as $tenant) {
+        $of = fn (string $table) => $platform->table($table)->where('tenant_id', $tenant->id);
+        $profile = DemoProfile::from($tenant->slug);
+        $students = (int) $platform->table('seed_run_tenants')->where('affected_tenant_id', $tenant->id)->value('student_count');
+        $groups = count(AcademicPlan::groups($profile, $students));
+
+        expect($of('education_levels')->pluck('regime', 'code')->all())->toEqual(AcademicCatalog::levels($profile))
+            ->and($of('groups')->count())->toBe($groups)
+            ->and($of('group_tutors')->count())->toBe($groups)
+            // Cada docente queda con asignaciones.
+            ->and($of('teaching_assignments')->distinct()->count('user_id'))->toBe(PersonalBlock::staff($students)['docente'])
+            ->and($of('teaching_assignments')->count())->toBe($of('group_subjects')->count())
+            ->and($of('timetable_sessions')->count())->toBeGreaterThanOrEqual($groups * 10)
+            ->and($of('academic_periods')->pluck('period_type')->unique()->values()->all())->toBe(['trimestre'])
+            ->and($of('grading_scales')->orderBy('code')->pluck('code')->all())->toBe(['CUAL', 'NUM10']);
+
+        // `CA-SEED-034`: cada alta deja su `created` con actor de consola.
+        foreach (['group' => 'groups', 'teaching_assignment' => 'teaching_assignments', 'timetable_session' => 'timetable_sessions', 'grading_scale' => 'grading_scales'] as $type => $table) {
+            expect($of('audit_logs')->where('auditable_type', $type)->where('event', 'created')->where('actor_type', 'console')->count())
+                ->toBe($of($table)->count());
+        }
+    }
+
+    // `INV-001`: ninguna asignación docente apunta a un usuario o a un grupo de otro centro.
+    $crossed = $platform->table('teaching_assignments as ta')
+        ->join('users as u', 'u.id', '=', 'ta.user_id')
+        ->join('groups as g', 'g.id', '=', 'ta.group_id')
+        ->whereRaw('(u.tenant_id <> ta.tenant_id or g.tenant_id <> ta.tenant_id)')->count();
+
+    expect($crossed)->toBe(0)->and($platform->table('teaching_assignments')->distinct()->count('tenant_id'))->toBe(3);
 });
