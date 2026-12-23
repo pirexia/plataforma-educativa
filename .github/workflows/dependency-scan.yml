@@ -53,3 +53,5 @@ jobs:
       # ADR-098 §2.1: formato de los fragmentos de docs/pendiente/ y prueba del guion que los consolida.
       - run: bash infra/tools/test-consolidar-pendientes.sh
       - run: bash infra/tools/consolidar-pendientes.sh --comprobar
+      # #758, #818: inicialización de Garage (layout ya aplicado o con versiones usadas), con un contenedor de mentira.
+      - run: bash infra/garage/test-init.sh

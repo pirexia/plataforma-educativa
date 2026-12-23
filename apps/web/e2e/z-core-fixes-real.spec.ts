@@ -254,7 +254,7 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
 
     await openAudit(page)
 
-    // La pantalla muestra hoy su texto genérico, no el `detail` del 429 (#945): se exige que avise, no con qué texto.
+    // #945: la pantalla enseña el `detail` del 429 (motivo y espera), no un fallo genérico.
     const rejected = page.waitForResponse(
       (response) =>
         response.url().includes('/audit-logs/exports') && response.request().method() === 'POST',
@@ -263,7 +263,9 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     await page.getByRole('button', { name: 'Exportar' }).click()
 
     expect((await rejected).status()).toBe(429)
-    await expect(page.getByRole('alert')).toContainText(/exportación/)
+    const { detail } = (await (await rejected).json()) as { detail: string }
+    expect(detail).toMatch(/límite/)
+    await expect(page.getByRole('alert')).toContainText(detail)
 
     // Un cubo por exportación: la de usuarios sigue disponible.
     await admin.json('POST', 'users/exports', 202, { format: 'csv' })

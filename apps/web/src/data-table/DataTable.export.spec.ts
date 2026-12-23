@@ -417,6 +417,24 @@ describe('CA-CORE-190: errores de la exportación', () => {
     const alert = wrapper.get('[data-slot="data-table-export-status"] [role="alert"]')
     expect(alert.text()).toBe('Demasiadas filas: acota el rango.')
   })
+
+  it('#945 (RN-CORE-78): 429 en la solicitud muestra el detail del servidor', async () => {
+    const wrapper = mountTable({
+      canExport: true,
+      request: vi.fn().mockRejectedValue(
+        new ApiError('429', 429, {
+          type: 'urn:pge:error:too-many-requests',
+          detail: 'Inténtalo de nuevo en unos 60 minutos.',
+        }),
+      ),
+      status: vi.fn(),
+    })
+    await flushPromises()
+    await click(button('Exportar'))
+
+    const alert = wrapper.get('[data-slot="data-table-export-status"] [role="alert"]')
+    expect(alert.text()).toBe('Inténtalo de nuevo en unos 60 minutos.')
+  })
 })
 
 describe('CA-CORE-191 (RN-CORE-49, issue #128): sin worker de colas', () => {
