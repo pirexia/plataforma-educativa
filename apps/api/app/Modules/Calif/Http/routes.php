@@ -38,4 +38,10 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::get('/group-evaluations/{publicId}/subjects/{subjectPublicId}/components', [ComponentsController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.components.show');
     Route::put('/group-evaluations/{publicId}/subjects/{subjectPublicId}/components', [ComponentsController::class, 'update'])->middleware('permission:calificacion.actualizar')->name('calif.components.update');
     Route::put('/group-evaluations/{publicId}/subjects/{subjectPublicId}/component-grades', [ComponentsController::class, 'updateGrades'])->middleware('permission:calificacion.actualizar')->name('calif.component-grades.update');
+    // api.md §3 (1.16-b T2): transiciones de la evaluación de grupo. Sin `Idempotency-Key`: el reintento es `409` o inocuo.
+    Route::post('/group-evaluations/{publicId}/closure', [GroupEvaluationsController::class, 'close'])->middleware('permission:evaluacion.aprobar')->name('calif.group-evaluations.close');
+    Route::post('/group-evaluations/{publicId}/reopening', [GroupEvaluationsController::class, 'reopen'])->middleware('permission:evaluacion.aprobar')->name('calif.group-evaluations.reopen');
+    Route::post('/group-evaluations/{publicId}/publication', [GroupEvaluationsController::class, 'publish'])->middleware('permission:evaluacion.publicar')->name('calif.group-evaluations.publish');
+    Route::post('/evaluation-periods/{publicId}/publication', [GroupEvaluationsController::class, 'publishPeriod'])->middleware('permission:evaluacion.publicar')->name('calif.evaluation-periods.publish');
+    Route::get('/group-evaluations/{publicId}/transitions', [GroupEvaluationsController::class, 'transitions'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.transitions');
 });

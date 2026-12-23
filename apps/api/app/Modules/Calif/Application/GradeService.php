@@ -337,6 +337,27 @@ final class GradeService
         ];
     }
 
+    /**
+     * Celdas **pendientes** de una evaluación de grupo (`RN-CALIF-23`, funcional.md §14.2 P6): matrícula activa hoy
+     * (fecha del centro) × asignatura del grupo sin nota numérica ni valor de escala; un comentario solo no es una nota.
+     * Como los vetos, cuenta el grupo entero, sin ámbito de actor, y no devuelve filas: quien llama ya ha autorizado el
+     * cierre y retiene `FOR UPDATE` sobre la evaluación.
+     */
+    public function pendingCount(GroupEvaluation $evaluation): int
+    {
+        $groupId = (int) $evaluation->group_id;
+        $enrollmentIds = array_map(static fn (RosterEntry $e): int => $e->enrollmentId, $this->roster->activeEnrollmentsOfGroup($groupId, $this->today()));
+        $subjectIds = array_map(static fn (SubjectSummary $s): int => $s->id, $this->subjects->subjectsOfGroup($groupId));
+        $graded = Grade::query()
+            ->where('group_evaluation_id', $evaluation->id)
+            ->whereIn('enrollment_id', $enrollmentIds)
+            ->whereIn('subject_id', $subjectIds)
+            ->where(fn ($q) => $q->whereNotNull('numeric_value')->orWhereNotNull('scale_value_id'))
+            ->count();
+
+        return count($enrollmentIds) * count($subjectIds) - $graded;
+    }
+
     /** ¿Alcanza el sujeto esta nota por un ámbito de personal (`todos`, `grupo`, `clase`)? Si no, es la familia. */
     private function reachedAsStaff(Grade $grade, GroupEvaluation $evaluation, User $actor, PermissionDecision $decision): bool
     {

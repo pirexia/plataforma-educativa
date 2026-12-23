@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Proceso hijo de `tests/Concurrency/CalifConcurrencyTest.php` (REQ-CALIF, 1.16-a; CA-CALIF-003). No es un test: arranca
+ * Proceso hijo de `tests/Concurrency/CalifConcurrencyTest.php` (REQ-CALIF, 1.16-a y 1.16-b; CA-CALIF-003, -036). No es un test: arranca
  * la aplicación en su propio proceso y conexión, ejecuta UNA operación con el mismo servicio que la API e imprime una
  * línea JSON.
  *
@@ -9,12 +9,16 @@
  *   create-period <levelPublicId> <academicPeriodPublicId>
  *   delete-academic-period <academicPeriodPublicId>
  *   put-grades <groupEvaluationPublicId> <subjectPublicId> <value> <enrollmentPublicId…>
+ *   put-component-grades <groupEvaluationPublicId> <subjectPublicId> <componentPublicId> <value> <enrollmentPublicId>
+ *   close <groupEvaluationPublicId>   (con `confirm_missing`)
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\AcademicPeriodService;
+use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
+use App\Modules\Calif\Application\GroupEvaluationTransitionService;
 use App\Support\Api\ApiException;
 use App\Support\Authorization\PermissionResolver;
 use App\Support\Tenancy\TenantContext;
@@ -65,6 +69,20 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
                     $actor,
                     $decision,
                 );
+            })(),
+            'put-component-grades' => (static function () use ($args, $actor): void {
+                $decision = app(PermissionResolver::class)->decide($actor, 'calificacion.actualizar');
+                app(ComponentService::class)->writeGrades(
+                    app(GradeService::class)->writableClass($args[0], $args[1], $actor, $decision),
+                    [['component' => $args[2], 'enrollment' => $args[4], 'value' => $args[3]]],
+                    $actor,
+                    $decision,
+                );
+            })(),
+            'close' => (static function () use ($args, $actor): void {
+                $service = app(GroupEvaluationTransitionService::class);
+                $decision = app(PermissionResolver::class)->decide($actor, 'evaluacion.aprobar');
+                $service->close($service->actionable($args[0], $actor, $decision), true, $actor);
             })(),
         };
 

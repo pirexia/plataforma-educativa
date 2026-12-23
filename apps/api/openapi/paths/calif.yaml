@@ -446,3 +446,132 @@ paths:
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/group-evaluations/{publicId}/closure:
+    post:
+      operationId: closeGroupEvaluation
+      summary: Cierra la evaluación de un grupo
+      description: >
+        Permiso `evaluacion.aprobar` (`todos`, `grupo`; con `grupo`, solo grupos tutorizados, RN-CALIF-09). `409 calif.conflict.missing_grades` (`params.missing`) sin `confirm_missing`, `already_closed`, curso cerrado. RN-CALIF-23.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifClosure' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluationDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/group-evaluations/{publicId}/reopening:
+    post:
+      operationId: reopenGroupEvaluation
+      summary: Reabre una evaluación cerrada
+      description: >
+        Permiso `evaluacion.aprobar` (como el cierre). Retira la publicación si la había. `409 calif.conflict.not_closed`, curso cerrado. RN-CALIF-25.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifReopening' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluationDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/group-evaluations/{publicId}/publication:
+    post:
+      operationId: publishGroupEvaluation
+      summary: Publica la evaluación de un grupo
+      description: >
+        Permiso `evaluacion.publicar` (`todos`). Publicar una ya publicada es `200` sin escribir. `409 calif.conflict.not_closed`, curso cerrado. RN-CALIF-24.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifGroupEvaluationDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/evaluation-periods/{publicId}/publication:
+    post:
+      operationId: publishEvaluationPeriod
+      summary: Publica en bloque las evaluaciones cerradas de un período
+      description: >
+        Permiso `evaluacion.publicar` (`todos`). Publica las cerradas sin publicar; las abiertas solo se cuentan. `409` curso cerrado. RN-CALIF-24.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifPeriodPublication' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/group-evaluations/{publicId}/transitions:
+    get:
+      operationId: listGroupEvaluationTransitions
+      summary: Registro de cierres, reaperturas y publicaciones
+      description: >
+        Permiso `evaluacion.leer` (`todos`, `grupo`, `clase`). `reason` y `actor` solo para quien puede reabrir esa evaluación. Orden `-occurred_at`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: sort, in: query, schema: { type: string, enum: ['-occurred_at'] } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifTransition' } }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }

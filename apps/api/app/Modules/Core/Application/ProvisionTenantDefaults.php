@@ -404,23 +404,23 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     ];
 
     /**
-     * REQ-CALIF/permisos.md §4 (1.16-a, `OPEN-CALIF-05`, `CA-CALIF-025`): concesiones de ámbito `todos` de la entrega
-     * `1.16-a`. `evaluacion.aprobar` y `.publicar` son de `1.16-b` y `boletin.*` de `1.17`: se añaden con sus permisos.
+     * REQ-CALIF/permisos.md §4 (1.16-a y 1.16-b, `OPEN-CALIF-05`, `CA-CALIF-025`): concesiones de ámbito `todos`.
+     * `boletin.*` es de `1.17`: se añade con sus permisos.
      * `docente` solo tiene `todos` sobre la configuración de la evaluación; sobre `calificacion`, `clase` (`ADR-063 §5.4`).
      * La lee también `GrantCalifPermissionsCommand`.
      *
      * @var array<string, list<string>>
      */
     public const CALIF_PERMISSION_GRANTS = [
-        'administrador_centro' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'calificacion.leer', 'calificacion.actualizar'],
-        'direccion' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'calificacion.leer'],
+        'administrador_centro' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'evaluacion.aprobar', 'evaluacion.publicar', 'calificacion.leer', 'calificacion.actualizar'],
+        'direccion' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'evaluacion.aprobar', 'evaluacion.publicar', 'calificacion.leer'],
         'secretaria' => ['configuracion_evaluacion.leer', 'evaluacion.leer', 'calificacion.leer'],
         'docente' => ['configuracion_evaluacion.leer'],
     ];
 
-    /** permisos.md §4: `tutor_grupo` lee las evaluaciones y calificaciones de sus grupos. @var array<string, list<string>> */
+    /** permisos.md §4: `tutor_grupo` lee las evaluaciones y calificaciones de sus grupos, y cierra y reabre las de los que tutoriza (`RN-CALIF-09`). @var array<string, list<string>> */
     public const CALIF_PERMISSION_GRUPO_GRANTS = [
-        'tutor_grupo' => ['evaluacion.leer', 'calificacion.leer'],
+        'tutor_grupo' => ['evaluacion.leer', 'evaluacion.aprobar', 'calificacion.leer'],
     ];
 
     /** permisos.md §4: `docente` ve las evaluaciones de grupo de sus clases, y las lee y califica. @var array<string, list<string>> */

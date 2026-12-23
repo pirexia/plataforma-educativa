@@ -141,7 +141,7 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` salvo estos, que **aún no existen** y llegan con su entrega: `1.16-b` (T2), `already_closed`, `not_closed`, `missing_grades`, `unpublished_evaluations` y `reason_required` (los de elementos existen desde T1, con `components_required`, `name_invalid` y `weight_invalid`); `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
 
 | Estado | Códigos |
 |--------|---------|

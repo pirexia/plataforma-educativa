@@ -12,12 +12,18 @@ return [
         ],
     ],
     'conflict' => [
+        'already_closed' => 'The evaluation is already closed.',
+        'not_closed' => 'The evaluation is not closed.',
+        'missing_grades' => ':missing grades are missing. Confirm the closure to continue.',
+        'unpublished_evaluations' => 'There are group evaluations not yet closed or published (open: :open; closed but unpublished: :unpublished).',
         'evaluation_closed' => 'The assessment is closed and grades cannot be changed.',
         'has_dependents' => 'It cannot be deleted: the assessment period has group assessments.',
         'scale_not_assigned' => 'The stage has no grading scale assigned.',
         'scale_in_use' => 'It cannot be changed or deleted: grades have already been given with this scale.',
     ],
     'validation' => [
+        'reason_required' => 'Enter the reason for reopening.',
+        'reason_invalid' => 'The reason must be text between 1 and 500 characters.',
         'subject_not_in_group' => 'The group does not take this subject.',
         'enrollment_not_in_group' => 'The enrolment is not active in this group.',
         'duplicate_enrollment' => 'The enrolment appears more than once.',

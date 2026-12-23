@@ -12,12 +12,18 @@ return [
         ],
     ],
     'conflict' => [
+        'already_closed' => 'La evaluación ya está cerrada.',
+        'not_closed' => 'La evaluación no está cerrada.',
+        'missing_grades' => 'Faltan :missing calificaciones. Confirma el cierre para continuar.',
+        'unpublished_evaluations' => 'Hay evaluaciones de grupo sin cerrar o sin publicar (abiertas: :open; cerradas sin publicar: :unpublished).',
         'evaluation_closed' => 'La evaluación está cerrada y no admite cambios en las calificaciones.',
         'has_dependents' => 'No se puede borrar: el período de evaluación tiene evaluaciones de grupo.',
         'scale_not_assigned' => 'La etapa no tiene una escala de calificación asignada.',
         'scale_in_use' => 'No se puede cambiar ni borrar: ya hay calificaciones puestas con esta escala.',
     ],
     'validation' => [
+        'reason_required' => 'Indica el motivo de la reapertura.',
+        'reason_invalid' => 'El motivo debe ser texto de entre 1 y 500 caracteres.',
         'subject_not_in_group' => 'El grupo no cursa esta asignatura.',
         'enrollment_not_in_group' => 'La matrícula no está activa en este grupo.',
         'duplicate_enrollment' => 'La matrícula aparece más de una vez.',

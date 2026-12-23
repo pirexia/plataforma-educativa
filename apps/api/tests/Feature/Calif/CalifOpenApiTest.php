@@ -86,5 +86,5 @@ test('REQ-CALIF-001 api.md §1: toda referencia $ref de calif.yaml resuelve, cad
         }
     }
 
-    expect($ids)->toHaveCount(18)->and(array_unique($ids))->toHaveCount(18);
+    expect($ids)->toHaveCount(23)->and(array_unique($ids))->toHaveCount(23);
 });

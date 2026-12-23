@@ -15,6 +15,7 @@ use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
+use App\Modules\Curso\Domain\AcademicYearClosureRegistry;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -75,6 +76,9 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
 
         // RN-CALIF-29: veto de anulación de matrícula con calificaciones vivas, en el registro único de `alum`.
         $this->app->make(EnrollmentVetoRegistry::class)->register(new GradeEnrollmentVeto);
+
+        // RN-CALIF-28: no se cierra un curso académico con evaluaciones de grupo sin publicar.
+        $this->app->make(AcademicYearClosureRegistry::class)->register(new UnpublishedEvaluationsClosureCheck);
     }
 
     public function moduleDescriptor(): array
@@ -90,7 +94,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
 
     public function declaredPermissions(): array
     {
-        // permisos.md §2, entrega `1.16-a` (`evaluacion.aprobar` y `.publicar` son de `1.16-b`). Ámbitos explícitos
+        // permisos.md §2, entregas `1.16-a` y `1.16-b` (`evaluacion.aprobar` y `.publicar`). Ámbitos explícitos
         // (`ADR-044 §4.1`); ninguno es de categoría especial.
         $catalog = [
             'configuracion_evaluacion' => [
@@ -102,6 +106,8 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'evaluacion' => [
                 'leer' => ['todos', 'grupo', 'clase'],
                 'crear' => ['todos'],
+                'aprobar' => ['todos', 'grupo'],
+                'publicar' => ['todos'],
             ],
             'calificacion' => [
                 'leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],

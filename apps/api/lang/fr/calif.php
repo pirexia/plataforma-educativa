@@ -12,12 +12,18 @@ return [
         ],
     ],
     'conflict' => [
+        'already_closed' => 'L\'évaluation est déjà clôturée.',
+        'not_closed' => 'L\'évaluation n\'est pas clôturée.',
+        'missing_grades' => 'Il manque :missing notes. Confirmez la clôture pour continuer.',
+        'unpublished_evaluations' => 'Des évaluations de groupe ne sont pas encore clôturées ou publiées (ouvertes : :open ; clôturées non publiées : :unpublished).',
         'evaluation_closed' => 'L’évaluation est close : les notes ne peuvent plus être modifiées.',
         'has_dependents' => 'Suppression impossible : la période d’évaluation comporte des évaluations de groupe.',
         'scale_not_assigned' => 'Aucun barème de notation n’est attribué au cycle.',
         'scale_in_use' => 'Modification ou suppression impossible : des notes ont déjà été attribuées avec ce barème.',
     ],
     'validation' => [
+        'reason_required' => 'Indiquez le motif de la réouverture.',
+        'reason_invalid' => 'Le motif doit être un texte de 1 à 500 caractères.',
         'subject_not_in_group' => 'Le groupe ne suit pas cette matière.',
         'enrollment_not_in_group' => 'L’inscription n’est pas active dans ce groupe.',
         'duplicate_enrollment' => 'L’inscription figure plusieurs fois.',

@@ -19,6 +19,7 @@ use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
+use App\Modules\Calif\Application\GroupEvaluationTransitionService;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
@@ -198,6 +199,10 @@ function scopedResourceMap(): array
                 'Modules/Calif/Infrastructure/GroupEvaluationStructureDeletionVeto.php',
                 // 1.16-a T3a: apertura de evaluaciones de grupo (y el recuento del borrado de su período, `RN-CALIF-13`).
                 'Modules/Calif/Application/GroupEvaluationService.php',
+                // 1.16-b T2 (ampliación del mapa aprobada, funcional.md §14.3): transiciones y validación de cierre del curso
+                // (esta cuenta el centro entero, sin actor, como un veto).
+                'Modules/Calif/Application/GroupEvaluationTransitionService.php',
+                'Modules/Calif/Infrastructure/UnpublishedEvaluationsClosureCheck.php',
             ],
         ],
         'calificacion' => [
@@ -353,6 +358,10 @@ arch('AR-10 CA-056-11 RN-CALIF-20: el servicio de evaluaciones de grupo usa Scop
     ->expect(GroupEvaluationService::class)
     ->toUse(ScopedQuery::class);
 
+arch('AR-10 CA-056-11 CA-CALIF-044: el servicio de transiciones de evaluaciones usa ScopedQuery')
+    ->expect(GroupEvaluationTransitionService::class)
+    ->toUse(ScopedQuery::class);
+
 arch('AR-10 CA-056-11 RN-CALIF-35: el servicio de calificaciones usa ScopedQuery')
     ->expect(GradeService::class)
     ->toUse(ScopedQuery::class);
@@ -375,6 +384,7 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and($toPath(AttendanceReportService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
         ->and($toPath(AttendanceAlertService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
         ->and($toPath(GroupEvaluationService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
+        ->and($toPath(GroupEvaluationTransitionService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
         ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
         ->and($toPath(ComponentService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
 });

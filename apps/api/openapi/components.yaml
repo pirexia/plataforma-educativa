@@ -3394,6 +3394,32 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
+    CalifClosure:
+      type: object
+      description: 'REQ-CALIF/api.md §3 (1.16-b).'
+      properties:
+        confirm_missing: { type: boolean, description: 'Confirma el cierre con calificaciones pendientes.' }
+    CalifReopening:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    CalifPeriodPublication:
+      type: object
+      required: [published, already_published, still_open]
+      properties:
+        published: { type: integer }
+        already_published: { type: integer }
+        still_open: { type: integer }
+    CalifTransition:
+      type: object
+      required: [kind, occurred_at, missing_grades]
+      properties:
+        kind: { type: string, enum: [cierre, reapertura, publicacion, retirada_publicacion] }
+        occurred_at: { type: string, format: date-time }
+        missing_grades: { type: [integer, 'null'] }
+        reason: { type: [string, 'null'], description: 'Solo para quien puede reabrir la evaluación.' }
+        actor: { type: string, description: 'Nombre; solo para quien puede reabrir la evaluación.' }
     CalifGroupEvaluationsOpen:
       type: object
       description: 'Exactamente uno: `groups` o `all: true`.'
