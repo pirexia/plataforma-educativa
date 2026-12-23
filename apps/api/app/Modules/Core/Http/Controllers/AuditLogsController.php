@@ -88,7 +88,7 @@ class AuditLogsController extends Controller
         $validated = $request->validate([
             ...IndexAuditLogsRequest::filterRules(),
             'actor_type' => ['sometimes', 'array'],
-            'actor_type.*' => ['string', Rule::in(AuditCatalog::ACTOR_TYPES)],
+            'actor_type.*' => ['required', 'string', Rule::in(AuditCatalog::ACTOR_TYPES)],
             'module' => ['sometimes', 'array'],
             'module.*' => ['string'],
             'format' => ['required', 'in:csv,pdf'],
