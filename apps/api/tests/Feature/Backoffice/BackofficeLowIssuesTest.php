@@ -128,3 +128,23 @@ test('REQ-BO-004 (#1010): «hasta» con una fecha sola incluye ese día entero',
     $this->getJson("{$this->base}/metrics/platform?occurred_at_from=2026-03-10&occurred_at_to=2026-03-10")
         ->assertOk()->assertJsonPath('created', 1)->assertJsonPath('period.to', '2026-03-10');
 });
+
+test('REQ-BO-007 (#984): bo:reset-mfa también deja sesion.cerrada', function (): void {
+    [$admin] = boCreateEnrolledAdmin();
+    PlatformAdminSession::create([
+        'platform_admin_id' => $admin->id, 'session_id' => null, 'ip_address' => '127.0.0.1',
+        'user_agent' => 'pest', 'started_at' => now(), 'last_seen_at' => now(),
+    ]);
+
+    $this->artisan('bo:reset-mfa', ['email' => $admin->email])->assertSuccessful();
+
+    expect(AdminActionLog::query()->where('action', AdminActionLogAction::SesionCerrada->value)
+        ->where('subject_public_id', $admin->public_id)->count())->toBe(1);
+});
+
+test('REQ-BO-007 (#1010): un «hasta» mal formado en el registro de acciones es un 422', function (string $query): void {
+    [$actor] = boCreateEnrolledAdmin();
+    $this->actingAs($actor, 'platform');
+
+    $this->getJson("{$this->base}/admin-action-logs?{$query}")->assertStatus(422);
+})->with(['occurred_at_to[]=x', 'occurred_at_to=2026-02-30']);

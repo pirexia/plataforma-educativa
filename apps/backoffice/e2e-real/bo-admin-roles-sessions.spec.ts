@@ -44,9 +44,13 @@ test('#984 (REQ-BO-007): retirar un rol expulsa la sesión abierta y queda audit
     expect((await api(targetPage, 'GET', '/me')).status).toBe(401)
 
     const log = (await api(page, 'GET', '/admin-action-logs?action=sesion.cerrada')).body as {
-      data: { subject_public_id: string }[]
+      data: { subject_public_id: string; context: { end_reason?: string } | null }[]
     }
-    expect(log.data.map((entry) => entry.subject_public_id)).toContain(found.public_id)
+    expect(
+      log.data
+        .filter((entry) => entry.context?.end_reason === 'revocada_admin')
+        .map((entry) => entry.subject_public_id),
+    ).toContain(found.public_id)
   } finally {
     await api(page, 'PUT', rolesPath, { roles: found.roles, reason: 'Reposición de E2E' })
     await other.close()
