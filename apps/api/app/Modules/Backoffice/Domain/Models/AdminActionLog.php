@@ -26,6 +26,46 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AdminActionLog extends Model
 {
+    /** Issue #968: `context.error` es un código estable, nunca el mensaje de la excepción. */
+    public const string PROVISIONING_FAILED = 'provisioning_failed';
+
+    public const string ROLLOUT_FAILED = 'rollout_failed';
+
+    private const string REDACTED = 'redacted';
+
+    private const array SAFE_ERRORS = [self::PROVISIONING_FAILED, self::ROLLOUT_FAILED, DualAuthorization::EXECUTION_FAILED];
+
+    /**
+     * La tabla es inmutable: las filas anteriores a #953 y #968 conservan el
+     * mensaje en crudo (SQL y valores), así que se redacta al leerlas.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function publicContext(): ?array
+    {
+        $context = $this->context;
+
+        if ($context === null) {
+            return null;
+        }
+
+        $redact = static function (array $entry): array {
+            if (isset($entry['error']) && ! in_array($entry['error'], self::SAFE_ERRORS, true)) {
+                $entry['error'] = self::REDACTED;
+            }
+
+            return $entry;
+        };
+
+        $context = $redact($context);
+
+        if (is_array($context['failed'] ?? null)) {
+            $context['failed'] = array_map($redact, $context['failed']);
+        }
+
+        return $context;
+    }
+
     public $timestamps = false;
 
     protected $connection = 'pgsql_platform';
