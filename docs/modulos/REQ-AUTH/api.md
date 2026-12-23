@@ -631,7 +631,7 @@ Dos eventos nuevos publicados, `SessionRevoked` y `NewDeviceDetected` (`funciona
 
 **Por qué un `type` propio y no `forbidden`.** El cliente tiene que distinguir «no tienes permiso para esto» de «completa tu alta de MFA y vuelve», que son dos pantallas distintas. Es el mismo argumento con el que `ADR-038 §6.2` separó `module-disabled` de `forbidden` compartiendo estado, y con el que §1.1 separó `account-locked`.
 
-**Sin miembros de extensión**: el cuerpo es el de cualquier error de `ADR-038` (no lleva `grace_deadline_at` ni la ruta del muro). La SPA conoce la ruta del muro por el `type` y lee el plazo de `GET /me` (`ADR-067 §5.5`, issue #486).
+**Sin miembros de extensión**: el cuerpo es el de cualquier error de `ADR-038` (no lleva `grace_deadline_at` ni la ruta del muro). La SPA conoce la ruta del muro por el `type` y lee el plazo de `GET /auth/mfa` (`ADR-067 §5.5`, issue #486).
 
 **Qué se reutiliza y no se inventa**: `urn:pge:error:gone` (410) para desafío y alta inexistentes, caducados, consumidos o de otra sesión; `urn:pge:error:conflict` (409) para la desactivación de un factor exigido; `urn:pge:error:validation` (422) para código incorrecto, contraseña actual incorrecta y método no admitido por el tenant.
 
