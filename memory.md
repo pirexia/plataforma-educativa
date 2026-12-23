@@ -21,6 +21,129 @@
 
 ## Trabajo en curso
 
+**Especificaciones de los próximos pasos: APROBADAS por el usuario el 2026-12-23 (PR 983), solo documentación.** `1.15b` (`REQ-SEED` §16-§17, cuatro entregas), `1.19a-1`/`-2` (`REQ-COM` §12, con la excepción de `AR-06` aprobada), paso `P` (`REQ-CORE/servicio-pdf.md`) y `1.17-a` (`REQ-CALIF/boletines-1.17.md`, tras `1.16-b` y `P`). Siguiente: implementar, empezando por `1.19a-1`, `P` T1 o `1.15b-a`. Detectado y no corregido: `CLAUDE.md §1` habla de tres jobs de E2E real y el workflow tiene cuatro (`backoffice`); `1.19b`/`1.19c` necesitan su propia revisión de vigencia.
+
+**Especificación de `1.16-c` APROBADA (2026-12-23).** `competencias-1.16-c.md`: opción A en `OPEN-CALIF-36` a `-45`. Sin implementar. Siguiente paso: `1.16-c1` T1 (tres tablas, vetos y cambio en `acad`); `-c2` depende de `-c1` T2.
+
+**Paso P (servicio de PDF), tramos T1 a T3 implementados (2026-12-23).** Verificado en `4e5e544` (ficheros afectados): conformidad 129/129 contra el servicio real, `Feature/Support/Pdf` y `Architecture` 287/287, `pint` y `composer analyse` limpios. En `04de309`: suite completa (2967 pasan; 75 de SSO fallaron por no estar la API en `:8000` y sus 8 clases pasan 87/87 con ella; `Concurrency` 98 y 1 saltado) y revisiones de seguridad y documentación en Sonnet (sin Codex), sin Críticos ni Altos (#1021 corregido). El E2E real completo lo pasa el CI del PR; en local no se repitió. Sin verificar: Podman, Quadlet, VPS, los jobs en GitHub Actions, la partición de palabras en alemán (`ADR-078 §7.3`, sin CA) y el lector de pantalla (antes de cerrar `1.17`). *Issues*: #1000 (E2E con cookie y CSRF no viable en `P`, se cierra con `CA-CALIF-064`), #999, #1009.
+
+**T2 (hecho):** `App\Support\Pdf`, `config/pdf.php`, `tests/PdfConformance` y job `pdf-conformance`, `pdf-pila-real` (`npm run test:e2e:real:pdf`, clave `pdf-pila-real` en el grupo `resto`). CA-PDF-003 a -011 en verde.
+
+**Roturas demostradas en T2:** URL externa permitida en `app.py` (5 fallos, incluido el canario); imagen sin Noto (falla la prueba de fuente; el `Containerfile` real ya no construiría); `worker` sin `plataforma-pdf`, `api` dentro de ella, red sin `internal` y título escrito en el registro (cada una hace fallar `pdf-pila-real`).
+
+**T3:** hoja y *layout* base, plantilla de referencia solo en pruebas, PDF/UA-1 y PDF/A-3a validados con veraPDF sin tocar `app.py`. Roturas demostradas: sin título ni idioma, sin variante ni etiquetas, sin `VERAPDF_IMAGE`, sin paginación y `{!!` en el *layout*.
+
+**T1:** medición §6 cumplida (1.200 boletines en 3,6 min, máximo 0,37 s, pico 186 MiB); red comprobada con Docker. Revisiones de T1 sin Críticos ni Altos (#990-#994 corregidos en `d6b9787`).
+
+**Issues lote F (2026-12-23, rama `claude/project-thread-qroxvw`)**: #269, #486, #254, #277, #675, #757, #854, #953, #954, #961. Abierto por la revisión: #968 (mensajes de excepción en `admin_action_logs` de los jobs de backoffice).
+
+- Probado en la nube: E2E real `test:e2e:real` completo (52 en verde), Pest `tests/Feature/Backoffice` y exportación (ficheros afectados, no la suite completa), Vitest afectados, Pint, Larastan, build y lint de web y backoffice. No se han ejecutado `test:e2e:real:prl`/`:alum` ni el E2E del backoffice (los corre el CI).
+- Sin E2E propio: #254, #277 y #757 (solo Vitest), #269 y #953/#954/#961 (solo Pest; la concurrencia se simula). La aserción nueva de #675 en `core-public-locale-real` no se ha visto fallar con la función rota.
+
+**Issues lote E (2026-12-23, rama `claude/project-thread-7w90f4`)**: #319, #333, #753; #348 y #785 cerrados como ya cubiertos.
+
+- Probado en la nube: `AuditLogsEndpointsTest` (ficheros afectados, no la suite completa de Pest), `SessionsView.spec.ts`, Pint, Larastan del controlador, E2E real `test:e2e:real:inf` 5/5. Los tests de #319 y #333 fallan sin su arreglo.
+- Sin E2E propio: #319 es solo de API (Pest por HTTP) y #333 necesita dos revocaciones solapadas, que se prueban con Vitest.
+- El punto 1 de #319 (módulo desconocido da `200` vacío) es intencionado (`CA-CORE-245`) y no se cambia.
+- Pendiente: #961, #954, #953 (esperan a 1.6f-b, PR 964).
+
+**Issues lote D (2026-12-23, rama `claude/project-thread-7w90f4`)**: #950/#960, #817, #305, #304, #945, #758, #818.
+
+- Probado en la nube: E2E real `test:e2e:real` suite `core` 33/33 y backoffice 11/11 (antes de retocar formato); Vitest web y backoffice; Garage local. No se han ejecutado Pest (no hay cambios PHP) ni las suites `prl`, `alum` y resto de `test:e2e:real` (las corre el CI).
+- Los E2E de #817, #945 y #950 se han visto fallar sin su arreglo. #305 y #304 solo tienen Vitest: un `403` en `GET /me` o un `401` en una recarga no se pueden provocar contra la API real sin simular la respuesta.
+- Causa de #758/#818: `garage layout show | grep -q` con `pipefail` (SIGPIPE).
+- Pendiente de esta zona: #961, #954 y #953 (backoffice API), a la espera de que se mezcle 1.6f-b.
+
+**Lote de issues pequeños (2026-12-23, rama `claude/project-thread-n15s70`)**: #935, #914, #592, #919, #913, #852, #782 y #581. Queda como Bajo que un `5xx` posterior al commit en `POST /students` permite duplicar al reintentar, y que el `503` de marca no registra la causa.
+
+**2026-12-23 · Issues del backoffice (#968, #984, #1010, #1011).** Hecho en la rama del hilo de issues. Verificado en la nube: `tests/Feature/Backoffice` 251/251 tras la revisión, E2E real del backoffice 22/22 (y los dos nuevos fallan sin el arreglo), Pint y Larastan limpios. #968 y #1011 no tienen caso negativo por API (exigen forzar un fallo o tocar la base): los cubre Pest por HTTP. Sin Codex en la nube. Siguiente: #1006 (E2E de `alum`).
+
+**Issues #977-#980 (2026-12-23, rama `claude/project-thread-qroxvw`)**: corregidos con tests. Siguiente: #974 (mostrar el centro en la aprobación y atar la solicitud a su baja; toca `apps/backoffice`).
+
+**Issue #974 (2026-12-23, rama `claude/project-thread-qroxvw`)**: corregido con test, Vitest y E2E real. Con esto quedan cerrados los hallazgos #969-#980 de la auditoría. Abiertos de este hilo: #968, #984, #1006.
+
+**Issues #973, #975 y #976 (2026-12-23, rama `claude/project-thread-qroxvw`)**: corregidos con tests (concurrencia real para #975/#976). Siguiente: #971, decidido por Andres el 23-12 (opción A: quien crea o restablece una cuenta no es segunda persona respecto a ella, y una cuenta nueva no aprueba hasta pasado un plazo; las 72 h eran un ejemplo).
+
+**Issue #971 (doble autorización, 2026-12-23)**: rama `claude/project-thread-qroxvw`.
+
+Decisión de Andres: opción A. Implementada en `ApproverIndependence` (RN-BO-112/113), sin migración (sale de `admin_action_logs`).
+Elecciones del hilo, a confirmar con Andres: vínculo transitivo; las acciones de consola no atan ni hacen esperar; 72 h configurables.
+Límite conocido: quien crea dos cuentas puede pedir con una y aprobar con otra pasada la espera.
+
+E2E real: `bo-tenant-delete-dual-auth.spec.ts` (cuenta `derivado`), pasa con el arreglo y falla sin él.
+Hallazgos Bajos sin cambiar: no queda rastro de un intento de aprobación rechazado; límite de dos cuentas de un mismo creador (documentado).
+
+**Issues #969 y #970 (2026-12-23, Altos de la auditoría, rama `claude/project-thread-qroxvw`)**: corregidos junto con #972, con `PlatformAdminRevocationTest` (6 tests, fallan sin el arreglo). Siguiente: #975, #976 y el resto de #973 (suspender, eliminar y restablecer MFA ya van en transacción). Abierto #984. #971 espera decisión de Andres.
+
+- Sin test de concurrencia para dos bajas cruzadas de superadministradores ni E2E de navegador (prueba HTTP real en Pest).
+
+**#955, esperas del CI (`ADR-098`, 2026-12-23, rama `claude/project-thread-ticvg4`)**: fragmentos por PR, salto de CI en PR de documentación, cancelación y caché de imagen. Sin medir el ahorro: revisar hacia el 2026-12-30 (cola por job, conflictos) y entonces decidir #956 (partir suites largas).
+
+**E2E de arreglos del 22 y 23-12 (2026-12-23, rama `claude/project-thread-4p2345`)**: añadidos para #969, #970, #972, #319, #333 y #277 (solo `rel`; la preferencia de columnas compartida entre usuarios está aceptada en `PRIVACY.md`). Cada uno se vio fallar con su función rota. Suites backoffice 25/25 y web `core` 33/33 en la nube.
+
+- Sin E2E, con Pest, Vitest o sin prueba posible contra la API real: #254, #269, #304, #305, #592, #612, #757, #935, #953, #954, #961, #973, #975, #976; #867 no es provocable (las escrituras de `familia` solo admiten ámbito `todos`); #486 solo cambió documentación; #977 a #980 (PR #1007) son de concurrencia, siembra y comandos de consola.
+- Pendiente posible: #913 (nombre de la causa al vetar un borrado) pediría un E2E de navegador en `alum` o `inf`.
+- Sustituye, para #319, #333 y #277, a lo dicho en las notas de los lotes E y F («sin E2E propio», «solo Vitest»).
+
+**Auditoría de seguridad de lo mezclado (2026-12-23).** Alcance: calificaciones 1.16-a, Infantil 1.18-a1 y backoffice 1.6f-a/b sobre `develop` 02c1632. Issues #969-#980; Altos #969 y #970 (confirmados ejecutando), a corregir antes de promocionar el backoffice a `staging`. #971 necesita decisión del usuario. No revisado: frontend de calif e inf, métricas, flags y salud del backoffice, dependencias.
+
+**2026-12-23 · `1.6f-d` (flags y administración de plataforma), nota viva.** Rama `claude/project-thread-139w35`.
+
+- **Implementado**: P-50 a P-53 (`/flags`, `/flags/:key`, `/centros/:id/flags`) y P-60 a P-62 (`/administradores`, `/lista-blanca`, `/registro`), con correcciones `422` de la API. E2E `bo-flags`, `bo-admins-ip`, `bo-audit-log`; `e2e-real-esperados.json` 25.
+- **Verificado**: suite completa Pest 2971 + 92 de concurrencia (39 omitidas) antes de las revisiones; después, 24/24 de los dos ficheros afectados por #1028. Vitest 132/132. E2E real del backoffice: 24/25 en la pasada completa y 2/2 (`bo-audit-log`, `bo-flags`) tras corregir que el primero dejaba apagado un *flag* del segundo; la pasada completa (26 tests tras unir #1020) la confirma el CI. Tras unir develop: Pest Backoffice y Architecture 539/539, Vitest 132/132.
+- **Sabotajes**: `bo-flags` falla enviando solo una regla o pidiendo reautenticación al apagar; `bo-admins-ip` y `bo-audit-log` fallan con la función rota (commit `fcda485`).
+- **Issues**: #1028 (registro sin actor/centro dados de baja) corregido aquí; abiertos #1029 y #1030 (Bajos). Sin Codex: `security-reviewer` y `doc-reviewer` en Sonnet.
+- **Hallazgos de API del tramo 1** ((1) ya corregido; (2) y (3) en #1030): (1) una regla `percentage` sin `percentage` o `role` sin `role_code` no se valida antes del `CHECK` (leído en código, probable `500`; la SPA la frena en cliente); (2) `GET /feature-flags` ignora `sort` y `q` solo busca en `key` (`api.md §3.3` dice orden y textos); (3) `impact` de `PUT .../rules` devuelve listas `newly_*`, `api.md §2.11.1` dice recuentos; (4) ninguna respuesta informa de `early_adopter_since` de un centro.
+
+**`1.6f-c` implementada (dos tramos) en `claude/project-thread-n90pgo`, sin push** (2026-12-23). Verificado tras el tramo 2: Vitest 99/99, `vue-tsc`, ESLint, `lint:i18n`, `sync-ui --check` y Prettier en verde; Pest `PlatformE2eSeedTest` + `TenantHealthAndMetricsTest` 41/41, Pint y Larastan limpios; E2E real del backoffice 21/21 (local, imagen de producción), sabotajes de §5.2 detectados (tramo 1: `cascade: true`, `202` como aplicado; tramo 2: `0` en bloque ausente, `closed + deleted`). No cubierto por E2E: marca de incoherencia de módulos (solo Vitest), incidencia de plataforma presente (solo Vitest). **Falta**: revisiones (Codex, `security-reviewer`, `doc-precheck`/`doc-reviewer`) y PR. Accesibilidad sin herramienta automática (#932).
+
+Verificado en `b02d0b8` (ficheros afectados). Revisiones `security-reviewer` y `doc-reviewer` (Sonnet, sin Codex) hechas: 4 Medios y Bajos de documentación corregidos, 1 Baja de selección corregida; la otra Baja (409 pegado a la clave en la masiva) no aplica porque el envío masivo no emite ningún 409 de dominio.
+
+Verificación final tras unir develop (2026-12-23): suite completa Pest (2777 + 87 de concurrencia, 31 omitidas) y E2E real del backoffice 21/21. Siguiente: PR a `develop`; queda `1.6f-d`.
+
+**`1.6f-b` CERRADO y mezclado el 2026-12-23 (PR #964, `7cbe4cd`, CI en verde)**: ficha del centro, transiciones, clonado, doble autorización; #931 y #952 corregidos. Sin Codex. Siguiente entrega: `1.6f-c` (módulos, salud y métricas). Abiertos: #953, #954, #961 (Bajas). La rama remota `claude/project-thread-u9wqbd` no se puede borrar desde la nube. PR de Renovate abiertos al cerrar: ninguno.
+
+**1.19a-2 (`REQ-CORE-007`): implementada, revisada y con las correcciones de la revisión aplicadas (2026-12-23).**
+
+- Rama: `claude/project-thread-m6ke0b` (sin push).
+- Verificado antes de las correcciones: Pest Unit+Feature 3050 pasan, Vitest 2470/2470, E2E `core-notificaciones` 9/9 (demostrado que falla rompiendo el sondeo y las preferencias).
+- Correcciones: auditoría `read` de la traza, índice `notification_deliveries_tenant_created_idx` (#1024), cupo ante clave de idempotencia reutilizada (#1025, #1026), `SenderName` (#1027) y documentación. Resultado de su verificación: en el mensaje del último commit.
+- No probado: SMTP real. Sin revisión de Codex.
+- Siguiente: entrega corta del aviso a la familia por faltas injustificadas (`OPEN-COM-34`).
+
+**`1.19a-1` (motor de avisos en `core`, `REQ-CORE-007`), 2026-12-23**, rama `claude/project-thread-5fjud2`. Hechos los tres tramos y las correcciones de revisión (#1001-#1003, #1005). Suite completa en serie: 2967 pasan y 1 fallo corregido después (`091b70d`); tras las correcciones, `da74d1a`: 377 en verde y 7 omitidos (ficheros afectados). Revisiones de seguridad y BD en Sonnet (sin Codex en la nube). No probado: entrega SMTP real. Siguiente: `1.19a-2` (preferencias, límites, traza e interfaz).
+
+**`1.18-a2` (REQ-INF), tres tramos hechos y revisados (2026-12-23, rama `claude/project-thread-ay3hec`).** Autorizaciones, excepciones de ratio (aforo único, consumo, veto de anulación), registro diario (`inf:record-daily-ratios`, 03:00 UTC) y E2E `inf-http` 11/11 con sabotajes en rojo. Revisiones security, db y doc en Sonnet (sin Codex): sin Críticos ni Altos; Medios corregidos (#985: el registro diario cuenta solo plazas de excepción de matrículas iniciadas; etiquetas de auditoría). E2E de la tarea diaria anotado en #453. Pendiente para `-e1`: manual y pantalla advierten de no poner nombres ni datos sanitarios en la justificación (§13.2.2, punto 9). Sin resolver (Bajo): la FK de `grant_id` admite apuntar a una fila que no es concesión. Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
+
+**1.16-b (`REQ-CALIF`) · T1 «datos y elementos» hecho (2026-12-23).** Rama `claude/project-thread-l3t6kg`, sin push.
+
+- Hecho: tres migraciones (`grading_components`, `component_grades`, `group_evaluation_transitions`) y modelos; `GET`/`PUT components`, `PUT component-grades`, `calculated_value` en rejilla y detalle (solo personal); P1 a P5 y P7; resolutores, vetos, `AssignmentGradeUsage`, OpenAPI, idiomas y tests (`CA-CALIF-030` a `-033`, `-035`, `-045` a `-047`). La secuencia de bloqueos de los `PUT` de clase está en `ClassWriteSequence`.
+- Verificado: 335/335 Pest (`tests/Feature/Calif`, `Architecture`, `Core/SchemaInvariantsTest`, `CoreModelsTest`), 3/3 `CalifConcurrencyTest`, Pint y Larastan en verde. Suite completa sin ejecutar.
+- Queda: T3 (historial, familia, E2E real de §14.5). Sin entrada de changelog todavía (cierre del paso).
+
+**T2 «transiciones y cierre del curso» hecho (2026-12-23).** Sin push.
+
+- Hecho: `tutoredGroupIdsFor` en `acad`; `evaluacion.aprobar` y `.publicar` con su siembra; `closure`, `reopening`, `publication` (una y en bloque) y `transitions` (`GroupEvaluationTransitionService`); validación de cierre del curso (`UnpublishedEvaluationsClosureCheck`); OpenAPI, idiomas, mapa de `AR-10`; `CA-CALIF-034` a `-037`, `-040`, `-041`, `-044`, `-048`. Ajustados tres tests de `curso`/`core` que daban por vacío el registro de cierre o contaban 129 permisos.
+- Verificado: `tests/Feature/{Curso,Acad,Core,Architecture,Calif}` 1150 en verde, 10 omitidos y 3 en rojo; los 3 ficheros corregidos, 54/54 después. `CalifConcurrencyTest` 7/7, Pint y Larastan en verde. Suite completa sin ejecutar. Sin E2E (lo pone T3); sin Codex, Nemotron ni Copilot.
+- Para T3: comprobar que ningún otro *spec* de la suite `alum` cierra el curso activo (ahora daría `409` con evaluaciones abiertas).
+
+**T3 «historial, familia y E2E» hecho (2026-12-23). `1.16-b` implementado.** Sin push ni PR.
+
+- Hecho: `StudentDirectory::personIdOfStudent` (`alum`); `AcademicRecordService` y `GET /students/{public_id}/academic-record`; OpenAPI, mapa de `AR-10`, tests (`CA-CALIF-038`, `-039`, `-042`, `-043`, `-049`); E2E `alum-timetable-calificaciones-cierre-http-real.spec.ts` (`alum-http` 26), cuenta `tutor_grupo` en `e2e-real-tenant.php` y `settleEvaluations` en `alum-group-change-real.spec.ts` (sin él recibía `409` al cerrar el curso: comprobado). Documentación, changelog y plan.
+- Verificado: 357/357 Pest (`tests/Feature/Calif`, `Alum/StudentDirectoriesTest`, `Architecture`, `Concurrency/CalifConcurrencyTest`), Pint, Larastan, `lint`, `lint:i18n` y `vue-tsc`. E2E parcial: los dos *specs* de calificaciones y el de cambio de grupo (8/8); las cuatro roturas de §14.5 dan rojo.
+- Queda: suite completa, E2E real completo, Codex y revisores, PR.
+
+**Revisiones hechas (2026-12-23).** `develop` integrado (los `PUT` de elementos heredan los bloqueos de #975 y #976). `security-reviewer`, `db-reviewer` (Sonnet, sin Codex), `doc-precheck` y `doc-reviewer`: sin Críticos ni Altos. Corregido: #996 (`PUT component-grades` devuelve solo lo enviado), #997 (prueba de dos centros), desempate de `transitions`, dos tests del repositorio que fallaban en la suite completa y los Medios de documentación. No aplicado: el Bajo de recuento de vetos (lo manda `funcional.md §14.2 P3`). Queda: suite completa, E2E real y PR.
+
+**Cierre (2026-12-23).** Suite completa 2813 + 95 en verde en `ea1ea8b`; después se integró `develop` dos veces (afectados en verde). E2E real en verde: `alum` 26 y 59, `inf` 11 y el resto (`core`, `acad`, `curso-rollover`, `fam-unit`); `prl` no lanzado (no se toca). Tres fallos de la primera pasada de `alum` eran del entorno (el worker tenía el código anterior a `develop`): reiniciado, todo en verde. Sin Codex (no hay en la nube): revisores en Sonnet. Siguiente: `1.16-c` (competencias, `OPEN-CALIF-12`) o `1.16-d` (pantallas).
+
+**1.15b-a (REQ-SEED, cimientos), 2026-12-23.** Rama `claude/project-thread-yna3r8`, en PR a `develop`. Implementada, revisada (seguridad, base de datos, documentación; sin Codex, revisores en Sonnet) y con `develop` integrado.
+
+- Verificado: `composer test` 2982 pasan, 31 omitidos (suite completa, antes de integrar `develop`); tras integrarlo, 418 Pest (Seed, Architecture, Tenancy, esquema, grants), Vitest `scripts/` 99/99 y E2E `test:e2e:real:demo` 5/5.
+- Decidido por el coordinador (no por el usuario): lotes en la cola `default` de `worker`, no en `long` (`RN-SEED-35`).
+- Sin teléfonos (no hay fuente primaria del rango); el fallo de purga del E2E no tiene prueba que lo rompa.
+- **Queda**: `1.15b-b` (estructura, inf, alumnado, familias). `1.16-b` ya está mezclada: su ampliación del bloque `calif` va en `-c` si cabe (`§16.3`). Para `-d`: `lib/e2e-purge.sh` borra también `seed_run_blocks` (`CA-SEED-054`).
+
 **Vigencia de `1.18-a2` (2026-12-23, rama `claude/project-thread-bt5l5m`, sobre la de #944).** `REQ-INF/funcional.md §13.2` **aprobada** por Andres (A en `OPEN-INF-33` a `-35`). #944 mezclado; PR de documentación a `develop`. La implementación la lleva el hilo «Implementar Infantil 1.18-a2».
 **`1.18-a1` (REQ-INF) implementada, PR a `develop` desde `claude/project-thread-nilcyi` (2026-12-22).** Módulo `inf` (solo API), veto de ratio, E2E `test:e2e:real:inf`. Verificado: suite completa 2738 + 25 omitidos y concurrencia 87 + 1 antes del cambio de bajas futuras; después, ficheros afectados 993/993 (Inf, Alum, Acad, Calif, Asistencia, Architecture) y E2E `inf` 5/5 (rojo con el recuento roto). `:alum`, `:prl` y principal solo en el CI. Decidido el 2026-12-23: una baja fechada a futuro ocupa plaza hasta esa fecha (`CA-INF-018`). Al desplegar: `migrate`, `platform:sync-registry`, `inf:grant-permissions`. #940 (Bajos). Siguiente: `1.18-a2`.
 **#927, E2E real de los arreglos del PR #929 (2026-12-23, rama `claude/project-thread-d76ifp`)**: `CA-E2ECI-62`, 7 tests nuevos (`core` 26→32, `fam-unit` 6→7), detalle en `docs/proceso/e2e-real-ci.md §9.14`. En local (nube, imagen PHP propia): `core` 31/32 y `fam-unit` 6/7; los dos fallos (`CA-E2ECI-40`) eran del proxy del contenedor y pasan al excluir `.plataforma.test`. No ejecutados: las demás suites, `:prl` y `:alum` (los corre el CI). Codex no disponible: security y doc en Sonnet, sin Críticos ni Altos. Abierto: #945 (Baja, texto del `429` de exportación).
