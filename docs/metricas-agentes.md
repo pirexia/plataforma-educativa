@@ -399,6 +399,8 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | 1.18-a1 | db-reviewer (sonnet) | ronda única | 137595 | 12 | 1.3 | 11466 | sin Codex; 4 Bajos (#940) |
 | 1.18-a1 | doc-precheck | ronda 1 | 92450 | 11 | 1.0 | 8404 | sin Nemotron |
 | 1.18-a1 | doc-reviewer (sonnet) | ronda 1 | 212410 | 17 | 1.0 | 12494 | 1 Media, 6 Bajas |
+| 1.18-a2 vigencia (2026-12-23) | explorer | briefing del código para la especificación | 181461 | 48 | 3.5 | 3780 | sin Nemotron (nube) |
+| 1.18-a2 vigencia (2026-12-23) | spec-writer | revisión de vigencia §13.2 y §14.5 | 211135 | 47 | 3.7 | 4492 | con briefing previo; 3 preguntas abiertas |
 | Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 1; sin Nemotron | 116875 | 10 | 1.4 | 11688 | 2 restos reales de `ADR-097` y 1 falso (`REQ-INF`) |
 | Auditoría de instrucciones (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 171450 | 14 | 1.5 | 12246 | 3 Medios y 9 Bajos; útil |
 | Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 2, lista cerrada | 97788 | 10 | 0.9 | 9779 | 8/8 correctas |

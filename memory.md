@@ -19,6 +19,7 @@
 
 ## Trabajo en curso
 
+**Vigencia de `1.18-a2` (2026-12-23, rama `claude/project-thread-bt5l5m`, sobre la de #944).** `REQ-INF/funcional.md §13.2` en `PROPUESTA`; esperan a Andres `OPEN-INF-33` a `-35` (`§14.5`). PR a `develop` cuando #944 esté mezclado y con sus respuestas; antes, `doc-precheck` y `doc-reviewer`.
 **`1.18-a1` (REQ-INF) implementada, PR a `develop` desde `claude/project-thread-nilcyi` (2026-12-22).** Módulo `inf` (solo API), veto de ratio, E2E `test:e2e:real:inf`. Verificado: suite completa 2738 + 25 omitidos y concurrencia 87 + 1 antes del cambio de bajas futuras; después, ficheros afectados 993/993 (Inf, Alum, Acad, Calif, Asistencia, Architecture) y E2E `inf` 5/5 (rojo con el recuento roto). `:alum`, `:prl` y principal solo en el CI. Decidido el 2026-12-23: una baja fechada a futuro ocupa plaza hasta esa fecha (`CA-INF-018`). Al desplegar: `migrate`, `platform:sync-registry`, `inf:grant-permissions`. #940 (Bajos). Siguiente: `1.18-a2`.
 **Auditoría de instrucciones de Claude (2026-12-22)**: PR #941 mezclado (`b8022ce`): `ADR-097` y datos caducados. Segundo PR desde `chore/espera-ci-test-writer-contexto`: #942 (`espera-ci`), #939 (`test-writer` sin *worktree*) y `CLAUDE.md §2` sin duplicar las dos skills importadas (fuente única: las skills). `ADR-077` y `ADR-081` (`PROPUESTA`) piden traducción humana: se resuelve al decidirlos.
 

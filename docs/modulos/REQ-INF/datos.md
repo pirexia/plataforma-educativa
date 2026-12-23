@@ -1,8 +1,8 @@
 # REQ-INF · Modelo de datos
 
-> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`, con la opción A en `OPEN-INF-04`, `-05`, `-07`, `-08` y `-09`. La revisión de vigencia del 2026-12-22 no cambia las tablas de `1.18-a1`; `OPEN-INF-31` (B) cambiaría §1.4, de `-a2`.
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`, con la opción A en `OPEN-INF-04`, `-05`, `-07`, `-08` y `-09`. La revisión de vigencia del 2026-12-22 no cambia las tablas de `1.18-a1`; `OPEN-INF-31` = A conserva §1.4. La de `1.18-a2` (2026-12-23, `funcional.md §13.2`, **PROPUESTA**) precisa índices y longitudes de §1.4 y §1.6, y `OPEN-INF-34` puede añadir una columna a §1.5.
 >
-> **Resumen**: catorce tablas de tenant nuevas en `apps/api/app/Modules/Inf/Database/migrations/`, repartidas por entrega: seis en `1.18-a`, dos en `-b`, cuatro en `-c` (más una columna nula en `infant_cycle_levels`), dos en `-d`. Ninguna altera una tabla de otro módulo. **Ninguna contiene datos de salud** (`funcional.md §11.2`): la tabla cifrada de `REQ-INF-006` no se diseña aquí (`OPEN-INF-03`).
+> **Resumen**: catorce tablas de tenant nuevas en `apps/api/app/Modules/Inf/Database/migrations/`, repartidas por entrega: tres en `1.18-a1`, tres en `-a2`, dos en `-b`, cuatro en `-c` (más una columna nula en `infant_cycle_levels`), dos en `-d`. Ninguna altera una tabla de otro módulo. **Ninguna contiene datos de salud** (`funcional.md §11.2`): la tabla cifrada de `REQ-INF-006` no se diseña aquí (`OPEN-INF-03`).
 
 ---
 
@@ -10,7 +10,7 @@
 
 Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` con valor por defecto, `created_by`/`updated_by`, `created_at`/`updated_at`/`deleted_at` en `timestamptz`, `UNIQUE (tenant_id, id)`), salvo las dos de solo anexar, con `tenantTableAppendOnly()`. Columnas comunes que no se repiten: `id bigint`, `tenant_id bigint`, autoría y marcas de tiempo. Toda tabla lleva `public_id character(26)` único (`AR-05`). Referencias a otra tabla: clave compuesta con `tenant_id`, `NO ACTION` siempre (`AR-13`). `academic_year_id` con `TenantMigration::tenantForeignId()`.
 
-### 1.1 `infant_cycle_levels` — primer ciclo (`1.18-a`)
+### 1.1 `infant_cycle_levels` — primer ciclo (`1.18-a1`)
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
@@ -21,7 +21,7 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 
 Única: `(tenant_id, education_level_id)` entre filas vivas.
 
-### 1.2 `infant_groups` — tramo de un grupo (`1.18-a`)
+### 1.2 `infant_groups` — tramo de un grupo (`1.18-a1`)
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
@@ -31,7 +31,7 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 
 Única: `(tenant_id, group_id)` entre filas vivas. Que el grupo sea de una etapa marcada es validación de servidor (`RN-INF-03`).
 
-### 1.3 `infant_ratio_rules` — regla de ratio (`1.18-a`)
+### 1.3 `infant_ratio_rules` — regla de ratio (`1.18-a1`)
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
@@ -42,7 +42,7 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 
 Única: `(tenant_id, academic_year_id, age_band)` entre filas vivas.
 
-### 1.4 `infant_ratio_exceptions` — excepción (`1.18-a`, **solo anexar**)
+### 1.4 `infant_ratio_exceptions` — excepción (`1.18-a2`, **solo anexar**)
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
@@ -53,9 +53,9 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 | `enrollment_id` | `bigint` | Sí | En `consumo`, la matrícula que la usa (`CHECK`) |
 | `justification` | `text` | Sí | Obligatoria y no vacía en `concesion` y en `anulacion` (motivo de la anulación); nula en `consumo` (`CHECK`) |
 
-Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está vigente si no tiene `consumo` ni `anulacion`: índice único parcial `(tenant_id, grant_id)` para que solo exista uno de los dos.
+Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está vigente si no tiene `consumo` ni `anulacion`: índice único parcial `(tenant_id, grant_id) WHERE grant_id IS NOT NULL` para que solo exista uno de los dos.
 
-### 1.5 `infant_ratio_records` — registro diario (`1.18-a`, **solo anexar**)
+### 1.5 `infant_ratio_records` — registro diario (`1.18-a2`, **solo anexar**)
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
@@ -69,7 +69,7 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 
 Única: `(tenant_id, group_id, record_date)` (idempotencia de la tarea).
 
-### 1.6 `infant_cycle_authorizations` — autorización administrativa (`1.18-a`)
+### 1.6 `infant_cycle_authorizations` — autorización administrativa (`1.18-a2`)
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
@@ -233,9 +233,9 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 | Modelo | Alias | Política | Se registra el valor de | Sin valor |
 |--------|-------|----------|-------------------------|-----------|
 | `InfantCycleLevel`, `InfantGroup`, `InfantRatioRule` | `infant_cycle_level`, `infant_group`, `infant_ratio_rule` | `Full` | Todo (configuración, sin datos personales) | — |
-| `InfantRatioException` | `inf.ratio_exception` | `Selective` | `kind`, grupo | `justification` (texto libre), matrícula |
-| `InfantRatioRecord` | `inf.ratio_record` | `Selective` | Recuentos | — |
-| `InfantCycleAuthorization` | `inf.cycle_authorization` | `Full` | Todo salvo `notes` | `notes` |
+| `InfantRatioException` | `infant_ratio_exception` | `Selective` | `kind`, grupo | `justification` (texto libre), matrícula |
+| `InfantRatioRecord` | `infant_ratio_record` | `Selective` | Recuentos | — |
+| `InfantCycleAuthorization` | `infant_cycle_authorization` | `Full` | Todo salvo `notes` | `notes` |
 | `DailyLog` | `inf.daily_log` | `Selective` | `log_date`, `status`, `published_at` | `mood`, `day_notes`, persona, matrícula |
 | `DailyLogEntry` | `inf.daily_log_entry` | `Selective` | `kind` | **Todo lo demás**: los valores de cuidado de un menor no entran en `audit_logs` |
 | `DevelopmentIndicator` | `inf.development_indicator` | `Full` | Todo | — |

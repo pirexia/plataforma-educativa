@@ -1,6 +1,6 @@
 # REQ-INF · Operación
 
-> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 está aprobada (usuario, 2026-12-22). Todas las cifras de configuración de §1 son **[DERIVADA]**, revisables, y ninguna procede de una norma: no se ha inventado ningún valor legal (ratio, plazos de retención).
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 está aprobada (usuario, 2026-12-22); la de `1.18-a2` (2026-12-23, `funcional.md §13.2`), **PROPUESTA**: precisa la tarea diaria de §4, y `OPEN-INF-33` = A retiraría la recuperación de días con `--date`. Todas las cifras de configuración de §1 son **[DERIVADA]**, revisables, y ninguna procede de una norma: no se ha inventado ningún valor legal (ratio, plazos de retención).
 
 ## 1. Variables de entorno y configuración
 
@@ -58,7 +58,7 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
 | Elemento | Cola | Notas |
 |----------|------|-------|
 | Comando `inf:record-daily-ratios` [nombre DERIVADA] | — | Recorre los centros **con `inf` contratado** y encola un *job* por centro. Programado una vez al día después de medianoche en la zona del centro [DERIVADA: «foto» del día que empieza]. Acepta `--date` para recuperar un día perdido (solo fechas pasadas o la de hoy) |
-| *Job* `RecordDailyRatios` (por centro) | `default` (conexión `database`) | Con contexto de tenant (`ADR-033`, skill `aislamiento-tenant`); `tries = 3`; idempotente por el único `(tenant_id, group_id, record_date)` (`RN-INF-09`, `CA-INF-012`): un reintento o una segunda ejecución no duplican (inserción que ignora el conflicto, sin `UPDATE`: la tabla es de solo anexar). Cuenta matrículas por la interfaz de `alum`. `default` y no `long`: decenas de grupos por centro |
+| *Job* `RecordDailyRatios` (por centro) | `default` (conexión `database`) | Con contexto de tenant (`ADR-033`, skill `aislamiento-tenant`); `tries = 3`; idempotente por el único `(tenant_id, group_id, record_date)` (`RN-INF-09`, `CA-INF-012`): un reintento o una segunda ejecución no duplican (el conflicto se absorbe fila a fila, sin `UPDATE` y sin saltarse la auditoría: la tabla es de solo anexar; `funcional.md §13.2.2`, punto 7). Cuenta matrículas por la interfaz de `alum`. `default` y no `long`: decenas de grupos por centro |
 
 **Planificador no desplegado** (#453): hasta que exista, la tarea no corre sola en ningún servidor (`OPEN-INF-26`, recomendación A). Mientras tanto se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (recupera días con `--date`). La opción C (temporizador de systemd que ejecute el comando en el contenedor) es compatible con «el host solo ejecuta contenedores» (`CLAUDE.md §9`), pero adelanta una decisión de #453 y no se toma aquí.
 

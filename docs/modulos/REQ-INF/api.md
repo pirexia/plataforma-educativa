@@ -1,6 +1,6 @@
 # REQ-INF · API
 
-> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 (`funcional.md §13.1`) está aprobada (usuario, 2026-12-22). Nombres de ruta, de campo y de código de error son **[DERIVADA]** salvo cita: los fija esta especificación siguiendo los precedentes de `REQ-ALUM/api.md` y `REQ-FAM-UNIT`. Lo que depende de una `OPEN-INF` se indica en cada sección.
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 (`funcional.md §13.1`) está aprobada (usuario, 2026-12-22); la de `1.18-a2` (2026-12-23, `funcional.md §13.2`), **PROPUESTA**. Nombres de ruta, de campo y de código de error son **[DERIVADA]** salvo cita: los fija esta especificación siguiendo los precedentes de `REQ-ALUM/api.md` y `REQ-FAM-UNIT`. Lo que depende de una `OPEN-INF` se indica en cada sección.
 
 Prefijo: `/api/v1`. Todo se ajusta a `ADR-038`: envoltura (`§3`), paginación (`§4`), filtros y orden (`§5`), errores RFC 9457 con `type` URN (`§6`), compatibilidad (`§7`) e idempotencia (`§8`). Toda ruta lleva `RequireAuthenticatedUser`, `module-enabled:inf` **antes** de `permission:` (`AR-07a`, `AR-07b`) y pasa por el muro de sesión (`ADR-067`). Validación siempre en servidor (`INV-010`). Documentación OpenAPI en `apps/api/openapi/paths/inf.yaml` al implementar (definición de terminado, `CLAUDE.md §10`).
 
@@ -18,7 +18,7 @@ Prefijo: `/api/v1`. Todo se ajusta a `ADR-038`: envoltura (`§3`), paginación (
 
 ---
 
-## 1. Ciclo, tramos y ratio (`1.18-a`)
+## 1. Ciclo, tramos y ratio (`1.18-a1`: §1.1 a §1.4; `1.18-a2`: §1.5 a §1.7)
 
 Recurso de permisos: `ciclo_infantil` (`permisos.md §2`), siempre ámbito `todos`. Ninguna lectura de esta sección es auditada como lectura sensible: es configuración sin datos personales, salvo `enrollment` en un consumo de excepción, que se devuelve solo como `public_id`.
 
@@ -62,7 +62,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 - **Permiso**: `ciclo_infantil.leer` · `todos`
 - **Parámetros**: `academic_year` (obligatorio), `date` (opcional, por defecto hoy en la zona del centro; no futura).
 - **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments` (a la fecha pedida), `total_active_enrollments` (plazas ocupadas en el curso: matrículas activas más bajas fechadas a futuro, `CA-INF-018`), `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`; desde `-a2`, más las excepciones consumidas por matrículas activas, `OPEN-INF-32` = A), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`), calculado con `total_active_enrollments` (`OPEN-INF-29` = A). Más el estado de la autorización vigente (`§1.7`) en `authorization_state`. Hasta `-a2`, `open_exceptions` vale `0` y `authorization_state` vale `null`.
-- Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`. Este recuento es a la fecha pedida; el veto cuenta todas las activas del curso (`funcional.md §13.1.2`, punto 3), que es lo que devuelve `total_active_enrollments`.
+- Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`. Este recuento es a la fecha pedida; el veto cuenta las plazas ocupadas (`CA-INF-018`), que es lo que devuelve `total_active_enrollments`.
 - **Errores**: `404` (curso inexistente o ilegible); `422 inf.validation.date_in_future` (fecha futura o mal formada).
 
 ### 1.5 Excepciones de ratio (solo anexar)
@@ -109,7 +109,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 | `DELETE /groups/{public_id}`, `DELETE /education-levels/{public_id}`, `DELETE /academic-periods/{public_id}` (`acad`) | Veto de borrado si hay tramo, marca, partes, informes o planes (`RN-ACAD-21`) | `409 acad.conflict.has_dependents` con la lista de dependientes de `inf` |
 | `DELETE /enrollments/{public_id}` (`alum`, anulación) | Veto si hay partes, informes, planes o un consumo de excepción (`REQ-ALUM §7.2`) | `409 alum.conflict.has_dependents` |
 
-El `409` de ratio lleva en `errors.group[0].params` el grupo (`group`, su `public_id`, y `group_name`), la capacidad (`capacity`) y la ocupación (`occupancy`), nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas de `acad` (`/education-levels`, `/groups`, `/academic-periods`) existen (comprobado en `Acad/Http/routes.php`, 2026-12-22). El registro de vetos de `alum` no puede emitir hoy `inf.conflict.ratio_exceeded`: `OPEN-INF-27`.
+El `409` de ratio lleva en `errors.group[0].params` el grupo (`group`, su `public_id`, y `group_name`), la capacidad (`capacity`) y la ocupación (`occupancy`), nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas de `acad` (`/education-levels`, `/groups`, `/academic-periods`) existen (comprobado en `Acad/Http/routes.php`, 2026-12-22). El registro de vetos de `alum` emite `inf.conflict.ratio_exceeded` desde `1.18-a1` (`OPEN-INF-27` = A). El consumo de la excepción y el veto de anulación por ese consumo llegan con `1.18-a2`.
 
 ---
 
