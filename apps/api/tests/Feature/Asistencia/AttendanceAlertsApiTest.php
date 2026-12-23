@@ -1,11 +1,17 @@
 <?php
 
+use App\Modules\Asistencia\Domain\Events\UnjustifiedAbsenceThresholdReached;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceSetting;
-use Illuminate\Support\Facades\Bus;
+use App\Modules\Asistencia\Infrastructure\Listeners\NotifyGuardiansOfUnjustifiedAbsences;
+use App\Modules\Core\Application\NotificationTextComposer;
+use App\Modules\Core\Domain\Models\Notification as AppNotification;
+use App\Modules\Core\Domain\Models\NotificationDelivery;
+use App\Modules\Core\Domain\NotificationTypeCatalog;
+use App\Modules\FamUnit\Domain\Models\GuardianStudentLink;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\AcadApiHelpers as Api;
 use Tests\Support\AcadTimetableHelpers as Tt;
@@ -136,38 +142,28 @@ test('CA-ACAD-184 RN-ACAD-190 RN-ACAD-191: la corrección de un pase que añade 
     expect(alertCounts($s, 0))->toBe([2]);
 });
 
-test('CA-ACAD-184 RN-ACAD-191 INV-012: si el pase falla no queda alerta ni marca; la evaluación no encola ni emite nada (el evento es contrato, no código)', function (): void {
+test('CA-ACAD-184 RN-ACAD-191 INV-012: si el pase falla no queda alerta ni marca; y con alerta solo se encola el aviso a las familias; nada se envía en la petición', function (): void {
     $s = alertWorld('alr-184d');
     alertThreshold($s, 1)->assertOk();
     Queue::fake();
     Mail::fake();
-    Notification::fake();
-    Bus::fake();
 
     // El pase falla (matrícula de 2B): nada queda, tampoco alerta.
     $bad = Att::body($s, '2026-11-02', [0 => 'falta', 2 => 'falta']);
     Att::send($s, $s['users']['t'], 'POST', '/attendance-rolls', $bad)->assertStatus(422);
     expect(alertCounts($s, 0))->toBe([]);
 
+    Queue::assertNothingPushed();
+
     alertRoll($s, '2026-11-02', [0 => 'falta'])->assertCreated();
     expect(alertCounts($s, 0))->toBe([1]);
 
-    Queue::assertNothingPushed();
-    Bus::assertNothingDispatched();
+    Queue::assertPushedOn('notify', CallQueuedListener::class, static fn (CallQueuedListener $job): bool => $job->class === NotifyGuardiansOfUnjustifiedAbsences::class);
+    Queue::assertCount(1);
     Mail::assertNothingSent();
-    Notification::assertNothingSent();
 
-    // CA-ACAD-188: ningún código emite `UnjustifiedAbsenceThresholdReached` ni lo escucha; `AttendancePresence` no está construida.
-    $found = [];
-
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path())) as $file) {
-        if ($file->isFile() && str_ends_with($file->getFilename(), '.php') && preg_match('/(class|interface|enum)\s+UnjustifiedAbsenceThresholdReached|new\s+[\w\\\\]*UnjustifiedAbsenceThresholdReached|UnjustifiedAbsenceThresholdReached::|^use\s.*UnjustifiedAbsenceThresholdReached/m', (string) file_get_contents($file->getPathname())) === 1) {
-            $found[] = $file->getPathname();
-        }
-    }
-
-    expect($found)->toBe([])
-        ->and(class_exists('App\Modules\Asistencia\Domain\AttendancePresence'))->toBeFalse()
+    // CA-ACAD-188: `AttendancePresence` sigue sin construirse.
+    expect(class_exists('App\Modules\Asistencia\Domain\AttendancePresence'))->toBeFalse()
         ->and(interface_exists('App\Modules\Asistencia\Domain\AttendancePresence'))->toBeFalse();
 });
 
@@ -301,4 +297,65 @@ test('CA-ACAD-189 INV-001: con dos centros ajustes y alertas no se cruzan y una 
         ->and(array_column($own->json('data'), 'public_id'))->not->toContain($alertA->public_id);
     // Un curso del otro centro en el filtro: 404.
     Att::send($b, $b['users']['todos'], 'GET', "/attendance-alerts?academic_year={$a['year']->public_id}")->assertNotFound();
+});
+
+// ---------------------------------------------------------------- aviso a las familias (REQ-ACAD-003 punto 3, §8.4)
+
+/** Marca (o no) como tutor legal el vínculo del tutor del alumno 0. */
+function alertLegalGuardian(array $s, bool $legal): void
+{
+    Att::inTenant($s, fn () => GuardianStudentLink::query()->get()->each(fn (GuardianStudentLink $link) => $link->forceFill(['is_legal_guardian' => $legal])->save()));
+}
+
+/** @return list<AppNotification> */
+function alertNotifications(array $s): array
+{
+    return Att::inTenant($s, fn () => AppNotification::query()->where('type_code', 'asistencia.faltas_sin_justificar')->orderBy('id')->get()->all());
+}
+
+test('REQ-ACAD-003 §8.4 RN-COM-08 CA-ACAD-188: al crearse la alerta se avisa al tutor legal, con solo el nombre de pila, sin nombre en el asunto y con una entrega de correo; una vez por alerta', function (): void {
+    $s = alertWorld('alr-188');
+    alertLegalGuardian($s, true);
+    alertThreshold($s, 2)->assertOk();
+
+    alertRoll($s, '2026-11-02', [0 => 'falta'])->assertCreated();
+    expect(alertNotifications($s))->toBe([]);
+
+    alertRoll($s, '2026-11-03', [0 => 'falta'])->assertCreated();
+    $notices = alertNotifications($s);
+    $alert = Att::inTenant($s, fn () => AttendanceAlert::query()->firstOrFail());
+
+    expect($notices)->toHaveCount(1)
+        ->and((int) $notices[0]->recipient_user_id)->toBe((int) $s['users']['tutor0']->id)
+        ->and((array) $notices[0]->params)->toEqual(['alumno' => 'Alumno', 'faltas' => 2])
+        ->and($notices[0]->origin_key)->toBe($alert->public_id)
+        ->and($notices[0]->link)->toBeNull()
+        ->and(Att::inTenant($s, fn () => NotificationDelivery::query()->where('notification_id', $notices[0]->id)->count()))->toBe(1);
+
+    $composer = app(NotificationTextComposer::class);
+    $type = app(NotificationTypeCatalog::class)->get('asistencia.faltas_sin_justificar');
+
+    foreach (['es-ES', 'en', 'de', 'fr'] as $locale) {
+        expect($composer->subject($type, (array) $notices[0]->params, $locale))->not->toContain('Alumno')->not->toContain('asistencia.')
+            ->and($composer->body($type, (array) $notices[0]->params, $locale))->toContain('Alumno')->toContain('2');
+    }
+
+    // Repetir el evento (reintento del trabajo) no duplica el aviso (`RN-COM-11`).
+    Att::inTenant($s, fn () => UnjustifiedAbsenceThresholdReached::dispatch($alert->public_id, (int) $alert->enrollment_id, (int) $alert->group_id, (int) $alert->academic_year_id, 2));
+    expect(alertNotifications($s))->toHaveCount(1);
+});
+
+test('REQ-ACAD-003 §8.4 RN-FAM-UNIT-35: un tutor sin representación legal o con el vínculo revocado no recibe aviso', function (): void {
+    $s = alertWorld('alr-188b');
+    alertThreshold($s, 1)->assertOk();
+
+    alertLegalGuardian($s, false);
+    alertRoll($s, '2026-11-02', [0 => 'falta'])->assertCreated();
+
+    alertLegalGuardian($s, true);
+    Att::inTenant($s, fn () => GuardianStudentLink::query()->get()->each(fn (GuardianStudentLink $link) => $link->forceFill(['status' => 'revocado', 'revoked_at' => now(), 'revocation_reason' => 'resolucion_judicial'])->save()));
+    alertRoll($s, '2026-11-03', [0 => 'falta'])->assertCreated();
+
+    expect(alertCounts($s, 0))->toBe([1, 2])
+        ->and(alertNotifications($s))->toBe([]);
 });
