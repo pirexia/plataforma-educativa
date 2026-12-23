@@ -33,6 +33,8 @@ El generador **no crea roles ni concede permisos**: asigna a cada cuenta un rol 
 | Conserjería | `conserjeria_pas` | El del rol | `personal` |
 | Tutores legales con cuenta | `tutor_legal` | `unidad_familiar` | `familias` |
 
+*(1.15b-a T3)* Implementado por centro: 1 `administrador_centro`, 2 `direccion`, 2 `secretaria`, 2 `conserjeria_pas` y `max(10, alumnos/20)` `docente`; correos `<rol><n>.<slug>@example.com` (`admin.<slug>@…`). No existe rol de jefatura de estudios y `orientador` tiene acceso a datos especiales: no se usan.
+
 Jefatura de estudios y orientación: solo si existen como roles predefinidos (`funcional.md §15`, punto 6); si no, no se inventan.
 
 Reglas:

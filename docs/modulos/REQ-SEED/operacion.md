@@ -1,20 +1,21 @@
 # REQ-SEED · Operación
 
-Estado: APROBADO (2026-12-23, `funcional.md §17`); antes PROPUESTO (2026-11-12). Los nombres de variables son propuestas; se fijan en `1.15b-a`. **Revisión de vigencia del 2026-12-23** (`funcional.md §16`; prevalece sobre este fichero): el generador no puede ejecutarse en staging (§16.1); la purga y la medición, aquí `1.15b-c`, son ahora `1.15b-d`; el E2E genera en modo síncrono porque el CI no levanta `worker-long`.
+Estado: APROBADO (2026-12-23, `funcional.md §17`); antes PROPUESTO (2026-11-12). Los nombres de variables son propuestas; se fijan en `1.15b-a`. **Revisión de vigencia del 2026-12-23** (`funcional.md §16`; prevalece sobre este fichero): el generador no puede ejecutarse en staging (§16.1); la purga y la medición, aquí `1.15b-c`, son ahora `1.15b-d`; el E2E genera en modo síncrono. Lo que ese fichero dice de la cola `long`/`worker-long` no rige: los lotes van a `default`/`worker` (`retry_after` 180 s; `§3`).
 
 ## 1. Variables de entorno
 
 | Variable | Por defecto | Descripción |
 |---|---|---|
 | `DEMO_SEED_PASSWORD` | sin valor | Contraseña común de las cuentas sintéticas (`RN-SEED-30`). En `local`/`testing`, opcional: sin ella se genera una aleatoria por ejecución y se muestra una vez. En cualquier otro entorno permitido, **obligatoria** y procedente del gestor de secretos. Nunca en el repositorio ni en `.env.example` con valor. Debe cumplir `PasswordPolicy` |
-| `DEMO_SEED_BATCH_SIZE` | a calibrar en `1.15b-a` T2 | Elementos por lote (`RN-SEED-35`) |
+
+*(1.15b-a T3)* `DEMO_SEED_BATCH_SIZE` no existe todavía: los bloques `centros`, `curso` y `personal` son de un solo lote por centro (menos de 1 s cada uno; los tres centros completos, 7-9 s en modo síncrono). Se introducirá si un bloque de `-b` lo necesita. La contraseña generada se muestra una vez por invocación que crea cuentas (también con `--resume` y `--run`: solo vale para las cuentas creadas en esa invocación); a los lotes en cola no viaja la contraseña, solo su hash, dentro de un trabajo cifrado (`ShouldBeEncrypted`).
 
 **No existe** ninguna variable que habilite el generador en un entorno no permitido ni que relaje una guarda (`RN-SEED-02`). La lista de entornos permitidos es una constante del código, no configuración.
 
 Variables existentes que condicionan su uso:
 
 - `APP_ENV`: es lo que evalúa `RN-SEED-01`.
-- `QUEUE_CONNECTION` y la cola `long`: `§4`.
+- `QUEUE_CONNECTION` y la cola `default`: `§3` y `§4`.
 - `CORS_ALLOWED_ORIGINS` y `VITE_API_URL`: el entorno de desarrollo está configurado para el slug `demo`. Para abrir en el navegador un centro `demo-…` hay que añadir su origen y apuntar la SPA a su subdominio (`OPEN-SEED-18`; valores exactos por comprobar, `funcional.md §15`).
 - Almacén S3 (`ADR-076`): solo si un bloque genera ficheros (`OPEN-SEED-12`); en `1.15b` no se propone ninguno.
 
@@ -29,7 +30,7 @@ Si falta el trabajador de cola, la ejecución queda `pendiente` y el comando lo 
 - **Producción**: el generador no se despliega (`§5.53`, `RN-SEED-04`). Lo único que llega a producción son las migraciones de `datos.md` (`tenants.is_synthetic`, siempre `false`, y las tablas `seed_*`, vacías). Motivo de no dejarlas fuera: el esquema debe ser idéntico en todos los entornos (`CLAUDE.md §9`).
 - **`platform:sync-registry`**: **no cambia nada** en `modules`, `permissions` ni `feature_flags`, porque el generador no declara descriptor, permisos ni *flags* (`OPEN-SEED-01` = A). El bloque `centros` lo invoca antes de aprovisionar, igual que el precedente E2E, y siempre **después** de las guardas (`RN-SEED-07`).
 - **Migraciones**: aditivas, compatibles con la versión anterior. Reversión: retirar las tablas `seed_*` y la columna dos versiones después, por el procedimiento habitual; el disparador de inmutabilidad se retira antes que la columna.
-- **Trabajadores**: los lotes van a la cola `long`, que consume `worker-long`. Un lote encolado por una versión anterior del generador se ejecuta con la versión nueva solo si la `generator_version` de la ejecución coincide; si no, el lote se marca `fallido` y la ejecución se reinicia (no se mezclan versiones en una misma huella).
+- **Trabajadores**: los lotes van a la cola `default`, que consume `worker` (`§3`). Un lote encolado por una versión anterior del generador se ejecuta con la versión nueva solo si la `generator_version` de la ejecución coincide; si no, el lote se marca `fallido` y la ejecución se reinicia (no se mezclan versiones en una misma huella).
 - **Acceso**: ejecutar el generador exige consola en el contenedor de la API. En un entorno compartido (staging, si se aprueba) ese acceso es el control; se documenta en `SYSADMIN.md` quién lo tiene.
 
 ### Orden de uso en desarrollo
@@ -40,10 +41,16 @@ Si falta el trabajador de cola, la ejecución queda `pendiente` y el comando lo 
 4. `demo:seed`; anotar la semilla y, si se generó, la contraseña.
 5. `demo:status` hasta `completada`.
 
+*(1.15b-a T3, **decidido por el coordinador de sesión el 2026-12-23, sin aprobación expresa del usuario; reversible**)* Los lotes en cola van a la conexión `database`, cola `default`, que consume el proceso `worker` (perfil `worker` de `compose.yaml`), no a `long`/`worker-long`: este último no recibe a propósito `DB_PLATFORM_*`. El bloque `centros` se ejecuta en el propio comando y no encola nada. Lo que dicen las secciones anteriores y posteriores sobre `long` y `worker-long` queda sustituido por este párrafo (`RN-SEED-35`).
+
+Exención de MFA (`RN-SEED-33`): solo las cuentas cuyo rol la exige (el administrador), en `local`/`testing`, durante 30 días. Entorno: la guarda exige que `app()->environment()` **y** `config('app.env')` estén en la lista, de modo que `--env=local` no la salta. `--env` no altera `config('app.env')` (sale de `APP_ENV` o de la caché de configuración); solo lo haría la existencia de un fichero `.env.<entorno>` sin `APP_ENV` definido en el entorno del proceso, que la imagen y el repositorio no tienen.
+
+E2E: `npm run test:e2e:real:demo` (`apps/web/scripts/e2e-real-demo.sh`); genera los tres centros y los retira al terminar. **Borra todos los centros `demo-*` generados**, también los creados a mano con `demo:seed`: antes de lanzarlo, dé por perdidos los que hubiera (el guion lo avisa).
+
 ## 4. Tareas programadas y jobs
 
 - **Tareas programadas**: ninguna. El generador nunca se ejecuta solo (`RN-SEED-05`).
-- **Jobs**: un tipo de trabajo por lote de bloque, en la cola `long` (`retry_after` de 900 s). Cada trabajo lleva el identificador de la ejecución, el centro, el bloque y el número de lote; fija el contexto del centro al arrancar (regla transversal de `REQ-CORE/operacion.md`); repite las guardas (`RN-SEED-06`); no contiene datos personales ni la contraseña en su carga (la contraseña se lee de la variable en el momento, o viaja cifrada si es la generada en local: decisión del tramo, revisada por `security-reviewer`).
+- **Jobs**: un tipo de trabajo por lote de bloque, en la cola `default` de `database` (`retry_after` de 180 s; ver §3). Cada trabajo lleva el identificador de la ejecución, el centro, el bloque y el número de lote; fija el contexto del centro al arrancar (regla transversal de `REQ-CORE/operacion.md`); repite las guardas (`RN-SEED-06`); no contiene datos personales ni la contraseña en su carga: solo viaja el hash, en un trabajo cifrado (`ShouldBeEncrypted`). Un trabajo encolado antes de un `--resume` o `--run` posterior no escribe (contador `seed_runs.generation`).
 - **Módulos no contratados** (`RMOD-005`): el bloque de un módulo no contratado no encola nada.
 - Las purgas programadas de los demás módulos actúan sobre los centros sintéticos como sobre cualquier otro.
 
@@ -53,7 +60,7 @@ Sin alertas: no es un servicio. Lo que se registra por ejecución está en `seed
 
 ### 5.1 Resultados de medición (`funcional.md §10`)
 
-Se rellena al cerrar `1.15b-c`. Hasta entonces, **nada de esto está medido**.
+Se rellena al cerrar `1.15b-d`. Hasta entonces, **nada de esto está medido**.
 
 | Medición | Fecha | Semilla | Versión | Filas relevantes | Mediana | p95 | Plan (resumen) | Cumple |
 |---|---|---|---|---|---|---|---|---|
@@ -71,9 +78,9 @@ Las cifras del equipo de desarrollo son orientativas (`ADR-030`).
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | «Hay centros no sintéticos» en desarrollo | Un centro creado antes de `1.15b` (E2E antiguo, `demo` de escaparate) o a mano desde el backoffice | Retirarlo con su propio `teardown` o recrear la base. No hay forma de marcarlo después (`RN-SEED-09`), a propósito |
-| La ejecución no avanza de `pendiente` | No hay `worker-long` en marcha (perfil reducido de `ADR-030`) | Levantar el perfil `worker` o usar `--sync` |
-| Un lote se reintenta sin fin | Supera el `retry_after` de la cola | Bajar `DEMO_SEED_BATCH_SIZE` |
-| «Slug ocupado» | Ejecución anterior sin purgar | `demo:purge` o recrear la base |
+| La ejecución no avanza de `pendiente` | No hay `worker` en marcha (perfil reducido de `ADR-030`) | Levantar el perfil `worker` o usar `--sync` |
+| Un lote queda `fallido` tras 3 intentos (`timeout` de 60 s) | Error en el bloque o lote demasiado lento | Ver `demo:status` (`last_error`), corregir y lanzar `demo:seed --resume=<ejecución>` |
+| «Slug ocupado» | Ejecución anterior sin purgar | Recrear la base (`demo:purge` no existe todavía: llega en `1.15b-d`) |
 | Huella distinta con la misma semilla | Distinta versión del generador, distinto curso de referencia, o un bloque usa azar fuera de la semilla | Comparar `seed_runs`; si los parámetros coinciden, es un defecto (issue, Media: rompe `REQ-SEED-006`) |
 | Una persona generada no se puede editar (`422` en el documento) | Es del grupo con `dni`/`nie` de dígito inválido (`OPEN-SEED-03`) | Es el comportamiento esperado; corregir el documento en la edición |
 | El navegador no abre un centro `demo-…` | Origen no permitido o SPA apuntando a otro subdominio | `§1` |
@@ -97,6 +104,7 @@ Las cifras del equipo de desarrollo son orientativas (`ADR-030`).
 
 - `1.15b-a`: revertir el código; las migraciones se quedan (aditivas). Los centros generados se retiran recreando la base de desarrollo. El cambio en `e2e-real-tenant.php` es compatible hacia atrás solo con la columna presente.
 - `1.15b-b`: revertir el código; sin esquema.
-- `1.15b-c`: revertir el código; la purga no deja estado propio.
+- `1.15b-c`: revertir el código; sin esquema.
+- `1.15b-d`: revertir el código; la purga no deja estado propio.
 
 En producción no hay nada que revertir salvo las migraciones, que no tienen efecto funcional.

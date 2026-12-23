@@ -61,7 +61,7 @@ Precedentes que sustituye o absorbe:
 ## 2. Actores y roles implicados
 
 - **Operador de consola**: quien ejecuta el comando dentro del contenedor de la API en un entorno permitido. No es un usuario de la aplicación; no hay sesión ni permiso (`permisos.md`).
-- **Trabajador de cola `worker-long`**: ejecuta los lotes.
+- **Trabajador de cola `worker`** (ver `RN-SEED-35`): ejecuta los lotes.
 - **Cuentas sintéticas** de cada centro: reciben roles predefinidos (`permisos.md §3`). Son el resultado, no actores del generador.
 
 ## 3. Flujos principales
@@ -71,7 +71,7 @@ Precedentes que sustituye o absorbe:
 1. El operador ejecuta el comando con perfiles, semilla, volumen y bloques (`api.md §2`).
 2. **Guardas** (`RN-SEED-01` a `-07`), antes de cualquier escritura. Si alguna falla, el comando termina con código distinto de cero, un mensaje que dice qué guarda falló, y no escribe nada.
 3. Se valida la entrada completa (perfiles conocidos, bloques conocidos y con sus dependencias, semilla entera, slugs libres, contraseña conforme a `RN-SEED-30`). Un error aquí tampoco escribe nada.
-4. Se crea la ejecución (`seed_runs`, estado `pendiente`) con sus parámetros, y un registro por centro y por bloque (`datos.md`).
+4. Se crea la ejecución (`seed_runs`, estado `pendiente`) con sus parámetros. *(ajuste de diseño en 1.15b-a T1)* Aquí solo se crea `seed_runs`: las filas de `tenants`, `seed_run_tenants` y los bloques (`seed_run_blocks`) se insertan después, en una sola transacción de `pgsql_platform` (se implementa en T2), porque `seed_run_tenants.affected_tenant_id` necesita el centro ya creado (`datos.md §1.4`).
 5. Por cada perfil, el bloque `centros` **inserta él mismo la fila de `tenants`** por la conexión de plataforma, con `is_synthetic = true` **en el mismo `INSERT`** (`RN-SEED-09`), y después llama a la superficie pública de aprovisionamiento de `Core` (`TenantProvisioner::provision`, `ADR-048`) con ese `Tenant` ya creado; por último contrata sus módulos. Motivo: `ADR-048` no crea la fila (`TenantProvisioner` recibe un `Tenant` existente); quien la crea en la aplicación es `Backoffice\TenantLifecycleService::create()`/`clone()` (`Tenant::create` en las líneas ~80 y ~260, comprobado el 2026-11-13), que exige un `PlatformAdmin` como actor y registra transición y `admin_action_log`, y que el generador de consola no tiene. Es el mismo camino que ya sigue `e2e-real-tenant.php` (crea la fila y llama a `TenantProvisioner::provision`). **Es una ampliación de `REQ-BO`, aprobada con esta especificación** (`RN-SEED-44`): una segunda vía de alta de centros, fuera del backoffice, solo para centros sintéticos y solo en entornos permitidos.
 6. Se encolan los lotes de los demás bloques en orden de dependencias (§6.2). Cada lote fija el contexto del centro, repite las guardas, escribe en una transacción y anota su resultado y sus recuentos.
 7. El comando informa del identificador de la ejecución y termina; el progreso se consulta con `demo:status`. Con la opción síncrona (`OPEN-SEED-15`) espera y muestra el progreso.
@@ -122,6 +122,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 - **RN-SEED-17** Un curso académico cerrado no se escribe (`ADR-057`). Si un bloque futuro necesita histórico de cursos cerrados, crea los datos con el curso activo y lo cierra después por el flujo de `REQ-CURSO`; nunca siembra como propietario. En `1.15b` solo se genera el curso activo (`OPEN-SEED-17`).
 - **RN-SEED-18** El generador vive fuera de `app/Modules` y no añade ninguna excepción a las listas cerradas de los tests de arquitectura. Si un tramo necesitara ampliarlas, para y lo reporta.
 - **RN-SEED-44** (ampliación de `REQ-BO`, aprobada con esta especificación; revisión `C3-06`) La fila de `tenants` de un centro sintético la inserta el bloque `centros` por la conexión de plataforma, con `is_synthetic = true` en el propio `INSERT`, `status` de alta y slug de la lista cerrada de `RN-SEED-26`; a continuación llama a `TenantProvisioner::provision` (`ADR-048`). No usa `Backoffice\TenantLifecycleService` ni ningún código de `Backoffice` (`INV-007`; el generador no tiene `PlatformAdmin` que figure como actor). Consecuencias que se aceptan: el alta de un centro sintético no deja transición en `tenant_lifecycle_events` ni fila en `admin_action_log`; su rastro es `seed_runs`/`seed_run_tenants` (`RN-SEED-16`). El alta del backoffice **no cambia**: sigue insertando sin la columna, que toma su valor por defecto `false`. Que el `status` inicial y las comprobaciones de slug reservado del backoffice se repliquen o se invoquen por una interfaz pública lo fija el *briefing* de `explorer` del tramo T2 de `1.15b-a`; si exigiera tocar `Backoffice`, el tramo para y lo reporta.
+  - *(1.15b-a)* Los slugs reservados del backoffice **no** se comprueban al generar: los slugs salen de la lista cerrada `demo-*` de los perfiles.
 
 ### 4.3 Convención de datos sintéticos (`REQ-SEED-005`)
 
@@ -138,6 +139,8 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 | Fotografías | Ninguna, o marcadores sin rostro generados por el propio generador (`OPEN-SEED-12`). Nunca fotos de personas reales ni de bancos de imágenes | Ningún fichero de imagen de origen externo en el repositorio |
 | Fechas de nacimiento | Sintéticas, coherentes con el curso | Edad dentro del rango del curso, salvo repetidores |
 | Marca | Todo registro generado es distinguible como sintético (`OPEN-SEED-02`) | Todo centro generado lleva la marca |
+
+*(implementado en 1.15b-a T3)* El generador **no escribe ningún teléfono**: no se ha verificado con fuente primaria ningún rango no asignable (§15, punto 4), y el verificador rechaza cualquier `contact_phone`. Tampoco escribe direcciones ni fotografías en los bloques de `-a`. El grupo con `dni`/`nie` de letra incorrecta son las dos cuentas de conserjería de cada centro (uno y uno); el resto, pasaporte con prefijo `DEMO`. La edad de los alumnos se comprobará con su bloque (`-b`).
 
 - **RN-SEED-20** Datos de menores (`INV-008`): no hay interesado real, así que no hay tratamiento de datos personales. El generador sí crea, coherentes, los registros que los módulos exigen para un menor (vínculos de tutor con representación legal verificada, decisiones de consentimiento de imagen), porque sin ellos el dato no sería verosímil ni probaría las reglas. Ninguna de esas filas es un consentimiento real y los textos legales de demostración lo dicen de forma visible (`OPEN-SEED-11`).
 
@@ -177,6 +180,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 ### 4.7 Ejecución (`INV-012`)
 
 - **RN-SEED-35** Los bloques se ejecutan por lotes en la cola `long` (`worker-long`, `retry_after` de 900 s). El tamaño de lote se fija para que un lote termine muy por debajo de ese plazo en el equipo de desarrollo; se calibra en el primer tramo y se documenta en `operacion.md`.
+  - *(cambio de 1.15b-a T3, **decidido por el coordinador de sesión el 2026-12-23, sin aprobación expresa del usuario; reversible**)* Los lotes van a la cola `default` de la conexión `database`, la que consume `worker` (`retry_after` de 180 s; `timeout` del trabajo, 60 s), **no** a `long`: `worker-long` no recibe a propósito las credenciales de plataforma que cada lote necesita (guardas y cierre de la ejecución). Sin cambios en `compose.yaml` ni en Quadlet.
 - **RN-SEED-36** Un lote es atómico: sus datos y su anotación de «hecho» se confirman en la misma transacción. Reintentar un lote ya hecho no duplica nada; reintentar uno fallido parte de cero.
 - **RN-SEED-37** El progreso es visible en todo momento (`demo:status`), por centro y bloque.
 - **RN-SEED-38** Una ejecución fallida se puede reanudar: se reencolan solo los lotes no hechos, con las mismas subsemillas.
@@ -513,7 +517,7 @@ Contraste con el código de `develop` en el *worktree* de esta rama, solo por le
 | `S-2` | Especificada; `TenantObjectStore` no está en `app/Support/Files/` | Sigue siendo condición previa de la entrega de purga |
 | `permisos.md §6`, §14 (`CHANGELOG.md`, `memory.md`) | Solución 1 de `datos.md §1.5` ya elegida; `ADR-098` mueve notas y changelog | Corregido, o léase `docs/pendiente/` |
 | §15 puntos 1, 2, 3 y 5 | Resueltos: `ADR-080` aceptada; `ADR-077` leída; imagen comprobada; régimen por etapa existe | Los demás puntos siguen pendientes |
-| Cola | `database_long`, cola `long`, 900 s: igual que lo escrito. El CI de E2E **no** levanta `worker-long` | El E2E genera en modo síncrono (`OPEN-SEED-15`) |
+| Cola | Los lotes van a la conexión `database`, cola `default`, que consume `worker` (`retry_after` 180 s); `RN-SEED-35` (cola `long`) queda sustituido. Decidido por el coordinador de sesión, sin aprobación expresa del usuario; reversible | El E2E genera en modo síncrono (`OPEN-SEED-15`) |
 
 ### 16.3 Bloques nuevos (`OPEN-SEED-20`)
 

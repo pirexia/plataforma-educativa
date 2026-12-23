@@ -70,6 +70,11 @@ return [
             // tenant activo para cualquier consulta, que `POST
             // /module-rollouts` nunca tiene.
             'platform_idempotency_keys',
+
+            // REQ-SEED (1.15b-a), datos.md §1.3-§1.4: rastro del generador de datos sintéticos. REVOKE completo para
+            // plataforma_app; el centro se guarda como `affected_tenant_id` (dato, no eje de aislamiento).
+            // `seed_run_blocks` no está aquí: lleva `tenant_id` y RLS.
+            'seed_runs', 'seed_run_tenants',
         ],
 
         // Fuera del sistema de tenancy por completo: sin tenant_id.
