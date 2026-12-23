@@ -84,6 +84,9 @@ final class PlatformAdminManagementService
         DB::connection('pgsql_platform')->transaction(function () use ($admin, $roles, $reason): void {
             $this->guardLastSuperadministrator($admin, $roles);
 
+            $previous = PlatformAdminRole::query()->where('platform_admin_id', $admin->id)->get()
+                ->map(fn (PlatformAdminRole $r) => $r->role->value)->all();
+
             PlatformAdminRole::query()->where('platform_admin_id', $admin->id)->delete();
 
             foreach ($roles as $role) {
@@ -91,6 +94,11 @@ final class PlatformAdminManagementService
             }
 
             $this->recorder->record(action: AdminActionLogAction::AdminRolConcedido, subjectPublicId: $admin->public_id, reason: $reason, context: ['roles' => array_map(fn (PlatformRole $r) => $r->value, $roles)]);
+
+            // datos.md §2.7: retirar un rol cierra las sesiones; conceder, no.
+            if (array_diff($previous, array_map(fn (PlatformRole $r) => $r->value, $roles)) !== []) {
+                $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::RevocadaAdmin);
+            }
         });
     }
 
@@ -215,6 +223,15 @@ final class PlatformAdminManagementService
             ->where('platform_admin_id', $admin->id)
             ->whereNull('ended_at')
             ->get()
-            ->each(fn (PlatformAdminSession $session) => $session->close($reason));
+            ->each(function (PlatformAdminSession $session) use ($admin, $reason): void {
+                $session->close($reason);
+
+                // datos.md §2.7: cada revocación deja su `sesion.cerrada`.
+                $this->recorder->record(
+                    action: AdminActionLogAction::SesionCerrada,
+                    subjectPublicId: $admin->public_id,
+                    context: ['end_reason' => $reason->value],
+                );
+            });
     }
 }

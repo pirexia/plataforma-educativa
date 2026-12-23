@@ -3,6 +3,7 @@
 namespace App\Modules\Backoffice\Http\Controllers;
 
 use App\Modules\Backoffice\Application\FailedJobRetryService;
+use App\Modules\Backoffice\Application\PeriodUpperBound;
 use App\Modules\Backoffice\Application\PlatformCursorCodec;
 use App\Modules\Backoffice\Application\PlatformReauthenticationCheck;
 use App\Modules\Backoffice\Application\TenantHealthService;
@@ -66,7 +67,7 @@ class TenantHealthController extends Controller
             $query->where('failed_at', '>=', $request->input('failed_at_from'));
         }
         if ($request->filled('failed_at_to')) {
-            $query->where('failed_at', '<=', $request->input('failed_at_to'));
+            $query->where('failed_at', ...PeriodUpperBound::for($request->string('failed_at_to')->value()));
         }
         if ($request->filled('queue')) {
             $query->where('queue', $request->string('queue')->value());

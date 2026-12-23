@@ -791,7 +791,9 @@ Orden: `(occurred_at DESC, id DESC)`, con el índice de `datos.md §4.5`.
 
 ### 3.3 Filtros
 
-Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltiples separados por comas (`status=activo,suspendido`), rangos con `_from`/`_to` inclusivos, texto libre siempre en **`q`**, booleanos `true`/`false`, parámetro desconocido **ignorado**, parámetro conocido con valor inválido **`422`**.
+En `context`, `error` es un código estable (`provisioning_failed`, `rollout_failed`, `execution_failed`); el mensaje de una excepción nunca se guarda y el de las filas antiguas se devuelve como `redacted` (#968).
+
+Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltiples separados por comas (`status=activo,suspendido`), rangos con `_from`/`_to` inclusivos (en `admin-action-logs`, `failed-jobs` y `metrics/platform`, un `_to` con fecha sin hora es el día entero, #1010), texto libre siempre en **`q`**, booleanos `true`/`false`, parámetro desconocido **ignorado**, parámetro conocido con valor inválido **`422`**.
 
 | Listado | Filtros | Orden admitido |
 |---|---|---|
