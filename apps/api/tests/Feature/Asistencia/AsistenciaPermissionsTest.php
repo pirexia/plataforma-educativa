@@ -41,7 +41,7 @@ function asistenciaGrantsOf(string $roleCode): array
 function asistenciaRevokeAll(object $tenant): void
 {
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'asistencia.%')->orWhere('permission_code', 'like', 'configuracion_asistencia.%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'asistencia.%')->orWhere('permission_code', 'like', 'configuracion_asistencia.%'))->get()->each->forceDelete();
     });
 }
 

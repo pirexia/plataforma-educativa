@@ -90,7 +90,7 @@ Reglas que no son permiso y se comprueban además: publicación (`RN-INF-24`, `-
 
 ## 4. Asignación en roles predefinidos (`OPEN-INF-23`, recomendación)
 
-Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando idempotente `inf:grant-permissions` para los existentes, que solo toca roles predefinidos y no concede nada si falta un permiso (precedente `alum:grant-permissions`, #387). Se ejecuta tras cada entrega que añade permisos. Ninguna regla compara estos códigos (`AR-08`).
+Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando idempotente `inf:grant-permissions` para los existentes, que solo toca roles predefinidos y no concede nada si falta un permiso (precedente `alum:grant-permissions`, #387). Se ejecuta tras cada entrega que añade permisos. Ninguna regla compara estos códigos (`AR-08`). Una concesión revocada por el centro (borrado lógico) no se repone (issue #980).
 
 | Rol (`code`) | Permisos | Ámbito | Motivo |
 |--------------|----------|--------|--------|

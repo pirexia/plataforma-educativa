@@ -164,7 +164,7 @@ test('CA-ACAD-133 operacion.md §12.2: acad:grant-structure-permissions concede 
 
     // Centro anterior al despliegue: se retiran los permisos de 1.12-a.
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'asignacion_docente.%')->orWhere('permission_code', 'like', 'espacios.%')->orWhere('permission_code', 'like', 'horarios.%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'asignacion_docente.%')->orWhere('permission_code', 'like', 'espacios.%')->orWhere('permission_code', 'like', 'horarios.%'))->get()->each->forceDelete();
     });
 
     test()->artisan('acad:grant-structure-permissions')->assertSuccessful();

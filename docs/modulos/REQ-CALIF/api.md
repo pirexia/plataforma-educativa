@@ -70,7 +70,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 ### 2.2 Precisiones de implementación (`1.16-a`, T3b)
 
 - **Finalidad de la auditoría de lectura**: `gestion` para el personal y `consulta_familiar` cuando solo el ámbito `unidad_familiar` da acceso. Una rejilla con celdas de las dos bases (un docente que además es tutor legal) sigue dejando **una** fila, con `purpose` = `mixta` y `purposes` = `{gestion, consulta_familiar}` (celdas de cada una; una celda alcanzable como personal cuenta como `gestion`).
-- **`PUT …/grades`**: la respuesta lleva solo las matrículas enviadas, en su orden, y no es una consulta: no deja fila `read` (`CA-CALIF-018`). Una matrícula no enviada no se toca; un elemento sin `value`, `scale_value` ni `comment` la borra.
+- **`PUT …/grades`**: la respuesta lleva solo las matrículas enviadas, en su orden, y no es una consulta: no deja fila `read` (`CA-CALIF-018`). Una matrícula no enviada no se toca; un elemento sin `value`, `scale_value` ni `comment` la borra. Cualquier otra clave en un elemento es `422 calif.validation.unknown_field` (issue #978), para que una errata no borre la nota.
 - **Códigos añadidos a `§8`**: `calif.validation.grades_required`, `duplicate_enrollment`, `comment_invalid`. Un valor no decimal es `value_out_of_range`.
 - **Rejilla**: sin ninguna asignatura alcanzable, `404`; un `subject` no alcanzable devuelve listas vacías. Las filas son las matrículas activas hoy (fecha del centro) más las que tienen notas visibles (`RN-CALIF-37`).
 - **`GET /group-evaluations`**: `sort` `created_at` (por defecto) o `-created_at`; `published` es `true` o `false`.
