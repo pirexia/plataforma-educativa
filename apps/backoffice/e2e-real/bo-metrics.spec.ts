@@ -94,6 +94,14 @@ test('CA-BOUI-036 (REQ-BO-006): series separadas, adopción con su denominador y
     `${optional.contracted_tenants} de ${adoption.of_tenants}`,
   )
 
+  // Issue #1010: un período de un solo día incluye todo ese día (la SPA envía la fecha sola).
+  const today = new Date().toISOString().slice(0, 10)
+
+  await page.locator('#metrics-from').fill(today)
+  await page.locator('#metrics-to').fill(today)
+  await page.getByRole('button', { name: 'Aplicar período' }).click()
+  await expect(page.getByTestId('metric-deleted')).not.toHaveText('0')
+
   // Período invertido.
   await page.locator('#metrics-from').fill('2026-12-20')
   await page.locator('#metrics-to').fill('2026-12-01')
