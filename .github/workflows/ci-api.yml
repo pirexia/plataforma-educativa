@@ -486,6 +486,115 @@ jobs:
         if: failure()
         run: docker logs plataforma-garage 2>&1 | tail -50
 
+  # ADR-078 §4 y REQ-CORE/servicio-pdf.md §7: conformidad del motor de PDF, los mismos casos contra el doble y contra el
+  # servicio `pdf` real (CA-PDF-003 a -011). No entra en `composer test`. La red interna de producción no publica puertos:
+  # aquí, y SOLO aquí, el contenedor publica el 8000 en 127.0.0.1; el aislamiento de red se comprueba en la pila real
+  # (`pdf-pila-real`, ci-e2e-real.yml). El contenedor lleva el resto de restricciones de compose.yaml.
+  pdf-conformance:
+    name: Conformidad del servicio de PDF
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
+    runs-on: ubuntu-26.04  # fijada por #609
+    # Ver comentario del job "lint" sobre los servicios (issue #132).
+    services:
+      postgres:
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_DB: plataforma_test
+          POSTGRES_USER: plataforma
+          POSTGRES_PASSWORD: ci-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U plataforma"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: plataforma_app
+      DB_PASSWORD: ci-tenancy-app
+      REDIS_HOST: 127.0.0.1
+      SESSION_LIFETIME: "480"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.4"
+          coverage: none
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/api/vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/api/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: php artisan key:generate
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Imagen del servicio de PDF (con caché de capas)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: infra/containers/pdf
+          file: infra/containers/pdf/Containerfile
+          target: prod
+          load: true
+          tags: local/plataforma-pdf:ci
+          cache-from: type=gha,scope=pdf
+
+      - name: La imagen no contiene Ghostscript (CA-PDF-004)
+        run: docker run --rm --entrypoint sh local/plataforma-pdf:ci -c '! command -v gs'
+
+      - name: Arrancar el servicio
+        working-directory: .
+        run: |
+          set -euo pipefail
+          docker run -d --name plataforma-pdf --read-only --tmpfs /tmp:size=64m --cap-drop ALL \
+            --security-opt no-new-privileges --memory 512m --memory-swap 512m -p 127.0.0.1:18000:8000 local/plataforma-pdf:ci
+          for _ in $(seq 1 30); do
+            curl -sf -m 3 -o /dev/null http://127.0.0.1:18000/healthz && exit 0
+            sleep 2
+          done
+          echo "::error::el servicio de PDF no responde"; exit 1
+
+      # La prueba de que «no sale ninguna petición» (CA-PDF-003) solo vale si el contenedor puede llegar al runner: se
+      # comprueba antes contra un oyente temporal.
+      - name: Dirección por la que el contenedor alcanza al runner
+        working-directory: .
+        run: |
+          set -euo pipefail
+          gateway="$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}')"
+          python3 -m http.server 18999 --bind 0.0.0.0 >/dev/null 2>&1 &
+          oyente=$!
+          sleep 2
+          docker exec plataforma-pdf python -c "import socket,sys; socket.create_connection((sys.argv[1], 18999), 5)" "$gateway"
+          kill "$oyente"
+          echo "PDF_CONFORMANCE_CANARY_HOST=$gateway" >> "$GITHUB_ENV"
+
+      - name: Test de conformidad (composer test:pdf-conformance)
+        env:
+          PDF_CONFORMANCE_ENABLED: "1"
+          PDF_RENDERER_URL: http://127.0.0.1:18000
+        run: composer test:pdf-conformance
+
+      - name: Registro del servicio si falla
+        if: failure()
+        run: docker logs plataforma-pdf 2>&1 | tail -50
+
   # ADR-056 §3.5, CA-056-34 y CA-056-35: prueba de extremo a extremo del
   # generador `php artisan make:module`. Genera un módulo de prueba con y sin
   # `--entity`, ejecuta `php -l` sobre lo generado, migra y revierte, corre el
