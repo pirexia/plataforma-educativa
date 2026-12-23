@@ -69,7 +69,8 @@ final class DatabaseNotifier implements Notifier
             'type_code' => $type->code,
             'category' => $type->category,
             'priority' => $type->priority,
-            'params' => $params,
+            // `notifications_params_check` exige un objeto JSON: sin parámetros es `{}`, no `[]`.
+            'params' => (object) $params,
             'link' => $link,
             'origin_key' => $originKey,
             'idempotency_key' => $idempotencyKey,

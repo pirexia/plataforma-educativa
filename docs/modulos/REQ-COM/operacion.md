@@ -28,6 +28,8 @@ Los valores de tope por centro (`RN-COM-13`) **no** son variables de entorno: va
 | Almacén S3 (adjuntos) [`1.19b`] | La subida responde `503` con error tipado; la conversación sigue funcionando sin adjuntos |
 | Planificador (`schedule:run`) [`1.19d`] | Las circulares programadas se ejecutan en la siguiente pasada; alerta si una circular lleva más de 15 min vencida (propuesta) |
 
+**Implementado en `1.19a-1` (cortacircuitos del correo)**: umbrales en `config('core.notification_breaker')`: 5 fallos por centro o 10 en total (ventana de 300 s) abren el circuito 60 s. Cuentan solo los fallos atribuibles al proveedor (sin respuesta, conexión o código 421); los rechazos 4xx y 5xx de un mensaje no. La alerta a operación es, por ahora, un aviso en el registro (`Log::warning`); si Redis no responde el circuito se da por cerrado.
+
 ## 3. Despliegue: registro de módulos y permisos (`ADR-034 §5`)
 
 - `platform:sync-registry` materializa: el módulo `com` (`phase 1`, `depends_on: []`, `essential: false`), los permisos de `permisos.md §1.1` y los tipos de aviso declarados por cada descriptor (si el catálogo de tipos se persiste; propuesta: **no se persiste**, vive en código y lo expone `core` en memoria, como el catálogo de módulos; `OPEN-COM-30`).
