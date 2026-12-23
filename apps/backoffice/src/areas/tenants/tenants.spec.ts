@@ -115,13 +115,34 @@ describe('CA-BOUI-008 · reautenticación (REQ-BO-007, RN-BO-08)', () => {
     expect(body.find('[data-testid="tenant-created"]').exists()).toBe(true)
   })
 
+  it('admite un código de respaldo en lugar del TOTP (#931)', async () => {
+    const fake = api([
+      [403, reauthRequired],
+      [201, tenantBody()],
+    ])
+    const { body } = await mountApp('/centros/nuevo')
+
+    await fillTenant(body)
+    await send(body)
+    await body.get('[data-testid="second-factor-toggle"]').trigger('click')
+    await fill(body, { 'reauth-password': 'x', 'reauth-code': 'ABCDE12345' })
+    await body.get('[data-testid="reauth-dialog"] form').trigger('submit')
+    await flushPromises()
+
+    expect(fake.of('POST /auth/reauthenticate')[0]!.body).toEqual({
+      password: 'x',
+      recovery_code: 'ABCDE12345',
+    })
+    expect(body.find('[data-testid="tenant-created"]').exists()).toBe(true)
+  })
+
   it('cancelar no ejecuta la operación', async () => {
     const fake = api([[403, reauthRequired]])
     const { body } = await mountApp('/centros/nuevo')
 
     await fillTenant(body)
     await send(body)
-    await body.get('[data-testid="reauth-dialog"] button[type="button"]').trigger('click')
+    await body.get('[data-testid="reauth-cancel"]').trigger('click')
     await flushPromises()
 
     expect(fake.of('POST /tenants')).toHaveLength(1)

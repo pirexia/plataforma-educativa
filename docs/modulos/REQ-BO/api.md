@@ -78,12 +78,16 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 |---|---|---|
 | `GET /csrf-cookie` | — | Sin sesión. **Con límite de tasa desde el primer día**: su ausencia fue un hallazgo Alta en 1.2 (issue [#74](https://github.com/pirexia/plataforma-educativa/issues/74)) y no se repite |
 | `POST /auth/session` | — | Credenciales. `200` con `mfa_required: true` si falta el segundo paso; nunca emite sesión plena antes del factor |
-| `POST /auth/session/mfa` | — | Resuelve el desafío. Emite la sesión plena |
+| `POST /auth/session/mfa` | — | Resuelve el desafío. Emite la sesión plena. Cuerpo: exactamente uno de `code` (TOTP) o `recovery_code` (§2.1.1). Límite de 10 fallos por administrador en 15 minutos sumando todos sus desafíos (`429` con `Retry-After`; acertar la contraseña no lo reinicia, acertar el segundo factor sí; issue [#952](https://github.com/pirexia/plataforma-educativa/issues/952)) |
 | `DELETE /auth/session` | Identidad | Cierre de sesión |
-| `POST /auth/reauthenticate` | Identidad | Contraseña **y** segundo factor. Marca la sesión como reautenticada (§4) |
+| `POST /auth/reauthenticate` | Identidad | Contraseña **y** segundo factor (`code` o `recovery_code`, §2.1.1). Marca la sesión como reautenticada (§4). Límite de 10 fallos por administrador en 15 minutos (`429` con `Retry-After`; un acierto lo reinicia); cada fallo se audita como `acceso.rechazado` con `context.motivo = reautenticacion` |
 | `GET /me` | Identidad | El administrador, sus roles y sus capacidades (`capabilities`, `OPEN-BO-UI-02` A, `1.6f-a`; unión desde `PlatformCapabilityMap`, solo en este recurso). **Sin permiso, por identidad del portador**, igual que `GET /me` en `REQ-CORE` |
 | `POST /mfa/factors` · `POST /mfa/factors/{public_id}/confirm` · `GET /mfa/recovery-codes` | Identidad | Alta y confirmación del segundo factor. Únicos endpoints alcanzables sin factor confirmado |
 | `POST /admin-invitation-redemptions` | — | **Añadido por el issue [#173](https://github.com/pirexia/plataforma-educativa/issues/173)**: `CreateAdminCommand` no emitía ninguna invitación pese a documentarlo, dejando el chasis inutilizable de extremo a extremo. Anónimo, autorizado por posesión del token — mismo criterio que `POST /api/v1/auth/invitation-redemptions` de `REQ-AUTH`. Fija la contraseña; **no** abre sesión (mismo criterio que `RN-AUTH-21`). `410` si el token no es válido, caducado, revocado o ya canjeado. **No existe todavía un `CA-BO` numerado para este endpoint** — hueco real de la especificación detectado al resolver el issue, pendiente de que `funcional.md` lo incorpore |
+
+#### 2.1.1 Códigos de respaldo (`recovery_code`, issue [#931](https://github.com/pirexia/plataforma-educativa/issues/931))
+
+`POST /auth/session/mfa` y `POST /auth/reauthenticate` aceptan `recovery_code` como alternativa a `code`; ambos o ninguno es `422` (mismo contrato que `REQ-AUTH`, `§C.1`). Antes del *hash* se normaliza a mayúsculas, sin espacios ni guiones. Cada código es de **un solo uso**: se consume con un `UPDATE` condicional (`used_at IS NULL`) sobre los códigos del propio administrador, de modo que dos usos concurrentes solo dejan ganar a uno. Un código no válido o ya usado es `401`, igual que un TOTP incorrecto (en el desafío cuenta como intento y deja `acceso.rechazado`). El uso se audita como `admin.actualizado` con `context.evento = codigo_respaldo_usado` y `codigos_restantes`; nunca el código ni su *hash*.
 
 **Errores de `POST /auth/session`**: `401` credenciales inválidas (mensaje **idéntico** para usuario inexistente y contraseña incorrecta), `403` IP no permitida, `429` límite de tasa con `Retry-After`.
 
@@ -121,7 +125,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 | `GET /tenants/{public_id}` | `tenant.leer` | Ficha: estado, configuración, módulos contratados, historial de estados |
 | `PATCH /tenants/{public_id}` | `tenant.actualizar` | Nombre y `suspension_message`. **`slug` va aparte** (§2.5) |
 | `POST /tenants/{public_id}/transitions` | Según destino (§ `permisos.md`) | **Único** camino para cambiar de estado. Cuerpo: `to_status`, `reason`, y `confirmation_name` cuando `to_status = 'eliminado'` |
-| `GET /tenants/{public_id}/lifecycle-events` | `tenant.leer` | Cursor. Tabla *append-only* |
+| `GET /tenants/{public_id}/lifecycle-events` | `tenant.leer` | Página (`page`, `per_page`), orden `occurred_at` e `id` descendentes. Tabla *append-only* |
 | `POST /tenants/{public_id}/clone` | `tenant.crear` | Sensible. `Idempotency-Key` obligatoria. Copia configuración, roles, concesiones y suscripciones; **nunca personas** (`RN-BO-21`) |
 
 **Un solo *endpoint* de transición, no seis rutas de verbo** (`/suspend`, `/reactivate`, `/close`…). Motivo: `RN-BO-12` es una máquina de estados y una sola puerta hace que la validación de transiciones se escriba **una vez**. Con seis rutas, la séptima que alguien añada se olvidará de comprobar el estado de origen — y el motivo obligatorio, y la invalidación de caché de `RN-BO-14`.
@@ -774,7 +778,7 @@ Aplicando el criterio objetivo de `ADR-038 §4.2` —**origen de las filas**, no
 | `GET /feature-flags` | **Página** | Catálogo, y de los más pequeños: sus filas nacen de una declaración en el código, no de la actividad |
 | `GET /tenants/{id}/feature-flags` | **Sin paginar** | Es el conjunto completo de *flags* evaluados para un centro — decenas de claves, no un listado. Paginarlo obligaría a recorrer páginas para responder a una pregunta que se responde de una vez, y `ADR-038 §4.2` no exige paginar lo que es un cálculo y no una tabla |
 | `GET /admin-action-logs` | **Cursor** | Flujo de eventos, tabla *append-only*. La regla operativa de `ADR-038 §4.2` es literal: «si la tabla es *append-only*, es cursor» |
-| `GET /tenants/{id}/lifecycle-events` | **Cursor** | Ídem |
+| `GET /tenants/{id}/lifecycle-events` | **Página** | Como está implementado (`TenantsController`), aunque la tabla sea *append-only* |
 | `GET /tenants/{id}/failed-jobs` | **Cursor** | Ídem: `failed_jobs` sólo crece y sólo la vacía la purga (`1.6d`) |
 | `GET /metrics/platform` · `GET /metrics/module-adoption` | **Sin paginar** | Son cálculos, no tablas: cinco recuentos el primero y una fila por módulo **declarado** el segundo. Mismo criterio que la fila de `feature-flags` de arriba (`1.6d`, §2.10.5) |
 | `GET /tenants/{id}/health` | **Sin paginar** | Es un recurso único, no un listado (`1.6d`) |

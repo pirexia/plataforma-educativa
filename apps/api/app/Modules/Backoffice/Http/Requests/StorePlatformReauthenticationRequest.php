@@ -19,7 +19,8 @@ class StorePlatformReauthenticationRequest extends ApiFormRequest
     {
         return [
             'password' => ['required', 'string'],
-            'code' => ['required', 'string'],
+            'code' => ['required_without:recovery_code', 'prohibits:recovery_code', 'string'],
+            'recovery_code' => ['required_without:code', 'prohibits:code', 'string'],
         ];
     }
 }

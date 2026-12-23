@@ -19,6 +19,11 @@ const links = computed(() =>
     ? [
         { name: 'tenants', label: 'nav.tenants', capability: 'tenant.leer' },
         { name: 'tenant-new', label: 'nav.tenantNew', capability: 'tenant.crear' },
+        {
+          name: 'dual-authorizations',
+          label: 'nav.dualAuthorizations',
+          capability: 'autorizacion.leer',
+        },
       ].filter((link) => can(link.capability))
     : [],
 )

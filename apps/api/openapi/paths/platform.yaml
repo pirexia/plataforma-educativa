@@ -107,8 +107,14 @@ paths:
   /api/platform/v1/auth/session/mfa:
     post:
       operationId: createPlatformSessionMfa
-      summary: Resuelve el desafío TOTP y emite la sesión plena
-      description: api.md §2.1. Único paso que emite la sesión con factor ya confirmado.
+      summary: Resuelve el desafío MFA y emite la sesión plena
+      description: >
+        api.md §2.1. Único paso que emite la sesión con factor ya confirmado.
+        Exactamente uno de `code` (TOTP) o `recovery_code` (código de respaldo
+        de un solo uso; se ignoran mayúsculas, espacios y guiones). Límite de
+        10 fallos por administrador en 15 minutos, sumando todos sus desafíos
+        (`429` con `Retry-After`; acertar la contraseña no lo reinicia, acertar
+        el segundo factor sí).
       tags: [Plataforma / Sesión]
       security: []
       requestBody:
@@ -117,9 +123,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [code]
+              oneOf:
+                - required: [code]
+                - required: [recovery_code]
               properties:
                 code: { type: string }
+                recovery_code: { type: string }
       responses:
         '200':
           description: Sesión plena emitida.
@@ -176,9 +185,13 @@ paths:
       operationId: createPlatformReauthentication
       summary: Reautenticación para operaciones sensibles (RN-BO-08)
       description: >
-        api.md §2.1, §4. Contraseña **y** segundo factor. Marca la sesión
+        api.md §2.1, §4. Contraseña **y** segundo factor (`code` TOTP o
+        `recovery_code` de un solo uso, exactamente uno). Marca la sesión
         como reautenticada durante `BO_REAUTH_WINDOW` minutos — estado de
-        sesión, no de tabla. A diferencia de las cinco rutas de arriba,
+        sesión, no de tabla. Límite de 10 fallos por administrador en 15
+        minutos (`429` con `Retry-After`; un acierto reinicia el contador);
+        cada fallo se audita como `acceso.rechazado`
+        (`context.motivo = reautenticacion`). A diferencia de las cinco rutas de arriba,
         **exige** sesión con MFA ya superado: no es una excepción de MFA
         (issue #174).
       tags: [Plataforma / Sesión]
@@ -189,10 +202,14 @@ paths:
           application/json:
             schema:
               type: object
-              required: [password, code]
+              required: [password]
+              oneOf:
+                - required: [code]
+                - required: [recovery_code]
               properties:
                 password: { type: string }
                 code: { type: string }
+                recovery_code: { type: string }
       responses:
         '204':
           description: Reautenticado. Auditado como reautenticacion.superada.
