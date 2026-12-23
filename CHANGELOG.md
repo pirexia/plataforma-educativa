@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · `docs(inf)`: revisión de vigencia de `1.18-a2` [REQ-INF-001]
+
+- `REQ-INF/funcional.md §13.2` aprobada (`OPEN-INF-33` a `-35`, opción A): sin recuperar días perdidos del registro de ratio, columna de plazas de excepción y estado `no_iniciada` de la autorización. Sin código.
+
 ## 2026-12-22 · `feat(inf)`: ciclo, grupos y control de ratio de Infantil 0-3, `1.18-a1` [REQ-INF-001]
 
 - Módulo nuevo `inf` (solo API): etapas de primer ciclo, tramo de cada grupo, máximos por tramo con referencia normativa y estado de ratio. Permisos según `REQ-INF/permisos.md §4`: `ciclo_infantil.leer` y `.actualizar` para administración del centro y dirección; solo `.leer` para secretaría.
