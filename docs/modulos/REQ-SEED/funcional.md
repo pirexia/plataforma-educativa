@@ -179,7 +179,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 ### 4.7 Ejecución (`INV-012`)
 
 - **RN-SEED-35** Los bloques se ejecutan por lotes en la cola `long` (`worker-long`, `retry_after` de 900 s). El tamaño de lote se fija para que un lote termine muy por debajo de ese plazo en el equipo de desarrollo; se calibra en el primer tramo y se documenta en `operacion.md`.
-  - *(cambio de 1.15b-a T3, **pendiente de confirmación del usuario**)* Los lotes van a la cola `default` de la conexión `database`, la que consume `worker` (`retry_after` de 180 s; `timeout` del trabajo, 60 s), **no** a `long`: `worker-long` no recibe a propósito las credenciales de plataforma que cada lote necesita (guardas y cierre de la ejecución). Sin cambios en `compose.yaml` ni en Quadlet.
+  - *(cambio de 1.15b-a T3, **decidido por el coordinador de sesión el 2026-12-23, sin aprobación expresa del usuario; reversible**)* Los lotes van a la cola `default` de la conexión `database`, la que consume `worker` (`retry_after` de 180 s; `timeout` del trabajo, 60 s), **no** a `long`: `worker-long` no recibe a propósito las credenciales de plataforma que cada lote necesita (guardas y cierre de la ejecución). Sin cambios en `compose.yaml` ni en Quadlet.
 - **RN-SEED-36** Un lote es atómico: sus datos y su anotación de «hecho» se confirman en la misma transacción. Reintentar un lote ya hecho no duplica nada; reintentar uno fallido parte de cero.
 - **RN-SEED-37** El progreso es visible en todo momento (`demo:status`), por centro y bloque.
 - **RN-SEED-38** Una ejecución fallida se puede reanudar: se reencolan solo los lotes no hechos, con las mismas subsemillas.

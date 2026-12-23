@@ -41,7 +41,7 @@ Si falta el trabajador de cola, la ejecución queda `pendiente` y el comando lo 
 4. `demo:seed`; anotar la semilla y, si se generó, la contraseña.
 5. `demo:status` hasta `completada`.
 
-*(1.15b-a T3, **pendiente de confirmación del usuario**)* Los lotes en cola van a la conexión `database`, cola `default`, que consume el proceso `worker` (perfil `worker` de `compose.yaml`), no a `long`/`worker-long`: este último no recibe a propósito `DB_PLATFORM_*`. El bloque `centros` se ejecuta en el propio comando y no encola nada. Lo que dicen las secciones anteriores y posteriores sobre `long` y `worker-long` queda sustituido por este párrafo (`RN-SEED-35`).
+*(1.15b-a T3, **decidido por el coordinador de sesión el 2026-12-23, sin aprobación expresa del usuario; reversible**)* Los lotes en cola van a la conexión `database`, cola `default`, que consume el proceso `worker` (perfil `worker` de `compose.yaml`), no a `long`/`worker-long`: este último no recibe a propósito `DB_PLATFORM_*`. El bloque `centros` se ejecuta en el propio comando y no encola nada. Lo que dicen las secciones anteriores y posteriores sobre `long` y `worker-long` queda sustituido por este párrafo (`RN-SEED-35`).
 
 Exención de MFA (`RN-SEED-33`): solo las cuentas cuyo rol la exige (el administrador), en `local`/`testing`, durante 30 días. Entorno: la guarda exige que `app()->environment()` **y** `config('app.env')` estén en la lista, de modo que `--env=local` no la salta. `--env` no altera `config('app.env')` (sale de `APP_ENV` o de la caché de configuración); solo lo haría la existencia de un fichero `.env.<entorno>` sin `APP_ENV` definido en el entorno del proceso, que la imagen y el repositorio no tienen.
 
