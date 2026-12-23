@@ -167,7 +167,7 @@ systemctl --user status worker.service                        # servidor
 
 ### 2.9 Si falla el escaneo de vulnerabilidades (`ADR-090`, `0.10g-a`)
 
-Aplica a «Construir plataforma-api»/«-web»/«-backoffice» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado» (la imagen del backoffice se escanea solo si el commit de la rama ya la contiene).
+Aplica a «Construir plataforma-api»/«-web»/«-backoffice»/«-pdf» (paso «Trivy · bloqueo») y a «Escaneo de lo desplegado» (la imagen del backoffice se escanea solo si el commit de la rama ya la contiene).
 
 1. Leer en el log del paso el CVE, el paquete y la versión corregida.
 2. **Si hay arreglo alcanzable**: subir la dependencia o la imagen base (PR de Renovate, o forzarlo desde el *Dependency Dashboard*). En lo desplegado, además, promover a `staging` y desplegar (`§3b.2`).
@@ -265,6 +265,8 @@ No hay salida por la aplicación: es intervención directa sobre la base de dato
 
 **Paso 0b, una sola vez por base de datos (`1.11-a`, endurecimiento de `TEMP`)**: `REVOKE TEMPORARY ON DATABASE … FROM PUBLIC` y `GRANT TEMPORARY … TO plataforma_owner` sobre la base de la aplicación, procedimiento y comprobación en `SYSADMIN.md §2` («Endurecimiento de `TEMP`»). El orden respecto al despliegue no es crítico: el código nuevo funciona con y sin el `REVOKE`, y el código anterior funciona con él. Un volumen nuevo ya lo recibe de `01-tenancy.sql.tpl`.
 
+**Servicio de PDF (`pdf`, paso `P`)**: orden, imagen → red → `pdf` → `worker` reiniciado. `install.sh` imprime las órdenes (`plataforma-pdf-network.service`, `restart pdf.service`, `restart worker.service`, que es cuando el *worker* entra en la segunda red). **Un `plataforma-worker.env` que ya exista no recibe solo `PDF_RENDERER_URL`**: añadir a mano `PDF_RENDERER_URL=http://plataforma-pdf:8000` antes de reiniciar el *worker*. Reiniciar solo el motor: `systemctl --user restart pdf.service` (no arrastra a nadie: el *worker* sigue con las demás colas; `Wants=`, nunca `Requires=`). En desarrollo, `podman compose restart pdf`. Hasta `1.17-a` nada lo llama. **No probado** sobre un servidor ni con Podman.
+
 **Cambio de digest de PostgreSQL o Redis (`0.10g-b`, `ADR-090` anexo `§2.6`)**: `start` no recrea una unidad ya activa. Si el despliegue cambia el `Image=` de `postgres.container` o `redis.container`, tras `daemon-reload` hay que ejecutar `systemctl --user restart redis.service` (o `postgres.service`), solo la que cambia, y comprobar la imagen con `podman ps --format '{{.Names}} {{.Image}}'`. **No ensayado todavía en el servidor.**
 
 ### 3b.3 Reversión
@@ -288,6 +290,8 @@ rm ~/.config/containers/systemd/backoffice.container   # modo sistema: /etc/cont
 systemctl --user daemon-reload
 systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service
 ```
+
+**Servicio de PDF (`pdf`, paso `P`)**: al volver atrás, `systemctl --user restart pdf.service` junto con el resto. **Si la etiqueta anterior no tiene imagen `plataforma-pdf`**, `pdf.service` no arranca y `install.sh` no borra unidades: `systemctl --user stop pdf.service`, retirar `pdf.container` (`~/.config/containers/systemd/`, o `/etc/containers/systemd/` en modo sistema) tras `install.sh` y antes del `daemon-reload`. La red `plataforma-pdf` **se queda**. Sin migraciones que deshacer. **No ensayado.**
 
 **Volver al digest anterior de una imagen de terceros**: el digest vive en el repositorio (PostgreSQL y Redis en sus unidades Quadlet; Traefik en `install-lib.sh`), no en el *tag*. Se ejecuta `install.sh` desde un *checkout* del commit anterior (`git checkout <sha>` y `./infra/install.sh sha-<7> --user`, con las opciones habituales), `daemon-reload` y `restart` de la unidad afectada (`redis.service`, `postgres.service` o `traefik.service`). **No ensayado todavía en el servidor.**
 
