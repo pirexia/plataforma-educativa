@@ -15,6 +15,7 @@ import {
   tag,
   type Structure,
   type YearInfo,
+  settleEvaluations,
 } from './fixtures/alumReal'
 
 /**
@@ -235,6 +236,8 @@ test.describe('CA-ALUM-072 CA-ALUM-070 CA-ALUM-071 (REQ-ALUM-003): cambios de gr
       to_group: structure.groupTo,
       reason: 'Solicitud pendiente al cerrar el curso (dato ficticio)',
     })
+    // RN-CALIF-28: las evaluaciones que dejan abiertas los specs de `calif` del mismo centro impedirían el cierre.
+    await settleEvaluations(admin, year.id)
     await admin.json('POST', `academic-years/${year.id}/status`, 200, { status: 'cerrado' })
 
     const page = await pageAs(browser, states.admin)

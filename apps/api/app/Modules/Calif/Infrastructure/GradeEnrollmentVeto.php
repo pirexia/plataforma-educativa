@@ -6,10 +6,11 @@ use App\Modules\Alum\Domain\EnrollmentVeto;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\EnrollmentVetoFailure;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 
 /**
- * REQ-CALIF/funcional.md `RN-CALIF-29`, `CA-CALIF-020`: una matrícula con calificaciones vivas no se anula. Solo el caso
+ * REQ-CALIF/funcional.md `RN-CALIF-29`, `CA-CALIF-020`: una matrícula con calificaciones o notas de elemento vivas no se anula. Solo el caso
  * `Annulment` del registro único de `alum`, que lo ejecuta si `calif` está contratado (`RN-CURSO-60`).
  *
  * Se ejecuta dentro de la transacción de la anulación: una sola cuenta acotada a la matrícula, sin bloquear filas. No es
@@ -34,6 +35,11 @@ final class GradeEnrollmentVeto implements EnrollmentVeto
         }
 
         $count = Grade::query()
+            ->where('academic_year_id', $context->academicYearId)
+            ->where('enrollment_id', $context->enrollmentId)
+            ->count();
+        // Puede haber nota de elemento sin calificación (`funcional.md §14.2` P3).
+        $count += ComponentGrade::query()
             ->where('academic_year_id', $context->academicYearId)
             ->where('enrollment_id', $context->enrollmentId)
             ->count();

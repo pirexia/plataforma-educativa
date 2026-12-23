@@ -575,12 +575,28 @@ paths:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations"
   /api/v1/group-evaluations/{publicId}:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}"
+  /api/v1/group-evaluations/{publicId}/closure:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1closure"
+  /api/v1/group-evaluations/{publicId}/reopening:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1reopening"
+  /api/v1/group-evaluations/{publicId}/publication:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1publication"
+  /api/v1/evaluation-periods/{publicId}/publication:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1evaluation-periods~1{publicId}~1publication"
+  /api/v1/group-evaluations/{publicId}/transitions:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1transitions"
   /api/v1/group-evaluations/{publicId}/grades:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1grades"
   /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1grades"
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/components:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1components"
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/component-grades:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1component-grades"
   /api/v1/grades/{publicId}:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grades~1{publicId}"
+  /api/v1/students/{publicId}/academic-record:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1students~1{publicId}~1academic-record"
   # REQ-INF (paso 1.18-a1). apps/api/openapi/paths/inf.yaml
   /api/v1/infant-cycle-levels:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-levels"

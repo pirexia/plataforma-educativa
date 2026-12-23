@@ -4,7 +4,9 @@ namespace App\Modules\Calif\Infrastructure;
 
 use App\Models\User;
 use App\Modules\Calif\Application\CalifScopeService;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Support\Authorization\Contracts\ScopeResolver;
 use App\Support\Authorization\Scope;
@@ -13,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * REQ-CALIF/permisos.md §3.1 (1.16-a, `RN-CALIF-35`, `ADR-044 §3.4`): `grupo` sobre `evaluacion` y sobre `calificacion`
  * (dos instancias, el registro es por par). Evaluaciones de grupo de los grupos de `groupIdsFor`; las calificaciones
- * heredan el alcance de su evaluación de grupo.
+ * heredan el alcance de su evaluación de grupo; los elementos ponderados también, y sus notas, el de su elemento (1.16-b).
  *
  * Falla en cerrado: modelo inesperado o usuario sin asignación ⇒ ninguna fila. No consulta los modelos (`AR-10`): delega
  * en `CalifScopeService`, de forma perezosa (`CA-PERM-030`).
@@ -42,9 +44,11 @@ final class CalifGrupoScopeResolver implements ScopeResolver
     public function constrain(Builder $query, User $subject): Builder
     {
         $model = $query->getModel();
-        $expected = $this->resourceName === 'evaluacion' ? GroupEvaluation::class : Grade::class;
+        $expected = $this->resourceName === 'evaluacion'
+            ? [GroupEvaluation::class]
+            : [Grade::class, GradingComponent::class, ComponentGrade::class];
 
-        if (! $model instanceof $expected) {
+        if (! in_array($model::class, $expected, true)) {
             return $query->whereRaw('1 = 0');
         }
 
@@ -55,8 +59,13 @@ final class CalifGrupoScopeResolver implements ScopeResolver
             return $query->whereRaw('1 = 0');
         }
 
-        return $model instanceof Grade
-            ? $query->whereIn($model->qualifyColumn('group_evaluation_id'), $service->evaluationIdsInGroups($groupIds))
-            : $query->whereIn($model->qualifyColumn('group_id'), $groupIds);
+        if ($model instanceof GroupEvaluation) {
+            return $query->whereIn($model->qualifyColumn('group_id'), $groupIds);
+        }
+
+        $inGroups = fn (Builder $q) => $q->whereIn($q->getModel()->qualifyColumn('group_evaluation_id'), $service->evaluationIdsInGroups($groupIds));
+
+        // La nota de elemento hereda el alcance de su elemento.
+        return $model instanceof ComponentGrade ? $query->whereHas('component', $inGroups) : $query->where($inGroups);
     }
 }

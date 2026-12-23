@@ -84,6 +84,8 @@ const E2E_SECRETARIA_EMAIL = 'e2e-secretaria@example.com';
 const E2E_TUTOR_EMAIL = 'e2e-tutor@example.com';
 const E2E_DOCENTE2_EMAIL = 'e2e-docente2@example.com';
 const E2E_DIRECCION_EMAIL = 'e2e-direccion@example.com';
+/** Modos `alum`/`inf` (1.16-b, `REQ-CALIF-001`): cuenta propia con el rol `tutor_grupo`; el spec la hace tutora de su grupo. */
+const E2E_TUTOR_GRUPO_EMAIL = 'e2e-tutor-grupo@example.com';
 /** Usuario del modo `core` obligado a MFA sin exención y con la gracia vencida (CA-E2ECI-33, OPEN-E2ECI-17). */
 const E2E_MFA_EMAIL = 'e2e-mfa@example.com';
 
@@ -194,9 +196,10 @@ $students = [];
 $nonStudent = null;
 $soloStudent = null;
 $tutorUser = null;
+$tutorGroupUser = null;
 $alumUsers = [];
 
-app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $inf, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$soloStudent, &$tutorUser, &$alumUsers): void {
+app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door, $academic, $alum, $inf, $showcase, $adminEmail, $staffPassword, &$students, &$nonStudent, &$soloStudent, &$tutorUser, &$tutorGroupUser, &$alumUsers): void {
     // El administrador aprovisionado queda invitado (sin contraseña) y su rol
     // obliga a MFA: se activa con contraseña conocida y una excepción de MFA
     // viva (REQ-AUTH-003) para que el login real no pida inscribir un factor.
@@ -279,6 +282,14 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
             $teacher->roles()->attach(Role::where('code', $roleCode)->firstOrFail()->id);
             $alumUsers[$email] = $teacher->public_id;
         }
+
+        $tutorGroupUser = User::factory()->for(Person::factory()->create(['given_name' => 'Teresa', 'family_name_1' => 'Tutora', 'family_name_2' => 'Ficticia']))->create([
+            'email' => E2E_TUTOR_GRUPO_EMAIL,
+            'password' => $staffPassword,
+            'status' => UserStatus::Activo,
+            'email_verified_at' => now(),
+        ]);
+        $tutorGroupUser->roles()->attach(Role::where('code', 'tutor_grupo')->firstOrFail()->id);
 
         foreach ([[E2E_SECRETARIA_EMAIL, 'Sara', 'Secretaria', 'secretaria'], [E2E_DIRECCION_EMAIL, 'Diana', 'Direccion', 'direccion']] as [$email, $given, $family, $roleCode]) {
             $staff = User::factory()->for(Person::factory()->create(['given_name' => $given, 'family_name_1' => $family]))->create([
@@ -393,6 +404,7 @@ echo json_encode([
     'admin_password' => $password,
     ...($showcase ? ['teachers' => array_map(static fn (array $t): string => $t[0], SHOWCASE_TEACHERS)] : ['target_email' => E2E_TARGET_EMAIL, 'target_name' => 'Daniel Docente']),
     ...($alum ? ['staff_password' => $staffPassword, 'tutor_email' => E2E_TUTOR_EMAIL, 'tutor_user' => $tutorUser?->public_id,
+        'tutor_grupo_email' => E2E_TUTOR_GRUPO_EMAIL, 'tutor_grupo_user' => $tutorGroupUser?->public_id,
         'secretaria_email' => E2E_SECRETARIA_EMAIL, 'direccion_email' => E2E_DIRECCION_EMAIL,
         'docente_email' => E2E_TARGET_EMAIL, 'docente_user' => $alumUsers[E2E_TARGET_EMAIL] ?? null,
         'docente2_email' => E2E_DOCENTE2_EMAIL, 'docente2_user' => $alumUsers[E2E_DOCENTE2_EMAIL] ?? null] : []),
