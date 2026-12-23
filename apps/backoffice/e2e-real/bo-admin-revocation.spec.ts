@@ -140,18 +140,24 @@ test('REQ-BO-007 (#972): la sesión del primer alta del segundo factor cambia de
   await target.getByRole('button', { name: 'He guardado los códigos' }).click()
   await expect(target).toHaveURL(/\/centros/)
 
-  // La cookie anterior al alta no hereda el acceso completo.
-  const stale = await playwright.request.newContext({
-    baseURL,
-    extraHTTPHeaders: {
-      Accept: 'application/json',
-      Cookie: beforeEnrolment.map((cookie) => `${cookie.name}=${cookie.value}`).join('; '),
-    },
-  })
+  // La cookie anterior al alta no hereda el acceso completo. Control positivo: con las de después, la misma petición sí entra.
+  const statusWith = async (cookies: typeof beforeEnrolment): Promise<number> => {
+    const context = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: {
+        Accept: 'application/json',
+        Cookie: cookies.map((cookie) => `${cookie.name}=${cookie.value}`).join('; '),
+      },
+    })
+    const status = (await context.get('/api/platform/v1/me')).status()
 
-  expect((await stale.get('/api/platform/v1/me')).status()).toBe(401)
-  await stale.dispose()
-  expect((await api(target, 'GET', '/me')).status).toBe(200)
+    await context.dispose()
+
+    return status
+  }
+
+  expect(await statusWith(await target.context().cookies())).toBe(200)
+  expect(await statusWith(beforeEnrolment)).toBe(401)
 
   await signInAsActor(page)
 

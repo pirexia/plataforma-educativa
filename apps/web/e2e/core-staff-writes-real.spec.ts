@@ -222,7 +222,6 @@ test.describe('CA-E2ECI-37 (REQ-AUTH, REQ-CORE): cuenta propia, usuarios y ajust
     await page.unroute('**/api/v1/auth/sessions/*')
     await expect(page.getByRole('heading', { name: 'Mis sesiones activas' })).toBeVisible()
     expect(await sessions()).toHaveLength(2)
-    await s3.dispose()
 
     // Cierra todas las demás: queda solo la del navegador y la otra ya no autentica.
     await page.getByRole('button', { name: 'Cerrar todas las demás sesiones' }).click()
@@ -237,6 +236,8 @@ test.describe('CA-E2ECI-37 (REQ-AUTH, REQ-CORE): cuenta propia, usuarios y ajust
     expect(afterOthers).toHaveLength(1)
     expect(afterOthers[0].current).toBe(true)
     expect((await s2.send('GET', 'me')).status()).toBe(401)
+    expect((await s3.send('GET', 'me')).status()).toBe(401)
+    await s3.dispose()
 
     // Cierra la propia: la pantalla vuelve al acceso y la cookie del navegador ya no autentica.
     await page.getByRole('button', { name: /^Cerrar sesión de / }).click()
