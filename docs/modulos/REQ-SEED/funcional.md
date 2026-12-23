@@ -61,7 +61,7 @@ Precedentes que sustituye o absorbe:
 ## 2. Actores y roles implicados
 
 - **Operador de consola**: quien ejecuta el comando dentro del contenedor de la API en un entorno permitido. No es un usuario de la aplicación; no hay sesión ni permiso (`permisos.md`).
-- **Trabajador de cola `worker-long`**: ejecuta los lotes.
+- **Trabajador de cola `worker`** (ver `RN-SEED-35`): ejecuta los lotes.
 - **Cuentas sintéticas** de cada centro: reciben roles predefinidos (`permisos.md §3`). Son el resultado, no actores del generador.
 
 ## 3. Flujos principales
@@ -139,6 +139,8 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 | Fechas de nacimiento | Sintéticas, coherentes con el curso | Edad dentro del rango del curso, salvo repetidores |
 | Marca | Todo registro generado es distinguible como sintético (`OPEN-SEED-02`) | Todo centro generado lleva la marca |
 
+*(implementado en 1.15b-a T3)* El generador **no escribe ningún teléfono**: no se ha verificado con fuente primaria ningún rango no asignable (§15, punto 4), y el verificador rechaza cualquier `contact_phone`. Tampoco escribe direcciones ni fotografías en los bloques de `-a`. El grupo con `dni`/`nie` de letra incorrecta son las dos cuentas de conserjería de cada centro (uno y uno); el resto, pasaporte con prefijo `DEMO`. La edad de los alumnos se comprobará con su bloque (`-b`).
+
 - **RN-SEED-20** Datos de menores (`INV-008`): no hay interesado real, así que no hay tratamiento de datos personales. El generador sí crea, coherentes, los registros que los módulos exigen para un menor (vínculos de tutor con representación legal verificada, decisiones de consentimiento de imagen), porque sin ellos el dato no sería verosímil ni probaría las reglas. Ninguna de esas filas es un consentimiento real y los textos legales de demostración lo dicen de forma visible (`OPEN-SEED-11`).
 
 ### 4.4 Reproducibilidad (`REQ-SEED-006`)
@@ -177,6 +179,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 ### 4.7 Ejecución (`INV-012`)
 
 - **RN-SEED-35** Los bloques se ejecutan por lotes en la cola `long` (`worker-long`, `retry_after` de 900 s). El tamaño de lote se fija para que un lote termine muy por debajo de ese plazo en el equipo de desarrollo; se calibra en el primer tramo y se documenta en `operacion.md`.
+  - *(cambio de 1.15b-a T3, **pendiente de confirmación del usuario**)* Los lotes van a la cola `default` de la conexión `database`, la que consume `worker` (`retry_after` de 180 s; `timeout` del trabajo, 60 s), **no** a `long`: `worker-long` no recibe a propósito las credenciales de plataforma que cada lote necesita (guardas y cierre de la ejecución). Sin cambios en `compose.yaml` ni en Quadlet.
 - **RN-SEED-36** Un lote es atómico: sus datos y su anotación de «hecho» se confirman en la misma transacción. Reintentar un lote ya hecho no duplica nada; reintentar uno fallido parte de cero.
 - **RN-SEED-37** El progreso es visible en todo momento (`demo:status`), por centro y bloque.
 - **RN-SEED-38** Una ejecución fallida se puede reanudar: se reencolan solo los lotes no hechos, con las mismas subsemillas.
