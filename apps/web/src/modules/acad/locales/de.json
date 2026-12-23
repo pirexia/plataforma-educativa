@@ -68,7 +68,9 @@
       "grading_scale_assignments": "Skalenzuordnungen",
       "enrollments": "Einschreibungen",
       "group_evaluations": "Gruppenbewertungen",
-      "grades": "Noten"
+      "grades": "Noten",
+      "infant_cycle_levels": "Stufen des ersten Kindergartenzyklus",
+      "infant_groups": "Kindergartengruppen"
     },
     "structure": {
       "title": "Akademische Struktur",

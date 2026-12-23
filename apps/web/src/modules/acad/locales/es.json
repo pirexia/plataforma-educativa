@@ -68,7 +68,9 @@
       "grading_scale_assignments": "Asignaciones de escala",
       "enrollments": "Matrículas",
       "group_evaluations": "Evaluaciones de grupo",
-      "grades": "Calificaciones"
+      "grades": "Calificaciones",
+      "infant_cycle_levels": "Etapas de primer ciclo de Infantil",
+      "infant_groups": "Grupos de Infantil"
     },
     "structure": {
       "title": "Estructura académica",
