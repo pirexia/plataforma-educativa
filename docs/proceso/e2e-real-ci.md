@@ -761,6 +761,14 @@ Comunes que también aplican: `CA-E2ECI-18` (cada test nuevo demuestra que falla
 - **`CA-E2ECI-57`**: el paso solo depende de `matrix.grupo == 'resto'` y de que Playwright no se haya saltado, no de qué rutas cambian, así que cualquier ejecución del job produce el artefacto. Los PR desechables #821 y #822 (que tocan solo un *spec* y el workflow) también lo ejercitaron. Comprobado tras mezclar: el `push` a `develop` `e7c3540` (run 47286496602) generó el artefacto.
 - **No hecho**: `:prl` x2 en local (`CA-E2ECI-55`/`-60`; en el CI el job `resto` ejecuta `:prl` y pasó tres veces), `actionlint` (no instalado). `CA-E2ECI-61` se cumplió después (`§9.13.9`).
 
+### 9.14 Arreglos del PR #929 (#927, 2026-12-23)
+
+- **CA-E2ECI-62** · *Dado* los arreglos de #490/#318, #619, #334, #296, #117 y #470, *cuando* se ejercitan con navegador, cookie y CSRF reales, *entonces*: (a) el filtro «Módulo» de la auditoría encuentra una exención de MFA en `auth` y no en `core`; (b) una `download_url` por `http` se ofrece con la SPA por `http` y se rechaza con la SPA por `https`; (c) un `401` al cargar `/cuenta/sesiones` o `/administracion/sso` lleva a `/entrar` con `redirect`; (d) exportaciones de auditoría, `/mfa-exemptions` y las rutas de `fam_unit` responden `429` con `Retry-After` al agotar su límite, sin frenar a las demás rutas. *Prueba*: `z-core-fixes-real.spec.ts` (suite `core`, 6 tests, 1 acceso) y `fam-unit-z-rate-limit-real.spec.ts` (suite `fam-unit`, 1 test, 1 acceso).
+- **Orden**: los dos ficheros llevan `z` para correr los últimos de su suite, porque agotan los límites del administrador. Los límites son los reales de la configuración, no se rebajan.
+- **SPA por `https`** (b): `context.route` hace de proxy TLS delante de la SPA de desarrollo y de la API; solo reescribe `VITE_API_URL` en el código servido. No prueba el proxy ni los certificados de producción.
+- **Rotura deliberada**: con el código anterior al PR #929 fallan (a), (b) y los tres `429`. (c) pasa también con ese código, porque `vue-router` cancela la navegación duplicada que quitó #334 y el navegador no la distingue; falla al anular `handleUnauthorized` en `apiFetch`, la única vía que queda. Que la vista no navega lo fijan `SessionsView.spec.ts` y `AdminSsoView.spec.ts`.
+- **Sin E2E**: el `429` de la exportación de usuarios (mismo código que la de auditoría, `ExportRateLimitTest`).
+
 ---
 
 #### 9.13.9 Primera revisión del usuario de un artefacto real (`CA-E2ECI-61`, 2026-12-07)

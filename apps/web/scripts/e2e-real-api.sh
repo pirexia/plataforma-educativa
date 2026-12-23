@@ -175,7 +175,9 @@ suite() {
   return 0
 }
 
-suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-locale-real.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts e2e/core-shell-transversal-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42|CA-UI-014|CA-AUTH-063" --workers=1 "$@"
+suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-locale-real.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts e2e/core-shell-transversal-real.spec.ts e2e/z-core-fixes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42|CA-UI-014|CA-AUTH-063|CA-E2ECI-62" --workers=1 "$@"
+# CA-E2ECI-62 (z-core-fixes-real, #927): filtro de auditoría por módulo (#490), descarga solo por https (#619), 401 de carga (#334) y 429 de
+# exportaciones (#296) y `/mfa-exemptions` (#117). Corre el último (nombre): agota límites por hora del administrador. Un acceso.
 # REQ-CORE/REQ-CURSO (E2E-CI-d5 tramo 2), CA-E2ECI-42 (core-lists-real): listados de usuarios y de cursos con estado en la URL; crea tres
 # cursos cerrados y un usuario pendiente, y ordena antes de `curso-academic-years` (no deja ningún curso activo ni en planificación).
 # REQ-AUTH/REQ-CORE, CA-UI-014 y CA-AUTH-063 (core-public-locale-real, #674 y #676): idioma de `/entrar` sin sesión; ningún acceso.
@@ -211,7 +213,8 @@ suite curso-rollover - e2e/curso-edit-reopen-real.spec.ts e2e/curso-rollover.spe
 # (persona → autorización → fotografía → lista vigente → retirada). Centro propio con `fam_unit`, `alum` y `prl` (modo `door`).
 # El almacén S3 es Garage (ADR-076): `ensure_garage` lo levanta, ejecuta infra/garage/init.sh y recrea api/worker si hace falta.
 # Su endpoint de firma es 127.0.0.1:3900, alcanzable desde el navegador y desde el host.
-suite fam-unit door e2e/curso-secretaria-real.spec.ts e2e/fam-unit-pickup-real.spec.ts e2e/fam-unit-shell-real.spec.ts -g "CA-FAM-UNIT-142|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42b" --workers=1 "$@"
+# CA-E2ECI-62 (fam-unit-z-rate-limit-real, #927): 429 del freno del módulo (#470); corre el último (nombre) y deja frenado al administrador.
+suite fam-unit door e2e/curso-secretaria-real.spec.ts e2e/fam-unit-pickup-real.spec.ts e2e/fam-unit-shell-real.spec.ts e2e/fam-unit-z-rate-limit-real.spec.ts -g "CA-FAM-UNIT-142|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42b|CA-E2ECI-62" --workers=1 "$@"
 
 if ((${#fallidas[@]} > 0)); then
   echo "E2E real: suites con fallo: ${fallidas[*]}." >&2

@@ -577,7 +577,7 @@ Estimación sin medir. El tramo 3 es el que más crece con el E2E: si no cabe, e
 
 | Precondición | Estado |
 |--------------|--------|
-| `1.18-a1` mezclada en `develop` | **Pendiente** (PR #944). `-a2` parte de ella |
+| `1.18-a1` mezclada en `develop` | **Cumplida** (#944, 2026-12-23). `-a2` parte de ella |
 | Gancho de `alum` posterior a guardar la matrícula (`OPEN-INF-31` = A) | **No existe**: lo construye el tramo 1 |
 | `config/inf.php`, `ciclo_infantil.aprobar` y las tres tablas | **No existen**: tramo 1. La configuración nace solo con las claves de `-a2`: `authorization_expiry_warning_days`, `text.justification_max`, `text.notes_max` |
 | Planificador (#453) | **Sin desplegar**. No bloquea (`OPEN-INF-26` = A): comando y programación con test; no corre sola en servidores |
