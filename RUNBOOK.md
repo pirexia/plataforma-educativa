@@ -26,7 +26,7 @@ Referencia completa de arranque, `compose.yaml` y red: `SYSADMIN.md`.
 # Una sola vez, antes de levantar el `worker`: red interna del servicio de PDF (SYSADMIN.md §1.3)
 podman network exists plataforma-pdf || podman network create --internal --subnet 10.89.11.0/24 plataforma-pdf
 podman compose up -d          # perfil reducido: postgres, redis, api, web
-podman compose --profile full up -d   # añade garage (S3 de desarrollo, ADR-076; después `bash infra/garage/init.sh`) y el worker de colas
+podman compose --profile full up -d   # añade garage (S3 de desarrollo, ADR-076; después `bash infra/garage/init.sh`), el worker de colas y el servicio de PDF
 podman compose --profile worker up -d worker   # solo el worker de colas (§2.8)
 podman compose ps
 podman compose logs -f <servicio>

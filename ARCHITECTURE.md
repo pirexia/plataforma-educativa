@@ -341,7 +341,7 @@ Las mediciones de rendimiento aquí son **orientativas, no concluyentes**: las c
 |-----------|------|-----|-------|
 | Host con todos los servicios en Podman | 4 | 16 GB | 160 GB NVMe |
 
-Reparto orientativo en reposo: PostgreSQL ~2 GB, PHP-FPM ~1,5 GB, workers ~750 MB, servicio PDF ~1 GB en picos, Redis ~512 MB, sistema y Podman ~1,1 GB. El almacén de objetos S3 **no ocupa RAM del host**: en servidores es el del proveedor (`ADR-076 §2.2`; Garage es solo de desarrollo, CI y E2E). Las imágenes se construyen en CI, **nunca en el host**.
+Reparto orientativo en reposo: PostgreSQL ~2 GB, PHP-FPM ~1,5 GB, workers ~750 MB, servicio PDF hasta 512 MB (límite del contenedor), Redis ~512 MB, sistema y Podman ~1,1 GB. El almacén de objetos S3 **no ocupa RAM del host**: en servidores es el del proveedor (`ADR-076 §2.2`; Garage es solo de desarrollo, CI y E2E). Las imágenes se construyen en CI, **nunca en el host**.
 
 **T1 ampliado — dos hosts**
 
