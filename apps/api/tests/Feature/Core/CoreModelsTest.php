@@ -45,6 +45,7 @@ use App\Modules\Curso\Domain\Models\YearRolloverItem;
 use App\Modules\FamUnit\Domain\Models\FamilyUnitStudent;
 use App\Modules\FamUnit\Domain\Models\Guardian;
 use App\Modules\FamUnit\Domain\Models\TermsVersion;
+use App\Modules\Inf\Domain\Models\InfantCycleAuthorization;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
@@ -134,6 +135,8 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         EvaluationPeriod::class, GradingScaleAssignment::class, GroupEvaluation::class,
         // 1.18-a1 (REQ-INF/datos.md §5): configuración del primer ciclo, sin datos personales.
         InfantCycleLevel::class, InfantGroup::class, InfantRatioRule::class,
+        // REQ-INF/datos.md §5 (1.18-a2): Full salvo `notes`.
+        InfantCycleAuthorization::class,
     ]);
 });
 
