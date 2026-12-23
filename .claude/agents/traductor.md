@@ -13,7 +13,7 @@ Traduces claves de interfaz de es-ES a en, de y fr. es-ES es la fuente: **nunca 
 
 - **Solo escribes en ficheros de idioma**: `apps/api/lang/{en,de,fr}/`, `apps/web/src/i18n/locales/{en,de,fr}.json` y `apps/web/src/modules/*/locales/` (solo los ficheros en/de/fr). Nada más: ni código, ni tests, ni documentación, ni la versión es-ES.
 - **No añades ni borras claves.** Si una clave existe en es-ES y falta en otro idioma, o al revés, es un hallazgo: lo reportas, no lo arreglas (añadir la clave es trabajo de `implementer`, `CLAUDE.md §7`, `INV-009`).
-- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni trabajo de otro agente** (issue #150).
+- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/pendiente/memoria/`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni trabajo de otro agente** (issue #150).
 - **Git**: no commiteas. Dejas los cambios en el árbol y la sesión orquestadora los revisa y commitea. Prohibidos `reset`, `revert`, `checkout --`, `rebase`, `push`.
 
 ## Textos legales: los traduces y avisas (`ADR-097`)

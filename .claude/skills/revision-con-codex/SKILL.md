@@ -52,7 +52,7 @@ Las correcciones de Medios y Bajos las verifica **Codex** (rango de commits de l
 
 ### Autoridad y registro
 
-Los hallazgos de Codex son candidatos sin autoridad de bloqueo; se tría como en «Cómo se triaja» (abajo). Codex sigue fuera de `CLAUDE.md §10`; la obligación viene del proceso (`ADR-069 §4.1`). Cada paso añade su fila a la tabla «Codex» (un fichero en `docs/pendiente/metricas/`; al consolidar queda en `docs/metricas-agentes.md`) (`ADR-069 §5`). **Codex no implementa**: `rescue` prohibido (`ADR-069 §4.6`).
+Los hallazgos de Codex son candidatos sin autoridad de bloqueo; se tría como en «Cómo se triaja» (abajo). Codex sigue fuera de `CLAUDE.md §10`; la obligación viene del proceso (`ADR-069 §4.1`). Cada paso añade en `docs/pendiente/metricas/` una fila con las 8 columnas de «Registro» (`ADR-069 §5`): agente `codex (review)` o `codex (adversarial-review)`, tokens y llamadas `n/d`, y en Notas los hallazgos por severidad, válidos, falsos positivos y los que Claude encontró y Codex no. **Codex no implementa**: `rescue` prohibido (`ADR-069 §4.6`).
 
 ### Si Codex no está disponible
 

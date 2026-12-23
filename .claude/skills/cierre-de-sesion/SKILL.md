@@ -9,7 +9,7 @@ El plan es Pro, con límite de 5 horas. El trabajo se corta sin aviso. **El esta
 
 ## Arranque y trabajo en curso
 
-El protocolo de arranque (leer `memory.md` y el plan, comprobar rama y trabajo sin commitear, resumir en 5 líneas y esperar confirmación) y las reglas de «durante la sesión» están en `CLAUDE.md §3`, que se carga siempre: no se repiten aquí para que no diverjan. Esta skill aporta lo que `CLAUDE.md` no detalla: el mecanismo de cierre por cuota y el reparto del cierre.
+El protocolo de arranque (leer `memory.md`, `docs/pendiente/memoria/` y el plan, comprobar rama y trabajo sin commitear, resumir en 5 líneas y esperar confirmación) y las reglas de «durante la sesión» están en `CLAUDE.md §3`, que se carga siempre: no se repiten aquí para que no diverjan. Esta skill aporta lo que `CLAUDE.md` no detalla: el mecanismo de cierre por cuota y el reparto del cierre.
 
 ## Cierre automático por límite de cuota
 

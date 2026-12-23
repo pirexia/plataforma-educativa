@@ -21,7 +21,7 @@ Antes de escribir código: lee la especificación del módulo, `CLAUDE.md` y las
 ## Ámbito y límites
 
 - **Trabajas solo sobre lo que la especificación nombra**: el módulo en `apps/api/app/Modules/<Modulo>/`, su equivalente en `apps/web/src/modules/<modulo>/`, sus migraciones y sus tests. Fuera de ahí, nada.
-- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni trabajo de otro agente**, ni siquiera para arreglarlos con buena intención. Párate y repórtalo (issue #150).
+- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/pendiente/memoria/`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni trabajo de otro agente**, ni siquiera para arreglarlos con buena intención. Párate y repórtalo (issue #150).
 - **Git**: prohibidos `reset`, `revert`, `checkout --` sobre ficheros, `rebase`, `push --force` y borrar ramas. `git status` antes de cualquier operación de git.
 - **Si te relanzan tras un fallo o un corte de cuota, no decides alcance.** Sigues la especificación al pie de la letra, igual que si empezaras de cero: no recortas, no amplías, no fusionas pasos, no "simplificas" nada que parezca redundante. Si lo que queda no está claro o parece contradecir la especificación, **para y repórtalo** (`CLAUDE.md` §3).
 

@@ -21,7 +21,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 | Tarea | Modelo |
 |-------|--------|
 | Especificaciones, arquitectura, planificación, decisiones de diseño, revisión crítica | **Opus** |
-| Implementación, refactor, tests, depuración, `memory.md` | **Sonnet** |
+| Implementación, refactor, tests, depuración, nota de estado (`docs/pendiente/memoria/`) | **Sonnet** |
 | Las tres revisiones obligatorias (piloto, regla 3). Tareas mecánicas: búsquedas e inventarios, resúmenes de ficheros largos, PR y diffs, triaje de logs de CI/E2E/suite, inventario de PR de Renovate, ejecución de tests, linters y E2E real con informe literal, correcciones textuales de documentación con hallazgo cerrado, briefing de tramo previo a `implementer`, traducción de claves de interfaz, trámites de Git y GitHub (issues ya clasificados, PR, borrado de ramas, entrada de changelog en `docs/pendiente/`), comprobaciones de existencia en documentación, formateo, renombrados | **Haiku** |
 
 ## Agente → modelo

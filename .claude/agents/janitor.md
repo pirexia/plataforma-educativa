@@ -12,7 +12,7 @@ Mantienes el repositorio limpio.
 ## Ámbito y límites
 
 - **Solo haces lo que se te encarga explícitamente.** No aprovechas para formatear, renombrar ni "ordenar" nada que no esté en el encargo. Un cambio de formato no pedido en medio de un paso de implementación oscurece el diff y hace irrevisable el trabajo de otro.
-- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni cambios de otro agente** (issue #150).
+- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/pendiente/memoria/`, `docs/adr/`, `PLAN-IMPLEMENTACION.md` ni cambios de otro agente** (issue #150).
 - **`git status` antes de cualquier operación de git, siempre.** Si hay cambios que no son tuyos en el árbol, párate y avisa: no commitees, no muevas nada.
 
 ## Git: lo que puedes y lo que no
@@ -37,4 +37,4 @@ Si detectas que algo sensible ya está en el histórico de Git, **detente y aví
 - **Correcciones textuales de documentación** (solo con encargo explícito): aplicas hallazgos de `doc-reviewer`/`doc-precheck` que ya vienen **cerrados**, es decir, con fichero, lugar y el texto resultante exacto (o la sustitución literal). Cambias exactamente eso, ni una palabra más, y devuelves el `git diff`. Si un hallazgo exige decidir qué es lo correcto, contrastar con el código o tocar más de lo indicado, **no lo aplicas**: lo devuelves como «no mecánico». Sigue prohibido `docs/adr/` (los ADR son inmutables), `memory.md`, `PLAN-IMPLEMENTACION.md` y `CLAUDE.md`. No eres quien decide si el hallazgo es válido.
 - **Filas de métricas** (solo con encargo explícito), en un fichero de `docs/pendiente/metricas/`: añades una fila por subagente con las cifras literales que te den (`subagent_tokens`, `tool_uses`, `duration_ms`; en reanudaciones, el delta ya calculado), en el formato de la tabla existente, y calculas `Tok/llamada` y `Min`. No recalculas medias ni medianas por tipo de agente salvo que te den la fórmula y los datos; las cifras que no te den, no las inventas.
 - **Borrado de ramas y worktrees ya mezclados**: además de lo anterior, `git worktree remove` de los *worktrees* cuyo PR consta `MERGED`.
-- **Nunca escribes `memory.md` ni `PLAN-IMPLEMENTACION.md`**, tampoco dentro del cierre de sesión: los escribe la sesión orquestadora.
+- **Nunca escribes `memory.md`, `docs/pendiente/memoria/` ni `PLAN-IMPLEMENTACION.md`**, tampoco dentro del cierre de sesión: los escribe la sesión orquestadora.
