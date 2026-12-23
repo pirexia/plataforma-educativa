@@ -180,3 +180,21 @@ test('el logo de un tenant no se ve afectado por la subida de otro tenant y qued
 
     expect($keyAAfterBDelete)->toBe($keyA);
 });
+
+test('CA-CORE-005: si el almacenamiento no guarda el logo, la subida responde 503 y no deja la clave (#592)', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('branding-592');
+
+    $disk = Mockery::mock(Storage::disk('local'))->makePartial();
+    $disk->shouldReceive('put')->andReturnFalse();
+    Storage::set('local', $disk);
+
+    $file = UploadedFile::fake()->createWithContent('logo.png', corePngBytes());
+
+    test()->actingAs($admin)
+        ->call('PUT', coreApiUrl($tenant->slug, '/tenant/settings/assets/logo'), [], [], ['file' => $file])
+        ->assertStatus(503);
+
+    app(TenantContext::class)->runFor($tenant->id, function (): void {
+        expect(TenantSetting::query()->first()?->logo_object_key)->toBeNull();
+    });
+});

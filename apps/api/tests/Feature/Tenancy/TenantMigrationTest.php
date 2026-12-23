@@ -136,3 +136,14 @@ test('tenantForeignId() crea columna, índice y FK compuesta obligatoria', funct
 
     expect($fkExists)->not->toBeNull();
 });
+
+// #914
+test('tenantTable() con academic_year_id y sin transacción del llamante falla sin dejar la tabla a medias', function (): void {
+    expect(DB::connection('pgsql_owner')->transactionLevel())->toBe(0);
+
+    expect(fn () => TenantMigration::tenantTable('half_created_probes', function ($table): void {
+        TenantMigration::tenantForeignId($table, 'academic_year_id', 'academic_years');
+    }))->toThrow(RuntimeException::class, 'debe ejecutarse dentro de una transacción');
+
+    expect(Schema::connection('pgsql_owner')->hasTable('half_created_probes'))->toBeFalse();
+});
