@@ -4,6 +4,7 @@ use App\Modules\Core\Domain\Models\Notification;
 use App\Modules\Core\Domain\Models\NotificationDelivery;
 use App\Modules\Core\Infrastructure\Jobs\PurgeExpiredNotifications;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\TenantStatus;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -81,6 +82,26 @@ test('OPEN-079-09: core:purge-notifications despacha un trabajo por centro activ
         Queue::assertPushedOn('core-maintenance', PurgeExpiredNotifications::class, fn ($job) => $job->tenantId === $tenant->id);
     }
 });
+
+test('OPEN-079-09: la retención se aplica también a un centro suspendido, en baja o eliminado sin purga física (#1003)', function (TenantStatus $status, bool $trashed): void {
+    [$tenant, $admin] = provisionCoreTenant('notif-purge-closed');
+    $context = app(TenantContext::class);
+    $context->runFor($tenant->id, function () use ($admin): void {
+        agedNotification($admin->id, 13);
+    });
+    DB::connection('pgsql_platform')->table('tenants')->where('id', $tenant->id)
+        ->update(['status' => $status->value, 'deleted_at' => $trashed ? now() : null]);
+
+    $this->artisan('core:purge-notifications')->assertSuccessful();
+
+    $context->runFor($tenant->id, function (): void {
+        expect(Notification::withTrashed()->count())->toBe(0)->and(NotificationDelivery::withTrashed()->count())->toBe(0);
+    });
+})->with([
+    'suspendido' => [TenantStatus::Suspendido, false],
+    'en baja' => [TenantStatus::EnBaja, false],
+    'eliminado' => [TenantStatus::Eliminado, true],
+]);
 
 test('OPEN-079-09: core:purge-notifications está programada a diario', function (): void {
     $event = collect(app(Schedule::class)->events())
