@@ -29,6 +29,7 @@ final class DualAuthorizationService
         private readonly AdminActionLogRecorder $recorder,
         private readonly TenantLifecycleService $tenantLifecycle,
         private readonly ModuleSubscriptionsService $moduleSubscriptions,
+        private readonly ApproverIndependence $independence,
     ) {}
 
     public function approve(DualAuthorization $authorization, PlatformAdmin $approver, ?string $resolutionReason): DualAuthorization
@@ -42,6 +43,8 @@ final class DualAuthorizationService
         if ($authorization->requested_by === $approver->id) {
             throw ApiException::conflict('bo.dual_auth.same_actor');
         }
+
+        $this->independence->guard($authorization, $approver);
 
         DB::connection('pgsql_platform')->transaction(function () use (&$authorization, $approver, $resolutionReason): void {
             // lockForUpdate() + guardResolvable() otra vez, ya dentro de la

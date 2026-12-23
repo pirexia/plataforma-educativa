@@ -103,6 +103,19 @@ test('CA-BOUI-022, CA-BOUI-023 y CA-BOUI-024 (REQ-BO-001, REQ-BO-007): eliminar 
   await confirmIfAsked(page, requester, sameActor)
   await expect(page.getByTestId('authorization-status')).toHaveText('Pendiente')
 
+  // Issue #971 (RN-BO-112): una cuenta que el solicitante dio de alta tampoco puede aprobarla.
+  const derived = account('derivado')
+  const related = page.getByRole('alert').filter({
+    hasText: 'Quien creó o restableció una cuenta, y esa cuenta, no pueden aprobarse solicitudes entre sí.',
+  })
+
+  await signOut(page)
+  await signIn(page, derived)
+  await page.goto(`/autorizaciones/${requests[0]}`)
+  await approve.click()
+  await confirmIfAsked(page, derived, related)
+  await expect(page.getByTestId('authorization-status')).toHaveText('Pendiente')
+
   // Un segundo superadministrador la encuentra en la bandeja y la aprueba.
   await signOut(page)
   await signIn(page, approver)

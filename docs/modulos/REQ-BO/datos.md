@@ -1037,7 +1037,7 @@ Punto de checklist de esta tabla, y por tanto de cada una de sus filas (`ADR-047
 | Tabla | Retención | Supresión |
 |-------|-----------|-----------|
 | `platform_admins` | Mientras dure la relación con el proveedor, más el plazo de la obligación laboral | Borrado lógico. La anonimización de un ex-empleado **no puede** romper las referencias de `admin_action_logs`: por eso el registro guarda `subject_public_id` y el nombre del actor en `context`, no sólo el FK |
-| `admin_action_logs` | **Sin decidir** — `OPEN-BO-06`. `REQ-BO-007` la exige independiente de la del tenant; `REQ-CORE-005` fija 2 años para `audit_logs`. Argumentaría por más, no por menos | Purga por retención cuando `REQ-PRIV-006` exista. **1.6 no crea ningún ajuste de retención** (`ADR-034 OPEN-13`) |
+| `admin_action_logs` | **Sin decidir** — `OPEN-BO-06`. Una purga no puede llevarse las filas `admin.creado` ni `admin.mfa_restablecido`: de ellas sale `RN-BO-112`. `REQ-BO-007` la exige independiente de la del tenant; `REQ-CORE-005` fija 2 años para `audit_logs`. Argumentaría por más, no por menos | Purga por retención cuando `REQ-PRIV-006` exista. **1.6 no crea ningún ajuste de retención** (`ADR-034 OPEN-13`) |
 | `tenant_lifecycle_events` | Vida del tenant más su plazo de conservación | Sigue la suerte del tenant |
 | `dual_authorizations` | Igual que `admin_action_logs`: son la prueba de quién autorizó qué | Ídem |
 | `platform_admin_mfa_*` | Vida de la cuenta | Se borran con ella. Los secretos **cifrados**, nunca en claro |

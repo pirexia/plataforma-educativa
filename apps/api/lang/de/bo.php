@@ -21,6 +21,8 @@ return [
         'clone_source_invalid' => 'Eine Schule in diesem Status kann nicht geklont werden.',
     ],
     'dual_auth' => [
+        'related_actor' => 'Ein Konto und die Person, die es erstellt oder zurückgesetzt hat, können die Anfragen des jeweils anderen nicht genehmigen.',
+        'approver_too_new' => 'Dieses Konto wurde erst vor Kurzem erstellt und kann noch keine Anfragen genehmigen.',
         'same_actor' => 'Wer eine Anfrage genehmigt, kann nicht dieselbe Person sein, die sie gestellt hat.',
         'expired' => 'Diese Doppelautorisierungsanfrage ist abgelaufen.',
         'already_resolved' => 'Diese Doppelautorisierungsanfrage wurde bereits entschieden.',
