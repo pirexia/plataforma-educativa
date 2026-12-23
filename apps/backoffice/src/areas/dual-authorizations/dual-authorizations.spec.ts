@@ -77,6 +77,22 @@ describe('CA-BOUI-024 · payload congelado completo antes de aprobar (REQ-BO-007
     ).toBeTruthy()
   })
 
+  it('#974: muestra el nombre y el identificador web del centro que se va a eliminar', async () => {
+    setup(CAPS, {
+      'GET /tenants/01TENANT': [
+        200,
+        { public_id: '01TENANT', name: 'Centro Ficticio', slug: 'ficticio' },
+      ],
+    })
+    const { body } = await mountApp('/autorizaciones/01AUTH')
+
+    await flushPromises()
+
+    expect(body.get('[data-testid="authorization-tenant"]').text()).toBe(
+      'Centro Ficticio (ficticio)',
+    )
+  })
+
   it('sin la capacidad de la acción no hay botones', async () => {
     setup(['autorizacion.leer'])
     const { body } = await mountApp('/autorizaciones/01AUTH')
