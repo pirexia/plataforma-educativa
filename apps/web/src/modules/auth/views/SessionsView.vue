@@ -45,7 +45,8 @@ const errorMessage = ref<string | null>(null)
 const statusMessage = ref<string | null>(null)
 
 /** public_id de la fila cuya revocación está en curso, o null. */
-const revokingId = ref<string | null>(null)
+// #333: conjunto y no un solo id: dos revocaciones seguidas en filas distintas no se reactivan entre sí.
+const revokingIds = ref(new Set<string>())
 const revokingOthers = ref(false)
 
 /**
@@ -163,7 +164,7 @@ async function revoke(session: UserSessionSummary): Promise<void> {
     return
   }
 
-  revokingId.value = session.public_id
+  revokingIds.value.add(session.public_id)
   errorMessage.value = null
   statusMessage.value = null
 
@@ -194,7 +195,7 @@ async function revoke(session: UserSessionSummary): Promise<void> {
 
     errorMessage.value = failureMessage(err, status)
   } finally {
-    revokingId.value = null
+    revokingIds.value.delete(session.public_id)
   }
 }
 
@@ -292,7 +293,7 @@ async function revokeOthers(): Promise<void> {
             type="button"
             variant="outline"
             size="sm"
-            :disabled="revokingId === row.public_id"
+            :disabled="revokingIds.has(row.public_id)"
             :aria-label="revokeLabel(row)"
             @click="revoke(row)"
           >
