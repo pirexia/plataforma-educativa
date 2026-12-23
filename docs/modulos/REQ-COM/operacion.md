@@ -19,6 +19,8 @@
 
 Los valores de tope por centro (`RN-COM-13`) **no** son variables de entorno: van por plan (`RMT-005`, `OPEN-COM-14`).
 
+`1.19a-1` no introduce ninguna variable `NOTIFY_*`.
+
 ## 2. Servicios externos
 
 | Servicio | Si no responde |

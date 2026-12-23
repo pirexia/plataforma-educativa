@@ -442,3 +442,5 @@ Ninguna de estas purgas toca `audit_logs`: la retención del registro de auditor
 **Auditoría** (`ADR-035`): sin cambio. `Person` sigue `Selective`; `document_type` y `document_number` siguen redactados como `identifier`. `OPEN-CORE-32` = B: ni el tipo ni el número salen en el CSV de exportación de usuarios.
 
 `user_imports`: sin cambio. `created_at` ya existía (S8 solo lo expone). El idioma de los mensajes (#285) se resuelve al validar (`created_by` → `people.locale`) y **no se guarda** en la tabla.
+
+> Avisos (`REQ-CORE-007`, `1.19a-1`): especificados en `docs/modulos/REQ-COM/` (`api.md §1.1`, `datos.md §1.8`); su traslado aquí está pendiente (`OPEN-COM-01`).
