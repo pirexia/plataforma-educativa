@@ -426,7 +426,10 @@
         "facility_booking": "Réservation d’espace",
         "infant_cycle_level": "Premier cycle de la petite enfance",
         "infant_group": "Groupe de la petite enfance",
-        "infant_ratio_rule": "Taux d’encadrement maximal"
+        "infant_ratio_rule": "Taux d’encadrement maximal",
+        "infant_ratio_exception": "Dérogation au taux d’encadrement",
+        "infant_ratio_record": "Relevé quotidien du taux d’encadrement",
+        "infant_cycle_authorization": "Autorisation du cycle de la petite enfance"
       },
       "module": {
         "core": "Établissement et utilisateurs",

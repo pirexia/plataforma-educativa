@@ -6,6 +6,7 @@ use App\Modules\Backoffice\Application\AdminActionLogRecorder;
 use App\Modules\Backoffice\Domain\AdminActionLogAction;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * operacion.md §5 paso 3, §5.1. Desde el servidor: sin esto no entra
@@ -28,17 +29,19 @@ class AllowIpCommand extends Command
             return self::FAILURE;
         }
 
-        $entry = PlatformIpAllowlistEntry::create([
-            'cidr' => $cidr,
-            'description' => $description,
-            'enabled' => true,
-        ]);
+        DB::connection('pgsql_platform')->transaction(function () use ($cidr, $description, $recorder): void {
+            $entry = PlatformIpAllowlistEntry::create([
+                'cidr' => $cidr,
+                'description' => $description,
+                'enabled' => true,
+            ]);
 
-        $recorder->record(
-            action: AdminActionLogAction::IpPermitidaAnadida,
-            subjectPublicId: $entry->public_id,
-            context: ['cidr' => $cidr, 'description' => $description],
-        );
+            $recorder->record(
+                action: AdminActionLogAction::IpPermitidaAnadida,
+                subjectPublicId: $entry->public_id,
+                context: ['cidr' => $cidr, 'description' => $description],
+            );
+        });
 
         $this->info("Entrada añadida: {$cidr} ({$description}).");
 

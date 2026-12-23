@@ -27,6 +27,16 @@ interface EnrollmentRoster
     public function occupancyOfGroup(int $groupId, CarbonImmutable $today): int;
 
     /**
+     * REQ-INF/funcional.md §13.2.2 punto 3 (1.18-a2, `OPEN-INF-32`): las matrículas que **ocupan plaza** en el grupo en
+     * `$date`, con la misma vara que `occupancyOfGroup()` (`activa`, o `baja` con `withdrawn_on` posterior), por id. Con
+     * `$startedOnly`, solo las ya iniciadas (`enrolled_on` no posterior a `$date`). Una entrada por matrícula (quien cuente
+     * alumnos agrupa por `studentPersonId`). Falla en cerrado como el resto.
+     *
+     * @return list<RosterEntry>
+     */
+    public function occupyingEnrollmentsOfGroup(int $groupId, CarbonImmutable $date, bool $startedOnly = false): array;
+
+    /**
      * REQ-ACAD/asistencia.md §8.2 (1.13-a2, ampliación aprobada el 2026-12-15): las matrículas **vivas** del centro de esos ids
      * internos, de **cualquier estado** (una dada de baja o de otro grupo se resuelve igual: su marca vive en un pase
      * antiguo). Un alumno borrado lógicamente no aparece. Una consulta por lote. Falla en cerrado: módulo `alum` no
@@ -44,4 +54,15 @@ interface EnrollmentRoster
      * @return array<string, RosterEntry> por `public_id` de matrícula
      */
     public function entriesByPublicIds(array $publicIds): array;
+
+    /**
+     * REQ-CALIF (issue #975): bloquea `FOR SHARE` las matrículas vivas de esos `public_id` hasta el final de la transacción en
+     * curso, para que no se anulen mientras el consumidor escribe sobre ellas. Se llama **antes** de leer la lista, que así
+     * refleja lo ya confirmado. Los inexistentes o anulados no se bloquean.
+     *
+     * @param  list<string>  $publicIds
+     *
+     * @throws \LogicException si no hay una transacción abierta
+     */
+    public function lockForShare(array $publicIds): void;
 }

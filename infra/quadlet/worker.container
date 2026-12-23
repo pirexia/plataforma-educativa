@@ -25,19 +25,23 @@
 # comprobación mira trabajos DISPONIBLES sin tomar e ignora los reservados
 # (en curso); un trabajo colgado dentro de un worker vivo no la dispara.
 #
+# Dos redes (ADR-078 §6.2, REQ-CORE/servicio-pdf.md §4.2): plataforma y la interna de PDF, la única que alcanza
+# `pdf.service`. Wants=+After= hacia él, nunca Requires=: con `pdf` caído el worker sigue con las demás colas.
+#
 # Entorno propio (plataforma-worker.env, revisión M-1), no el de la API.
 # Endurecimiento (revisión B-2): sin nuevos privilegios y sin capacidades;
 # el worker no escucha puertos ni cambia de usuario.
 
 [Unit]
 Description=Worker de colas (queue:work)
-After=plataforma-network.service postgres.service redis.service plataforma-migrate.service
-Wants=plataforma-network.service postgres.service redis.service plataforma-migrate.service
+After=plataforma-network.service plataforma-pdf-network.service postgres.service redis.service pdf.service plataforma-migrate.service
+Wants=plataforma-network.service plataforma-pdf-network.service postgres.service redis.service pdf.service plataforma-migrate.service
 
 [Container]
 Image=ghcr.io/pirexia/plataforma-api:__TAG__
 ContainerName=plataforma-worker
 Network=plataforma.network
+Network=plataforma-pdf.network
 EnvironmentFile=__ENV_DIR__/plataforma-worker.env
 NoNewPrivileges=true
 DropCapability=ALL

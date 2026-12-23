@@ -20,6 +20,8 @@ use App\Modules\Curso\Domain\Models\AcademicYearReopening;
 use App\Modules\Curso\Domain\Models\YearRolloverItem;
 use App\Modules\FamUnit\Domain\Models\ImageConsentDecision;
 use App\Modules\FamUnit\Domain\Models\TermsAcceptance;
+use App\Modules\Inf\Domain\Models\InfantRatioException;
+use App\Modules\Inf\Domain\Models\InfantRatioRecord;
 use App\Modules\Prl\Domain\Models\StudentMovement;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
@@ -177,6 +179,9 @@ test('los modelos Eloquent de app/Modules extienden TenantModel', function (): v
         // deleted_at, que TenantModel escribe). Usa BelongsToTenant: RLS y el scope
         // de tenant aplican igual.
         AcademicYearReopening::class,
+        // REQ-INF (1.18-a2): solo anexar (`AppendOnlyModel`), con `BelongsToTenant` y RLS.
+        InfantRatioException::class,
+        InfantRatioRecord::class,
         // REQ-CURSO/datos.md §1.7 (paso 1.12b, RN-CURSO-73): mismo motivo — registro
         // append-only de qué filas creó cada copia (sin updated_by ni deleted_at, que
         // TenantModel escribe). Usa BelongsToTenant: RLS y el scope de tenant aplican igual.

@@ -21,6 +21,8 @@ return [
         'clone_source_invalid' => 'Un établissement dans cet état ne peut pas être cloné.',
     ],
     'dual_auth' => [
+        'related_actor' => 'Un compte et la personne qui l’a créé ou réinitialisé ne peuvent pas approuver les demandes l’un de l’autre.',
+        'approver_too_new' => 'Ce compte a été créé récemment et ne peut pas encore approuver de demandes.',
         'same_actor' => 'La personne qui approuve une demande ne peut pas être celle qui l\'a faite.',
         'expired' => 'Cette demande de double autorisation a expiré.',
         'already_resolved' => 'Cette demande de double autorisation est déjà résolue.',

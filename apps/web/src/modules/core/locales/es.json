@@ -426,7 +426,10 @@
         "facility_booking": "Reserva de espacio",
         "infant_cycle_level": "Primer ciclo de Infantil",
         "infant_group": "Grupo de Infantil",
-        "infant_ratio_rule": "Ratio máxima de Infantil"
+        "infant_ratio_rule": "Ratio máxima de Infantil",
+        "infant_ratio_exception": "Excepción de ratio de Infantil",
+        "infant_ratio_record": "Registro diario de ratio de Infantil",
+        "infant_cycle_authorization": "Autorización del ciclo de Infantil"
       },
       "module": {
         "core": "Centro y usuarios",

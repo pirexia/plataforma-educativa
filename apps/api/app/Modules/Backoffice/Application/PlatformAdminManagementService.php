@@ -65,11 +65,13 @@ final class PlatformAdminManagementService
 
     public function update(PlatformAdmin $admin, string $name, string $locale): PlatformAdmin
     {
-        $admin->forceFill(['name' => $name, 'locale' => $locale])->save();
+        return DB::connection('pgsql_platform')->transaction(function () use ($admin, $name, $locale): PlatformAdmin {
+            $admin->forceFill(['name' => $name, 'locale' => $locale])->save();
 
-        $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id);
+            $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id);
 
-        return $admin;
+            return $admin;
+        });
     }
 
     /**

@@ -4498,3 +4498,126 @@ namespace App\Modules\Inf\Domain\Models{
 	#[\AllowDynamicProperties]
 	class IdeHelperInfantRatioRule {}
 }
+
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.6, §5 (1.18-a2, `REQ-INF-001`, `RN-INF-10`). Autorización administrativa del ciclo; el estado se
+ * calcula (`AuthorizationState`), no se guarda. ADR-035 `Full` salvo `notes` (texto libre). Borrado lógico.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property string $reference
+ * @property string $issuing_body
+ * @property \Illuminate\Support\Carbon $valid_from
+ * @property \Illuminate\Support\Carbon|null $valid_until
+ * @property string|null $notes
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereIssuingBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereValidFrom($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization whereValidUntil($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleAuthorization withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfantCycleAuthorization {}
+}
+
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.4, §5 (1.18-a2, `REQ-INF-001`, `RN-INF-07`). Excepción de ratio, **solo anexar**: `concesion`,
+ * `consumo` o `anulacion`. ADR-035 `Selective`: se registra el tipo y el grupo; la justificación (texto libre que puede
+ * citar a un menor) y la matrícula no entran en `audit_logs` (`funcional.md §13.2.2`, punto 9). Escrituras por instancia.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $group_id
+ * @property string $kind
+ * @property int|null $grant_id
+ * @property int|null $enrollment_id
+ * @property string|null $justification
+ * @property int|null $created_by
+ * @property \Illuminate\Support\Carbon $created_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereGrantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereJustification($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioException whereTenantId($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfantRatioException {}
+}
+
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.5, §5 (1.18-a2, `REQ-INF-001`, `RN-INF-09`). Registro diario de ratio, **solo anexar**. ADR-035
+ * `Selective`: solo los recuentos. Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $group_id
+ * @property \Illuminate\Support\Carbon $record_date
+ * @property string $age_band
+ * @property int $active_enrollments
+ * @property int|null $max_allowed
+ * @property int $exception_places
+ * @property bool $exceeded
+ * @property int|null $created_by
+ * @property \Illuminate\Support\Carbon $created_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereActiveEnrollments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereAgeBand($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereExceeded($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereExceptionPlaces($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereMaxAllowed($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereRecordDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRecord whereTenantId($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfantRatioRecord {}
+}

@@ -5,6 +5,7 @@ namespace App\Modules\Alum\Infrastructure;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Acad\Domain\StructureEntity;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Alum\Domain\EnrollmentPlacementContributionRegistry;
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Alum\Domain\Models\Enrollment;
@@ -42,6 +43,8 @@ class AlumServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         // REQ-ACAD/asistencia.md §8.2.1 (1.13-b): «matrículas por persona».
         $this->app->bind(PersonEnrollmentDirectory::class, EloquentPersonEnrollmentDirectory::class);
         $this->app->singleton(EnrollmentVetoRegistry::class, InMemoryEnrollmentVetoRegistry::class);
+        // 1.18-a2 (`REQ-INF`, funcional.md §13.2.2 punto 1): contribuciones posteriores a guardar la matrícula.
+        $this->app->singleton(EnrollmentPlacementContributionRegistry::class, InMemoryEnrollmentPlacementContributionRegistry::class);
         // `OPEN-ALUM-21` A: `alum` implementa el puerto de etapa que declara `fam_unit`.
         $this->app->bind(StudentStageReader::class, EnrollmentStudentStageReader::class);
     }

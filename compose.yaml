@@ -3,13 +3,15 @@ name: plataforma-educativa
 # Perfil reducido (ADR-030): por defecto PostgreSQL, Redis, api y web.
 # Garage (S3 de desarrollo, ADR-076) y el worker se levantan a demanda con: $CONTAINER_RUNTIME compose --profile full up -d (por defecto podman, ADR-080 §5)
 #
-# El servicio de renderizado PDF queda pendiente de elegir motor concreto
-# (ver paso 1.17); no se define aquí para no fijar una dependencia sin
-# decisión documentada.
+# `pdf` (ADR-078, REQ-CORE/servicio-pdf.md) vive en la red interna `plataforma-pdf`, sin salida ni puertos, y solo la
+# comparte con `worker`. Ambas redes son externas: se crean una vez (SYSADMIN.md; `infra/garage/init.sh` crea la de PDF).
 
 networks:
   default:
     name: plataforma-net
+    external: true
+  plataforma-pdf:
+    name: plataforma-pdf
     external: true
 
 volumes:
@@ -163,6 +165,10 @@ services:
       target: dev
     container_name: plataforma-worker
     restart: unless-stopped
+    # Dos redes: `default` (base de datos, Redis, S3, correo) y la interna de PDF. Sin `default` aquí perdería la base.
+    networks:
+      - default
+      - plataforma-pdf
     # Revisión B-2: el worker no escucha puertos ni cambia de usuario.
     cap_drop:
       - ALL
@@ -183,6 +189,8 @@ services:
       # REQ-BO-007: el enlace del correo de invitación de plataforma se construye con este host.
       BACKOFFICE_HOST: panel.plataforma-bo.test
       DB_QUEUE_RETRY_AFTER: "180"
+      # Motor de PDF (REQ-CORE/servicio-pdf.md §3.2): solo el worker; `api` no está en su red.
+      PDF_RENDERER_URL: "http://plataforma-pdf:8000"
       # Almacenamiento privado S3 compatible (ADR-013, ADR-068 §5.3, ADR-076): Garage en desarrollo, CI y E2E (perfil `full`).
       # `PrivateObjectStore` rechaza un disco `local` en `production` y `staging`: el perfil reducido de desarrollo
       # (APP_ENV=local, sin Garage) usa el disco local por defecto; con el perfil `full` se arranca con
@@ -276,6 +284,34 @@ services:
       timeout: 20s
       retries: 3
       start_period: 30s
+    profiles: ["worker", "full"]
+
+  # Motor de PDF (ADR-078 §3.2; REQ-CORE/servicio-pdf.md §4). Sin puertos, volúmenes, secretos ni variables de entorno;
+  # solo lo alcanza `worker` por la red interna. `worker` no depende de él: si está caído, el resto de colas sigue.
+  pdf:
+    build:
+      context: infra/containers/pdf
+      dockerfile: Containerfile
+      target: prod
+    container_name: plataforma-pdf
+    restart: unless-stopped
+    networks:
+      - plataforma-pdf
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    memswap_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     profiles: ["worker", "full"]
 
   web:

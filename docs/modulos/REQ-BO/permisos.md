@@ -146,7 +146,7 @@ Denegación por defecto: **lo que no aparece, no se concede** (`RPERM-011`, `RN-
 
 Un administrador puede tener varios roles (`datos.md §2.2`); las capacidades se **suman**. La separación que `REQ-BO-007` exige es de **personas**, no de roles, y la impone la doble autorización con un `CHECK` de base de datos (`datos.md §3.1`).
 
-Consecuencia concreta y aceptada: alguien con `operaciones` **y** `superadministrador` puede solicitar y no aprobar su propia eliminación de tenant. **Acumular roles no rompe la doble autorización**, y `CA-BO-062` lo verifica.
+Consecuencia concreta y aceptada: alguien con `operaciones` **y** `superadministrador` puede solicitar y no aprobar su propia eliminación de tenant. **Acumular roles no rompe la doble autorización**, y `CA-BO-062` lo verifica. Además, la aplicación (no el motor) exige que ninguna de las dos cuentas haya creado o restablecido a la otra (`RN-BO-112`) y que el aprobador no sea una cuenta recién dada de alta por otro administrador (`RN-BO-113`).
 
 ### 4.3 Qué capacidad exige cada transición de estado (`1.6b`)
 

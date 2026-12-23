@@ -21,6 +21,29 @@ function infPdo(): PDO
     return new PDO("pgsql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['database']}", $cfg['username'], $cfg['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
 
+/** Grupo A con máximo 1, lleno, y una concesión vigente; dos alumnos sin matrícula. */
+function infFullWithGrant(string $slug): array
+{
+    $s = Inf::world($slug);
+    Inf::mark($s);
+    Inf::band($s, $s['groupA']);
+    Inf::rule($s, 1);
+    Inf::enroll($s, $s['groupA'], 'Primero');
+    $s['grant'] = Inf::grant($s, $s['groupA'])->assertCreated()->json('public_id');
+    $s['students'] = array_map(
+        fn (string $name): string => AlumTestHelpers::student($s['tenant'], $s['admin'], ['given_name' => 'Alumno', 'family_name_1' => $name, 'birth_date' => '2025-03-01'])['public_id'],
+        ['Uno', 'Dos'],
+    );
+    $s['args'] = [$s['year']->public_id, $s['course'], $s['groupA']];
+
+    return $s;
+}
+
+function infGrantState(array $s): string
+{
+    return Inf::send($s, 'GET', "/infant-ratio-exceptions/{$s['grant']}")->assertOk()->json('state');
+}
+
 /** @return array{process: resource, output: string} */
 function infSpawn(array $s, string $operation, string ...$args): array
 {
@@ -166,4 +189,65 @@ test('CA-INF-009: de dos altas simultáneas a la última plaza, una entra y la o
 
     expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
         ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.ratio_exceeded']);
+});
+
+test('CA-INF-102: de dos altas simultáneas con una única excepción, una la consume y la otra recibe 409', function (): void {
+    $s = infFullWithGrant('inf-conc-grant');
+    $holder = infPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table enrollments in share row exclusive mode');
+    $children = [infSpawn($s, 'enroll', $s['students'][0], ...$s['args'])];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'enroll', $s['students'][1], ...$s['args']);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.ratio_exceeded'])
+        ->and(infGrantState($s))->toBe('consumida');
+});
+
+test('CA-INF-102: si el alta llega antes que la anulación de la excepción, la anulación recibe 409', function (): void {
+    $s = infFullWithGrant('inf-conc-use');
+    $holder = infPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table enrollments in share row exclusive mode');
+    $children = [infSpawn($s, 'enroll', $s['students'][0], ...$s['args'])];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'cancel-exception', $s['grant']);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.exception_not_open'])
+        ->and(infGrantState($s))->toBe('consumida');
+});
+
+test('CA-INF-102: si la anulación llega antes, el alta recibe 409 y no hay consumo', function (): void {
+    $s = infFullWithGrant('inf-conc-cancel');
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // Deja mirar si sigue vigente pero no anexar: la anulación se para con el bloqueo por grupo ya tomado.
+    $holder->exec('lock table infant_ratio_exceptions in share row exclusive mode');
+    $children = [infSpawn($s, 'cancel-exception', $s['grant'])];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'enroll', $s['students'][0], ...$s['args']);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.ratio_exceeded'])
+        ->and(infGrantState($s))->toBe('anulada');
 });

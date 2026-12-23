@@ -33,13 +33,16 @@ Registros configurados en `~/.config/containers/registries.conf` (`docker.io`, `
 
 ### 1.3 Red
 
-Una única red externa, creada una vez y **nunca destruida** (`ADR-028`):
+Dos redes externas, creadas una vez y **nunca destruidas** (`ADR-028`): la de la plataforma y la interna del servicio de PDF:
 
 ```bash
 podman network create --subnet 10.89.10.0/24 plataforma-net
+# Red interna del servicio de PDF (ADR-078), sin salida. Solo la usan `worker` y `pdf`.
+# `infra/garage/init.sh` la crea también si falta. Nunca se destruye.
+podman network create --internal --subnet 10.89.11.0/24 plataforma-pdf
 ```
 
-`podman compose down` está prohibido salvo en un entorno completamente desechable: borra la red y rompe la resolución de nombres entre servicios.
+`podman compose down` está prohibido salvo en un entorno completamente desechable: borra las redes y rompe la resolución de nombres entre servicios.
 
 ---
 
@@ -54,6 +57,7 @@ Vive en la raíz del repositorio. Perfil reducido por defecto (`ADR-030`): solo 
 | `api` (Laravel, PHP 8.4) | por defecto | `127.0.0.1:8000` |
 | `web` (Vue 3 + Vite) | por defecto | `127.0.0.1:5173` |
 | `backoffice` (SPA de plataforma, Vue 3 + Vite, `§2d.0`) | por defecto | `127.0.0.1:5174` |
+| `pdf` (WeasyPrint, `ADR-078`; red interna `plataforma-pdf`, sin salida ni secretos, 512 MB) | `worker`, `full` | ninguno |
 | `worker` (`queue:work`, misma imagen que `api`) | `worker`, `full` | ninguno |
 | `worker-long` (`queue:work database_long --queue=long`, copia y reversión del rollover del curso, `1.12b`) | `worker`, `full` | ninguno |
 | `garage` (S3 de desarrollo, CI y E2E, `ADR-076`) | `full` | `127.0.0.1:3900` (API S3) |
@@ -85,7 +89,7 @@ podman compose stop
 Credenciales en `.env` (gitignored), a partir de `.env.example`.
 
 **Pendiente, a propósito:**
-- El servicio de renderizado HTML→PDF no está definido todavía: falta decidir el motor concreto (ver paso 1.17 del plan). No se ha fijado una dependencia sin esa decisión.
+- El servicio de renderizado PDF (`pdf`, WeasyPrint, `ADR-078`, `REQ-CORE/servicio-pdf.md`) ya tiene imagen y unidades (el despliegue en el VPS llega con la siguiente promoción), pero la API todavía no lo llama: el adaptador `PdfRenderer` es el tramo 2 del paso `P`.
 - **Worker de colas (issue [#128](https://github.com/pirexia/plataforma-educativa/issues/128))**: existe desde el 2026-10-20 como servicio `worker` de `compose.yaml` (perfil `worker`, **no** arranca con `podman compose up -d` a secas: `podman compose --profile worker up -d worker`) y como `infra/quadlet/worker.container`. Ejecuta `php artisan queue:work database` sobre el *driver* `database` (**Horizon no se adopta**: `OPEN-BO-23`, `CLAUDE.md §1`) con las colas en orden de prioridad `auth-mail, core-mail, bo-mail, default, auth-maintenance, core-maintenance, backoffice-maintenance, core-exports, core-imports`, `--tries=3 --backoff=30 --timeout=120 --max-time=3600 --max-jobs=1000` y `DB_QUEUE_RETRY_AFTER=180` (el *timeout* siempre menor que `retry_after`). Cada hora (o cada 1000 trabajos) el proceso termina y el `restart` lo relanza con el código vigente. Procesa trabajos encolados por la versión anterior sin cambios (el *payload* lleva el nombre de la clase). `core:queue-health` (umbral `CORE_QUEUE_HEALTH_MAX_AGE_MINUTES`, 5 por defecto; `--queues=a,b` limita la comprobación a las colas del proceso, y cada `HealthCmd` pasa las suyas) falla si hay un trabajo disponible sin tomar desde hace ese tiempo; es el `HealthCmd` del contenedor. Si una cola nueva usa `->onQueue('x')`, `x` debe añadirse a las definiciones de los *workers* (`worker` y, para la cola `long`, `worker-long`; lo comprueba `tests/Feature/Core/QueueWorkerTest.php`). En producción lee su **propio** fichero de entorno (`/etc/plataforma/plataforma-worker.env`, plantilla `infra/quadlet/plataforma-worker.env.example`, sin `BACKOFFICE_*`) y corre con `NoNewPrivileges` y sin capacidades (en `compose.yaml`, `cap_drop: ALL` y `no-new-privileges`). **`worker-long` (cola `long`) lee otro fichero**, `/etc/plataforma/plataforma-worker-long.env` (plantilla `plataforma-worker-long.env.example`), **sin `DB_OWNER_*` ni `DB_PLATFORM_*`** (revisión de seguridad M2 de `1.12b`: ninguna tarea de la cola `long` usa esas conexiones). **Desviación declarada**: el fichero del `worker` general sí lleva `DB_OWNER_*`, porque tres purgas de `auth-maintenance` (`PurgeLoginAttempts`, `PurgeSamlAuthRequests`, `PurgeSamlConsumedAssertions`) borran por `pgsql_owner`; en desarrollo comparte `apps/api/.env` con la API. **Requiere un transporte de correo real** (`MAIL_MAILER`, §2c): `MailEnvironmentGuard` impide arrancar con `log`/`array` fuera de local/testing. Diagnóstico: `RUNBOOK.md §2.8`. **No hay servicio de planificador (`schedule:work`) todavía, [#453](https://github.com/pirexia/plataforma-educativa/issues/453)**: las tareas de `routes/console.php` no se ejecutan.
 - **Los *workers* de colas (#128) u Octane**: reiniciarlos tras cada migración que cambie el tipo de una columna: un `ALTER TYPE` puede hacer fallar un *statement* preparado de lado servidor reutilizado («cached plan must not change result type»), p. ej. el de `2026_10_07_100100_narrow_feature_flags_public_id_to_char26` (#377 B-3, supuesto no reproducido).
 
@@ -327,6 +331,7 @@ Variables nuevas, ninguna con valor por defecto seguro que sirva para producció
 | `BO_SESSION_LIFETIME` | Vida de la sesión de plataforma, minutos | Más corta que la del tenant (`RN-BO-09`) |
 | `BO_REAUTH_WINDOW` | Ventana de reautenticación para operaciones sensibles, minutos | `RN-BO-08` |
 | `BO_DUAL_AUTH_TTL` | Vida de una solicitud de doble autorización, minutos | Mecanismo genérico; sin *endpoint* que la use todavía en `1.6` |
+| `BO_DUAL_AUTH_NEW_APPROVER_WAIT_HOURS` | Horas de espera antes de que una cuenta creada por otro administrador pueda aprobar (`RN-BO-113`), `72` por defecto | El segundo `superadministrador` se crea con `bo:create-admin` (`RN-BO-112`) |
 
 Procedimiento de arranque, **en este orden** (detalle completo, con salida de un bloqueo total y diagnóstico, en `docs/modulos/REQ-BO/operacion.md §5`/`§5.1`/`§8` — no se duplica aquí):
 
@@ -448,6 +453,8 @@ Síntomas: `403` en todas las pantallas de estructura = módulo sin contratar (o
 **`1.16-a` (calificaciones, API sin pantallas, `REQ-CALIF-001`; en `develop`, PR #915)**: ninguna variable de entorno, servicio, cola ni tarea programada nuevos (`REQ-CALIF/operacion.md §9`). Cuatro tablas nuevas y vacías (`evaluation_periods`, `grading_scale_assignments`, `group_evaluations`, `grades`) y una migración que añade índices únicos a `subjects`, `grading_scales` y `grading_scale_values` de `acad`. Permisos de `calif` (`configuracion_evaluacion`, `evaluacion`, `calificacion`…, ver `REQ-CALIF/permisos.md`). Orden: contratar `curso`, `acad` y `alum` antes de `calif`; `php artisan migrate --database=pgsql_owner`; `php artisan platform:sync-registry`; en los centros existentes, `php artisan calif:grant-permissions` (idempotente; solo roles predefinidos y centros `Activo`). **Reversión**: imagen anterior; no ejecutar `migrate:rollback` sin revisarlo (los `down()` no están comprobados).
 
 **`1.18-a1` (primer ciclo de Infantil: ciclo, grupos y ratio; API sin pantallas, `REQ-INF-001`)**: ninguna variable de entorno, servicio, cola ni tarea programada nuevos. Tres tablas nuevas y vacías (`infant_cycle_levels`, `infant_groups`, `infant_ratio_rules`; *expand*). Orden en los centros existentes: `php artisan migrate --database=pgsql_owner`, `php artisan platform:sync-registry` y `php artisan inf:grant-permissions` (idempotente; solo roles predefinidos). `inf` requiere `curso`, `acad`, `alum` y `fam_unit` contratados. **Reversión**: imagen anterior sin `migrate:rollback`; el `down()` de las tablas solo vale sin datos. Con la imagen anterior el veto de ratio deja de aplicarse.
+
+**`1.18-a2` (excepciones de ratio, registro diario y autorización administrativa; API sin pantallas, `REQ-INF-001`)**: ninguna variable de entorno, servicio ni cola nuevos (configuración en `config/inf.php`). Tres tablas nuevas y vacías (`infant_ratio_exceptions` e `infant_ratio_records`, de solo anexar, e `infant_cycle_authorizations`; *expand*). Orden en los centros existentes: `php artisan migrate --database=pgsql_owner`, `php artisan platform:sync-registry` y `php artisan inf:grant-permissions` (añade `ciclo_infantil.aprobar`); desplegar API y *workers* juntos. **Tarea programada nueva**: `inf:record-daily-ratios` (diaria a las 03:00 UTC, encola en `default`) no corre sola mientras el planificador no tenga servicio (issue #453); se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios`, que solo anota el día de hoy (un día perdido no se recupera). **Reversión**: imagen anterior sin `migrate:rollback`.
 
 **E2E contra la API real** (`npm run test:e2e:real:inf` cubre la ratio de Infantil, `REQ-INF-001`; `CA-ACAD-053`; desde `1.14b-c1` también `CA-FAM-UNIT-142`, con `fam_unit` y `prl` contratados y Garage como almacén S3 (los scripts lo levantan, `ADR-076`); `E2E_ONLY=<suite>` limita la ejecución y rechaza valores desconocidos): `npm run test:e2e:real` (en `apps/web`) prepara un centro `demo` sintético por suite, con `acad` contratado, y lo retira al terminar; requiere `npx playwright install chromium` la primera vez. **`REQ-ALUM` (`1.15-d`)**: `npm run test:e2e:real:alum` (`apps/web/scripts/e2e-real-alum.sh`) prepara dos centros sintéticos (`demo` y `demo2`) con `alum` y `fam_unit` y los retira al terminar; usuarios del modo `alum` (todos `@example.com`): `e2e-secretaria`, `e2e-direccion`, `e2e-docente` y `e2e-docente2`, con contraseñas que devuelve el guion de preparación y se pasan por variables de entorno `E2E_*` (no están en el repositorio). Precondiciones: `demo.plataforma.test` en `/etc/hosts` y el puerto 5173 libre (sin otra SPA con otra `VITE_API_URL`; el guion se niega). Los E2E de alumnado usan Garage como almacén S3: `ensure_garage` (`apps/web/scripts/lib/e2e-garage.sh`) aborta con código 2 si el `APP_ENV` de `plataforma-api` no es `local` ni `testing`, y deja `api` y `worker` recreados con `FILESYSTEM_DISK=s3` hasta el siguiente `compose up` sin esa variable. El límite de accesos de la API (10 inicios de sesión por minuto y centro) hace que el guion lance **primero** los specs HTTP y después los de navegador (`REQ-ALUM/operacion.md §9`).
 
