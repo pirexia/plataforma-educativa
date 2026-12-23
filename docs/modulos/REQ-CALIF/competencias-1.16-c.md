@@ -22,7 +22,7 @@ Consecuencia que conviene conocer: el argumento contra B (mantener textos normat
 | Plantillas de Primaria, ESO y Bachillerato e importación | Infantil (`1.18`, `REQ-INF`; está por verificar si el RD 95/2022 tiene descriptores). FP y universidad: sin plantilla; el centro puede crear su catálogo a mano |
 | Evaluación de cada matrícula por competencia | Contenido autonómico: lo añade el centro |
 | Lectura por familias tras la publicación | Comentario por competencia [DERIVADA: no está en lo decidido, y evita otro texto libre sobre un menor] |
-| Solo API | Pantallas: con `1.16-d` (§12). Boletín: `OPEN-CALIF-40`. Historial (`GET …/academic-record`): no cambia |
+| Solo API | Pantallas: con `1.16-d` (§12). Boletín: `OPEN-CALIF-40`. Historial (`GET …/academic-record`): no muestra competencias; ver `RN-CALIF-95` |
 
 ## 3. Fuente de la plantilla
 
@@ -93,7 +93,7 @@ Convenciones de `datos.md §1`: `TenantMigration::tenantTable()` (RLS), `public_
 | `competency_descriptors` | Único parcial `(tenant_id, competency_id, code)` vivo |
 | `competency_results` | Único parcial `(tenant_id, group_evaluation_id, enrollment_id, competency_id)` vivo; `(tenant_id, enrollment_id)`; `(tenant_id, competency_id)`; `(tenant_id, grading_scale_id)` |
 
-Cada FK compuesta lleva además su índice **no parcial** (`AR-16`) y cada padre, su único `(tenant_id, academic_year_id, id)`.
+Cada FK compuesta lleva además su índice **no parcial** (`datos.md §3`) y cada padre, su único `(tenant_id, academic_year_id, id)`.
 
 **Auditoría** (`INV-003`): los cuatro modelos son `Auditable`, política `Full` (el valor se registra, como en `Grade`; no hay texto libre sobre el alumno). Un descriptor de más de 256 caracteres queda en el rastro como `oversized` (`ADR-035`): consta el cambio, no el texto.
 
@@ -108,7 +108,7 @@ Cada FK compuesta lleva además su índice **no parcial** (`AR-16`) y cada padre
 | `RN-CALIF-72` | Código único entre los vivos de su padre (`422 code_taken`). Nombre y descripción según `ADR-062`. Topes: 30 competencias por catálogo y 30 descriptores por competencia [DERIVADA] (`422 too_many_items`) |
 | `RN-CALIF-73` | Una competencia o un catálogo con resultados vivos no se borran (`409 has_results`). Sin ellos, el borrado lógico arrastra a los hijos, por instancia. Los descriptores se pueden cambiar siempre: no se evalúan (`OPEN-CALIF-37`) |
 | `RN-CALIF-74` | Editar código, nombre o descriptores con resultados está permitido y auditado; cambia el texto con el que se leen también los ya publicados de ese curso [DERIVADA, mismo criterio que `RN-CALIF-17`] |
-| `RN-CALIF-75` | Vetos nuevos en `acad`: no se borra una etapa con catálogo vivo, ni se borra o altera una escala asignada a un catálogo o usada en resultados. En `alum`: no se anula una matrícula con resultados vivos |
+| `RN-CALIF-75` | Vetos nuevos en `acad`: no se borra una etapa con catálogo vivo, ni se borra o altera una escala asignada a un catálogo o usada en resultados. En `alum`: no se anula una matrícula con resultados vivos. Cada veto usa una clave propia (`competency_catalogs` o `competency_results`), para que el error no hable de «calificaciones» |
 
 ### 6.2 Plantilla (`-c1`)
 
@@ -132,8 +132,8 @@ Cada FK compuesta lleva además su índice **no parcial** (`AR-16`) y cada padre
 | `RN-CALIF-92` | Escritura por conjunto, todo o nada, idempotente. `scale_value: null` borra; lo no enviado no se toca. Tope de 1.000 elementos |
 | `RN-CALIF-93` | **Bloqueos**, en el orden de `RN-CALIF-33`: curso y grupo `FOR SHARE` → evaluación `FOR SHARE` → bloqueo de aviso por evaluación, con espacio de clave propio → catálogo `FOR SHARE` → escala → matrículas `FOR SHARE`. Toda escritura del catálogo lo toma `FOR UPDATE`. No frena a quien pone notas |
 | `RN-CALIF-94` | **Quién escribe** (`OPEN-CALIF-36`): con `todos`, cualquiera; con solo `grupo`, el grupo debe estar en `tutoredGroupIdsFor()` (extiende `RN-CALIF-09`). Si no, `404`, antes de leer el cuerpo |
-| `RN-CALIF-95` | **Familias**: solo de alumnos con vínculo activo y con la evaluación `cerrada` y publicada (`RN-CALIF-26`). Se comprueba **dentro** del resolutor. Lo no publicado responde como inexistente. La reapertura lo retira |
-| `RN-CALIF-96` | **Cierre** (`OPEN-CALIF-42`): si la evaluación tiene algún resultado, o es `final`, y hay catálogo con escala, faltar alguno exige el mismo `confirm_missing`. Si faltan notas: `409 missing_grades`, como hoy, con `missing_competencies` añadido a `params`. Si solo faltan competencias: `409 missing_competencies`. Solo recuentos |
+| `RN-CALIF-95` | **Familias**: solo de alumnos con vínculo activo y con la evaluación `cerrada` y publicada (`RN-CALIF-26`). Se comprueba **dentro** del resolutor. Lo no publicado responde como inexistente. La reapertura lo retira. La familia obtiene el identificador de la evaluación por el historial, que en `-c2` T3 lista también las evaluaciones publicadas en las que el alumno solo tiene competencias, sin asignaturas [DERIVADA] |
+| `RN-CALIF-96` | **Cierre** (`OPEN-CALIF-42`): si la evaluación tiene algún resultado, o es `final`, y hay catálogo con escala, faltar alguno exige el mismo `confirm_missing`. Si faltan notas: `409 missing_grades`, como hoy, con `missing_competencies` añadido a `params`. Si solo faltan competencias: `409 missing_competencies`. Solo recuentos. El registro de transiciones sigue guardando solo `missing_grades`: las competencias pendientes al confirmar no quedan anotadas [DERIVADA: no se altera la tabla] |
 | `RN-CALIF-97` | Una evaluación `cerrada` muestra solo las competencias con algún resultado en ella: las añadidas después no aparecen como «sin evaluar» |
 | `RN-CALIF-98` | Lectura con una fila `read` por consulta, antes de responder y sin valores (`RN-CALIF-08`; finalidades de `api.md §2.2`). El `PUT` devuelve solo lo enviado y no deja fila `read` |
 | `RN-CALIF-99` | Cambio de grupo o baja: los resultados se quedan en la evaluación de origen (como `RN-CALIF-37`) |
@@ -180,10 +180,11 @@ La **evaluación** estrena el recurso `evaluacion_competencias`. No sirve `calif
 
 | Módulo | Cambio | Motivo |
 |---|---|---|
-| `acad` | Añadir `competency_catalogs` a la lista de dependientes de `StructureErrors` y su texto en cuatro idiomas | `orderedDependents()` descarta las claves que no conoce: sin esto, el `409` saldría sin decir por qué |
+| `acad` | Añadir `competency_catalogs` y `competency_results` a la lista de dependientes de `StructureErrors`, con su texto en cuatro idiomas | `orderedDependents()` descarta las claves que no conoce: sin esto, el `409` saldría sin decir por qué |
+| `alum` | Texto en cuatro idiomas del veto `competency_results`, si su lista de claves es cerrada (se confirma en el briefing de `-c1` T1) | Anulación de matrícula |
 | `Core` | Siembra (`ProvisionTenantDefaults`) | Permisos nuevos |
 
-Los demás vetos reutilizan claves existentes (`grading_scale_assignments`, `grades`). Se consumen sin cambios `EducationLevelDirectory` (ya da `stage`), `GradingScaleDirectory`, `EnrollmentRoster`, `TeachingMembership`, `FamilyMembership` y `PersonDirectory`.
+Se consumen sin cambios `EducationLevelDirectory` (ya da `stage`), `GradingScaleDirectory`, `EnrollmentRoster`, `TeachingMembership`, `FamilyMembership` y `PersonDirectory`.
 
 ## 10. Otros aspectos
 
@@ -225,7 +226,7 @@ Los demás vetos reutilizan claves existentes (`grading_scale_assignments`, `gra
 
 ### E2E real (`CLAUDE.md §3`)
 
-*Spec* HTTP nuevo, con cookie y CSRF, `alum-timetable-competencias-http-real.spec.ts`, en la lista `alum-http` de `e2e-real-alum.sh`; su recuento se suma en `e2e-real-esperados.json`. Usa su propia evaluación de grupo y la deja publicada, para no bloquear los *specs* que cierran el curso.
+*Spec* HTTP nuevo, con cookie y CSRF, `alum-timetable-competencias-http-real.spec.ts`, en la lista `alum-http` de `e2e-real-alum.sh`; su recuento se suma en `apps/web/e2e/e2e-real-esperados.json`. Usa su propia evaluación de grupo y la deja publicada, para no bloquear los *specs* que cierran el curso.
 
 - **`-c1`**: crear catálogo → importar → editar un nombre → reimportar (sigue editado) → denegación a un docente y desde el otro centro.
 - **`-c2`**: evaluar como tutor de grupo → `404` en el grupo que no tutoriza → la familia no ve nada → cerrar → escribir (`409`) → publicar → la familia ve solo lo de su hijo → reabrir → deja de verlo → cerrar y publicar.
@@ -275,5 +276,5 @@ La primera opción es la recomendada. Las decide el usuario.
 
 - Nada del contenido del BOE (§3).
 - El entorno de esta redacción no tenía buscador: los números libres de `OPEN-CALIF`, `RN-CALIF` y `CA-CALIF` se comprobaron leyendo los seis ficheros de esta carpeta (máximos previos: `-35`, `-60` y `-092`), no el resto del repositorio. La sesión lo confirma con `grep`.
-- Del código se han leído, entre otros, `CalifServiceProvider`, las rutas, los resolutores, `GradeService`, `TenantMigration`, `StructureErrors` y las interfaces de `Acad\Domain` citadas. No se ha leído `GroupEvaluationTransitionService`: el punto de enganche de `RN-CALIF-96` lo confirma el briefing de `-c2` T2.
+- Del código se han leído, entre otros, `CalifServiceProvider`, las rutas, los resolutores, `GradeService`, `TenantMigration`, `StructureErrors` y las interfaces de `Acad\Domain` citadas. La revisión de documentación leyó `GroupEvaluationTransitionService`: `close()` admite el enganche de `RN-CALIF-96`.
 - Si la imagen de la API empaqueta ficheros `.json` dentro de `app/`: se comprueba en `-c1` T2.
