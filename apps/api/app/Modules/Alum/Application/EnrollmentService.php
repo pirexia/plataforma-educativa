@@ -11,6 +11,7 @@ use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Core\Domain\PersonDirectory;
+use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Curso\Domain\AcademicYearContext;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\Curso\Domain\AcademicYearReadAccess;
@@ -623,7 +624,15 @@ final class EnrollmentService
     /** `RN-ALUM-05`: ¿tiene el alumno alguna matrícula `activa` viva? */
     public function hasActiveEnrollments(int $studentId): bool
     {
-        return Enrollment::query()->where('student_id', $studentId)->where('status', 'activa')->exists();
+        // Issue #979: una baja fechada a futuro sigue activa hasta ese día y ocupa plaza (`CA-INF-018`).
+        $today = CarbonImmutable::now(app(TenantSettingsReader::class)->timezone())->toDateString();
+
+        return Enrollment::query()
+            ->where('student_id', $studentId)
+            ->where(static fn ($query) => $query
+                ->where('status', 'activa')
+                ->orWhere(static fn ($withdrawn) => $withdrawn->where('status', 'baja')->whereDate('withdrawn_on', '>', $today)))
+            ->exists();
     }
 
     /**

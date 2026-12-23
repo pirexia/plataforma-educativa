@@ -111,7 +111,7 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 
 1. `php artisan migrate --database=pgsql_owner`: tres tablas nuevas y vacías (`grading_components`, `component_grades`, `group_evaluation_transitions`). Ninguna tabla existente cambia, así que la versión anterior sigue funcionando.
 2. `php artisan platform:sync-registry` (declara `evaluacion.aprobar` y `evaluacion.publicar`).
-3. `php artisan calif:grant-permissions` en los centros existentes. **Aviso**: concede todo lo que falte de sus listas; si un centro retiró a un rol predefinido un permiso de `1.16-a`, lo recupera. Hoy no hay centros reales; si los hubiera al desplegar, se revisan antes sus roles predefinidos.
+3. `php artisan calif:grant-permissions` en los centros existentes. Concede lo que nunca se concedió; un permiso que el centro retiró a un rol predefinido no se repone (issue #980).
 
 **Efecto inmediato**: desde este despliegue, un centro con `calif` contratado no puede cerrar un curso académico con evaluaciones abiertas o sin publicar (`RN-CALIF-28`).
 

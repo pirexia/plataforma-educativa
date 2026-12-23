@@ -174,7 +174,7 @@ Subida por `App\Support\Files` (`ADR-068`, precedente `pickup_photos`): tipo rea
 | `RN-ALUM-02` | `alum` **no guarda** nombre, documento, fecha de nacimiento ni contacto: los lee y escribe por `Core\Domain` (`§16.3` regla 1, `INV-007`). Nunca consulta `people` |
 | `RN-ALUM-03` | El alta crea persona, faceta y, si llega `family_unit`, pertenencia, en una sola transacción |
 | `RN-ALUM-04` | La unidad familiar es **opcional** en el alta (`OPEN-ALUM-23`). Con unidad, además de `alumno.crear` el sujeto debe tener también `familia.actualizar` de `fam_unit` (`OPEN-ALUM-31` = A, resuelta por el usuario el 2026-11-09); sin él, `403` y no se escribe nada. Añadir o quitar después sigue siendo la API de `fam_unit` |
-| `RN-ALUM-05` | Baja lógica (`INV-004`). Un alumno con alguna matrícula `activa` viva no se da de baja ⇒ `409 alum.conflict.has_active_enrollments` [DERIVADA]. La baja **no** borra la persona ni la pertenencia. En `1.15-a`, antes de existir `enrollments`, la comprobación no tiene objeto y la baja se permite; la entrega `1.15-b` la añade |
+| `RN-ALUM-05` | Baja lógica (`INV-004`). Un alumno con alguna matrícula `activa` viva, o con una baja fechada después de hoy (sigue ocupando plaza, `CA-INF-018`, issue #979), no se da de baja ⇒ `409 alum.conflict.has_active_enrollments` [DERIVADA]. La baja **no** borra la persona ni la pertenencia. En `1.15-a`, antes de existir `enrollments`, la comprobación no tiene objeto y la baja se permite; la entrega `1.15-b` la añade |
 | `RN-ALUM-06` | Restauración: solo si la persona sigue viva y no tiene otra faceta de alumno viva; si no, `409 alum.conflict.cannot_restore` |
 | `RN-ALUM-07` | Corrección de datos personales: el `PATCH` de `alum` los reenvía a `Core`, que audita el cambio de la persona. Siempre por `PersonRegistrar::correctPerson()`, **con o sin usuario** (`OPEN-ALUM-19` = A; `correctUnaccounted` no admite fecha de nacimiento ni documento y `alum` no lo usa) (`RN-ALUM-10`) |
 | `RN-ALUM-08` | Fecha de nacimiento obligatoria en el alta [DERIVADA: edad para la salida autónoma y para distinguir menores]; `AAAA-MM-DD`, no futura ⇒ `422 alum.validation.birth_date_invalid`. Se guarda en `people.birth_date` (columna existente) |
@@ -379,7 +379,7 @@ Pest en `apps/api/tests/Feature/Alum/` (concurrencia en `tests/Concurrency/`), V
 - **CA-ALUM-016** *(`1.15-b`)* — `grupo` sobre **matrícula**: un docente de G1 que filtra por G2 recibe lista vacía; el detalle de una matrícula de G2 es `404` (`RN-ALUM-60`).
 - **CA-ALUM-017** *(`1.15-b`)* — `TeachingMembership::groupIdsFor()` devuelve solo grupos con asignación o tutoría **vivas** del curso pedido, en una consulta (`REQ-ACAD §18.7`).
 - **CA-ALUM-018b** *(`1.15-b`)* — Aislamiento entre tenants de matrículas y exportaciones.
-- **CA-ALUM-004** *(`1.15-b`)* — *Dado* un alumno con una matrícula activa, *cuando* se da de baja, *entonces* `409 alum.conflict.has_active_enrollments`; con la matrícula en `baja`, `204` (`RN-ALUM-05` completa).
+- **CA-ALUM-004** *(`1.15-b`)* — *Dado* un alumno con una matrícula activa, *cuando* se da de baja, *entonces* `409 alum.conflict.has_active_enrollments`; con la matrícula en `baja` con fecha no posterior a hoy, `204` (`RN-ALUM-05` completa).
 
 ### 11.3 Matrícula (`1.15-b`)
 

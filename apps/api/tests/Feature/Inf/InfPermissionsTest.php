@@ -62,7 +62,7 @@ test('REQ-INF-001 permisos.md §4: inf:grant-permissions repone la siembra, es i
 
     $seeded = $count();
     $custom = $run(fn (): int => (int) Role::forceCreate(['tenant_id' => $tenant->id, 'code' => 'rol_propio', 'name' => 'Rol propio', 'is_system' => false])->id);
-    $run(fn () => PermissionRole::query()->whereIn('permission_code', INF_CODES)->get()->each->delete());
+    $run(fn () => PermissionRole::query()->whereIn('permission_code', INF_CODES)->get()->each->forceDelete());
 
     test()->artisan('inf:grant-permissions')->assertSuccessful();
     test()->artisan('inf:grant-permissions')->assertSuccessful();
@@ -87,4 +87,18 @@ test('issue #387: inf:grant-permissions no concede nada y falla si algún permis
     } finally {
         $owner->table('permissions')->where('code', 'ciclo_infantil.leer')->update(['retired_at' => null]);
     }
+});
+
+test('#980 REQ-INF-001 INV-002: inf:grant-permissions no repone una concesión que el centro revocó', function (): void {
+    test()->artisan('platform:sync-registry')->assertSuccessful();
+    [$tenant] = provisionCoreTenant('inf-cmd-980');
+    $run = fn (Closure $fn): mixed => app(TenantContext::class)->runFor($tenant->id, $fn);
+    $count = fn (): int => $run(fn (): int => PermissionRole::query()->whereIn('permission_code', INF_CODES)->count());
+
+    $seeded = $count();
+    $run(fn () => PermissionRole::query()->whereIn('permission_code', INF_CODES)->firstOrFail()->delete());
+
+    test()->artisan('inf:grant-permissions')->assertSuccessful();
+
+    expect($count())->toBe($seeded - 1);
 });

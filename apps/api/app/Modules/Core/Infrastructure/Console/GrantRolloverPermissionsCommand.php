@@ -72,6 +72,8 @@ class GrantRolloverPermissionsCommand extends Command
 
                     foreach ($permissionCodes as $permissionCode) {
                         $exists = PermissionRole::query()
+                            // Issue #980: una concesión revocada por el centro (borrado lógico) no se repone.
+                            ->withTrashed()
                             ->where('role_id', $role->id)
                             ->where('permission_code', $permissionCode)
                             ->exists();

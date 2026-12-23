@@ -3588,8 +3588,9 @@ components:
           maxItems: 100
           items:
             type: object
-            description: 'Sin `value`, `scale_value` ni `comment` (o nulos) borra la calificación.'
+            description: 'Sin `value`, `scale_value` ni `comment` (o nulos) borra la calificación. Otra clave es `422 calif.validation.unknown_field`.'
             required: [enrollment]
+            additionalProperties: false
             properties:
               enrollment: { $ref: '#/components/schemas/PublicId' }
               value: { type: [string, number, 'null'], description: 'Escala numérica o mixta.' }

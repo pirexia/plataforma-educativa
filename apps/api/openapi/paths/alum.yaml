@@ -145,7 +145,7 @@ paths:
       summary: Da de baja al alumno
       description: >
         Permiso `alumno.eliminar`, ámbito `todos`. Baja lógica (RN-ALUM-05): no borra la persona ni su pertenencia a la
-        unidad familiar. Con alguna matrícula `activa` viva ⇒ `409 alum.conflict.has_active_enrollments` (RN-ALUM-05, desde `1.15-b`).
+        unidad familiar. Con alguna matrícula `activa` viva, o una baja de matrícula fechada a futuro, ⇒ `409 alum.conflict.has_active_enrollments` (RN-ALUM-05, desde `1.15-b`).
       tags: ['Alum / Alumnado']
       security: [{ SessionCookie: [] }]
       responses:

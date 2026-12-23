@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router'
 
 import { listModuleCodes, listTenants } from '@/api/tenants'
 import type { Tenant } from '@/api/types'
+import { clearSelection, isSelected, selectedTenants, setSelected } from '../modules/selection'
 import { Button } from '@/components/ui/button'
 import {
   DataTable,
@@ -27,7 +28,20 @@ const router = useRouter()
 
 const STATUSES = ['en_alta', 'activo', 'suspendido', 'en_baja', 'eliminado']
 
+// P-32 (`RN-BO-81`): la operación masiva parte de una selección explícita hecha aquí.
+const bulk = can('modulo.contratar_masivo')
+
 const columns: DataTableColumn<Tenant>[] = [
+  ...(bulk
+    ? [
+        {
+          id: 'select',
+          headerKey: 'tenants.columns.select',
+          hideable: false,
+          card: 'actions' as const,
+        },
+      ]
+    : []),
   {
     id: 'name',
     headerKey: 'tenants.columns.name',
@@ -100,6 +114,10 @@ onMounted(async () => {
 
 const fetchTenants: DataTableFetcher<Tenant> = (query, { signal }) => listTenants(query, signal)
 
+function goToRollout(): void {
+  void router.push({ name: 'module-rollout' })
+}
+
 function goToNew(): void {
   void router.push({ name: 'tenant-new' })
 }
@@ -111,6 +129,28 @@ function goToNew(): void {
       <h1 class="text-xl font-semibold">{{ t('tenants.title') }}</h1>
       <Button v-if="can('tenant.crear')" class="min-h-11" @click="goToNew">
         {{ t('tenants.new') }}
+      </Button>
+    </div>
+
+    <div v-if="bulk" class="flex flex-wrap items-center gap-3 text-sm">
+      <p role="status" data-testid="tenants-selected">
+        {{ t('tenants.selected', { count: selectedTenants.length }) }}
+      </p>
+      <Button
+        v-if="selectedTenants.length"
+        class="min-h-11"
+        data-testid="tenants-bulk"
+        @click="goToRollout"
+      >
+        {{ t('tenants.bulk') }}
+      </Button>
+      <Button
+        v-if="selectedTenants.length"
+        variant="outline"
+        class="min-h-11"
+        @click="clearSelection"
+      >
+        {{ t('tenants.clearSelection') }}
       </Button>
     </div>
 
@@ -127,6 +167,22 @@ function goToNew(): void {
       :empty-title="t('tenants.empty')"
       :card-heading-level="2"
     >
+      <template #cell-select="{ row }">
+        <label class="inline-flex min-h-11 min-w-11 items-center justify-center">
+          <input
+            type="checkbox"
+            class="accent-primary size-5"
+            :checked="isSelected(row.public_id)"
+            :aria-label="t('tenants.selectNamed', { name: row.name })"
+            @change="
+              setSelected(
+                { publicId: row.public_id, name: row.name },
+                ($event.target as HTMLInputElement).checked,
+              )
+            "
+          />
+        </label>
+      </template>
       <template #cell-name="{ row }">
         <RouterLink
           :to="{ name: 'tenant-detail', params: { id: row.public_id } }"
