@@ -140,6 +140,22 @@ abstract class InfWriteRequest extends ApiFormRequest
         return $text === '' ? null : $text;
     }
 
+    /** `RN-INF-07`: justificación de una concesión o motivo de su anulación, obligatoria y recortada. */
+    protected function justification(mixed $value, string $field, ValidationErrorBag $errors): string
+    {
+        $text = is_string($value) ? trim($value) : '';
+
+        if ($text === '') {
+            $errors->add($field, 'inf.validation.justification_required', 'inf.validation.justification_required');
+
+            return '';
+        }
+
+        $this->checkText($text, $field, (int) config('inf.text.justification_max'), $errors);
+
+        return $text;
+    }
+
     /** Fecha civil `AAAA-MM-DD` de una autorización. */
     protected function civilDate(mixed $value, string $field, string $code, ValidationErrorBag $errors): string
     {

@@ -12,6 +12,7 @@ return [
     'conflict' => [
         'level_has_groups' => 'No se puede desmarcar la etapa: tiene grupos con tramo de edad.',
         'ratio_exceeded' => 'El grupo :group_name no admite más alumnos: capacidad :capacity, ocupación :occupancy.',
+        'exception_not_open' => 'La excepción ya está consumida o anulada.',
     ],
     'validation' => [
         'academic_year_not_found' => 'No se ha encontrado el curso académico.',
@@ -36,5 +37,7 @@ return [
         'valid_until_invalid' => 'La fecha de fin no es válida.',
         'validity_range_invalid' => 'La fecha de fin no puede ser anterior a la de inicio.',
         'state_invalid' => 'El estado no es válido.',
+        'justification_required' => 'La justificación es obligatoria.',
+        'group_not_banded' => 'El grupo no tiene tramo de edad.',
     ],
 ];

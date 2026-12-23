@@ -28,6 +28,23 @@ final class InfantCycleAuthorizationService
     }
 
     /**
+     * Estado del centro hoy (§13.2.2, punto 8; `OPEN-INF-35`): la mejor de las autorizaciones ya iniciadas (`vigente`,
+     * `proxima_a_caducar`, `caducada`); si todas empiezan más adelante, `no_iniciada`; sin ninguna, `null`.
+     */
+    public function aggregateState(): ?AuthorizationState
+    {
+        $states = InfantCycleAuthorization::query()->get()->map(fn (InfantCycleAuthorization $row): AuthorizationState => $this->state($row))->all();
+
+        foreach ([AuthorizationState::Valid, AuthorizationState::ExpiringSoon, AuthorizationState::Expired, AuthorizationState::NotStarted] as $state) {
+            if (in_array($state, $states, true)) {
+                return $state;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Sin paginar (pocas filas). El estado se filtra tras leer porque se calcula.
      *
      * @return list<InfantCycleAuthorization>

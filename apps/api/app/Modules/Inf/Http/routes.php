@@ -13,6 +13,7 @@ use App\Http\Middleware\RequireAuthenticatedUser;
 use App\Modules\Inf\Http\Controllers\InfantCycleAuthorizationsController;
 use App\Modules\Inf\Http\Controllers\InfantCycleLevelsController;
 use App\Modules\Inf\Http\Controllers\InfantGroupsController;
+use App\Modules\Inf\Http\Controllers\InfantRatioExceptionsController;
 use App\Modules\Inf\Http\Controllers\InfantRatioRulesController;
 use App\Modules\Inf\Http\Controllers\InfantRatioStatusController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,13 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::patch('/infant-ratio-rules/{publicId}', [InfantRatioRulesController::class, 'update'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.ratio-rules.update');
     Route::delete('/infant-ratio-rules/{publicId}', [InfantRatioRulesController::class, 'destroy'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.ratio-rules.destroy');
     Route::get('/infant-ratio-status', InfantRatioStatusController::class)->middleware('permission:ciclo_infantil.leer')->name('inf.ratio-status.show');
+
+    // REQ-INF/api.md §1.5 (1.18-a2): excepciones de ratio, solo anexar. La concesión crea una plaza sin unicidad natural y
+    // exige `Idempotency-Key` (tras `permission:`); la anulación no.
+    Route::get('/infant-ratio-exceptions', [InfantRatioExceptionsController::class, 'index'])->middleware('permission:ciclo_infantil.leer')->name('inf.ratio-exceptions.index');
+    Route::post('/infant-ratio-exceptions', [InfantRatioExceptionsController::class, 'store'])->middleware(['permission:ciclo_infantil.aprobar', 'idempotent:inf.ratio-exceptions.store'])->name('inf.ratio-exceptions.store');
+    Route::get('/infant-ratio-exceptions/{publicId}', [InfantRatioExceptionsController::class, 'show'])->middleware('permission:ciclo_infantil.leer')->name('inf.ratio-exceptions.show');
+    Route::post('/infant-ratio-exceptions/{publicId}/cancellation', [InfantRatioExceptionsController::class, 'cancel'])->middleware('permission:ciclo_infantil.aprobar')->name('inf.ratio-exceptions.cancel');
 
     // REQ-INF/api.md §1.7 (1.18-a2): autorización administrativa. Sin curso académico.
     Route::get('/infant-cycle-authorizations', [InfantCycleAuthorizationsController::class, 'index'])->middleware('permission:ciclo_infantil.leer')->name('inf.cycle-authorizations.index');

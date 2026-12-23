@@ -12,6 +12,7 @@ return [
     'conflict' => [
         'level_has_groups' => 'Die Kennzeichnung der Stufe kann nicht entfernt werden: Sie hat Gruppen mit Altersgruppe.',
         'ratio_exceeded' => 'Die Gruppe :group_name kann keine weiteren Schüler aufnehmen: Kapazität :capacity, Belegung :occupancy.',
+        'exception_not_open' => 'Die Ausnahme wurde bereits verwendet oder storniert.',
     ],
     'validation' => [
         'academic_year_not_found' => 'Das Schuljahr wurde nicht gefunden.',
@@ -36,5 +37,7 @@ return [
         'valid_until_invalid' => 'Das Enddatum ist ungültig.',
         'validity_range_invalid' => 'Das Enddatum darf nicht vor dem Anfangsdatum liegen.',
         'state_invalid' => 'Der Status ist ungültig.',
+        'justification_required' => 'Eine Begründung ist erforderlich.',
+        'group_not_banded' => 'Die Gruppe hat keine Altersstufe.',
     ],
 ];

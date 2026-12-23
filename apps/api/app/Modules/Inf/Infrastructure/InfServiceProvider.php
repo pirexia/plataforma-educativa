@@ -3,6 +3,7 @@
 namespace App\Modules\Inf\Infrastructure;
 
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
+use App\Modules\Alum\Domain\EnrollmentPlacementContributionRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Inf\Domain\Models\InfantCycleAuthorization;
@@ -11,6 +12,7 @@ use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioException;
 use App\Modules\Inf\Domain\Models\InfantRatioRecord;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
+use App\Modules\Inf\Http\InfantRatioExceptionIdempotencyReplayer;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -25,7 +27,8 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
 {
     public function register(): void
     {
-        //
+        // La justificación es texto libre que puede citar a un menor: la idempotencia guarda solo una referencia.
+        $this->app->bind('idempotency.replayer.inf.ratio-exceptions.store', InfantRatioExceptionIdempotencyReplayer::class);
     }
 
     public function boot(): void
@@ -54,6 +57,11 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $enrollmentVetoes = $this->app->make(EnrollmentVetoRegistry::class);
         $enrollmentVetoes->register(new InfantRatioEnrollmentVeto(EnrollmentVetoCase::Creation));
         $enrollmentVetoes->register(new InfantRatioEnrollmentVeto(EnrollmentVetoCase::GroupChange));
+        // `CA-INF-101` (1.18-a2): una matrícula que consumió una excepción no se anula.
+        $enrollmentVetoes->register(new InfantRatioExceptionEnrollmentVeto);
+
+        // §13.2.2 punto 2: consumo de la excepción tras guardar la matrícula.
+        $this->app->make(EnrollmentPlacementContributionRegistry::class)->register(new InfantRatioPlacementContribution);
     }
 
     public function moduleDescriptor(): array

@@ -9,6 +9,7 @@ use App\Support\Audit\HasAuditableAttributes;
 use App\Support\Audit\RecordsAuditTrail;
 use App\Support\Database\HasPublicId;
 use App\Support\Tenancy\AppendOnlyModel;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Date;
 
 /**
@@ -37,6 +38,16 @@ class InfantRatioException extends AppendOnlyModel implements Auditable
 
     /** @var array<int, string> */
     protected array $auditSecretAttributes = [];
+
+    /**
+     * El `consumo` o la `anulacion` de una concesión (como mucho uno: único parcial sobre `grant_id`).
+     *
+     * @return HasOne<InfantRatioException, $this>
+     */
+    public function outcome(): HasOne
+    {
+        return $this->hasOne(self::class, 'grant_id');
+    }
 
     public function auditValuePolicy(): AuditValuePolicy
     {

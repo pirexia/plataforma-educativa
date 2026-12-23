@@ -12,6 +12,7 @@ return [
     'conflict' => [
         'level_has_groups' => 'Impossible de retirer le marquage du niveau : il comporte des groupes avec une tranche d\'âge.',
         'ratio_exceeded' => 'Le groupe :group_name ne peut pas accueillir plus d’élèves : capacité :capacity, effectif :occupancy.',
+        'exception_not_open' => 'La dérogation a déjà été utilisée ou annulée.',
     ],
     'validation' => [
         'academic_year_not_found' => 'L\'année scolaire est introuvable.',
@@ -36,5 +37,7 @@ return [
         'valid_until_invalid' => 'La date de fin n’est pas valide.',
         'validity_range_invalid' => 'La date de fin ne peut pas être antérieure à la date de début.',
         'state_invalid' => 'L’état n’est pas valide.',
+        'justification_required' => 'La justification est obligatoire.',
+        'group_not_banded' => "Le groupe n'a pas de tranche d'âge.",
     ],
 ];

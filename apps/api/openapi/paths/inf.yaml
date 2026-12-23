@@ -296,6 +296,105 @@ paths:
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
 
+  /api/v1/infant-ratio-exceptions:
+    get:
+      operationId: listInfantRatioExceptions
+      summary: Lista las excepciones de ratio de un curso
+      description: >
+        Permiso `ciclo_infantil.leer`. La más reciente primero. Un `group` que no es del curso da lista vacía.
+      tags: ['Inf / Ciclo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, required: true, description: '`public_id` del curso académico. Cerrado sin `curso_historico.leer`, `404`.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: group, in: query, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: state, in: query, schema: { $ref: '../components.yaml#/components/schemas/InfRatioExceptionState' } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema: { type: object, required: [data, meta], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/InfRatioException' } }, meta: { $ref: '../components.yaml#/components/schemas/PageMeta' } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createInfantRatioException
+      summary: Concede una excepción de ratio
+      description: >
+        Permiso `ciclo_infantil.aprobar`. Autoriza una plaza en un grupo con tramo (RN-INF-07); la consume la matrícula que
+        la usa. `Idempotency-Key` obligatoria (ADR-038 §8). La justificación no debe incluir nombres ni datos sanitarios.
+      tags: ['Inf / Ciclo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { $ref: '../components.yaml#/components/parameters/IdempotencyKeyHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfRatioExceptionCreate' }
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfRatioException' }
+        '400': { description: 'Falta `Idempotency-Key` o no es un ULID (`urn:pge:error:malformed`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/infant-ratio-exceptions/{publicId}:
+    get:
+      operationId: getInfantRatioException
+      summary: Detalle de una excepción de ratio
+      description: >
+        Permiso `ciclo_infantil.leer`. Solo lectura: no se edita ni se borra.
+      tags: ['Inf / Ciclo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfRatioException' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/infant-ratio-exceptions/{publicId}/cancellation:
+    post:
+      operationId: cancelInfantRatioException
+      summary: Anula una excepción de ratio
+      description: >
+        Permiso `ciclo_infantil.aprobar`. Anexa la anulación con su motivo; una consumida o ya anulada,
+        `409 inf.conflict.exception_not_open`.
+      tags: ['Inf / Ciclo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfRatioExceptionCancellation' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfRatioException' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
   /api/v1/infant-cycle-authorizations:
     get:
       operationId: listInfantCycleAuthorizations
