@@ -65,7 +65,12 @@
       "timetable_sessions": "Séances d'emploi du temps",
       "facility_bookings": "Réservations d'espaces",
       "evaluation_periods": "Périodes d'évaluation",
-      "grading_scale_assignments": "Attributions de barème"
+      "grading_scale_assignments": "Attributions de barème",
+      "enrollments": "Inscriptions",
+      "group_evaluations": "Évaluations de groupe",
+      "grades": "Notes",
+      "infant_cycle_levels": "Étapes du premier cycle de maternelle",
+      "infant_groups": "Groupes de maternelle"
     },
     "structure": {
       "title": "Structure académique",

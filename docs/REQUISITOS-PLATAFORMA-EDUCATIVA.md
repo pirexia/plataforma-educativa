@@ -151,7 +151,7 @@ Y termina, cuando aplica, con **criterios de aceptación** verificables (formato
 - Pasa lint, análisis estático y escaneo de dependencias.
 - Revisado por otra persona (o segunda pasada de revisión independiente si el desarrollo es asistido por IA).
 - Textos traducidos a los idiomas activos.
-- Accesible según WCAG 2.1 AA (`RNF-UX-002`).
+- Accesible según WCAG 2.2 AA (`RNF-UX-002`).
 
 ### 0.8 Prompt de arranque sugerido para un agente IA
 

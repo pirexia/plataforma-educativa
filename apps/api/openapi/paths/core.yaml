@@ -184,6 +184,13 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '../components.yaml#/components/schemas/Problem' }
+        '503':
+          description: El almacenamiento no ha guardado el fichero; el ajuste no cambia.
+          headers:
+            Retry-After: { $ref: '../components.yaml#/components/headers/RetryAfter' }
+          content:
+            application/problem+json:
+              schema: { $ref: '../components.yaml#/components/schemas/Problem' }
     delete:
       operationId: deleteTenantSettingsAsset
       summary: Retira un activo de marca
