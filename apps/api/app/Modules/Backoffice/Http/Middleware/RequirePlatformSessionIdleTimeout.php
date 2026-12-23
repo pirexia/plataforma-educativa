@@ -5,6 +5,7 @@ namespace App\Modules\Backoffice\Http\Middleware;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminSession;
 use App\Modules\Backoffice\Domain\PlatformAdminSessionEndReason;
+use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Support\Api\ApiException;
 use Closure;
 use Illuminate\Http\Request;
@@ -27,6 +28,16 @@ class RequirePlatformSessionIdleTimeout
 
         if (! $admin instanceof PlatformAdmin) {
             return $next($request);
+        }
+
+        // Issue #969: suspendido significa fuera ya, también con una sesión que
+        // no tenga fila en `platform_admin_sessions` (acceso sin factor).
+        if ($admin->status !== PlatformAdminStatus::Activo) {
+            Auth::guard('platform')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ApiException::unauthenticated();
         }
 
         $lastActivityAt = $request->session()->get('bo_last_activity_at');

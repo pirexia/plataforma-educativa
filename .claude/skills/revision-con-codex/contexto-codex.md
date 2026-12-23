@@ -28,7 +28,7 @@ Un hallazgo que contradiga un ADR vigente no es un hallazgo: se cierra citando e
 
 ## Datos y ficheros
 
-Todos los datos del repositorio son ficticios (`ADR-030`, `REQ-SEED-005`: `@example.com`, documentos con dígito de control inválido). Los fixtures no contienen imágenes de personas reales. Si encuentras algo que parezca un dato personal real, **dilo el primero y no lo reproduzcas**.
+Todos los datos del repositorio son ficticios (`ADR-030`, `REQ-SEED-005`: `@example.com`, pasaportes ficticios y algunos DNI/NIE con dígito de control inválido). Los fixtures no contienen imágenes de personas reales. Si encuentras algo que parezca un dato personal real, **dilo el primero y no lo reproduzcas**.
 
 ## Formato de salida
 

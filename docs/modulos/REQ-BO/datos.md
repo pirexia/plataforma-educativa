@@ -195,7 +195,7 @@ El acceso deliberado a `pgsql_platform` desde el código de este módulo sigue t
 |---|---|---|---|
 | `id` | `bigserial` | No | |
 | `platform_admin_id` | `bigint` | No | FK → `platform_admins.id` |
-| `session_id` | `text` | Sí | Referencia a `platform_sessions.id`, **sin clave foránea** (§2.7.1). **Se pone a nulo al terminar la sesión**, para no conservar un identificador de sesión más de lo necesario |
+| `session_id` | `text` | Sí | Referencia a `platform_sessions.id`, **sin clave foránea** (§2.7.1). **Se pone a nulo al terminar la sesión**, para no conservar un identificador de sesión más de lo necesario. Antes de anularlo se borra esa fila de `platform_sessions`, que es lo que invalida la cookie (#969) |
 | `ip_address` | Igual que en `admin_action_logs` | Sí | |
 | `user_agent` | `text` | Sí | |
 | `started_at` | `timestamptz` | No | |

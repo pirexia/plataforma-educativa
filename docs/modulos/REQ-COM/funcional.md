@@ -7,7 +7,7 @@
 | Fase | 1 |
 | Depende de | `core` (`REQUISITOS §5.12`). `depends_on` del descriptor: ver `§7` y `OPEN-COM-05` |
 | Esencial | No (`essential: false`). El motor de avisos vive en `core`, que sí lo es (`ADR-079 §4.1`) |
-| Estado | **PROPUESTO** (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes |
+| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), prevalece sobre el resto donde lo contradiga** |
 | Clasificación del paso | **crítico** en las siete entregas (`ADR-069 §4.2`; motivo por entrega en `§0.3`) |
 
 ## 0. Estado, fuentes y partición
@@ -15,7 +15,7 @@
 ### 0.1 Fuentes leídas (2026-11-13)
 
 - `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md §5.12` (`REQ-COM-001` a `-004`, l. 973-1000) y `REQ-CORE-007` (notificaciones del sistema).
-- `ADR-079` (notificaciones y comunicaciones salientes), **PROPUESTA**, leído entero en la rama del agente A3. Decisiones ya tomadas por el usuario el 2026-11-12: `OPEN-079-01` (Scaleway, Brevo de reserva), `OPEN-079-03` (enlace, nunca adjunto), `OPEN-079-04` (motor en `core`; el aviso de recogida lo dispara un *listener* de `prl`, no `com`) y `OPEN-079-07` (apertura medida por lectura y acuse, sin píxel).
+- `ADR-079` (notificaciones y comunicaciones salientes), **ACEPTADA el 2026-11-14** (`PROPUESTA` cuando se escribió este documento), leído entero en la rama del agente A3. Decisiones ya tomadas por el usuario el 2026-11-12: `OPEN-079-01` (Scaleway, Brevo de reserva), `OPEN-079-03` (enlace, nunca adjunto), `OPEN-079-04` (motor en `core`; el aviso de recogida lo dispara un *listener* de `prl`, no `com`) y `OPEN-079-07` (apertura medida por lectura y acuse, sin píxel).
 - `ADR-082` (firma por niveles), **ACEPTADA el 2026-11-14**, leído en lo que afecta: `§4.1` (N1), `§4.5` (evidencias), `§4.7` (tutores legales; política `uno` para acuses).
 - `PLAN-IMPLEMENTACION.md` (`1.19`, «obligación heredada de `1.14b-d3`/`-d4`»), `REQ-PRL/funcional.md` y `REQ-FAM-UNIT` (`OPEN-FAM-UNIT-32`, `-33`).
 - Código en `develop` (búsqueda del MCP de GitHub y lectura local; **no tuve `Grep` ni `Bash`**): `FamUnit\Domain\GuardianRecipients` y `FamilyMembership`, `Acad\Domain\TeachingMembership` (solo `groupIdsFor`), `Core\Domain\UserDirectory`. `Alum\Domain` no expone ninguna interfaz (solo `Models/`).
@@ -424,3 +424,136 @@ No se ha tocado ninguno. Los aplica la sesión orquestadora.
 | `SYSADMIN.md`, `RUNBOOK.md` | Los de `ADR-079 §10` y los de `operacion.md` de este módulo |
 | `CLAUDE.md §1`, skill `colas-y-workers` | Colas `notify-urgent`, `notify`, `notify-bulk` al implementar `1.19a`, con el orden único `…, notify, notify-bulk, calif-pdf` (`operacion.md §4`) |
 | `CHANGELOG.md`, `memory.md`, `README.md` | Entrada de la ola: especificación de `REQ-COM` en `PROPUESTO` |
+
+## 12. Revisión de vigencia (2026-12-23) · APROBADO
+
+Alcance: `1.19a-1` y `1.19a-2`. Contraste **por lectura** del código de `develop` en este *worktree*; no se ha ejecutado ningún test ni orden, y sin búsqueda global (las ausencias se indican como «no visto en»). **Donde esta sección contradiga al resto de los cinco ficheros, prevalece esta** una vez aprobada. No reabre `OPEN-079-01`, `-03`, `-04` ni ninguna `OPEN-COM-*` decidida.
+
+### 12.1 Qué ha quedado obsoleto o era erróneo
+
+| N.º | Dónde | Estado real | Corrección para `1.19a` |
+|---|---|---|---|
+| V-01 | `§0.1` | `ADR-079` está **ACEPTADA** (2026-11-14). Decididas además `OPEN-079-02` (diseño: dos subdominios), `-05` (urgente: p95 < 60 s del hecho a la entrega al proveedor), `-06` (regla provisional) y `-09` (12 meses, purga por lotes) | Leer como decididas. El detalle de `ADR-079 §10` que dice `PROPUESTA` no cambia nada |
+| V-02 | `RN-COM-02`, `-06`; `datos.md §1.1`, `§1.3` | Falta la categoría **«obligación contractual o legal»**, decidida por el usuario el 2026-11-13 (`ADR-079 §4.7` regla 7) | `RN-COM-17` (`§12.2`), desde la primera migración, para no cambiar los `CHECK` después |
+| V-03 | `§4.1`, `api.md §1.1` | Falta la regla de sesión de `ADR-079 §4.5.5`. `EnforceSessionIdleTimeout` refresca la marca de actividad en **toda** petición autenticada: con sondeo cada minuto, la sesión no caducaría nunca (`REQ-AUTH-005`) | `RN-COM-18`, `CA-COM-015`. Va en `1.19a-1` |
+| V-04 | `api.md §1.1` | El contrato `Notifier` no permite al emisor consultar el estado de la entrega, que `1.14b-d3` necesita | `RN-COM-19`, `CA-COM-016`. Va en `1.19a-1` |
+| V-05 | `datos.md §4` | La política de auditoría `None` no es un caso de `AuditValuePolicy` (solo `Full`, `Selective` y `Redacted`): se expresa **no implementando `Auditable`** | Resolución de `OPEN-COM-33` (`§12.8`) |
+| V-06 | `operacion.md §4`, `§11` | El orden «`…, notify, notify-bulk, calif-pdf`» no coincide con la lista completa de `ADR-079 §4.8.3`; `calif-pdf` aún no existe | `§12.3` |
+| V-07 | `operacion.md §1` | `MAIL_ENCRYPTION` no existe: es `MAIL_SCHEME`. `MailEnvironmentGuard` solo vigila `mail.default`: un segundo *mailer* en `log` escribiría correos en los registros de producción sin que nada lo impida | No crear `NOTIFY_BULK_MAILER` ni `NOTIFY_BULK_FROM_ADDRESS` en `1.19a`: su primer uso es `1.19c`. Quien lo cree extiende la guarda a ese *mailer* (la refuerza, no la relaja) |
+| V-08 | `operacion.md §4` | `retry_after` verificado: 90 s por defecto en `config/queue.php`, 180 s en el `worker`, con `--timeout=120`. El tiempo de espera SMTP es `null` y `after_commit` es `false` | `DeliverNotification`: tiempo de espera de red explícito, `timeout` por debajo de 90 s y despacho tras confirmar la transacción |
+| V-09 | `permisos.md §1.1` | La clave de etiqueta real es `core.permissions.resources.<recurso>` | Sustituir `core.resources.…` en los permisos de `core` |
+| V-10 | `§8` | Las rutas reales son `/cuenta/…` y `/administracion/…`. La lista de rutas `[]` es cerrada y la comprueba un test (`RN-CORE-24`) | `/avisos` y `/cuenta/avisos` (`[]`); `/administracion/avisos` y `/administracion/avisos/entregas` (con permiso). Ampliar `RN-CORE-24` y la lista de `AR-07a` |
+| V-11 | `api.md §1` | El prefijo `/me/…` sin permiso está confirmado (`/me`, `/me/effective-permissions`) | Queda verificado. Parámetro de ruta: `{publicId}` |
+| V-12 | `CA-COM-007` | Cita `GET /notifications/{id}`, que no está en `api.md` | Se verifica con `POST /me/notifications/{publicId}/read` y con el listado |
+| V-13 | `RN-COM-09`, `api.md` `PUT /notification-settings` | `tenant_settings` no tiene nombre de remitente ni dirección de contacto y `datos.md` no dice dónde se guardan | `1.19a-1`: nombre del centro ya existente y sin `Reply-To`. `1.19a-2`: `OPEN-COM-35` |
+| V-14 | `RN-COM-13`, `operacion.md §1` | `OPEN-COM-14` decide topes «configurables por plan», pero `REQ-SAAS` no está construido y no hay plan donde guardarlos | `OPEN-COM-36`. Además, no hay emisor masivo hasta `1.19c`: aquí se prueba con un tipo de prueba |
+| V-15 | `§1.2`, `§6.3`, `OPEN-COM-08` | `1.13` ya construyó `classPairsFor` y las piezas de `alum` | Afecta a `1.19b` y `1.19c`: **revisión propia antes de aprobarlas** |
+| V-16 | `§11` | `ADR-098`: changelog y notas van a `docs/pendiente/`, no a `CHANGELOG.md` ni `memory.md`. `ADR-097` sustituye la traducción humana de `ADR-079 §4.6.4` | Aplicar al cerrar cada entrega |
+| V-17 | `operacion.md §4` | `core:purge-notifications` es diaria, pero el planificador (#453) sigue sin servicio desplegado según `routes/console.php` | Comando con ejecución manual documentada y registro en el planificador, como `core:purge-maintenance` |
+| V-18 | `REQ-SEED` | `demo:seed` no existe (`1.15b` sin hacer) | El bloque de datos de avisos queda como deuda anotada; los E2E usan su propio centro de prueba |
+| V-19 | `apps/backoffice` (`1.6f`) | Los administradores de plataforma no son usuarios de un centro | El motor no les envía avisos; su correo sigue por `bo-mail` |
+
+### 12.2 Reglas y criterios que faltaban
+
+- **RN-COM-17** Sexta categoría: `obligacion_contractual_legal` (`ADR-079 §4.7`). El usuario no la puede desactivar; el tipo declara su contenido mínimo; sin datos del alumno. `1.19a` la admite en el catálogo y en los `CHECK`, incluido el que impide guardarla desactivada, y no declara ningún tipo de ella (los primeros son los de `ADR-081`).
+- **RN-COM-18** `GET /me/notifications/unread-count` comprueba la caducidad por inactividad pero **no la refresca**. Es la única ruta exceptuada, por nombre. La SPA solo sondea con la pestaña visible.
+- **RN-COM-19** El módulo emisor puede consultar, por el contrato de `core` y en proceso, el estado de las entregas de los avisos que él emitió (por aviso o `origin_key`): canal, estado y motivo; nunca la dirección ni entregas de otro módulo.
+- **CA-COM-015** [`1.19a-1`] *Dado* un usuario sin más actividad que el sondeo cada minuto, *cuando* pasa el plazo de inactividad del centro, *entonces* el siguiente sondeo responde `401` y la sesión queda cerrada por inactividad; *dada* cualquier otra petición, *entonces* sí refresca.
+- **CA-COM-016** [`1.19a-1`] *Dado* un aviso urgente cuyo correo agota los reintentos, *cuando* el emisor consulta el contrato, *entonces* obtiene `fallido` con motivo normalizado y sin dirección; *cuando* consulta otro módulo o desde otro centro, *entonces* no obtiene nada.
+- **CA-COM-017** [`1.19a-1`] *Dado* un tipo de `obligacion_contractual_legal` sin contenido mínimo declarado, *entonces* el test del catálogo falla. [`1.19a-2`] *Cuando* el usuario o el centro intentan desactivarla, *entonces* `422 core.notification.category_not_optional`.
+
+### 12.3 Colas
+
+`1.12b` dejó dos procesos. **`worker-long` no se toca.** Lista objetivo del `worker`, según `ADR-079 §4.8.3` sin `calif-pdf` (se añadirá al final en `1.17-a`):
+
+`notify-urgent, auth-mail, core-mail, bo-mail, notify, default, auth-maintenance, core-maintenance, backoffice-maintenance, core-exports, core-imports, notify-bulk`
+
+- Se cambia en cuatro sitios a la vez: arranque y comprobación de salud de `infra/quadlet/worker.container` y del servicio `worker` de `compose.yaml`. `QueueWorkerTest` exige que coincidan; hay que añadirle que `notify-urgent` es la primera y `notify-bulk` la última (penúltima cuando llegue `calif-pdf`).
+- Esa prueba solo detecta colas escritas como literal en `onQueue('…')`. Si `DeliverNotification` elige la cola por prioridad con una variable, la prueba no la ve: necesita una aserción propia.
+- `notify-urgent` va primera, pero **no interrumpe** un trabajo en curso (hasta 120 s): el objetivo de 60 s puede incumplirse. Se mide; la salida ya decidida es `worker-urgent` (`OPEN-079-05`).
+
+### 12.4 Obligaciones heredadas que apuntan a `1.19a`
+
+| Origen | Qué pide | Dónde se cumple | Estado |
+|---|---|---|---|
+| `1.14b-d3` (persona no autorizada en la puerta) | Prioridad urgente, todos los canales a la vez, estado consultable | El motor en `1.19a-1`; el *listener*, en `prl`, en la propia `d3` | Sin hacer: no visto en `PrlServiceProvider`. `1.19a-1` la desbloquea |
+| `1.14b-d4` (alumno no recogido) | Lo mismo, más planificador y presencia | `1.19a` + #453 + `AttendancePresence` (lo construye `d4`) | `1.13` ya está; #453, no |
+| **`REQ-ACAD-003` punto 3** (`asistencia.md §8.4`, `CA-ACAD-188`) | Avisar a la familia al superar el umbral de faltas injustificadas; «`1.19` lo activa» | **Ninguna entrega de `1.19` lo recogía.** Por `ADR-079 §4.1`, el *listener* es de `asistencia`, no de `com` | **Huérfana**: `OPEN-COM-34` |
+| `OPEN-059-05` (reapertura de curso) | Decidir si se avisa; «se decide en `1.19`» | Sin entrega | **Huérfana**: `OPEN-COM-37` |
+| `1.17-b` (boletín), `1.18-j` (Infantil) | Aviso con enlace | *Listener* de cada módulo, en su entrega | Desbloqueadas por `1.19a-1` |
+| `ModuleContracted`; #261 | Aviso de módulo contratado; bloque del panel | `1.19d`; `1.19b` | Sin cambios |
+| `1.14c`, `1.14d` (salida autónoma), `1.16-a` | — | — | No se ha visto en el plan ninguna obligación de aviso; no se ha leído `REQ-PRL` entero |
+
+### 12.5 ¿Puede empezar `1.19a-1` sin proveedor de correo ni dominio?
+
+**Sí.** El motor habla SMTP y no depende del proveedor (`ADR-079 §9.1`: `OPEN-079-01` no bloquea la implementación).
+
+- **Sustituto**: *mailer* `log` en desarrollo y E2E; `array` o correo simulado en Pest. No se añade un servicio de correo de pruebas (`ADR-079 §4.2.9`). Los E2E ya leen el correo del registro con `apps/web/e2e/fixtures/mailLog.ts`; hay que ampliar su lista cerrada de rutas de enlace.
+- **Queda sin probar hasta `0.10c`**: entrega real, SPF, DKIM y DMARC, *spam*, rebotes y límites del proveedor.
+- **En staging**, la aplicación no arranca con `log` ni `array` (`MailEnvironmentGuard`): el canal de correo no se puede dar por probado allí sin un SMTP real.
+- **Consecuencia para `1.14b-d3`**: sin proveedor, la familia solo recibe el aviso dentro de la aplicación. La llamada del conserje sigue siendo el canal garantizado (`OPEN-079-14`).
+
+### 12.6 Tramos y clasificación
+
+**Clasificación del paso: crítico** en las dos entregas (`ADR-069 §4.2`): tablas con RLS y `CHECK`, *endpoints* y permisos nuevos, *middleware* de sesión y datos de terceros y de menores. Interviene `db-reviewer` en ambas.
+
+| Entrega | Tramo | Contenido |
+|---|---|---|
+| `1.19a-1` | 1 · Datos | `notifications`, `notification_deliveries`, RLS, auditoría (`OPEN-COM-33`), catálogo de tipos en el descriptor (ampliación opcional de `moduleDescriptor()`), purga |
+| | 2 · Motor | `Notifier`, consulta de estado (`RN-COM-19`), correo, `DeliverNotification`, reintentos, cortacircuitos, colas y `QueueWorkerTest` |
+| | 3 · API | `/me/notifications*`, excepción de sesión (`RN-COM-18`), `AR-07a`, OpenAPI, *spec* de E2E |
+| `1.19a-2` | 1 · Datos y permisos | Preferencias, valores por defecto, ajustes del remitente, permisos `configuracion_avisos.*` y `entrega_aviso.leer` y su concesión a centros existentes |
+| | 2 · Servicios y API | Preferencias aplicadas al motor, límites por centro, traza |
+| | 3 · UI y E2E | Campana, tres pantallas, cuatro idiomas, *specs* |
+
+La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de faltas (`OPEN-COM-34`) no cabe en ninguna de las dos sin pasar de tres tramos.
+
+### 12.7 E2E reales (`CLAUDE.md §3`)
+
+| ID | Tipo | Flujo | Debe fallar si se rompe |
+|---|---|---|---|
+| `E2E-19a1-1` | HTTP con cookie y CSRF | Emitir → aviso en listado y recuento → marcar uno y todos como leídos | La creación del aviso o el marcado |
+| `E2E-19a1-2` | HTTP y *worker* real | Emitir → correo en el registro, en el idioma del destinatario, con enlace, sin adjunto y sin nombre de alumno en el asunto | El alta de la cola en el `worker` o el idioma |
+| `E2E-19a1-3` | HTTP | El usuario A marca un aviso de B: `404`; B lo conserva sin leer | El filtro por destinatario |
+| `E2E-19a1-4` | HTTP | Dos emisiones con la misma clave: un aviso y un correo | La clave única |
+| `E2E-19a2-1` | Playwright | Campana con contador, abrir, marcar leído, seguir el enlace | El sondeo o el marcado |
+| `E2E-19a2-2` | Playwright | Desactivar el correo de servicio educativo → no llega correo y la traza dice `omitido` por `preferencia`; seguridad y urgente aparecen fijas | La consulta de preferencias |
+| `E2E-19a2-3` | Playwright | El centro cambia un valor por defecto y afecta a quien no eligió, no a quien sí | La precedencia usuario → centro → producto |
+| `E2E-19a2-4` | Playwright y HTTP | Traza con destino enmascarado; sin permiso, sin menú y `403` | El permiso o el enmascarado |
+| `E2E-19a2-5` | Playwright | Cambiar de idioma traduce los avisos existentes | Guardar texto en vez de clave |
+
+- `CA-COM-015` se cubre en Pest con reloj simulado: un E2E tendría que esperar el plazo de inactividad.
+- **Emisor de prueba**: `1.19a-1` no trae ningún módulo que emita. Se propone un guion de `apps/api/tests/Support` con un tipo registrado solo en `local` y `testing`, como `e2e-real-tenant.php`. No se añade un *endpoint* de prueba ni un tipo de producto que ningún requisito pida.
+- **Registro**: en `apps/web/scripts/e2e-real-api.sh` y en `apps/web/e2e/e2e-real-esperados.json`. Si es suite nueva (propuesta: `core-notificaciones`, en el grupo `resto`), también en `solo` y `claves` de `ci-e2e-real.yml`; si no, el CI no la ejecuta.
+
+### 12.8 Preguntas nuevas
+
+| ID | Pregunta | Recomendación | Bloquea | Decide |
+|---|---|---|---|---|
+| `OPEN-COM-33` | Cómo dejar sin auditar avisos y entregas, también sus `updated`, si no existe la política `None` (V-05) | Ampliar el mecanismo existente con justificación; lo valida `architect` y, si cambia `ADR-040`, con ADR nuevo | `1.19a-1`, tramo 1 | Técnico |
+| `OPEN-COM-34` | ¿Cuándo se construye el aviso a la familia por faltas injustificadas? | A (recomendada): entrega corta de `asistencia` tras `1.19a-2`, para que la familia ya pueda elegir canal. B: tras `1.19a-1`. C: con el portal de familias (`1.22`) | No | Usuario |
+| `OPEN-COM-35` | ¿A qué dirección llegan las respuestas a los correos del centro? | A (recomendada): dirección de contacto opcional que fija el centro; sin ella, el correo dice que no se responda. B: obligatoria. C: nunca se admite respuesta | `1.19a-2`, tramo 1 | Usuario |
+| `OPEN-COM-36` | Mientras no existan planes, ¿dónde viven los topes ya decididos (2.000 y 20 al día)? | A (recomendada): iguales para todos, en la configuración de la plataforma, hasta `REQ-SAAS`. B: ajustables por centro desde el backoffice. C: aplazar los límites a `1.19c` | `1.19a-2`, tramo 2 | Usuario |
+| `OPEN-COM-37` | ¿Se avisa de la reapertura de un curso cerrado (`OPEN-059-05`)? ¿A quién? | No en `1.19a`; decidirlo como mejora de `curso`. Hoy queda auditada | No | Usuario |
+
+**Resolución técnica de `OPEN-COM-33`** (`architect`, 2026-12-23; sin ADR nuevo; excepción de `AR-06` **aprobada por el usuario el 2026-12-23**, `ADR-056 §3.2`):
+
+- `Notification` y `NotificationDelivery` extienden `TenantModel`, no implementan `Auditable` ni usan `RecordsAuditTrail`, y no tienen alias en el *morph map* (`CoreModelsTest` exige que todo alias sea `Auditable`). Es la forma vigente de `None` (`REQ-AUTH/datos.md §G.4.1`) y cubre también `updated`.
+- Se añaden a `auditableExceptions()` de `AuditableModelsTest` con su motivo (`ADR-079 §4.1.8`); el recuento pasa de 6 a 8.
+- No se usa `auditExcludedEvents()`: `ADR-040 §4.5` exige que el hecho conste en `audit_logs` por otro camino. `ADR-040` no cambia.
+- Se siguen auditando las preferencias, los valores por defecto del centro (`CA-COM-014`) y el envío masivo o la circular en su módulo.
+- Test de `1.19a-1` (`INV-003`, `INV-015`): emitir, entregar, fallar y marcar como leído (uno o todos) no escriben en `audit_logs`, y cada hecho consta en `notifications` o `notification_deliveries`.
+- Los demás `None` de `datos.md §4` se deciden al aprobar `1.19b` y `1.19c`.
+
+
+### 12.9 Decisiones del usuario (2026-12-23)
+
+| Pregunta | Decidido |
+|---|---|
+| Aprobación de `1.19a-1` y `1.19a-2` | Sí |
+| `OPEN-COM-35` | A: dirección de contacto opcional del centro; sin ella, «no responder» |
+| `OPEN-COM-36` | A: topes iguales para todos (2.000 destinatarios, 20 al día) hasta que haya planes |
+| `OPEN-COM-34` | A: entrega corta del aviso por faltas tras `1.19a-2` |
+| `OPEN-COM-33` | Aprobada la excepción de `AR-06`: avisos y entregas no pasan por la auditoría general |
+| `OPEN-COM-37` | No se avisa de la reapertura en `1.19a` |
+| `OPEN-COM-31` | No se reenvían tras restaurar una copia; se marcan como fallidos |
