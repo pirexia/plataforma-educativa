@@ -47,4 +47,32 @@ final class CalifDecimal
 
         return $decimals === 0 ? $text : $text.'.'.substr(str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT), 0, $decimals);
     }
+
+    /**
+     * `RN-CALIF-43`, funcional.md §14.2 P5: media Σ(nota × peso) / 100 redondeada a `$decimals` cifras, mitad hacia arriba,
+     * en enteros. Devuelve centésimas.
+     *
+     * @param  list<array{hundredths: int, weight: int}>  $terms
+     */
+    public static function weightedMean(array $terms, int $decimals): int
+    {
+        $sum = 0;
+
+        foreach ($terms as $term) {
+            $sum += $term['hundredths'] * $term['weight'];
+        }
+
+        // La media exacta en centésimas es `$sum / 100`; la unidad de redondeo, `10^(2 - decimales)` centésimas.
+        $unit = 10 ** (self::MAX_DECIMALS - min(max($decimals, 0), self::MAX_DECIMALS));
+        $divisor = 100 * $unit;
+        $numerator = 2 * $sum + $divisor;
+        $quotient = intdiv($numerator, 2 * $divisor);
+
+        // `intdiv` trunca hacia cero: con numerador negativo hay que bajar al entero inferior.
+        if ($numerator < 0 && $numerator % (2 * $divisor) !== 0) {
+            $quotient--;
+        }
+
+        return $quotient * $unit;
+    }
 }

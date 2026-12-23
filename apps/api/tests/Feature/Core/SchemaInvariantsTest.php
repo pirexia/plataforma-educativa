@@ -66,6 +66,8 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         'grading_scales_tenant_year_id_unique',
         'evaluation_periods_tenant_year_id_unique',
         'group_evaluations_tenant_year_id_unique',
+        // 1.16-b (REQ-CALIF/datos.md §1.5): destino de la FK compuesta de component_grades.
+        'grading_components_tenant_year_id_unique',
         'subjects_tenant_course_id_unique',
         'academic_periods_tenant_year_id_unique',
         'grading_scales_tenant_year_id_type_unique',
