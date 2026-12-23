@@ -114,6 +114,11 @@ cp infra/install-lib.sh "$tmp/viejo/infra/"
 sin_bo() { local s; s="$(de "$@")" || return 1; printf '%s\n' "$s"; ! grep -q "^$SIN-backoffice " <<<"$s"; }
 SIN=staging espera 0 'staging-web ' 'staging anterior al backoffice: sin su imagen' sin_bo "$a" "$b" 1 "$tmp/viejo"
 SIN=main espera 0 'main-web ' 'main anterior al backoffice: sin su imagen' sin_bo "$a" "$b" 1 "$raiz" "$tmp/viejo"
+espera 0 'staging-pdf ghcr.io/x/plataforma-pdf:sha-aaaaaaa true' 'servicio de PDF de staging, obligatorio' de "$a" "$b" 0
+espera 0 'main-pdf ghcr.io/x/plataforma-pdf:sha-bbbbbbb false' 'servicio de PDF de main sin etiqueta v*: solo avisa' de "$a" "$b" 0
+sin_pdf() { local s; s="$(de "$@")" || return 1; printf '%s\n' "$s"; ! grep -q "^$SIN-pdf " <<<"$s"; }
+SIN=staging espera 0 'staging-web ' 'staging anterior al servicio de PDF: sin su imagen' sin_pdf "$a" "$b" 1 "$tmp/viejo"
+SIN=main espera 0 'main-web ' 'main anterior al servicio de PDF: sin su imagen' sin_pdf "$a" "$b" 1 "$raiz" "$tmp/viejo"
 espera 1 'checkout de main' 'sin checkout de main: falla' plan "$a" "$b" 1 "$raiz" "$tmp/no-existe"
 for t in redis traefik mailpit; do espera 0 "$t docker.io/" "incluye la imagen de $t" de "$a" "$b" 0; done
 espera 1 'staging' 'sin commit de staging: falla' plan "" "$b" 0

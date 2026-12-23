@@ -95,7 +95,7 @@ echo "Unidades instaladas. Arrancar con, por ejemplo:"
 # "transient or generated" (issue #695). Se activan solas por su [Install]
 # y aquí solo se arrancan con "start".
 echo "  $SYSTEMCTL daemon-reload"
-echo "  $SYSTEMCTL start plataforma-network.service"
+echo "  $SYSTEMCTL start plataforma-network.service plataforma-pdf-network.service"
 echo "  $SYSTEMCTL start postgres.service redis.service"
 # plataforma-migrate.container es un oneshot con RemainAfterExit: tras la
 # primera ejecución queda "active (exited)" y un "start" no hace nada, así
@@ -109,7 +109,12 @@ echo "  $SYSTEMCTL start api@1.service web.service backoffice.service traefik.se
 # en la tabla `jobs` sin procesar. Lee su propio fichero de entorno,
 # plataforma-worker.env (plantilla: plataforma-worker.env.example). worker-long.service (plataforma-worker-long.env) consume la
 # cola `long` (copia y reversión del rollover del curso, REQ-CURSO 1.12b) con su propio retry_after.
-echo "  $SYSTEMCTL start worker.service worker-long.service"
+# Motor de PDF (ADR-078): en la red interna plataforma-pdf, antes del worker. Reiniciar el worker tras el primer
+# despliegue para que entre en la segunda red. Si el tag a instalar no tiene imagen `pdf`, hay que parar pdf.service y
+# retirar su unidad a mano (install.sh no borra unidades).
+echo "  $SYSTEMCTL restart pdf.service"
+echo "  $SYSTEMCTL restart worker.service   # restart: entra en la red plataforma-pdf"
+echo "  $SYSTEMCTL start worker-long.service"
 if [[ "$WITH_MAILPIT" == "1" ]]; then
     echo "  $SYSTEMCTL start mailpit.service   # solo staging; UI en 127.0.0.1:8025 por túnel SSH"
 fi

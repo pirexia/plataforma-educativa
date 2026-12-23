@@ -53,6 +53,7 @@ Rutas de §3.2: `POST /render` y `GET /healthz`. Este documento concreta el form
 | 500, 502, 503, 504, conexión o tiempo agotado | — | `PdfRendererUnavailable` | Sí, lo decide el trabajo |
 
 - **Tope del cuerpo**: 8 MiB, comprobado en el adaptador antes de enviar y en el servicio por `Content-Length` antes de leer; sin `Content-Length`, se rechaza.
+- **Límites de los recursos** (añadidos en T1 tras la revisión de seguridad, #990 y #991; `400 invalid_request`): solo PNG, JPEG y SVG; imagen de hasta 12 Mpx y 24 Mpx en total; SVG de hasta 512 KiB y sin DTD; nombres `[A-Za-z0-9][A-Za-z0-9._-]{0,99}`. `FakePdfRenderer` aplica los mismos (CA-PDF-011).
 - **Tiempos** (cada capa agota después de la anterior): Gunicorn 60 s < cliente HTTP 75 s < `worker` 120 s < `retry_after` 180 s.
 - Los registros del servicio llevan duración, tamaño, páginas y código; **nunca** contenido, título ni nombres de recursos.
 

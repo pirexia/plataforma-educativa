@@ -1,0 +1,11 @@
+# Red interna del servicio de PDF (ADR-078 §6.2, nº 2; ADR-028; REQ-CORE/servicio-pdf.md §4.2): sin puerta de enlace
+# hacia fuera (Internal=true). Solo la usan `worker` y `pdf`. Externa a las unidades y nunca destruida: no se hace
+# "systemctl stop plataforma-pdf-network" en ningún procedimiento.
+
+[Network]
+NetworkName=plataforma-pdf
+Subnet=10.89.11.0/24
+Internal=true
+
+[Install]
+WantedBy=default.target

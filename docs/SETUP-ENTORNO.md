@@ -177,6 +177,7 @@ Sin esto, los contenedores mueren al cerrar la última sesión de WSL.
 ```bash
 podman run --rm hello-world
 podman network create --subnet 10.89.10.0/24 plataforma-net
+podman network create --internal --subnet 10.89.11.0/24 plataforma-pdf   # servicio de PDF (ADR-078), sin salida
 podman network ls
 ```
 

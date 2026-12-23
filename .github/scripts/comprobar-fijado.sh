@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Falla si una imagen de terceros no va fijada por digest o una acción de CI no va fijada por SHA
 # (ADR-090, anexo §2.5 y §5.1; OPEN-090-10). Exentas: las imágenes propias que se construyen o publican aquí
-# (plataforma-api, -web y -backoffice), las plantillas __X__ de install.sh, las etapas internas de un Containerfile y las acciones
+# (plataforma-api, -web, -backoffice y -pdf), las plantillas __X__ de install.sh, las etapas internas de un Containerfile y las acciones
 # locales (./).
 # Uso: comprobar-fijado.sh [raíz-del-repositorio]
 set -euo pipefail
@@ -15,7 +15,7 @@ error() { echo "::error file=$1,line=$2::$3" >&2; fallos=1; }
 imagen() { # <fichero> <línea> <referencia>
   local ref="${3//[\"\']/}"
   case "$ref" in
-    __*__ | plataforma-api:prodlike | plataforma-web:prodlike | plataforma-backoffice:prodlike | ghcr.io/pirexia/plataforma-api:* | ghcr.io/pirexia/plataforma-web:* | ghcr.io/pirexia/plataforma-backoffice:*) return 0 ;;
+    __*__ | plataforma-api:prodlike | plataforma-web:prodlike | plataforma-backoffice:prodlike | ghcr.io/pirexia/plataforma-api:* | ghcr.io/pirexia/plataforma-web:* | ghcr.io/pirexia/plataforma-backoffice:* | ghcr.io/pirexia/plataforma-pdf:*) return 0 ;;
   esac
   revisadas=$((revisadas + 1))
   [[ "$ref" =~ @sha256:[0-9a-f]{64}$ ]] || error "$1" "$2" "imagen sin fijar por digest: $ref"
