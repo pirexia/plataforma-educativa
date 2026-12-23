@@ -20,10 +20,12 @@ return [
     ],
 
     'errors' => [
+        'notification_unread_rate_limited' => 'You have requested the notification count too many times. Please try again shortly.',
         'export_rate_limited' => 'You have reached the limit of export requests. Try again in about :minutes minutes.',
     ],
 
     'validation' => [
+        'filter_unknown' => 'This filter does not exist.',
         'locale_not_active' => 'The language ":locale" is not active for this school.',
         'default_locale_not_active' => 'The default language must be among the active languages.',
         'active_locales_empty' => 'At least one language must be active.',

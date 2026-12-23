@@ -46,6 +46,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Límite del sondeo de avisos no leídos (REQ-CORE-007)
+    |--------------------------------------------------------------------------
+    | Por centro y usuario. La SPA sondea una vez por minuto y por pestaña
+    | visible: 60 por minuto deja margen para varias pestañas y para el foco.
+    */
+    'notification_unread_rate_limit' => ['attempts' => 60, 'decay_seconds' => 60],
+
+    /*
+    |--------------------------------------------------------------------------
     | Importación masiva de usuarios
     |--------------------------------------------------------------------------
     */

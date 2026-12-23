@@ -20,10 +20,12 @@ return [
     ],
 
     'errors' => [
+        'notification_unread_rate_limited' => 'Sie haben die Anzahl der Benachrichtigungen zu oft abgefragt. Bitte versuchen Sie es in Kürze erneut.',
         'export_rate_limited' => 'Sie haben das Limit für Exportanfragen erreicht. Versuchen Sie es in etwa :minutes Minuten erneut.',
     ],
 
     'validation' => [
+        'filter_unknown' => 'Dieser Filter existiert nicht.',
         'locale_not_active' => 'Die Sprache „:locale" ist für diese Schule nicht aktiv.',
         'default_locale_not_active' => 'Die Standardsprache muss unter den aktiven Sprachen sein.',
         'active_locales_empty' => 'Es muss mindestens eine aktive Sprache geben.',

@@ -23,10 +23,12 @@ return [
     ],
 
     'errors' => [
+        'notification_unread_rate_limited' => 'Has pedido el recuento de avisos demasiadas veces. Inténtalo de nuevo en un momento.',
         'export_rate_limited' => 'Has alcanzado el límite de solicitudes de exportación. Inténtalo de nuevo en unos :minutes minutos.',
     ],
 
     'validation' => [
+        'filter_unknown' => 'Este filtro no existe.',
         'locale_not_active' => 'El idioma «:locale» no está activo en este centro.',
         'default_locale_not_active' => 'El idioma por defecto debe estar entre los idiomas activos.',
         'active_locales_empty' => 'Debe haber al menos un idioma activo.',
