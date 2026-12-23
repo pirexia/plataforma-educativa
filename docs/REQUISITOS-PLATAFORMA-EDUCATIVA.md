@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 3.2.46 |
+| **Versión** | 3.2.47 |
 | **Fecha** | 2026-12-23 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
@@ -2529,7 +2529,7 @@ Para el centro concertado, además: cuotas del primer ciclo de Infantil, becas d
 - Nombres y apellidos generados con localización española, pero **los centros llevan nombre explícitamente ficticio** (`Colegio Demo Uno`, no un nombre que pueda existir).
 - Correos siempre en dominios reservados para documentación (`@example.com`, `@example.org`).
 - Teléfonos en rangos no asignables a personas reales.
-- Documentos de identidad con **formato válido pero dígito de control deliberadamente incorrecto**: sirven para probar la validación y son inutilizables como identificador real.
+- Documentos de identidad ficticios: tipo pasaporte con un prefijo reconocible como ficticio para la generalidad de las personas generadas, y un grupo pequeño y fijo por centro con DNI/NIE de dígito de control deliberadamente incorrecto, para probar la validación. Ningún DNI/NIE generado tiene un dígito de control válido.
 - Direcciones de vías inexistentes en municipios reales.
 - IBAN de prueba, nunca de una entidad real.
 - Fotografías: imágenes generadas o marcadores de posición. **Nunca fotos de personas reales**, ni siquiera de bancos de imágenes.
@@ -3396,6 +3396,7 @@ Se mantendrá una matriz de trazabilidad (generada automáticamente desde las re
 | Versión | Fecha | Autor | Descripción |
 |---------|-------|-------|-------------|
 | 3.2.46 | 2026-12-23 | Product Owner | Solo el índice de la §18: alta de `ADR-098` (`ACEPTADA`; esperas del CI y conflictos entre PR). Sin cambios de requisitos. |
+| 3.2.47 | 2026-12-23 | Product Owner | `REQ-SEED-005`: la convención de documentos de identidad ficticios pasa a pasaporte para la generalidad y un grupo pequeño de DNI/NIE con dígito de control inválido (`OPEN-SEED-03` = A). |
 | 3.2.45 | 2026-12-22 | Product Owner | Solo el índice de la §18: alta de `ADR-097` (`ACEPTADA`; traducción de textos legales con aviso al usuario). Sin cambios de requisitos. |
 | 3.2.44 | 2026-12-22 | Product Owner | Solo el índice de la §18: `ADR-084` redactado y `ACEPTADO` (paso de lista sin conexión). Sin cambios de requisitos. |
 | 3.2.43 | 2026-12-22 | Product Owner | Solo el índice de la §18: alta de `ADR-096` (`ACEPTADA`; código de interfaz compartido del backoffice, `1.6f`). Sin cambios de requisitos. |

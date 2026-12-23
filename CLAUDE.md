@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.29.0** · 2026-12-23 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.29.1** · 2026-12-23 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -273,5 +273,5 @@ Un requisito está terminado cuando:
 - **Nunca escribas el NIF/DNI ni la dirección física del usuario en Git**: ni en ficheros, ni en mensajes de commit, PR, *issues* o comentarios, ni en el historial (repositorio público; riesgo físico para su familia). Tampoco se publican en la landing (`ADR-073`).
 - No uses datos reales de alumnos, familias o personal en desarrollo, **bajo ningún concepto** (`ADR-030`). Ni una exportación del centro, ni una copia de producción para depurar. Para eso está `REQ-SEED`.
 - **Staging tampoco admite datos reales**, ni siquiera de prueba «temporal» de un centro: la regla de arriba rige igual allí que en desarrollo (`ADR-080`).
-- Los datos de prueba siguen la convención de `REQ-SEED-005`: dominios `@example.com`, documentos de identidad con dígito de control inválido, centros con nombre explícitamente ficticio, y nunca fotografías de personas reales.
+- Los datos de prueba siguen la convención de `REQ-SEED-005`: dominios `@example.com`, documentos de identidad ficticios (pasaporte con prefijo reconocible y, en un grupo pequeño y fijo, DNI/NIE con dígito de control inválido; nunca un DNI/NIE válido), centros con nombre explícitamente ficticio, y nunca fotografías de personas reales.
 - No declares terminado lo que no has ejecutado y verificado.

@@ -1,6 +1,6 @@
 # REQ-SEED · API
 
-Estado: PROPUESTO (2026-11-12).
+Estado: APROBADO (2026-12-23, `funcional.md §17`); antes PROPUESTO (2026-11-12). **Revisión de vigencia del 2026-12-23** (`funcional.md §16`): sigue sin haber API; los bloques admitidos incluyen `inf`, `asistencia` y `calif`; la purga es ahora `1.15b-d`.
 
 ## 1. API HTTP: no hay
 

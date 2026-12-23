@@ -1,6 +1,6 @@
 # REQ-SEED · Operación
 
-Estado: PROPUESTO (2026-11-12). Los nombres de variables son propuestas; se fijan en `1.15b-a`.
+Estado: APROBADO (2026-12-23, `funcional.md §17`); antes PROPUESTO (2026-11-12). Los nombres de variables son propuestas; se fijan en `1.15b-a`. **Revisión de vigencia del 2026-12-23** (`funcional.md §16`; prevalece sobre este fichero): el generador no puede ejecutarse en staging (§16.1); la purga y la medición, aquí `1.15b-c`, son ahora `1.15b-d`; el E2E genera en modo síncrono porque el CI no levanta `worker-long`.
 
 ## 1. Variables de entorno
 
