@@ -294,7 +294,7 @@ La tabla que sostiene «ninguna acción destructiva en un solo paso» (`REQ-BO-0
 | `approved_at` | `timestamptz` | Sí | |
 | `resolution_reason` | `text` | Sí | Motivo de la aprobación o del rechazo |
 | `executed_at` | `timestamptz` | Sí | |
-| `execution_error` | `text` | Sí | |
+| `execution_error` | `text` | Sí | Código estable (`execution_failed`); el detalle de la excepción va solo al registro del servidor |
 | `created_at`, `updated_at` | `timestamptz` | No | |
 
 ### 3.1 La restricción que define el módulo

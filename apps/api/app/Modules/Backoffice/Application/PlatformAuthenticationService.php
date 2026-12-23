@@ -56,23 +56,19 @@ final class PlatformAuthenticationService
     {
         $key = "platform-login:{$ip}:".Str::lower($email);
 
-        if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
-            throw ApiException::tooManyRequests(RateLimiter::availableIn($key));
-        }
+        $this->countAttempt($key);
 
         $admin = PlatformAdmin::query()->whereRaw('lower(email) = ?', [Str::lower($email)])->first();
 
         $hash = $admin === null ? self::DECOY_HASH : $admin->password;
 
         if (! Hash::check($password, $hash) || $admin === null) {
-            RateLimiter::hit($key, self::DECAY_SECONDS);
             $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, context: ['motivo' => 'credenciales']);
 
             throw ApiException::unauthenticated();
         }
 
         if ($admin->status !== PlatformAdminStatus::Activo) {
-            RateLimiter::hit($key, self::DECAY_SECONDS);
             $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, subjectPublicId: $admin->public_id, context: ['motivo' => 'suspendido']);
 
             throw ApiException::unauthenticated();
@@ -123,10 +119,6 @@ final class PlatformAuthenticationService
             throw ApiException::unauthenticated();
         }
 
-        if ($challenge->attempts >= 5) {
-            throw ApiException::unauthenticated();
-        }
-
         $admin = $challenge->admin;
 
         // Issue #952: el desafío se renueva con cada acceso (`attempts` vuelve a
@@ -135,14 +127,34 @@ final class PlatformAuthenticationService
         $key = "platform-mfa:{$admin->id}";
         $this->countAttempt($key);
 
+        // Issue #954: el intento del desafío se reclama con un UPDATE
+        // condicional ANTES de verificar; leer y luego incrementar dejaba
+        // pasar una ráfaga concurrente por encima del tope.
+        $claimed = PlatformAdminMfaChallenge::query()
+            ->whereKey($challenge->id)
+            ->whereNull('consumed_at')
+            ->where('attempts', '<', 5)
+            ->increment('attempts');
+
+        if ($claimed === 0) {
+            throw ApiException::unauthenticated();
+        }
+
         if (! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
-            $challenge->increment('attempts');
             $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, subjectPublicId: $admin->public_id, context: ['motivo' => 'mfa']);
 
             throw ApiException::unauthenticated();
         }
 
-        $challenge->forceFill(['consumed_at' => now()])->save();
+        $consumed = PlatformAdminMfaChallenge::query()
+            ->whereKey($challenge->id)
+            ->whereNull('consumed_at')
+            ->update(['consumed_at' => now()]);
+
+        if ($consumed === 0) {
+            throw ApiException::unauthenticated();
+        }
+
         RateLimiter::clear($key);
 
         return $admin;
@@ -235,9 +247,12 @@ final class PlatformAuthenticationService
             return false;
         }
 
-        $factor->forceFill(['last_used_step' => $verifiedStep, 'last_used_at' => now()])->save();
-
-        return true;
+        // Issue #954: de dos peticiones simultáneas con el mismo código, solo
+        // una avanza el paso usado.
+        return PlatformAdminMfaFactor::query()
+            ->whereKey($factor->id)
+            ->where(fn ($query) => $query->whereNull('last_used_step')->orWhere('last_used_step', '<', $verifiedStep))
+            ->update(['last_used_step' => $verifiedStep, 'last_used_at' => now()]) === 1;
     }
 
     /**

@@ -119,7 +119,7 @@ const rows = computed(() => {
     {
       id: 'execution-error',
       label: 'dualAuth.fields.executionError',
-      text: value.execution_error,
+      text: value.execution_error === null ? null : t('dualAuth.executionFailed'),
     },
   ].filter((row) => row.text !== null && row.text !== '')
 })

@@ -216,7 +216,7 @@ describe('PublicAuthShell — CA-UI-014: selector de idioma', () => {
 })
 
 describe('Ilustración por defecto — CA-UI-019', () => {
-  const svg = readFileSync(resolve(__dirname, '../../../../public/auth/illustration.svg'), 'utf8')
+  const svg = readFileSync(resolve(__dirname, '../assets/illustration.svg'), 'utf8')
 
   it('es un SVG de ≤ 20 KB', () => {
     expect(svg.trimStart().startsWith('<svg')).toBe(true)
@@ -235,7 +235,7 @@ describe('Ilustración por defecto — CA-UI-019', () => {
     const doc = readFileSync(resolve(__dirname, '../../../../../../docs/design-system.md'), 'utf8')
     const entry = doc.slice(doc.indexOf('Registro de recursos gráficos'))
 
-    expect(entry).toContain('public/auth/illustration.svg')
+    expect(entry).toContain('src/modules/auth/assets/illustration.svg')
     expect(entry).toMatch(/licencia/i)
     expect(entry).toMatch(/autor/i)
   })

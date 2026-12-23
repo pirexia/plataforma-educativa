@@ -84,3 +84,22 @@ test('REQ-BO-007: la respuesta del rechazo trae requested_by', function (): void
         ->assertOk()
         ->assertJsonPath('requested_by', $requester->public_id);
 });
+
+test('REQ-BO-007 (#953): una ejecución fallida guarda un código estable, nunca el mensaje de la excepción', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin();
+    [$requester] = boCreateEnrolledAdmin();
+    $pending = resourceAuthorization($requester->id);
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+
+    // El tenant del payload no existe: la ejecución lanza y la solicitud queda `fallida`.
+    $client->postJson("{$this->base}/{$pending->public_id}/approval", ['resolution_reason' => 'adelante'])->assertStatus(409);
+
+    expect($pending->refresh()->status)->toBe(DualAuthorizationStatus::Fallida)
+        ->and($pending->execution_error)->toBe('execution_failed');
+
+    // Filas anteriores al arreglo: el texto en crudo no sale por la API.
+    $pending->forceFill(['execution_error' => 'SQLSTATE[23505]: select * from secreto'])->save();
+
+    $client->getJson("{$this->base}/{$pending->public_id}")->assertOk()->assertJsonPath('execution_error', 'execution_failed');
+});

@@ -146,6 +146,8 @@ test.describe('CA-ACAD-053 (REQ-ACAD-001): estructura académica contra la API r
 
     // 6. Cambiar de curso académico con el selector: la URL gana ?academic_year=.
     await page.goto('/academico/estructura')
+    // #854: abrir el desplegable antes de que lleguen los cursos lo deja sin opciones.
+    await expect(page.getByLabel('Curso académico')).toContainText('2026-2027')
     await page.getByLabel('Curso académico').click()
     await page.getByRole('option', { name: /2027-2028/ }).click()
     await expect(page).toHaveURL(/academic_year=/)

@@ -29,6 +29,13 @@ test.describe('CA-UI-014 / CA-AUTH-063: idioma de las pantallas públicas contra
     expect((await branding).status()).toBe(200)
     // La ilustración solo se pinta con el contexto del centro ya resuelto, y con él el idioma ya aplicado.
     await expect(page.getByTestId('auth-illustration')).toBeAttached()
+    // #675: la ilustración sale del empaquetado (nombre con hash en producción) y se sirve.
+    const illustration = await page
+      .getByTestId('auth-illustration')
+      .evaluate((el) => getComputedStyle(el).backgroundImage.slice(5, -2))
+    const served = await page.request.get(illustration)
+    expect(served.status()).toBe(200)
+    expect(served.headers()['content-type']).toContain('image/svg+xml')
 
     expect(await page.evaluate(() => window.localStorage.getItem('plataforma.locale'))).toBeNull()
   })

@@ -164,9 +164,13 @@ final class DualAuthorizationService
                 );
             });
         } catch (Throwable $e) {
+            // Issue #953: el mensaje de una excepción puede llevar SQL y
+            // valores; va solo al registro del servidor.
+            report($e);
+
             $authorization->forceFill([
                 'status' => DualAuthorizationStatus::Fallida,
-                'execution_error' => mb_substr($e->getMessage(), 0, 1000),
+                'execution_error' => DualAuthorization::EXECUTION_FAILED,
             ])->save();
 
             $this->recorder->record(
@@ -174,7 +178,7 @@ final class DualAuthorizationService
                 subjectType: 'dual_authorization',
                 subjectId: $authorization->id,
                 subjectPublicId: $authorization->public_id,
-                context: ['error' => $e->getMessage()],
+                context: ['error' => DualAuthorization::EXECUTION_FAILED, 'exception' => $e::class],
             );
 
             // RN-BO-20: los parámetros congelados han dejado de ser
