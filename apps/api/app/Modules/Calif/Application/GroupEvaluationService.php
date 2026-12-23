@@ -36,7 +36,7 @@ final class GroupEvaluationService
      * api.md §2, listado: solo las que alcanza el sujeto (`todos`, `grupo`).
      *
      * @param  array{evaluation_period: list<string>, group: list<string>, status: list<string>, published: ?bool, sort: string, per_page: int}  $filters
-     * @return array{page: LengthAwarePaginator<int, GroupEvaluation>, periods: array<int, string>}
+     * @return array{page: LengthAwarePaginator<int, GroupEvaluation>, periods: array<int, array{public_id: string, position: int, kind: string, name_translations: array<string, string>}>}
      */
     public function list(?string $academicYear, array $filters, User $actor, PermissionDecision $decision): array
     {
@@ -71,7 +71,7 @@ final class GroupEvaluationService
         $rows = collect($page->items());
         $this->groups->findManyById($rows->pluck('group_id')->map(fn ($id): int => (int) $id)->all());
 
-        return ['page' => $page, 'periods' => $this->periodPublicIds($rows->pluck('evaluation_period_id')->map(fn ($id): int => (int) $id)->all())];
+        return ['page' => $page, 'periods' => $this->periodsById($rows->pluck('evaluation_period_id')->map(fn ($id): int => (int) $id)->all())];
     }
 
     /** Detalle con ámbito de `evaluacion`: fuera de él, `404` idéntico al de inexistente (`RN-CALIF-05`). */
@@ -116,14 +116,19 @@ final class GroupEvaluationService
 
     /**
      * @param  list<int>  $periodIds
-     * @return array<int, array{public_id: string, position: int}> período de evaluación por id interno
+     * @return array<int, array{public_id: string, position: int, kind: string, name_translations: array<string, string>}> período de evaluación por id interno
      */
     public function periodsById(array $periodIds): array
     {
         $periods = [];
 
         foreach (EvaluationPeriod::query()->whereKey($periodIds)->get() as $period) {
-            $periods[(int) $period->id] = ['public_id' => (string) $period->public_id, 'position' => (int) $period->position];
+            $periods[(int) $period->id] = [
+                'public_id' => (string) $period->public_id,
+                'position' => (int) $period->position,
+                'kind' => (string) $period->kind,
+                'name_translations' => array_map('strval', (array) $period->name_translations),
+            ];
         }
 
         return $periods;
@@ -141,15 +146,6 @@ final class GroupEvaluationService
         return (int) EvaluationPeriod::query()->whereKey($evaluation->evaluation_period_id)->firstOrFail()->education_level_id;
     }
 
-    /**
-     * @param  list<int>  $ids
-     * @return array<int, string> `public_id` del período de evaluación por id interno
-     */
-    public function periodPublicIds(array $ids): array
-    {
-        return EvaluationPeriod::query()->whereKey($ids)->pluck('public_id', 'id')->all();
-    }
-
     /** `RN-CALIF-13`: evaluaciones de grupo vivas del período, en todo el centro (sin ámbito de actor, como un veto). */
     public function liveCountOfPeriod(int $evaluationPeriodId): int
     {
@@ -158,7 +154,7 @@ final class GroupEvaluationService
 
     /**
      * @param  list<string>|null  $groupPublicIds  `null` = todos los grupos vivos de la etapa
-     * @return array{period: string, evaluations: list<GroupEvaluation>, created: int}
+     * @return array{period: array{public_id: string, position: int, kind: string, name_translations: array<string, string>}, evaluations: list<GroupEvaluation>, created: int}
      */
     public function open(string $periodPublicId, ?array $groupPublicIds, User $actor, PermissionDecision $decision): array
     {
@@ -206,7 +202,7 @@ final class GroupEvaluationService
                 $evaluations[] = $evaluation;
             }
 
-            return ['period' => (string) $period->public_id, 'evaluations' => $evaluations, 'created' => $created];
+            return ['period' => $this->periodsById([(int) $period->id])[(int) $period->id], 'evaluations' => $evaluations, 'created' => $created];
         });
     }
 

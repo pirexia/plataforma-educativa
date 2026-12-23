@@ -113,6 +113,23 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 - La fila `read` usa la referencia del alumno como persona (`person`, id y `public_id` de la persona; precedente: la lista de recogida), con `purpose`, `purposes` si es mixta y `entries`.
 - Sin límite de tasa: es una lectura. `view_too_large` va en `academic_year`.
 
+### 3.3 Campos añadidos para las pantallas (`1.16-d1`, `interfaz-1.16-d.md §3`, `OPEN-CALIF-51` = A)
+
+Todos de solo lectura y aditivos: ningún campo anterior cambia, sin permisos ni *endpoints* nuevos. Nombres en el idioma resuelto.
+
+| Respuesta | Campos |
+|-----------|--------|
+| `GET /group-evaluations`, `GET /group-evaluations/{id}`, apertura y transiciones | `evaluation_period_name`, `evaluation_period_kind`, `group_name`, `can_approve` |
+| `subjects[]` del detalle (y de las transiciones; no de la rejilla) | `readable`, `writable` |
+| Filas de la rejilla (`enrollments[]`) y de elementos (`rows[]`, también en la respuesta del `PUT …/component-grades`) | `enrollment_active` |
+| `GET /students/{id}/academic-record` | `academic_year_code`; en cada evaluación, `evaluation_period_name`, `evaluation_period_kind` y `group_name`; en cada calificación, `subject_code` y `subject_name` |
+
+- **`readable`**: `calificacion.leer` con la regla de la rejilla (`todos` o `grupo` del grupo, todas; `clase`, sus asignaturas; `unidad_familiar`, todas solo si la rejilla daría la fila de su alumno).
+- **`writable`**: `calificacion.actualizar` con la regla del `PUT` (`todos`, o `clase` con el par grupo y asignatura; `grupo` no escribe).
+- **`can_approve`**: `evaluacion.aprobar` con `RN-CALIF-09`.
+- `writable` y `can_approve` **no miran el estado** de la evaluación **ni el curso** cerrado: el cliente los combina con `status` y con el curso (`interfaz-1.16-d.md §6.2`), y el servidor sigue respondiendo `409`.
+- **`enrollment_active`**: la matrícula está activa hoy (fecha del centro) en el grupo; con `false`, el `PUT` da `422 enrollment_not_in_group` (`RN-CALIF-37`).
+
 ## 4. Endpoints de `1.17-a`
 
 | Verbo y ruta | Permiso | Notas |
