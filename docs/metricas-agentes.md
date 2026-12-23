@@ -206,6 +206,122 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
+### Filas consolidadas el 2026-12-23
+
+| Paso | Agente | Tramo / pasada | Tokens | Llamadas | Min | Tok/llamada | Notas |
+|------|--------|----------------|-------:|---------:|----:|------------:|-------|
+| 1.15b | spec-writer (opus) | vigencia | 199714 | 80 | 4.4 | 2496 | en paralelo con otros dos; lectura estática |
+| 1.19a | spec-writer (opus) | vigencia | 171928 | 71 | 3.6 | 2421 | en paralelo |
+| P + 1.17-a | spec-writer (opus) | especificación y vigencia | 193264 | 95 | 6.7 | 2034 | en paralelo |
+| 1.16-c | spec-writer (opus) | especificación | 292496 | 43 | 3.7 | 6802 | hilo en la nube; detalle de 279 líneas |
+| 1.16-c | doc-precheck (haiku) | precheck | 125351 | 15 | 1.9 | 8357 | sin fallos |
+| 1.16-c | doc-reviewer (sonnet) | revisión | 159561 | 14 | 1.4 | 11397 | sin Codex; 2 Medios, 2 Bajos, corregidos |
+| P | explorer | briefing T1 | 92215 | 24 | 2.0 | 3842 | |
+| P | implementer | T1 | n/d | n/d | n/d | n/d | cortado por cuota antes de informar; la sesión verificó y midió |
+| P | explorer | briefing T2 | 107120 | 25 | 2.0 | 4285 | |
+| P | implementer | T2 | 290004 | 47 | 26.5 | 6170 | |
+| P | security-reviewer | T2 (Sonnet, sin Codex) | 142246 | 17 | 1.4 | 8367 | 3 Bajos (#1009) |
+| P | doc-reviewer | T2 (Sonnet, sin Codex) | 141157 | 11 | 1.0 | 12832 | 1 Medio y 4 Bajos |
+| Issues lote F (2026-12-23) | security-reviewer | ronda única | 124239 | 15 | 1.2 | 8283 | Sonnet (sin Codex); 3 Bajos (#968 abierto, test de #954 añadido). Implementó la sesión; un primer lanzamiento murió por cuota; sin Nemotron ni Copilot (hilo en la nube); sin doc-precheck |
+| Issues lote F (2026-12-23) | doc-reviewer | ronda única | 123913 | 10 | 0.8 | 12391 | Sonnet; 3 Medios, corregidos |
+| Issues lote E (2026-12-23) | security-reviewer | ronda única | 90107 | 10 | 0.8 | 9011 | Sonnet (sin Codex); 1 Bajo (#965), corregido. Implementó la sesión |
+| Issues lote E (2026-12-23) | doc-precheck | ronda 1 | 66913 | 6 | 0.5 | 11152 | sin fallos |
+| Issues lote E (2026-12-23) | doc-reviewer | ronda 1 | 86376 | 4 | 0.3 | 21594 | Sonnet; 3 Medios y 1 Bajo previo |
+| Issues lote D (2026-12-23) | security-reviewer | ronda única | 108160 | 8 | 0.7 | 13520 | Sonnet (sin Codex); sin hallazgos. Implementó la sesión, sin `implementer`; sin Nemotron ni Copilot (hilo en la nube) |
+| Issues lote D (2026-12-23) | doc-precheck | ronda 1 | 69987 | 5 | 0.4 | 13997 | Formato de dos commits de Dependabot ya en develop; nada propio salvo un `fix` sin ámbito |
+| Issues lote D (2026-12-23) | doc-reviewer | ronda 1 | 123053 | 5 | 0.5 | 24611 | Sonnet (sin Codex); 4 Medios y 1 Bajo, corregidos |
+| Issues lote C (2026-12-23) | security-reviewer | ronda única | 106627 | 7 | 0.7 | 15232 | Sonnet (sin Codex); 3 Bajos. Implementó la sesión, sin `implementer`; sin Nemotron ni Copilot (hilo en la nube) |
+| Issues lote C (2026-12-23) | db-reviewer | ronda única | 82939 | 3 | 0.4 | 27646 | Sonnet; 1 Bajo, corregido |
+| Issues lote C (2026-12-23) | doc-precheck | pasada mecánica | 69208 | 6 | 0.4 | 11535 | sin fallos |
+| Issues lote C (2026-12-23) | doc-reviewer | ronda única | 108972 | 7 | 0.6 | 15567 | Sonnet; 1 Medio y 1 Bajo, corregidos |
+| Issues #968, #984, #1010, #1011 (2026-12-23) | security-reviewer | ronda única, con documentación | 131037 | 12 | 1.2 | 10920 | Sonnet (sin Codex); 1 Media y 3 Bajos, corregidos |
+| Issues #977-#980 (2026-12-23) | security-reviewer | ronda única | 126665 | 10 | 0.9 | 12667 | Sonnet (sin Codex); 1 Media (E2E, issue aparte) y 3 Bajas |
+| Issues #977-#980 (2026-12-23) | doc-reviewer | ronda única | 139316 | 12 | 0.7 | 11610 | Sonnet; 5 Medios y 3 Bajos, corregidos salvo E2E |
+| Issue #974 (2026-12-23) | security-reviewer | ronda única, con documentación | 103954 | 5 | 0.4 | 20791 | Sonnet (sin Codex); solo 3 Bajos |
+| Issues #973/#975/#976 (2026-12-23) | security-reviewer | ronda única | 111642 | 11 | 1.2 | 10149 | Sonnet (sin Codex); 1 Media previa (#987), corregida en el mismo PR |
+| Issues #973/#975/#976 (2026-12-23) | doc-reviewer | ronda única | 109325 | 8 | 0.5 | 13666 | Sonnet; 2 Medios y 1 Bajo, corregidos |
+| Issue #971 (2026-12-23) | security-reviewer | ronda única | 141687 | 9 | 1.1 | 15743 | Sonnet (sin Codex); 1 Media (faltaba E2E) y 5 Bajas, corregidas salvo dos documentadas |
+| Issue #971 (2026-12-23) | doc-reviewer | ronda única | 109439 | 8 | 0.7 | 13680 | Sonnet; 5 Medios y 1 Bajo, corregidos |
+| Issues #969/#970 (2026-12-23) | security-reviewer | ronda 1 | 133542 | 10 | 1.2 | 13354 | Sonnet (sin Codex); 1 Alto real (sesión del primer alta sin fila), corregido |
+| Issues #969/#970 (2026-12-23) | security-reviewer | ronda 2 | 91896 | 3 | 0.4 | 30632 | Alto cerrado; 2 Bajos |
+| Issues #969/#970 (2026-12-23) | doc-reviewer | ronda única | 132576 | 11 | 0.8 | 12052 | Sonnet; 4 Medios de documentación (1 pasó a #984) y 1 de proceso |
+| #955 | security-reviewer (sonnet) | ronda 1, sin Codex | 140840 | 9 | 1.7 | 15649 | 1 Alto (renombrados saltaban el CI), 1 Medio, 3 Bajos |
+| #955 | doc-precheck | ronda 1 | 86896 | 6 | 0.9 | 14483 | órdenes de escritura directa que quedaban en `.claude/` |
+| #955 | doc-reviewer (sonnet) | ronda 1, sin Codex | 185973 | 14 | 1.2 | 13284 | 4 Medios y 5 Bajos, corregidos (uno a issue) |
+| e2e-arreglos-recientes | implementer | E2E de arreglos (Sonnet) | 221334 | 38 | 31.1 | 5825 | 4 tests de backoffice y 3 ampliados en web; cada uno visto fallar con la función rota |
+| e2e-arreglos-recientes | security-reviewer | única (Sonnet, sin Codex) | 137685 | 14 | 1.6 | 9835 | 1 Medio (#1014) y 2 Bajos (#1015), corregidos |
+| e2e-arreglos-recientes | doc-reviewer | única (Sonnet) | 116206 | 12 | 1.0 | 9684 | 3 Medios y 1 Bajo, corregidos |
+| auditoría 2026-12-23 | security-reviewer (sonnet) | calif 1.16-a, sin Codex | 187674 | 20 | 1.8 | 9384 | 2 Medios, 2 Bajos (#975-#978) |
+| auditoría 2026-12-23 | security-reviewer (sonnet) | inf 1.18-a1, sin Codex | 147885 | 13 | 1.2 | 11376 | 2 Bajos (#979, #980) |
+| auditoría 2026-12-23 | security-reviewer (sonnet) | backoffice 1.6f-a/b, sin Codex | 282719 | 30 | 2.2 | 9424 | 2 Altos confirmados (#969, #970), 3 Medios, 1 Bajo; sin Nemotron ni Copilot en la nube |
+| 1.6f-d | explorer | briefing | 212137 | 71 | 4.5 | 2988 |  |
+| 1.6f-d | implementer | T1 | 275898 | 32 | 17.0 | 8622 | flags |
+| 1.6f-d | implementer | T2 | 330882 | 62 | 35.2 | 5337 | administración; cortado por cuota antes del E2E completo |
+| 1.6f-d | security-reviewer (sonnet) | ronda 1, sin Codex | 188278 | 24 | 1.4 | 7845 | 1 Medio, 2 Bajos |
+| 1.6f-d | doc-reviewer (sonnet) | ronda 1, sin Codex ni doc-precheck | 156243 | 16 | 1.3 | 9765 | 5 Medios, 5 Bajos |
+| 1.6f-c | explorer | briefing | 192735 | 50 | 3.4 | 3855 |  |
+| 1.6f-c | implementer | T1 | 279600 | 41 | 26.0 | 6820 | módulos |
+| 1.6f-c | implementer | T2 | 229069 | 36 | 45.2 | 6363 | salud y métricas |
+| 1.6f-c | security-reviewer (sonnet) | ronda 1, sin Codex | 137253 | 13 | 1.1 | 10558 | 2 Bajos |
+| 1.6f-c | doc-reviewer (sonnet) | ronda 1, sin Codex ni doc-precheck | 164281 | 13 | 0.9 | 12637 | 4 Medios, 6 Bajos |
+| 1.6f-b | explorer | briefing | 142713 | 57 | 3.0 | 2504 |  |
+| 1.6f-b | implementer | T1 | 194905 | 29 | 12.6 | 6721 | #931 |
+| 1.6f-b | implementer | T2 | 283606 | 34 | 25.9 | 8341 | ficha del centro |
+| 1.6f-b | implementer | T3 | 212393 | 28 | 14.4 | 7585 | doble autorización y docs |
+| 1.6f-b | security-reviewer (sonnet) | ronda 1, sin Codex | 176453 | 16 | 1.2 | 11028 | 1 Alto anterior (#952), 3 Bajos |
+| 1.6f-b | doc-precheck | ronda 1 | 88005 | 11 | 0.8 | 8000 |  |
+| 1.6f-b | doc-reviewer (sonnet) | ronda 1, sin Codex | 162622 | 14 | 0.9 | 11616 | 3 Medios, 2 Bajos, corregidos |
+| 1.6f-b | implementer | correcciones | 177510 | 20 | 22.3 | 8876 | #952 y documentación |
+| 1.19a-2 | explorer (haiku) | briefing | 158157 | 55 | 3.4 | 2875 | nemotron y copilot no disponibles en la nube |
+| 1.19a-2 | implementer (sonnet) | tramo 2, servicios y API | 281215 | 39 | 18.1 | 7211 | el tramo 1 se cortó por cuota; lo cerró la sesión |
+| 1.19a-2 | implementer (sonnet) | tramo 3, UI y E2E | 290461 | 51 | 17.5 | 5695 | |
+| 1.19a-2 | doc-precheck (haiku) | precheck | 93890 | 13 | 1.1 | 7222 | |
+| 1.19a-2 | security-reviewer (sonnet) | revisión | 148147 | 17 | 1.5 | 8715 | sin Codex; 2 Bajos |
+| 1.19a-2 | db-reviewer (sonnet) | revisión | 130928 | 9 | 0.8 | 14548 | sin Codex; 1 Medio, 1 Bajo |
+| 1.19a-2 | doc-reviewer (sonnet) | revisión | 159706 | 14 | 1.0 | 11408 | sin Codex; 5 Medios, 3 Bajos |
+| 1.19a-2 | implementer (sonnet) | correcciones | 160158 | 24 | 9.3 | 6673 | |
+| 1.19a-1 (2026-12-23) | explorer | briefing del tramo 1 | 115241 | 28 | 2.0 | 4116 | sin Nemotron (nube) |
+| 1.19a-1 (2026-12-23) | implementer | T1 datos y catálogo (con briefing) | 248371 | 27 | 6.4 | 9199 |  |
+| 1.19a-1 (2026-12-23) | implementer | T2 motor, retomado tras corte de cuota | 183966 | 24 | 6.8 | 7665 | el primer intento murió por cuota dejando el código hecho |
+| 1.19a-1 (2026-12-23) | implementer | T3 API y E2E | 285009 | 64 | 61.1 | 4453 |  |
+| 1.19a-1 (2026-12-23) | security-reviewer | revisión, sin Codex (Sonnet) | 159219 | 17 | 1.8 | 9366 | 3 Bajos (#1001-#1003) |
+| 1.19a-1 (2026-12-23) | db-reviewer | revisión (Sonnet) | 113317 | 7 | 0.9 | 16188 | 2 Medios, 4 Bajos |
+| 1.19a-1 (2026-12-23) | implementer | correcciones de revisión | 167828 | 23 | 9.8 | 7297 |  |
+| 1.19a-1 (2026-12-23) | doc-reviewer | revisión (Sonnet) | 161346 | 13 | 0.9 | 12411 | 4 Medios, 6 Bajos |
+| 1.18-a2 (2026-12-23) | explorer | briefing del tramo 1 | 103870 | 29 | 2.0 | 3582 | sin Nemotron (nube) |
+| 1.18-a2 (2026-12-23) | implementer | T1 datos, contratos y autorizaciones (con briefing) | 326483 | 61 | 73.0 | 5352 | incluye montar el entorno PHP |
+| 1.18-a2 (2026-12-23) | explorer | briefing del tramo 2 | 96769 | 19 | 1.7 | 5093 | sin Nemotron (nube) |
+| 1.18-a2 (2026-12-23) | implementer | T2 excepciones, retomado tras corte de cuota | 174813 | 29 | 39.3 | 6028 | el primer intento murió por cuota dejando el código hecho |
+| 1.18-a2 (2026-12-23) | explorer | briefing del tramo 3 | 125539 | 30 | 1.6 | 4185 | sin Nemotron (nube) |
+| 1.18-a2 (2026-12-23) | implementer | T3 registro diario y E2E | 273057 | 49 | 46.3 | 5573 | con briefing |
+| 1.18-a2 (2026-12-23) | security-reviewer | única (Sonnet, sin Codex) | 194170 | 21 | 2.0 | 9246 | 1 Medio aceptado |
+| 1.18-a2 (2026-12-23) | db-reviewer | única (Sonnet, sin Codex) | 137759 | 10 | 0.9 | 13776 | el mismo Medio y 2 Bajos |
+| 1.18-a2 (2026-12-23) | doc-precheck | única | 85909 | 9 | 1.0 | 9545 | sin Nemotron (nube) |
+| 1.18-a2 (2026-12-23) | doc-reviewer | única (Sonnet, sin Codex) | 183683 | 22 | 1.1 | 8349 | 2 Medios corregidos |
+| 1.16-b | explorer | briefing T1 | 164842 | 57 | 3.9 | 2892 |  |
+| 1.16-b | implementer | T1 | 322333 | 41 | 23.4 | 7862 | datos y elementos |
+| 1.16-b | explorer | briefing T2 | 99584 | 24 | 1.5 | 4149 |  |
+| 1.16-b | implementer | T2 | 292596 | 42 | 68.5 | 6967 | transiciones y cierre del curso |
+| 1.16-b | explorer | briefing T3 | 73790 | 15 | 0.9 | 4919 |  |
+| 1.16-b | implementer | T3 | 316999 | 56 | 25.9 | 5661 | historial, familia y E2E |
+| 1.16-b | security-reviewer (sonnet) | ronda 1, sin Codex | 218079 | 21 | 2.8 | 10385 | 1 Medio (#996), 2 Bajos |
+| 1.16-b | db-reviewer (sonnet) | ronda 1, sin Codex | 158187 | 13 | 1.5 | 12168 | 2 Bajos |
+| 1.16-b | doc-precheck | ronda 1 | 79931 | 9 | 0.7 | 8881 |  |
+| 1.16-b | doc-reviewer (sonnet) | ronda 1, sin Codex | 226674 | 25 | 3.3 | 9067 | 4 Medios, 7 Bajos |
+| 1.16-b | verificador | suite completa | 46137 | 20 | 31.0 | 2307 | 4 rojos encontrados |
+| 1.16-b | verificador | suite completa 2 | 34688 | 11 | 28.7 | 3153 | en verde |
+| 1.15b-a | explorer (haiku) | briefing | 157710 | 58 | 3.4 | 2719 | briefing previo; sin Nemotron (nube) |
+| 1.15b-a | db-reviewer (sonnet) | diseño previo | 152034 | 16 | 1.4 | 9502 | sin Codex (nube) |
+| 1.15b-a | implementer (sonnet) | T1 | 194778 | 21 | 16.1 | 9275 | |
+| 1.15b-a | implementer (sonnet) | T2 | 289692 | 31 | 13.5 | 9345 | |
+| 1.15b-a | implementer (sonnet) | T3 | 299894 | 40 | 16.5 | 7497 | |
+| 1.15b-a | security-reviewer (sonnet) | revisión | 148924 | 15 | 1.7 | 9928 | solo Bajos |
+| 1.15b-a | db-reviewer (sonnet) | revisión | 155304 | 14 | 1.7 | 11093 | 2 Medios |
+| 1.15b-a | doc-precheck (haiku) | previo | 83084 | 9 | 0.8 | 9232 | |
+| 1.15b-a | doc-reviewer (sonnet) | revisión | 184980 | 16 | 0.9 | 11561 | 4 Medios |
+| 1.15b-a | implementer (sonnet) | correcciones | 194838 | 29 | 32.5 | 6719 | una sola reanudación |
+| 1.15b-a | doc-precheck (haiku) | segunda ronda | 88674 | 6 | 0.4 | 14779 | todo OK |
+
 ## Resumen (se recalcula al cerrar cada paso)
 
 Provisional, n = 1 paso (`1.14b-a`). **Añadido al cerrar `0.10e-b` (n = 1, un solo tramo de `implementer`; cifras de las notificaciones de fin, sin contrastar):** total 504 k tokens, 76 llamadas, ~19 min de reloj. `implementer` 108 k (21 %), `explorer` (briefing) 65 k, `verificador` 42 k (lo más lento: 10,8 min, y su informe fue parcial), revisores 290 k (57 %: `security-reviewer` 88 k, `doc-precheck` 96 k, `doc-reviewer` 106 k). Con un único tramo de ~19 llamadas la proporción revisores/`implementer` es 2,7 frente a ~0,5 en `1.14b-a`; con n = 1 no es una media y no se saca conclusión.
