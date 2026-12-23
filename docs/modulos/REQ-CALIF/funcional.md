@@ -390,6 +390,8 @@ Sección de navegación y bloques del panel de inicio: sin decidir (`OPEN-CALIF-
 
 ### 10.2 Lo que falta para implementar la interfaz
 
+> **Escrito y aprobado el 2026-12-23**: `interfaz-1.16-d.md` (`OPEN-CALIF-50` a `-52` = A). En lo que difiera de §10.1, rige ese fichero: `calif-grading` y `calif-academic-record` exigen `evaluacion.leer`.
+
 La rejilla de calificación **no es una tabla de datos**: es una rejilla de edición, y `RN-CORE-53` mantiene una lista cerrada de ellas (precedente `RolePermissionMatrix.vue`, `OPEN-PERM-08`). Añadirla exige aprobación expresa. Las reglas y criterios de interfaz (teclado, guardado, estados vacíos, móvil, WCAG 2.2 AA, `docs/design-system.md §22`) se escriben como ampliación de este fichero **antes** de `1.16-d`, como se hizo en `REQ-PERM §20` y `REQ-FAM-UNIT §23`; no se inventan aquí. Requisitos que esa ampliación debe cumplir: `RNF-UX-006` (≤3 clics desde el panel para calificar), `RUX-RESP-004`, `INV-009`.
 
 ---

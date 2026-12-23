@@ -1,6 +1,6 @@
 # REQ-CALIF · Interfaz de `1.16-d` (pantallas del personal y E2E real)
 
-> **Estado: PROPUESTA** (2026-12-23), pendiente de aprobación del usuario. Desarrolla `funcional.md §10`. No se implementa nada hasta resolver §10.
+> **Estado: APROBADA** (2026-12-23, el usuario): `OPEN-CALIF-50`, `-51` y `-52` resueltas con la opción A. Desarrolla `funcional.md §10`. Se implementa en `1.16-d1` (API H1-H5, configuración y evaluaciones de grupo, con su E2E) y `1.16-d2` (rejilla e historial, con su E2E).
 >
 > **Clasificación del paso: crítico** (`ADR-069 §4.2`): pinta y escribe calificaciones y comentarios de menores, añade rutas con `meta.permissions` y, si se aprueba `OPEN-CALIF-51`, modifica respuestas de *endpoints* existentes.
 >
@@ -248,7 +248,7 @@ T1 es el más cargado. Si pasa de unas 100 llamadas, corta tras la API y se part
 
 **Al implementar**, quien tenga ese ámbito actualiza `funcional.md §10` (remisión aquí; la entrega deja de ser solo interfaz), `api.md`, `permisos.md` y la nota de `RN-CORE-53` en `REQ-CORE`.
 
-## 10. Preguntas abiertas (solo del usuario)
+## 10. Preguntas del usuario (resueltas el 2026-12-23: opción A en las tres)
 
 ### `OPEN-CALIF-50` · ¿Se admite la rejilla de calificación como rejilla de edición de `RN-CORE-53`?
 
