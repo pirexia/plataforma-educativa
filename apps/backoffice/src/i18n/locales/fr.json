@@ -465,6 +465,7 @@
       "requestedBy": "Demandée par"
     },
     "fields": {
+      "tenant": "Établissement",
       "approvedBy": "Approuvée par",
       "approvedAt": "Approuvée le",
       "resolutionReason": "Motif de la décision",
