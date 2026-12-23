@@ -1,6 +1,6 @@
 # Servicio de PDF (paso `P`) — especificación ejecutable
 
-> **PROPUESTO** · 2026-12-23 · Pendiente de aprobación del usuario.
+> **APROBADO** · 2026-12-23 (el usuario). `OPEN-PDF-08`: sí, veraPDF solo en el CI. `OPEN-PDF-06`: Noto Sans, confirmando la licencia en T1. `OPEN-PDF-10`: conservar todos los boletines hasta asesoría jurídica. Estas decisiones prevalecen sobre §9.
 > Decisión: `ADR-078` (ACEPTADA). Este documento **no la repite ni la cambia**: dice qué se construye, en qué orden y cómo se comprueba. Donde diga «§N» sin más, es `ADR-078 §N`.
 > Marcas: **[DERIVADA]** = deducida de un ADR o del código; **[PROPUESTA]** = la fija este documento; **[SIN VERIFICAR]** = se comprueba en el tramo indicado.
 

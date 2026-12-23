@@ -7,7 +7,7 @@
 | Fase | 1 |
 | Depende de | `core` (`REQUISITOS §5.12`). `depends_on` del descriptor: ver `§7` y `OPEN-COM-05` |
 | Esencial | No (`essential: false`). El motor de avisos vive en `core`, que sí lo es (`ADR-079 §4.1`) |
-| Estado | **PROPUESTO** (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), también PROPUESTA: prevalece sobre el resto donde lo contradiga** |
+| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), también PROPUESTA: prevalece sobre el resto donde lo contradiga** |
 | Clasificación del paso | **crítico** en las siete entregas (`ADR-069 §4.2`; motivo por entrega en `§0.3`) |
 
 ## 0. Estado, fuentes y partición
@@ -425,7 +425,7 @@ No se ha tocado ninguno. Los aplica la sesión orquestadora.
 | `CLAUDE.md §1`, skill `colas-y-workers` | Colas `notify-urgent`, `notify`, `notify-bulk` al implementar `1.19a`, con el orden único `…, notify, notify-bulk, calif-pdf` (`operacion.md §4`) |
 | `CHANGELOG.md`, `memory.md`, `README.md` | Entrada de la ola: especificación de `REQ-COM` en `PROPUESTO` |
 
-## 12. Revisión de vigencia (2026-12-23) · PROPUESTO
+## 12. Revisión de vigencia (2026-12-23) · APROBADO
 
 Alcance: `1.19a-1` y `1.19a-2`. Contraste **por lectura** del código de `develop` en este *worktree*; no se ha ejecutado ningún test ni orden, y sin búsqueda global (las ausencias se indican como «no visto en»). **Donde esta sección contradiga al resto de los cinco ficheros, prevalece esta** una vez aprobada. No reabre `OPEN-079-01`, `-03`, `-04` ni ninguna `OPEN-COM-*` decidida.
 
@@ -535,3 +535,14 @@ La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de 
 | `OPEN-COM-35` | ¿A qué dirección llegan las respuestas a los correos del centro? | A (recomendada): dirección de contacto opcional que fija el centro; sin ella, el correo dice que no se responda. B: obligatoria. C: nunca se admite respuesta | `1.19a-2`, tramo 1 | Usuario |
 | `OPEN-COM-36` | Mientras no existan planes, ¿dónde viven los topes ya decididos (2.000 y 20 al día)? | A (recomendada): iguales para todos, en la configuración de la plataforma, hasta `REQ-SAAS`. B: ajustables por centro desde el backoffice. C: aplazar los límites a `1.19c` | `1.19a-2`, tramo 2 | Usuario |
 | `OPEN-COM-37` | ¿Se avisa de la reapertura de un curso cerrado (`OPEN-059-05`)? ¿A quién? | No en `1.19a`; decidirlo como mejora de `curso`. Hoy queda auditada | No | Usuario |
+
+### 12.9 Decisiones del usuario (2026-12-23)
+
+| Pregunta | Decidido |
+|---|---|
+| Aprobación de `1.19a-1` y `1.19a-2` | Sí |
+| `OPEN-COM-35` | A: dirección de contacto opcional del centro; sin ella, «no responder» |
+| `OPEN-COM-36` | A: topes iguales para todos (2.000 destinatarios, 20 al día) hasta que haya planes |
+| `OPEN-COM-34` | A: entrega corta del aviso por faltas tras `1.19a-2` |
+| `OPEN-COM-37` | No se avisa de la reapertura en `1.19a` |
+| `OPEN-COM-31` | No se reenvían tras restaurar una copia; se marcan como fallidos |

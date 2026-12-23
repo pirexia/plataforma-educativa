@@ -1,6 +1,6 @@
 # REQ-SEED · Modelo de datos
 
-Estado: PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). Se apoya en `OPEN-SEED-01` y `-02`, **decididas por el usuario el 2026-11-12** (A en ambas), y en `OPEN-SEED-19` (abierta, no bloquea). Sin código: los tipos se describen, no se escriben migraciones. **Revisión de vigencia del 2026-12-23** (`funcional.md §16`, PROPUESTA): el modelo no cambia; `seed_run_tenants` y `seed_run_blocks` se excluyen expresamente del borrado por catálogo de la purga (`RN-SEED-47`).
+Estado: APROBADO (2026-12-23, `funcional.md §17`); antes PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). Se apoya en `OPEN-SEED-01` y `-02`, **decididas por el usuario el 2026-11-12** (A en ambas), y en `OPEN-SEED-19` (abierta, no bloquea). Sin código: los tipos se describen, no se escriben migraciones. **Revisión de vigencia del 2026-12-23** (`funcional.md §16`, PROPUESTA): el modelo no cambia; `seed_run_tenants` y `seed_run_blocks` se excluyen expresamente del borrado por catálogo de la purga (`RN-SEED-47`).
 
 El generador **no crea tablas de negocio**. Aporta una columna en una tabla de plataforma y tres tablas de plataforma propias. Los datos que genera viven en las tablas de cada módulo, documentadas en su carpeta.
 

@@ -9,7 +9,7 @@
 | Depende de | Según el requisito: `CORE`, `CURSO`, `ALUM`, `RRHH`. **`RRHH` no está implementado** (§0.2). Dependencias reales de `1.15b`: `Core`, `Auth`, `Curso`, `Acad`, `Alum`, `FamUnit`, `Prl` y `Backoffice` (aprovisionamiento) |
 | Esencial | No aplica: se propone que no sea un módulo del catálogo (`OPEN-SEED-01`) |
 | Naturaleza | Herramienta interna. **No se despliega en producción** (`§5.53`) |
-| Estado | PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). **Decididas por el usuario (2026-11-12)**: `OPEN-SEED-01`, `-02`, `-03` y `-06`; el resto de §13 sigue abierto. **Revisión de vigencia del 2026-12-23 en §16, PROPUESTA**: donde §16 y el resto difieran, prevalece §16. **La purga y la medición, llamadas `1.15b-c` hasta esa fecha, son ahora `1.15b-d`** |
+| Estado | **APROBADO (2026-12-23, el usuario), con la revisión de vigencia §16 y sus cuatro entregas; decisiones en §17, que prevalecen sobre «abierta» o «PROPUESTO» en el resto del texto.** Historia: PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). **Decididas por el usuario (2026-11-12)**: `OPEN-SEED-01`, `-02`, `-03` y `-06`; el resto de §13 sigue abierto. **Revisión de vigencia del 2026-12-23 en §16, PROPUESTA**: donde §16 y el resto difieran, prevalece §16. **La purga y la medición, llamadas `1.15b-c` hasta esa fecha, son ahora `1.15b-d`** |
 | **Clasificación del paso** | **crítico** las cuatro entregas (`ADR-069 §4.2`), motivo por entrega en §11 |
 | Decisiones vinculantes de partida | `ADR-020`, `ADR-029`, `ADR-030`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-039`, `ADR-045`, `ADR-048`, `ADR-057`, `ADR-060`, `ADR-066`, `ADR-068`, `ADR-076`. `ADR-080` (staging, **ACEPTADA** el 2026-11-14; `OPEN-STG-09` decidida allí), `ADR-098` (notas en `docs/pendiente/`). Sigue en `PROPUESTA`: `ADR-077` (purga de tenant). Contraste en §16 |
 
@@ -486,7 +486,7 @@ Esta sesión no disponía de búsqueda local ni de consola; se localizó con lec
 10. No existe tabla de lotes de trabajos del framework (búsqueda sin resultados): el progreso se lleva en las tablas `seed_*`, que es lo especificado.
 11. **Tamaño de lote y duración total** con 1.200 alumnos: sin medir; se calibra en `1.15b-a` T2.
 
-## 16. Revisión de vigencia (2026-12-23) — PROPUESTO
+## 16. Revisión de vigencia (2026-12-23) — APROBADO
 
 Contraste con el código de `develop` en el *worktree* de esta rama, solo por lectura de ficheros: no se ejecutó ningún comando ni test. `OPEN-SEED-01`, `-02`, `-03` y `-06` no se reabren.
 
@@ -574,3 +574,17 @@ Texto literal de `REQ-SEED` en el documento de requisitos durante esta revisión
 ---
 
 ¿Se aprueba esta especificación, con la revisión de §16, para pasar a implementación? Antes de `1.15b-a` hacen falta además la aprobación del texto de §14.1 (`REQ-SEED-005` y `CLAUDE.md §11`), de la escritura de `seed_run_blocks` por el rol de tenant (`datos.md §1.5`), de `RN-SEED-44`, y las respuestas a `OPEN-SEED-08` y `-20`. `OPEN-SEED-21` se necesita antes de `-c`, y `OPEN-SEED-04` antes de `-d`.
+
+## 17. Decisiones del usuario (2026-12-23)
+
+| Pregunta | Decidido |
+|---|---|
+| Aprobación de la especificación y de las cuatro entregas | Sí |
+| `REQ-SEED-005` y `CLAUDE.md §11` (§14.1) | Aprobado el texto propuesto; aplicado el 2026-12-23 |
+| Crear centros sin pasar por el backoffice (solo ficticios, solo desarrollo) y progreso anotado por cada centro en una tabla de plataforma | Sí a ambas |
+| `OPEN-SEED-08` | Concertado, todos los módulos; público, sin `prl` ni 0-3; privado, sin 0-3 |
+| `OPEN-SEED-20` | Entran asistencia, calificaciones e Infantil |
+| `OPEN-SEED-21` | Por defecto, el último curso con el primer trimestre terminado |
+| `OPEN-SEED-04` | Reutilizar el guion de purga de los E2E, solo en desarrollo |
+| `OPEN-SEED-05` | A: staging se llena a mano por ahora |
+| Resto de preguntas no bloqueantes | Se aplica la recomendación de §13 y §16.6 |

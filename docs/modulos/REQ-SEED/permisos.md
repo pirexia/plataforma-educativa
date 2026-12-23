@@ -1,6 +1,6 @@
 # REQ-SEED · Permisos
 
-Estado: PROPUESTO (2026-11-12; revisión de vigencia del 2026-12-23 en `funcional.md §16`, sin cambios de permisos).
+Estado: APROBADO (2026-12-23, `funcional.md §17`); antes PROPUESTO (2026-11-12; revisión de vigencia del 2026-12-23 en `funcional.md §16`, sin cambios de permisos).
 
 ## 1. Recursos que aporta el módulo
 

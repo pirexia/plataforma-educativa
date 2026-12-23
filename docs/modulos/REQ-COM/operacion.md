@@ -1,6 +1,6 @@
 # REQ-COM · Operación
 
-> **Estado: PROPUESTO** (2026-11-13). Lo marcado [`1.19a`], [`1.19e`] y [`1.19f`] es operación del motor de `core` (`ADR-079`).
+> **Estado: APROBADO lo de `1.19a-1` y `1.19a-2`** (2026-12-23, `funcional.md §12.9`); el resto, PROPUESTO (2026-11-13). Lo marcado [`1.19a`], [`1.19e`] y [`1.19f`] es operación del motor de `core` (`ADR-079`).
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: el orden de colas vigente es el de `§12.3`; `MAIL_ENCRYPTION` es `MAIL_SCHEME`; `NOTIFY_BULK_*` del segundo *mailer* no se crea hasta `1.19c`; `retry_after` y tiempos de espera, verificados en V-08.
 
