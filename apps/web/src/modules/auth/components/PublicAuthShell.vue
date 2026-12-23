@@ -24,6 +24,9 @@
 import { computed, type CSSProperties } from 'vue'
 import { i18n, localeFromDomain, setLocale, useT, type DomainLocale } from '@/i18n'
 import { useTenantBranding } from '@/tenant/useTenantBranding'
+// Con hash en el nombre: nginx sirve los `.svg` como inmutables durante un año
+// (#675). `no-inline` evita que acabe como `data:` en el CSS.
+import illustrationUrl from '../assets/illustration.svg?url&no-inline'
 
 const t = useT()
 const { branding, status, reportAssetError } = useTenantBranding()
@@ -100,7 +103,8 @@ function onLogoError(): void {
         v-if="showIllustration"
         data-testid="auth-illustration"
         aria-hidden="true"
-        class="absolute inset-0 bg-[url('/auth/illustration.svg')] bg-cover bg-center"
+        class="absolute inset-0 bg-cover bg-center"
+        :style="{ backgroundImage: `url(${JSON.stringify(illustrationUrl)})` }"
       />
       <div
         v-if="hasCenterImage"

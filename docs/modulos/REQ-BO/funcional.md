@@ -490,7 +490,7 @@ Mecanismo **genérico y con vocabulario cerrado**, no una condición dentro de c
 
 1. **Solicitud**: el operador llama al *endpoint* de la operación con la cabecera de confirmación reforzada. En vez de ejecutar, se crea una `dual_authorization` en estado `pendiente` con la operación **congelada** —sus parámetros exactos y una huella de ellos— y su motivo. Respuesta `202`.
 2. **Aprobación**: otro administrador la aprueba. La regla «dos personas distintas» **la impone la base de datos** con un `CHECK`, no el controlador (`datos.md §5`, `RN-BO-19`). Es la restricción más importante del módulo y no puede vivir en PHP, por el mismo argumento con el que `ADR-045 §4.4` sacó del controlador la escritura de `enabled`.
-3. **Ejecución**: al aprobar se ejecuta la operación congelada, **con los parámetros de la solicitud y nunca con los que traiga la aprobación**. Si los parámetros hubieran dejado de ser válidos, falla y queda `fallida` con su motivo.
+3. **Ejecución**: al aprobar se ejecuta la operación congelada, **con los parámetros de la solicitud y nunca con los que traiga la aprobación**. Si los parámetros hubieran dejado de ser válidos, falla y queda `fallida` con un código estable (`execution_failed`); el motivo queda solo en el registro del servidor (issue #953).
 4. **Caducidad**: sin aprobar en su ventana, pasa a `caducada` y no se puede ejecutar.
 5. Rechazo explícito con motivo, también auditado.
 
@@ -1455,7 +1455,7 @@ Aserción nueva: **ninguna llamada a `runAsPlatform()` en `app/` pasa un propós
 | **`1.6b`** · Se elimina un tenant y un usuario suyo tenía la sesión abierta | La revocación se encola y cierra todas sus sesiones con `baja_usuario`. El `503` ya lo bloqueaba; la revocación es para que no queden credenciales vivas apuntando a un centro cerrado (`RN-BO-55`) |
 | **`1.6b`** · Vence el período de gracia y nadie hace nada | El centro sigue en `en_baja`, marcado y **rescatable**. **No se borra nada, nunca, por temporizador** (`RN-BO-17`, `RN-BO-60`) |
 | **`1.6b`** · La tarea diaria se ejecuta varias veces sobre el mismo tenant vencido | Escribe **una** entrada y **una** marca: `grace_period_expired_at` no se reescribe (`RN-BO-60`) |
-| **`1.6b`** · Se aprueba una eliminación cuyo tenant ha vuelto a `activo` entre la solicitud y la aprobación | La ejecución falla y la solicitud queda `fallida` con su motivo: los parámetros congelados ya no son válidos (`RN-BO-20`, §5.7 punto 3). **No se rescata reinterpretando la operación** |
+| **`1.6b`** · Se aprueba una eliminación cuyo tenant ha vuelto a `activo` entre la solicitud y la aprobación | La ejecución falla y la solicitud queda `fallida` (código `execution_failed`): los parámetros congelados ya no son válidos (`RN-BO-20`, §5.7 punto 3). **No se rescata reinterpretando la operación** |
 | **`1.6b`** · Se clona un tenant y, a la vez, alguien cambia su configuración | El clon refleja el estado del origen en el instante de la lectura, que es único y transaccional (§5.6.4). Nunca mitad viejo, mitad nuevo |
 | **`1.6b`** · Se clona un tenant cuya marca y datos fiscales el operador esperaba heredar | No se heredan, y es deliberado (§5.6.2). La respuesta de la operación **dice qué se ha copiado**, para que la ausencia no se lea como un fallo |
 | **`1.6c`** · Se contrata un módulo esencial | `422`, igual que descontratarlo. La celda está bloqueada en las dos direcciones (`RN-BO-65`, `CA-BO-130`) |
