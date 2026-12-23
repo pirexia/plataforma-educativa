@@ -120,7 +120,16 @@ export async function createActiveTenant(
   await page.goto('/centros/nuevo')
   await fillTenantForm(page, input)
   await page.locator('#tenant-submit').click()
-  await confirmIdentity(page, who)
+
+  // La reautenticación solo se pide si la anterior ya no es reciente (p. ej. al dar de alta un segundo centro).
+  const dialog = page.getByTestId('reauth-dialog')
+
+  await expect(dialog.or(page.getByTestId('provisioning-state')).first()).toBeVisible()
+
+  if (await dialog.isVisible()) {
+    await confirmIdentity(page, who)
+  }
+
   await expect(page.getByTestId('provisioning-state')).toHaveAttribute('data-state', 'completado', {
     timeout: 60_000,
   })
@@ -167,5 +176,16 @@ export async function api(
       return { status: response.status, body: await response.json().catch(() => null) }
     },
     { method, path, body, headers },
+  )
+}
+
+/** Estado de cada módulo del centro, leído de la API real. */
+export async function moduleStates(page: Page, tenantId: string): Promise<Record<string, string>> {
+  const { status, body } = await api(page, 'GET', `/tenants/${tenantId}/modules`)
+
+  expect(status).toBe(200)
+
+  return Object.fromEntries(
+    (body as { data: { code: string; state: string }[] }).data.map((row) => [row.code, row.state]),
   )
 }

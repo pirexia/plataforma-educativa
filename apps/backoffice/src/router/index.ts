@@ -9,6 +9,8 @@ import EnrolView from '@/areas/auth/EnrolView.vue'
 import LoginView from '@/areas/auth/LoginView.vue'
 import DualAuthorizationDetailView from '@/areas/dual-authorizations/DualAuthorizationDetailView.vue'
 import DualAuthorizationsListView from '@/areas/dual-authorizations/DualAuthorizationsListView.vue'
+import ModuleRolloutView from '@/areas/modules/ModuleRolloutView.vue'
+import TenantModulesView from '@/areas/modules/TenantModulesView.vue'
 import TenantDetailView from '@/areas/tenants/TenantDetailView.vue'
 import TenantNewView from '@/areas/tenants/TenantNewView.vue'
 import TenantsListView from '@/areas/tenants/TenantsListView.vue'
@@ -67,6 +69,18 @@ export function createBackofficeRouter(history: RouterHistory = createWebHistory
         name: 'tenant-detail',
         component: TenantDetailView,
         meta: { title: 'tenantDetail.title', capability: 'tenant.leer' },
+      },
+      {
+        path: '/centros/:id/modulos',
+        name: 'tenant-modules',
+        component: TenantModulesView,
+        meta: { title: 'tenantModules.title', capability: 'modulo.leer' },
+      },
+      {
+        path: '/modulos/operacion-masiva',
+        name: 'module-rollout',
+        component: ModuleRolloutView,
+        meta: { title: 'moduleRollout.title', capability: 'modulo.contratar_masivo' },
       },
       {
         path: '/autorizaciones',

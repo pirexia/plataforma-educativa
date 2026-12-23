@@ -73,3 +73,22 @@ En **Autorizaciones** está la bandeja de solicitudes, con filtros por estado y 
 3. Para **rechazar**, escriba el motivo (obligatorio) y pulse «Rechazar».
 
 Los botones solo aparecen si la solicitud está pendiente y tiene permiso para esa operación. No puede aprobar una solicitud que hizo usted. También se le avisa si ya estaba resuelta, si ha caducado o si las condiciones han cambiado desde que se pidió (la solicitud queda como fallida).
+
+## Módulos de un centro
+
+En la ficha del centro, pulse **Módulos del centro**. La tabla muestra cada módulo con su estado (esencial, contratado o no contratado), sus dependencias y el último motivo registrado. Los módulos **esenciales** están bloqueados: no se pueden contratar ni descontratar. Si un módulo contratado tiene una dependencia sin contratar, se marca como **incoherencia**.
+
+Contratar y descontratar solo está disponible con ese permiso y en centros activos, suspendidos o en baja:
+
+1. Pulse **Contratar** o **Descontratar** en la fila. Se calcula la **vista previa**: qué módulos cambiarían, cuáles se arrastran por dependencias y a cuántos usuarios afecta.
+2. El **arrastre** está desmarcado: si hace falta, márquelo. Sin él, la operación se rechaza y se indican los módulos implicados.
+3. Escriba el motivo y confirme. Descontratar pide además confirmar su identidad.
+
+Al terminar se muestra lo que se ha aplicado y lo que no ha cambiado. Si aparece el aviso de que no se ha podido invalidar la caché, avise a operaciones.
+
+## Operación masiva de módulos
+
+1. En **Centros**, marque los centros uno a uno (la selección se mantiene al buscar o pasar de página y se vacía al cerrar la sesión) y pulse **Operación masiva de módulos**.
+2. Elija el módulo, una sola operación (contratar o descontratar) y escriba el motivo.
+3. Pida la **vista previa**. Si no todos los centros cambiarían, se le avisa: se omiten los que ya están en ese estado o no admiten cambios de módulos.
+4. Envíe la operación y confirme su identidad. **Contratar** queda encolado y se aplica en segundo plano. **Descontratar** crea una solicitud de doble autorización: **ningún centro cambia** hasta que otro administrador la apruebe.

@@ -217,7 +217,8 @@
       "slug": "Kennung",
       "status": "Status",
       "provisioning": "Bereitstellung",
-      "createdAt": "Angelegt am"
+      "createdAt": "Angelegt am",
+      "select": "Auswahl"
     },
     "filters": {
       "status": "Status",
@@ -235,7 +236,11 @@
       "en_curso": "Läuft",
       "fallido": "Fehlgeschlagen",
       "completado": "Abgeschlossen"
-    }
+    },
+    "selectNamed": "{name} auswählen",
+    "selected": "Keine Schule ausgewählt | Eine Schule ausgewählt | {count} Schulen ausgewählt",
+    "bulk": "Sammeländerung der Module",
+    "clearSelection": "Auswahl aufheben"
   },
   "tenantNew": {
     "title": "Schule anlegen",
@@ -314,7 +319,8 @@
       "suspendedAt": "Gesperrt seit",
       "graceEndsAt": "Ende der Nachfrist",
       "graceExpiredAt": "Nachfrist abgelaufen am"
-    }
+    },
+    "modules": "Module der Schule"
   },
   "tenantEdit": {
     "title": "Angaben bearbeiten",
@@ -479,5 +485,93 @@
         "descontratar_masivo": "Modul bei mehreren Schulen abbestellen"
       }
     }
+  },
+  "modules": {
+    "core": "Plattformkern",
+    "auth": "Authentifizierung und Sitzungen",
+    "curso": "Schuljahr",
+    "acad": "Schulverwaltung",
+    "fam_unit": "Familieneinheit",
+    "prl": "Tür und Übergabe Minderjähriger",
+    "alum": "Schülerverwaltung und Einschreibung",
+    "asistencia": "Anwesenheit",
+    "calif": "Noten und Bewertung",
+    "inf": "Frühkindliche Bildung (0-3)"
+  },
+  "bo": {
+    "module": {
+      "essential": "Das Modul „{module_code}“ ist grundlegend: Es kann weder gebucht noch abbestellt werden.",
+      "retired": "Das Modul „{module_code}“ ist nicht mehr im Katalog: Es kann nicht gebucht werden."
+    }
+  },
+  "modulePreview": {
+    "title": "Vorschau",
+    "loading": "Vorschau wird berechnet…",
+    "toContract": "Würden gebucht",
+    "toDecontract": "Würden abbestellt",
+    "cascaded": "Durch Abhängigkeiten mitbetroffen",
+    "usersAffected": "Betroffene Benutzer",
+    "screensRemoved": "Entfallende Ansichten",
+    "integrationsDisabled": "Deaktivierte Integrationen",
+    "none": "Keine",
+    "nothing": "Es gibt nichts zu ändern."
+  },
+  "tenantModules": {
+    "title": "Module der Schule",
+    "heading": "Module von „{name}“",
+    "caption": "Module der Schule {name}",
+    "toTenant": "Zurück zur Schulübersicht",
+    "empty": "Es gibt keine Module.",
+    "notWritable": "Im aktuellen Status sind bei dieser Schule keine Moduländerungen möglich.",
+    "columns": {
+      "module": "Modul",
+      "state": "Status",
+      "dependencies": "Abhängigkeiten",
+      "reason": "Begründung",
+      "actions": "Aktionen"
+    },
+    "state": {
+      "esencial": "Grundlegend",
+      "contratado": "Gebucht",
+      "no_contratado": "Nicht gebucht"
+    },
+    "retired": "Aus dem Katalog entfernt",
+    "locked": "Gesperrt: Buchen und Abbestellen nicht möglich",
+    "incoherent": "Inkonsistenz: fehlende Abhängigkeiten {modules}",
+    "missing": "Erfordert die Buchung von: {modules}",
+    "dependents": "Wird benötigt von: {modules}",
+    "contract": "Buchen",
+    "decontract": "Abbestellen",
+    "contractNamed": "{module} buchen",
+    "decontractNamed": "{module} abbestellen",
+    "confirmContract": "„{module}“ buchen",
+    "confirmDecontract": "„{module}“ abbestellen",
+    "decontractNotice": "Die Personen der Schule verlieren den Zugriff auf das Modul. Sie werden gebeten, Ihre Identität zu bestätigen.",
+    "cascadeContract": "Abhängigkeiten ebenfalls buchen",
+    "cascadeDecontract": "Abhängige Module ebenfalls abbestellen",
+    "applied": "Änderung übernommen:",
+    "appliedContract": "{module}: gebucht",
+    "appliedDecontract": "{module}: abbestellt",
+    "byCascade": "(durch Abhängigkeit)",
+    "unchanged": "Unverändert: {modules}",
+    "cacheNotInvalidated": "Die Änderung ist gespeichert, aber der Cache konnte nicht geleert werden: Die Wirkung kann verzögert eintreten. Bitte informieren Sie den Betrieb."
+  },
+  "moduleRollout": {
+    "title": "Sammeländerung der Module",
+    "noSelection": "Keine Schulen ausgewählt. Wählen Sie sie im Schulverzeichnis aus.",
+    "selected": "Ausgewählte Schulen ({count})",
+    "remove": "Entfernen",
+    "removeNamed": "{name} entfernen",
+    "module": "Modul",
+    "moduleRequired": "Wählen Sie ein Modul.",
+    "direction": "Vorgang (einer pro Stapel)",
+    "preview": "Vorschau anzeigen",
+    "previewRequired": "Zum Absenden bitte zuerst die Vorschau anfordern.",
+    "affected": "Schulen mit Änderungen: {affected} von {total}.",
+    "skipped": "Nicht alle ausgewählten Schulen würden geändert: Die übrigen haben diesen Stand bereits oder ihr Status erlaubt keine Moduländerungen; sie werden übersprungen.",
+    "decontractNotice": "Eine Sammelabbestellung wird erst wirksam, wenn eine zweite Administratorin oder ein zweiter Administrator sie genehmigt.",
+    "submit": "Vorgang absenden",
+    "queued": "Vorgang für {count} Schulen eingereiht. Die Änderungen werden im Hintergrund übernommen.",
+    "pending": "Wartet auf eine zweite Administratorin oder einen zweiten Administrator: Bis zur Genehmigung ändert sich keine Schule."
   }
 }
