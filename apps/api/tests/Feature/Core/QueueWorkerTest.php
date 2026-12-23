@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\Domain\NotificationPriority;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -187,6 +188,23 @@ test('#128 compose.yaml y las unidades Quadlet de los workers cubren todas las c
 
         expect(array_values(array_diff($used, $worker)))->toBe([], implode(', ', $files).' no consumen estas colas')
             ->and($worker)->toContain('default');
+    }
+})->skip(fn () => ! is_file(base_path('../../compose.yaml')), 'La raíz del repositorio no está montada (contenedor de desarrollo solo con apps/api); CI sí la tiene.');
+
+test('REQ-CORE-007 RN-COM-10 funcional.md §12.3: notify-urgent es la primera del worker, notify-bulk la última y las tres colas de prioridad se consumen', function (): void {
+    $root = base_path('../..');
+    // `DeliverNotification` elige la cola con una variable, que `queuesUsedByCode()` no ve: se exigen desde el enumerado.
+    $queues = array_map(static fn (NotificationPriority $priority): string => $priority->queue(), NotificationPriority::cases());
+
+    expect($queues)->toEqualCanonicalizing(['notify-urgent', 'notify', 'notify-bulk']);
+
+    foreach (['compose.yaml', 'infra/quadlet/worker.container'] as $file) {
+        $list = workerCommands($root.'/'.$file)['database'];
+
+        expect(array_values(array_diff($queues, $list)))->toBe([], "{$file}: faltan colas de avisos")
+            ->and($list[0])->toBe('notify-urgent', $file)
+            ->and($list[count($list) - 1])->toBe('notify-bulk', $file)
+            ->and(array_search('notify', $list, true))->toBeGreaterThan(array_search('bo-mail', $list, true));
     }
 })->skip(fn () => ! is_file(base_path('../../compose.yaml')), 'La raíz del repositorio no está montada (contenedor de desarrollo solo con apps/api); CI sí la tiene.');
 

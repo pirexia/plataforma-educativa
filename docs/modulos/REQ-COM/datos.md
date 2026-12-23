@@ -37,7 +37,7 @@ No es una entidad crítica (`INV-004`): la crea el sistema y se purga por retenc
 | `notification_id` | `bigint` | no | FK `notifications` (el aviso ya identifica al destinatario) |
 | `channel` | `text` | no | `CHECK` en (`email`, `push`, `sms`) — `sms` existe en el enumerado y ningún código lo produce (`ADR-079 §4.3`) |
 | `status` | `text` | no | `CHECK` en (`pendiente`, `enviado`, `entregado`, `rebotado`, `queja`, `fallido`, `omitido`) |
-| `skip_reason` | `text` | sí | `CHECK` en (`preferencia`, `categoria_no_permitida`, `sin_direccion`, `no_entregable`, `sin_suscripcion`, `usuario_inactivo`, `limite`, `centro_inactivo`); obligatorio si y solo si `status = 'omitido'` (`CHECK`) |
+| `skip_reason` | `text` | sí | `CHECK` en (`preferencia`, `categoria_no_permitida`, `sin_direccion`, `no_entregable`, `sin_suscripcion`, `usuario_inactivo`, `limite`, `centro_inactivo`, `caducado`); obligatorio si y solo si `status = 'omitido'` (`CHECK`) |
 | `failure_reason` | `text` | sí | Motivo normalizado (lista cerrada en código), nunca el texto del proveedor con la dirección |
 | `attempts` | `integer` | no | `CHECK >= 0`, por defecto 0 |
 | `destination_hint` | `text` | sí | Indicio enmascarado (`a***@e***.com`), `CHECK` ≤ 64; **nunca la dirección completa** (`ADR-079 §4.9.3`) |
@@ -155,6 +155,20 @@ Sin `public_id`: no se exponen por fila; la API trabaja con el conjunto del usua
 
 `tenant_id`, `user_id`, `channel` (`email`), `status` (`CHECK` en `no_entregable`), `reason` (`CHECK` en `rebote_permanente`), `since`, `cleared_at`, `cleared_by`, `created_at`, `updated_at`. `UNIQUE (tenant_id, user_id, channel)`. Las bajas por queja se guardan como preferencia (`notification_preferences.enabled = false`) con auditoría de origen `queja`.
 
+### 1.8 [`1.19a-1`] Lo implementado (tramo de datos, 2026-12-23)
+
+Migraciones `2026_12_23_100100_create_notifications_table` y `_100200_create_notification_deliveries_table` (módulo `core`). Precisa `§1.1`-`§1.2`, `§3` y `§4`:
+
+- `category` admite además `obligacion_contractual_legal` (`RN-COM-17`). El `CHECK` que impide guardarla desactivada va en las tablas de preferencias (`1.19a-2`).
+- `created_at` y `updated_at` son `NOT NULL`.
+- Los índices únicos llevan `tenant_id` delante y son parciales (`WHERE deleted_at IS NULL`, `ADR-034 §6`): `notifications (tenant_id, recipient_user_id, type_code, idempotency_key)`, `notification_deliveries (tenant_id, notification_id, channel)` (equivale a `UNIQUE (notification_id, channel)`) y `(tenant_id, opaque_ref)`. Nada borra lógicamente estas filas.
+- Índice añadido `notifications (tenant_id, created_at, id)` para la purga por retención.
+- Sin índice `notification_deliveries (tenant_id, status, created_at)`: ninguna consulta de `1.19a-1` lo usa; se crea con la que lo necesite (traza, `1.19a-2`). El índice de `origin_key` es parcial (`WHERE origin_key IS NOT NULL`).
+- La entrega de un aviso ya caducado (`RN-COM-14`) queda `omitido` con `caducado` (#1002).
+- `autovacuum_vacuum_scale_factor = 0.05` en las dos tablas.
+- **Sin particionar**; purga física por lotes (`core:purge-notifications`, 12 meses, `config/core.php`) de los avisos y sus entregas, cola `core-maintenance`, en todos los centros con fila, también suspendidos, en baja o eliminados sin purga física (#1003). Sin planificador desplegado (#453), ejecución manual: `php artisan core:purge-notifications`.
+- **Catálogo de tipos**: clave opcional `notification_types` de `moduleDescriptor()` (`code`, `category`, `priority`, `channels` (`email`, `push`), `link`, `params` con marcas `student` y `special_category`, `subject_params` y `minimum_content`), leído en memoria por `Core\Domain\NotificationTypeCatalog`. El asunto solo puede usar los parámetros de `subject_params`.
+
 ## 2. Relaciones
 
 ```mermaid
@@ -183,9 +197,8 @@ Las claves foráneas hacia tablas de otros módulos (`users`, `people`, `groups`
 |---|---|
 | `notifications (tenant_id, recipient_user_id, created_at DESC, id DESC)` | Listado de la campana con cursor |
 | `notifications (tenant_id, recipient_user_id) WHERE read_at IS NULL` | Recuento de no leídos por sondeo (la consulta más frecuente del motor) |
-| `notifications (tenant_id, origin_key)` | Estadísticas de una circular (`RN-COM-52`) |
+| `notifications (tenant_id, origin_key) WHERE origin_key IS NOT NULL` | Estadísticas de una circular (`RN-COM-52`) |
 | `UNIQUE notifications (tenant_id, recipient_user_id, type_code, idempotency_key)` | Idempotencia del emisor |
-| `notification_deliveries (tenant_id, status, created_at)` | Traza filtrada por estado; retención |
 | `UNIQUE notification_deliveries (tenant_id, opaque_ref)` | `1.19f` |
 | `conversation_participants (tenant_id, user_id)` + `conversations (tenant_id, last_message_at DESC, id DESC)` | Listado de conversaciones del usuario |
 | `messages (tenant_id, conversation_id, id DESC)` | Mensajes de una conversación con cursor |
@@ -218,7 +231,7 @@ Las claves foráneas hacia tablas de otros módulos (`users`, `people`, `groups`
 | `CircularAcknowledgement` | `circular_acknowledgement` | `Selective` (`created`) | Es evidencia en sí misma |
 | `PushSubscription` | `push_subscription` | `Selective`; claves nunca registradas | |
 
-- [ ] **Inserciones masivas** (`notifications`, `notification_deliveries`, `circular_recipients`): por lotes con `insert()`, que no dispara eventos de modelo. `AR-15` no vigila `insert()`; con política `None` no se pierde auditoría, pero `db-reviewer` debe confirmarlo y la excepción queda escrita aquí.
+- [ ] **Inserciones masivas** (`notifications`, `notification_deliveries`, `circular_recipients`): por lotes con `insert()`, que no dispara eventos de modelo. `AR-15` no vigila `insert()`; con política `None` no se pierde auditoría, pero `db-reviewer` debe confirmarlo y la excepción queda escrita aquí. **Excepción implementada en `1.19a-1`** (`DatabaseNotifier`): `notifications` y `notification_deliveries` se insertan por lotes de 500 sin eventos de modelo (`notifications` con `ON CONFLICT DO NOTHING RETURNING` sobre el índice parcial de idempotencia), rellenando a mano `tenant_id`, `public_id`, `created_at`, `updated_at`, `created_by` y `updated_by`. `circular_recipients` sigue pendiente.
 - [x] `TIMESTAMPTZ`, `text`, enumerados con `CHECK`, `public_id` ULID en lo expuesto. **Claves de catálogo expuestas en URL o API: ninguna** (los códigos de tipo de aviso y de categoría viajan en el cuerpo, nunca como parámetro de ruta).
 - [x] `NULLS NOT DISTINCT` en `circular_segments`.
 - [x] Datos de categoría especial: **ninguna columna** los contiene por diseño. Los textos libres (mensajes, circulares) pueden recibirlos por error del usuario: se advierte en la interfaz (`RN-COM-37`) y no se puede impedir por código (`ADR-079 §4.11.6`).

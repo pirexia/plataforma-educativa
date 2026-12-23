@@ -863,3 +863,5 @@ Ninguno nuevo en la correspondencia de `funcional.md §12.6`. Los `409` de regla
 ### 14.7 Documentación desincronizada detectada
 
 `§8` (`GET /audit-logs`, parámetro `event`) enumera seis valores; el vocabulario vigente tiene nueve (`datos.md` Parte 0.9, `ADR-039`). No se corrige en esta sección (`funcional.md §14.16`, hallazgo 9).
+
+> Avisos (`REQ-CORE-007`, `1.19a-1`): especificados en `docs/modulos/REQ-COM/` (`api.md §1.1`, `datos.md §1.8`); su traslado aquí está pendiente (`OPEN-COM-01`).

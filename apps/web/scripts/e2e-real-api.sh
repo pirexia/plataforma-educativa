@@ -48,7 +48,7 @@ prepare_vite_api_url "$SLUG" || exit 2
 # `E2E_ONLY` no vacío: una suite o una lista de suites separadas por comas (E2E-CI-c3: el job `resto` del CI ejecuta seis de las
 # siete). Cada elemento debe estar en la lista cerrada; un elemento vacío o desconocido se rechaza antes de tocar nada (un typo
 # no puede salir en verde sin haber ejecutado la suite).
-E2E_SUITES_VALIDAS=(core acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit)
+E2E_SUITES_VALIDAS=(core core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit)
 if [[ -n "${E2E_ONLY:-}" ]]; then
   # Forma estricta: nombres separados por una coma, sin elementos vacíos (`read` descartaría una coma final sin avisar).
   _error=""
@@ -65,7 +65,7 @@ if [[ -n "${E2E_ONLY:-}" ]]; then
     done
   fi
   if [[ -n "$_error" ]]; then
-    echo "E2E_ONLY no válido: «${E2E_ONLY}» (${_error}). Valores, solos o separados por comas: core, acad-structure, acad-periods, acad-scales, acad-timetable, curso-rollover, fam-unit." >&2
+    echo "E2E_ONLY no válido: «${E2E_ONLY}» (${_error}). Valores, solos o separados por comas: core, core-notificaciones, acad-structure, acad-periods, acad-scales, acad-timetable, curso-rollover, fam-unit." >&2
     exit 2
   fi
 fi
@@ -107,7 +107,7 @@ trap teardown_final EXIT
 # Prepara un centro limpio y exporta sus credenciales. Cada suite recibe el
 # suyo: los tests de curso y de estructura académica crean cursos académicos
 # con el mismo código y se estorbarían en un centro compartido.
-# `E2E_ONLY=<suite>[,<suite>...]` ejecuta solo esas suites (`core`, `acad-structure`, `acad-periods`, `acad-scales`,
+# `E2E_ONLY=<suite>[,<suite>...]` ejecuta solo esas suites (`core`, `core-notificaciones`, `acad-structure`, `acad-periods`, `acad-scales`,
 # `acad-timetable`, `curso-rollover`, `fam-unit`); sin ella, todas, como siempre.
 only() { [[ -z "${E2E_ONLY:-}" || ",${E2E_ONLY}," == *",$1,"* ]]; }
 
@@ -188,6 +188,10 @@ suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-
 # REQ-CORE (E2E-CI-d4 tramo 2), CA-E2ECI-37 y -38 (core-staff-async-real): importación de usuarios por fichero (cola `core-imports`),
 # auditoría filtrada y exportada (cola `core-exports`, CSV en Garage) y logotipo del centro (Garage), que se restaura. Corre entre
 # `core-scroll-real` y `core-staff-writes-real` por su nombre: un solo acceso (presupuesto de `curso-academic-years`).
+# REQ-CORE-007 (1.19a-1), E2E-19a1-1 a -4 (core-notifications-real, `REQ-COM` funcional.md §12.7): motor de avisos por HTTP
+# real, con el `worker` real (mailer `log`) y el emisor de prueba `tests/Support/e2e-real-notify.php`. Centro propio: activa el
+# alemán y crea un usuario.
+suite core-notificaciones - e2e/core-notifications-real.spec.ts --workers=1 "$@"
 # REQ-ACAD (1.11-b), CA-ACAD-053: centro propio, con `acad` contratado por el setup.
 suite acad-structure - e2e/acad-facilities-real.spec.ts e2e/acad-selector-real.spec.ts e2e/acad-structure.spec.ts -g "CA-ACAD-053|CA-E2ECI-37|CA-E2ECI-42c" --workers=1 "$@"
 # REQ-ACAD (1.11d-a), CA-ACAD-101: períodos lectivos de la ficha de etapa. El test crea su propio curso y su etapa

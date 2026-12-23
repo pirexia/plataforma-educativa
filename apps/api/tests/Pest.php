@@ -35,6 +35,7 @@ use Tests\TestCase;
 
 // ADR-060 §4.2.1: ayudantes compartidos entre ficheros, cargados en todo proceso.
 require_once __DIR__.'/Support/BackofficeTestHelpers.php';
+require_once __DIR__.'/Support/NotificationTestHelpers.php';
 
 pest()->extend(TestCase::class)
  // ->use(RefreshDatabase::class)
