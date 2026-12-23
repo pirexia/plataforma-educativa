@@ -20,6 +20,7 @@ afterEach(function (): void {
     }
 
     DB::connection('pgsql_platform')->table('tenants')->delete();
+    DB::connection('pgsql_owner')->table('feature_flags')->whereIn('key', E2ePlatformSeed::FEATURE_FLAGS)->delete();
 });
 
 test('REQ-BO-007: la semilla se niega fuera de local/testing', function (string $environment): void {
@@ -81,7 +82,9 @@ test('REQ-BO-007: la semilla deja las cuentas, la invitación y la lista blanca,
         ->and($second['invitation']['token'])->toMatch('/^[0-9a-f]{64}$/')
         ->and($second['admins']['sinFactor']['totp_secret'])->toBeNull()
         ->and($second['recovery_codes']['operaciones'])->toHaveCount(2)
-        ->and(PlatformAdminMfaRecoveryCode::query()->count())->toBe(2);
+        ->and(PlatformAdminMfaRecoveryCode::query()->count())->toBe(2)
+        ->and(DB::connection('pgsql_owner')->table('feature_flags')->whereIn('key', E2ePlatformSeed::FEATURE_FLAGS)
+            ->whereNull('retired_at')->count())->toBe(2);
 
     // Las credenciales devueltas sirven de verdad: superan el primer paso del acceso.
     $host = 'http://'.boPlatformHost().'/api/platform/v1';
@@ -92,7 +95,8 @@ test('REQ-BO-007: la semilla deja las cuentas, la invitación y la lista blanca,
 
     E2ePlatformSeed::teardown();
 
-    expect(PlatformAdmin::query()->count())->toBe(0)->and(PlatformIpAllowlistEntry::query()->count())->toBe(0);
+    expect(PlatformAdmin::query()->count())->toBe(0)->and(PlatformIpAllowlistEntry::query()->count())->toBe(0)
+        ->and(DB::connection('pgsql_owner')->table('feature_flags')->whereIn('key', E2ePlatformSeed::FEATURE_FLAGS)->count())->toBe(0);
 });
 
 test('REQ-BO-004: la semilla inserta un trabajo fallido solo en centros de los E2E y el teardown no deja filas', function (): void {
