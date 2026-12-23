@@ -60,7 +60,7 @@
 |---|----------|---------|-----------|
 | **H1** | **La asistencia no puede vivir en el módulo `acad` sin crear un ciclo de dependencias.** `§5.4` declara `Attendance` entidad de `REQ-ACAD`, que «depende de `CORE`». Pero la asistencia se registra sobre la matrícula (`§16`), que es de `alum`, y `alum` declara `depends_on: ['curso', 'acad', 'fam_unit']` (`AlumServiceProvider`). Si `acad` consumiera `alum`, el grafo tendría un ciclo y `platform:sync-registry` **aborta el despliegue** (`RMOD-006`). `REQ-ALUM/funcional.md §7.4` ya prevé que `1.13` consuma `EnrollmentRoster`, pero no dice desde qué módulo | `§5.4`, `§5.6`, `§16`, `RMOD-006`, código | **`OPEN-ACAD-45` (bloqueante)**. Esta especificación se escribe con la opción recomendada (módulo nuevo); el modelo de datos, la API y los permisos no cambian con las otras opciones, solo el módulo que los declara |
 | **H2** | **No está definido el grano del paso de lista**: por sesión del horario, por día o ambos. `REQ-ACAD-003` dice solo «paso de lista»; `RN-ACAD-126` no obliga a que un grupo tenga horario compuesto | `REQ-ACAD-003`, `RN-ACAD-126` | **`OPEN-ACAD-46` (bloqueante)**: condiciona las tablas |
-| **H3** | **«Alertas automáticas a tutores»**: «tutores» puede ser el tutor legal (uso habitual del documento, `REQ-FAM-UNIT`) o el tutor de grupo (`§11.1`). Y avisar a una familia exige `REQ-COM` (`1.19`), que no existe | `REQ-ACAD-003`, `§11.1`, `§5.12` | **`OPEN-ACAD-49`**. `1.13-b` registra la alerta y la muestra en la aplicación; el envío a familias llega con `1.19` (§8.4) |
+| **H3** | **«Alertas automáticas a tutores»**: «tutores» puede ser el tutor legal (uso habitual del documento, `REQ-FAM-UNIT`) o el tutor de grupo (`§11.1`). Y avisar a una familia exige `REQ-COM` (`1.19`), que no existe | `REQ-ACAD-003`, `§11.1`, `§5.12` | **`OPEN-ACAD-49`**. `1.13-b` registra la alerta y la muestra en la aplicación; el envío a familias llega con `1.19` (§8.4). Hecho tras `1.19a-2` (`OPEN-COM-34`, `RN-ACAD-197`) |
 | **H4** | **«Justificaciones» sin definir**: quién justifica, con qué motivo y con qué documento. Un motivo médico es un dato de salud (categoría especial, `CLAUDE.md §8`) | `REQ-ACAD-003`, `RPERM-012` | **`OPEN-ACAD-48`**. Recomendación: sin motivo ni texto libre ni fichero en `1.13` |
 | **H5** | **El alumnado no pertenece a subgrupos**: `enrollments` tiene `group_id` y nada más. Una sesión de desdoble no tiene lista propia | `REQ-ALUM/datos.md §1.2`, `RN-ACAD-93` | `RN-ACAD-167` (lista del grupo entero) y `OPEN-ACAD-55` |
 | **H6** | **No existe ninguna pieza de PWA en `apps/web`** (sin *service worker*, sin almacenamiento local, sin dependencia relacionada; comprobado por búsqueda en el repositorio). `RMOB-COM-001` y el plan piden funcionamiento sin conexión | `RMOB-COM-001`, `ADR-008`, código | §10 y **`ADR-084`** (§10.9). Entrega propia `1.13-c` |
@@ -85,7 +85,7 @@
 | Fuera de alcance | Requisito | Por qué | Dónde se retoma |
 |------------------|-----------|---------|-----------------|
 | Integración con sistemas de control de acceso | `REQ-ACAD-003` punto 5 | **`FUTURO`** (`CLAUDE.md §11`) | No se especifica |
-| Envío del aviso de faltas a las familias (correo, *push*, aviso en la aplicación) | `REQ-ACAD-003` punto 3 | No hay motor de notificaciones (`REQ-COM`, `ADR-079` en borrador) | `1.19`: consume el evento de §8.4 |
+| Envío del aviso de faltas a las familias (correo, *push*, aviso en la aplicación) | `REQ-ACAD-003` punto 3 | No hay motor de notificaciones (`REQ-COM`, `ADR-079` en borrador) | `1.19`: consume el evento de §8.4. **Hecho** tras `1.19a-2` (`OPEN-COM-34`, `RN-ACAD-197`) |
 | Alerta de alumno no recogido y su escalado | `REQ-PRL-004` | Es de `prl`; necesita además #453 y `1.19` | `1.14b-d4`, sobre el contrato de §8.3 |
 | Pantallas de asistencia en los portales de familias y alumnado | `REQ-FAM-PORTAL-001`, `§14.4` | Pasos propios | `1.22`, `1.23`. La **API** sí admite `unidad_familiar` (`INV-006`) |
 | Panel docente («tareas pendientes: pasar lista») | `REQ-PROF-001` | Paso propio | `1.21`; `1.13-a` aporta la hoja del día |
@@ -703,7 +703,7 @@ Revisión: Codex primero, `security-reviewer` con su columna y `db-reviewer` en 
 |---------|-------|
 | Despliegue | Migraciones aditivas (*expand*); compatibles con la versión anterior, que no conoce las tablas. Reversión: `down()` elimina tablas nuevas; sin datos previos que perder en el primer despliegue. `1.13-c` despliega o extiende el *service worker* único (§10.9): su reversión es publicar uno que se desregistre y borre cachés si solo lo usa la asistencia, o uno que retire solo la parte de la asistencia si ya lo usa Web Push (`1.19e`) (procedimiento a probar y escribir en `RUNBOOK.md`) |
 | Variables de entorno | Ninguna nueva en `-a` y `-b`. `-c`: las que fije `ADR-084` (caducidades como configuración del módulo, no secretos) |
-| Colas | Ninguna: ningún trabajo pesado (`RN-ACAD-191`). No depende de Horizon ni del planificador (#453) |
+| Colas | `notify`: *listener* del aviso a familias (`RN-ACAD-197`); la evaluación del umbral sigue siendo síncrona (`RN-ACAD-191`). No depende de Horizon ni del planificador (#453) |
 | Tareas programadas | Ninguna |
 | Caché de servidor | Ninguna entre peticiones (`ADR-044 §4.7`) |
 | Límites | La sincronización de una cola puede emitir varias peticiones seguidas: **comprobar** el limitador de peticiones vigente de la API para que una cola de una jornada (hasta ~8 pases) no lo dispare |
@@ -848,7 +848,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 | El trabajo en `acad` y `alum` (cuatro interfaces) alarga T1 de `1.13-a` | Media | Costura de reserva (§12); son interfaces ya especificadas salvo `TimetableSessionDirectory` |
 | Exclusión diario/sesión no garantizada por el motor | Media | Un solo servicio, serialización (§5.4), `CA-ACAD-170` con dos procesos, `db-reviewer` |
 | «Presente» implícito: un pase de sesión de subgrupo da por presentes a alumnos que no eran de esa sesión | Baja | Solo afecta al contrato de presencia (§8.3), que usa la `falta` y la existencia de pase, no el «presente»; `OPEN-ACAD-55` |
-| Punto 3 del requisito (alertas a tutores) sin envío hasta `1.19` | Media | Dicho en §1.2, §8.4 y en el plan; la alerta existe y se ve en la aplicación |
+| Punto 3 del requisito (alertas a tutores) sin envío hasta `1.19` | Media | **Cerrado** con la entrega corta del aviso (`RN-ACAD-197`) |
 | La especificación envejece si `acad`/`alum` cambian antes de implementarse | Baja | Briefing de `explorer` antes de cada tramo (skill `ahorro-de-cuota`, punto 2) |
 
 ### 15.2 Lo que no he podido comprobar (sin `Bash` ni búsqueda local; solo lecturas dirigidas y la búsqueda de código de GitHub sobre `b7995bc`)
