@@ -98,7 +98,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 | Verbo · Ruta | Capacidad | Notas |
 |---|---|---|
 | `GET /admins` | `admin.leer` | Página. Filtros `status`, `role`, `q` |
-| `POST /admins` | `admin.crear` | Sensible. Crea sin contraseña utilizable e invita |
+| `POST /admins` | `admin.crear` | Sensible. Crea sin contraseña utilizable e invita. Correo ya en uso: `422` `bo.admin.email_taken` en `email` |
 | `GET /admins/{public_id}` | `admin.leer` | |
 | `PATCH /admins/{public_id}` | `admin.actualizar` | Nombre, correo, idioma |
 | `PUT /admins/{public_id}/roles` | `admin.rol.gestionar` | Conjunto completo. `409` si el actor es el propio sujeto (`RN-BO-10`) o si deja la plataforma sin `superadministrador` (`RN-BO-11`) |
@@ -111,7 +111,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 | Verbo · Ruta | Capacidad |
 |---|---|
 | `GET /ip-allowlist` | `ip_allowlist.leer` |
-| `POST /ip-allowlist` | `ip_allowlist.gestionar` · **sensible** |
+| `POST /ip-allowlist` | `ip_allowlist.gestionar` · **sensible**. `cidr` mal formado o con bits de host: `422` `bo.ip_allowlist.invalid_cidr` |
 | `DELETE /ip-allowlist/{public_id}` | `ip_allowlist.gestionar` · **sensible** |
 
 > **`DELETE` no comprueba si el solicitante se está dejando fuera a sí mismo, y es deliberado.** Un guardarraíl que compare la IP de la petición con la entrada a borrar daría falsa seguridad —una red corporativa tiene varias salidas y el operador puede estar en otra— y complicaría la retirada legítima de un rango caducado. La red real es que un bloqueo total se resuelve por consola en el servidor (`RN-BO-07`, `operacion.md §5`), y eso está documentado en vez de simulado.
@@ -427,6 +427,8 @@ Respuesta compartida:
 | `GET /admin-action-logs` | `auditoria_plataforma.leer` | **Cursor**. §3.2 |
 | `GET /tenants/{public_id}/admin-action-logs` | `tenant.leer` | Lo ocurrido a un centro concreto |
 
+`actor_platform_admin_id` y `affected_tenant_id` son `public_id` (`ADR-029`, `OPEN-BO-UI-06` A). Una acción fuera del vocabulario, un identificador inexistente o una fecha mal formada son `422` (`§3.3`).
+
 **Y un endpoint que vive en la aplicación de los centros, no aquí**:
 
 | Verbo · Ruta | Dónde | Permiso |
@@ -630,6 +632,8 @@ Entra por decisión del usuario del 2026-09-08. Diseño en `funcional.md §5.11`
 **No hay `POST /feature-flags` ni `DELETE`.** Un *flag* se crea escribiendo el código que lo consulta y se retira dejando de declararlo; el catálogo lo materializa `platform:sync-registry` (`RN-BO-34`, `CA-BO-090`). Un *endpoint* de creación produciría *flags* huérfanos que ningún código lee y que nadie se atreve a borrar — y es exactamente el fallo que `ADR-034 §5` evitó al no dejar que los módulos se dieran de alta desde la aplicación.
 
 #### 2.11.1 Los tres cuerpos de escritura
+
+Cada regla lleva la columna de su eje y ninguna otra (`percentage` solo en `percentage`, `role_code` solo en `role`): lo contrario es `422` `bo.flag.invalid_rule`, también en la vista previa.
 
 > **Los añade la pasada de `1.6e`.** §2.11 declaraba las siete rutas y §2.13 enseñaba las dos lecturas de depuración; lo que faltaba era exactamente lo que `implementer` no puede inventarse: qué se envía y qué se recibe en las tres escrituras.
 

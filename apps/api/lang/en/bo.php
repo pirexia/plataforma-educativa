@@ -9,6 +9,10 @@ return [
     'admin' => [
         'self_modification' => 'You cannot perform this operation on your own account.',
         'last_superadministrator' => 'At least one live, active superadministrator must always remain.',
+        'email_taken' => 'A platform administrator with that email address already exists.',
+    ],
+    'ip_allowlist' => [
+        'invalid_cidr' => 'Enter a valid IP address or CIDR range with no host bits set (for example, 203.0.113.0/24).',
     ],
     'validation' => [
         'cursor_invalid' => 'The pagination cursor is not valid.',

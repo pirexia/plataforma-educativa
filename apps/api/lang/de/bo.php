@@ -9,6 +9,10 @@ return [
     'admin' => [
         'self_modification' => 'Du kannst diesen Vorgang nicht für dein eigenes Konto ausführen.',
         'last_superadministrator' => 'Es muss immer mindestens ein aktiver Superadministrator vorhanden sein.',
+        'email_taken' => 'Es gibt bereits eine Plattformadministration mit dieser E-Mail-Adresse.',
+    ],
+    'ip_allowlist' => [
+        'invalid_cidr' => 'Geben Sie eine gültige IP-Adresse oder einen CIDR-Bereich ohne Host-Bits ein (z. B. 203.0.113.0/24).',
     ],
     'validation' => [
         'cursor_invalid' => 'Der Paginierungs-Cursor ist ungültig.',

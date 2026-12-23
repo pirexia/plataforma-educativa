@@ -5,6 +5,7 @@ namespace App\Modules\Backoffice\Http\Controllers;
 use App\Modules\Backoffice\Application\PlatformCursorCodec;
 use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
+use App\Modules\Backoffice\Http\Requests\IndexAdminActionLogsRequest;
 use App\Modules\Backoffice\Http\Resources\AdminActionLogResource;
 use App\Support\Api\ApiException;
 use App\Support\Tenancy\Tenant;
@@ -26,7 +27,7 @@ class AdminActionLogsController extends Controller
         private readonly PlatformCursorCodec $cursorCodec,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexAdminActionLogsRequest $request): JsonResponse
     {
         $filters = array_filter([
             'action' => $request->input('action'),
@@ -49,7 +50,7 @@ class AdminActionLogsController extends Controller
 
         return $this->paginate(
             AdminActionLog::query()->where('affected_tenant_id', $tenant->id),
-            ['affected_tenant_id' => $tenant->id],
+            ['affected_tenant_id' => $tenant->public_id],
             $request,
         );
     }
@@ -70,10 +71,10 @@ class AdminActionLogsController extends Controller
             $query->whereIn('action', explode(',', (string) $filters['action']));
         }
         if (isset($filters['actor_platform_admin_id'])) {
-            $query->where('actor_platform_admin_id', $filters['actor_platform_admin_id']);
+            $query->where('actor_platform_admin_id', PlatformAdmin::withTrashed()->where('public_id', $filters['actor_platform_admin_id'])->value('id'));
         }
         if (isset($filters['affected_tenant_id'])) {
-            $query->where('affected_tenant_id', $filters['affected_tenant_id']);
+            $query->where('affected_tenant_id', Tenant::withTrashed()->where('public_id', $filters['affected_tenant_id'])->value('id'));
         }
         if (isset($filters['occurred_at_from'])) {
             $query->where('occurred_at', '>=', $filters['occurred_at_from']);

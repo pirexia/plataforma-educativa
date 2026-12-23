@@ -38,6 +38,22 @@ class PlatformIpAllowlistController extends Controller
 
     public function store(StorePlatformIpAllowlistRequest $request): JsonResponse
     {
+        // INV-010: la forma de `cidr` la juzga el propio motor (PostgreSQL),
+        // que es quien la va a guardar; sin esto, un valor mal formado o
+        // con bits de host llegaba al INSERT y devolvía `500`.
+        $valid = DB::connection('pgsql_platform')->scalar(
+            "SELECT pg_input_is_valid(?, 'cidr')",
+            [$request->string('cidr')->value()],
+        );
+
+        if (! $valid) {
+            throw ApiException::validation(['cidr' => [[
+                'code' => 'bo.ip_allowlist.invalid_cidr',
+                'message' => __('bo.ip_allowlist.invalid_cidr'),
+                'params' => [],
+            ]]]);
+        }
+
         // INV-003 (#973): sin rastro no hay cambio.
         $entry = DB::connection('pgsql_platform')->transaction(function () use ($request): PlatformIpAllowlistEntry {
             $entry = PlatformIpAllowlistEntry::create([

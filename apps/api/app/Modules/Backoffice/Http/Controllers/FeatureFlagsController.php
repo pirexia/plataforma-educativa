@@ -156,6 +156,8 @@ class FeatureFlagsController extends Controller
     {
         $flag = $this->service->find($key);
 
+        $this->guardRuleAxes($rawRules);
+
         $tenantPublicIds = array_values(array_unique(array_filter(array_map(
             static fn (array $rule): ?string => $rule['tenant_public_id'] ?? null,
             $rawRules,
@@ -187,6 +189,28 @@ class FeatureFlagsController extends Controller
             rules: $rules,
             moduleCode: $flag['module_code'],
         );
+    }
+
+    /**
+     * `api.md §2.11.1`, INV-010: cada regla lleva la columna de su eje y
+     * ninguna otra. Sin esto, la incoherencia llegaba a los `CHECK` de
+     * `feature_flag_rules` (`500`), y la vista previa la aceptaba.
+     *
+     * @param  list<array<string, mixed>>  $rawRules
+     */
+    private function guardRuleAxes(array $rawRules): void
+    {
+        foreach ($rawRules as $rule) {
+            $scope = $rule['scope_type'];
+
+            if (($scope === 'percentage') !== isset($rule['percentage']) || ($scope === 'role') !== isset($rule['role_code'])) {
+                throw ApiException::validation(['rules' => [[
+                    'code' => 'bo.flag.invalid_rule',
+                    'message' => __('bo.flag.invalid_rule'),
+                    'params' => ['scope_type' => $scope],
+                ]]]);
+            }
+        }
     }
 
     private function findTenant(string $publicId): Tenant
