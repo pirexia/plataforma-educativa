@@ -92,6 +92,22 @@ test('REQ-BO-007: un actor dado de baja sigue siendo filtrable en el registro', 
     expect($response->json('data'))->toHaveCount(1);
 });
 
+test('REQ-BO-007, #1028: el registro sigue nombrando al actor y al centro dados de baja', function (): void {
+    $admin = ivAdmin();
+    [$other] = boCreateEnrolledAdmin();
+    $tenant = Tenant::factory()->create();
+    ivLog($other, $tenant, AdminActionLogAction::AdminCreado);
+    $other->delete();
+    $tenant->delete();
+
+    $this->actingAs($admin, 'platform');
+
+    $response = $this->getJson(ivUrl('/admin-action-logs?actor_platform_admin_id='.$other->public_id));
+    $response->assertOk();
+    expect($response->json('data.0.actor_platform_admin_public_id'))->toBe($other->public_id)
+        ->and($response->json('data.0.affected_tenant_public_id'))->toBe($tenant->public_id);
+});
+
 test('REQ-BO-007, api.md §3.3: un filtro conocido con valor inválido es 422', function (string $query, string $field): void {
     $this->actingAs(ivAdmin(), 'platform');
 

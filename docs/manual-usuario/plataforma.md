@@ -118,7 +118,7 @@ En **Feature flags**, del menú principal, está el catálogo de funcionalidades
 ### Editar las reglas
 
 1. Añada o quite reglas: todos los centros, centros piloto, un porcentaje, un centro concreto (con su identificador público, que figura en la dirección de su ficha) o un rol (por su código).
-2. **Vista previa** muestra cuántos centros quedarían expuestos, y quién pasa a verlo o deja de verlo, sin guardar nada.
+2. **Vista previa** muestra cuántos centros quedarían expuestos, y quién pasa a verlo o deja de verlo (si son demasiados centros, solo el recuento, sin la lista), sin guardar nada.
 3. Escriba el motivo y pulse **Guardar reglas**: se sustituye **el conjunto completo** por el que ve en pantalla, y se le pide confirmar su identidad. Sin reglas, queda apagado para todos.
 
 ### Interruptor de emergencia
@@ -144,7 +144,7 @@ No puede cambiar sus propios roles, suspenderse, darse de baja ni restablecer su
 
 ## Lista blanca de IP
 
-El backoffice solo responde a las direcciones de esta lista. **Añadir** pide una dirección o un rango CIDR sin bits de host (por ejemplo, `203.0.113.0/24`), una descripción y confirmar su identidad.
+Solo para superadministradores. El backoffice solo responde a las direcciones de esta lista. **Añadir** pide una dirección o un rango CIDR sin bits de host (por ejemplo, `203.0.113.0/24`), una descripción y confirmar su identidad.
 
 **Retirar** avisa antes de que **no se comprueba si usted u otra persona se quedan sin acceso**. Si se bloquea, el acceso se recupera desde la consola del servidor (`operacion.md` de `REQ-BO`). Pide confirmar su identidad.
 

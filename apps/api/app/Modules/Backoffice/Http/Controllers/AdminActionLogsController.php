@@ -10,6 +10,8 @@ use App\Modules\Backoffice\Http\Resources\AdminActionLogResource;
 use App\Support\Api\ApiException;
 use App\Support\Tenancy\Tenant;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -97,7 +99,11 @@ class AdminActionLogsController extends Controller
             });
         }
 
-        $logs = $query->orderByDesc('occurred_at')->orderByDesc('id')->limit($limit + 1)->get();
+        // Issue #1028: la baja de un administrador o de un centro es lógica y no puede borrar quién actuó ni sobre qué.
+        $logs = $query->with([
+            'actor' => fn (Relation $relation) => $relation->withoutGlobalScope(SoftDeletingScope::class),
+            'affectedTenant' => fn (Relation $relation) => $relation->withoutGlobalScope(SoftDeletingScope::class),
+        ])->orderByDesc('occurred_at')->orderByDesc('id')->limit($limit + 1)->get();
 
         $hasMore = $logs->count() > $limit;
         $logs = $logs->take($limit);
