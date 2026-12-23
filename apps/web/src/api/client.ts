@@ -172,6 +172,27 @@ export interface ApiResponseEnvelope<T> {
   body: T
 }
 
+let pendingCsrf: Promise<unknown> | null = null
+
+/**
+ * #817: las pantallas públicas pintan el formulario antes de tener la cookie CSRF. Quien la pide registra aquí la petición
+ * y toda escritura sin token la espera, en vez de salir sin `X-XSRF-TOKEN` y recibir un `419`.
+ */
+export function trackCsrfRequest<T>(request: Promise<T>): Promise<T> {
+  const settled: Promise<void> = request.then(
+    () => undefined,
+    () => undefined,
+  )
+  pendingCsrf = settled
+  void settled.then(() => {
+    if (pendingCsrf === settled) {
+      pendingCsrf = null
+    }
+  })
+
+  return request
+}
+
 /**
  * Como `apiFetch`, pero conserva el código de estado de una respuesta
  * correcta. Hace falta para `POST /auth/session` (REQ-AUTH 1.3,
@@ -194,6 +215,10 @@ export async function apiFetchWithStatus<T>(
   }
 
   if (!SAFE_METHODS.has(method)) {
+    if (readXsrfCookie() === null && pendingCsrf !== null) {
+      await pendingCsrf
+    }
+
     const token = readXsrfCookie()
 
     if (token !== null) {
@@ -215,8 +240,11 @@ export async function apiFetchWithStatus<T>(
 
   if (!response.ok) {
     if (response.status === 403) {
+      // #305: un `403` del propio `GET /me` no recarga `/me`: se encadenaría sin fin.
+      const isMeRead = path === '/me' && method === 'GET'
+
       void redirectToSessionWall(body).then((wasWall) => {
-        if (!wasWall) {
+        if (!wasWall && !isMeRead) {
           void notifySessionOfForbidden(body)
         }
       })

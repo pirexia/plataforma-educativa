@@ -124,7 +124,12 @@ function onLogoError(url: string): void {
       (WCAG 1.4.10).
     -->
     <AcademicYearSelector
-      v-if="status !== 'loading' && !forbidden && moduleUnavailableDetail === null"
+      v-if="
+        status !== 'loading' &&
+        status !== 'anonymous' &&
+        !forbidden &&
+        moduleUnavailableDetail === null
+      "
       class="border-border bg-background border-b px-4 py-2 lg:px-6"
     />
 
@@ -157,7 +162,8 @@ function onLogoError(url: string): void {
       <main id="main-content" ref="mainRef" class="min-w-0 flex-1 outline-none">
         <AppBreadcrumb class="mb-4" />
 
-        <LoadingState v-if="status === 'loading'" />
+        <!-- #304: `anonymous` es transitorio (se navega a /entrar); no se evalúan permisos sin usuario. -->
+        <LoadingState v-if="status === 'loading' || status === 'anonymous'" />
         <ErrorState
           v-else-if="moduleUnavailableDetail !== null"
           :state="{ kind: 'module-disabled', detail: moduleUnavailableDetail }"
