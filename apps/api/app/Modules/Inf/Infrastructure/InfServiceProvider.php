@@ -13,6 +13,7 @@ use App\Modules\Inf\Domain\Models\InfantRatioException;
 use App\Modules\Inf\Domain\Models\InfantRatioRecord;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
 use App\Modules\Inf\Http\InfantRatioExceptionIdempotencyReplayer;
+use App\Modules\Inf\Infrastructure\Console\RecordDailyRatiosCommand;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -34,6 +35,10 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
     public function boot(): void
     {
         $this->loadMigrationsFrom(app_path('Modules/Inf/Database/migrations'));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([RecordDailyRatiosCommand::class]);
+        }
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN (datos.md §5).
         $morphMap = [

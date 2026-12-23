@@ -296,6 +296,35 @@ paths:
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
 
+  /api/v1/infant-ratio-records:
+    get:
+      operationId: listInfantRatioRecords
+      summary: Lista el registro diario de ratio de un curso
+      description: >
+        Permiso `ciclo_infantil.leer`. Solo lectura: lo escribe la tarea diaria (RN-INF-09). Un `group` que no es del curso da
+        lista vacía.
+      tags: ['Inf / Ciclo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, required: true, description: '`public_id` del curso académico. Cerrado sin `curso_historico.leer`, `404`.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: group, in: query, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: exceeded, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [record_date, '-record_date'], default: '-record_date' } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema: { type: object, required: [data, meta], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/InfRatioRecord' } }, meta: { $ref: '../components.yaml#/components/schemas/PageMeta' } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
   /api/v1/infant-ratio-exceptions:
     get:
       operationId: listInfantRatioExceptions

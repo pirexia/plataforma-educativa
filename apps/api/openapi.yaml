@@ -579,6 +579,8 @@ paths:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-rules~1{publicId}"
   /api/v1/infant-ratio-status:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-status"
+  /api/v1/infant-ratio-records:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-records"
   /api/v1/infant-ratio-exceptions:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-exceptions"
   /api/v1/infant-ratio-exceptions/{publicId}:

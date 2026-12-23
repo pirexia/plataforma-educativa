@@ -14,6 +14,7 @@ use App\Modules\Inf\Http\Controllers\InfantCycleAuthorizationsController;
 use App\Modules\Inf\Http\Controllers\InfantCycleLevelsController;
 use App\Modules\Inf\Http\Controllers\InfantGroupsController;
 use App\Modules\Inf\Http\Controllers\InfantRatioExceptionsController;
+use App\Modules\Inf\Http\Controllers\InfantRatioRecordsController;
 use App\Modules\Inf\Http\Controllers\InfantRatioRulesController;
 use App\Modules\Inf\Http\Controllers\InfantRatioStatusController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,9 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::post('/infant-ratio-exceptions', [InfantRatioExceptionsController::class, 'store'])->middleware(['permission:ciclo_infantil.aprobar', 'idempotent:inf.ratio-exceptions.store'])->name('inf.ratio-exceptions.store');
     Route::get('/infant-ratio-exceptions/{publicId}', [InfantRatioExceptionsController::class, 'show'])->middleware('permission:ciclo_infantil.leer')->name('inf.ratio-exceptions.show');
     Route::post('/infant-ratio-exceptions/{publicId}/cancellation', [InfantRatioExceptionsController::class, 'cancel'])->middleware('permission:ciclo_infantil.aprobar')->name('inf.ratio-exceptions.cancel');
+
+    // REQ-INF/api.md §1.6 (1.18-a2): registro diario de ratio; lo escribe solo la tarea diaria.
+    Route::get('/infant-ratio-records', [InfantRatioRecordsController::class, 'index'])->middleware('permission:ciclo_infantil.leer')->name('inf.ratio-records.index');
 
     // REQ-INF/api.md §1.7 (1.18-a2): autorización administrativa. Sin curso académico.
     Route::get('/infant-cycle-authorizations', [InfantCycleAuthorizationsController::class, 'index'])->middleware('permission:ciclo_infantil.leer')->name('inf.cycle-authorizations.index');

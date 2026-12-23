@@ -3317,6 +3317,19 @@ components:
         state: { type: string, enum: [sin_control, con_plazas, completo, excedido] }
         authorization_state: { oneOf: [{ $ref: '#/components/schemas/InfAuthorizationState' }, { type: 'null' }] }
 
+    InfRatioRecord:
+      type: object
+      description: 'REQ-INF/api.md §1.6 (1.18-a2). Foto de un grupo en un día. `active_enrollments` cuenta las matrículas iniciadas que ocupan plaza ese día, bajas a futuro incluidas; `exceeded` solo si pasa de `max_allowed` más `exception_places`.'
+      required: [group, record_date, age_band, active_enrollments, max_allowed, exception_places, exceeded]
+      properties:
+        group: { oneOf: [{ type: object, required: [public_id, code, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, code: { type: string }, name: { type: string } } }, { type: 'null' }] }
+        record_date: { type: string, format: date }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+        active_enrollments: { type: integer, minimum: 0 }
+        max_allowed: { type: [integer, 'null'] }
+        exception_places: { type: integer, minimum: 0 }
+        exceeded: { type: boolean }
+
     InfRatioExceptionState:
       type: string
       enum: [vigente, consumida, anulada]
