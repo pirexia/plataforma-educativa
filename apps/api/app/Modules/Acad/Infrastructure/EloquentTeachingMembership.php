@@ -17,6 +17,9 @@ final class EloquentTeachingMembership implements TeachingMembership
     /** @var array<string, list<int>> */
     private array $memo = [];
 
+    /** @var array<string, list<int>> */
+    private array $tutoredMemo = [];
+
     /** @var array<string, list<array{group_id: int, subject_id: int}>> */
     private array $pairsMemo = [];
 
@@ -44,6 +47,19 @@ final class EloquentTeachingMembership implements TeachingMembership
         }
 
         return $this->memo[$key];
+    }
+
+    public function tutoredGroupIdsFor(int $userId, int $academicYearId): array
+    {
+        $key = $this->tenantContext->tenantId().':'.$userId.':'.$academicYearId;
+
+        return $this->tutoredMemo[$key] ??= GroupTutor::query()
+            ->where('user_id', $userId)->where('academic_year_id', $academicYearId)
+            ->distinct()
+            ->orderBy('group_id')
+            ->pluck('group_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
     }
 
     public function classPairsFor(int $userId, int $academicYearId): array

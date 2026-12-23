@@ -22,4 +22,11 @@ interface StudentDirectory
      * @return list<int>
      */
     public function livingStudentPersonIds(): array;
+
+    /**
+     * REQ-CALIF (1.16-b, `OPEN-CALIF-31` = A; ampliación aditiva): ¿qué persona es la ficha de alumno de ese `public_id`?
+     * Solo fichas vivas del centro actual; módulo `alum` no contratado, identificador desconocido, ficha borrada o de otro
+     * centro ⇒ `null`. Sin ámbito de actor: quien lo consume autoriza con su propio permiso.
+     */
+    public function personIdOfStudent(string $publicId): ?int;
 }

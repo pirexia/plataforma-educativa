@@ -174,10 +174,10 @@ test('RN-CURSO-20 ADR-057 §5.6: AcademicYearWriteGuard es una comprobación pre
         ->assertJsonPath('errors.academic_year.0.params', ['code' => '2024-2025', 'status' => 'cerrado']);
 });
 
-test('RN-CURSO-30 CA-CURSO-026: el registro de validaciones de cierre está vacío en 1.10 y admite registrar una', function (): void {
+test('RN-CURSO-30 CA-CURSO-026: el registro de validaciones de cierre trae solo la de calif (1.16-b, RN-CALIF-28) y admite registrar otra', function (): void {
     $registry = app(AcademicYearClosureRegistry::class);
 
-    expect($registry->all())->toBe([])
+    expect(array_map(static fn (AcademicYearClosureCheck $c): string => $c->moduleCode(), $registry->all()))->toBe(['calif'])
         ->and(app(AcademicYearClosureRegistry::class))->toBe($registry);
 
     $registry->register(new class implements AcademicYearClosureCheck
@@ -193,7 +193,7 @@ test('RN-CURSO-30 CA-CURSO-026: el registro de validaciones de cierre está vac�
         }
     });
 
-    expect($registry->all())->toHaveCount(1);
+    expect($registry->all())->toHaveCount(2);
 });
 
 test('RN-CURSO-26 INV-007: Curso\Domain no expone el modelo Eloquent: la vista inmutable lleva solo lo necesario', function (): void {

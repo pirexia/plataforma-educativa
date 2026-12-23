@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` a `-d` y `1.17` están sin construir (`funcional.md`); el despliegue previsto de `1.16-b` es §10, **APROBADO** (2026-12-23). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c`, `-d` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
@@ -93,6 +93,8 @@ Límite conocido heredado (#597): con `calif` descontratado en un centro, sus ve
 Cada entrega con *endpoints* lleva su E2E real (HTTP con cookie de sesión y CSRF) ejecutado por `verificador`: `1.16-a` (configurar, abrir, calificar como docente, denegación de otra clase), `1.16-b` (cerrar, publicar, lectura como tutor legal antes y después), `1.17-a` (emisión y descarga desde el almacén, `CA-CALIF-064`), `1.16-d` y `1.17-b` de navegador. El S3 real del proveedor no se prueba en desarrollo (`ADR-076 §2.3`): se dice en el informe del paso.
 
 El E2E `CA-CALIF-001` de `1.16-a` se demostró rojo al romper la comprobación de clase de la escritura (`writableClass`: esperaba `404`) y al quitar `evaluacion.leer` al `docente` en la siembra (esperaba `200`, recibió `403`).
+
+**E2E de `1.16-b`** (`alum-timetable-calificaciones-cierre-http-real.spec.ts`, suite `alum`): el modo `alum` de `e2e-real-tenant.php` añade la cuenta `e2e-tutor-grupo@example.com` (rol `tutor_grupo`). Demostrado rojo con cuatro roturas: sin la condición de publicación del resolutor `unidad_familiar`, con `groupIdsFor` en el cierre, sin la comprobación de evaluación abierta y sin registrar la validación de cierre del curso. Como un curso con evaluaciones sin publicar ya no se cierra, `alum-group-change-real.spec.ts`, que cierra el curso compartido, las cierra y publica antes (`settleEvaluations`). No cubre la simultaneidad (grupo `Concurrency`) ni el historial de un curso cerrado (Pest).
 
 ## 9. Despliegue de `1.16-a` (API, sin pantallas)
 

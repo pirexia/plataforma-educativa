@@ -361,11 +361,11 @@ test('CA-CURSO-026 RN-CURSO-30: una validación de cierre que falla da 409 con u
     expect(app(TenantContext::class)->runFor($tenant->id, fn () => AcademicYear::query()->firstOrFail()->status->value))->toBe('activo');
 });
 
-test('CA-CURSO-026 RN-CURSO-30: con el registro vacío (estado de 1.10) el cierre se permite', function (): void {
+test('CA-CURSO-026 RN-CURSO-30: sin ninguna validación que falle (solo la de calif, no contratado) el cierre se permite', function (): void {
     [$tenant, $admin] = provisionCoreTenant('cur-026b');
     $year = CursoTestHelpers::year($tenant, '2025-2026', AcademicYearStatus::Activo, '2025-09-01', '2026-06-30');
 
-    expect(app(AcademicYearClosureRegistry::class)->all())->toBe([]);
+    expect(array_map(static fn (AcademicYearClosureCheck $c): string => $c->moduleCode(), app(AcademicYearClosureRegistry::class)->all()))->toBe(['calif']);
 
     test()->actingAs($admin)->postJson(yearsUrl($tenant, "/{$year->public_id}/status"), ['status' => 'cerrado'])->assertOk();
 });
