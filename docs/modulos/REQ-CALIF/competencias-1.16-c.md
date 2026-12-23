@@ -1,8 +1,8 @@
 # REQ-CALIF · Detalle de `1.16-c` (competencias LOMLOE)
 
-> **PROPUESTA** · 2026-12-23. Pendiente de las preguntas abiertas de §13 y de la aprobación del usuario. No se implementa nada antes.
+> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). Sin implementar.
 > Es el «detalle propio» que `OPEN-CALIF-12` exigía (`funcional.md §12.3`). Cubre `REQ-CALIF-001` («evaluación por competencias (LOMLOE) con descriptores») y el soporte de `REQ-ACAD-001` punto 6. De `REQ-CALIF-004` («competencias clave») solo aporta el dato, no el informe. No reabre nada decidido.
-> El texto aplica la **recomendación** de cada pregunta y la cita. **[DERIVADA]** marca lo que no fija ningún requisito ni ADR. Es lectura estática: no se ha ejecutado nada.
+> El texto aplica la opción decidida de cada pregunta y la cita. **[DERIVADA]** marca lo que no fija ningún requisito ni ADR. Es lectura estática: no se ha ejecutado nada.
 
 **Clasificación del paso: crítico** (`ADR-069 §4.2`): crea tablas con RLS, declara permisos y resolutores de ámbito y lee y escribe datos de menores. Revisión: Codex, `security-reviewer`, `db-reviewer`, `doc-precheck` y `doc-reviewer`.
 
@@ -247,18 +247,18 @@ No cabe en tres tramos: **dos entregas**. `-c2` depende de `-c1` T2, no de los t
 |---|---|---|
 | **`1.16-c1`** Catálogo y plantilla | T1 | Tres tablas, modelos, auditoría, vetos y cambio en `acad` |
 | | T2 | *Endpoints* del catálogo, motor de importación con una plantilla **de prueba** y E2E |
-| | T3 | Textos reales: extracción, verificación, traducción y avisos. **Bloqueado por `OPEN-CALIF-38`** |
+| | T3 | Textos reales: extracción, verificación, traducción y avisos. Los cuatro idiomas (`OPEN-CALIF-38` = A), con la lista de textos traducidos para el usuario |
 | **`1.16-c2`** Evaluación | T1 | `competency_results`, permisos, resolutores, `AR-10` y siembra |
 | | T2 | Lectura y escritura, vetos, cierre y concurrencia |
 | | T3 | Visibilidad de familias, E2E y documentación de los cinco ficheros |
 
 **Pantallas**: van con `1.16-d`, que debe ampliarse con dos (catálogo por etapa con importación, y rejilla de competencias). La rejilla es de edición y entra en la misma aprobación que la de notas (`funcional.md §10.2`). `1.16-d` puede no caber entonces en tres tramos: se redimensiona al detallarla. Si se hace antes que `-c`, estas pantallas necesitan entrega propia.
 
-## 13. Preguntas abiertas
+## 13. Preguntas (todas decididas)
 
-La primera opción es la recomendada. Las decide el usuario.
+**Decididas por el usuario el 2026-12-23: opción A en todas.** Se conservan las alternativas como registro.
 
-### Bloquean
+### Bloqueaban
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Bloquea |
 |---|---|---|---|---|
@@ -271,7 +271,7 @@ La primera opción es la recomendada. Las decide el usuario.
 
 **`OPEN-CALIF-41`** (cómo obtener el texto del BOE): **resuelta** el 2026-12-23; el usuario permitió `www.boe.es` en el entorno.
 
-### No bloquean (rige la recomendación mientras no se decida)
+### No bloqueaban
 
 | ID | Pregunta | Recomendación e impacto |
 |---|---|---|
