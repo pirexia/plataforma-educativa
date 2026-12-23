@@ -76,7 +76,7 @@ Errores comunes: `401`; `403` sin permiso; `403 urn:pge:error:module-disabled`; 
 
 ### `DELETE /enrollments/{public_id}`
 - **Permiso**: `matricula.eliminar` · `todos` (anulación, `RN-ALUM-25`)
-- **Errores**: `409 alum.conflict.has_dependents` cuando un consumidor registre veto (ninguno en `1.15-b`). Las solicitudes de cambio de grupo no impiden anular una matrícula; ver `RN-ALUM-47` para el veto sobre grupos.
+- **Errores**: `409 alum.conflict.has_dependents` cuando un consumidor registre veto (ninguno en `1.15-b`). Con `inf` contratado, el alta, la asignación de grupo y la aprobación de un cambio pueden responder `409 inf.conflict.ratio_exceeded` (`REQ-INF/api.md §1.8`). Las solicitudes de cambio de grupo no impiden anular una matrícula; ver `RN-ALUM-47` para el veto sobre grupos.
 
 ## 3. Cambio de grupo (`1.15-c`, `OPEN-ALUM-13` = A)
 

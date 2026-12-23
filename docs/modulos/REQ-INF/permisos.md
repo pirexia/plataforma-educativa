@@ -21,9 +21,9 @@ Acciones solo de `RPERM-003`; ninguna inventada. `resource_label_key = inf.permi
 
 | `code` | `is_special_category` | `applicable_scopes` | *Endpoints* (`api.md`) | Entrega |
 |--------|-----------------------|---------------------|------------------------|---------|
-| `ciclo_infantil.leer` | `false` | `['todos']` | Lecturas de §1 de `api.md` | `-a` |
-| `ciclo_infantil.actualizar` | `false` | `['todos']` | Marca, tramos, reglas, autorizaciones (alta, cambio y baja) | `-a` |
-| `ciclo_infantil.aprobar` | `false` | `['todos']` | Conceder y anular excepciones de ratio | `-a` |
+| `ciclo_infantil.leer` | `false` | `['todos']` | Lecturas de §1 de `api.md` | `-a1` |
+| `ciclo_infantil.actualizar` | `false` | `['todos']` | Marca, tramos, reglas; desde `-a2`, autorizaciones (alta, cambio y baja) | `-a1` |
+| `ciclo_infantil.aprobar` | `false` | `['todos']` | Conceder y anular excepciones de ratio | `-a2` |
 | `agenda_infantil.leer` | `false` | `['todos','grupo','unidad_familiar']` | Día del grupo, parte, histórico | `-b` |
 | `agenda_infantil.crear` | `false` | `['todos','grupo']` | Alta de parte, anotaciones, masivo | `-b` |
 | `agenda_infantil.actualizar` | `false` | `['todos','grupo']` | Cambio de cabecera y de anotaciones, baja de una anotación | `-b` |

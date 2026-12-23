@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * Proceso hijo de `tests/Concurrency/InfConcurrencyTest.php` (REQ-INF, 1.18-a1; CA-INF-009, -017). No es un test: arranca la
+ * aplicación en su propio proceso y conexión, ejecuta UNA operación con el mismo servicio que la API e imprime una línea
+ * JSON.
+ *
+ * Uso: php inf-worker.php <tenantId> <actorPublicId> <operación> <argumento…>
+ *   mark <academicYearPublicId> <levelPublicId>
+ *   delete-level <levelPublicId>
+ *   enroll <studentPublicId> <academicYearPublicId> <coursePublicId> <groupPublicId>
+ */
+
+use App\Models\User;
+use App\Modules\Acad\Application\EducationLevelService;
+use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Inf\Application\InfantCycleLevelService;
+use App\Support\Api\ApiException;
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+[, $tenantId, $actorPublicId, $operation] = $argv;
+$args = array_slice($argv, 4);
+
+foreach ($_ENV as $key => $value) {
+    $_SERVER[$key] = $value;
+}
+
+require __DIR__.'/../../vendor/autoload.php';
+
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+// Escribe de verdad: solo contra la base de test.
+$database = DB::connection()->selectOne('select current_database() as name')->name;
+
+if (! $app->environment('testing') || $database !== 'plataforma_test') {
+    fwrite(STDERR, "inf-worker.php aborta: entorno «{$app->environment()}» y base «{$database}», se esperaba «testing» y «plataforma_test».\n");
+    exit(2);
+}
+
+$result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($actorPublicId, $operation, $args): array {
+    $actor = User::query()->where('public_id', $actorPublicId)->firstOrFail();
+    Auth::setUser($actor);
+
+    try {
+        match ($operation) {
+            'mark' => app(InfantCycleLevelService::class)->create(['academic_year' => $args[0], 'education_level' => $args[1], 'age_cutoff_date' => '2026-12-31'], $actor),
+            'delete-level' => app(EducationLevelService::class)->delete($args[0], $actor),
+            'enroll' => app(EnrollmentService::class)->create($actor, ['student' => $args[0], 'academic_year' => $args[1], 'course' => $args[2], 'group' => $args[3], 'enrolled_on' => '2026-09-10']),
+        };
+
+        return ['outcome' => 'ok'];
+    } catch (ApiException $e) {
+        $first = array_values($e->errors)[0][0]['code'] ?? null;
+
+        return ['outcome' => 'api_error', 'status' => $e->status, 'code' => $first];
+    }
+});
+
+echo json_encode($result), "\n";

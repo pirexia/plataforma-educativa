@@ -4251,3 +4251,125 @@ namespace App\Modules\Calif\Domain\Models{
 	#[\AllowDynamicProperties]
 	class IdeHelperGrade {}
 }
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.1, §5 (1.18-a1, `REQ-INF-001`). Etapa marcada como primer ciclo. ADR-035: `Full`, sin datos
+ * personales. Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $education_level_id
+ * @property \Illuminate\Support\Carbon $age_cutoff_date
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereAgeCutoffDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereEducationLevelId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfantCycleLevel {}
+}
+
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.2, §5 (1.18-a1, `REQ-INF-001`). Tramo de edad de un grupo. ADR-035: `Full`, sin datos personales.
+ *
+ * Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $group_id
+ * @property string $age_band
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereAgeBand($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantGroup withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfantGroup {}
+}
+
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.3, §5 (1.18-a1, `REQ-INF-001`). Regla de ratio por tramo y curso. ADR-035: `Full`, sin datos
+ * personales. Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property string $age_band
+ * @property int $max_students_per_group
+ * @property string $legal_reference
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereAgeBand($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereLegalReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereMaxStudentsPerGroup($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantRatioRule withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfantRatioRule {}
+}

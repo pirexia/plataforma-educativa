@@ -35,6 +35,7 @@ tags:
   - name: Asistencia / Justificación e informes
   - name: Asistencia / Ajustes y alertas
   - name: Calif / Evaluación
+  - name: Inf / Ciclo
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -563,3 +564,18 @@ paths:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1grades"
   /api/v1/grades/{publicId}:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grades~1{publicId}"
+  # REQ-INF (paso 1.18-a1). apps/api/openapi/paths/inf.yaml
+  /api/v1/infant-cycle-levels:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-levels"
+  /api/v1/infant-cycle-levels/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-levels~1{publicId}"
+  /api/v1/infant-groups:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-groups"
+  /api/v1/infant-groups/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-groups~1{publicId}"
+  /api/v1/infant-ratio-rules:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-rules"
+  /api/v1/infant-ratio-rules/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-rules~1{publicId}"
+  /api/v1/infant-ratio-status:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-status"

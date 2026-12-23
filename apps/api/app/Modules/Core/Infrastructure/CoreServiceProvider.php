@@ -28,6 +28,7 @@ use App\Modules\Core\Infrastructure\Console\GrantAlumPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantAsistenciaPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantCalifPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantFamUnitPermissionsCommand;
+use App\Modules\Core\Infrastructure\Console\GrantInfPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantReopenPermissionCommand;
 use App\Modules\Core\Infrastructure\Console\GrantRoleAdministrationCommand;
 use App\Modules\Core\Infrastructure\Console\GrantRolloverPermissionsCommand;
@@ -146,6 +147,7 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
                 GrantAlumPermissionsCommand::class,
                 GrantAsistenciaPermissionsCommand::class,
                 GrantCalifPermissionsCommand::class,
+                GrantInfPermissionsCommand::class,
             ]);
         }
     }

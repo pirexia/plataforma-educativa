@@ -1,0 +1,169 @@
+<?php
+
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\AlumTestHelpers;
+use Tests\Support\InfTestHelpers as Inf;
+
+/**
+ * Concurrencia REAL de REQ-INF (1.18-a1): `CA-INF-009`, dos altas simultáneas a la última plaza (`RN-INF-06`), y
+ * `CA-INF-017`, marcar una etapa como primer ciclo mientras `acad` la borra (`OPEN-INF-28`, `INV-015`). Dos procesos PHP, cada uno con su conexión, y un bloqueo de tabla retenido por el test para
+ * que la carrera sea determinista (mismo método que `CalifConcurrencyTest`).
+ */
+afterEach(function (): void {
+    DB::connection('pgsql_platform')->table('tenants')->delete();
+});
+
+function infPdo(): PDO
+{
+    $cfg = config('database.connections.pgsql_owner');
+
+    return new PDO("pgsql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['database']}", $cfg['username'], $cfg['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+}
+
+/** @return array{process: resource, output: string} */
+function infSpawn(array $s, string $operation, string ...$args): array
+{
+    $output = tempnam(sys_get_temp_dir(), 'inf-');
+    $process = proc_open(
+        [PHP_BINARY, '-d', 'memory_limit=512M', __DIR__.'/inf-worker.php', (string) $s['tenant']->id, $s['admin']->public_id, $operation, ...$args],
+        [0 => ['pipe', 'r'], 1 => ['file', $output, 'w'], 2 => ['file', $output, 'a']],
+        $pipes,
+    );
+    fclose($pipes[0]);
+
+    return ['process' => $process, 'output' => $output];
+}
+
+/** @param  list<array{process: resource, output: string}>  $children */
+function infWaitBlocked(int $count, array $children): void
+{
+    $statement = infPdo()->prepare("select count(*) from pg_locks where not granted and locktype in ('relation', 'transactionid', 'tuple', 'advisory')");
+    $deadline = microtime(true) + 60;
+
+    while (true) {
+        $statement->execute();
+
+        if ((int) $statement->fetchColumn() === $count) {
+            return;
+        }
+
+        foreach ($children as $child) {
+            if (! proc_get_status($child['process'])['running']) {
+                throw new RuntimeException('Un proceso hijo terminó antes de bloquearse: '.file_get_contents($child['output']));
+            }
+        }
+
+        if (microtime(true) > $deadline) {
+            throw new RuntimeException("No hay {$count} sesiones bloqueadas tras 60 s.");
+        }
+
+        usleep(20_000);
+    }
+}
+
+/**
+ * @param  array{process: resource, output: string}  $child
+ * @return array<string, mixed>
+ */
+function infCollect(array $child): array
+{
+    $deadline = microtime(true) + 60;
+
+    while (proc_get_status($child['process'])['running']) {
+        if (microtime(true) > $deadline) {
+            proc_terminate($child['process'], 9);
+            throw new RuntimeException('El proceso hijo no terminó en 60 s.');
+        }
+
+        usleep(20_000);
+    }
+
+    proc_close($child['process']);
+    $raw = trim((string) file_get_contents($child['output']));
+    @unlink($child['output']);
+    $lines = explode("\n", $raw);
+    $decoded = json_decode((string) end($lines), true);
+
+    expect($decoded)->toBeArray("Salida inesperada del proceso hijo: {$raw}");
+
+    return $decoded;
+}
+
+function infLive(array $s, string $table, string $publicId): bool
+{
+    return app(TenantContext::class)->runFor($s['tenant']->id, fn (): bool => DB::table($table)->where('public_id', $publicId)->whereNull('deleted_at')->exists());
+}
+
+test('CA-INF-017: si la marca llega primero, se crea y el borrado de la etapa recibe 409', function (): void {
+    $s = Inf::world('inf-conc-mark');
+    $level = $s['levels']['INF2'];
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // Deja leer pero no insertar: la marca se para ya con la etapa bloqueada `FOR SHARE`.
+    $holder->exec('lock table infant_cycle_levels in share row exclusive mode');
+    $children = [infSpawn($s, 'mark', $s['year']->public_id, $level)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'delete-level', $level);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'acad.conflict.has_dependents'])
+        ->and(infLive($s, 'education_levels', $level))->toBeTrue();
+});
+
+test('CA-INF-017: si el borrado gana, la marca recibe 422 y no queda marcada una etapa borrada', function (): void {
+    $s = Inf::world('inf-conc-delete');
+    $level = $s['levels']['INF2'];
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // El borrado se para en la consulta del veto, ya con la etapa bloqueada `FOR UPDATE`.
+    $holder->exec('lock table infant_cycle_levels in access exclusive mode');
+    $children = [infSpawn($s, 'delete-level', $level)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'mark', $s['year']->public_id, $level);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 422, 'code' => 'inf.validation.education_level_not_found'])
+        ->and(infLive($s, 'education_levels', $level))->toBeFalse();
+});
+
+test('CA-INF-009: de dos altas simultáneas a la última plaza, una entra y la otra recibe 409', function (): void {
+    $s = Inf::world('inf-conc-ratio');
+    Inf::mark($s);
+    Inf::band($s, $s['groupA']);
+    Inf::rule($s, 1);
+    $students = array_map(
+        fn (string $name): string => AlumTestHelpers::student($s['tenant'], $s['admin'], ['given_name' => 'Alumno', 'family_name_1' => $name, 'birth_date' => '2025-03-01'])['public_id'],
+        ['Uno', 'Dos'],
+    );
+    $args = [$s['year']->public_id, $s['course'], $s['groupA']];
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // Deja contar matrículas pero no insertarlas: la primera alta se para con la plaza ya contada.
+    $holder->exec('lock table enrollments in share row exclusive mode');
+    $children = [infSpawn($s, 'enroll', $students[0], ...$args)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'enroll', $students[1], ...$args);
+        // La segunda espera el bloqueo por grupo; sin él contaría cero y se pararía en la inserción, y entrarían las dos.
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.ratio_exceeded']);
+});
