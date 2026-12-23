@@ -77,7 +77,7 @@ final class InfantRatioStatus
         $today = $this->ratio->today();
         $total = $this->ratio->occupancy($group->id, $today);
         $openExceptions = $this->ratio->openGrants($group->id)->count();
-        $capacity = $max === null ? null : $max + $openExceptions + $this->ratio->consumedPlaces($group->id, $today);
+        $capacity = $max === null ? null : $this->ratio->capacity($max, $openExceptions, $group->id, $today);
 
         return [
             'group' => ['public_id' => $group->publicId, 'code' => $group->code, 'name' => $group->name],

@@ -62,7 +62,7 @@ final class InfantRatioEnrollmentVeto implements EnrollmentVeto
 
         $today = $ratio->today();
         $occupancy = $ratio->occupancy($groupId, $today);
-        $capacity = $max + $ratio->openGrants($groupId)->count() + $ratio->consumedPlaces($groupId, $today);
+        $capacity = $ratio->capacity($max, $ratio->openGrants($groupId)->count(), $groupId, $today);
 
         if ($occupancy < $capacity) {
             return null;

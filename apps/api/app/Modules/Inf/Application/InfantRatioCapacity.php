@@ -77,6 +77,12 @@ final class InfantRatioCapacity
             ->orderBy('id');
     }
 
+    /** Aforo: máximo de la regla + concesiones vigentes + consumidas por matrículas que ocupan plaza en `$date`. */
+    public function capacity(int $maximum, int $openExceptions, int $groupId, CarbonImmutable $date): int
+    {
+        return $maximum + $openExceptions + $this->consumedPlaces($groupId, $date);
+    }
+
     /**
      * Plazas de excepción consumidas por matrículas que ocupan plaza en el grupo en `$date`.
      */

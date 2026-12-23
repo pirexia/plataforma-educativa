@@ -38,6 +38,6 @@ return [
         'validity_range_invalid' => 'Das Enddatum darf nicht vor dem Anfangsdatum liegen.',
         'state_invalid' => 'Der Status ist ungültig.',
         'justification_required' => 'Eine Begründung ist erforderlich.',
-        'group_not_banded' => 'Die Gruppe hat keine Altersstufe.',
+        'group_not_banded' => 'Die Gruppe hat keine Altersgruppe.',
     ],
 ];
