@@ -571,3 +571,9 @@ El texto se muestra a las familias como texto plano (sin formato ni enlaces). Un
 ## Familias: revocar y levantar el acceso de un tutor
 
 En la ficha de una unidad familiar (**Familias**, `/familias`), el Administrador de Centro es el único rol que trae por defecto los permisos de **revocar** y **levantar la revocación** de un vínculo tutor ↔ alumno (`REQ-FAM-UNIT-002`), porque tienen consecuencias legales; puede delegarlos en un rol propio. **«Revocar»** pide confirmación, registra el motivo **«Resolución judicial»** (no se guarda el detalle de la resolución) y retira al tutor el acceso a ese alumno de inmediato, sin tocar el resto de la unidad. **Si ese tutor había firmado una autorización de salida autónoma del alumno, también queda retirada en ese momento, y levantar la revocación después no la devuelve:** hay que registrar una autorización nueva (lo mismo ocurre si se le quita la representación legal o se da de baja el vínculo). La fila revocada se distingue por el texto **«Revocado»**, no solo por un color. El resto del trabajo con familias (altas, vínculos, consentimientos de imagen) lo describe el manual de la Secretaría (`docs/manual-usuario/secretaria.md`).
+
+## Avisos del centro
+
+**Avisos del centro** (`/administracion/avisos`): nombre visible del remitente de los correos (si se deja vacío, el del centro), dirección de respuesta y valores por defecto de correo y notificación push para quien no haya elegido sus preferencias. Cambiar un valor por defecto no afecta a quien ya eligió el suyo.
+
+**Entregas de avisos** (`/administracion/avisos/entregas`): estado de cada envío por canal y, si no salió, el motivo (por ejemplo, «preferencia»). Se filtra por fecha, estado, canal y destinatario. La dirección de destino se muestra enmascarada y no se ve el texto del aviso. Ambas pantallas las ven el Administrador de Centro y Dirección; la campana (`/avisos`) la tiene cualquier usuario.
