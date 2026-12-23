@@ -379,7 +379,7 @@ Pest en `apps/api/tests/Feature/Alum/` (concurrencia en `tests/Concurrency/`), V
 - **CA-ALUM-016** *(`1.15-b`)* — `grupo` sobre **matrícula**: un docente de G1 que filtra por G2 recibe lista vacía; el detalle de una matrícula de G2 es `404` (`RN-ALUM-60`).
 - **CA-ALUM-017** *(`1.15-b`)* — `TeachingMembership::groupIdsFor()` devuelve solo grupos con asignación o tutoría **vivas** del curso pedido, en una consulta (`REQ-ACAD §18.7`).
 - **CA-ALUM-018b** *(`1.15-b`)* — Aislamiento entre tenants de matrículas y exportaciones.
-- **CA-ALUM-004** *(`1.15-b`)* — *Dado* un alumno con una matrícula activa, *cuando* se da de baja, *entonces* `409 alum.conflict.has_active_enrollments`; con la matrícula en `baja`, `204` (`RN-ALUM-05` completa).
+- **CA-ALUM-004** *(`1.15-b`)* — *Dado* un alumno con una matrícula activa, *cuando* se da de baja, *entonces* `409 alum.conflict.has_active_enrollments`; con la matrícula en `baja` con fecha no posterior a hoy, `204` (`RN-ALUM-05` completa).
 
 ### 11.3 Matrícula (`1.15-b`)
 

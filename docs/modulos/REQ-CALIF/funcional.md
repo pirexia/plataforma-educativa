@@ -587,7 +587,7 @@ Contraste de lo aprobado el 2026-11-14 con el código tras `1.13` y `1.16-a`. **
 | V9 | `CalifDecimal::format` **trunca** y `CalifErrors::conflict` no admite `params` | La media necesita su propio redondeo (P5); `missing_grades` necesita ampliar `CalifErrors` |
 | V10 | `evaluacion.leer` admite `clase` desde el 2026-12-22, pero `api.md §3` da `transitions` solo a `todos` y `grupo` | Se admite también `clase` (P9) |
 | V11 | `GET /students/{public_id}/academic-record` recibe el identificador de la **ficha del alumno**, y ninguna interfaz de `Alum\Domain` lo traduce | Decisión nueva: `OPEN-CALIF-31` (§14.6). Solo afecta a T3 |
-| V12 | `calif:grant-permissions` concede todo lo que falte de sus listas | Al reejecutarlo, un centro que hubiera **retirado** a un rol predefinido un permiso de `1.16-a` lo recuperaría. Sin centros reales no tiene efecto hoy; se avisa en `operacion.md §10` |
+| V12 | `calif:grant-permissions` concede todo lo que falte de sus listas | **Resuelta el 2026-12-23 (issue #980)**: un permiso que el centro retiró no se repone |
 
 **Consecuencia de lo ya aprobado que conviene conocer**: no hay forma de borrar una evaluación de grupo. Una abierta por error tendrá que cerrarse (con `confirm_missing`) y publicarse para poder cerrar el curso académico (`RN-CALIF-28`).
 
