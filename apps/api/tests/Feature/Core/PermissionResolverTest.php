@@ -5,6 +5,7 @@ use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Authorization\PermissionResolver;
+use App\Support\Modules\ModuleAvailability;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
 
@@ -57,4 +58,21 @@ test('deny sobre el mismo código de permiso gana a allow, incluso de roles dist
     $user->roles()->attach([$allowRole->id, $denyRole->id]);
 
     expect(app(PermissionResolver::class)->can($user, 'usuario.leer'))->toBeFalse();
+});
+
+// #911, INV-002: el resolutor va por (recurso, ámbito); un ámbito sembrado a mano en una acción que no lo declara es inerte.
+test('#911: un ámbito que el permiso no declara no concede aunque el recurso tenga resolutor', function (): void {
+    syncRegistryOnce();
+    app()->instance(ModuleAvailability::class, Mockery::mock(ModuleAvailability::class, ['isEnabled' => true]));
+    $user = User::factory()->for(Person::factory())->create();
+    $role = Role::create(['code' => 'ambito_raro', 'name' => 'Ámbito no aplicable', 'is_system' => false]);
+    PermissionRole::create(['role_id' => $role->id, 'permission_code' => 'familia.leer', 'effect' => 'allow', 'scope' => 'unidad_familiar']);
+    PermissionRole::create(['role_id' => $role->id, 'permission_code' => 'familia.actualizar', 'effect' => 'allow', 'scope' => 'unidad_familiar']);
+    $user->roles()->attach($role->id);
+
+    $resolver = app(PermissionResolver::class);
+
+    expect($resolver->can($user, 'familia.leer'))->toBeTrue()
+        ->and($resolver->can($user, 'familia.actualizar'))->toBeFalse()
+        ->and($resolver->decide($user, 'familia.actualizar')->sources[0]->inertReason)->toBe('inerte_sin_resolutor');
 });

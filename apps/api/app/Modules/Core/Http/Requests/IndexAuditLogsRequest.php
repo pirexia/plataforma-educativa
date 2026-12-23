@@ -32,8 +32,8 @@ class IndexAuditLogsRequest extends ApiFormRequest
     {
         return [
             // ADR-038 §5.2: rango con sufijo `_from`/`_to` (issue #266).
-            'occurred_at_from' => ['sometimes', 'date'],
-            'occurred_at_to' => ['sometimes', 'date'],
+            'occurred_at_from' => ['sometimes', 'date', 'after_or_equal:1970-01-01'],
+            'occurred_at_to' => ['sometimes', 'date', 'after_or_equal:1970-01-01'],
             'actor_id' => ['sometimes', 'string', 'ulid'],
             // ADR-039 §4.1: 'anonymous' se añade al vocabulario para
             // password_reset_requested (petición sin sesión, OPEN-AUTH-12).

@@ -203,7 +203,8 @@ class FeatureFlagsController extends Controller
         foreach ($rawRules as $rule) {
             $scope = $rule['scope_type'];
 
-            if (($scope === 'percentage') !== isset($rule['percentage']) || ($scope === 'role') !== isset($rule['role_code'])) {
+            if (($scope === 'percentage') !== isset($rule['percentage']) || ($scope === 'role') !== isset($rule['role_code'])
+                || ($scope === 'tenant') !== isset($rule['tenant_public_id'])) {
                 throw ApiException::validation(['rules' => [[
                     'code' => 'bo.flag.invalid_rule',
                     'message' => __('bo.flag.invalid_rule'),

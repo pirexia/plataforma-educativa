@@ -801,7 +801,7 @@ Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltipl
 
 | Listado | Filtros | Orden admitido |
 |---|---|---|
-| `GET /tenants` | `status`, `module_code`, `autonomous_community`, `q` (nombre y `slug`), y **dos que añade `1.6b`**: `grace_expired` (booleano, `tenants.grace_period_expired_at IS NOT NULL`) y `provisioning` (∈ `en_curso`, `fallido`) | `name`, `-name`, `created_at`, `-created_at`, `status` |
+| `GET /tenants` | `status`, `module_code`, `q` (nombre y `slug`; `autonomous_community` sin implementar, #1030), y **dos que añade `1.6b`**: `grace_expired` (booleano, `tenants.grace_period_expired_at IS NOT NULL`) y `provisioning` (∈ `en_curso`, `fallido`) | `name`, `-name`, `created_at`, `-created_at`, `status`, `-status` (por omisión `-created_at`; `per_page` 25, máximo 100) |
 | `GET /admins` | `status`, `q` | Fijo: `-created_at` (`role` y `sort` sin implementar, #1030) |
 | `GET /admin-action-logs` | `action`, `actor_platform_admin_id`, `affected_tenant_id`, `occurred_at_from`, `occurred_at_to` | Fijo: `-occurred_at` |
 | `GET /dual-authorizations` | `status`, `action`, `requested_by` | `-requested_at`, `expires_at` |
@@ -813,7 +813,7 @@ Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltipl
 
 **`plan`, `student_count` y `regime` no son filtros de `GET /tenants`** (`funcional.md §1.3`): no existe el dato. Añadirlos cuando exista es un cambio compatible (`ADR-038 §7.2`).
 
-`autonomous_community` se lee de la configuración del centro que fija `REQ-CORE`; **no se duplica una columna en `tenants`** para poder filtrar. Si el `JOIN` resultara caro con doscientos centros —que no lo será—, la solución es un índice, no desnormalizar.
+`autonomous_community` **no está implementado** (hoy se ignora, #1030). Cuando se implemente, se lee de la configuración del centro que fija `REQ-CORE`; **no se duplica una columna en `tenants`** para poder filtrar. Si el `JOIN` resultara caro con doscientos centros —que no lo será—, la solución es un índice, no desnormalizar.
 
 ---
 

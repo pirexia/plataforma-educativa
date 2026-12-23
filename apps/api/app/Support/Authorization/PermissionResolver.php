@@ -182,7 +182,11 @@ final class PermissionResolver
             return [true, 'inerte_datos_especiales'];
         }
 
-        if ($scope !== Scope::Todos && (! $scope instanceof Scope || ! $this->scopeResolvers->has($permission->resource, $scope))) {
+        // El registro de resolutores va por (recurso, ámbito): que las lecturas tengan resolutor no hace válido ese ámbito en
+        // una escritura. Sin declararlo el permiso, el ámbito es inerte (#911, INV-002).
+        if ($scope !== Scope::Todos && (! $scope instanceof Scope
+            || ! in_array($scope, $permission->applicableScopes(), true)
+            || ! $this->scopeResolvers->has($permission->resource, $scope))) {
             return [true, 'inerte_sin_resolutor'];
         }
 
