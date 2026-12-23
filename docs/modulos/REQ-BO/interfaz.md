@@ -168,7 +168,7 @@ En producción la SPA y la API comparten *host* (`connect-src 'self'` basta). En
 
 ## 3. Partición en entregas
 
-Cada entrega ≤ 3 tramos de `implementer` (`CLAUDE.md §2` punto 6), con su E2E real, su revisión y su cierre.
+Cada entrega ≤ 3 tramos de `implementer` (skill `ahorro-de-cuota`, punto 7), con su E2E real, su revisión y su cierre.
 
 | Entrega | Contenido | Tramos estimados |
 |---|---|---|
