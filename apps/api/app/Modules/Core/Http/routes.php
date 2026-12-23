@@ -9,6 +9,7 @@
 // Se va ampliando subpaso a subpaso conforme se implementan los
 // controladores (ver docs/modulos/REQ-CORE/api.md).
 
+use App\Http\Middleware\RequireAuthenticatedUser;
 use App\Modules\Core\Http\Controllers\AuditLogsController;
 use App\Modules\Core\Http\Controllers\DataExportsController;
 use App\Modules\Core\Http\Controllers\EffectivePermissionsController;
@@ -16,6 +17,7 @@ use App\Modules\Core\Http\Controllers\FeatureFlagsController;
 use App\Modules\Core\Http\Controllers\InvitationsController;
 use App\Modules\Core\Http\Controllers\MeController;
 use App\Modules\Core\Http\Controllers\ModulesController;
+use App\Modules\Core\Http\Controllers\MyNotificationsController;
 use App\Modules\Core\Http\Controllers\PermissionsController;
 use App\Modules\Core\Http\Controllers\PlatformActionsController;
 use App\Modules\Core\Http\Controllers\RolesController;
@@ -60,6 +62,17 @@ Route::delete('/tenant/settings/assets/{kind}', [TenantSettingsAssetsController:
 // (funcional.md §4.9, permisos.md §5) — sin middleware `permission`.
 Route::get('/me', [MeController::class, 'show'])->name('core.me.show');
 Route::patch('/me', [MeController::class, 'update'])->name('core.me.update');
+
+// REQ-CORE-007 (1.19a-1), REQ-COM api.md §1.1: avisos propios, autoservicio
+// por identidad (permisos.md §1, OPEN-COM-04), sin `permission` ni
+// `module-enabled` (core es esencial). El nombre de la ruta de `unread-count`
+// lo usa EnforceSessionIdleTimeout (RN-COM-18): no renombrar sin cambiarlo.
+Route::middleware(RequireAuthenticatedUser::class)->group(function (): void {
+    Route::get('/me/notifications', [MyNotificationsController::class, 'index'])->name('core.me.notifications.index');
+    Route::get('/me/notifications/unread-count', [MyNotificationsController::class, 'unreadCount'])->name('core.me.notifications.unread-count');
+    Route::post('/me/notifications/read-all', [MyNotificationsController::class, 'readAll'])->name('core.me.notifications.read-all');
+    Route::post('/me/notifications/{publicId}/read', [MyNotificationsController::class, 'read'])->name('core.me.notifications.read');
+});
 
 // api.md §2.14 (REQ-BO-005, sub-paso 1.6e): el dato es de REQ-BO —
 // funcional.md §5.11 — pero la ruta vive aquí, mismo criterio que

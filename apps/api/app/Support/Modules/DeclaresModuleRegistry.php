@@ -28,7 +28,11 @@ interface DeclaresModuleRegistry
      * `module_code` de cada *flag* es siempre el del propio módulo que lo
      * declara (`null` sólo para `core`) — nunca una referencia cruzada.
      *
-     * @return array{code: string, name_key: string, phase: string, depends_on?: list<string>, essential?: bool, feature_flags?: list<array{key: string, name_key: string, description_key: string, rollout_unit?: string}>}
+     * `notification_types` (`REQ-CORE-007`, `ADR-079 §4.1.2`): opcional, por
+     * omisión `[]`. Tipos de aviso del módulo; no se persisten. Forma y reglas
+     * en `Core\Domain\NotificationTypeDescriptor`.
+     *
+     * @return array{code: string, name_key: string, phase: string, depends_on?: list<string>, essential?: bool, feature_flags?: list<array{key: string, name_key: string, description_key: string, rollout_unit?: string}>, notification_types?: list<array{code: string, category: string, priority: string, channels: list<string>, link: bool, params?: list<array{name: string, student?: bool, special_category?: bool}>, subject_params?: list<string>, minimum_content?: list<string>}>}
      */
     public function moduleDescriptor(): array;
 

@@ -22,6 +22,39 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Retención de avisos (REQ-CORE-007, OPEN-079-09)
+    |--------------------------------------------------------------------------
+    | Avisos y entregas se purgan a los 12 meses, por lotes. Decidido; sin
+    | variable de entorno a propósito.
+    */
+    'notification_retention_months' => 12,
+    'notification_purge_batch_size' => 1000,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cortacircuitos de envío de avisos (ADR-079 §4.8.5)
+    |--------------------------------------------------------------------------
+    | Fallos del proveedor que abren el circuito, por centro y en total; la
+    | cuenta caduca a los `window_seconds` sin fallos.
+    */
+    'notification_breaker' => [
+        'tenant_threshold' => 5,
+        'global_threshold' => 10,
+        'window_seconds' => 300,
+        'open_seconds' => 60,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Límite del sondeo de avisos no leídos (REQ-CORE-007)
+    |--------------------------------------------------------------------------
+    | Por centro y usuario. La SPA sondea una vez por minuto y por pestaña
+    | visible: 60 por minuto deja margen para varias pestañas y para el foco.
+    */
+    'notification_unread_rate_limit' => ['attempts' => 60, 'decay_seconds' => 60],
+
+    /*
+    |--------------------------------------------------------------------------
     | Importación masiva de usuarios
     |--------------------------------------------------------------------------
     */

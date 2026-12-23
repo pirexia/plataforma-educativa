@@ -300,6 +300,15 @@ final class TenantLifecycleService
         return $target;
     }
 
+    private function currentClosingEvent(int $tenantId): ?string
+    {
+        return TenantLifecycleEvent::query()
+            ->where('affected_tenant_id', $tenantId)
+            ->where('to_status', TenantStatus::EnBaja->value)
+            ->orderByDesc('id')
+            ->value('public_id');
+    }
+
     /**
      * `RN-BO-18`, §5.5.2 (los cuatro cerrojos): la confirmación por
      * nombre exacto (literal, `RN-BO-57`) y la creación de la solicitud
@@ -312,7 +321,9 @@ final class TenantLifecycleService
             throw BoValidationError::forField('confirmation_name', 'bo.tenant.name_mismatch');
         }
 
-        $payload = ['tenant_public_id' => $tenant->public_id];
+        // Issue #974: la solicitud queda atada a la baja que la motivó.
+        $closing = $this->currentClosingEvent($tenant->id);
+        $payload = ['tenant_public_id' => $tenant->public_id] + ($closing === null ? [] : ['closing_event' => $closing]);
         $fingerprint = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
 
         return DB::connection('pgsql_platform')->transaction(function () use ($tenant, $reason, $payload, $fingerprint, $actor): DualAuthorization {
@@ -371,6 +382,13 @@ final class TenantLifecycleService
                 'El tenant ya no está en condiciones de ser eliminado: los parámetros congelados de la '.
                 'solicitud ya no son válidos (RN-BO-20).'
             );
+        }
+
+        // Issue #974: un rescate seguido de otra baja deja sin efecto la solicitud antigua (`RN-BO-20`).
+        $closing = $authorization->payload['closing_event'] ?? null;
+
+        if ($closing !== null && $closing !== $this->currentClosingEvent($tenant->id)) {
+            throw new RuntimeException('El tenant ha vuelto a darse de baja después de la solicitud (RN-BO-20).');
         }
 
         $tenant->forceFill(['status' => TenantStatus::Eliminado])->save();

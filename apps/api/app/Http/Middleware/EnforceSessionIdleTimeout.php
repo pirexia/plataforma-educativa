@@ -24,9 +24,15 @@ use Symfony\Component\HttpFoundation\Response;
  * Posición 7 de la cadena (api.md §8), después de `VerifySessionTenant`:
  * no tiene sentido refrescar la actividad de una sesión que se va a
  * invalidar por tenant equivocado.
+ *
+ * `RN-COM-18` (REQ-CORE-007): el sondeo de avisos no leídos comprueba la
+ * caducidad pero no refresca la marca; con sondeo cada minuto la sesión no
+ * caducaría nunca. Es la única ruta exceptuada, por nombre.
  */
 class EnforceSessionIdleTimeout
 {
+    private const PASSIVE_ROUTE = 'core.me.notifications.unread-count';
+
     public function __construct(
         private readonly TenantSettingsReader $settings,
         private readonly AuditRecorder $auditRecorder,
@@ -59,7 +65,9 @@ class EnforceSessionIdleTimeout
             throw ApiException::unauthenticated();
         }
 
-        $request->session()->put('pge_last_activity_at', now()->timestamp);
+        if ($request->route()?->getName() !== self::PASSIVE_ROUTE) {
+            $request->session()->put('pge_last_activity_at', now()->timestamp);
+        }
 
         return $next($request);
     }
