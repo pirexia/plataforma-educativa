@@ -5,6 +5,7 @@ namespace App\Modules\Backoffice\Domain\Models;
 use App\Modules\Backoffice\Domain\PlatformAdminSessionEndReason;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 /**
  * ADR-047 §5.1, datos.md §2.7. Dato de negocio: qué sesiones de
@@ -56,8 +57,16 @@ class PlatformAdminSession extends Model
         return $this->ended_at === null;
     }
 
+    /**
+     * Cierra la fila de negocio y destruye la sesión HTTP: sin lo segundo la
+     * cookie seguiría valiendo hasta caducar por inactividad (issue #969).
+     */
     public function close(PlatformAdminSessionEndReason $reason): void
     {
+        if ($this->session_id !== null) {
+            DB::connection('pgsql_platform')->table('platform_sessions')->where('id', $this->session_id)->delete();
+        }
+
         $this->forceFill([
             'session_id' => null,
             'ended_at' => now(),
