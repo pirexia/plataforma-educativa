@@ -169,3 +169,27 @@ test('CA-CALIF-028 RN-CALIF-33: dos PUT simultáneos de la misma clase responden
             ->and(DB::table('audit_logs')->where('auditable_type', 'grade')->where('event', 'updated')->count())->toBe(2);
     });
 });
+
+test('RN-CALIF-29 RN-CALIF-30 (#975, #976): anular la matrícula o retirar la asignatura mientras se guardan notas espera y queda vetado', function (string $operation): void {
+    $s = Calif::world('calif-conc-veto');
+    $enrollment = Calif::as($s, fn (): string => app(EnrollmentRoster::class)->entriesByIds($s['enrollments'])[$s['enrollments'][0]]->publicId);
+    $group = Calif::as($s, fn (): string => DB::table('groups')->where('id', $s['evaluations']['A']->group_id)->value('public_id'));
+
+    // Con la tabla retenida, el PUT se queda a punto de insertar y con sus bloqueos ya tomados.
+    $holder = califPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table grades in share row exclusive mode');
+
+    $put = califSpawn($s, 'put-grades', $s['evaluations']['A']->public_id, $s['api']['subject'], '6', $enrollment);
+
+    try {
+        califWaitBlocked(1, [$put]);
+        $other = califSpawn($s, $operation, $operation === 'annul-enrollment' ? $enrollment : $group);
+        califWaitBlocked(2, [$put, $other]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(califCollect($put))->toBe(['outcome' => 'ok'])
+        ->and(califCollect($other))->toMatchArray(['outcome' => 'api_error', 'status' => 409]);
+})->with(['annul-enrollment', 'remove-subjects']);
