@@ -143,12 +143,14 @@ final class PlatformAdminManagementService
     {
         $this->guardSelfModification($actor, $admin);
 
-        $admin->mfaFactors()->delete();
-        $admin->forceFill(['mfa_enrolled_at' => null])->save();
+        DB::connection('pgsql_platform')->transaction(function () use ($admin): void {
+            $admin->mfaFactors()->delete();
+            $admin->forceFill(['mfa_enrolled_at' => null])->save();
 
-        $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::MfaRestablecido);
+            $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::MfaRestablecido);
 
-        $this->recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id);
+            $this->recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id);
+        });
     }
 
     private function guardSelfModification(PlatformAdmin $actor, PlatformAdmin $admin): void

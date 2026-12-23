@@ -42,6 +42,14 @@ class PlatformSessionController extends Controller
             // /mfa/*, donde da de alta su factor.
             $request->session()->regenerate();
             Auth::guard('platform')->login($admin);
+            // Issues #969 y #972: sin fila, esta sesión no se podría revocar
+            // tras dar de alta el factor.
+            $this->authentication->registerSession(
+                $admin,
+                $request->session()->getId(),
+                $request->ip(),
+                $request->userAgent(),
+            );
 
             return response()->json(['mfa_required' => false, 'mfa_enrollment_required' => true]);
         }

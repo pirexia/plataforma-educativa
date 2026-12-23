@@ -96,3 +96,32 @@ test('REQ-BO-007 (#970, RN-BO-11): se puede degradar y eliminar a otro superadmi
 
     expect(PlatformAdmin::query()->find($removed->id))->toBeNull();
 });
+
+test('REQ-BO-007 (#969, #972): la sesión del primer alta de MFA queda registrada y el restablecimiento la cierra', function (): void {
+    [$actor, $actorSecret] = boCreateEnrolledAdmin();
+    [$target] = boCreateEnrolledAdmin('soporte');
+    $target->mfaFactors()->delete();
+    $target->forceFill(['mfa_enrolled_at' => null])->save();
+
+    resetSessionState();
+    $login = $this->postJson("{$this->base}/auth/session", ['email' => $target->email, 'password' => 'contraseña-larga-de-prueba'])
+        ->assertOk()->assertJson(['mfa_enrollment_required' => true]);
+    $cookie = sessionCookieValue($login);
+
+    $factor = withSessionCookie($cookie)->postJson("{$this->base}/mfa/factors")->assertCreated();
+    parse_str((string) parse_url($factor->json('otpauth_uri'), PHP_URL_QUERY), $uri);
+    $confirmed = withSessionCookie($cookie)->postJson(
+        "{$this->base}/mfa/factors/{$factor->json('public_id')}/confirm",
+        ['code' => (new Google2FA)->getCurrentOtp($uri['secret'])],
+    )->assertOk();
+    $full = sessionCookieValue($confirmed);
+
+    // El identificador anterior ya no vale y el nuevo tiene acceso completo.
+    withSessionCookie($cookie)->getJson("{$this->base}/me")->assertStatus(401);
+    withSessionCookie($full)->getJson("{$this->base}/me")->assertOk();
+
+    $this->actingAs($actor, 'platform');
+    boSensitiveClient($actor, $actorSecret)->deleteJson("{$this->base}/admins/{$target->public_id}/mfa")->assertSuccessful();
+
+    withSessionCookie($full)->getJson("{$this->base}/me")->assertStatus(401);
+});
