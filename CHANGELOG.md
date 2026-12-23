@@ -6,6 +6,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · `deps`: alertas de Dependabot en `apps/web` y `apps/backoffice`
+
+- `override` de `css-select` a 7.0.0 (arrastra `domutils` 4.1.2 y `css-what` 8.1.0; solo desarrollo, vía el CLI de `shadcn-vue`; retirarlo cuando `vue-metamorph` use `node-html-parser` 9). `hono` y `postcss-selector-parser` actualizados.
+
 ## 2026-12-22 · `fix(api)`: límites de frecuencia, filtro de auditoría y pendientes de REQ-AUTH (#158, #89, #490, #318, #117, #296, #470)
 
 - La guarda SSRF en cada redirección tiene test (`CA-AUTH-320`, `CA-AUTH-263`); el transporte de `SsrfSafeFetcher` es sustituible solo para probarlo (#158).
