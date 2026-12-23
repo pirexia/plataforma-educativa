@@ -152,7 +152,7 @@ paths:
       summary: Borra (lógico) una etapa
       description: >
         Permiso `estructura_academica.eliminar`. Solo sin cursos de etapa vivos ni períodos lectivos vivos: en otro caso
-        `409 acad.conflict.has_dependents`, con `courses` y/o `academic_periods` en `params.dependents` (`RN-ACAD-20`, `RN-ACAD-61`), y los vetos de otros módulos (`evaluation_periods`, `grading_scale_assignments`, `RN-CALIF-38`).
+        `409 acad.conflict.has_dependents`, con `courses` y/o `academic_periods` en `params.dependents` (`RN-ACAD-20`, `RN-ACAD-61`), y los vetos de otros módulos (`evaluation_periods`, `grading_scale_assignments`, `RN-CALIF-38`; con `inf`, `infant_cycle_levels`).
       tags: ['Acad / Estructura académica']
       security: [{ SessionCookie: [] }]
       responses:
@@ -444,7 +444,7 @@ paths:
       operationId: deleteGroup
       summary: Borra (lógico) un grupo
       description: >
-        Permiso `estructura_academica.eliminar`. Solo sin subgrupos ni asignaturas asignadas vivos (`409 has_dependents`) y sin vetos de otros módulos (con `calif`, `group_evaluations`, `RN-CALIF-29`).
+        Permiso `estructura_academica.eliminar`. Solo sin subgrupos ni asignaturas asignadas vivos (`409 has_dependents`) y sin vetos de otros módulos (con `calif`, `group_evaluations`, `RN-CALIF-29`; con `inf`, `infant_groups`).
       tags: ['Acad / Estructura académica']
       security: [{ SessionCookie: [] }]
       responses:

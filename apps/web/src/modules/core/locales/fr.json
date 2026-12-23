@@ -423,7 +423,10 @@
         "group_tutor": "Professeur principal",
         "timetable_frame": "Grille horaire",
         "time_slot": "Créneau horaire",
-        "facility_booking": "Réservation d’espace"
+        "facility_booking": "Réservation d’espace",
+        "infant_cycle_level": "Premier cycle de la petite enfance",
+        "infant_group": "Groupe de la petite enfance",
+        "infant_ratio_rule": "Taux d’encadrement maximal"
       },
       "module": {
         "core": "Établissement et utilisateurs",
@@ -434,7 +437,8 @@
         "calif": "Notes",
         "curso": "Année scolaire",
         "fam_unit": "Familles",
-        "prl": "Sécurité et mouvements"
+        "prl": "Sécurité et mouvements",
+        "inf": "Petite enfance 0-3"
       },
       "changes": {
         "title": "Modifications de l’entrée",

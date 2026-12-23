@@ -10,4 +10,5 @@ return [
     'alum' => 'Students and enrollment',
     'asistencia' => 'Attendance',
     'calif' => 'Grades and assessment',
+    'inf' => 'Early childhood education (0-3)',
 ];

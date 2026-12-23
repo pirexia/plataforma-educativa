@@ -464,7 +464,7 @@ Ni emite ni consume en `1.11` ni en `1.11d`.
 
 ### 7.5 `EducationLevelDirectory` (**construida** en `1.14c-a`)
 
-`Acad\Domain\EducationLevelDirectory::findManyById(list<int> $ids): array<int, EducationLevelSummary>` (id interno => `id`, `publicId`, `academicYearId`, `stage`, `regime`). Solo filas vivas del centro actual (`INV-001`): un id inexistente, borrado o de otro centro no aparece. Una consulta, memoizada por petición; sin efectos. Implementación: `Acad\Infrastructure\EloquentEducationLevelDirectory`. Primer consumidor: `alum` (puerto de etapa de `fam_unit`, salida autónoma, `REQ-PRL/funcional.md`, «Paso `1.14c`»); `REQ-INF` (`1.18-a1`) la reutiliza.
+`Acad\Domain\EducationLevelDirectory::findManyById(list<int> $ids): array<int, EducationLevelSummary>` (id interno => `id`, `publicId`, `academicYearId`, `stage`, `regime`, `code`, `nameTranslations`; los dos últimos desde `1.18-a1`, `REQ-INF`, `OPEN-INF-28`). Además `findByPublicId()` y `lockAliveForShare()` (desde `1.16-a`). Solo filas vivas del centro actual (`INV-001`): un id inexistente, borrado o de otro centro no aparece. Una consulta, memoizada por petición; sin efectos. Implementación: `Acad\Infrastructure\EloquentEducationLevelDirectory`. Primer consumidor: `alum` (puerto de etapa de `fam_unit`, salida autónoma, `REQ-PRL/funcional.md`, «Paso `1.14c`»); `REQ-INF` (`1.18-a1`) la reutiliza.
 
 ---
 

@@ -10,4 +10,5 @@ return [
     'alum' => 'Élèves et inscription',
     'asistencia' => 'Assiduité',
     'calif' => 'Notes et évaluation',
+    'inf' => 'Petite enfance (0-3)',
 ];

@@ -181,5 +181,7 @@ return [
         'grading_scale_assignments' => 'asignaciones de escala',
         'group_evaluations' => 'evaluaciones de grupo',
         'grades' => 'calificaciones',
+        'infant_cycle_levels' => 'marca de primer ciclo de Infantil',
+        'infant_groups' => 'tramo de edad de Infantil',
     ],
 ];

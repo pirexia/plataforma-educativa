@@ -193,3 +193,36 @@ test('RN-ACAD-167 §8.2 (ampliación 1.13-a2): entriesByIds y entriesByPublicIds
     expect(En::as($other['tenant'], $other['admin'], fn () => $roster()->entriesByIds([(int) $a->id, (int) $c->id])))->toBe([])
         ->and(En::as($other['tenant'], $other['admin'], fn () => $roster()->entriesByPublicIds([$a->public_id])))->toBe([]);
 });
+
+test('REQ-INF-001 CA-INF-005 OPEN-INF-27: un veto con error propio da 409 con su código y sus parámetros en errors.group, gana a los dependientes simples y no crea la matrícula', function (): void {
+    $s = En::scenario('veto-own-error');
+    $registry = app(EnrollmentVetoRegistry::class);
+    $registry->register(new ProbeEnrollmentVeto(EnrollmentVetoCase::Creation));
+    $registry->register(new class implements EnrollmentVeto
+    {
+        public function moduleCode(): string
+        {
+            return 'acad';
+        }
+
+        public function appliesTo(): EnrollmentVetoCase
+        {
+            return EnrollmentVetoCase::Creation;
+        }
+
+        public function check(EnrollmentVetoContext $context): ?EnrollmentVetoFailure
+        {
+            return new EnrollmentVetoFailure('infant_ratio', 1, 'inf.conflict.ratio_exceeded', ['group' => 'A', 'capacity' => 8, 'occupancy' => 8]);
+        }
+    });
+
+    $thrown = En::as($s['tenant'], $s['admin'], fn () => rosterThrown(fn () => app(EnrollmentService::class)->create($s['admin'], En::body($s, 0))));
+
+    expect($thrown->status)->toBe(409)
+        ->and($thrown->detailKey)->toBe('inf.conflict.ratio_exceeded')
+        ->and($thrown->detailParams)->toBe(['group' => 'A', 'capacity' => 8, 'occupancy' => 8])
+        ->and(array_keys($thrown->errors))->toBe(['group'])
+        ->and($thrown->errors['group'][0]['code'])->toBe('inf.conflict.ratio_exceeded')
+        ->and($thrown->errors['group'][0]['params'])->toBe(['group' => 'A', 'capacity' => 8, 'occupancy' => 8])
+        ->and(app(TenantContext::class)->runFor($s['tenant']->id, fn () => Enrollment::query()->count()))->toBe(0);
+});

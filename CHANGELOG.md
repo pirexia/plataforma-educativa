@@ -6,6 +6,13 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-22 · `feat(inf)`: ciclo, grupos y control de ratio de Infantil 0-3, `1.18-a1` [REQ-INF-001]
+
+- Módulo nuevo `inf` (solo API): etapas de primer ciclo, tramo de cada grupo, máximos por tramo con referencia normativa y estado de ratio. Permisos según `REQ-INF/permisos.md §4`: `ciclo_infantil.leer` y `.actualizar` para administración del centro y dirección; solo `.leer` para secretaría.
+- La matrícula, la asignación y el cambio de grupo se rechazan con `409 inf.conflict.ratio_exceeded` al alcanzar el máximo, también con dos altas simultáneas.
+- `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
+- Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
+
 ## 2026-12-23 · `test(e2e)`: E2E real de los arreglos del PR #929 (#927)
 
 - `CA-E2ECI-62`: siete tests contra la API real. Suite `core` (26 a 32, `z-core-fixes-real.spec.ts`): filtro de auditoría por módulo (#490, #318), descarga solo por `https` (#619), redirección por `401` de carga en sesiones y SSO, que desde #334 depende solo de `apiFetch`; `429` de la exportación de auditoría (#296) y `/mfa-exemptions` (#117). Suite `fam-unit` (6 a 7, `fam-unit-z-rate-limit-real.spec.ts`): `429` del módulo (#470).
