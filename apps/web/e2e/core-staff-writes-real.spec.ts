@@ -22,7 +22,7 @@ import { browserState, pageAs, closeAll } from './fixtures/alumReal'
  *
  * Datos: un único usuario desechable (alta con invitación por API y canje por HTTP, como `CA-E2ECI-35`) que se borra al terminar:
  * ni el administrador del centro, ni Daniel, ni Marta, ni `e2e-mfa` se modifican. Presupuesto de accesos (10 por minuto y centro desde
- * una IP): solo 4 en todo el fichero (administrador, sesión del usuario, contraseña antigua y contraseña nueva; A-08 reutiliza esas dos sesiones).
+ * una IP): solo 5 en todo el fichero (administrador, sesión del usuario, contraseña antigua, contraseña nueva y la tercera sesión de A-08, #333).
  *
  * Solo con `E2E_REAL_API=1`: `npm run test:e2e:real` (suite `core`, apps/web/scripts/e2e-real-api.sh).
  */
@@ -49,8 +49,8 @@ test.describe('CA-E2ECI-37 (REQ-AUTH, REQ-CORE): cuenta propia, usuarios y ajust
   let otherSession: RealSession | null = null
 
   // Presupuesto de accesos: el siguiente fichero de `core` (`curso-academic-years`) no reintenta un `429` (10 por minuto y centro desde
-  // una IP), así que el fichero entero hace solo 4 accesos: el del administrador, una sesión del usuario compartida por los tests de
-  // pantalla, el intento con la contraseña antigua y una segunda sesión (la de la contraseña nueva, que A-08 reutiliza).
+  // una IP), así que el fichero entero hace solo 5 accesos: el del administrador, una sesión del usuario compartida por los tests de
+  // pantalla, el intento con la contraseña antigua, una segunda sesión (la de la contraseña nueva, que A-08 reutiliza) y la tercera de A-08.
   async function userSession(): Promise<RealSession> {
     ownSession ??= await RealSession.login(SLUG, userEmail, userPassword)
 
@@ -161,21 +161,68 @@ test.describe('CA-E2ECI-37 (REQ-AUTH, REQ-CORE): cuenta propia, usuarios y ajust
     expect((await (await secondSession()).json('GET', 'me', 200)).email).toBe(userEmail)
   })
 
-  test('CA-E2ECI-37 (A-08): sesiones propias: se cierran las demás y luego la propia desde la pantalla (GET /auth/sessions)', async ({
+  test('CA-E2ECI-37 (A-08, #333, REQ-AUTH-005): sesiones propias: dos cierres solapados, luego las demás y la propia desde la pantalla', async ({
     browser,
   }) => {
     // Dos sesiones del usuario: la del navegador (s1) y otra por HTTP (s2).
     const s1 = await userSession()
     const s2 = await secondSession()
+    const s3 = await RealSession.login(SLUG, userEmail, userPassword)
     const page = await pageAs(browser, await browserState(s1))
     const sessions = async (): Promise<Array<Record<string, any>>> =>
       (await s1.json('GET', 'auth/sessions', 200)).data
 
-    expect(await sessions()).toHaveLength(2)
+    expect(await sessions()).toHaveLength(3)
 
     await page.goto('/cuenta/sesiones')
     await expect(page.getByRole('heading', { name: 'Mis sesiones activas' })).toBeVisible()
     await expect(page.getByText('Esta sesión')).toHaveCount(1)
+
+    // #333: se retienen las peticiones de cierre (sin tocar la respuesta) para que dos revocaciones estén en curso a la vez.
+    const held: Array<() => Promise<void>> = []
+
+    await page.route('**/api/v1/auth/sessions/*', async (route) => {
+      if (route.request().method() !== 'DELETE') {
+        return route.fallback()
+      }
+
+      await new Promise<void>((resolve) => held.push(async () => resolve()))
+      await route.continue()
+    })
+
+    const others = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('button', { name: /^Cerrar sesión de / }) })
+      .filter({ hasNotText: 'Esta sesión' })
+    const revokeButton = (index: number) =>
+      others.nth(index).getByRole('button', { name: /^Cerrar sesión de / })
+
+    await expect(others).toHaveCount(2)
+
+    for (const index of [0, 1]) {
+      await revokeButton(index).click()
+      await page
+        .getByRole('alertdialog')
+        .getByRole('button', { name: /^Cerrar sesión de / })
+        .click()
+      await expect.poll(() => held.length).toBe(index + 1)
+    }
+
+    // Empezar la segunda no reactiva la primera...
+    await expect(revokeButton(0)).toBeDisabled()
+    await expect(revokeButton(1)).toBeDisabled()
+
+    // ...y terminar la segunda (204 real) tampoco.
+    await held[1]!()
+    await expect(others).toHaveCount(1)
+    await expect(revokeButton(0)).toBeDisabled()
+
+    // La primera no llega a enviarse: se recarga y esa sesión sigue abierta para «cerrar las demás».
+    await page.reload()
+    await page.unroute('**/api/v1/auth/sessions/*')
+    await expect(page.getByRole('heading', { name: 'Mis sesiones activas' })).toBeVisible()
+    expect(await sessions()).toHaveLength(2)
+    await s3.dispose()
 
     // Cierra todas las demás: queda solo la del navegador y la otra ya no autentica.
     await page.getByRole('button', { name: 'Cerrar todas las demás sesiones' }).click()
