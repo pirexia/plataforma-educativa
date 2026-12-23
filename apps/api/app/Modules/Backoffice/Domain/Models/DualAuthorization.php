@@ -47,6 +47,21 @@ class DualAuthorization extends Model
         'execution_error',
     ];
 
+    /** Orden de las claves con el que cada solicitud calculó su huella. */
+    private const array PAYLOAD_KEYS = ['tenant_public_id', 'closing_event', 'module_code', 'enabled', 'reason', 'cascade', 'tenant_public_ids'];
+
+    /**
+     * `RN-BO-20`. `jsonb` no conserva el orden de las claves: se reconstruye
+     * antes de recalcular (las claves desconocidas quedan al final y no casan).
+     */
+    public function payloadMatchesFingerprint(): bool
+    {
+        $payload = $this->payload;
+        $ordered = array_merge(array_intersect_key(array_flip(self::PAYLOAD_KEYS), $payload), $payload);
+
+        return hash_equals($this->payload_fingerprint, hash('sha256', json_encode($ordered, JSON_THROW_ON_ERROR)));
+    }
+
     protected function casts(): array
     {
         return [

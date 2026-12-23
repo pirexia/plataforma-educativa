@@ -31,7 +31,7 @@ class AdminActionLogResource extends JsonResource
             'subject_public_id' => $this->subject_public_id,
             'action' => $this->action->value,
             'reason' => $this->reason,
-            'context' => $this->context,
+            'context' => $this->publicContext(),
         ];
     }
 }

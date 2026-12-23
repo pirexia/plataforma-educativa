@@ -62,7 +62,7 @@ final class PlatformMetricsService
 
                 $inWindow = fn () => TenantLifecycleEvent::query()
                     ->where('occurred_at', '>=', $from)
-                    ->where('occurred_at', '<=', $to);
+                    ->where('occurred_at', '<=', $to->format('Y-m-d H:i:s.uP'));
 
                 return [
                     'tenants_by_status' => $tenantsByStatus,
