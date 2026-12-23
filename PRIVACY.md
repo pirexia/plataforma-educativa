@@ -236,6 +236,8 @@ Tratamiento nuevo: decidir si un **menor** puede salir solo del centro. Usa su *
 
 Las faltas y retrasos son datos de menores, aunque no de categoría especial. Toda consulta que los devuelve, también la de una familia, deja en el registro de auditoría quién, cuándo, desde qué IP y sobre qué pase, matrícula, grupo o alerta, **sin copiar nombres ni marcas**. Si ese rastro no se puede escribir, no se entregan los datos (`docs/modulos/REQ-ACAD/asistencia.md §3.7`). Es a la vez un tratamiento de datos del personal y de los tutores que consultan: su plazo de conservación es el del registro de auditoría (§5).
 
+**Avisos (`1.19a-1`).** La plataforma guarda el aviso de cada destinatario y la traza de sus entregas (canal, estado, indicio enmascarado del correo, nunca la dirección completa). Un aviso no lleva datos de categoría especial. Retención de 12 meses; la purga automática no corre hasta desplegar el planificador (#453).
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:

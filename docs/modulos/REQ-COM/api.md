@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | `GET /me/notifications` | Identidad (destinatario) | 200 colección por cursor `(created_at DESC, id DESC)`: `public_id`, `type`, `category`, `title`, `body` (compuestos en el idioma actual), `link`, `read_at`, `created_at`. Filtro `unread=true` | 422 | — |
 | `GET /me/notifications/unread-count` | Identidad | 200 `{ data: { count } }`; `Cache-Control: no-store` | 429 | — |
-| `POST /me/notifications/{notification}/read` | Identidad | 200 el aviso | 404 (de otro usuario o inexistente, mismo cuerpo) | Sí (marcar dos veces no cambia `read_at`) |
+| `POST /me/notifications/{publicId}/read` | Identidad | 200 el aviso | 404 (de otro usuario o inexistente, mismo cuerpo) | Sí (marcar dos veces no cambia `read_at`) |
 | `POST /me/notifications/read-all` | Identidad | 200 `{ data: { updated } }` | — | Sí |
 | `GET /me/notification-preferences` | Identidad | 200 matriz categoría × canal con `enabled`, `optional` (si se puede cambiar) y `source` (`usuario`, `centro`, `producto`) | — | — |
 | `PUT /me/notification-preferences` | Identidad | 200 la matriz | 422 `core.notification.category_not_optional`, `core.notification.channel_unknown` | Sí |
@@ -21,7 +21,7 @@
 | `GET /notification-deliveries` | `entrega_aviso.leer` · `todos` | 200 colección por página: `public_id`, `type`, `channel`, `status`, `skip_reason`, `failure_reason`, `attempts`, `recipient` (`public_id` + nombre visible), `destination_hint`, instantes. Filtros `status`, `channel`, `type`, `recipient`, `from`, `to`, `origin` | 422 | — |
 | `GET /notification-deliveries/{delivery}` | `entrega_aviso.leer` · `todos` | 200 | 404 | — |
 
-**El contrato `Notifier` no es un *endpoint***: lo llaman los módulos en proceso. Firma conceptual (no es código): `notify(typeCode, recipientUserIds, params, link?, originKey?, idempotencyKey?, simulate=false) → NotificationBatchResult` con ids creados, ids descartados y motivo (`RN-COM-04`).
+**El contrato `Notifier` no es un *endpoint***: lo llaman los módulos en proceso. Firma conceptual (no es código): `notify(typeCode, recipientUserIds, params, link?, originKey?, idempotencyKey?, expiresAt?, simulate=false) → NotificationBatchResult`, más las consultas `deliveryStatesByOrigin(moduleCode, originKey)` y `deliveryStatesFor(moduleCode, notificationPublicIds)` (`RN-COM-19`), con ids creados, ids descartados y motivo (`RN-COM-04`).
 
 ### 1.2 [`1.19b`] Mensajería (`com`)
 

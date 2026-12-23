@@ -46,9 +46,9 @@ EnvironmentFile=__ENV_DIR__/plataforma-worker.env
 NoNewPrivileges=true
 DropCapability=ALL
 Environment=DB_QUEUE_RETRY_AFTER=180
-Exec=php artisan queue:work database --queue=auth-mail,core-mail,bo-mail,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports --tries=3 --backoff=30 --timeout=120 --sleep=3 --max-time=3600 --max-jobs=1000
+Exec=php artisan queue:work database --queue=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk --tries=3 --backoff=30 --timeout=120 --sleep=3 --max-time=3600 --max-jobs=1000
 StopTimeout=130
-HealthCmd=php artisan core:queue-health --queues=auth-mail,core-mail,bo-mail,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports
+HealthCmd=php artisan core:queue-health --queues=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk
 HealthInterval=60s
 HealthTimeout=20s
 HealthRetries=3
