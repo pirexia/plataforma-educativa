@@ -7,6 +7,12 @@
 
 return [
     'mail' => [
+        'notification' => [
+            'greeting' => 'Hola, :name.',
+            'cta' => 'Abrir en la plataforma',
+            'footer' => 'Aviso automático de :tenant. No respondas a este correo.',
+        ],
+
         'invitation' => [
             'subject' => 'Activa tu cuenta en :tenant',
             'greeting' => 'Hola, :name.',

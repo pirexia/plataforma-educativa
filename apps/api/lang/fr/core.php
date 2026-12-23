@@ -4,6 +4,12 @@
 
 return [
     'mail' => [
+        'notification' => [
+            'greeting' => 'Bonjour, :name.',
+            'cta' => 'Ouvrir dans la plateforme',
+            'footer' => 'Message automatique de :tenant. Veuillez ne pas répondre à cet e-mail.',
+        ],
+
         'invitation' => [
             'subject' => 'Activez votre compte sur :tenant',
             'greeting' => 'Bonjour :name.',

@@ -19,6 +19,7 @@ use App\Modules\Core\Domain\Models\UserInvitation;
 use App\Modules\Core\Domain\ModuleCatalog;
 use App\Modules\Core\Domain\ModuleContracting;
 use App\Modules\Core\Domain\NotificationTypeCatalog;
+use App\Modules\Core\Domain\Notifier;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\PersonRegistrar;
 use App\Modules\Core\Domain\TenantProvisioner;
@@ -94,6 +95,15 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
 
         // REQ-CORE-007 (1.19a-1): catálogo en memoria de tipos de aviso, una vez por proceso como ModuleCatalog.
         $this->app->singleton(NotificationTypeCatalog::class, DeclaredNotificationTypeCatalog::class);
+        $this->app->bind(Notifier::class, DatabaseNotifier::class);
+
+        // `REQ-COM` `funcional.md §12.7`: tipos de aviso de prueba (E2E y Pest), solo en local y testing. La clase vive en
+        // `tests/` (autoload de desarrollo): la imagen de producción no la tiene.
+        $testNotifications = 'Tests\\Support\\Notifications\\TestNotificationsServiceProvider';
+
+        if ($this->app->environment(['local', 'testing']) && class_exists($testNotifications)) {
+            $this->app->register($testNotifications);
+        }
 
         // funcional.md §5.11.8 (1.6e): mismo precedente que
         // ModuleAvailability. Una sola implementación sirve las dos

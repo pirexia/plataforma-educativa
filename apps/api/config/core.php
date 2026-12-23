@@ -32,6 +32,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cortacircuitos de envío de avisos (ADR-079 §4.8.5)
+    |--------------------------------------------------------------------------
+    | Fallos del proveedor que abren el circuito, por centro y en total; la
+    | cuenta caduca a los `window_seconds` sin fallos.
+    */
+    'notification_breaker' => [
+        'tenant_threshold' => 5,
+        'global_threshold' => 10,
+        'window_seconds' => 300,
+        'open_seconds' => 60,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Importación masiva de usuarios
     |--------------------------------------------------------------------------
     */
