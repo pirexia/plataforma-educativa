@@ -84,7 +84,7 @@ test('REQ-BO-007: la semilla deja las cuentas, la invitación y la lista blanca,
         ->and($second['recovery_codes']['operaciones'])->toHaveCount(2)
         ->and(PlatformAdminMfaRecoveryCode::query()->count())->toBe(2)
         ->and(DB::connection('pgsql_owner')->table('feature_flags')->whereIn('key', E2ePlatformSeed::FEATURE_FLAGS)
-            ->whereNull('retired_at')->count())->toBe(2);
+            ->whereNull('retired_at')->count())->toBe(count(E2ePlatformSeed::FEATURE_FLAGS));
 
     // Las credenciales devueltas sirven de verdad: superan el primer paso del acceso.
     $host = 'http://'.boPlatformHost().'/api/platform/v1';

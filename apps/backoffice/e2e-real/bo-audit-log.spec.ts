@@ -4,7 +4,8 @@
  */
 import { account, api, expect, signIn, test } from './support/fixtures'
 
-const FLAG = 'e2e.bo_beta'
+// Flag propio: queda apagado al terminar y `bo-flags` comprueba el estado de los otros dos.
+const FLAG = 'e2e.bo_gamma'
 // La API devuelve 50 por tanda: hay que generar más para que exista una segunda.
 const ROWS = 55
 

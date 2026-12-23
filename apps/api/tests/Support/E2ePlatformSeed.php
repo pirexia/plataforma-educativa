@@ -46,7 +46,7 @@ final class E2ePlatformSeed
      * sintéticos. `platform:sync-registry` los retiraría (no los declara nadie): se ejecuta antes de la suite, nunca durante, y
      * cada `setup` los deja otra vez activos y sin reglas.
      */
-    public const FEATURE_FLAGS = ['e2e.bo_alfa', 'e2e.bo_beta'];
+    public const FEATURE_FLAGS = ['e2e.bo_alfa', 'e2e.bo_beta', 'e2e.bo_gamma'];
 
     /** clave => [correo, rol, con segundo factor, con contraseña] */
     public const ACCOUNTS = [
