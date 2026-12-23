@@ -10,7 +10,7 @@
 
 ## stack-pdf
 
-Servicio contenerizado de renderizado HTML→PDF. **Elegido y no instalado**: WeasyPrint tras la interfaz propia `PdfRenderer` (`ADR-078`, `ACEPTADA` el 2026-11-14; decisión del usuario), con Gotenberg como vuelta atrás; no hay servicio ni código (paso `P` del plan).
+Servicio contenerizado de renderizado HTML→PDF. **Instalado** (paso `P`, 2026-12-23): WeasyPrint tras un envoltorio HTTP propio (`infra/containers/pdf/`, servicio `pdf` de `compose.yaml` y `infra/quadlet/pdf.container`, red interna `plataforma-pdf` que solo comparte con `worker`) y, en la API, la interfaz propia `PdfRenderer` (`App\Support\Pdf`) con la hoja y el *layout* base en `apps/api/resources/views/pdf/` (`ADR-078`, `ACEPTADA` el 2026-11-14; decisión del usuario), con Gotenberg como vuelta atrás. **Todavía no lo llama ningún módulo** (el primero, `1.17-a`). La conformidad (PDF/A-3a y PDF/UA-1) se valida con veraPDF, solo en el CI (`composer test:pdf-conformance`). No desplegado en el VPS ni verificado con Podman. Especificación: `docs/modulos/REQ-CORE/servicio-pdf.md`.
 
 ## stack-contenedores
 

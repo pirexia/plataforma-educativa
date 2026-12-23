@@ -261,7 +261,7 @@ El esquema de columnas es fijo y se documenta en `api.md` §7. **No hay mapeo vi
 4. La propia solicitud de exportación se audita como evento `exported` (`INV-003`; el vocabulario de `event` ya lo contempla).
 5. **Neutralización de fórmulas (`RN-CORE-36`, issue #268; ampliada y movida a `CsvWriter` por `RN-CORE-47`/`48`, issue #270).** Toda celda de texto del CSV cuyo primer carácter sea `=`, `+`, `-`, `@`, tabulador, retorno de carro o salto de línea se escribe con un apóstrofo delante, para que Excel/LibreOffice/Sheets no la interpreten como fórmula activa (inyección de fórmulas CSV, OWASP). Aplica a la cabecera y a todas las filas.
 
-**Exportación a PDF: fuera de 1.1.** `REQ-CORE-005` pide CSV **y** PDF; el servicio contenerizado de renderizado HTML→PDF no existe (motor sin decidir, paso 1.17, explícitamente pendiente desde 0.3). Se difiere a 1.17.
+**Exportación a PDF: fuera de 1.1.** `REQ-CORE-005` pide CSV **y** PDF; el servicio contenerizado de renderizado HTML→PDF no existía al especificar 1.1 (motor sin decidir entonces; el servicio se instaló después, paso `P`, `ADR-078`, y todavía no tiene llamadores). Se difirió a 1.17.
 
 ### 4.7 Aprovisionamiento inicial de un centro (comando de consola)
 
