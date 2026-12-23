@@ -54,4 +54,15 @@ interface EnrollmentRoster
      * @return array<string, RosterEntry> por `public_id` de matrícula
      */
     public function entriesByPublicIds(array $publicIds): array;
+
+    /**
+     * REQ-CALIF (issue #975): bloquea `FOR SHARE` las matrículas vivas de esos `public_id` hasta el final de la transacción en
+     * curso, para que no se anulen mientras el consumidor escribe sobre ellas. Se llama **antes** de leer la lista, que así
+     * refleja lo ya confirmado. Los inexistentes o anulados no se bloquean.
+     *
+     * @param  list<string>  $publicIds
+     *
+     * @throws \LogicException si no hay una transacción abierta
+     */
+    public function lockForShare(array $publicIds): void;
 }

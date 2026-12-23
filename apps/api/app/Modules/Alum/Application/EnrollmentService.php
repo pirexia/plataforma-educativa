@@ -747,6 +747,16 @@ final class EnrollmentService
     }
 
     /**
+     * Sostiene `EnrollmentRoster::lockForShare()` (#975): `annul` toma la fila `FOR UPDATE` y espera.
+     *
+     * @param  list<string>  $publicIds
+     */
+    public function lockAliveForShare(array $publicIds): void
+    {
+        Enrollment::query()->whereIn('public_id', $publicIds)->orderBy('id')->sharedLock()->pluck('id');
+    }
+
+    /**
      * REQ-ACAD/asistencia.md §8.2.1 (1.13-b T1): sostiene `PersonEnrollmentDirectory`. Matrículas vivas de esos alumnos, de
      * cualquier estado, y de un curso académico o de todos. Sin ámbito de actor: contrato interno entre módulos.
      *

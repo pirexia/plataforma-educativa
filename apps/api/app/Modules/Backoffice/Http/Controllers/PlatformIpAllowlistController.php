@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 
 /**
  * REQ-BO-007, api.md §2.3. `DELETE` no comprueba si el solicitante se
@@ -37,17 +38,22 @@ class PlatformIpAllowlistController extends Controller
 
     public function store(StorePlatformIpAllowlistRequest $request): JsonResponse
     {
-        $entry = PlatformIpAllowlistEntry::create([
-            'cidr' => $request->string('cidr')->value(),
-            'description' => $request->string('description')->value(),
-            'enabled' => true,
-        ]);
+        // INV-003 (#973): sin rastro no hay cambio.
+        $entry = DB::connection('pgsql_platform')->transaction(function () use ($request): PlatformIpAllowlistEntry {
+            $entry = PlatformIpAllowlistEntry::create([
+                'cidr' => $request->string('cidr')->value(),
+                'description' => $request->string('description')->value(),
+                'enabled' => true,
+            ]);
 
-        $this->recorder->record(
-            action: AdminActionLogAction::IpPermitidaAnadida,
-            subjectPublicId: $entry->public_id,
-            context: ['cidr' => $entry->cidr, 'description' => $entry->description],
-        );
+            $this->recorder->record(
+                action: AdminActionLogAction::IpPermitidaAnadida,
+                subjectPublicId: $entry->public_id,
+                context: ['cidr' => $entry->cidr, 'description' => $entry->description],
+            );
+
+            return $entry;
+        });
 
         return response()->json(new PlatformIpAllowlistResource($entry), 201);
     }
@@ -60,13 +66,15 @@ class PlatformIpAllowlistController extends Controller
             throw ApiException::notFound();
         }
 
-        $entry->delete();
+        DB::connection('pgsql_platform')->transaction(function () use ($entry): void {
+            $entry->delete();
 
-        $this->recorder->record(
-            action: AdminActionLogAction::IpPermitidaRetirada,
-            subjectPublicId: $entry->public_id,
-            context: ['cidr' => $entry->cidr],
-        );
+            $this->recorder->record(
+                action: AdminActionLogAction::IpPermitidaRetirada,
+                subjectPublicId: $entry->public_id,
+                context: ['cidr' => $entry->cidr],
+            );
+        });
 
         return response()->noContent();
     }

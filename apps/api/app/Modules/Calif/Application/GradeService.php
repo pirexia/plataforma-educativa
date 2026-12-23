@@ -5,6 +5,7 @@ namespace App\Modules\Calif\Application;
 use App\Models\User;
 use App\Modules\Acad\Domain\GradingScaleDirectory;
 use App\Modules\Acad\Domain\GradingScaleSummary;
+use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\SubjectDirectory;
 use App\Modules\Acad\Domain\SubjectSummary;
 use App\Modules\Alum\Domain\EnrollmentRoster;
@@ -67,6 +68,7 @@ final class GradeService
         private readonly ScopedQuery $scopedQuery,
         private readonly AuditRecorder $audit,
         private readonly TenantContext $tenant,
+        private readonly GroupDirectory $groups,
     ) {}
 
     /**
@@ -220,13 +222,18 @@ final class GradeService
             throw ApiException::notFound();
         }
 
-        $taken = array_map(static fn (SubjectSummary $s): int => $s->id, $this->subjects->subjectsOfGroup((int) $evaluation->group_id));
+        $this->assertTaught((int) $evaluation->group_id, $subject);
+
+        return ['evaluation' => $evaluation, 'subject' => $subject];
+    }
+
+    private function assertTaught(int $groupId, SubjectSummary $subject): void
+    {
+        $taken = array_map(static fn (SubjectSummary $s): int => $s->id, $this->subjects->subjectsOfGroup($groupId));
 
         if (! in_array($subject->id, $taken, true)) {
             throw CalifErrors::invalid('subject', 'calif.validation.subject_not_in_group');
         }
-
-        return ['evaluation' => $evaluation, 'subject' => $subject];
     }
 
     /**
@@ -249,6 +256,11 @@ final class GradeService
                 throw new AcademicYearReadOnlyException($year);
             }
 
+            // Issue #976: el grupo se bloquea `FOR SHARE` (retirar asignaturas lo toma `FOR UPDATE`) y la asignatura se
+            // revalida ya dentro de la transacción.
+            $this->groups->lockAliveForShare((int) $found->group_id) ?? throw ApiException::notFound();
+            $this->assertTaught((int) $found->group_id, $subject);
+
             $evaluation = $this->evaluations->lockForGrading((int) $found->id);
 
             if ($evaluation->status !== 'abierta') {
@@ -263,6 +275,12 @@ final class GradeService
             if ($scale === null) {
                 throw CalifErrors::conflict('calif.conflict.scale_not_assigned');
             }
+
+            // Issue #975: que ninguna matrícula se anule entre la validación y la escritura.
+            $this->roster->lockForShare(array_values(array_filter(
+                array_map(static fn (mixed $item): mixed => is_array($item) ? ($item['enrollment'] ?? null) : null, $items),
+                'is_string',
+            )));
 
             $plan = $this->validated($items, (int) $evaluation->group_id, $scale);
 

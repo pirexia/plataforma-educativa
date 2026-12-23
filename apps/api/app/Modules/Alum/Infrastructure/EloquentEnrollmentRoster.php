@@ -10,6 +10,8 @@ use App\Modules\Alum\Domain\RosterEntry;
 use App\Support\Modules\ModuleAvailability;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 /**
  * §7.2 (1.13-a1), INV-001: `TenantScope` y borrado lógico en matrículas y alumnos (consultas en sus servicios, `AR-10`).
@@ -79,6 +81,17 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
         }
 
         return $entries;
+    }
+
+    public function lockForShare(array $publicIds): void
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('lockForShare() necesita una transacción abierta.');
+        }
+
+        if ($this->modules->isEnabled('alum') && $publicIds !== []) {
+            $this->enrollments->lockAliveForShare($publicIds);
+        }
     }
 
     /**
