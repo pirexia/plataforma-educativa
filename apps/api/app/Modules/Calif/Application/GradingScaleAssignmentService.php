@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * REQ-CALIF/funcional.md §4.1, §5.2 (`RN-CALIF-15`, `-16`), 1.16-a: escala por defecto de una etapa o propia de una
  * asignatura.
  *
- * Bloqueos: curso (`FOR SHARE`) → etapa (`FOR SHARE`, en el alta) → asignación (`FOR UPDATE`, en cambio y borrado) → escala (`FOR SHARE`), que cierra la
+ * Bloqueos: curso (`FOR SHARE`) → etapa (`FOR SHARE`, en el alta) → asignatura (`FOR SHARE`, en el alta) → asignación (`FOR UPDATE`, en cambio y borrado) → escala (`FOR SHARE`), que cierra la
  * carrera con su borrado o su edición en `acad` (`FOR UPDATE` antes de los vetos, `RN-CALIF-17`).
  */
 final class GradingScaleAssignmentService
@@ -65,6 +65,8 @@ final class GradingScaleAssignmentService
                         throw CalifErrors::invalid('subject', 'calif.validation.subject_not_in_level');
                     }
 
+                    // Issue #977: que no se borre mientras se crea la asignación.
+                    $this->subjects->lockAliveForShare($subject->id) ?? throw $notFound('subject');
                     $subjectId = $subject->id;
                 }
 

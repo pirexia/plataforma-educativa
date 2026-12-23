@@ -771,6 +771,31 @@ components:
           maxItems: 100
           items: { $ref: '#/components/schemas/GradingScaleValuePatch' }
 
+    Notification:
+      type: object
+      description: >
+        Aviso del propio usuario (REQ-CORE-007). Título y cuerpo se componen al leer, en el idioma de la petición; se
+        guarda la clave del tipo, nunca el texto.
+      required: [public_id, type, category, title, body, link, read_at, created_at]
+      properties:
+        public_id: { type: string, description: ULID }
+        type: { type: string, description: '`<módulo>.<nombre>`' }
+        category:
+          type: string
+          description: Extensible (ADR-038 §7.3).
+          x-extensible-enum:
+            - seguridad_cuenta
+            - urgente
+            - obligacion_contractual_legal
+            - servicio_educativo
+            - administracion_plataforma
+            - informativa_comercial
+        title: { type: string }
+        body: { type: string }
+        link: { type: string, nullable: true, description: Ruta interna de la SPA. }
+        read_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+
     CursorMeta:
       type: object
       description: Metadatos de paginación por cursor (ADR-038 §4.4). Flujos de eventos append-only.
@@ -3588,8 +3613,9 @@ components:
           maxItems: 100
           items:
             type: object
-            description: 'Sin `value`, `scale_value` ni `comment` (o nulos) borra la calificación.'
+            description: 'Sin `value`, `scale_value` ni `comment` (o nulos) borra la calificación. Otra clave es `422 calif.validation.unknown_field`.'
             required: [enrollment]
+            additionalProperties: false
             properties:
               enrollment: { $ref: '#/components/schemas/PublicId' }
               value: { type: [string, number, 'null'], description: 'Escala numérica o mixta.' }

@@ -501,6 +501,7 @@
       "requestedBy": "Solicitada por"
     },
     "fields": {
+      "tenant": "Centro",
       "approvedBy": "Aprobada por",
       "approvedAt": "Aprobada el",
       "resolutionReason": "Motivo de la resolución",

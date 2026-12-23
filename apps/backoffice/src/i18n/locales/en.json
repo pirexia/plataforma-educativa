@@ -501,6 +501,7 @@
       "requestedBy": "Requested by"
     },
     "fields": {
+      "tenant": "School",
       "approvedBy": "Approved by",
       "approvedAt": "Approved on",
       "resolutionReason": "Resolution reason",

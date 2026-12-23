@@ -219,7 +219,7 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 - **`CA-BOUI-021`** (`REQ-BO-001`, `RN-BO-13`) · *Dado* cualquier transición, *cuando* el motivo está vacío, *entonces* no se envía (validación de cliente) y, forzado, la API devuelve `422` mostrado en el campo.
 - **`CA-BOUI-022`** (`REQ-BO-001`, `RN-BO-18`) · *Dado* un centro `en_baja`, *cuando* se pide la eliminación con un `confirmation_name` distinto, *entonces* se muestra el `422` y no aparece ninguna solicitud en P-20; con el nombre exacto, *entonces* se muestra «pendiente de segundo administrador» y el centro **sigue** `en_baja`.
 - **`CA-BOUI-023`** (`REQ-BO-007`) · *Dado* una solicitud pendiente, *cuando* el mismo solicitante intenta aprobarla, *entonces* la UI muestra el `409` `bo.dual_auth.same_actor`; *cuando* la aprueba un segundo superadministrador reautenticado, *entonces* el centro pasa a `eliminado`.
-- **`CA-BOUI-024`** (`REQ-BO-007`) · *Dado* el detalle de una solicitud, *entonces* se muestra el `payload` congelado completo antes del botón de aprobar.
+- **`CA-BOUI-024`** (`REQ-BO-007`) · *Dado* el detalle de una solicitud, *entonces* se muestra el `payload` congelado completo antes del botón de aprobar. En una eliminación se muestra además el nombre y el identificador web del centro (issue #974).
 - **`CA-BOUI-025`** (`REQ-BO-001`) · *Dado* un clon, *cuando* termina, *entonces* la UI muestra `copied` y `not_copied` de la respuesta.
 - **`CA-BOUI-026`** (`REQ-BO-001`) · *Dado* un cambio de `slug`, *entonces* exige reautenticación y motivo y muestra el aviso de efectos antes de confirmar.
 

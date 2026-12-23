@@ -501,6 +501,7 @@
       "requestedBy": "Beantragt von"
     },
     "fields": {
+      "tenant": "Schule",
       "approvedBy": "Genehmigt von",
       "approvedAt": "Genehmigt am",
       "resolutionReason": "Begründung der Entscheidung",

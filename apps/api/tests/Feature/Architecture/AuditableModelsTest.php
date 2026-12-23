@@ -6,6 +6,8 @@ use App\Modules\Auth\Domain\Models\LoginAttempt;
 use App\Modules\Auth\Domain\Models\MfaChallenge;
 use App\Modules\Auth\Domain\Models\SamlAuthRequest;
 use App\Modules\Auth\Domain\Models\SamlConsumedAssertion;
+use App\Modules\Core\Domain\Models\Notification;
+use App\Modules\Core\Domain\Models\NotificationDelivery;
 use App\Support\Audit\Auditable;
 use App\Support\Audit\RecordsAuditTrail;
 use App\Support\Tenancy\AppendOnlyModel;
@@ -40,6 +42,8 @@ function auditableExceptions(): array
         MfaChallenge::class => 'segundo paso pendiente de un login, estado transitorio (docs/modulos/REQ-AUTH/datos.md §C.4)',
         SamlAuthRequest::class => 'estado transitorio de protocolo SAML de cinco minutos (docs/modulos/REQ-AUTH/datos.md §G.4.1)',
         SamlConsumedAssertion::class => 'estado transitorio de protocolo SAML, mismo argumento que §G.4.1 (docs/modulos/REQ-AUTH/datos.md §G.4.2)',
+        Notification::class => 'la traza de avisos y entregas es su propio registro, ADR-079 §4.1.8; aprobada por el usuario el 2026-12-23 (docs/modulos/REQ-COM/funcional.md §12.8)',
+        NotificationDelivery::class => 'ídem: traza de entrega, ADR-079 §4.1.8; aprobada por el usuario el 2026-12-23 (docs/modulos/REQ-COM/funcional.md §12.8)',
     ];
 }
 
@@ -108,7 +112,7 @@ test('AR-06 CA-056-15: cada excepción de Auditable sigue siendo un modelo de te
         expect(is_subclass_of($class, Auditable::class))->toBeFalse("{$class} ya implementa Auditable: retirar de la lista de excepciones de AR-06");
     }
 
-    expect(array_keys(auditableExceptions()))->toHaveCount(6);
+    expect(array_keys(auditableExceptions()))->toHaveCount(8);
 });
 
 // ADR-056 AR-06 (#378 B4), INV-001, INV-003: el comprobador de arriba solo ve

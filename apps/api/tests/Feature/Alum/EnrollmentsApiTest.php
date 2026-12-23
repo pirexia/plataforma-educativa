@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -467,4 +468,20 @@ test('api.md §1: StudentSummary.enrollment es la matrícula vigente del curso p
     $e0b = apiEnroll($s, apiBody($s, 0, ['enrolled_on' => '2026-10-02']))->assertCreated()->json('public_id');
 
     expect($byName($get($s['admin'], "?academic_year={$year}&course={$s['api']['course']}"), 'Alumno Uno')['enrollment']['public_id'])->toBe($e0b);
+});
+
+test('#979 RN-ALUM-05 CA-INF-018: con una baja fechada a futuro el alumno sigue ocupando plaza y no se puede borrar hasta ese día', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 12:00:00'));
+    $s = En::scenario('enrapi-979');
+    $id = apiEnrolled($s);
+    Alum::call($s['tenant'], $s['admin'], 'post', "/enrollments/{$id}/withdrawal", ['withdrawn_on' => '2027-03-01', 'withdrawal_reason' => 'traslado'])->assertOk();
+    $student = apiBody($s, 0)['student'];
+
+    $response = Alum::call($s['tenant'], $s['admin'], 'delete', "/students/{$student}")->assertConflict();
+    expect(Alum::errorCode($response, 'student'))->toBe('alum.conflict.has_active_enrollments');
+
+    // Con la baja fechada hoy o antes ya no ocupa plaza.
+    $other = apiEnroll($s, apiBody($s, 1))->assertCreated()->json('public_id');
+    Alum::call($s['tenant'], $s['admin'], 'post', "/enrollments/{$other}/withdrawal", ['withdrawn_on' => '2026-10-15', 'withdrawal_reason' => 'traslado'])->assertOk();
+    Alum::call($s['tenant'], $s['admin'], 'delete', '/students/'.apiBody($s, 1)['student'])->assertNoContent();
 });
