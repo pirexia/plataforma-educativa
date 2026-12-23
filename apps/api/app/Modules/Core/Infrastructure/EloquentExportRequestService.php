@@ -18,8 +18,8 @@ use LogicException;
 
 /**
  * funcional.md §4.6, §7. Despacha el generador de `audit_logs` o
- * de `users`; un `kind` futuro añadirá su rama al `match` sin tocar el
- * contrato de la interfaz.
+ * de `users`; los de otros módulos los despacha su controlador. Un `kind`
+ * nuevo tiene que añadir su rama al `match`, sin tocar la interfaz.
  *
  * REQ-PERM/funcional.md §6.3, `RN-PERM-15` (1.5): la exportación se acota
  * con la misma restricción que el listado. Aquí solo se acota el
@@ -39,10 +39,12 @@ final class EloquentExportRequestService implements ExportRequestService
     public function request(string $kind, string $format, array $filters, User $requestedBy): DataExport
     {
         // Issue #269: un `kind` sin generador se rechaza antes de crear nada;
-        // una fila `pendiente` que ningún trabajo va a mover no sirve.
+        // una fila `pendiente` que ningún trabajo va a mover no sirve. `null`:
+        // el trabajo es de otro módulo y lo despacha quien llama (INV-007).
         $job = match ($kind) {
             'audit_logs' => GenerateAuditLogExport::class,
             'users' => GenerateUserExport::class,
+            'alum_enrollments', 'image_consents' => null,
             default => throw new LogicException("Tipo de exportación sin generador: {$kind}"),
         };
 
@@ -72,7 +74,9 @@ final class EloquentExportRequestService implements ExportRequestService
 
         $tenant = Tenant::query()->find(app(TenantContext::class)->tenantId());
 
-        $job::dispatch($export->id, $tenant->public_id ?? '');
+        if ($job !== null) {
+            $job::dispatch($export->id, $tenant->public_id ?? '');
+        }
 
         return $export;
     }
