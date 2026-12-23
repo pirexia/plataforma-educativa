@@ -16,6 +16,10 @@ Artisan::command('inspire', function () {
 // (`ADR-037`), nunca en el de la API.
 Schedule::command('core:purge-maintenance')->daily();
 
+// REQ-CORE-007 (1.19a-1), operacion.md §4 de REQ-COM: retención de 12 meses de avisos y entregas (OPEN-079-09),
+// por centro, a la cola `core-maintenance`. Mismo aviso que arriba: sin planificador desplegado (#453), manual.
+Schedule::command('core:purge-notifications')->daily();
+
 // REQ-FAM-UNIT 1.14b-a, operacion.md §12.3. Barrido diario de fotografías de recogida huérfanas, por centro, a la cola
 // `default`. Depende del planificador (issue #453): mientras no tenga servicio desplegado, comando manual (`RUNBOOK.md`).
 Schedule::command('fam_unit:purge-orphan-photos')->daily();

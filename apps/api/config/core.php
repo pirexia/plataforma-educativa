@@ -22,6 +22,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Retención de avisos (REQ-CORE-007, OPEN-079-09)
+    |--------------------------------------------------------------------------
+    | Avisos y entregas se purgan a los 12 meses, por lotes. Decidido; sin
+    | variable de entorno a propósito.
+    */
+    'notification_retention_months' => 12,
+    'notification_purge_batch_size' => 1000,
+
+    /*
+    |--------------------------------------------------------------------------
     | Importación masiva de usuarios
     |--------------------------------------------------------------------------
     */

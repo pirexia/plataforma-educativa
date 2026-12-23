@@ -155,6 +155,18 @@ Sin `public_id`: no se exponen por fila; la API trabaja con el conjunto del usua
 
 `tenant_id`, `user_id`, `channel` (`email`), `status` (`CHECK` en `no_entregable`), `reason` (`CHECK` en `rebote_permanente`), `since`, `cleared_at`, `cleared_by`, `created_at`, `updated_at`. `UNIQUE (tenant_id, user_id, channel)`. Las bajas por queja se guardan como preferencia (`notification_preferences.enabled = false`) con auditoría de origen `queja`.
 
+### 1.8 [`1.19a-1`] Lo implementado (tramo de datos, 2026-12-23)
+
+Migraciones `2026_12_23_100100_create_notifications_table` y `_100200_create_notification_deliveries_table` (módulo `core`). Precisa `§1.1`-`§1.2`, `§3` y `§4`:
+
+- `category` admite además `obligacion_contractual_legal` (`RN-COM-17`). El `CHECK` que impide guardarla desactivada va en las tablas de preferencias (`1.19a-2`).
+- `created_at` y `updated_at` son `NOT NULL`.
+- Los índices únicos llevan `tenant_id` delante y son parciales (`WHERE deleted_at IS NULL`, `ADR-034 §6`): `notifications (tenant_id, recipient_user_id, type_code, idempotency_key)`, `notification_deliveries (tenant_id, notification_id, channel)` (equivale a `UNIQUE (notification_id, channel)`) y `(tenant_id, opaque_ref)`. Nada borra lógicamente estas filas.
+- Índice añadido `notifications (tenant_id, created_at, id)` para la purga por retención.
+- `autovacuum_vacuum_scale_factor = 0.05` en las dos tablas.
+- **Sin particionar**; purga física por lotes (`core:purge-notifications`, 12 meses, `config/core.php`) de los avisos y sus entregas, cola `core-maintenance`. Sin planificador desplegado (#453), ejecución manual: `php artisan core:purge-notifications`.
+- **Catálogo de tipos**: clave opcional `notification_types` de `moduleDescriptor()` (`code`, `category`, `priority`, `channels` (`email`, `push`), `link`, `params` con marcas `student` y `special_category`, `subject_params` y `minimum_content`), leído en memoria por `Core\Domain\NotificationTypeCatalog`. El asunto solo puede usar los parámetros de `subject_params`.
+
 ## 2. Relaciones
 
 ```mermaid

@@ -18,6 +18,7 @@ use App\Modules\Core\Domain\Models\UserImport;
 use App\Modules\Core\Domain\Models\UserInvitation;
 use App\Modules\Core\Domain\ModuleCatalog;
 use App\Modules\Core\Domain\ModuleContracting;
+use App\Modules\Core\Domain\NotificationTypeCatalog;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\PersonRegistrar;
 use App\Modules\Core\Domain\TenantProvisioner;
@@ -35,6 +36,7 @@ use App\Modules\Core\Infrastructure\Console\GrantRolloverPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantStructurePermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\ProvisionTenantDefaultsCommand;
 use App\Modules\Core\Infrastructure\Console\PurgeCoreMaintenanceCommand;
+use App\Modules\Core\Infrastructure\Console\PurgeNotificationsCommand;
 use App\Modules\Core\Infrastructure\Console\QueueHealthCommand;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -90,6 +92,9 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->app->singleton(ModuleCatalog::class, DeclaredModuleCatalog::class);
         $this->app->bind(ModuleContracting::class, ModuleContractingService::class);
 
+        // REQ-CORE-007 (1.19a-1): catálogo en memoria de tipos de aviso, una vez por proceso como ModuleCatalog.
+        $this->app->singleton(NotificationTypeCatalog::class, DeclaredNotificationTypeCatalog::class);
+
         // funcional.md §5.11.8 (1.6e): mismo precedente que
         // ModuleAvailability. Una sola implementación sirve las dos
         // interfaces de App\Support\FeatureFlags (RN-BO-101) — `bind()`
@@ -137,6 +142,7 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
             $this->commands([
                 ProvisionTenantDefaultsCommand::class,
                 PurgeCoreMaintenanceCommand::class,
+                PurgeNotificationsCommand::class,
                 QueueHealthCommand::class,
                 GrantRoleAdministrationCommand::class,
                 GrantAcademicYearPermissionsCommand::class,
