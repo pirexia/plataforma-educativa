@@ -45,7 +45,7 @@ function makeDelivery(Notification $notification, array $attributes = []): Notif
 }
 
 /** Ejecuta `$insert` en un *savepoint* y devuelve el SQLSTATE del error, o `null` si no falla. */
-function sqlStateOf(Closure $insert): ?string
+function notifSqlState(Closure $insert): ?string
 {
     try {
         DB::transaction($insert);
@@ -118,7 +118,7 @@ test('REQ-CORE-007: los CHECK de notifications rechazan valores fuera de regla',
             ...$overrides,
         ];
 
-        expect(sqlStateOf(fn () => DB::table('notifications')->insert($row)))->toBe('23514');
+        expect(notifSqlState(fn () => DB::table('notifications')->insert($row)))->toBe('23514');
     });
 })->with([
     'categoría' => [['category' => 'publicidad']],
@@ -146,7 +146,7 @@ test('REQ-CORE-007: los CHECK de notification_deliveries rechazan valores fuera 
             ...$overrides,
         ];
 
-        expect(sqlStateOf(fn () => DB::table('notification_deliveries')->insert($row)))->toBe('23514');
+        expect(notifSqlState(fn () => DB::table('notification_deliveries')->insert($row)))->toBe('23514');
     });
 })->with([
     'canal' => [['channel' => 'fax']],
@@ -165,9 +165,9 @@ test('CA-COM-005 RN-COM-11: una entrega por (aviso, canal), una clave de idempot
         $notification = makeNotification($admin->id, ['idempotency_key' => 'k1']);
         makeDelivery($notification, ['opaque_ref' => 'ref-1']);
 
-        expect(sqlStateOf(fn () => makeNotification($admin->id, ['idempotency_key' => 'k1'])))->toBe('23505')
-            ->and(sqlStateOf(fn () => makeDelivery($notification)))->toBe('23505')
-            ->and(sqlStateOf(fn () => makeDelivery(makeNotification($admin->id), ['opaque_ref' => 'ref-1'])))->toBe('23505');
+        expect(notifSqlState(fn () => makeNotification($admin->id, ['idempotency_key' => 'k1'])))->toBe('23505')
+            ->and(notifSqlState(fn () => makeDelivery($notification)))->toBe('23505')
+            ->and(notifSqlState(fn () => makeDelivery(makeNotification($admin->id), ['opaque_ref' => 'ref-1'])))->toBe('23505');
 
         // Sin clave no hay deduplicación; otro canal del mismo aviso sí cabe.
         makeNotification($admin->id);
@@ -201,8 +201,8 @@ test('CA-COM-012 INV-001: otro centro no ve, ni cambia, ni puede colgar entregas
             ->and(DB::table('notifications')->where('id', $noteA->id)->update(['read_at' => now()]))->toBe(0)
             ->and(DB::table('notification_deliveries')->where('notification_id', $noteA->id)->delete())->toBe(0)
             // La clave foránea compuesta impide apuntar a un aviso o usuario de otro centro.
-            ->and(sqlStateOf(fn () => makeDelivery($noteA, ['channel' => NotificationChannel::Push])))->toBe('23503')
-            ->and(sqlStateOf(fn () => makeNotification($adminA->id)))->toBe('23503');
+            ->and(notifSqlState(fn () => makeDelivery($noteA, ['channel' => NotificationChannel::Push])))->toBe('23503')
+            ->and(notifSqlState(fn () => makeNotification($adminA->id)))->toBe('23503');
     });
 });
 
