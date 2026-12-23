@@ -44,3 +44,13 @@ test('REQ-BO-007 (#973): editar un administrador y dar de alta o de baja una IP 
         ->and(PlatformIpAllowlistEntry::query()->where('cidr', '192.0.2.0/24')->exists())->toBeFalse()
         ->and(PlatformIpAllowlistEntry::query()->whereKey($entry->id)->exists())->toBeTrue();
 });
+
+test('REQ-BO-007 (#987): los comandos bo:allow-ip y bo:reset-mfa se deshacen si la auditoría falla', function (): void {
+    [$admin] = boCreateEnrolledAdmin();
+    breakAdminActionLog();
+
+    expect(fn () => $this->artisan('bo:allow-ip', ['cidr' => '192.0.2.0/24', '--description' => 'x'])->run())->toThrow(RuntimeException::class)
+        ->and(fn () => $this->artisan('bo:reset-mfa', ['email' => $admin->email])->run())->toThrow(RuntimeException::class)
+        ->and(PlatformIpAllowlistEntry::query()->where('cidr', '192.0.2.0/24')->exists())->toBeFalse()
+        ->and($admin->mfaFactors()->count())->toBe(1);
+});
