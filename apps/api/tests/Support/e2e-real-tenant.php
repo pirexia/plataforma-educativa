@@ -178,7 +178,11 @@ Artisan::call('platform:sync-registry');
 
 $adminEmail = $showcase ? SHOWCASE_ADMIN_EMAIL : E2E_ADMIN_EMAIL;
 
-$tenant = Tenant::query()->create(['slug' => $slug, 'name' => $showcase ? SHOWCASE_NAME : E2E_TENANT_MARK, 'status' => TenantStatus::Activo]);
+// REQ-SEED RN-SEED-08/-09: todo centro de este guion (todos sus modos) nace marcado como sintético, en el propio INSERT
+// (después es inmutable). `is_synthetic` no es `$fillable`: se escribe con `forceCreate`.
+$tenant = Tenant::query()->forceCreate([
+    'slug' => $slug, 'name' => $showcase ? SHOWCASE_NAME : E2E_TENANT_MARK, 'status' => TenantStatus::Activo, 'is_synthetic' => true,
+]);
 Cache::forget("tenant-resolution:{$slug}");
 
 app(TenantProvisioner::class)->provision(

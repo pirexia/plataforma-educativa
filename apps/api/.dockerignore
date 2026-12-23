@@ -1,3 +1,4 @@
 # Soporte de pruebas con efectos destructivos sobre la base: no debe viajar en la imagen
-# de producción (tests/Support/e2e-real-tenant.php, CA-PERM-133).
+# de producción (tests/Support/e2e-real-tenant.php, CA-PERM-133) ni el generador de datos sintéticos
+# (tests/Support/Seed/, REQ-SEED RN-SEED-04, CA-SEED-007).
 tests/Support
