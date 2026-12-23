@@ -80,11 +80,11 @@ test('CA-BOUI-007 (REQ-BO-007): al cerrar sesión o perderla se vuelve al acceso
 
   // Sesión perdida (caducada) sin cerrar: la siguiente navegación lleva al acceso.
   await signIn(page, who)
-  // Sin ninguna petición en vuelo: una respuesta tardía volvería a fijar la cookie. No se espera la tabla:
-  // sin centros (pila nueva del CI) el inventario pinta el estado vacío.
-  await page.waitForLoadState('networkidle')
+  // Se sale de la SPA antes de borrar la cookie: una respuesta que llegue tarde (p. ej. la del inventario) la volvería a
+  // fijar. `waitForLoadState('networkidle')` no sirve: si el estado ya se alcanzó en este documento, no espera (#950, #960).
+  await page.goto('about:blank')
   await context.clearCookies()
-  await page.reload()
+  await page.goto('/centros')
   await expect(page).toHaveURL(/\/entrar/)
 })
 

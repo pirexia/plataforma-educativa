@@ -55,7 +55,7 @@ function isSafeDownloadUrl(url: string | null | undefined): url is string {
 }
 
 function serverMessage(err: unknown): string | null {
-  if (!(err instanceof ApiError) || err.status !== 422) {
+  if (!(err instanceof ApiError) || (err.status !== 422 && err.status !== 429)) {
     return null
   }
 

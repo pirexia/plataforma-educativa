@@ -180,7 +180,7 @@ suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-
 # exportaciones (#296) y `/mfa-exemptions` (#117). Corre el último (nombre): agota límites por hora del administrador. Un acceso.
 # REQ-CORE/REQ-CURSO (E2E-CI-d5 tramo 2), CA-E2ECI-42 (core-lists-real): listados de usuarios y de cursos con estado en la URL; crea tres
 # cursos cerrados y un usuario pendiente, y ordena antes de `curso-academic-years` (no deja ningún curso activo ni en planificación).
-# REQ-AUTH/REQ-CORE, CA-UI-014 y CA-AUTH-063 (core-public-locale-real, #674 y #676): idioma de `/entrar` sin sesión; ningún acceso.
+# REQ-AUTH/REQ-CORE, CA-UI-014 y CA-AUTH-063 (core-public-locale-real, #674 y #676): idioma de `/entrar` sin sesión; y CA-E2ECI-62 (#817), la cookie CSRF lenta: un solo intento de acceso, con credencial errónea.
 # REQ-AUTH (E2E-CI-d3 tramos 1-3), CA-E2ECI-32..36 (suite `core`): credencial errónea, exenciones y TOTP de MFA, enlaces de correo
 # (invitación, recuperación, desbloqueo; mailer `log`, tests CA-E2ECI-35) y pantalla de SSO (CA-E2ECI-36).
 # REQ-AUTH/REQ-CORE (E2E-CI-d4 tramo 1), CA-E2ECI-37 (core-staff-writes-real): sesiones propias, perfil, cambio de contraseña, edición de

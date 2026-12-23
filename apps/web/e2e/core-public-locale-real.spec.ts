@@ -57,4 +57,39 @@ test.describe('CA-UI-014 / CA-AUTH-063: idioma de las pantallas públicas contra
     await expect(page.getByLabel(/correo/i)).toBeVisible()
     await expect(page.getByRole('button', { name: /entrar|acceder/i })).toBeVisible()
   })
+
+  test('CA-E2ECI-62 (#817): enviar el acceso antes de tener la cookie CSRF no da 419', async ({
+    page,
+    context,
+  }) => {
+    // La cookie tarda: se retienen (sin responderlas nosotros) las peticiones que la traen hasta después del envío. Cualquier
+    // respuesta de la API la fija (branding, proveedores de identidad), así que se retienen todas las lecturas.
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await context.route(/\/api\/v1\//, async (route) => {
+      if (route.request().method() === 'GET') {
+        await held
+      }
+      await route.continue()
+    })
+
+    await page.goto('/entrar')
+    await page.getByLabel(/correo/i).fill('nadie-817@example.com')
+    await page
+      .getByLabel(/contraseña/i, { exact: false })
+      .first()
+      .fill('contraseña-equivocada')
+
+    const reply = page.waitForResponse(
+      (r) => r.url().endsWith('/auth/session') && r.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: /entrar|acceder/i }).click()
+    // Margen para que una SPA que no espere la cookie ya hubiera enviado el POST.
+    await page.waitForTimeout(500)
+    release()
+
+    const response = await reply
+    expect(response.status(), 'credencial errónea, no CSRF').not.toBe(419)
+    expect((await response.request().allHeaders())['x-xsrf-token']).toBeTruthy()
+  })
 })

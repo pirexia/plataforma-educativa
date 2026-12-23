@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchWithStatus } from '@/api/client'
+import { apiFetch, apiFetchWithStatus, trackCsrfRequest } from '@/api/client'
 import type { MfaChallenge, SessionUser } from '../types'
 
 /**
@@ -6,7 +6,7 @@ import type { MfaChallenge, SessionUser } from '../types'
  * anónima si no existía todavía).
  */
 export function getCsrfCookie(): Promise<void> {
-  return apiFetch<void>('/auth/csrf-cookie')
+  return trackCsrfRequest(apiFetch<void>('/auth/csrf-cookie'))
 }
 
 export interface LoginPayload {

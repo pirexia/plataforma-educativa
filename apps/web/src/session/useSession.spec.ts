@@ -25,7 +25,7 @@ async function freshModule() {
 
   const [session, client] = await Promise.all([import('./useSession'), import('@/api/client')])
 
-  return { ...session, ApiError: client.ApiError }
+  return { ...session, ApiError: client.ApiError, client }
 }
 
 function makeUser(overrides: Record<string, unknown> = {}) {
@@ -156,6 +156,24 @@ describe('ensureSessionLoaded — CA-CORE-092/093/094', () => {
     await ensureSessionLoaded()
 
     expect(getMe).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('#304: una recarga con 401 fuera de ready también lleva a /entrar', () => {
+  it('desde error («Reintentar») navega al acceso; en la carga inicial no (redirige el guard)', async () => {
+    const { ensureSessionLoaded, reloadSession, ApiError, client } = await freshModule()
+    const redirect = vi.spyOn(client, 'handleUnauthorized').mockResolvedValue()
+
+    getMe.mockRejectedValueOnce(new ApiError('401', 401, null))
+    await ensureSessionLoaded()
+    expect(redirect).not.toHaveBeenCalled()
+
+    getMe.mockRejectedValueOnce(new ApiError('503', 503, null))
+    await reloadSession()
+    getMe.mockRejectedValueOnce(new ApiError('401', 401, null))
+    await reloadSession()
+
+    expect(redirect).toHaveBeenCalledTimes(1)
   })
 })
 

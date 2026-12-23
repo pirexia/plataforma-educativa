@@ -92,7 +92,8 @@ async function fetchMe(): Promise<void> {
   // no pasa por `loading`: el shell desmontaría la vista activa y, al
   // volver a montarla, esta repetiría la petición que dio el `403`, en bucle.
   // Solo el arranque y la recuperación desde otro estado muestran la carga.
-  const wasReady = status.value === 'ready'
+  const previous = status.value
+  const wasReady = previous === 'ready'
 
   if (!wasReady) {
     status.value = 'loading'
@@ -110,10 +111,10 @@ async function fetchMe(): Promise<void> {
       status.value = 'anonymous'
       error.value = null
 
-      // #302: la sesión se perdió estando ya `ready` (recarga tras un `403`):
-      // no hay guard ni remonte que redirija, así que se reutiliza el manejo
-      // de `401` del cliente (`/entrar?redirect=`).
-      if (wasReady) {
+      // #302, #304: la sesión se perdió en una recarga (desde `ready`, `error` o un muro): no hay guard ni remonte que
+      // redirija, así que se reutiliza el manejo de `401` del cliente (`/entrar?redirect=`). En la carga inicial redirige
+      // el guard.
+      if (wasReady || previous === 'error' || previous === 'wall-required') {
         void handleUnauthorized()
       }
 
