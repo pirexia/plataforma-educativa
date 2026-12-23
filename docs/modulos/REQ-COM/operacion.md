@@ -68,6 +68,7 @@ Los valores de tope por centro (`RN-COM-13`) **no** son variables de entorno: va
 
 ## 6. Problemas conocidos y diagnóstico
 
+- **«El envío masivo se rechaza»**: topes de `config/core.php` (`notification_limits`, iguales para todos, sin variable de entorno). El cupo diario está en la caché (`notify:massive:<centro>:<fecha UTC>`); vaciar la caché lo reinicia.
 - **«No me ha llegado el correo»**: buscar la entrega en `GET /notification-deliveries` por destinatario; `omitido` dice por qué (`preferencia`, `no_entregable`, `limite`…). Sin proveedor contratado, ningún correo sale en producción (`OPEN-079-01`).
 - **Correo en *spam***: revisar SPF, DKIM y DMARC del subdominio (`SYSADMIN.md`, `ADR-079 §4.2.3`) y los informes DMARC.
 - **Una circular tarda en llegar a todos**: el reparto es por lotes espaciados a propósito; la estadística muestra el avance.

@@ -38,6 +38,8 @@ use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Core\Domain\Models\DataExport;
+use App\Modules\Core\Domain\Models\NotificationPreference;
+use App\Modules\Core\Domain\Models\NotificationTenantDefault;
 use App\Modules\Curso\Domain\Models\AcademicYear;
 use App\Modules\Curso\Domain\Models\AcademicYearReopening;
 use App\Modules\Curso\Domain\Models\YearRollover;
@@ -137,6 +139,8 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         InfantCycleLevel::class, InfantGroup::class, InfantRatioRule::class,
         // REQ-INF/datos.md §5 (1.18-a2): Full salvo `notes`.
         InfantCycleAuthorization::class,
+        // REQ-CORE-007 (1.19a-2, REQ-COM datos.md §4): categoría, canal y un booleano (`CA-COM-014`).
+        NotificationPreference::class, NotificationTenantDefault::class,
     ]);
 });
 

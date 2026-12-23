@@ -240,7 +240,7 @@ test('AR-07a CA-056-15: cada excepción nominal existe como ruta de api/v1 y sig
     }
 
     expect($stale)->toBe([], "excepciones de AR-07a que ya no hacen falta, retirarlas de la lista:\n".implode("\n", $stale))
-        ->and(routesWithoutPermissionExceptions())->toHaveCount(41);
+        ->and(routesWithoutPermissionExceptions())->toHaveCount(43);
 });
 
 /**

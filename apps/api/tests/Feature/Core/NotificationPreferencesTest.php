@@ -9,6 +9,7 @@ use App\Support\Tenancy\Tenant;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\FamUnitTestHelpers;
 
 /**
@@ -37,7 +38,7 @@ function prefMatrix(Tenant $tenant, object $user): array
 }
 
 /** @param list<array{string, string, bool}> $cells */
-function prefPut(Tenant $tenant, object $user, array $cells): Illuminate\Testing\TestResponse
+function prefPut(Tenant $tenant, object $user, array $cells): TestResponse
 {
     resetSessionState();
 
