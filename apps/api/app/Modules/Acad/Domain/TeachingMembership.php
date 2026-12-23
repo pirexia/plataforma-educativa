@@ -19,6 +19,14 @@ interface TeachingMembership
     public function groupIdsFor(int $userId, int $academicYearId): array;
 
     /**
+     * REQ-CALIF/funcional.md §7.3 (`RN-CALIF-09`, 1.16-b): ids internos de los grupos de las **tutorías vivas** del
+     * usuario en el curso, **sin** las asignaciones. Misma forma que `groupIdsFor`, con su propia memoria.
+     *
+     * @return list<int>
+     */
+    public function tutoredGroupIdsFor(int $userId, int $academicYearId): array;
+
+    /**
      * `clase(u, curso)` (`RN-ACAD-98`): pares (grupo, asignatura) de sus asignaciones vivas del curso; una asignación a
      * un subgrupo se proyecta sobre su grupo. Sin duplicados, ordenados por grupo y asignatura. Las tutorías no cuentan.
      *

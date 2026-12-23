@@ -2,13 +2,10 @@
 
 namespace App\Modules\Calif\Http\Controllers;
 
-use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Calif\Application\CalifWriteRateLimit;
 use App\Modules\Calif\Application\GradeService;
-use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Http\Requests\PutGradesRequest;
 use App\Modules\Calif\Http\Resources\GradePresenter;
-use App\Modules\Curso\Domain\AcademicYearDirectory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -33,7 +30,8 @@ class GradesController extends CalifController
                 'enrollment' => $row['entry']->publicId,
                 'student_name' => $row['name'],
                 'grades' => array_map(
-                    fn (array $cell): array => ['subject' => $cell['subject']->publicId] + $presenter->cell($cell['grade'], $evaluation, $grid['scales']),
+                    fn (array $cell): array => ['subject' => $cell['subject']->publicId] + $presenter->cell($cell['grade'], $evaluation, $grid['scales'])
+                        + (array_key_exists('calculated_value', $cell) ? ['calculated_value' => $cell['calculated_value']] : []),
                     $row['cells'],
                 ),
             ], $grid['rows']),
@@ -70,20 +68,10 @@ class GradesController extends CalifController
             'student_name' => $detail['name'],
             'subject' => $detail['subject']?->publicId,
             'grading_scale' => $scale?->publicId,
-        ] + $presenter->cell($grade, $detail['evaluation'], $detail['scales']) + [
-            'created_at' => $grade->created_at,
-            'updated_at' => $grade->updated_at,
-        ]);
-    }
-
-    /** @return array{group_evaluation: string, academic_year: string|null, group: string|null, evaluation_status: string} */
-    private function evaluationKeys(GroupEvaluation $evaluation): array
-    {
-        return [
-            'group_evaluation' => (string) $evaluation->public_id,
-            'academic_year' => app(AcademicYearDirectory::class)->findById((int) $evaluation->academic_year_id)?->publicId,
-            'group' => app(GroupDirectory::class)->findById((int) $evaluation->group_id)?->publicId,
-            'evaluation_status' => (string) $evaluation->status,
-        ];
+        ] + $presenter->cell($grade, $detail['evaluation'], $detail['scales'])
+            + (array_key_exists('calculated_value', $detail) ? ['calculated_value' => $detail['calculated_value']] : []) + [
+                'created_at' => $grade->created_at,
+                'updated_at' => $grade->updated_at,
+            ]);
     }
 }

@@ -17,6 +17,8 @@ export const centreA = {
   staffPassword: env('STAFF_PASSWORD'),
   tutorEmail: env('TUTOR_EMAIL'),
   tutorUser: env('TUTOR_USER'),
+  tutorGrupoEmail: env('TUTOR_GRUPO_EMAIL'),
+  tutorGrupoUser: env('TUTOR_GRUPO_USER'),
   secretariaEmail: env('SECRETARIA_EMAIL'),
   direccionEmail: env('DIRECCION_EMAIL'),
   docenteEmail: env('DOCENTE_EMAIL'),
@@ -213,6 +215,28 @@ export async function tutorGuardian(
   ).public_id as string
 
   return { guardian, unit }
+}
+
+/**
+ * `RN-CALIF-28` (1.16-b): un curso con evaluaciones de grupo sin cerrar o sin publicar no se puede cerrar. El spec que necesite
+ * cerrar el curso activo del centro compartido cierra y publica antes las que hayan dejado abiertas los de `calif`.
+ */
+export async function settleEvaluations(admin: RealSession, year: string): Promise<void> {
+  const rows = (
+    await admin.json('GET', `group-evaluations?academic_year=${year}&per_page=100`, 200)
+  ).data as Array<{ public_id: string; status: string; published_at: string | null }>
+
+  for (const row of rows) {
+    if (row.status === 'abierta') {
+      await admin.json('POST', `group-evaluations/${row.public_id}/closure`, 200, {
+        confirm_missing: true,
+      })
+    }
+
+    if (row.published_at === null) {
+      await admin.json('POST', `group-evaluations/${row.public_id}/publication`, 200)
+    }
+  }
 }
 
 type StorageState = Awaited<ReturnType<ReturnType<Browser['contexts']>[number]['storageState']>>
