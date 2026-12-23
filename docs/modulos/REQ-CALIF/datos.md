@@ -1,6 +1,6 @@
 # REQ-CALIF · Modelo de datos
 
-> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22); §1.5 a §1.7 (`1.16-b`) siguen como propuesta del 2026-11-12. Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
+> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sin construir, con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
 
 ## 1. Entidades
 
@@ -64,6 +64,9 @@ Que la asignatura sea de un curso de esa etapa lo valida el servicio (`SubjectDi
 | `name` | `text` | No | 1-120; contenido del docente, no traducible |
 | `weight` | `smallint` | No | `CHECK` 1-100 |
 | `position` | `integer` | No | La fija el servidor por el orden de la lista |
+| `grading_scale_id` | `bigint` | No | **Aprobado 2026-12-23** (`funcional.md §14.2` P1). FK compuesta `(tenant_id, academic_year_id, grading_scale_id)`, como `grades`. La misma en todos los elementos vivos de la clase: lo valida el servicio bajo el bloqueo de aviso |
+
+**Aprobado 2026-12-23**: único `(tenant_id, academic_year_id, id)` como destino de la FK compuesta de `component_grades`.
 
 La suma 100 es validación de servicio, no del motor (precedente `datos.md §8.3` de `REQ-ACAD`), bajo los mismos bloqueos que las calificaciones (`funcional.md RN-CALIF-33`): `FOR SHARE` de la evaluación de grupo y bloqueo de aviso por (evaluación de grupo, asignatura), que serializa dos escrituras de la misma clase, no frena las de otras clases y excluye el cierre concurrente.
 
@@ -83,6 +86,8 @@ Creada con `TenantMigration::tenantTableAppendOnly()` (precedente `academic_year
 | `reason` | `text` | Sí | Obligatorio en `reapertura` (`CHECK`), 1-500 |
 | `missing_grades` | `integer` | Sí | En `cierre`: cuántas faltaban al confirmar |
 | `occurred_at` / `actor_id` | `timestamptz` / `bigint` | No | |
+
+**Aprobado 2026-12-23** (`funcional.md §14.1` V4): `group_evaluations` ya tiene todas sus columnas de transición; `1.16-b` crea solo las tablas de §1.5, §1.6 y §1.7 y no altera ninguna. `CHECK` de coherencia: `reason` solo en `reapertura`; `missing_grades` no nulo (≥ 0) si y solo si `kind = 'cierre'`. La FK a `group_evaluations` es compuesta con `academic_year_id`. El modelo extiende `AppendOnlyModel` (precedente `AcademicYearReopening`).
 
 ### 1.8 `report_card_settings` (`1.17-a`)
 
@@ -167,7 +172,9 @@ Cada tabla tiene además el índice `(tenant_id, academic_year_id)` que crea `te
 | `grades` | `(tenant_id, group_evaluation_id, subject_id)` | Resolutor `clase`; veto de asignatura; recuento de pendientes en el cierre |
 | `grades` | `(tenant_id, grading_scale_id)` | Veto de escala en uso |
 | `grading_components` | `(tenant_id, group_evaluation_id, subject_id)` | Elementos de una clase |
+| `grading_components` | `(tenant_id, grading_scale_id)` y `(tenant_id, subject_id)` (Aprobado 2026-12-23) | Vetos de escala y de asignatura (`funcional.md §14.2` P3) |
 | `component_grades` | Único parcial `(tenant_id, grading_component_id, enrollment_id) WHERE deleted_at IS NULL` | Nota de elemento; cálculo de la media de una clase |
+| `component_grades` | `(tenant_id, enrollment_id)` (Aprobado 2026-12-23) | Veto de anulación de matrícula (P3) |
 | `group_evaluation_transitions` | `(tenant_id, group_evaluation_id, occurred_at)` | Historial de una evaluación de grupo |
 | `report_card_runs` | Único parcial `(tenant_id, group_evaluation_id) WHERE status IN ('pendiente','en_curso')` | `RN-CALIF-50` |
 | `report_cards` | Único parcial `(tenant_id, group_evaluation_id, enrollment_id, locale) WHERE status = 'generado' AND deleted_at IS NULL` | Un vigente por idioma (`RN-CALIF-58`) |

@@ -2,7 +2,7 @@
 
 > **Versión 2.3.33** · 2026-12-22
 
-> Plan de ejecución dimensionado a **sesiones de ~5 horas** (límite del plan Pro). Cada paso cabe en una o dos sesiones y termina con el repositorio en estado compilable, tests en verde y `memory.md` actualizado.
+> Plan de ejecución dimensionado a **sesiones de ~5 horas** (límite del plan Pro). Cada paso cabe en una o dos sesiones y termina con el repositorio en estado compilable, tests en verde y la nota del paso guardada (`ADR-098`).
 >
 > Marca el progreso aquí mismo: `[ ]` pendiente · `[~]` en curso · `[x]` terminado.
 >
@@ -13,10 +13,10 @@
 ## Cómo usar este plan
 
 - **Un paso = una sesión.** Si un paso no cabe, pártelo y anótalo.
-- Antes de empezar: lee `CLAUDE.md` y `memory.md`.
+- Antes de empezar: lee `CLAUDE.md`, `memory.md` y las notas de `docs/pendiente/memoria/`.
 - Los pasos marcados **[OPUS]** requieren especificación o diseño: úsalos al principio de la sesión, cuando tienes cuota.
 - Los pasos **[SONNET]** son implementación. Los **[HAIKU]** son mecánicos y se delegan a subagentes.
-- Ningún paso se cierra sin: tests, documentación del módulo, commit, `memory.md`.
+- Ningún paso se cierra sin: tests, documentación del módulo, commit y, en `docs/pendiente/`, la nota del paso y la entrada de changelog (`ADR-098`).
 
 ---
 
@@ -274,6 +274,7 @@ Este plan recorta la fase 1 a **17 módulos**: el núcleo académico y de comuni
 - [ ] **1.18 · `REQ-INF`: primer ciclo de Infantil 0-3** [OPUS + SONNET] ⚠️ *paso crítico* · *especificación **APROBADA el 2026-11-14** (`docs/modulos/REQ-INF/funcional.md`), alcance `§1.1`; depende de `1.13`, `1.16-a` y del veto de ratio de `alum`; `OPEN-INF-12` y `ADR-085` sin cerrar; partido en `1.18-a1`, `-a2`, `-b`, `-c`, `-d`, `-e1` y `-e2`*
   Evaluación cualitativa, informes de desarrollo, agenda diaria del aula, ratios.
   **Partición propuesta (`§13`):** `1.18-a1` (veto de `inf` en el registro único de `alum`, cambios en `acad`, ratio; **tras `1.13` y `1.16-a`**), `1.18-a2` (excepciones, registro diario, autorización), `-b` agenda, `-c` informes de desarrollo, `-d` adaptación, `-e1` y `-e2` interfaz. **Diferidas:** `1.18-f` fotos (`S-2`, `OPEN-INF-12`), `-g` PDF y firma (`1.17`, `ADR-078`, `ADR-082`), `-h` salud (**`ADR-085`, reservado, sin redactar: categoría especial de 0-3**, y `REQ-SALUD`), `-i` entradas y salidas, `-j` sin conexión y avisos (`1.13`, `ADR-084`, `1.19`). La tarea diaria de ratio espera al planificador (#453, `OPEN-INF-26`). Incluye su bloque de `REQ-SEED` (0-3 privado en el centro concertado), en este paso. En `1.22`: pantallas de familia de parte, informe y adaptación, y `OPEN-INF-17`.
+  **`1.18-a1` HECHA (2026-12-23, PR #944):** ciclo, grupos y ratio, solo API; las bajas fechadas a futuro ocupan plaza hasta esa fecha (decisión del usuario). Siguiente: `1.18-a2`.
 
 ### Bloque F · Comunicación y portales
 

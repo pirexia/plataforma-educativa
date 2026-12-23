@@ -12,6 +12,7 @@
     "test:e2e:real": "bash scripts/e2e-real-api.sh",
     "test:e2e:real:prl": "bash scripts/e2e-real-prl.sh",
     "test:e2e:real:alum": "bash scripts/e2e-real-alum.sh",
+    "test:e2e:real:inf": "bash scripts/e2e-real-inf.sh",
     "landing:shots": "E2E_LANDING_SHOTS=1 bash scripts/landing-shots.sh",
     "lint": "eslint .",
     "lint:i18n": "node scripts/check-i18n-literals.mjs",
@@ -57,6 +58,7 @@
   "overrides": {
     "glob@<14.0.6": "14.0.6",
     "minimatch@>=7.4.0 <11.0.10": "11.0.11",
-    "decode-uri-component@<0.5.1": "0.5.1"
+    "decode-uri-component@<0.5.1": "0.5.1",
+    "css-select@<7": "7.0.0"
   }
 }

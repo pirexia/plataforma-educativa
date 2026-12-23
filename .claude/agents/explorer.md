@@ -31,7 +31,7 @@ gh pr diff <n> | infra/tools/nemotron-ask -q "Qué cambia, por fichero" -
 - **No lo uses** para localizar algo (`Grep` y `Glob` son exactos y baratos), con menos de ~300 líneas ni con datos que no sean del repositorio o de `REQ-SEED`.
 - **Reserva**: solo si `nemotron-ask` sale con 4 o 5, o se corta por tiempo, prueba **una** vez `infra/tools/copilot-ask` (misma interfaz, máximo 100 KB; con código 6 no insistas). Si tampoco sirve, lee tú y dilo. Con código 3 (posible secreto o tamaño) no lo esquives ni cambies de herramienta: acota la entrada o lee tú.
 - **Es una pista**: comprueba con `grep` o leyendo solo ese tramo cada línea que vayas a citar. Lo que no hayas comprobado, márcalo como «sin comprobar (Nemotron)».
-- **Traza obligatoria**: termina el informe con la línea literal de stderr de cada consulta (`nemotron-ask: modelo=…` o `copilot-ask: ficheros=…`), su código de salida si falló y las líneas de material que te ahorraste leer. Si no consultaste, una frase con el motivo. La sesión lo anota en `docs/metricas-agentes.md`; tú no escribes ficheros.
+- **Traza obligatoria**: termina el informe con la línea literal de stderr de cada consulta (`nemotron-ask: modelo=…` o `copilot-ask: ficheros=…`), su código de salida si falló y las líneas de material que te ahorraste leer. Si no consultaste, una frase con el motivo. La sesión lo anota en `docs/pendiente/metricas/`; tú no escribes ficheros.
 
 ## Ámbito
 

@@ -10,4 +10,5 @@ return [
     'alum' => 'Schülerverwaltung und Einschreibung',
     'asistencia' => 'Anwesenheit',
     'calif' => 'Noten und Bewertung',
+    'inf' => 'Frühkindliche Bildung (0-3)',
 ];

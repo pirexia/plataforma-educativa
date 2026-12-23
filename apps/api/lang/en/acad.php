@@ -182,5 +182,7 @@ return [
         'grading_scale_assignments' => 'scale assignments',
         'group_evaluations' => 'group evaluations',
         'grades' => 'grades',
+        'infant_cycle_levels' => 'early childhood first-cycle mark',
+        'infant_groups' => 'early childhood age group',
     ],
 ];

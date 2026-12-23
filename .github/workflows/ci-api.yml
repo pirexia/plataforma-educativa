@@ -11,11 +11,50 @@ on:
 permissions:
   contents: read
 
+# ADR-098 §2.3: un push nuevo a un PR cancela las ejecuciones antiguas de este flujo. En push y etiquetas cada ejecución
+# tiene su propio grupo: nunca se cancela ni se descarta ninguna.
+concurrency:
+  group: ci-api-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 defaults:
   run:
     working-directory: apps/api
 
 jobs:
+  # ADR-098 §2.2: un PR que solo toca documentación o `.claude/` no ejercita nada de este flujo. Los jobs se saltan (un check
+  # requerido saltado cuenta como superado). Si este job falla o no decide, los demás corren igualmente.
+  cambios:
+    name: CI · API · detección de cambios
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      codigo: ${{ steps.decidir.outputs.codigo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Decidir si el cambio toca código
+        id: decidir
+        working-directory: .
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # Solo se salta en pull_request: en push y en etiquetas se ejecuta todo.
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "codigo=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --no-renames --name-only -z "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/ficheros-cambiados.bin"
+          codigo="$(bash .github/scripts/cambios-codigo.sh < "$RUNNER_TEMP/ficheros-cambiados.bin")"
+          # La regla no se juzga a sí misma: un PR que toca .github/ ejecuta todo.
+          if ! git diff --quiet --no-renames "origin/${BASE_REF}...HEAD" -- .github; then codigo=true; fi
+          echo "codigo=$codigo"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+
   # ADR-089: la suite Pest se parte en 4 shards de Unit + Feature y un job
   # aparte para Concurrency (serie, base exacta plataforma_test). Para cambiar
   # N hay un único sitio: esta matriz (cada entrada lleva su «i/N»).
@@ -23,6 +62,8 @@ jobs:
   # agregador `test` (más abajo): es el que se marca como required.
   pest:
     name: Pest ${{ matrix.etiqueta }}
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     strategy:
       fail-fast: false
       matrix:
@@ -187,7 +228,7 @@ jobs:
   test:
     name: Tests (Pest)
     runs-on: ubuntu-26.04
-    needs: [pest]
+    needs: [cambios, pest]
     if: always()
     steps:
       - name: Todos los shards deben haber terminado en success
@@ -195,12 +236,16 @@ jobs:
         working-directory: .
         env:
           RESULTADO: ${{ needs.pest.result }}
+          CODIGO: ${{ needs.cambios.outputs.codigo }}
         run: |
-          echo "pest: $RESULTADO"
+          echo "pest: $RESULTADO (codigo=$CODIGO)"
+          if [ "$CODIGO" = "false" ] && [ "$RESULTADO" = "skipped" ]; then exit 0; fi
           [ "$RESULTADO" = "success" ] || { echo "::error::La suite Pest no terminó en success ($RESULTADO)"; exit 1; }
 
   lint:
     name: Lint (Pint)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     # Mismos servicios que "test": el arranque del framework durante
     # composer install (artisan package:discover) puede intentar resolver
@@ -258,6 +303,8 @@ jobs:
 
   static-analysis:
     name: Análisis estático (Larastan)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     # Ver comentario del job "lint" sobre los servicios.
     services:
@@ -318,6 +365,8 @@ jobs:
   # Los secretos se generan en este job, se enmascaran y mueren con el runner.
   storage-conformance:
     name: Conformidad del almacén (Garage)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada por #609
     services:
       postgres:
@@ -446,6 +495,8 @@ jobs:
   # comportamiento, no de texto de plantilla.
   make-module:
     name: Generador de módulos (make:module)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada por #609
     # Mismos servicios que "test": hay que migrar y correr tests de tenant.
     services:

@@ -1,6 +1,6 @@
 # REQ-CALIF · Permisos
 
-> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar (2026-12-22). `evaluacion.aprobar` y `.publicar` son de `1.16-b`. Ámbitos y siembra son la recomendación de `OPEN-CALIF-05`; la fuente de verdad es el código, y esta tabla no se ha vuelto a contrastar con él.
+> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` son de `1.16-b` y aún no se declaran ni se siembran (comprobado el 2026-12-23). Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **aprobadas** (2026-12-23).
 
 ## 1. Recursos que aporta el módulo
 
@@ -80,6 +80,14 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 **Mapa cerrado de `AR-10`** (ampliación que requiere aprobación **expresa** del usuario, `OPEN-CALIF-05`): `evaluacion` → `GroupEvaluation` (servicio sancionado de evaluaciones de grupo y la validación de cierre del curso, que cuenta del centro entero); `calificacion` → `Grade`, `GradingComponent`, `ComponentGrade` (servicio de calificaciones y los vetos, que cuentan del centro entero sin ámbito de actor); `boletin` → `ReportCard`, `ReportCardRun` (servicio de boletines y el trabajo de generación, que corre con el actor que pidió la emisión). El test no ve accesos por relación ni `DB::table()`: lo cubren `CA-CALIF-012` a `-015`, `-038`, `-039`, `-043`, `-058`, `-059` (listado **y** detalle).
 
 **El trabajo en cola no hereda permisos de una petición**: fija el centro, y genera exactamente los boletines creados por la petición ya autorizada; no vuelve a resolver ámbitos ni lee nada fuera de esos identificadores (`CA-CALIF-057`).
+
+### 3.2 Precisiones de `1.16-b` (**APROBADO**, 2026-12-23; `funcional.md §14`)
+
+- **Resolutores**: `CalifGrupoScopeResolver` y `CalifClaseScopeResolver` devuelven hoy conjunto vacío para `GradingComponent` y `ComponentGrade`; se amplían (`component_grades` hereda el alcance de su elemento). `CalifUnidadFamiliarScopeResolver` no se toca: ya exige `cerrada` y publicada y deniega los elementos.
+- **Mapa de `AR-10`**: `evaluacion` añade el modelo `GroupEvaluationTransition`, el servicio de transiciones y la validación de cierre del curso (recuento del centro entero, sin actor); `calificacion` añade `GradingComponent` y `ComponentGrade`, el servicio de elementos y el del historial. Todo servicio con actor usa `ScopedQuery` y lleva su `arch()`.
+- **`transitions`** se lee con los tres ámbitos de `evaluacion.leer`; `reason` y el actor exigen además poder reabrir esa evaluación.
+- **Siembra**: `evaluacion.aprobar` y `.publicar` en `todos` a `administrador_centro` y `direccion`; `evaluacion.aprobar` en `grupo` a `tutor_grupo` (§4, sin cambios). Se añaden a las listas `CALIF_PERMISSION_*` de `ProvisionTenantDefaults`, que ya lee `calif:grant-permissions`; efecto de reejecutarlo, en `operacion.md §10`.
+- **Acceso denegado, en listado y detalle**: `CA-CALIF-038`, `-039`, `-043`, `-044`, `-047` y `-049`.
 
 ## 4. Asignación en roles predefinidos (recomendación de `OPEN-CALIF-05`)
 

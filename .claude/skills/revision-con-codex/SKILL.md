@@ -52,7 +52,7 @@ Las correcciones de Medios y Bajos las verifica **Codex** (rango de commits de l
 
 ### Autoridad y registro
 
-Los hallazgos de Codex son candidatos sin autoridad de bloqueo; se tría como en «Cómo se triaja» (abajo). Codex sigue fuera de `CLAUDE.md §10`; la obligación viene del proceso (`ADR-069 §4.1`). Cada paso añade su fila a la tabla «Codex» de `docs/metricas-agentes.md` (`ADR-069 §5`). **Codex no implementa**: `rescue` prohibido (`ADR-069 §4.6`).
+Los hallazgos de Codex son candidatos sin autoridad de bloqueo; se tría como en «Cómo se triaja» (abajo). Codex sigue fuera de `CLAUDE.md §10`; la obligación viene del proceso (`ADR-069 §4.1`). Cada paso añade en `docs/pendiente/metricas/` una fila con las 8 columnas de «Registro» (`ADR-069 §5`): agente `codex (review)` o `codex (adversarial-review)`, tokens y llamadas `n/d`, y en Notas los hallazgos por severidad, válidos, falsos positivos y los que Claude encontró y Codex no. **Codex no implementa**: `rescue` prohibido (`ADR-069 §4.6`).
 
 ### Si Codex no está disponible
 
@@ -87,14 +87,14 @@ Un rango de *diff* con nombre, acotado al paso que se está cerrando (p. ej. `/c
 Un hallazgo de Codex es un **candidato**, nunca un veredicto. Contrástalo contra los requisitos, los ADR y la especificación del paso:
 
 - **Aceptado** → entra por la tabla de severidad de `CLAUDE.md §5` exactamente igual que cualquier otro hallazgo, con su issue, su reproducción, sus ficheros y su propuesta. A partir de ahí es un issue del proyecto, no "un issue de Codex".
-- **Rechazado** → se anota en una línea, con el motivo, en la nota de cierre del paso (en `memory.md`). Sin ese registro, el mismo hallazgo rechazado vuelve en cada ejecución.
+- **Rechazado** → se anota en una línea, con el motivo, en la nota de cierre del paso (en `docs/pendiente/memoria/`). Sin ese registro, el mismo hallazgo rechazado vuelve en cada ejecución.
 - **Un hallazgo que contradiga un ADR vigente no es un hallazgo, es ruido.** Se cierra citando el ADR, sin discutirlo. Ejemplos ya anticipados en `ADR-049 §7.2`: mover `ProvisionTenantDefaults` a `Eloquent*` (`ADR-048 §4.4` lo descartó), renombrar `affected_tenant_id` a `tenant_id` (`ADR-047` lo prohíbe), sustituir un contrato síncrono por un evento (`ADR-048 §3.1`), añadir exenciones a los tests de esquema (`ADR-047` lo prohíbe expresamente).
 
 `CLAUDE.md §0` manda en los dos sentidos: tampoco se acepta un hallazgo solo porque venga de Codex.
 
 ## Procedencia de los hallazgos
 
-- **Todo hallazgo aceptado** lleva su procedencia (`/codex:review`, `/codex:adversarial-review`) etiquetada en el issue y en la entrada de `CHANGELOG.md` del paso.
+- **Todo hallazgo aceptado** lleva su procedencia (`/codex:review`, `/codex:adversarial-review`) etiquetada en el issue y en la entrada de changelog del paso (`docs/pendiente/changelog/`).
 - **Todo hallazgo descartado** se anota con su motivo en la nota de cierre del paso.
 
 ## Antes de la primera vez en una máquina nueva

@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.28.0** · 2026-12-22 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.29.0** · 2026-12-23 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -85,38 +85,39 @@ Las normas de modelos, delegación y ahorro de cuota viven en dos skills que se 
 ## 3. Protocolo de sesión
 
 **Al arrancar cualquier sesión, sin que te lo pidan:**
-1. Lee `memory.md` (estado actual, decisiones recientes, trabajo en curso).
+1. Lee `memory.md` y las notas de `docs/pendiente/memoria/` (estado actual, decisiones recientes, trabajo en curso).
 2. Lee `PLAN-IMPLEMENTACION.md` y localiza el paso activo.
 3. Comprueba la rama actual y si hay trabajo sin commitear.
 4. Resume en 5 líneas dónde estamos y qué toca. Espera confirmación antes de escribir código.
 
 **Durante la sesión:**
-- Actualiza `memory.md` tras cada hito, no solo al final: si la sesión se corta por cuota, el estado debe estar guardado.
+- Anota el estado tras cada hito, no solo al final: si la sesión se corta por cuota, debe estar guardado.
+- **En un PR normal no edites `CHANGELOG.md`, `memory.md` ni `docs/metricas-agentes.md`** (`ADR-098 §2.1`): la entrada de changelog, la nota y las filas de métricas van en ficheros propios de `docs/pendiente/` (formato en su `README.md`). Al cerrar fase, o con más de 30 ficheros, `infra/tools/consolidar-pendientes.sh` en un PR aparte. Donde este fichero o una skill digan «actualiza `memory.md`» o «añade a `CHANGELOG.md`», es esto.
 - Commits pequeños y frecuentes. Nunca acumules horas de trabajo sin commitear.
 
 **Al cerrar sesión (o cuando avises de que queda poca cuota):**
 1. Commit y push de todo lo funcional.
-2. Actualiza `memory.md`: qué se completó, qué queda a medias, siguiente paso concreto, decisiones tomadas, problemas abiertos.
+2. Actualiza tu nota de `docs/pendiente/memoria/`: qué se completó, qué queda a medias, siguiente paso concreto, decisiones tomadas, problemas abiertos.
 3. Actualiza `PLAN-IMPLEMENTACION.md` marcando el progreso.
 4. Deja el repositorio en estado compilable y con tests en verde.
-5. Revisa los PR abiertos por Renovate: `gh pr list --author "app/renovate" --state open`; `renovate-triage` (Haiku) hace el inventario; por cada uno anota en `memory.md` si pasa el CI, está obsoleto (rebase) o falla. Si falla por código del proyecto (p. ej. Larastan), se abre issue con la severidad de §5; los PR con etiqueta `security` se tratan como Altos. Renovate nunca se mezcla sin CI en verde (`automerge: false`).
+5. Revisa los PR abiertos por Renovate: `gh pr list --author "app/renovate" --state open`; `renovate-triage` (Haiku) hace el inventario; por cada uno anota en la nota si pasa el CI, está obsoleto (rebase) o falla. Si falla por código del proyecto (p. ej. Larastan), se abre issue con la severidad de §5; los PR con etiqueta `security` se tratan como Altos. Renovate nunca se mezcla sin CI en verde (`automerge: false`).
 
 **Este cierre no espera a que lo pidas.** En cuanto el sistema avise de que la cuota se agota (aviso «usage limit approaching» u otro equivalente), termina el paso atómico en curso (no empieces uno nuevo), aplica los cuatro puntos anteriores y programa un aviso para retomar cuando la cuota se restaure. La hora de reset **no está en tu contexto**: pregúntasela al usuario, salvo que ya te la haya dado. Mecanismo: skill `cierre-de-sesion`.
 
-**Cierre también entre pasos del plan.** Salvo orden explícita del usuario, al terminar un paso de `PLAN-IMPLEMENTACION.md` (aprobado, implementado, revisado y mezclado) aplica el cierre completo **antes** de empezar el siguiente y déjalo dicho en `memory.md`, con la revisión de PR de Renovate del punto 5 del cierre de sesión; no encadenes varios pasos del plan en la misma sesión por defecto (higiene de contexto).
+**Cierre también entre pasos del plan.** Salvo orden explícita del usuario, al terminar un paso de `PLAN-IMPLEMENTACION.md` (aprobado, implementado, revisado y mezclado) aplica el cierre completo **antes** de empezar el siguiente y déjalo dicho en la nota del paso, con la revisión de PR de Renovate del punto 5 del cierre de sesión; no encadenes varios pasos del plan en la misma sesión por defecto (higiene de contexto).
 
 **Relanzar un subagente de ejecución tras un fallo o un corte por cuota no es licencia para decidir alcance**: no recorta, amplía, fusiona ni reinterpreta la especificación aprobada, ni para «simplificar». La sigue al pie de la letra; si lo que queda no está claro, para y repórtalo (sección 0). La sesión orquestadora contrasta lo entregado con la especificación antes de darlo por bueno. Motivo: `docs/proceso/casos-reales.md#relanzamiento-recorta-alcance`.
 
 **Todo relanzamiento tras un corte de cuota deja constancia de lo ya verificado** (motivo: `docs/proceso/casos-reales.md#cortes-cuota-reverificacion`):
 
 1. Al confirmar la suite en verde para un lote de commits, el último commit del lote dice el número real (`Verificado: X/X Pest en verde tras este commit`), nunca aproximado ni supuesto.
-2. Mientras el paso esté en curso, `memory.md` mantiene una **única nota viva por paso** en «Trabajo en curso» (se sobrescribe) con el hash verificado, la fecha y qué queda con certeza por hacer.
+2. Mientras el paso esté en curso, `docs/pendiente/memoria/` mantiene una **única nota viva por paso** (se sobrescribe) con el hash verificado, la fecha y qué queda con certeza por hacer.
 
 Un relanzamiento que encuentra esa nota confía en los commits que cubre y solo verifica lo posterior; esto ahorra reverificación, no habilita recortar, ampliar ni reinterpretar alcance.
 
 **Suite (`ADR-060 §4.4`).** Durante el trabajo, solo los ficheros afectados (`php -d memory_limit=-1 vendor/bin/pest <rutas>`). La suite completa (`composer test`) se ejecuta **una vez en local antes de abrir el PR** y el CI la repite. Los revisores no la relanzan salvo necesidad justificada. `Verificado` dice su alcance (`(suite completa)` o `(ficheros afectados: …)`) y un relanzamiento solo da por buena la suite completa con un `Verificado` de suite completa. Detalle: `docs/proceso/normas-detalle.md#suite`.
 
-**E2E contra la API real (norma del usuario, 2026-11-02).** Con el paso implementado y la suite en verde, se prueba además de extremo a extremo contra la API real (Playwright o HTTP real con cookie y CSRF, datos de `REQ-SEED`). Se puede recrear el demo o la base sin pedir permiso. La lanza la sesión con la skill `espera-e2e` (sin agente; `verificador` solo para diagnosticar): un fallo de código vuelve a `implementer`, uno de entorno lo arregla la sesión. Un E2E parcial no se declara verde. El resultado (qué se probó y qué no, p. ej. el S3 real, `ADR-076 §2.3`) va a `memory.md` y al informe del paso.
+**E2E contra la API real (norma del usuario, 2026-11-02).** Con el paso implementado y la suite en verde, se prueba además de extremo a extremo contra la API real (Playwright o HTTP real con cookie y CSRF, datos de `REQ-SEED`). Se puede recrear el demo o la base sin pedir permiso. La lanza la sesión con la skill `espera-e2e` (sin agente; `verificador` solo para diagnosticar): un fallo de código vuelve a `implementer`, uno de entorno lo arregla la sesión. Un E2E parcial no se declara verde. El resultado (qué se probó y qué no, p. ej. el S3 real, `ADR-076 §2.3`) va a la nota del paso y al informe.
 
 **Los E2E deben existir, no solo ejecutarse (norma del usuario, 2026-11-17).** Toda implementación deja, en la misma entrega, su E2E real (flujo de usuario: Playwright contra la API real que referencie el ID del requisito; solo backend: HTTP real con cookie y CSRF sobre `REQ-SEED`), igual que exigimos tests unitarios (`INV-015`). Un E2E nuevo debe **demostrar que detecta el fallo**: se ejecuta también con la función rota y debe fallar; se anota en el informe. La especificación lo lista de antemano (`spec-writer`), el prompt de `implementer` lo incluye, y `doc-reviewer` y la sesión comprueban en el diff que existe y está registrado en el script de E2E real; sin él el paso no está terminado (`§10`). Quedan fuera documentación, refactors sin cambio de comportamiento y subidas de dependencias, salvo que alteren un comportamiento visible o de API. Si un E2E real no es viable, se dice en el informe, se cubre con el mejor sustituto y se abre issue. Detalle y motivo (#729, #737): `docs/proceso/normas-detalle.md#e2e`.
 
@@ -193,7 +194,7 @@ Estructura **híbrida**, y es obligatoria:
 4. `SYSADMIN.md` y los manuales de usuario se actualizan **en cada fase**, no al final del proyecto.
 5. La documentación de un módulo se escribe en su carpeta, nunca se acumula en un documento único: es inmanejable con 53 módulos y consume el contexto innecesariamente.
 6. Si el código y la documentación se contradicen, es un issue de severidad media como mínimo.
-7. **Vigencia de los documentos raíz** (`README.md`, `SECURITY.md`, `PRIVACY.md`, `ARCHITECTURE.md`, `SYSADMIN.md`, `RUNBOOK.md`, `CONTRIBUTING.md`, `CHANGELOG.md` y la cabecera/historial de `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`), no solo la de módulo: en **cada** cierre de fase (no solo al final de un bloque), `doc-reviewer` contrasta su contenido contra el estado real del código y el plan — cabecera de estado, tabla de versiones cruzada entre documentos, secciones que describan como "pendiente" o "no implementado" algo que ya existe, y `CHANGELOG.md` con una entrada por cada paso cerrado. Motivo: `docs/proceso/casos-reales.md#docs-raiz-desactualizados`.
+7. **Vigencia de los documentos raíz** (`README.md`, `SECURITY.md`, `PRIVACY.md`, `ARCHITECTURE.md`, `SYSADMIN.md`, `RUNBOOK.md`, `CONTRIBUTING.md`, `CHANGELOG.md` y la cabecera/historial de `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`), no solo la de módulo: en **cada** cierre de fase (no solo al final de un bloque), `doc-reviewer` contrasta su contenido contra el estado real del código y el plan — cabecera de estado, tabla de versiones cruzada entre documentos, secciones que describan como "pendiente" o "no implementado" algo que ya existe, y una entrada de changelog (en `CHANGELOG.md` o en `docs/pendiente/changelog/`) por cada paso cerrado. Motivo: `docs/proceso/casos-reales.md#docs-raiz-desactualizados`.
 
 ---
 
@@ -258,7 +259,7 @@ Un requisito está terminado cuando:
 - [ ] Textos traducidos a los cuatro idiomas
 - [ ] Accesible según WCAG 2.2 AA
 - [ ] Documentación del módulo actualizada
-- [ ] `memory.md` actualizado
+- [ ] Nota del paso y entrada de changelog en `docs/pendiente/` (`ADR-098`)
 
 ---
 

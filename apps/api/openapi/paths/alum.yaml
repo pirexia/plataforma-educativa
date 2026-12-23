@@ -301,7 +301,7 @@ paths:
         Permiso `matricula.crear`, ámbito `todos`. `group` es opcional (RN-ALUM-20, OPEN-ALUM-11 = B). Sin `Idempotency-Key`:
         el índice único de RN-ALUM-21 convierte el reintento en `422 already_enrolled` (RN-ALUM-27). Curso académico, curso de
         etapa o grupo inexistentes, de otro centro o ilegibles son indistinguibles (RN-ALUM-24). En un curso `cerrado` o
-        `archivado`, `409 urn:pge:error:academic-year-closed` (RN-ALUM-23).
+        `archivado`, `409 urn:pge:error:academic-year-closed` (RN-ALUM-23). Con `inf` contratado, un grupo de primer ciclo sin plazas da `409 inf.conflict.ratio_exceeded` (`errors.group[0].params`: `group`, `group_name`, `capacity`, `occupancy`; RN-INF-06).
       tags: ['Alum / Matrícula']
       security: [{ SessionCookie: [] }]
       requestBody:
@@ -396,7 +396,7 @@ paths:
         Permiso `matricula.actualizar`, ámbito `todos`. Solo `enrolled_on` y `group` (este último solo si la matrícula no
         tiene grupo: cambiarlo es `422 group_change_requires_request`, RN-ALUM-28). `student`, `academic_year` y `course`
         son inmutables: su sola presencia en el cuerpo, aunque coincidan, es `422 alum.validation.immutable`. El `404` va
-        antes que cualquier `422`.
+        antes que cualquier `422`. Con `inf` contratado, un grupo de primer ciclo sin plazas da `409 inf.conflict.ratio_exceeded` (`errors.group[0].params`: `group`, `group_name`, `capacity`, `occupancy`; RN-INF-06).
       tags: ['Alum / Matrícula']
       security: [{ SessionCookie: [] }]
       requestBody:
@@ -568,7 +568,7 @@ paths:
         grupo de origen, cambia el grupo y cierra la solicitud; si no, `409 alum.conflict.enrollment_changed` y no se escribe
         nada (RN-ALUM-43). El solicitante no puede aprobar la suya: `403 alum.forbidden.self_approval` (RN-ALUM-44). Una solicitud
         ya resuelta: `409 alum.conflict.request_closed` (RN-ALUM-42). `decision_note` opcional, de 1 a 500 caracteres. En un curso
-        cerrado, `409 urn:pge:error:academic-year-closed`.
+        cerrado, `409 urn:pge:error:academic-year-closed`. Con `inf` contratado, un grupo de primer ciclo sin plazas da `409 inf.conflict.ratio_exceeded` (`errors.group[0].params`: `group`, `group_name`, `capacity`, `occupancy`; RN-INF-06).
       tags: ['Alum / Matrícula']
       security: [{ SessionCookie: [] }]
       requestBody:

@@ -6,6 +6,34 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · `docs(calif)`: revisión de vigencia de `1.16-b` (aprobada)
+
+- `REQ-CALIF/funcional.md §14`: contraste de `1.16-b` con el código tras `1.13` y `1.16-a`, tres tramos, precisiones P1-P12, criterios `CA-CALIF-045` a `-049` y E2E. Aprobada por el usuario el 2026-12-23, con `OPEN-CALIF-31` = A. Sin código.
+
+---
+
+## 2026-12-23 · `docs(inf)`: revisión de vigencia de `1.18-a2` [REQ-INF-001]
+
+- `REQ-INF/funcional.md §13.2` aprobada (`OPEN-INF-33` a `-35`, opción A): sin recuperar días perdidos del registro de ratio, columna de plazas de excepción y estado `no_iniciada` de la autorización. Sin código.
+
+## 2026-12-22 · `feat(inf)`: ciclo, grupos y control de ratio de Infantil 0-3, `1.18-a1` [REQ-INF-001]
+
+- Módulo nuevo `inf` (solo API): etapas de primer ciclo, tramo de cada grupo, máximos por tramo con referencia normativa y estado de ratio. Permisos según `REQ-INF/permisos.md §4`: `ciclo_infantil.leer` y `.actualizar` para administración del centro y dirección; solo `.leer` para secretaría.
+- La matrícula, la asignación y el cambio de grupo se rechazan con `409 inf.conflict.ratio_exceeded` al alcanzar el máximo, también con dos altas simultáneas.
+- `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
+- Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
+
+## 2026-12-23 · `deps`: alertas de Dependabot en `apps/web` y `apps/backoffice`
+
+- `override` de `css-select` a 7.0.0 (arrastra `domutils` 4.1.2 y `css-what` 8.1.0; solo desarrollo, vía el CLI de `shadcn-vue`; retirarlo cuando `vue-metamorph` use `node-html-parser` 9). `hono` y `postcss-selector-parser` actualizados.
+
+## 2026-12-23 · `test(e2e)`: E2E real de los arreglos del PR #929 (#927)
+
+- `CA-E2ECI-62`: siete tests contra la API real. Suite `core` (26 a 32, `z-core-fixes-real.spec.ts`): filtro de auditoría por módulo (#490, #318), descarga solo por `https` (#619), redirección por `401` de carga en sesiones y SSO, que desde #334 depende solo de `apiFetch`; `429` de la exportación de auditoría (#296) y `/mfa-exemptions` (#117). Suite `fam-unit` (6 a 7, `fam-unit-z-rate-limit-real.spec.ts`): `429` del módulo (#470).
+- Sin cambios en la aplicación. Hallazgo: la pantalla no muestra el mensaje del `429` de exportación (#945).
+
+---
+
 ## 2026-12-22 · `fix(api)`: límites de frecuencia, filtro de auditoría y pendientes de REQ-AUTH (#158, #89, #490, #318, #117, #296, #470)
 
 - La guarda SSRF en cada redirección tiene test (`CA-AUTH-320`, `CA-AUTH-263`); el transporte de `SsrfSafeFetcher` es sustituible solo para probarlo (#158).
@@ -85,7 +113,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 - Módulo `calif` nuevo: períodos de evaluación, asignación de escalas por etapa y asignatura, apertura de evaluaciones de grupo y calificaciones por conjunto con comentario, resolutores `clase`, `grupo` y `unidad_familiar`, límite de escrituras (`config/calif.php`) y comando `calif:grant-permissions`.
 - Cuatro tablas nuevas y vacías, y una migración de `acad` con índices únicos en `subjects`, `grading_scales` y `grading_scale_values`. Interfaces `AcademicPeriodDirectory` y `GradingScaleDirectory` de `acad` construidas, con sus registros de vetos; vetos de `calif` en `acad` y en `alum`.
-- Estado: en la rama `feature/REQ-CALIF-001-calif-api`, sin PR ni mezcla. Sin pantallas (`1.16-d`). Documentación en `docs/modulos/REQ-CALIF/` y `REQ-ACAD`; despliegue en `REQ-CALIF/operacion.md §9` y `SYSADMIN.md`.
+- Estado: en `develop` (PR #915). Sin pantallas (`1.16-d`). Documentación en `docs/modulos/REQ-CALIF/` y `REQ-ACAD`; despliegue en `REQ-CALIF/operacion.md §9` y `SYSADMIN.md`.
 
 ---
 

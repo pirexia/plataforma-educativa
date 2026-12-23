@@ -23,7 +23,7 @@ Excepción: en el **primer ciclo de Infantil (0-3) en régimen privado** sí som
 | Documento | Para qué | Cuándo leerlo |
 |-----------|----------|---------------|
 | **`CLAUDE.md`** | Normas de trabajo. Se carga en todas las sesiones. | Siempre, primero |
-| **`memory.md`** | Estado entre sesiones: dónde estamos y qué toca | Al arrancar cada sesión |
+| **`memory.md`** | Estado entre sesiones: dónde estamos y qué toca (con las notas de `docs/pendiente/memoria/`, `ADR-098`) | Al arrancar cada sesión |
 | **`PLAN-IMPLEMENTACION.md`** | Pasos de ejecución, dimensionados a sesiones de 5 h | Al arrancar cada sesión |
 | **`ARCHITECTURE.md`** | Stack, estructura, despliegue, dimensionado de hardware | Antes de tocar arquitectura |
 | **`SYSADMIN.md`** | Entorno de desarrollo, `compose.yaml`, operación | Antes de tocar infraestructura |
@@ -78,14 +78,14 @@ Lista completa: sección 0.5 del documento de requisitos (`INV-001` a `INV-015`)
 | `CLAUDE.md` | 2.25.0 |
 | `ARCHITECTURE.md` | 2.5.14 |
 | `PLAN-IMPLEMENTACION.md` | 2.3.33 |
-| `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md` | 3.2.42 |
+| `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md` | 3.2.46 |
 | `docs/SETUP-CLAUDE-CODE.md` | 1.3.0 |
 | `docs/SETUP-ENTORNO.md` | 1.3.0 |
-| `SYSADMIN.md` | 0.9.8 |
+| `SYSADMIN.md` | 0.9.9 |
 | `SECURITY.md` | 0.3.19 |
 | `PRIVACY.md` | 0.3.12 |
 | `RUNBOOK.md` | 0.3.30 |
-| `CONTRIBUTING.md` | 0.3.4 |
+| `CONTRIBUTING.md` | 0.3.5 |
 
 Historial completo en `CHANGELOG.md`.
 

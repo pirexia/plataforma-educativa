@@ -12,4 +12,5 @@ return [
     'alum' => 'Alumnado y matrícula',
     'asistencia' => 'Asistencia',
     'calif' => 'Calificaciones y evaluación',
+    'inf' => 'Primer ciclo de Infantil (0-3)',
 ];

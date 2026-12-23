@@ -390,11 +390,31 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | Auditoría de skills (2026-12-22) | general-purpose (haiku) | extraer agentes y skills de las sesiones, 1.ª pasada | 251874 | 52 | 2.9 | 4844 | útil; paginación incompleta en varias sesiones |
 | Auditoría de skills (2026-12-22) | general-purpose (haiku) | 2.ª pasada | 202715 | 9 | 1.1 | 22524 | poco útil: las páginas vinieron en línea y no corrió el script |
 | Carga de skills (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex en la nube; sin doc-precheck | 95270 | 5 | 0.7 | 19054 | 2 Medios y 3 Bajos; útil |
+| 1.18-a1 | explorer | briefing T1 | 91502 | 24 | 1.4 | 3812 | sin Nemotron (nube) |
+| 1.18-a1 | implementer | T1 contratos | 132240 | 14 | 27.6 | 9445 |  |
+| 1.18-a1 | explorer | briefing T2 | 103701 | 29 | 1.7 | 3575 |  |
+| 1.18-a1 | implementer | T2 módulo | 325595 | 51 | 39.2 | 6384 |  |
+| 1.18-a1 | implementer | T3 ratio y E2E (sin briefing) | 257320 | 38 | 17.9 | 6771 | 9 sabotajes; comparar con T2 |
+| 1.18-a1 | security-reviewer (sonnet) | ronda única | 163360 | 14 | 1.3 | 11668 | sin Codex; 2 Medios, 1 Baja |
+| 1.18-a1 | db-reviewer (sonnet) | ronda única | 137595 | 12 | 1.3 | 11466 | sin Codex; 4 Bajos (#940) |
+| 1.18-a1 | doc-precheck | ronda 1 | 92450 | 11 | 1.0 | 8404 | sin Nemotron |
+| 1.18-a1 | doc-reviewer (sonnet) | ronda 1 | 212410 | 17 | 1.0 | 12494 | 1 Media, 6 Bajas |
+| 1.18-a2 vigencia (2026-12-23) | explorer | briefing del código para la especificación | 181461 | 48 | 3.5 | 3780 | sin Nemotron (nube) |
+| 1.18-a2 vigencia (2026-12-23) | spec-writer | revisión de vigencia §13.2 y §14.5 | 211135 | 47 | 3.7 | 4492 | con briefing previo; 3 preguntas abiertas |
+| 1.18-a2 vigencia (2026-12-23) | doc-precheck | ronda 1; sin Nemotron | 105288 | 12 | 1.2 | 8774 | 1 cabecera y CHANGELOG |
+| 1.18-a2 vigencia (2026-12-23) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 149453 | 9 | 1.0 | 16606 | 3 Medios y 5 Bajos; útil |
+| 1.18-a2 vigencia (2026-12-23) | doc-precheck | ronda 2, lista cerrada | 98898 | 10 | 0.8 | 9890 | 8/8 y 1 hueco |
 | Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 1; sin Nemotron | 116875 | 10 | 1.4 | 11688 | 2 restos reales de `ADR-097` y 1 falso (`REQ-INF`) |
 | Auditoría de instrucciones (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 171450 | 14 | 1.5 | 12246 | 3 Medios y 9 Bajos; útil |
 | Auditoría de instrucciones (2026-12-22) | doc-precheck | ronda 2, lista cerrada | 97788 | 10 | 0.9 | 9779 | 8/8 correctas |
 | #942, #939 y `§2` sin duplicar (2026-12-22) | doc-precheck | ronda única; sin Nemotron | 113012 | 7 | 1.3 | 16145 | 3 referencias antiguas; útil |
 | #942, #939 y `§2` sin duplicar (2026-12-22) | doc-reviewer (sonnet) | ronda única; sin Codex (solo documentación) | 140316 | 9 | 1.2 | 15591 | 4 Bajos; útil |
+| #927 E2E de los arreglos de #929 (2026-12-23) | security-reviewer (sonnet) | ronda única; Codex no disponible | 122593 | 8 | 0.9 | 15324 | 1 Medio y 4 Bajos; útil |
+| #927 E2E de los arreglos de #929 (2026-12-23) | doc-precheck | ronda única; sin Nemotron | 84229 | 7 | 0.4 | 12033 | 1 Bajo; útil |
+| #927 E2E de los arreglos de #929 (2026-12-23) | doc-reviewer (sonnet) | ronda única; sin Codex | 89278 | 5 | 0.4 | 17856 | 2 Bajos; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | spec-writer (opus) | ronda única; sin Nemotron | 189823 | 130 | 5.8 | 1460 | 1 pregunta nueva; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | doc-precheck | ronda única; sin Nemotron | 102176 | 8 | 0.9 | 12772 | 2 hallazgos; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | doc-reviewer (sonnet) | ronda única; sin Codex | 147004 | 13 | 1.0 | 11308 | 1 Medio y 3 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 

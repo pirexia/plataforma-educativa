@@ -182,5 +182,7 @@ return [
         'grading_scale_assignments' => 'affectations d’échelle',
         'group_evaluations' => 'évaluations de groupe',
         'grades' => 'notes',
+        'infant_cycle_levels' => 'marquage de premier cycle de la petite enfance',
+        'infant_groups' => 'tranche d\'âge de la petite enfance',
     ],
 ];

@@ -29,11 +29,11 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     readFileSync(resolve(__dirname, '../e2e/e2e-real-esperados.json'), 'utf8'),
   )
 
-  it('la suite core espera 26 tests reales (CA-UI-014 y CA-AUTH-063 de #674 y #676, CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36, CA-E2ECI-37 y -38 de -d4, CA-E2ECI-39 a -41 de -d5 y los dos de CA-E2ECI-42 de -d5)', () => {
-    expect(esperados.core).toBe(26)
+  it('la suite core espera 32 tests reales (los seis de CA-E2ECI-62 de #927, CA-UI-014 y CA-AUTH-063 de #674 y #676, CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36, CA-E2ECI-37 y -38 de -d4, CA-E2ECI-39 a -41 de -d5 y los dos de CA-E2ECI-42 de -d5)', () => {
+    expect(esperados.core).toBe(32)
   })
 
-  it('toda suite de los tres guiones tiene un número esperado entero >= 1 (CA-E2ECI-09)', () => {
+  it('toda suite de los cuatro guiones tiene un número esperado entero >= 1 (CA-E2ECI-09)', () => {
     // Claves de `e2e_playwright`: las del guion de la API (E2E_ONLY), `prl` y las dos invocaciones de `alum`.
     const claves = [
       'core',
@@ -46,6 +46,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
       'prl',
       'alum-http',
       'alum-browser',
+      'inf-http',
     ]
     for (const clave of claves) {
       expect(Number.isInteger(esperados[clave]) && esperados[clave] >= 1, clave).toBe(true)
@@ -60,6 +61,8 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     for (const m of prl.matchAll(/e2e_playwright (\S+) /g)) usadas.add(m[1])
     const alum = readFileSync(resolve(__dirname, 'e2e-real-alum.sh'), 'utf8')
     for (const m of alum.matchAll(/^e2e_playwright (\S+) /gm)) usadas.add(m[1])
+    const inf = readFileSync(resolve(__dirname, 'e2e-real-inf.sh'), 'utf8')
+    for (const m of inf.matchAll(/e2e_playwright (inf-\S+) /g)) usadas.add(m[1])
     const claves = Object.keys(esperados).filter((k) => !k.startsWith('_'))
     expect([...usadas].sort()).toEqual([...claves].sort())
   })
@@ -178,7 +181,11 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
   })
 
   it('levanta solo los servicios nombrados (sin web) con la base «plataforma»', () => {
-    expect(workflow).toContain('up -d --build postgres redis api worker garage')
+    expect(workflow).toContain('up -d --no-build postgres redis api worker garage')
+    // ADR-098 §2.4: con `--no-build`, la imagen la construye antes el paso con caché, con los nombres que compose espera.
+    expect(workflow).toContain('plataforma-educativa-api')
+    expect(workflow).toContain('plataforma-educativa-worker')
+    expect(workflow).toContain('context: infra/containers/api')
     expect(workflow).not.toMatch(/compose up[^\n]*\bweb\b/)
     expect(workflow).toContain('POSTGRES_DB=plataforma"')
     expect(workflow).not.toContain('plataforma_test')
@@ -236,12 +243,12 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(grupos[1][2]).toBe('test:e2e:real')
     expect(grupos[1][3]).toBe('core')
     expect(grupos[1][4]).toBe('core')
-    expect(grupos[2][2]).toBe('test:e2e:real test:e2e:real:prl')
+    expect(grupos[2][2]).toBe('test:e2e:real test:e2e:real:prl test:e2e:real:inf')
     expect(grupos[2][3]).toBe(
       'acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
     )
     expect(grupos[2][4]).toBe(
-      'acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl',
+      'acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http',
     )
     expect(grupos[3].slice(2, 5)).toEqual(['test:e2e:real', '', 'backoffice'])
     const claves = grupos.slice(0, 3).flatMap((g) => g[4].split(' '))
@@ -251,9 +258,11 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     ).filter((k) => !k.startsWith('_'))
     expect([...claves].sort()).toEqual([...esperadas].sort())
     expect(new Set(claves).size).toBe(claves.length)
-    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl` (otra orden) ni `alum-*`.
+    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl` ni `inf-http` (otras órdenes) ni `alum-*`.
     for (const g of grupos.filter((x) => x[3] !== '')) {
-      expect(g[3].split(',')).toEqual(g[4].split(' ').filter((c) => c !== 'prl'))
+      expect(g[3].split(',')).toEqual(
+        g[4].split(' ').filter((c) => c !== 'prl' && c !== 'inf-http'),
+      )
     }
     // Artefactos con nombre propio por job (upload-artifact no admite dos con el mismo nombre).
     expect(workflow).toContain('name: e2e-real-tiempos-${{ matrix.grupo }}')
