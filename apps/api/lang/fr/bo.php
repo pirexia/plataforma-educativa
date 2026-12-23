@@ -9,6 +9,10 @@ return [
     'admin' => [
         'self_modification' => 'Vous ne pouvez pas effectuer cette opération sur votre propre compte.',
         'last_superadministrator' => 'Il doit toujours rester au moins un superadministrateur actif.',
+        'email_taken' => 'Un administrateur de la plateforme existe déjà avec cette adresse e-mail.',
+    ],
+    'ip_allowlist' => [
+        'invalid_cidr' => 'Saisissez une adresse IP ou une plage CIDR valide, sans bits d’hôte (par exemple 203.0.113.0/24).',
     ],
     'validation' => [
         'cursor_invalid' => 'Le curseur de pagination n\'est pas valide.',

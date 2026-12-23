@@ -54,6 +54,10 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 > **Estado de la implementación (`1.6f-b`, implementada)**: P-12 a P-16 y P-20 entregadas. En **P-20** el filtro `requested_by` solo se ofrece con `admin.leer` (busca en `GET /admins`), y solicitante y aprobador se muestran por identificador público (o «Usted»).
 >
 > **Estado de la implementación (`1.6f-c`, implementada)**: P-30 a P-32 y P-40 a P-42 entregadas. P-40 y P-41 comparten la ruta `/centros/:id/salud`; la fecha final de los filtros se envía con `T23:59:59` para que el día elegido quede incluido; las métricas están en `/metricas`.
+>
+> **Estado de la implementación (`1.6f-d`, tramo 1)**: P-50 a P-53 entregadas en `/flags`, `/flags/:key` y `/centros/:id/flags`. El catálogo no ofrece ordenar (la API ignora `sort`). En P-51 la regla de un centro concreto pide su identificador público. En P-53 la API no informa de si el centro ya es piloto: se ofrecen designar y retirar. Cuando `newly_exposed`/`newly_hidden` llegan vacías no se distingue «ninguno» de «más de 50».
+>
+> **Estado de la implementación (`1.6f-d`, tramo 2)**: P-60 a P-62 entregadas en `/administradores`, `/lista-blanca` y `/registro`. La API no filtra administradores por rol ni ordena, ni informa de la invitación: «pendiente de activación» se deduce de que la cuenta no ha iniciado sesión ni tiene segundo factor. El registro muestra actor, centro y objeto por identificador público. El `409` de «último superadministrador» no se alcanza desde la interfaz (quien actúa es siempre superadministrador): se cubre con Vitest y con el test de la API.
 
 ### 1.2 Fuera de alcance
 

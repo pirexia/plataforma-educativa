@@ -97,10 +97,10 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 
 | Verbo · Ruta | Capacidad | Notas |
 |---|---|---|
-| `GET /admins` | `admin.leer` | Página. Filtros `status`, `role`, `q` |
-| `POST /admins` | `admin.crear` | Sensible. Crea sin contraseña utilizable e invita |
+| `GET /admins` | `admin.leer` | Página. Filtros `status`, `q` (`role` sin implementar, #1030) |
+| `POST /admins` | `admin.crear` | Sensible. Crea sin contraseña utilizable e invita. Correo ya en uso: `422` `bo.admin.email_taken` en `email` |
 | `GET /admins/{public_id}` | `admin.leer` | |
-| `PATCH /admins/{public_id}` | `admin.actualizar` | Nombre, correo, idioma |
+| `PATCH /admins/{public_id}` | `admin.actualizar` | Nombre e idioma (el correo no se cambia) |
 | `PUT /admins/{public_id}/roles` | `admin.rol.gestionar` | Conjunto completo. `409` si el actor es el propio sujeto (`RN-BO-10`) o si deja la plataforma sin `superadministrador` (`RN-BO-11`) |
 | `POST /admins/{public_id}/status` | `admin.actualizar` | Suspender o reactivar. Mismos `409` |
 | `DELETE /admins/{public_id}` | `admin.eliminar` | Sensible. Borrado lógico. Mismos `409` |
@@ -111,7 +111,7 @@ Dos lecturas posibles, ninguna la decidía `spec-writer` porque las dos tocan la
 | Verbo · Ruta | Capacidad |
 |---|---|
 | `GET /ip-allowlist` | `ip_allowlist.leer` |
-| `POST /ip-allowlist` | `ip_allowlist.gestionar` · **sensible** |
+| `POST /ip-allowlist` | `ip_allowlist.gestionar` · **sensible**. `cidr` mal formado o con bits de host: `422` `bo.ip_allowlist.invalid_cidr` |
 | `DELETE /ip-allowlist/{public_id}` | `ip_allowlist.gestionar` · **sensible** |
 
 > **`DELETE` no comprueba si el solicitante se está dejando fuera a sí mismo, y es deliberado.** Un guardarraíl que compare la IP de la petición con la entrada a borrar daría falsa seguridad —una red corporativa tiene varias salidas y el operador puede estar en otra— y complicaría la retirada legítima de un rango caducado. La red real es que un bloqueo total se resuelve por consola en el servidor (`RN-BO-07`, `operacion.md §5`), y eso está documentado en vez de simulado.
@@ -427,6 +427,8 @@ Respuesta compartida:
 | `GET /admin-action-logs` | `auditoria_plataforma.leer` | **Cursor**. §3.2 |
 | `GET /tenants/{public_id}/admin-action-logs` | `tenant.leer` | Lo ocurrido a un centro concreto |
 
+`actor_platform_admin_id` y `affected_tenant_id` son `public_id` (`ADR-029`, `OPEN-BO-UI-06` A). Una acción fuera del vocabulario, un identificador inexistente o una fecha mal formada son `422` (`§3.3`).
+
 **Y un endpoint que vive en la aplicación de los centros, no aquí**:
 
 | Verbo · Ruta | Dónde | Permiso |
@@ -633,6 +635,8 @@ Entra por decisión del usuario del 2026-09-08. Diseño en `funcional.md §5.11`
 
 > **Los añade la pasada de `1.6e`.** §2.11 declaraba las siete rutas y §2.13 enseñaba las dos lecturas de depuración; lo que faltaba era exactamente lo que `implementer` no puede inventarse: qué se envía y qué se recibe en las tres escrituras.
 
+Cada regla lleva el dato de su eje (`percentage` en `percentage`, `role_code` en `role`): si falta, o si una regla lleva `percentage` o `role_code` de otro eje, es `422` `bo.flag.invalid_rule`, también en la vista previa (`tenant_public_id` sobrante aún se ignora, #1029).
+
 **`PUT /feature-flags/{key}/rules` — el conjunto completo, no un parche** (`api.md §2.12` punto 1, `RN-BO-104`):
 
 ```jsonc
@@ -671,7 +675,7 @@ Respuesta `200`, y **dice lo que de verdad quedó escrito y a quién alcanza**, 
 }
 ```
 
-> **`impact` devuelve recuentos y no listas**, a diferencia de la vista previa de §2.13, que sí lista `public_id` hasta un umbral. El motivo es la asimetría de uso: la vista previa existe para decidir **antes**, y ahí los identificadores concretos sirven; la respuesta de la escritura existe para confirmar **después**, y quien acaba de exponer a ciento cincuenta centros no va a leer ciento cincuenta ULID. Quien los necesite tiene `GET /tenants/{public_id}/feature-flags`, centro a centro y con el motivo.
+> **Estado: el código devuelve además listas `newly_*` truncadas (#1030).** **`impact` devuelve recuentos y no listas**, a diferencia de la vista previa de §2.13, que sí lista `public_id` hasta un umbral. El motivo es la asimetría de uso: la vista previa existe para decidir **antes**, y ahí los identificadores concretos sirven; la respuesta de la escritura existe para confirmar **después**, y quien acaba de exponer a ciento cincuenta centros no va a leer ciento cincuenta ULID. Quien los necesite tiene `GET /tenants/{public_id}/feature-flags`, centro a centro y con el motivo.
 
 **`PUT /feature-flags/{key}/state` — el interruptor**:
 
@@ -798,10 +802,10 @@ Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltipl
 | Listado | Filtros | Orden admitido |
 |---|---|---|
 | `GET /tenants` | `status`, `module_code`, `autonomous_community`, `q` (nombre y `slug`), y **dos que añade `1.6b`**: `grace_expired` (booleano, `tenants.grace_period_expired_at IS NOT NULL`) y `provisioning` (∈ `en_curso`, `fallido`) | `name`, `-name`, `created_at`, `-created_at`, `status` |
-| `GET /admins` | `status`, `role`, `q` | `name`, `-name`, `-created_at` |
+| `GET /admins` | `status`, `q` | Fijo: `-created_at` (`role` y `sort` sin implementar, #1030) |
 | `GET /admin-action-logs` | `action`, `actor_platform_admin_id`, `affected_tenant_id`, `occurred_at_from`, `occurred_at_to` | Fijo: `-occurred_at` |
 | `GET /dual-authorizations` | `status`, `action`, `requested_by` | `-requested_at`, `expires_at` |
-| `GET /feature-flags` | `module_code`, `status`, `retired` (booleano), `q` (clave y textos) | `key`, `-key`, `-updated_at` |
+| `GET /feature-flags` | `module_code`, `status`, `retired` (booleano), `q` (solo clave) | Sin orden configurable (#1030) |
 | `GET /tenants/{id}/failed-jobs` (`1.6d`) | `failed_at_from`, `failed_at_to`, `queue`, `job_class`. **Sin `q`** (§2.10.2) | Fijo: `-failed_at` |
 | `GET /metrics/platform` (`1.6d`) | `occurred_at_from`, `occurred_at_to` (por omisión, 30 días; `422` si el principio es posterior al final) | No aplica |
 
@@ -864,9 +868,9 @@ Los `403` de este módulo **no revelan por qué en `detail`** cuando la causa es
 
 **Códigos de `errors` propios** (clave, mensaje traducido y `params`, según `ADR-038 §6.3`):
 
-`bo.tenant.invalid_transition` · `bo.tenant.reason_required` · `bo.tenant.name_mismatch` · `bo.tenant.slug_taken` · **`bo.tenant.slug_reserved`** · **`bo.tenant.clone_source_invalid`** · `bo.tenant.last_superadmin` · `bo.module.essential` · `bo.module.missing_dependencies` · `bo.module.dependent_modules` · `bo.module.retired` · **`bo.module.reason_required`** · **`bo.module.tenant_state_invalid`** · `bo.dual_auth.same_actor` · `bo.dual_auth.expired` · `bo.dual_auth.already_resolved` · `bo.dual_auth.payload_mismatch` · `bo.admin.self_modification` · `bo.ip.allowlist_empty` · `bo.flag.retired` · `bo.flag.invalid_rule` · `bo.flag.duplicate_rule` · **`bo.flag.tenant_state_invalid`** · **`bo.job.reason_required`** · **`bo.job.tenant_state_invalid`** · **`bo.metrics.invalid_period`** · `bo.dual_auth.related_actor` · `bo.dual_auth.approver_too_new`
+`bo.tenant.invalid_transition` · `bo.tenant.reason_required` · `bo.tenant.name_mismatch` · `bo.tenant.slug_taken` · **`bo.tenant.slug_reserved`** · **`bo.tenant.clone_source_invalid`** · `bo.tenant.last_superadmin` · `bo.module.essential` · `bo.module.missing_dependencies` · `bo.module.dependent_modules` · `bo.module.retired` · **`bo.module.reason_required`** · **`bo.module.tenant_state_invalid`** · `bo.dual_auth.same_actor` · `bo.dual_auth.expired` · `bo.dual_auth.already_resolved` · `bo.dual_auth.payload_mismatch` · `bo.admin.self_modification` · `bo.ip.allowlist_empty` · `bo.flag.retired` · `bo.flag.invalid_rule` · `bo.flag.duplicate_rule` · **`bo.flag.tenant_state_invalid`** · **`bo.job.reason_required`** · **`bo.job.tenant_state_invalid`** · **`bo.metrics.invalid_period`** · `bo.dual_auth.related_actor` · `bo.dual_auth.approver_too_new` · `bo.admin.email_taken` · `bo.ip_allowlist.invalid_cidr`
 
-Las **veintiocho** (con `bo.dual_auth.related_actor` y `approver_too_new`, #971) —diecinueve del chasis, del ciclo de vida y de los módulos, **cuatro** de *feature flags*, tres de salud y diagnóstico y dos de doble autorización—, en `es-ES`, `en`, `de` y `fr` (`INV-009`, `CA-BO-073`).
+Las **treinta** (con `bo.dual_auth.related_actor` y `approver_too_new`, #971) —diecinueve del chasis, del ciclo de vida y de los módulos, **cuatro** de *feature flags*, tres de salud y diagnóstico dos de doble autorización y dos que añade `1.6f-d` (correo repetido y CIDR inválido)—, en `es-ES`, `en`, `de` y `fr` (`INV-009`, `CA-BO-073`).
 
 **`1.6e` añade una clave y ningún `type` nuevo al catálogo cerrado.** **`bo.flag.tenant_state_invalid`** es el estado del centro que no admite designación de *early adopter* —`eliminado`, `RN-BO-108`— y es la **tercera** de la familia `tenant_state_invalid`, distinta de las otras dos aunque suenen igual. Que sean tres y no una es deliberado y ya tiene precedente escrito: `RN-BO-71` (módulos) y `RN-BO-87` (reintento) **no admiten el mismo conjunto de estados**, y ésta tampoco —`en_alta` sí lo admite aquí y no lo admite en módulos, porque el aprovisionamiento escribe suscripciones y no toca `early_adopter_since`—. Reutilizar una clave para tres reglas con vocabulario distinto es cómo un mensaje acaba mintiendo en dos de los tres casos. Las otras tres claves de *flag* ya estaban declaradas desde el chasis.
 

@@ -14,6 +14,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdminRole;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Modules\Backoffice\Domain\PlatformRole;
+use App\Support\FeatureFlags\FeatureFlagCatalogInvalidator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,6 +40,13 @@ final class E2ePlatformSeed
 
     /** Cola que ningún worker consume: el reintento deja el trabajo en `jobs` y no vuelve a fallar (E2E determinista). */
     public const FAILED_JOB_QUEUE = 'e2e-bo-sin-worker';
+
+    /**
+     * `CA-BOUI-040` a `-042` (`REQ-BO-005`): ningún módulo declara *flags* todavía (`RN-BO-34`), así que los E2E siembran dos
+     * sintéticos. `platform:sync-registry` los retiraría (no los declara nadie): se ejecuta antes de la suite, nunca durante, y
+     * cada `setup` los deja otra vez activos y sin reglas.
+     */
+    public const FEATURE_FLAGS = ['e2e.bo_alfa', 'e2e.bo_beta', 'e2e.bo_gamma'];
 
     /** clave => [correo, rol, con segundo factor, con contraseña] */
     public const ACCOUNTS = [
@@ -88,6 +96,7 @@ final class E2ePlatformSeed
     public static function setup(array $cidrs = self::DEFAULT_CIDRS): array
     {
         self::guard();
+        self::resetFeatureFlags();
 
         return DB::connection('pgsql_platform')->transaction(function () use ($cidrs): array {
             $admins = [];
@@ -231,15 +240,44 @@ final class E2ePlatformSeed
         return $uuid;
     }
 
+    /** El rol de plataforma no puede insertar ni borrar el catálogo (`datos.md §9.6`): lo hace el propietario. */
+    private static function resetFeatureFlags(): void
+    {
+        self::removeFeatureFlags();
+
+        foreach (self::FEATURE_FLAGS as $key) {
+            DB::connection('pgsql_owner')->table('feature_flags')->insert([
+                'public_id' => (string) Str::ulid(),
+                'key' => $key,
+                'module_code' => null,
+                'name_key' => "flags.{$key}.name",
+                'description_key' => "flags.{$key}.description",
+                'rollout_unit' => 'tenant',
+            ]);
+        }
+
+        app(FeatureFlagCatalogInvalidator::class)->forget();
+    }
+
+    /** Las reglas caen en cascada con el *flag*. */
+    private static function removeFeatureFlags(): void
+    {
+        DB::connection('pgsql_owner')->table('feature_flags')->whereIn('key', self::FEATURE_FLAGS)->delete();
+        app(FeatureFlagCatalogInvalidator::class)->forget();
+    }
+
     /**
      * Borrado lógico de las cuentas (`admin_action_logs` las referencia y es de solo anexar) y retirada de la lista blanca propia.
      */
     public static function teardown(): void
     {
         self::guard();
+        self::removeFeatureFlags();
 
         DB::connection('pgsql_platform')->transaction(function (): void {
-            $ids = PlatformAdmin::query()->whereIn('email', array_column(self::ACCOUNTS, 0))->pluck('id');
+            // Las de la semilla y las que dan de alta los E2E (`e2e-bo-alta-…`), que ellos mismos dan de baja si llegan al final.
+            $ids = PlatformAdmin::query()->whereIn('email', array_column(self::ACCOUNTS, 0))
+                ->orWhere('email', 'like', 'e2e-bo-alta-%@example.com')->pluck('id');
 
             PlatformAdminInvitation::query()->whereIn('platform_admin_id', $ids)->whereNull('accepted_at')->whereNull('revoked_at')
                 ->update(['revoked_at' => now()]);
@@ -247,7 +285,8 @@ final class E2ePlatformSeed
             // Centros que dan de alta los E2E (slug `e2e-bo-…`): borrado lógico, sus filas son sintéticas.
             DB::connection('pgsql_platform')->table('tenants')->where('slug', 'like', 'e2e-bo-%')->whereNull('deleted_at')
                 ->update(['deleted_at' => now()]);
-            PlatformIpAllowlistEntry::query()->where('description', self::ALLOWLIST_DESCRIPTION)->delete();
+            // Incluye las entradas que añaden los E2E, cuya descripción empieza igual.
+            PlatformIpAllowlistEntry::query()->where('description', 'like', self::ALLOWLIST_DESCRIPTION.'%')->delete();
 
             foreach (['jobs', 'failed_jobs'] as $table) {
                 DB::connection('pgsql_platform')->table($table)->where('queue', self::FAILED_JOB_QUEUE)->delete();

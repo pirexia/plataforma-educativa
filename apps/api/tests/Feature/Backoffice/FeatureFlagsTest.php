@@ -624,6 +624,26 @@ test('RN-BO-104, CA-BO-173: PUT .../rules reemplaza por diferencia en una transa
     expect($log->reason)->toBe('Ajuste de despliegue');
 });
 
+test('api.md §2.11.1, INV-010: una regla sin la columna de su eje, o con la de otro, es 422 bo.flag.invalid_rule', function (string $verb, array $rule): void {
+    boAllowCurrentTestIp();
+    [$admin, $secret] = boCreateEnrolledAdmin('operaciones');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $base = 'http://'.boPlatformHost().'/api/platform/v1/feature-flags/bo_test.alpha/rules';
+
+    $response = $verb === 'put'
+        ? $client->putJson($base, ['reason' => 'Prueba', 'rules' => [$rule]])
+        : $client->postJson($base.'/preview', ['rules' => [$rule]]);
+
+    $response->assertStatus(422);
+    expect($response->json('errors.rules.0.code'))->toBe('bo.flag.invalid_rule');
+})->with(['put', 'preview'])->with([
+    'porcentaje sin percentage' => [['scope_type' => 'percentage']],
+    'rol sin role_code' => [['scope_type' => 'role']],
+    'global con percentage' => [['scope_type' => 'global', 'percentage' => 10]],
+    'global con role_code' => [['scope_type' => 'global', 'role_code' => 'docente']],
+]);
+
 test('api.md §2.11: escribir rollout_unit en el cuerpo de PUT .../rules es 422', function (): void {
     boAllowCurrentTestIp();
     [$admin, $secret] = boCreateEnrolledAdmin('operaciones');

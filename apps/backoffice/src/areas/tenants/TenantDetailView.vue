@@ -140,6 +140,13 @@ const rows = computed(() => {
         >{{ t('tenantDetail.modules') }}</RouterLink
       >
       <RouterLink
+        v-if="can('flag.leer')"
+        :to="{ name: 'tenant-flags', params: { id: tenant.public_id } }"
+        class="text-primary-on-background inline-flex min-h-11 items-center self-start underline"
+        data-testid="tenant-flags-link"
+        >{{ t('tenantDetail.flags') }}</RouterLink
+      >
+      <RouterLink
         v-if="can('salud.leer')"
         :to="{ name: 'tenant-health', params: { id: tenant.public_id } }"
         class="text-primary-on-background inline-flex min-h-11 items-center self-start underline"

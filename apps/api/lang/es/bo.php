@@ -10,6 +10,10 @@ return [
     'admin' => [
         'self_modification' => 'No puedes realizar esta operación sobre tu propia cuenta.',
         'last_superadministrator' => 'Debe quedar siempre al menos un superadministrador vivo y activo.',
+        'email_taken' => 'Ya existe un administrador de plataforma con ese correo.',
+    ],
+    'ip_allowlist' => [
+        'invalid_cidr' => 'Introduce una dirección IP o un rango CIDR válido, sin bits de host (por ejemplo, 203.0.113.0/24).',
     ],
     'validation' => [
         'cursor_invalid' => 'El cursor de paginación no es válido.',

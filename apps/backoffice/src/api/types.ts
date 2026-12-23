@@ -51,8 +51,39 @@ export interface AdminActionLogEntry {
   occurred_at: string
   actor_type: 'platform_admin' | 'system' | 'console'
   actor_platform_admin_public_id: string | null
+  affected_tenant_public_id: string | null
+  subject_public_id: string | null
   action: string
   reason: string | null
+}
+
+export type PlatformRole = 'soporte' | 'operaciones' | 'comercial' | 'superadministrador'
+export type PlatformAdminStatus = 'activo' | 'suspendido'
+
+/** `api.md §2.2`: nunca viaja la contraseña. */
+export interface PlatformAdmin extends PlatformAdminSummary {
+  status: PlatformAdminStatus
+  locale: DomainLocale
+  roles: PlatformRole[]
+  mfa_enrolled: boolean
+  last_login_at: string | null
+  created_at: string | null
+}
+
+export interface NewPlatformAdmin {
+  email: string
+  name: string
+  locale: DomainLocale
+  role: PlatformRole
+}
+
+/** `api.md §2.3`. */
+export interface IpAllowlistEntry {
+  public_id: string
+  cidr: string
+  description: string
+  enabled: boolean
+  created_at: string | null
 }
 
 export interface TransitionInput {
@@ -216,4 +247,77 @@ export interface ModuleAdoption {
     retired: boolean
     contracted_tenants?: number
   }[]
+}
+
+/** `api.md §2.11`: el catálogo lo materializa el código; `rules_count` solo es fiable en el listado. */
+export type FlagStatus = 'activo' | 'forced_off'
+
+export type FlagScopeType = 'global' | 'tenant' | 'early_adopters' | 'percentage' | 'role'
+
+export interface FeatureFlagSummary {
+  key: string
+  module_code: string | null
+  name_key: string
+  description_key: string
+  rollout_unit: string
+  status: FlagStatus
+  status_reason: string | null
+  rules_version: number
+  retired_at: string | null
+  rules_count: number
+}
+
+/** `api.md §2.11.1`: una regla lleva solo la columna de su eje. */
+export interface FlagRuleInput {
+  scope_type: FlagScopeType
+  enabled: boolean
+  tenant_public_id?: string
+  role_code?: string
+  percentage?: number
+}
+
+export interface FlagRule {
+  public_id: string
+  scope_type: FlagScopeType
+  tenant_public_id: string | null
+  role_code: string | null
+  percentage: number | null
+  enabled: boolean
+  reason: string | null
+}
+
+export interface FeatureFlagDetail extends FeatureFlagSummary {
+  rules: FlagRule[]
+}
+
+/** `api.md §2.13`: las listas `newly_*` llegan vacías si superan el umbral del servidor (50). */
+export interface FlagImpact {
+  rollout_unit: string
+  exposed_tenants: number
+  total_tenants: number
+  newly_exposed: string[]
+  newly_hidden: string[]
+  by_rule: Record<string, number>
+  role_filter: string[]
+}
+
+export interface FlagRulesResult {
+  key: string
+  rules_version: number
+  rules: FlagRule[]
+  impact: FlagImpact
+}
+
+export interface FlagStateResult {
+  key: string
+  status: FlagStatus
+  status_reason: string | null
+  rules_version: number
+}
+
+/** `matched_by` es un enumerado extensible (`ADR-038 §7.3`). */
+export interface TenantFlag {
+  key: string
+  enabled: boolean
+  matched_by: string
 }

@@ -146,7 +146,11 @@
     "tenantNew": "Alta de centro",
     "signOut": "Cerrar sesión",
     "dualAuthorizations": "Autorizaciones",
-    "metrics": "Métricas"
+    "metrics": "Métricas",
+    "flags": "Feature flags",
+    "admins": "Administradores",
+    "ipAllowlist": "Lista blanca de IP",
+    "audit": "Registro de acciones"
   },
   "roles": {
     "soporte": "Soporte",
@@ -322,7 +326,8 @@
       "graceExpiredAt": "Plazo de gracia vencido el"
     },
     "modules": "Módulos del centro",
-    "health": "Salud del centro"
+    "health": "Salud del centro",
+    "flags": "Funcionalidades del centro (flags)"
   },
   "tenantEdit": {
     "title": "Editar datos",
@@ -436,6 +441,37 @@
       "caducada": "Autorización caducada",
       "ejecutada": "Autorización ejecutada",
       "fallida": "Autorización fallida"
+    },
+    "acceso": {
+      "concedido": "Acceso concedido",
+      "rechazado": "Acceso rechazado",
+      "rechazado_por_ip": "Acceso rechazado por dirección IP"
+    },
+    "sesion": {
+      "cerrada": "Sesión cerrada"
+    },
+    "reautenticacion": {
+      "superada": "Identidad confirmada"
+    },
+    "admin": {
+      "creado": "Administrador creado",
+      "actualizado": "Administrador actualizado",
+      "suspendido": "Administrador suspendido",
+      "reactivado": "Administrador reactivado",
+      "eliminado": "Administrador dado de baja",
+      "rol_concedido": "Roles concedidos",
+      "rol_retirado": "Rol retirado",
+      "mfa_restablecido": "Segundo factor restablecido",
+      "invitado": "Invitación enviada",
+      "invitacion_canjeada": "Invitación canjeada"
+    },
+    "ip": {
+      "permitida_anadida": "Dirección IP permitida añadida",
+      "permitida_retirada": "Dirección IP permitida retirada"
+    },
+    "flag": {
+      "estado_cambiado": "Estado de un flag cambiado",
+      "reglas_cambiadas": "Reglas de un flag cambiadas"
     }
   },
   "dualAuth": {
@@ -650,6 +686,224 @@
       "retired": "Retirado",
       "notApplicable": "No aplica: incluido siempre",
       "empty": "No hay módulos."
+    }
+  },
+  "flags": {
+    "title": "Feature flags",
+    "detailTitle": "Feature flag",
+    "caption": "Catálogo de feature flags",
+    "empty": "No hay feature flags.",
+    "toList": "Volver al catálogo de flags",
+    "retiredNotice": "Este flag está retirado del código: no admite cambios.",
+    "columns": {
+      "key": "Clave",
+      "name": "Nombre",
+      "rules": "Reglas",
+      "exposed": "Expuesto",
+      "matchedBy": "Motivo de la decisión"
+    },
+    "fields": {
+      "module": "Módulo",
+      "status": "Estado",
+      "statusReason": "Motivo del estado",
+      "rolloutUnit": "Unidad de reparto",
+      "rulesVersion": "Versión de las reglas",
+      "retiredAt": "Retirado el"
+    },
+    "filters": {
+      "retired": "Retirado"
+    },
+    "status": {
+      "activo": "Activo",
+      "forced_off": "Apagado de emergencia",
+      "retired": "Retirado"
+    },
+    "rolloutUnit": {
+      "tenant": "Centro",
+      "user": "Usuario"
+    },
+    "scope": {
+      "global": "Todos los centros",
+      "early_adopters": "Centros piloto",
+      "percentage": "Porcentaje",
+      "tenant": "Un centro concreto",
+      "role": "Un rol"
+    },
+    "rules": {
+      "title": "Reglas vigentes",
+      "none": "Sin reglas: está apagado para todos.",
+      "on": "Activa",
+      "off": "Excluye"
+    },
+    "editor": {
+      "title": "Editar las reglas",
+      "hint": "Al guardar se sustituye el conjunto completo de reglas por el que se muestra aquí.",
+      "empty": "Sin reglas: si se guarda así, se retiran todas y queda apagado para todos.",
+      "rule": "Regla {n}: {scope}",
+      "percentage": "Porcentaje (0 a 100)",
+      "tenant": "Identificador público del centro",
+      "tenantHint": "Figura en la dirección de la ficha del centro.",
+      "roleCode": "Código de rol",
+      "roleHint": "Un código que ningún centro use no expone a nadie.",
+      "enabled": "La regla activa la funcionalidad (sin marcar, la excluye)",
+      "remove": "Quitar la regla {n}",
+      "newScope": "Tipo de la regla nueva",
+      "add": "Añadir regla",
+      "preview": "Vista previa",
+      "save": "Guardar reglas",
+      "saved": "Reglas guardadas.",
+      "invalid": {
+        "tenant_public_id": "Indique el centro.",
+        "role_code": "Indique el código de rol.",
+        "percentage": "Indique un número entero de 0 a 100."
+      }
+    },
+    "impact": {
+      "previewTitle": "Vista previa de exposición",
+      "resultTitle": "Resultado",
+      "exposed": "Centros expuestos",
+      "ofTotal": "{count} de {total}",
+      "newlyExposed": "Pasan a verlo",
+      "newlyHidden": "Dejan de verlo",
+      "notListed": "Ninguno, o demasiados para enumerarlos",
+      "byRule": "Por la regla «{rule}»",
+      "roleFilter": "Solo para los roles"
+    },
+    "state": {
+      "title": "Interruptor de emergencia",
+      "actions": {
+        "forced_off": "Apagar (forced_off)",
+        "activo": "Volver a encender"
+      },
+      "effects": {
+        "forced_off": "Se apaga de inmediato para todos. Las reglas se conservan.",
+        "activo": "Vuelven a aplicarse las reglas guardadas. Se le pedirá confirmar su identidad."
+      },
+      "done": {
+        "forced_off": "Flag apagado.",
+        "activo": "Flag encendido de nuevo."
+      }
+    },
+    "exposed": {
+      "yes": "Sí",
+      "no": "No"
+    },
+    "tenant": {
+      "title": "Flags del centro",
+      "heading": "Flags de «{name}»",
+      "caption": "Flags evaluados para el centro {name}"
+    },
+    "earlyAdopter": {
+      "title": "Centro piloto",
+      "intro": "Los centros piloto reciben las funcionalidades con regla «Centros piloto».",
+      "designate": "Designar como piloto",
+      "remove": "Retirar como piloto",
+      "designated": "Centro piloto desde {date}.",
+      "removed": "El centro ya no es piloto."
+    },
+    "matchedBy": {
+      "tenant": "Regla del centro",
+      "early_adopters": "Centro piloto",
+      "percentage": "Dentro del porcentaje",
+      "global": "Regla para todos",
+      "forced_off": "Apagado de emergencia",
+      "retired": "Flag retirado",
+      "module_disabled": "Módulo no contratado",
+      "role_filtered": "Solo para algunos roles",
+      "none": "Ninguna regla le aplica"
+    }
+  },
+  "admins": {
+    "title": "Administradores de plataforma",
+    "detailTitle": "Administrador",
+    "caption": "Administradores de plataforma",
+    "empty": "No hay administradores.",
+    "new": "Alta de administrador",
+    "toList": "Volver a los administradores",
+    "toDetail": "Ver la ficha",
+    "notFound": "Ese administrador no existe.",
+    "columns": {
+      "name": "Nombre",
+      "status": "Estado",
+      "roles": "Roles",
+      "mfa": "Segundo factor",
+      "lastLogin": "Último acceso"
+    },
+    "status": {
+      "activo": "Activo",
+      "suspendido": "Suspendido"
+    },
+    "pendingActivation": "Pendiente de activación: todavía no ha iniciado sesión",
+    "locale": "Idioma",
+    "role": "Rol inicial",
+    "submit": "Crear e invitar",
+    "created": "Administrador «{name}» creado",
+    "createdNotice": "Se ha enviado una invitación a {email}. La cuenta no tiene contraseña utilizable hasta que la canjee.",
+    "edit": "Datos",
+    "save": "Guardar datos",
+    "saved": "Datos guardados.",
+    "rolesTitle": "Roles",
+    "rolesSave": "Guardar roles",
+    "rolesSaved": "Roles guardados.",
+    "roleRequired": "Elija al menos un rol.",
+    "actionsTitle": "Cuenta",
+    "actions": {
+      "suspend": "Suspender",
+      "reactivate": "Reactivar",
+      "delete": "Dar de baja",
+      "resetMfa": "Restablecer el segundo factor"
+    },
+    "effects": {
+      "suspend": "La cuenta no podrá acceder y sus sesiones abiertas se cierran.",
+      "reactivate": "La cuenta podrá volver a acceder.",
+      "delete": "La cuenta se da de baja y sus sesiones abiertas se cierran. Se le pedirá confirmar su identidad.",
+      "resetMfa": "Se elimina el segundo factor de la cuenta y se cierran sus sesiones: tendrá que configurarlo de nuevo al entrar. Se le pedirá confirmar su identidad."
+    },
+    "done": {
+      "suspend": "Cuenta suspendida.",
+      "reactivate": "Cuenta reactivada.",
+      "delete": "Cuenta dada de baja.",
+      "resetMfa": "Segundo factor restablecido."
+    }
+  },
+  "ipAllowlist": {
+    "title": "Lista blanca de IP",
+    "caption": "Direcciones desde las que se puede acceder a la plataforma",
+    "empty": "No hay entradas.",
+    "columns": {
+      "cidr": "Dirección o rango (CIDR)",
+      "description": "Descripción",
+      "enabled": "Activa",
+      "createdAt": "Añadida el",
+      "actions": "Acciones"
+    },
+    "addTitle": "Añadir una entrada",
+    "cidrHint": "Por ejemplo, 203.0.113.0/24. Se le pedirá confirmar su identidad.",
+    "add": "Añadir",
+    "added": "Entrada añadida.",
+    "remove": "Retirar",
+    "removeNamed": "Retirar {cidr}",
+    "removeConfirm": "Retirar {cidr}",
+    "removeWarning": "No se comprueba si al retirar esta entrada usted u otras personas se quedan sin acceso. Si su dirección solo está en ella, dejará de poder entrar y habrá que recuperarlo desde la consola del servidor.",
+    "removed": "Entrada retirada.",
+    "gone": "Esa entrada ya no está en la lista."
+  },
+  "audit": {
+    "title": "Registro de acciones",
+    "caption": "Acciones de la plataforma",
+    "empty": "No hay acciones.",
+    "columns": {
+      "date": "Fecha",
+      "action": "Acción",
+      "actor": "Realizada por",
+      "tenant": "Centro afectado",
+      "subject": "Objeto"
+    },
+    "filters": {
+      "action": "Acción",
+      "actor": "Realizada por",
+      "tenant": "Centro afectado",
+      "date": "Fecha"
     }
   }
 }

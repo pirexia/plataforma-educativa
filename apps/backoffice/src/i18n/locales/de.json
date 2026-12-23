@@ -146,7 +146,11 @@
     "tenantNew": "Schule anlegen",
     "signOut": "Abmelden",
     "dualAuthorizations": "Freigaben",
-    "metrics": "Kennzahlen"
+    "metrics": "Kennzahlen",
+    "flags": "Feature-Flags",
+    "admins": "Administratoren",
+    "ipAllowlist": "IP-Zulassungsliste",
+    "audit": "Aktionsprotokoll"
   },
   "roles": {
     "soporte": "Support",
@@ -322,7 +326,8 @@
       "graceExpiredAt": "Nachfrist abgelaufen am"
     },
     "modules": "Module der Schule",
-    "health": "Zustand der Einrichtung"
+    "health": "Zustand der Einrichtung",
+    "flags": "Funktionen der Schule (Flags)"
   },
   "tenantEdit": {
     "title": "Angaben bearbeiten",
@@ -436,6 +441,37 @@
       "caducada": "Genehmigung abgelaufen",
       "ejecutada": "Genehmigung ausgeführt",
       "fallida": "Genehmigung fehlgeschlagen"
+    },
+    "acceso": {
+      "concedido": "Zugriff gewährt",
+      "rechazado": "Zugriff verweigert",
+      "rechazado_por_ip": "Zugriff wegen IP-Adresse verweigert"
+    },
+    "sesion": {
+      "cerrada": "Sitzung beendet"
+    },
+    "reautenticacion": {
+      "superada": "Identität bestätigt"
+    },
+    "admin": {
+      "creado": "Administrator angelegt",
+      "actualizado": "Administrator aktualisiert",
+      "suspendido": "Administrator gesperrt",
+      "reactivado": "Administrator entsperrt",
+      "eliminado": "Administrator entfernt",
+      "rol_concedido": "Rollen erteilt",
+      "rol_retirado": "Rolle entzogen",
+      "mfa_restablecido": "Zweiter Faktor zurückgesetzt",
+      "invitado": "Einladung gesendet",
+      "invitacion_canjeada": "Einladung eingelöst"
+    },
+    "ip": {
+      "permitida_anadida": "Zulässige IP-Adresse hinzugefügt",
+      "permitida_retirada": "Zulässige IP-Adresse entfernt"
+    },
+    "flag": {
+      "estado_cambiado": "Status eines Flags geändert",
+      "reglas_cambiadas": "Regeln eines Flags geändert"
     }
   },
   "dualAuth": {
@@ -650,6 +686,224 @@
       "retired": "Eingestellt",
       "notApplicable": "Entfällt: immer enthalten",
       "empty": "Es gibt keine Module."
+    }
+  },
+  "flags": {
+    "title": "Feature-Flags",
+    "detailTitle": "Feature-Flag",
+    "caption": "Katalog der Feature-Flags",
+    "empty": "Es gibt keine Feature-Flags.",
+    "toList": "Zurück zum Flag-Katalog",
+    "retiredNotice": "Dieses Flag wurde aus dem Code entfernt und kann nicht geändert werden.",
+    "columns": {
+      "key": "Schlüssel",
+      "name": "Name",
+      "rules": "Regeln",
+      "exposed": "Freigeschaltet",
+      "matchedBy": "Grund der Entscheidung"
+    },
+    "fields": {
+      "module": "Modul",
+      "status": "Status",
+      "statusReason": "Grund für den Status",
+      "rolloutUnit": "Verteilungseinheit",
+      "rulesVersion": "Version der Regeln",
+      "retiredAt": "Entfernt am"
+    },
+    "filters": {
+      "retired": "Entfernt"
+    },
+    "status": {
+      "activo": "Aktiv",
+      "forced_off": "Notabschaltung",
+      "retired": "Entfernt"
+    },
+    "rolloutUnit": {
+      "tenant": "Schule",
+      "user": "Benutzer"
+    },
+    "scope": {
+      "global": "Alle Schulen",
+      "early_adopters": "Pilotschulen",
+      "percentage": "Prozentsatz",
+      "tenant": "Eine bestimmte Schule",
+      "role": "Eine Rolle"
+    },
+    "rules": {
+      "title": "Geltende Regeln",
+      "none": "Keine Regeln: für alle ausgeschaltet.",
+      "on": "Schaltet frei",
+      "off": "Schließt aus"
+    },
+    "editor": {
+      "title": "Regeln bearbeiten",
+      "hint": "Beim Speichern wird der gesamte Regelsatz durch den hier angezeigten ersetzt.",
+      "empty": "Keine Regeln: So gespeichert werden alle entfernt und das Flag ist für alle aus.",
+      "rule": "Regel {n}: {scope}",
+      "percentage": "Prozentsatz (0 bis 100)",
+      "tenant": "Öffentliche Kennung der Schule",
+      "tenantHint": "Sie steht in der Adresse der Schulakte.",
+      "roleCode": "Rollencode",
+      "roleHint": "Ein von keiner Schule verwendeter Code schaltet niemanden frei.",
+      "enabled": "Die Regel schaltet die Funktion frei (nicht markiert: schließt aus)",
+      "remove": "Regel {n} entfernen",
+      "newScope": "Art der neuen Regel",
+      "add": "Regel hinzufügen",
+      "preview": "Vorschau",
+      "save": "Regeln speichern",
+      "saved": "Regeln gespeichert.",
+      "invalid": {
+        "tenant_public_id": "Geben Sie die Schule an.",
+        "role_code": "Geben Sie den Rollencode an.",
+        "percentage": "Geben Sie eine ganze Zahl von 0 bis 100 an."
+      }
+    },
+    "impact": {
+      "previewTitle": "Vorschau der Freischaltung",
+      "resultTitle": "Ergebnis",
+      "exposed": "Freigeschaltete Schulen",
+      "ofTotal": "{count} von {total}",
+      "newlyExposed": "Neu freigeschaltet",
+      "newlyHidden": "Nicht mehr freigeschaltet",
+      "notListed": "Keine oder zu viele zum Auflisten",
+      "byRule": "Durch die Regel „{rule}“",
+      "roleFilter": "Nur für die Rollen"
+    },
+    "state": {
+      "title": "Notschalter",
+      "actions": {
+        "forced_off": "Ausschalten (forced_off)",
+        "activo": "Wieder einschalten"
+      },
+      "effects": {
+        "forced_off": "Es wird sofort für alle ausgeschaltet. Die Regeln bleiben erhalten.",
+        "activo": "Die gespeicherten Regeln gelten wieder. Sie werden gebeten, Ihre Identität zu bestätigen."
+      },
+      "done": {
+        "forced_off": "Flag ausgeschaltet.",
+        "activo": "Flag wieder eingeschaltet."
+      }
+    },
+    "exposed": {
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "tenant": {
+      "title": "Flags der Schule",
+      "heading": "Flags von „{name}“",
+      "caption": "Für die Schule {name} ausgewertete Flags"
+    },
+    "earlyAdopter": {
+      "title": "Pilotschule",
+      "intro": "Pilotschulen erhalten die Funktionen mit der Regel „Pilotschulen“.",
+      "designate": "Als Pilotschule festlegen",
+      "remove": "Als Pilotschule entfernen",
+      "designated": "Pilotschule seit {date}.",
+      "removed": "Die Schule ist keine Pilotschule mehr."
+    },
+    "matchedBy": {
+      "tenant": "Regel für die Schule",
+      "early_adopters": "Pilotschule",
+      "percentage": "Innerhalb des Prozentsatzes",
+      "global": "Regel für alle",
+      "forced_off": "Notabschaltung",
+      "retired": "Flag entfernt",
+      "module_disabled": "Modul nicht gebucht",
+      "role_filtered": "Nur für bestimmte Rollen",
+      "none": "Keine Regel trifft zu"
+    }
+  },
+  "admins": {
+    "title": "Plattformadministratoren",
+    "detailTitle": "Administrator",
+    "caption": "Plattformadministratoren",
+    "empty": "Es gibt keine Administratoren.",
+    "new": "Neuer Administrator",
+    "toList": "Zurück zu den Administratoren",
+    "toDetail": "Datensatz ansehen",
+    "notFound": "Diesen Administrator gibt es nicht.",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "roles": "Rollen",
+      "mfa": "Zweiter Faktor",
+      "lastLogin": "Letzte Anmeldung"
+    },
+    "status": {
+      "activo": "Aktiv",
+      "suspendido": "Gesperrt"
+    },
+    "pendingActivation": "Aktivierung ausstehend: noch nie angemeldet",
+    "locale": "Sprache",
+    "role": "Anfangsrolle",
+    "submit": "Anlegen und einladen",
+    "created": "Administrator „{name}“ angelegt",
+    "createdNotice": "Eine Einladung wurde an {email} gesendet. Bis zu ihrer Einlösung hat das Konto kein nutzbares Passwort.",
+    "edit": "Daten",
+    "save": "Daten speichern",
+    "saved": "Daten gespeichert.",
+    "rolesTitle": "Rollen",
+    "rolesSave": "Rollen speichern",
+    "rolesSaved": "Rollen gespeichert.",
+    "roleRequired": "Wählen Sie mindestens eine Rolle.",
+    "actionsTitle": "Konto",
+    "actions": {
+      "suspend": "Sperren",
+      "reactivate": "Entsperren",
+      "delete": "Entfernen",
+      "resetMfa": "Zweiten Faktor zurücksetzen"
+    },
+    "effects": {
+      "suspend": "Das Konto kann sich nicht anmelden und seine offenen Sitzungen werden beendet.",
+      "reactivate": "Das Konto kann sich wieder anmelden.",
+      "delete": "Das Konto wird entfernt und seine offenen Sitzungen werden beendet. Sie werden gebeten, Ihre Identität zu bestätigen.",
+      "resetMfa": "Der zweite Faktor des Kontos wird entfernt und seine Sitzungen werden beendet: Er muss bei der nächsten Anmeldung neu eingerichtet werden. Sie werden gebeten, Ihre Identität zu bestätigen."
+    },
+    "done": {
+      "suspend": "Konto gesperrt.",
+      "reactivate": "Konto entsperrt.",
+      "delete": "Konto entfernt.",
+      "resetMfa": "Zweiter Faktor zurückgesetzt."
+    }
+  },
+  "ipAllowlist": {
+    "title": "IP-Zulassungsliste",
+    "caption": "Adressen, von denen aus auf die Plattform zugegriffen werden kann",
+    "empty": "Es gibt keine Einträge.",
+    "columns": {
+      "cidr": "Adresse oder Bereich (CIDR)",
+      "description": "Beschreibung",
+      "enabled": "Aktiv",
+      "createdAt": "Hinzugefügt am",
+      "actions": "Aktionen"
+    },
+    "addTitle": "Eintrag hinzufügen",
+    "cidrHint": "Zum Beispiel 203.0.113.0/24. Sie werden gebeten, Ihre Identität zu bestätigen.",
+    "add": "Hinzufügen",
+    "added": "Eintrag hinzugefügt.",
+    "remove": "Entfernen",
+    "removeNamed": "{cidr} entfernen",
+    "removeConfirm": "{cidr} entfernen",
+    "removeWarning": "Es wird nicht geprüft, ob Sie oder andere Personen durch das Entfernen dieses Eintrags den Zugriff verlieren. Ist Ihre Adresse nur durch ihn abgedeckt, können Sie sich nicht mehr anmelden, und der Zugriff muss über die Serverkonsole wiederhergestellt werden.",
+    "removed": "Eintrag entfernt.",
+    "gone": "Dieser Eintrag steht nicht mehr in der Liste."
+  },
+  "audit": {
+    "title": "Aktionsprotokoll",
+    "caption": "Aktionen der Plattform",
+    "empty": "Es gibt keine Aktionen.",
+    "columns": {
+      "date": "Datum",
+      "action": "Aktion",
+      "actor": "Durchgeführt von",
+      "tenant": "Betroffene Schule",
+      "subject": "Objekt"
+    },
+    "filters": {
+      "action": "Aktion",
+      "actor": "Durchgeführt von",
+      "tenant": "Betroffene Schule",
+      "date": "Datum"
     }
   }
 }

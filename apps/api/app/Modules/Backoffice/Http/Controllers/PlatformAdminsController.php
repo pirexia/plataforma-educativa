@@ -14,6 +14,7 @@ use App\Modules\Backoffice\Http\Requests\UpdatePlatformAdminStatusRequest;
 use App\Modules\Backoffice\Http\Resources\PlatformAdminResource;
 use App\Support\Api\ApiException;
 use App\Support\Api\PagePaginatedResponse;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -47,12 +48,26 @@ class PlatformAdminsController extends Controller
 
     public function store(StorePlatformAdminRequest $request): JsonResponse
     {
-        $admin = $this->management->create(
-            $request->string('email')->value(),
-            $request->string('name')->value(),
-            $request->string('locale')->value(),
-            PlatformRole::from($request->string('role')->value()),
-        );
+        try {
+            $admin = $this->management->create(
+                $request->string('email')->value(),
+                $request->string('name')->value(),
+                $request->string('locale')->value(),
+                PlatformRole::from($request->string('role')->value()),
+            );
+        } catch (UniqueConstraintViolationException $e) {
+            // INV-010: la unicidad la decide el índice sobre `lower(email)`
+            // (sin carrera entre comprobar e insertar); aquí solo se traduce.
+            if (! str_contains($e->getMessage(), 'platform_admins_email_unique')) {
+                throw $e;
+            }
+
+            throw ApiException::validation(['email' => [[
+                'code' => 'bo.admin.email_taken',
+                'message' => __('bo.admin.email_taken'),
+                'params' => [],
+            ]]]);
+        }
 
         return response()->json(new PlatformAdminResource($admin), 201);
     }

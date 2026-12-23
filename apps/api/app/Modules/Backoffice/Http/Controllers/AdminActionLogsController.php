@@ -11,6 +11,8 @@ use App\Modules\Backoffice\Http\Resources\AdminActionLogResource;
 use App\Support\Api\ApiException;
 use App\Support\Tenancy\Tenant;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -51,7 +53,7 @@ class AdminActionLogsController extends Controller
 
         return $this->paginate(
             AdminActionLog::query()->where('affected_tenant_id', $tenant->id),
-            ['affected_tenant_id' => $tenant->id],
+            ['affected_tenant_id' => $tenant->public_id],
             $request,
         );
     }
@@ -72,10 +74,10 @@ class AdminActionLogsController extends Controller
             $query->whereIn('action', explode(',', (string) $filters['action']));
         }
         if (isset($filters['actor_platform_admin_id'])) {
-            $query->where('actor_platform_admin_id', $filters['actor_platform_admin_id']);
+            $query->where('actor_platform_admin_id', PlatformAdmin::withTrashed()->where('public_id', $filters['actor_platform_admin_id'])->value('id'));
         }
         if (isset($filters['affected_tenant_id'])) {
-            $query->where('affected_tenant_id', $filters['affected_tenant_id']);
+            $query->where('affected_tenant_id', Tenant::withTrashed()->where('public_id', $filters['affected_tenant_id'])->value('id'));
         }
         if (isset($filters['occurred_at_from'])) {
             $query->where('occurred_at', '>=', $filters['occurred_at_from']);
@@ -98,7 +100,11 @@ class AdminActionLogsController extends Controller
             });
         }
 
-        $logs = $query->orderByDesc('occurred_at')->orderByDesc('id')->limit($limit + 1)->get();
+        // Issue #1028: la baja de un administrador o de un centro es lógica y no puede borrar quién actuó ni sobre qué.
+        $logs = $query->with([
+            'actor' => fn (Relation $relation) => $relation->withoutGlobalScope(SoftDeletingScope::class),
+            'affectedTenant' => fn (Relation $relation) => $relation->withoutGlobalScope(SoftDeletingScope::class),
+        ])->orderByDesc('occurred_at')->orderByDesc('id')->limit($limit + 1)->get();
 
         $hasMore = $logs->count() > $limit;
         $logs = $logs->take($limit);

@@ -1,8 +1,8 @@
 # Manual de administración de la plataforma (backoffice)
 
-> Documento vivo (`REQ-BO`, paso `1.6f`), se amplía con cada entrega. Va dirigido al personal de la empresa que opera la plataforma, no a los centros. Hoy cubre el acceso, el inventario, el alta y la ficha de cada centro con su ciclo de vida, y la doble autorización (`1.6f-a` y `1.6f-b`). El resto de operaciones (módulos, salud, *flags*, administradores, lista blanca de IP y registro de acciones) se hace todavía por API.
+> Documento vivo (`REQ-BO`, paso `1.6f`), se amplía con cada entrega. Va dirigido al personal de la empresa que opera la plataforma, no a los centros. Cubre el acceso, el inventario, el alta y la ficha de cada centro con su ciclo de vida, la doble autorización, los módulos, la salud y las métricas, las *feature flags*, los administradores de plataforma, la lista blanca de IP y el registro de acciones (`1.6f`).
 
-El backoffice está en un nombre de equipo propio, distinto del de cualquier centro, y solo responde a las direcciones IP de la lista blanca. Está disponible en español, inglés, alemán y francés: se muestra en el idioma de su cuenta (antes de entrar, en el del navegador). Solo un superadministrador puede cambiar ese idioma, por API.
+El backoffice está en un nombre de equipo propio, distinto del de cualquier centro, y solo responde a las direcciones IP de la lista blanca. Está disponible en español, inglés, alemán y francés: se muestra en el idioma de su cuenta (antes de entrar, en el del navegador). Solo un superadministrador puede cambiar ese idioma, en la ficha del administrador.
 
 ## Activar su cuenta
 
@@ -110,3 +110,44 @@ Con el permiso de reintento (soporte no lo tiene):
 ## Métricas
 
 En **Métricas**, del menú principal, están las altas, bajas y eliminaciones del período (tres cifras distintas, que no se suman), los centros por estado y la adopción de cada módulo sobre el número de centros considerados. Los módulos esenciales no tienen recuento porque van incluidos siempre. Para otro período, elija **Desde** y **Hasta** y pulse **Aplicar período**; sin fechas se muestran los últimos 30 días.
+
+## Feature flags
+
+En **Feature flags**, del menú principal, está el catálogo de funcionalidades que se pueden activar por partes. Puede filtrarlo por módulo, estado y retirados, y buscar por clave. Cada *flag* muestra sus reglas vigentes; los retirados del código ya no admiten cambios.
+
+### Editar las reglas
+
+1. Añada o quite reglas: todos los centros, centros piloto, un porcentaje, un centro concreto (con su identificador público, que figura en la dirección de su ficha) o un rol (por su código).
+2. **Vista previa** muestra cuántos centros quedarían expuestos, y quién pasa a verlo o deja de verlo (si son demasiados centros, solo el recuento, sin la lista), sin guardar nada.
+3. Escriba el motivo y pulse **Guardar reglas**: se sustituye **el conjunto completo** por el que ve en pantalla, y se le pide confirmar su identidad. Sin reglas, queda apagado para todos.
+
+### Interruptor de emergencia
+
+**Apagar (forced_off)** lo apaga de inmediato para todos, con un motivo y sin confirmar identidad; las reglas se conservan. **Volver a encender** pide confirmar su identidad.
+
+### Flags de un centro y centro piloto
+
+En la ficha del centro, **Funcionalidades del centro (flags)** muestra cada *flag* y el motivo por el que está o no activo. Con el permiso correspondiente puede **designar o retirar** el centro como piloto, con un motivo.
+
+## Administradores de plataforma
+
+Solo para superadministradores. En **Administradores** está la lista, con búsqueda por nombre o correo y filtro por estado.
+
+- **Alta**: pulse **Alta de administrador**, escriba correo, nombre, idioma y rol inicial, y confirme su identidad. La cuenta **no tiene contraseña utilizable** hasta que la persona canjee la invitación; mientras tanto figura como pendiente de activación. Un correo ya usado se rechaza.
+- **Datos**: nombre e idioma (el correo no se cambia).
+- **Roles**: se guarda el conjunto marcado, con motivo.
+- **Suspender o reactivar**: con motivo; suspender cierra las sesiones abiertas.
+- **Restablecer el segundo factor**: la persona lo configurará de nuevo al entrar. Pide confirmar su identidad.
+- **Dar de baja**: con motivo y confirmando su identidad.
+
+No puede cambiar sus propios roles, suspenderse, darse de baja ni restablecer su propio segundo factor, y la plataforma no puede quedarse sin ningún superadministrador activo: en ambos casos se le indica y no se hace nada.
+
+## Lista blanca de IP
+
+Solo para superadministradores. El backoffice solo responde a las direcciones de esta lista. **Añadir** pide una dirección o un rango CIDR sin bits de host (por ejemplo, `203.0.113.0/24`), una descripción y confirmar su identidad.
+
+**Retirar** avisa antes de que **no se comprueba si usted u otra persona se quedan sin acceso**. Si se bloquea, el acceso se recupera desde la consola del servidor (`operacion.md` de `REQ-BO`). Pide confirmar su identidad.
+
+## Registro de acciones
+
+En **Registro de acciones** está lo que se ha hecho en la plataforma, de lo más reciente a lo más antiguo. Puede filtrar por acción, por quién la realizó (si puede consultar administradores), por centro afectado y por fechas; **Cargar más** trae las anteriores. El registro no se puede exportar ni modificar.

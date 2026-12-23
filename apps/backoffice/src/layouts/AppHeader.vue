@@ -24,7 +24,11 @@ const links = computed(() =>
           label: 'nav.dualAuthorizations',
           capability: 'autorizacion.leer',
         },
+        { name: 'flags', label: 'nav.flags', capability: 'flag.leer' },
         { name: 'metrics', label: 'nav.metrics', capability: 'metrica.leer' },
+        { name: 'admins', label: 'nav.admins', capability: 'admin.leer' },
+        { name: 'ip-allowlist', label: 'nav.ipAllowlist', capability: 'ip_allowlist.leer' },
+        { name: 'action-log', label: 'nav.audit', capability: 'auditoria_plataforma.leer' },
       ].filter((link) => can(link.capability))
     : [],
 )
