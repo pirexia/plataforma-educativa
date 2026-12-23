@@ -51,6 +51,8 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 
 > **Estado de la implementación (`1.6f-a`)**, sin cambiar lo aprobado: en **P-10** los filtros `autonomous_community` y `provisioning` no se ofrecen (issue [#933](https://github.com/pirexia/plataforma-educativa/issues/933)).
 
+> **Estado de la implementación (`1.6f-b`, implementada)**: P-12 a P-16 y P-20 entregadas. En **P-20** el filtro `requested_by` solo se ofrece con `admin.leer` (busca en `GET /admins`), y solicitante y aprobador se muestran por identificador público (o «Usted»).
+
 ### 1.2 Fuera de alcance
 
 Todo lo que `funcional.md §2.2` excluye sigue fuera y **no tiene pantalla**: planes y facturación (`REQ-BO-003`), impersonación (`REQ-SUP-003`), ventanas de mantenimiento y avisos (`REQ-BO-005` puntos 3-4), exportación durante la baja, purga física, aprovisionamiento *enterprise*. Tampoco hay exportación CSV de ningún listado (no existe en la API). Ninguna pantalla muestra datos personales de alumnos, familias o personal de los centros (`RN-BO-33`).

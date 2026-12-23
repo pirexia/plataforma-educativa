@@ -29,7 +29,7 @@ const reason = ref('')
 const message = ref('')
 const confirmationName = ref('')
 const notice = ref<string | null>(null)
-const pending = ref(false)
+const pendingId = ref<string | null>(null)
 const { busy, errors, formError, focusInvalid, reset, run } = useFormSubmit()
 
 async function select(transition: Transition): Promise<void> {
@@ -38,7 +38,7 @@ async function select(transition: Transition): Promise<void> {
   message.value = ''
   confirmationName.value = ''
   notice.value = null
-  pending.value = false
+  pendingId.value = null
   reset()
   await nextTick()
   document.getElementById('transition-reason')?.focus()
@@ -75,8 +75,11 @@ async function submit(): Promise<void> {
       const result = await transitionTenant(props.tenant.public_id, input)
 
       selected.value = null
-      pending.value = result.pending
-      notice.value = result.pending ? t('tenantTransitions.pending') : t('tenantTransitions.done')
+      pendingId.value = result.authorizationId
+      notice.value =
+        result.authorizationId === null
+          ? t('tenantTransitions.done')
+          : t('tenantTransitions.pending')
       emit('changed')
     },
     // Con un `409` el estado que se ve ya no es el real.
@@ -109,7 +112,16 @@ async function submit(): Promise<void> {
         {{ t(`tenantTransitions.actions.${transition.id}`) }}
       </Button>
     </div>
-    <p role="status" class="text-sm" :data-pending="pending || undefined">{{ notice }}</p>
+    <p role="status" class="text-sm" :data-pending="pendingId !== null || undefined">
+      {{ notice }}
+      <RouterLink
+        v-if="pendingId !== null && can('autorizacion.leer')"
+        :to="{ name: 'dual-authorization', params: { id: pendingId } }"
+        class="text-primary-on-background underline"
+        data-testid="transition-pending-link"
+        >{{ t('tenantTransitions.pendingLink') }}</RouterLink
+      >
+    </p>
     <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
 
     <form

@@ -144,7 +144,8 @@
     "label": "Hauptnavigation",
     "tenants": "Schulen",
     "tenantNew": "Schule anlegen",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "dualAuthorizations": "Freigaben"
   },
   "roles": {
     "soporte": "Support",
@@ -349,7 +350,8 @@
       "close": "Vor der Löschung beginnt eine Nachfrist von 90 Tagen. Sie werden aufgefordert, Ihre Identität zu bestätigen.",
       "rescue": "Die Schule ist wieder aktiv und die Nachfrist wird aufgehoben.",
       "delete": "Die Löschung benötigt die Genehmigung einer zweiten Person mit Administrationsrechten und die Bestätigung Ihrer Identität."
-    }
+    },
+    "pendingLink": "Antrag ansehen"
   },
   "tenantClone": {
     "title": "Schule klonen",
@@ -426,6 +428,56 @@
       "caducada": "Genehmigung abgelaufen",
       "ejecutada": "Genehmigung ausgeführt",
       "fallida": "Genehmigung fehlgeschlagen"
+    }
+  },
+  "dualAuth": {
+    "title": "Doppelte Freigabe",
+    "detailTitle": "Antrag auf doppelte Freigabe",
+    "caption": "Anträge auf doppelte Freigabe",
+    "empty": "Es liegen keine Anträge vor.",
+    "toList": "Zurück zu den Anträgen",
+    "you": "Sie",
+    "payload": "Festgeschriebene Angaben zum Vorgang",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "reasonHint": "Beim Genehmigen freiwillig, beim Ablehnen erforderlich.",
+    "approved": "Antrag genehmigt.",
+    "rejected": "Antrag abgelehnt.",
+    "columns": {
+      "action": "Vorgang",
+      "status": "Status",
+      "requestedBy": "Beantragt von",
+      "requestedAt": "Beantragt am",
+      "expiresAt": "Läuft ab am"
+    },
+    "filters": {
+      "status": "Status",
+      "action": "Vorgang",
+      "requestedBy": "Beantragt von"
+    },
+    "fields": {
+      "approvedBy": "Genehmigt von",
+      "approvedAt": "Genehmigt am",
+      "resolutionReason": "Begründung der Entscheidung",
+      "executedAt": "Ausgeführt am",
+      "executionError": "Ausführungsfehler"
+    },
+    "status": {
+      "pendiente": "Ausstehend",
+      "aprobada": "Genehmigt",
+      "rechazada": "Abgelehnt",
+      "caducada": "Abgelaufen",
+      "ejecutada": "Ausgeführt",
+      "fallida": "Fehlgeschlagen"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Schule löschen",
+        "baja": "Schule abmelden"
+      },
+      "modulo": {
+        "descontratar_masivo": "Modul bei mehreren Schulen abbestellen"
+      }
     }
   }
 }

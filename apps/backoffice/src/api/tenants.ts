@@ -53,17 +53,17 @@ export const changeSlug = (publicId: string, slug: string, reason: string) =>
     body: JSON.stringify({ slug, reason }),
   })
 
-/** `200` con la ficha, o `202` con la solicitud de doble autorización pendiente (`pending: true`). */
+/** `200` con la ficha, o `202` con la solicitud de doble autorización pendiente (`authorizationId`). */
 export async function transitionTenant(
   publicId: string,
   input: TransitionInput,
-): Promise<{ pending: boolean }> {
-  const { status } = await apiFetchWithStatus(path(publicId, '/transitions'), {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
+): Promise<{ authorizationId: string | null }> {
+  const { status, body } = await apiFetchWithStatus<{ data?: { public_id?: string } }>(
+    path(publicId, '/transitions'),
+    { method: 'POST', body: JSON.stringify(input) },
+  )
 
-  return { pending: status === 202 }
+  return { authorizationId: status === 202 ? (body.data?.public_id ?? null) : null }
 }
 
 export const cloneTenant = (publicId: string, clone: NewClone, idempotencyKey: string) =>

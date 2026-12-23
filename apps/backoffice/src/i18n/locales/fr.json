@@ -144,7 +144,8 @@
     "label": "Navigation principale",
     "tenants": "Établissements",
     "tenantNew": "Nouvel établissement",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "dualAuthorizations": "Autorisations"
   },
   "roles": {
     "soporte": "Assistance",
@@ -349,7 +350,8 @@
       "close": "Un délai de grâce de 90 jours commence avant que l’établissement puisse être supprimé. Il vous sera demandé de confirmer votre identité.",
       "rescue": "L’établissement redevient actif et le délai de grâce est annulé.",
       "delete": "La suppression nécessite l’approbation d’un deuxième administrateur et la confirmation de votre identité."
-    }
+    },
+    "pendingLink": "Voir la demande"
   },
   "tenantClone": {
     "title": "Cloner l’établissement",
@@ -426,6 +428,56 @@
       "caducada": "Autorisation expirée",
       "ejecutada": "Autorisation exécutée",
       "fallida": "Autorisation échouée"
+    }
+  },
+  "dualAuth": {
+    "title": "Double autorisation",
+    "detailTitle": "Demande de double autorisation",
+    "caption": "Demandes de double autorisation",
+    "empty": "Aucune demande.",
+    "toList": "Retour aux demandes",
+    "you": "Vous",
+    "payload": "Données figées de l’opération",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "reasonHint": "Facultatif pour approuver, obligatoire pour rejeter.",
+    "approved": "Demande approuvée.",
+    "rejected": "Demande rejetée.",
+    "columns": {
+      "action": "Opération",
+      "status": "État",
+      "requestedBy": "Demandée par",
+      "requestedAt": "Demandée le",
+      "expiresAt": "Expire le"
+    },
+    "filters": {
+      "status": "État",
+      "action": "Opération",
+      "requestedBy": "Demandée par"
+    },
+    "fields": {
+      "approvedBy": "Approuvée par",
+      "approvedAt": "Approuvée le",
+      "resolutionReason": "Motif de la décision",
+      "executedAt": "Exécutée le",
+      "executionError": "Erreur d’exécution"
+    },
+    "status": {
+      "pendiente": "En attente",
+      "aprobada": "Approuvée",
+      "rechazada": "Rejetée",
+      "caducada": "Expirée",
+      "ejecutada": "Exécutée",
+      "fallida": "Échouée"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Supprimer l’établissement",
+        "baja": "Résilier un établissement"
+      },
+      "modulo": {
+        "descontratar_masivo": "Résilier un module dans plusieurs établissements"
+      }
     }
   }
 }

@@ -75,3 +75,32 @@ export interface NewTenant {
   }
   administrator: { email: string; given_name: string; family_name: string }
 }
+
+export type DualAuthorizationStatus =
+  'pendiente' | 'aprobada' | 'rechazada' | 'caducada' | 'ejecutada' | 'fallida'
+
+export type DualAuthorizationAction =
+  'tenant.eliminar' | 'tenant.baja' | 'modulo.descontratar_masivo'
+
+/** `api.md §2.8`: `payload` es lo congelado, tal cual. */
+export interface DualAuthorization {
+  public_id: string
+  action: DualAuthorizationAction
+  payload: Record<string, unknown>
+  reason: string
+  requested_by: string | null
+  requested_at: string
+  expires_at: string
+  status: DualAuthorizationStatus
+  approved_by?: string | null
+  approved_at: string | null
+  resolution_reason: string | null
+  executed_at: string | null
+  execution_error: string | null
+}
+
+export interface PlatformAdminSummary {
+  public_id: string
+  name: string
+  email: string
+}

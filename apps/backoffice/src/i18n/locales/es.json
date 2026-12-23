@@ -144,7 +144,8 @@
     "label": "Navegación principal",
     "tenants": "Centros",
     "tenantNew": "Alta de centro",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "dualAuthorizations": "Autorizaciones"
   },
   "roles": {
     "soporte": "Soporte",
@@ -349,7 +350,8 @@
       "close": "Se abre un plazo de gracia de 90 días antes de poder eliminar el centro. Se le pedirá confirmar su identidad.",
       "rescue": "El centro vuelve a estar activo y se cancela el plazo de gracia.",
       "delete": "La eliminación necesita la aprobación de un segundo administrador y requiere confirmar su identidad."
-    }
+    },
+    "pendingLink": "Ver la solicitud"
   },
   "tenantClone": {
     "title": "Clonar centro",
@@ -426,6 +428,56 @@
       "caducada": "Autorización caducada",
       "ejecutada": "Autorización ejecutada",
       "fallida": "Autorización fallida"
+    }
+  },
+  "dualAuth": {
+    "title": "Doble autorización",
+    "detailTitle": "Solicitud de doble autorización",
+    "caption": "Solicitudes de doble autorización",
+    "empty": "No hay solicitudes.",
+    "toList": "Volver a las solicitudes",
+    "you": "Usted",
+    "payload": "Datos congelados de la operación",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "reasonHint": "Opcional al aprobar y obligatorio al rechazar.",
+    "approved": "Solicitud aprobada.",
+    "rejected": "Solicitud rechazada.",
+    "columns": {
+      "action": "Operación",
+      "status": "Estado",
+      "requestedBy": "Solicitada por",
+      "requestedAt": "Solicitada el",
+      "expiresAt": "Caduca el"
+    },
+    "filters": {
+      "status": "Estado",
+      "action": "Operación",
+      "requestedBy": "Solicitada por"
+    },
+    "fields": {
+      "approvedBy": "Aprobada por",
+      "approvedAt": "Aprobada el",
+      "resolutionReason": "Motivo de la resolución",
+      "executedAt": "Ejecutada el",
+      "executionError": "Error de ejecución"
+    },
+    "status": {
+      "pendiente": "Pendiente",
+      "aprobada": "Aprobada",
+      "rechazada": "Rechazada",
+      "caducada": "Caducada",
+      "ejecutada": "Ejecutada",
+      "fallida": "Fallida"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Eliminar centro",
+        "baja": "Dar de baja un centro"
+      },
+      "modulo": {
+        "descontratar_masivo": "Descontratar un módulo en varios centros"
+      }
     }
   }
 }

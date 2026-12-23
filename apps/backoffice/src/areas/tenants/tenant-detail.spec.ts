@@ -142,8 +142,8 @@ describe('CA-BOUI-021 · motivo obligatorio (REQ-BO-001, RN-BO-13)', () => {
 
 describe('P-15 · respuestas (REQ-BO-001)', () => {
   it('202 avisa de «pendiente de un segundo administrador» y el centro sigue en baja', async () => {
-    const api = base(() => tenant('en_baja'), ALL, {
-      'POST /tenants/01TENANT/transitions': [202, { data: {} }],
+    const api = base(() => tenant('en_baja'), [...ALL, 'autorizacion.leer'], {
+      'POST /tenants/01TENANT/transitions': [202, { data: { public_id: '01AUTH' } }],
     })
     const { body } = await mountApp('/centros/01TENANT')
 
@@ -159,6 +159,9 @@ describe('P-15 · respuestas (REQ-BO-001)', () => {
       confirmation_name: 'Colegio Ficticio',
     })
     expect(body.text()).toContain('Pendiente de un segundo administrador')
+    expect(body.get('[data-testid="transition-pending-link"]').attributes('href')).toBe(
+      '/autorizaciones/01AUTH',
+    )
     expect(body.get('[data-testid="tenant-status"]').text()).toBe('En baja')
   })
 

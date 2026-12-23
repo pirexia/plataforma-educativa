@@ -6,6 +6,15 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · `feat(backoffice)`: ciclo de vida de centros y doble autorización en la interfaz `1.6f-b` [REQ-BO-001] [REQ-BO-007]
+
+- Ficha del centro (`/centros/:id`): edición, cambio de identificador, clonado, historiales y transiciones de estado según la capacidad (`CA-BOUI-020`, `-021`, `-025`, `-026`).
+- Doble autorización (`/autorizaciones`): bandeja con filtros, detalle con el `payload` congelado completo, aprobar y rechazar (`CA-BOUI-022` a `-024`).
+- Códigos de respaldo en el acceso y en la reautenticación (#931); `POST /auth/reauthenticate` limitado a 10 fallos por administrador en 15 minutos.
+- E2E real del backoffice: 16 tests.
+
+---
+
 ## 2026-12-22 · `fix(api)`: límites de frecuencia, filtro de auditoría y pendientes de REQ-AUTH (#158, #89, #490, #318, #117, #296, #470)
 
 - La guarda SSRF en cada redirección tiene test (`CA-AUTH-320`, `CA-AUTH-263`); el transporte de `SsrfSafeFetcher` es sustituible solo para probarlo (#158).

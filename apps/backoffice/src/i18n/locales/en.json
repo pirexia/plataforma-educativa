@@ -144,7 +144,8 @@
     "label": "Main navigation",
     "tenants": "Schools",
     "tenantNew": "New school",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "dualAuthorizations": "Authorisations"
   },
   "roles": {
     "soporte": "Support",
@@ -349,7 +350,8 @@
       "close": "A 90-day grace period starts before the school can be deleted. You will be asked to confirm your identity.",
       "rescue": "The school becomes active again and the grace period is cancelled.",
       "delete": "Deletion needs the approval of a second administrator and requires you to confirm your identity."
-    }
+    },
+    "pendingLink": "View the request"
   },
   "tenantClone": {
     "title": "Clone school",
@@ -426,6 +428,56 @@
       "caducada": "Authorisation expired",
       "ejecutada": "Authorisation executed",
       "fallida": "Authorisation failed"
+    }
+  },
+  "dualAuth": {
+    "title": "Dual authorisation",
+    "detailTitle": "Dual authorisation request",
+    "caption": "Dual authorisation requests",
+    "empty": "There are no requests.",
+    "toList": "Back to the requests",
+    "you": "You",
+    "payload": "Frozen details of the operation",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reasonHint": "Optional when approving, required when rejecting.",
+    "approved": "Request approved.",
+    "rejected": "Request rejected.",
+    "columns": {
+      "action": "Operation",
+      "status": "Status",
+      "requestedBy": "Requested by",
+      "requestedAt": "Requested on",
+      "expiresAt": "Expires on"
+    },
+    "filters": {
+      "status": "Status",
+      "action": "Operation",
+      "requestedBy": "Requested by"
+    },
+    "fields": {
+      "approvedBy": "Approved by",
+      "approvedAt": "Approved on",
+      "resolutionReason": "Resolution reason",
+      "executedAt": "Executed on",
+      "executionError": "Execution error"
+    },
+    "status": {
+      "pendiente": "Pending",
+      "aprobada": "Approved",
+      "rechazada": "Rejected",
+      "caducada": "Expired",
+      "ejecutada": "Executed",
+      "fallida": "Failed"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Delete school",
+        "baja": "Close a school"
+      },
+      "modulo": {
+        "descontratar_masivo": "Remove a module from several schools"
+      }
     }
   }
 }
