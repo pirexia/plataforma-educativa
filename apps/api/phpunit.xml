@@ -18,6 +18,10 @@
         <testsuite name="StorageConformance">
             <directory>tests/StorageConformance</directory>
         </testsuite>
+        <!-- ADR-078 §4: requiere el servicio `pdf` real; `composer test:pdf-conformance`. No entra en `composer test`. -->
+        <testsuite name="PdfConformance">
+            <directory>tests/PdfConformance</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

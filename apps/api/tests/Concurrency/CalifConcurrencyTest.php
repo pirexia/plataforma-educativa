@@ -170,6 +170,74 @@ test('CA-CALIF-028 RN-CALIF-33: dos PUT simultáneos de la misma clase responden
     });
 });
 
+/**
+ * `CA-CALIF-036` (`RN-CALIF-23`, funcional.md §14.2 P4). Se retiene una tabla para parar al primero **con sus bloqueos
+ * puestos**, se lanza el segundo y se comprueba que espera. Devuelve los resultados en orden de lanzamiento.
+ *
+ * @param  list<string>  $first  operación y argumentos
+ * @param  list<string>  $second
+ * @return list<array<string, mixed>>
+ */
+function califRace(array $s, string $heldTable, array $first, array $second): array
+{
+    $holder = califPdo();
+    $holder->beginTransaction();
+    $holder->exec("lock table {$heldTable} in share row exclusive mode");
+
+    $a = califSpawn($s, ...$first);
+
+    try {
+        califWaitBlocked(1, [$a]);
+        $b = califSpawn($s, ...$second);
+        califWaitBlocked(2, [$a, $b]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    return [califCollect($a), califCollect($b)];
+}
+
+/** @return array{s: array<string, mixed>, put: list<string>, close: list<string>, table: string} */
+function califClosureRace(string $slug, bool $components): array
+{
+    $s = Calif::world($slug);
+    $entries = Calif::as($s, fn (): array => app(EnrollmentRoster::class)->entriesByIds($s['enrollments']));
+    $enrollment = $entries[$s['enrollments'][0]]->publicId;
+    $evaluation = $s['evaluations']['A']->public_id;
+    $put = $components
+        ? ['put-component-grades', $evaluation, $s['api']['subject'], Calif::component($s, 'A', 'mat')->public_id, '8', $enrollment]
+        : ['put-grades', $evaluation, $s['api']['subject'], '8', $enrollment];
+
+    return ['s' => $s, 'put' => $put, 'close' => ['close', $evaluation], 'table' => $components ? 'component_grades' : 'grades'];
+}
+
+dataset('califWrites', ['calificaciones' => [false, 'grades'], 'notas de elemento' => [true, 'component_grades']]);
+
+test('CA-CALIF-036 RN-CALIF-23: el PUT en curso confirma antes del cierre, que lo espera y lo cuenta', function (bool $components, string $table): void {
+    ['s' => $s, 'put' => $put, 'close' => $close] = califClosureRace('calif-conc-close-a'.(int) $components, $components);
+
+    $results = califRace($s, $table, $put, $close);
+
+    expect($results)->toBe([['outcome' => 'ok'], ['outcome' => 'ok']]);
+    app(TenantContext::class)->runFor($s['tenant']->id, function () use ($table, $components): void {
+        $closed = DB::table('group_evaluations')->whereNotNull('closed_at')->sole();
+        expect(DB::table($table)->whereNull('deleted_at')->count())->toBe(1)
+            ->and((int) DB::table('group_evaluation_transitions')->value('missing_grades'))->toBe($components ? 4 : 3)
+            ->and(DB::table($table)->where('created_at', '>', $closed->closed_at)->count())->toBe(0);
+    });
+})->with('califWrites');
+
+test('CA-CALIF-036 RN-CALIF-22: el PUT que llega mientras se cierra espera y recibe 409 evaluation_closed, sin escribir', function (bool $components, string $table): void {
+    ['s' => $s, 'put' => $put, 'close' => $close] = califClosureRace('calif-conc-close-b'.(int) $components, $components);
+
+    $results = califRace($s, 'group_evaluation_transitions', $close, $put);
+
+    expect($results)->toBe([['outcome' => 'ok'], ['outcome' => 'api_error', 'status' => 409, 'code' => 'calif.conflict.evaluation_closed']]);
+    app(TenantContext::class)->runFor($s['tenant']->id, function () use ($table): void {
+        expect(DB::table($table)->count())->toBe(0);
+    });
+})->with('califWrites');
+
 test('RN-CALIF-29 RN-CALIF-30 (#975, #976): anular la matrícula o retirar la asignatura mientras se guardan notas espera y queda vetado', function (string $operation): void {
     $s = Calif::world('calif-conc-veto');
     $enrollment = Calif::as($s, fn (): string => app(EnrollmentRoster::class)->entriesByIds($s['enrollments'])[$s['enrollments'][0]]->publicId);
@@ -192,4 +260,16 @@ test('RN-CALIF-29 RN-CALIF-30 (#975, #976): anular la matrícula o retirar la as
 
     expect(califCollect($put))->toBe(['outcome' => 'ok'])
         ->and(califCollect($other))->toMatchArray(['outcome' => 'api_error', 'status' => 409]);
+})->with(['annul-enrollment', 'remove-subjects']);
+
+test('RN-CALIF-29 RN-CALIF-30 (#975, #976): lo mismo mientras se guardan notas de elemento', function (string $operation): void {
+    $s = Calif::world('calif-conc-veto-comp');
+    $enrollment = Calif::as($s, fn (): string => app(EnrollmentRoster::class)->entriesByIds($s['enrollments'])[$s['enrollments'][0]]->publicId);
+    $group = Calif::as($s, fn (): string => DB::table('groups')->where('id', $s['evaluations']['A']->group_id)->value('public_id'));
+    $put = ['put-component-grades', $s['evaluations']['A']->public_id, $s['api']['subject'], Calif::component($s, 'A', 'mat')->public_id, '6', $enrollment];
+
+    $results = califRace($s, 'component_grades', $put, [$operation, $operation === 'annul-enrollment' ? $enrollment : $group]);
+
+    expect($results[0])->toBe(['outcome' => 'ok'])
+        ->and($results[1])->toMatchArray(['outcome' => 'api_error', 'status' => 409]);
 })->with(['annul-enrollment', 'remove-subjects']);

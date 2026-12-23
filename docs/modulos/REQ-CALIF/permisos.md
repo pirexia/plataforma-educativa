@@ -1,6 +1,6 @@
 # REQ-CALIF · Permisos
 
-> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` son de `1.16-b` y aún no se declaran ni se siembran (comprobado el 2026-12-23). Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **aprobadas** (2026-12-23).
+> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` (`1.16-b`, T2) se declaran y se siembran desde el 2026-12-23; el historial (T3) usa `calificacion.leer`, sin permisos nuevos. Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **aprobadas** (2026-12-23).
 
 ## 1. Recursos que aporta el módulo
 
@@ -83,7 +83,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 ### 3.2 Precisiones de `1.16-b` (**APROBADO**, 2026-12-23; `funcional.md §14`)
 
-- **Resolutores**: `CalifGrupoScopeResolver` y `CalifClaseScopeResolver` devuelven hoy conjunto vacío para `GradingComponent` y `ComponentGrade`; se amplían (`component_grades` hereda el alcance de su elemento). `CalifUnidadFamiliarScopeResolver` no se toca: ya exige `cerrada` y publicada y deniega los elementos.
+- **Resolutores**: `CalifGrupoScopeResolver` y `CalifClaseScopeResolver` cubren desde `1.16-b` `GradingComponent` y `ComponentGrade` (`component_grades` hereda el alcance de su elemento). `CalifUnidadFamiliarScopeResolver` no se toca: ya exige `cerrada` y publicada y deniega los elementos.
 - **Mapa de `AR-10`**: `evaluacion` añade el modelo `GroupEvaluationTransition`, el servicio de transiciones y la validación de cierre del curso (recuento del centro entero, sin actor); `calificacion` añade `GradingComponent` y `ComponentGrade`, el servicio de elementos y el del historial. Todo servicio con actor usa `ScopedQuery` y lleva su `arch()`.
 - **`transitions`** se lee con los tres ámbitos de `evaluacion.leer`; `reason` y el actor exigen además poder reabrir esa evaluación.
 - **Siembra**: `evaluacion.aprobar` y `.publicar` en `todos` a `administrador_centro` y `direccion`; `evaluacion.aprobar` en `grupo` a `tutor_grupo` (§4, sin cambios). Se añaden a las listas `CALIF_PERMISSION_*` de `ProvisionTenantDefaults`, que ya lee `calif:grant-permissions`; efecto de reejecutarlo, en `operacion.md §10`.
@@ -91,7 +91,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 ## 4. Asignación en roles predefinidos (recomendación de `OPEN-CALIF-05`)
 
-La columna «Permisos» marca la entrega de cada concesión; **hoy solo se siembran las de `1.16-a`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
+La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a` y `1.16-b`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
 
 | Rol (`code`) | Permisos | Ámbito | Motivo (`§11.1`) |
 |--------------|----------|--------|------------------|
