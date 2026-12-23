@@ -8,6 +8,7 @@ return [
             'greeting' => 'Bonjour, :name.',
             'cta' => 'Ouvrir dans la plateforme',
             'footer' => 'Message automatique de :tenant. Veuillez ne pas répondre à cet e-mail.',
+            'footer_reply' => 'Avis automatique de :tenant. Si vous répondez à ce courriel, votre réponse parviendra à l\'établissement.',
         ],
 
         'invitation' => [
@@ -17,6 +18,13 @@ return [
             'cta' => 'Activer mon compte',
             'expires' => 'Ce lien expire dans :days jours. Si vous ne vous attendiez pas à ce message, vous pouvez l\'ignorer.',
         ],
+    ],
+
+    'notification' => [
+        'category_not_optional' => 'Cette catégorie de notifications ne peut pas être modifiée.',
+        'channel_unknown' => 'Ce canal de notification n\'existe pas.',
+        'sender_name_invalid' => 'Le nom d\'expéditeur n\'est pas valide : ni sauts de ligne, ni adresses e-mail, ni adresses web.',
+        'reply_to_invalid' => 'L\'adresse de réponse n\'est pas une adresse e-mail valide.',
     ],
 
     'errors' => [

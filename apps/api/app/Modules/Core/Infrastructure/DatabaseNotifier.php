@@ -3,15 +3,19 @@
 namespace App\Modules\Core\Infrastructure;
 
 use App\Models\User;
+use App\Modules\Core\Application\NotificationPreferenceMatrix;
 use App\Modules\Core\Domain\InvalidNotificationException;
 use App\Modules\Core\Domain\Models\Notification;
 use App\Modules\Core\Domain\Models\NotificationDelivery;
+use App\Modules\Core\Domain\Models\NotificationPreference;
+use App\Modules\Core\Domain\Models\NotificationTenantDefault;
 use App\Modules\Core\Domain\NotificationBatchResult;
 use App\Modules\Core\Domain\NotificationCategory;
 use App\Modules\Core\Domain\NotificationChannel;
 use App\Modules\Core\Domain\NotificationDeliveryState;
 use App\Modules\Core\Domain\NotificationDeliveryStatus;
 use App\Modules\Core\Domain\NotificationFailureReason;
+use App\Modules\Core\Domain\NotificationPriority;
 use App\Modules\Core\Domain\NotificationSkipReason;
 use App\Modules\Core\Domain\NotificationTypeCatalog;
 use App\Modules\Core\Domain\NotificationTypeDescriptor;
@@ -23,14 +27,17 @@ use App\Support\Audit\AuditActor;
 use App\Support\Tenancy\TenantContext;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 /**
- * REQ-CORE-007 (1.19a-1): el motor. Crea el aviso en la aplicación, decide las
- * entregas por canal con los valores por defecto del producto (`RN-COM-05`; las
- * preferencias llegan en `1.19a-2`) y encola un trabajo por entrega pendiente.
+ * REQ-CORE-007 (1.19a-1, 1.19a-2): el motor. Crea el aviso en la aplicación,
+ * decide las entregas por canal con la preferencia del usuario, el valor del
+ * centro o el del producto (`RN-COM-05`), aplica los topes del envío masivo
+ * (`RN-COM-13`) y encola un trabajo por entrega pendiente.
  * No audita: la traza es su propio registro (`funcional.md §12.8`).
  */
 final class DatabaseNotifier implements Notifier
@@ -42,6 +49,7 @@ final class DatabaseNotifier implements Notifier
         private readonly UserDirectory $users,
         private readonly TenantSettingsReader $settings,
         private readonly TenantContext $tenant,
+        private readonly MassiveSendQuota $quota,
     ) {}
 
     public function notify(
@@ -80,7 +88,23 @@ final class DatabaseNotifier implements Notifier
             'expires_at' => $expiresAt,
         ];
 
-        $ids = DB::transaction(function () use ($type, $tenantId, $active, $attributes, $idempotencyKey, $simulate): array {
+        // `RN-COM-13`: antes de crear o encolar nada. Urgente y seguridad de la cuenta no consumen cupo.
+        $limited = $type->priority === NotificationPriority::Masiva
+            && ! in_array($type->category, [NotificationCategory::Urgente, NotificationCategory::SeguridadCuenta], true)
+            && $active !== [];
+        $consumed = false;
+
+        if ($limited) {
+            $this->quota->assertRecipients(count($active));
+
+            // Repetir una emisión ya hecha (reintento del emisor) no es otro envío.
+            if ($idempotencyKey === null || ! Notification::query()->where('type_code', $type->code)->where('idempotency_key', $idempotencyKey)->exists()) {
+                $this->quota->consume($tenantId);
+                $consumed = true;
+            }
+        }
+
+        $emit = function () use ($type, $tenantId, $active, $attributes, $idempotencyKey, $simulate): array {
             $defaultLocale = $this->settings->defaultLocale();
             $ids = [];
 
@@ -105,7 +129,17 @@ final class DatabaseNotifier implements Notifier
             ksort($ids);
 
             return $ids;
-        });
+        };
+
+        try {
+            $ids = DB::transaction($emit);
+        } catch (Throwable $e) {
+            if ($consumed) {
+                $this->quota->release($tenantId);
+            }
+
+            throw $e;
+        }
 
         return new NotificationBatchResult($ids, $discarded);
     }
@@ -234,6 +268,12 @@ final class DatabaseNotifier implements Notifier
         $stamps = $this->stamps($model, $tenantId);
         $rows = [];
         $locales = [];
+        $centre = NotificationPreferenceMatrix::index(NotificationTenantDefault::query()->where('category', $type->category)->get());
+        $preferences = NotificationPreference::query()
+            ->where('category', $type->category)
+            ->whereIn('user_id', array_keys($created))
+            ->get()
+            ->groupBy('user_id');
 
         foreach ($users as $user) {
             $notification = $created[(int) $user->id] ?? null;
@@ -244,8 +284,10 @@ final class DatabaseNotifier implements Notifier
 
             $locales[$notification['id']] = $user->person->locale ?? $defaultLocale;
 
+            $own = NotificationPreferenceMatrix::index($preferences->get($user->id) ?? new Collection);
+
             foreach ($type->channels as $channel) {
-                $skip = $this->skipReason($type, $channel, (string) $user->email);
+                $skip = $this->skipReason($type, $channel, (string) $user->email, $own, $centre);
 
                 $rows[] = [
                     ...$stamps,
@@ -297,14 +339,22 @@ final class DatabaseNotifier implements Notifier
     }
 
     /**
-     * `RN-COM-05`, `RN-COM-06`: valores por defecto del producto
-     * (`ADR-079 §4.7`); solo la informativa o comercial está desactivada. No hay
+     * `RN-COM-05`: canal admitido por el tipo, permitido por la categoría,
+     * activo (usuario → centro → producto) y con destino utilizable. La
+     * informativa o comercial no se puede activar (`ADR-079 §4.7`). No hay
      * suscripciones *push* hasta `1.19e`.
+     *
+     * @param  array<string, bool>  $own
+     * @param  array<string, bool>  $centre
      */
-    private function skipReason(NotificationTypeDescriptor $type, NotificationChannel $channel, string $email): ?NotificationSkipReason
+    private function skipReason(NotificationTypeDescriptor $type, NotificationChannel $channel, string $email, array $own, array $centre): ?NotificationSkipReason
     {
-        if ($type->category === NotificationCategory::InformativaComercial) {
+        if (! $type->category->enabledByProduct()) {
             return NotificationSkipReason::CategoriaNoPermitida;
+        }
+
+        if (! NotificationPreferenceMatrix::resolve($type->category, $channel, $own, $centre)['enabled']) {
+            return NotificationSkipReason::Preferencia;
         }
 
         if ($channel !== NotificationChannel::Email) {

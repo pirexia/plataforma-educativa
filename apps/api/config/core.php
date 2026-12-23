@@ -32,6 +32,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Topes del envío masivo (REQ-CORE-007, RN-COM-13, OPEN-COM-14 y -36)
+    |--------------------------------------------------------------------------
+    | Iguales para todos los centros hasta que haya planes (REQ-SAAS); sin
+    | variable de entorno a propósito.
+    */
+    'notification_limits' => ['massive_recipients' => 2000, 'massive_sends_per_day' => 20],
+
+    /*
+    |--------------------------------------------------------------------------
     | Cortacircuitos de envío de avisos (ADR-079 §4.8.5)
     |--------------------------------------------------------------------------
     | Fallos del proveedor que abren el circuito, por centro y en total; la

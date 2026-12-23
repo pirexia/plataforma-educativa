@@ -1,7 +1,9 @@
 <?php
 
+use App\Modules\Core\Application\NotificationTextComposer;
 use App\Modules\Core\Application\SenderName;
 use App\Modules\Core\Domain\Models\NotificationDelivery;
+use App\Modules\Core\Domain\Models\TenantSetting;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Mime\Email;
 
@@ -71,3 +73,40 @@ test('CA-COM-010: el validador del nombre visible rechaza saltos, controles, dir
     ['https://example', false],
     ['   ', false],
 ]);
+
+test('RN-COM-09 OPEN-COM-35: con los ajustes del centro salen su nombre y su Reply-To, y el pie cambia en los cuatro idiomas', function (string $locale): void {
+    [$tenant, [$user]] = notifTenant('notif-reply', [$locale]);
+    notifInTenant($tenant, static fn () => TenantSetting::query()->sole()->fill([
+        'active_locales' => ['es-ES', 'en', 'de', 'fr'],
+        'notification_sender_name' => 'Secretaría Ficticia',
+        'notification_reply_to' => 'secretaria@example.com',
+    ])->save());
+
+    notifSend($tenant, [$user->id]);
+
+    $email = notifEmails()[0];
+    $language = NotificationTextComposer::languageFor($locale);
+    $footer = trans('core.mail.notification.footer_reply', ['tenant' => 'Secretaría Ficticia'], $language);
+    $noReply = trans('core.mail.notification.footer', ['tenant' => 'Secretaría Ficticia'], $language);
+
+    expect($email->getFrom()[0]->getName())->toBe('Secretaría Ficticia')
+        ->and($email->getReplyTo()[0]->getAddress())->toBe('secretaria@example.com')
+        ->and($email->getTextBody())->toContain($footer)->not->toContain($noReply);
+})->with(['es-ES', 'en', 'de', 'fr']);
+
+test('RN-COM-09: sin Reply-To el pie pide no responder, y un valor guardado no admisible no llega a las cabeceras', function (): void {
+    [$tenant, [$user]] = notifTenant('notif-noreply');
+    DB::connection('pgsql_platform')->table('tenants')->where('id', $tenant->id)->update(['name' => 'Colegio Ficticio Azul']);
+    notifInTenant($tenant, static fn () => TenantSetting::query()->sole()->fill([
+        'notification_sender_name' => 'soporte@example.com',
+        'notification_reply_to' => 'no-es-una-direccion',
+    ])->save());
+
+    notifSend($tenant, [$user->id]);
+
+    $email = notifEmails()[0];
+
+    expect($email->getFrom()[0]->getName())->toBe('Colegio Ficticio Azul')
+        ->and($email->getReplyTo())->toBe([])
+        ->and($email->getTextBody())->toContain(trans('core.mail.notification.footer', ['tenant' => 'Colegio Ficticio Azul'], 'es'));
+});

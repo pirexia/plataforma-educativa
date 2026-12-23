@@ -15,4 +15,20 @@ enum NotificationCategory: string
     case ServicioEducativo = 'servicio_educativo';
     case AdministracionPlataforma = 'administracion_plataforma';
     case InformativaComercial = 'informativa_comercial';
+
+    /**
+     * `RN-COM-05`, `RN-COM-06`, `RN-COM-17`: categorías que el usuario y el centro pueden activar o desactivar. Las de
+     * cuenta, urgente y obligación contractual o legal son fijas; la informativa o comercial está desactivada y sin
+     * consentimiento registrado no se puede activar (`ADR-079 §4.7` regla 3).
+     */
+    public function isOptional(): bool
+    {
+        return $this === self::ServicioEducativo || $this === self::AdministracionPlataforma;
+    }
+
+    /** `ADR-079 §4.7`: valor de producto, sin preferencia del usuario ni del centro. */
+    public function enabledByProduct(): bool
+    {
+        return $this !== self::InformativaComercial;
+    }
 }
