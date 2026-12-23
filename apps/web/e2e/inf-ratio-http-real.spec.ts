@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- cuerpos JSON de la API real, sin tipar a propósito: el test comprueba el contrato, no lo importa. */
+import { randomInt } from 'node:crypto'
 import { test, expect, request as playwrightRequest } from '@playwright/test'
 import { RealSession } from './fixtures/realSession'
 import { createStudent, ensureActiveYear, tag, type YearInfo } from './fixtures/alumReal'
@@ -12,9 +13,13 @@ import { createStudent, ensureActiveYear, tag, type YearInfo } from './fixtures/
  * única por tramo y curso, así que cada test fija el máximo que necesita. La simultaneidad (`CA-INF-009`) y el centro sin `inf`
  * (`CA-INF-014`) los cubre Pest.
  *
+ * 1.18-a2 (`funcional.md §13.2.4`): `CA-INF-090` a `-095` (excepciones de ratio y su consumo, anulación, permisos, aislamiento y
+ * autorización administrativa). La simultaneidad (`CA-INF-102`) y la tarea diaria del registro de ratio (`CA-INF-012`, `-103`;
+ * no se lanza por HTTP y el planificador sigue sin desplegar, issue #453) las cubre Pest.
+ *
  * Solo con `E2E_REAL_API=1`: `npm run test:e2e:real:inf` (apps/web/scripts/e2e-real-inf.sh).
  */
-test.describe('CA-INF-085..089 (REQ-INF-001): ratio del primer ciclo por HTTP real', () => {
+test.describe('CA-INF-085..095 (REQ-INF-001): ratio del primer ciclo por HTTP real', () => {
   test.skip(
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y dos centros de prueba: ejecútalo con `npm run test:e2e:real:inf` (apps/web/scripts/e2e-real-inf.sh).',
@@ -347,5 +352,352 @@ test.describe('CA-INF-085..089 (REQ-INF-001): ratio del primer ciclo por HTTP re
     await direccion.json('DELETE', `infant-cycle-levels/${emptyMark}`, 204)
     await admin.json('DELETE', `groups/${s.banded}`, 204)
     await admin.json('DELETE', `education-levels/${empty}`, 204)
+  })
+
+  /** ULID para `Idempotency-Key`. */
+  const ulid = (): string => {
+    const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+    let out = ''
+
+    for (let ms = Date.now(), i = 0; i < 10; i++, ms = Math.floor(ms / 32)) {
+      out = alphabet[ms % 32] + out
+    }
+
+    return out + Array.from({ length: 16 }, () => alphabet[randomInt(32)]).join('')
+  }
+
+  const grant = (session: RealSession, groupId: string, key = ulid()) =>
+    session.send(
+      'POST',
+      'infant-ratio-exceptions',
+      { group: groupId, justification: 'Justificación ficticia' },
+      { 'Idempotency-Key': key },
+    )
+
+  const granted = async (groupId: string): Promise<string> => {
+    const response = await grant(direccion, groupId)
+
+    expect(response.status(), await response.text()).toBe(201)
+
+    return (await response.json()).public_id as string
+  }
+
+  const exception = (id: string): Promise<any> =>
+    secretaria.json('GET', `infant-ratio-exceptions/${id}`, 200)
+
+  const exceptionsOf = async (groupId: string): Promise<any[]> =>
+    (
+      await secretaria.json(
+        'GET',
+        `infant-ratio-exceptions?academic_year=${year.id}&group=${groupId}`,
+        200,
+      )
+    ).data as any[]
+
+  const statusOf = async (groupId: string): Promise<any> =>
+    (
+      (await secretaria.json('GET', `infant-ratio-status?academic_year=${year.id}`, 200))
+        .data as any[]
+    ).find((row) => row.group.public_id === groupId)
+
+  const expectConflict = async (
+    response: { status(): number; text(): Promise<string> },
+    code: string,
+  ): Promise<void> => {
+    const text = await response.text()
+
+    expect(response.status(), text).toBe(409)
+    expect(JSON.parse(text).errors.conflict[0].code).toBe(code)
+  }
+
+  const cancel = (session: RealSession, id: string) =>
+    session.send('POST', `infant-ratio-exceptions/${id}/cancellation`, {
+      reason: 'Motivo ficticio',
+    })
+
+  /** La fecha civil del centro (`Europe/Madrid`) desplazada `days` días. */
+  const centreDay = (days: number): string => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date())
+    const date = new Date(`${today}T00:00:00Z`)
+
+    date.setUTCDate(date.getUTCDate() + days)
+
+    return date.toISOString().slice(0, 10)
+  }
+
+  const authorization = (validFrom: string, validUntil: string | null) => ({
+    reference: `EXP-FICTICIO-${tag()}`,
+    issuing_body: 'Organismo ficticio',
+    valid_from: validFrom,
+    ...(validUntil === null ? {} : { valid_until: validUntil }),
+  })
+
+  const clearAuthorizations = async (session: RealSession): Promise<void> => {
+    for (const row of (await session.json('GET', 'infant-cycle-authorizations', 200))
+      .data as any[]) {
+      await session.json('DELETE', `infant-cycle-authorizations/${row.public_id}`, 204)
+    }
+  }
+
+  test('CA-INF-090: la excepción da una plaza, la matrícula la consume y la siguiente es 409 con aforo 2', async () => {
+    test.setTimeout(120_000)
+    const label = `${tag()}0`
+    const s = await infantStructure(label)
+
+    await rule(1)
+    await enrolled(s.courseId, s.banded, `Ocupa${label}`)
+    await expectRatioExceeded((await enrollment(s.courseId, s.banded, `Antes${label}`)).response)
+
+    const key = ulid()
+    const first = await grant(direccion, s.banded, key)
+    const firstText = await first.text()
+
+    expect(first.status(), firstText).toBe(201)
+
+    const id = JSON.parse(firstText).public_id as string
+    const repeated = await grant(direccion, s.banded, key)
+
+    expect(repeated.status(), await repeated.text()).toBe(201)
+    expect((await repeated.json()).public_id).toBe(id)
+    expect(await exceptionsOf(s.banded)).toHaveLength(1)
+
+    const consumer = await enrolled(s.courseId, s.banded, `Excepcion${label}`)
+    const next = await enrollment(s.courseId, s.banded, `Despues${label}`)
+
+    expect(await expectRatioExceeded(next.response)).toMatchObject({ capacity: 2, occupancy: 2 })
+    expect(await exception(id)).toMatchObject({
+      state: 'consumida',
+      consumed_by_enrollment: { public_id: consumer },
+    })
+    await expectConflict(await cancel(direccion, id), 'inf.conflict.exception_not_open')
+    expect(await statusOf(s.banded)).toMatchObject({
+      total_active_enrollments: 2,
+      capacity: 2,
+      state: 'completo',
+    })
+  })
+
+  test('CA-INF-091: una excepción anulada no da plaza, no se anula dos veces y exige justificación', async () => {
+    test.setTimeout(120_000)
+    const label = `${tag()}1`
+    const s = await infantStructure(label)
+
+    await rule(1)
+    await enrolled(s.courseId, s.banded, `Ocupa${label}`)
+
+    const id = await granted(s.banded)
+    const cancelled = await cancel(direccion, id)
+
+    expect(cancelled.status(), await cancelled.text()).toBe(200)
+    await expectRatioExceeded((await enrollment(s.courseId, s.banded, `Tarde${label}`)).response)
+    expect(await inGroup(s.banded)).toBe(1)
+    expect(await exception(id)).toMatchObject({
+      state: 'anulada',
+      cancellation_reason: 'Motivo ficticio',
+    })
+    await expectConflict(await cancel(direccion, id), 'inf.conflict.exception_not_open')
+
+    const blank = await direccion.send(
+      'POST',
+      'infant-ratio-exceptions',
+      { group: s.banded },
+      { 'Idempotency-Key': ulid() },
+    )
+
+    expect(blank.status(), await blank.text()).toBe(422)
+    expect(await exceptionsOf(s.banded)).toHaveLength(1)
+  })
+
+  test('CA-INF-092: asignación y cambio aprobado consumen cada uno la suya; al salir del grupo, el aforo baja', async () => {
+    test.setTimeout(120_000)
+    const label = `${tag()}2`
+    const s = await infantStructure(label)
+
+    await rule(1)
+    await enrolled(s.courseId, s.banded, `Ocupa${label}`)
+
+    const ids = [await granted(s.banded), await granted(s.banded)]
+    const assigned = await enrolled(s.courseId, null, `Asignada${label}`)
+
+    await secretaria.json('PATCH', `enrollments/${assigned}`, 200, { group: s.banded })
+
+    const changed = await enrolled(s.courseId, s.free, `Cambiada${label}`)
+    const move = async (enrollmentId: string, groupId: string): Promise<void> => {
+      const requestId = await post(secretaria, 'group-change-requests', {
+        enrollment: enrollmentId,
+        to_group: groupId,
+        reason: 'Motivo ficticio',
+      })
+
+      await direccion.json('POST', `group-change-requests/${requestId}/approval`, 200, {})
+    }
+
+    await move(changed, s.banded)
+
+    const consumers = [
+      (await exception(ids[0]!)).consumed_by_enrollment?.public_id,
+      (await exception(ids[1]!)).consumed_by_enrollment?.public_id,
+    ]
+
+    expect(consumers.sort()).toEqual([assigned, changed].sort())
+    expect(await statusOf(s.banded)).toMatchObject({
+      total_active_enrollments: 3,
+      capacity: 3,
+      state: 'completo',
+    })
+
+    const annul = await admin.send('DELETE', `enrollments/${changed}`)
+    const text = await annul.text()
+
+    expect(annul.status(), text).toBe(409)
+    expect(JSON.parse(text).errors.dependents[0].params.dependents).toContain(
+      'infant_ratio_exception',
+    )
+
+    await move(changed, s.free)
+    expect(await statusOf(s.banded)).toMatchObject({
+      total_active_enrollments: 2,
+      capacity: 2,
+      state: 'completo',
+    })
+    await expectRatioExceeded((await enrollment(s.courseId, s.banded, `Otra${label}`)).response)
+  })
+
+  test('CA-INF-093: secretaría lee excepciones, registros y autorizaciones pero no escribe; docente 403; sin sesión 401', async () => {
+    test.setTimeout(120_000)
+    const label = `${tag()}3`
+    const s = await infantStructure(label)
+    const id = await granted(s.banded)
+    const reads = [
+      `infant-ratio-exceptions?academic_year=${year.id}`,
+      `infant-ratio-records?academic_year=${year.id}`,
+      'infant-cycle-authorizations',
+    ]
+    const status = async (response: Promise<{ status(): number }>): Promise<number> =>
+      (await response).status()
+
+    for (const path of reads) {
+      await secretaria.json('GET', path, 200)
+      expect(await status(docente.send('GET', path)), path).toBe(403)
+    }
+
+    expect(await status(grant(secretaria, s.banded))).toBe(403)
+    expect(await status(cancel(secretaria, id))).toBe(403)
+    expect(
+      await status(
+        secretaria.send('POST', 'infant-cycle-authorizations', authorization(centreDay(-1), null)),
+      ),
+    ).toBe(403)
+    expect((await exception(id)).state).toBe('vigente')
+    expect(await exceptionsOf(s.banded)).toHaveLength(1)
+
+    const anonymous = await playwrightRequest.newContext({
+      extraHTTPHeaders: {
+        Host: `${env('A_SLUG')}.${process.env.E2E_BASE_DOMAIN ?? 'plataforma.test'}:8000`,
+        Accept: 'application/json',
+      },
+    })
+    const api = process.env.E2E_API_URL ?? 'http://127.0.0.1:8000/api/v1'
+
+    for (const path of reads) {
+      expect((await anonymous.get(`${api}/${path}`)).status(), path).toBe(401)
+    }
+
+    await anonymous.dispose()
+  })
+
+  test('CA-INF-094: el centro B no lee ni toca las excepciones ni las autorizaciones de A', async () => {
+    test.setTimeout(120_000)
+    const label = `${tag()}4`
+    const s = await infantStructure(label)
+    const id = await granted(s.banded)
+    const authorizationId = await post(
+      direccion,
+      'infant-cycle-authorizations',
+      authorization(centreDay(-1), centreDay(365)),
+    )
+    const yearB = await ensureActiveYear(adminB)
+    const status = async (method: string, path: string, data?: unknown): Promise<number> =>
+      (await adminB.send(method, path, data)).status()
+
+    expect(await status('GET', `infant-ratio-exceptions/${id}`)).toBe(404)
+    expect(
+      await status('POST', `infant-ratio-exceptions/${id}/cancellation`, { reason: 'Motivo' }),
+    ).toBe(404)
+    expect(await status('GET', `infant-cycle-authorizations/${authorizationId}`)).toBe(404)
+    expect(
+      await status('PATCH', `infant-cycle-authorizations/${authorizationId}`, {
+        reference: 'Cambiada por B',
+      }),
+    ).toBe(404)
+    expect(await status('DELETE', `infant-cycle-authorizations/${authorizationId}`)).toBe(404)
+
+    for (const path of ['infant-ratio-exceptions', 'infant-ratio-records']) {
+      const list = await adminB.json('GET', `${path}?academic_year=${yearB.id}`, 200)
+
+      expect(list.data, path).toEqual([])
+      expect(await status('GET', `${path}?academic_year=${year.id}`), path).toBe(404)
+    }
+
+    expect(
+      (
+        (await adminB.json('GET', 'infant-cycle-authorizations', 200)).data as any[]
+      ).map((row) => row.public_id),
+    ).not.toContain(authorizationId)
+
+    const foreign = await grant(adminB, s.banded)
+
+    expect(foreign.status(), await foreign.text()).toBe(422)
+    expect((await exception(id)).state).toBe('vigente')
+    expect(await exceptionsOf(s.banded)).toHaveLength(1)
+    expect(
+      (await admin.json('GET', `infant-cycle-authorizations/${authorizationId}`, 200)).reference,
+    ).toMatch(/^EXP-FICTICIO-/)
+  })
+
+  test('CA-INF-095: el estado de la autorización se calcula solo y nunca bloquea una matrícula', async () => {
+    test.setTimeout(120_000)
+    const label = `${tag()}55`
+    const s = await infantStructure(label)
+
+    await rule(2)
+    await clearAuthorizations(admin)
+
+    const create = (from: string, until: string) =>
+      direccion.json('POST', 'infant-cycle-authorizations', 201, authorization(from, until))
+    const expired = await create(centreDay(-400), centreDay(-1))
+    const soon = await create(centreDay(-400), centreDay(30))
+    const current = await create(centreDay(-400), centreDay(365))
+
+    expect([expired.state, soon.state, current.state]).toEqual([
+      'caducada',
+      'proxima_a_caducar',
+      'vigente',
+    ])
+
+    await direccion.json('DELETE', `infant-cycle-authorizations/${soon.public_id}`, 204)
+    await direccion.json('DELETE', `infant-cycle-authorizations/${current.public_id}`, 204)
+
+    expect((await statusOf(s.banded)).authorization_state).toBe('caducada')
+    await enrolled(s.courseId, s.banded, `Entra${label}`)
+
+    const inverted = await direccion.send(
+      'POST',
+      'infant-cycle-authorizations',
+      authorization(centreDay(10), centreDay(9)),
+    )
+
+    expect(inverted.status(), await inverted.text()).toBe(422)
+
+    await clearAuthorizations(adminB)
+
+    const future = await adminB.json(
+      'POST',
+      'infant-cycle-authorizations',
+      201,
+      authorization(centreDay(30), null),
+    )
+
+    expect(future.state).toBe('no_iniciada')
   })
 })
