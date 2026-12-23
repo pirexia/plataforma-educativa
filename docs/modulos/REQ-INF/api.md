@@ -61,7 +61,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 #### `GET /infant-ratio-status`
 - **Permiso**: `ciclo_infantil.leer` · `todos`
 - **Parámetros**: `academic_year` (obligatorio), `date` (opcional, por defecto hoy en la zona del centro; no futura).
-- **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments` (a la fecha pedida), `total_active_enrollments` (plazas ocupadas en el curso: matrículas activas más bajas fechadas a futuro, `CA-INF-018`), `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`; desde `-a2`, más las excepciones consumidas por matrículas activas, `OPEN-INF-32` = A), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`), calculado con `total_active_enrollments` (`OPEN-INF-29` = A). Más el estado de la autorización vigente (`§1.7`) en `authorization_state`. Hasta `-a2`, `open_exceptions` vale `0` y `authorization_state` vale `null`.
+- **Respuesta 200**, sin paginar (un elemento por grupo infantil): `group {public_id, code, name}`, `age_band | null`, `active_enrollments` (a la fecha pedida), `total_active_enrollments` (plazas ocupadas en el curso: matrículas activas más bajas fechadas a futuro, `CA-INF-018`), `max_students_per_group | null`, `open_exceptions` (concesiones vigentes), `capacity` (`max + open_exceptions`, o `null`; desde `-a2`, más las excepciones consumidas por matrículas que ocupan plaza en el grupo, `OPEN-INF-32` = A), `state` ∈ `sin_control` (sin tramo o sin regla), `con_plazas`, `completo`, `excedido` (`RN-INF-05`, `-08`), calculado con `total_active_enrollments` (`OPEN-INF-29` = A). Más el estado agregado de las autorizaciones (`funcional.md §13.2.2`, punto 8) en `authorization_state`. Hasta `-a2`, `open_exceptions` vale `0` y `authorization_state` vale `null`.
 - Las matrículas activas se cuentan por la interfaz de `alum` (`EnrollmentRoster` o equivalente, `funcional.md §7.1`), nunca leyendo `enrollments`. Este recuento es a la fecha pedida; el veto cuenta las plazas ocupadas (`CA-INF-018`), que es lo que devuelve `total_active_enrollments`.
 - **Errores**: `404` (curso inexistente o ilegible); `422 inf.validation.date_in_future` (fecha futura o mal formada).
 
@@ -77,14 +77,14 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 - **Idempotencia**: `POST /infant-ratio-exceptions` exige `Idempotency-Key` (crea una plaza sin unicidad natural). La anulación no: la segunda responde `409 exception_not_open`.
 - Recurso: `public_id`, `group`, `state` (calculado de las filas anexas), `justification`, `granted_by {public_id, display_name}`, `granted_at`, `consumed_by_enrollment {public_id} | null`, `consumed_at`, `cancelled_by`, `cancelled_at`, `cancellation_reason`.
 - No hay `PATCH` ni `DELETE`: la tabla es de solo anexar (`CA-INF-010`). Cualquier otro verbo sobre la ruta, `405`.
-- `cancellation_reason` se guarda en la fila `anulacion` (columna `justification`, que en `anulacion` también es obligatoria). **Corrección propuesta a `datos.md §1.4`** incluida en este mismo paso: el `CHECK` de `justification` cubre `concesion` y `anulacion`.
+- `cancellation_reason` se guarda en la fila `anulacion` (columna `justification`, que en `anulacion` también es obligatoria). En `datos.md §1.4`, el `CHECK` de `justification` cubre `concesion` y `anulacion`.
 
 ### 1.6 Registro diario de ratio (solo anexar)
 
 #### `GET /infant-ratio-records`
 - **Permiso**: `ciclo_infantil.leer` · `todos`
 - **Parámetros**: `academic_year` (obligatorio), `group`, `from`, `to`, `exceeded` (booleano), `sort` (`record_date`, por defecto descendente; desempate por `id`).
-- **Respuesta 200**: paginado **por página** (acotado: grupos × días lectivos de un curso). Elementos: `group`, `record_date`, `age_band`, `active_enrollments`, `max_allowed`, `exception_places`, `exceeded` (`OPEN-INF-34`).
+- **Respuesta 200**: paginado **por página** (acotado: grupos × días lectivos de un curso). Elementos: `group`, `record_date`, `age_band`, `active_enrollments`, `max_allowed`, `exception_places`, `exceeded` (`OPEN-INF-34`). Aquí `active_enrollments` incluye las bajas fechadas a futuro, a diferencia del estado de ratio (`funcional.md §13.2.2`, punto 7).
 - Escritura solo por la tarea diaria (`operacion.md §4`); ningún *endpoint* escribe aquí.
 
 ### 1.7 Autorización administrativa

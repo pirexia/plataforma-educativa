@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`) (`OPEN-INF-33` a `-35`) |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`) |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -137,13 +137,13 @@ Ninguna regla compara roles (`AR-08`): se comprueban permisos, y todo funciona c
 ### 4.2 Matrícula con control de ratio (`1.18-a`, en `alum`)
 
 1. Secretaría matricula en `alum` (flujo de `REQ-ALUM §4.2`) o se aprueba un cambio de grupo.
-2. `alum` consulta su registro de vetos; el veto de `inf`, dentro de la misma transacción, **toma primero un bloqueo exclusivo por grupo** (propuesta de `OPEN-INF-06`: `pg_advisory_xact_lock` sobre una clave derivada de `(tenant_id, group_id)`, §7.5) y solo después cuenta las matrículas activas del grupo destino y las compara con el máximo de su tramo más las excepciones sin consumir. El bloqueo compartido que `alum` ya toma sobre el grupo (`GroupDirectory::lockAliveForShare`, `FOR SHARE`) **no basta**: dos altas simultáneas lo obtienen a la vez, cuentan lo mismo y ambas caben.
+2. `alum` consulta su registro de vetos; el veto de `inf`, dentro de la misma transacción, **toma primero un bloqueo exclusivo por grupo** (propuesta de `OPEN-INF-06`: `pg_advisory_xact_lock` sobre una clave derivada de `(tenant_id, group_id)`, §7.5) y solo después cuenta las plazas ocupadas del grupo destino (`CA-INF-018`) y las compara con el máximo de su tramo más las excepciones sin consumir y, desde `-a2`, las consumidas por matrículas que ocupan plaza en él. El bloqueo compartido que `alum` ya toma sobre el grupo (`GroupDirectory::lockAliveForShare`, `FOR SHARE`) **no basta**: dos altas simultáneas lo obtienen a la vez, cuentan lo mismo y ambas caben.
 3. Si no cabe: `409` con el código de `inf` y sin efecto. Si cabe gracias a una excepción, la excepción queda consumida por esa matrícula.
 4. Para una excepción, quien tiene `ciclo_infantil.aprobar` la registra antes, con justificación obligatoria.
 
 ### 4.3 Registro diario de ratio (`1.18-a`)
 
-Una tarea diaria en cola anota, por cada grupo infantil del curso activo, las matrículas activas, el máximo vigente y si se supera. Solo anexa.
+Una tarea diaria en cola anota, por cada grupo infantil con tramo del curso activo, los alumnos con matrícula iniciada que ocupan plaza, el máximo vigente, las plazas de excepción y si se supera (§13.2.2, punto 7). Solo anexa.
 
 ### 4.4 Parte diario (`1.18-b`)
 
@@ -180,7 +180,7 @@ Todas se validan en servidor (`INV-010`).
 - **RN-INF-03** Solo un grupo de una etapa marcada admite tramo; un grupo tiene un tramo como mucho.
 - **RN-INF-04** Regla de ratio: una por tramo y curso; `max_students_per_group` entero ≥ 1; referencia normativa obligatoria. No hay valores por defecto (`OPEN-INF-07`).
 - **RN-INF-05** Un grupo infantil sin tramo o un tramo sin regla **no** bloquean la matrícula; el estado de ratio lo señala como «sin control» [DERIVADA: fallar en cerrado aquí impediría matricular antes de configurar].
-- **RN-INF-06** Con regla vigente, ninguna alta de matrícula con grupo, asignación de grupo ni cambio de grupo deja al grupo con más matrículas activas que `max + excepciones vigentes + excepciones consumidas por matrículas que siguen activas en el grupo` (`OPEN-INF-32` = A, 2026-12-22; aplica desde `-a2`; criterio 1 del documento). La comprobación es transaccional y **serializada por grupo con un bloqueo exclusivo** tomado antes de contar y retenido hasta el final de la transacción de `alum` (mecanismo en §7.5, decisión en `OPEN-INF-06`). El `FOR SHARE` de `GroupDirectory::lockAliveForShare` no serializa: es compatible consigo mismo. El recuento se lee **después** de obtener el bloqueo, en una sentencia nueva (en `READ COMMITTED` ve la matrícula que confirmó la transacción anterior).
+- **RN-INF-06** Con regla vigente, ninguna alta de matrícula con grupo, asignación de grupo ni cambio de grupo deja al grupo con más plazas ocupadas (`CA-INF-018`) que `max + excepciones vigentes + excepciones consumidas por matrículas que ocupan plaza en el grupo` (`OPEN-INF-32` = A, 2026-12-22; aplica desde `-a2`; criterio 1 del documento). La comprobación es transaccional y **serializada por grupo con un bloqueo exclusivo** tomado antes de contar y retenido hasta el final de la transacción de `alum` (mecanismo en §7.5, decisión en `OPEN-INF-06`). El `FOR SHARE` de `GroupDirectory::lockAliveForShare` no serializa: es compatible consigo mismo. El recuento se lee **después** de obtener el bloqueo, en una sentencia nueva (en `READ COMMITTED` ve la matrícula que confirmó la transacción anterior).
 - **RN-INF-07** Una excepción de ratio exige justificación no vacía, autoriza **una** plaza en **un** grupo, es de solo anexar y se consume con la matrícula que la usa. No se edita ni se borra; se **anula** con otro registro si no se ha consumido.
 - **RN-INF-08** Bajar el máximo por debajo de la ocupación real se admite, no expulsa a nadie y deja el grupo «excedido» en el estado de ratio.
 - **RN-INF-09** El registro diario de ratio es de solo anexar, uno por grupo y fecha; la tarea es idempotente.
@@ -309,6 +309,8 @@ Todos son **aditivos** sobre interfaces aprobadas y necesitan aprobación expres
 | `alum` | Registro del veto de `inf` (alta, asignación y cambio de grupo) en el registro único de vetos de `alum` | `RN-INF-06` | El registro lo construye `1.13` (`REQ-ACAD/asistencia.md §8.2.1`); `inf` solo registra su veto (`OPEN-INF-06`) |
 | `alum`/`acad` | **Bloqueo exclusivo por grupo** para la ratio | `RN-INF-06`, `CA-INF-009` | `GroupDirectory` solo tiene `lockAliveForShare` (código, 2026-11-13) |
 
+`-a2` añade además a `alum` el contrato posterior a guardar la matrícula y un método de lectura en `EnrollmentRoster` (§13.2.2, puntos 1 y 3).
+
 **Coordinación con `REQ-CALIF`.** `StructureEntity` lo amplían las dos especificaciones (etapa aquí, asignatura en `1.16-a`). Para no tocar el mismo enumerado dos veces con dos revisiones, la propuesta es **fijar el orden `1.16-a` → `1.18-a1`** y que `1.18-a1` añada solo la etapa sobre lo que deje `1.16-a`; si el usuario prefiere otro orden, las dos ampliaciones se hacen como un único cambio en la primera entrega que llegue. Sin el registro de períodos de `1.16-a`, `CA-INF-054` no puede cumplirse.
 
 **Mecanismo del bloqueo por grupo** (`OPEN-INF-06`, parte b). Opciones:
@@ -417,7 +419,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-013** *Dada* una autorización con fecha de fin dentro del umbral, *cuando* se consulta, *entonces* su estado es `proxima_a_caducar`; pasada la fecha, `caducada`; ninguna operación queda bloqueada (`RN-INF-10`, `-11`).
 - **CA-INF-014** *Dado* `inf` no contratado, *cuando* se matricula en un grupo lleno, *entonces* `alum` responde `201` (§9) y toda ruta de `inf` responde `403 module-disabled`.
 - **CA-INF-015** *Dada* una etapa marcada o un grupo con tramo, *cuando* `acad` intenta borrarlos, *entonces* `409`.
-- **CA-INF-016**, **CA-INF-017** y los criterios de E2E real **CA-INF-085** a **-089**: en §13.1 (2026-12-22, aprobada). **CA-INF-019**, **-100** a **-103** y los de E2E real **CA-INF-090** a **-095** (`1.18-a2`): en §13.2 (2026-12-23, propuesta).
+- **CA-INF-016**, **CA-INF-017** y los criterios de E2E real **CA-INF-085** a **-089**: en §13.1 (2026-12-22, aprobada). **CA-INF-019**, **-100** a **-103** y los de E2E real **CA-INF-090** a **-095** (`1.18-a2`): en §13.2 (2026-12-23, aprobada).
 
 ### 12.2 `1.18-b` Parte diario
 

@@ -51,9 +51,9 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 | `kind` | `text` | No | `CHECK (kind IN ('concesion','consumo','anulacion'))` |
 | `grant_id` | `bigint` | Sí | En `consumo` y `anulacion`, la concesión a la que se refiere; nulo en `concesion` (`CHECK`) |
 | `enrollment_id` | `bigint` | Sí | En `consumo`, la matrícula que la usa (`CHECK`) |
-| `justification` | `text` | Sí | Obligatoria y no vacía en `concesion` y en `anulacion` (motivo de la anulación); nula en `consumo` (`CHECK`) |
+| `justification` | `text` | Sí | Obligatoria y no vacía en `concesion` y en `anulacion` (motivo de la anulación); nula en `consumo` (`CHECK`); máximo 1.000 caracteres (`CHECK`) |
 
-Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está vigente si no tiene `consumo` ni `anulacion`: índice único parcial `(tenant_id, grant_id) WHERE grant_id IS NOT NULL` para que solo exista uno de los dos.
+Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está vigente si no tiene `consumo` ni `anulacion`: índice único parcial `(tenant_id, grant_id) WHERE grant_id IS NOT NULL` para que solo exista uno de los dos. La clave foránea de `grant_id` incluye grupo y curso, `(tenant_id, grant_id, group_id, academic_year_id)`, con su único de destino, para que un consumo o una anulación no apunte a la concesión de otro grupo.
 
 ### 1.5 `infant_ratio_records` — registro diario (`1.18-a2`, **solo anexar**)
 
@@ -63,7 +63,7 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 | `group_id` | `bigint` | No | |
 | `record_date` | `date` | No | |
 | `age_band` | `text` | No | Tramo ese día |
-| `active_enrollments` | `integer` | No | `CHECK (>= 0)` |
+| `active_enrollments` | `integer` | No | `CHECK (>= 0)`. Matrículas iniciadas que ocupan plaza ese día, bajas a futuro incluidas |
 | `max_allowed` | `integer` | Sí | Nulo si no había regla |
 | `exception_places` | `integer` | No | `CHECK (>= 0)`. Plazas de excepción consumidas que sumaban ese día (`OPEN-INF-34`) |
 | `exceeded` | `boolean` | No | `active_enrollments > max_allowed + exception_places`; falso sin regla |
@@ -74,11 +74,11 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 
 | Columna | Tipo | Nulo | Descripción |
 |---------|------|------|-------------|
-| `reference` | `text` | No | Número o referencia del expediente |
-| `issuing_body` | `text` | No | Organismo que la concede |
+| `reference` | `text` | No | Número o referencia del expediente; máximo 500 (`CHECK`) |
+| `issuing_body` | `text` | No | Organismo que la concede; máximo 500 (`CHECK`) |
 | `valid_from` | `date` | No | |
 | `valid_until` | `date` | Sí | `CHECK (valid_until >= valid_from)` |
-| `notes` | `text` | Sí | |
+| `notes` | `text` | Sí | Máximo 2.000 (`CHECK`) |
 
 **Sin `academic_year_id`**: una autorización abarca varios cursos (`ADR-034`, obligatorio-o-ausente). El estado no se guarda (`RN-INF-10`).
 
