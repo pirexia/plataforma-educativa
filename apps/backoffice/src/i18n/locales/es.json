@@ -145,7 +145,8 @@
     "tenants": "Centros",
     "tenantNew": "Alta de centro",
     "signOut": "Cerrar sesión",
-    "dualAuthorizations": "Autorizaciones"
+    "dualAuthorizations": "Autorizaciones",
+    "metrics": "Métricas"
   },
   "roles": {
     "soporte": "Soporte",
@@ -217,7 +218,8 @@
       "slug": "Identificador",
       "status": "Estado",
       "provisioning": "Aprovisionamiento",
-      "createdAt": "Fecha de alta"
+      "createdAt": "Fecha de alta",
+      "select": "Selección"
     },
     "filters": {
       "status": "Estado",
@@ -235,7 +237,11 @@
       "en_curso": "En curso",
       "fallido": "Fallido",
       "completado": "Completado"
-    }
+    },
+    "selectNamed": "Seleccionar {name}",
+    "selected": "Ningún centro seleccionado | Un centro seleccionado | {count} centros seleccionados",
+    "bulk": "Operación masiva de módulos",
+    "clearSelection": "Quitar la selección"
   },
   "tenantNew": {
     "title": "Alta de centro",
@@ -314,7 +320,9 @@
       "suspendedAt": "Suspendido desde",
       "graceEndsAt": "Fin del plazo de gracia",
       "graceExpiredAt": "Plazo de gracia vencido el"
-    }
+    },
+    "modules": "Módulos del centro",
+    "health": "Salud del centro"
   },
   "tenantEdit": {
     "title": "Editar datos",
@@ -457,6 +465,7 @@
       "requestedBy": "Solicitada por"
     },
     "fields": {
+      "tenant": "Centro",
       "approvedBy": "Aprobada por",
       "approvedAt": "Aprobada el",
       "resolutionReason": "Motivo de la resolución",
@@ -479,6 +488,168 @@
       "modulo": {
         "descontratar_masivo": "Descontratar un módulo en varios centros"
       }
+    }
+  },
+  "modules": {
+    "core": "Núcleo de la plataforma",
+    "auth": "Autenticación y sesiones",
+    "curso": "Curso académico",
+    "acad": "Gestión académica",
+    "fam_unit": "Unidad familiar",
+    "prl": "Puerta y entrega de menores",
+    "alum": "Alumnado y matrícula",
+    "asistencia": "Asistencia",
+    "calif": "Calificaciones y evaluación",
+    "inf": "Primer ciclo de Infantil (0-3)"
+  },
+  "bo": {
+    "module": {
+      "essential": "El módulo «{module_code}» es esencial: no se puede contratar ni descontratar.",
+      "retired": "El módulo «{module_code}» ya no existe en el catálogo: no se puede contratar."
+    }
+  },
+  "modulePreview": {
+    "title": "Vista previa",
+    "loading": "Calculando la vista previa…",
+    "toContract": "Se contratarían",
+    "toDecontract": "Se descontratarían",
+    "cascaded": "Por arrastre de dependencias",
+    "usersAffected": "Usuarios afectados",
+    "screensRemoved": "Pantallas que desaparecen",
+    "integrationsDisabled": "Integraciones que se desactivan",
+    "none": "Ninguna",
+    "nothing": "No hay nada que cambiar."
+  },
+  "tenantModules": {
+    "title": "Módulos del centro",
+    "heading": "Módulos de «{name}»",
+    "caption": "Módulos del centro {name}",
+    "toTenant": "Volver a la ficha del centro",
+    "empty": "No hay módulos.",
+    "notWritable": "En su estado actual, este centro no admite cambios de módulos.",
+    "columns": {
+      "module": "Módulo",
+      "state": "Estado",
+      "dependencies": "Dependencias",
+      "reason": "Motivo",
+      "actions": "Acciones"
+    },
+    "state": {
+      "esencial": "Esencial",
+      "contratado": "Contratado",
+      "no_contratado": "No contratado"
+    },
+    "retired": "Retirado del catálogo",
+    "locked": "Bloqueado: no se puede contratar ni descontratar",
+    "incoherent": "Incoherencia: faltan las dependencias {modules}",
+    "missing": "Requiere contratar: {modules}",
+    "dependents": "De él dependen: {modules}",
+    "contract": "Contratar",
+    "decontract": "Descontratar",
+    "contractNamed": "Contratar {module}",
+    "decontractNamed": "Descontratar {module}",
+    "confirmContract": "Contratar «{module}»",
+    "confirmDecontract": "Descontratar «{module}»",
+    "decontractNotice": "Las personas del centro dejarán de tener acceso al módulo. Se le pedirá confirmar su identidad.",
+    "cascadeContract": "Contratar también las dependencias (arrastre)",
+    "cascadeDecontract": "Descontratar también los módulos dependientes (arrastre)",
+    "applied": "Cambio aplicado:",
+    "appliedContract": "{module}: contratado",
+    "appliedDecontract": "{module}: descontratado",
+    "byCascade": "(por arrastre)",
+    "unchanged": "Sin cambios: {modules}",
+    "cacheNotInvalidated": "El cambio está guardado, pero no se ha podido invalidar la caché: puede tardar en notarse. Avise a operaciones."
+  },
+  "moduleRollout": {
+    "title": "Operación masiva de módulos",
+    "noSelection": "No hay centros seleccionados. Selecciónelos en el inventario de centros.",
+    "selected": "Centros seleccionados ({count})",
+    "remove": "Quitar",
+    "removeNamed": "Quitar {name}",
+    "module": "Módulo",
+    "moduleRequired": "Elija un módulo.",
+    "direction": "Operación (una por lote)",
+    "preview": "Ver la vista previa",
+    "previewRequired": "Para enviar, pida antes la vista previa.",
+    "affected": "Centros que cambiarían: {affected} de {total}.",
+    "skipped": "No todos los centros seleccionados cambiarían: el resto ya está en ese estado o su estado no admite cambios de módulos, y se omitirá.",
+    "decontractNotice": "La descontratación masiva no se aplica hasta que la apruebe un segundo administrador.",
+    "submit": "Enviar la operación",
+    "queued": "Operación encolada en {count} centros. Los cambios se aplican en segundo plano.",
+    "pending": "Pendiente de un segundo administrador: ningún centro cambia hasta que se apruebe."
+  },
+  "tenantHealth": {
+    "title": "Salud del centro",
+    "heading": "Salud de {name}",
+    "blocks": {
+      "tenant": "Centro",
+      "jobs": "Trabajos del centro",
+      "platform_incident": "Incidencia de plataforma",
+      "modules": "Módulos",
+      "platform": "Plataforma"
+    },
+    "jobs": {
+      "queued": "En cola",
+      "failed": "Fallidos",
+      "failedRecent": "Fallidos en las últimas {hours} horas",
+      "lastFailedAt": "Último fallo"
+    },
+    "incident": {
+      "action": "Incidencia"
+    },
+    "modules": {
+      "contracted": "Módulos contratados",
+      "consistent": "Sin incoherencias de dependencias.",
+      "inconsistent": "{module}: falta contratar {modules}"
+    },
+    "platform": {
+      "version": "Versión",
+      "migrations": "Últimas migraciones",
+      "migration": "{name} (lote {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Trabajos fallidos",
+    "empty": "No hay trabajos fallidos.",
+    "retry": "Reintentar",
+    "retryNamed": "Reintentar {job}",
+    "confirm": "Reintentar {job}",
+    "retried": "Trabajo reencolado.",
+    "gone": "Ese trabajo ya no está en la lista de fallidos.",
+    "columns": {
+      "failedAt": "Fecha del fallo",
+      "jobClass": "Tipo de trabajo",
+      "queue": "Cola",
+      "exception": "Excepción",
+      "actions": "Acciones"
+    },
+    "filters": {
+      "failedAt": "Fecha del fallo",
+      "apply": "Filtrar"
+    }
+  },
+  "metrics": {
+    "title": "Métricas",
+    "apply": "Aplicar período",
+    "periodHeading": "Del {from} al {to}",
+    "byStatus": "Centros por estado",
+    "series": {
+      "created": "Altas",
+      "closed": "Bajas",
+      "deleted": "Eliminaciones"
+    },
+    "adoption": {
+      "title": "Adopción por módulo",
+      "ofTenants": "Centros considerados: {total}",
+      "phase": "Fase",
+      "kind": "Tipo",
+      "contracted": "Centros que lo tienen contratado",
+      "share": "{count} de {total}",
+      "essential": "Esencial",
+      "optional": "Opcional",
+      "retired": "Retirado",
+      "notApplicable": "No aplica: incluido siempre",
+      "empty": "No hay módulos."
     }
   }
 }

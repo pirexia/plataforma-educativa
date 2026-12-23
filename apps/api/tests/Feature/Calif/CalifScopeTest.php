@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use App\Support\Authorization\PermissionResolver;
 use App\Support\Authorization\ScopedQuery;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +62,12 @@ test('CA-CALIF-015 RN-CALIF-35 RN-ACAD-98: el tutor con grupo ve todas las asign
         ->and(califSatisfies($s, $tutor, $grades['e2mat']))->toBeFalse()
         ->and(califSatisfies($s, $tutor, $s['evaluations']['B'], 'evaluacion.leer'))->toBeFalse()
         ->and(califSatisfies($s, $tutor, $s['evaluations']['A'], 'evaluacion.leer'))->toBeTrue();
+
+    $componentA = Calif::component($s, 'A', 'len', $s['enrollments'][0]);
+    Calif::component($s, 'B', 'mat', $s['enrollments'][2]);
+
+    expect(Calif::visible($s, $tutor, GradingComponent::class))->toBe([$componentA->public_id])
+        ->and(Calif::visible($s, $tutor, ComponentGrade::class))->toHaveCount(1);
 });
 
 test('RN-CALIF-35 ADR-044 §4.2: sin asignación docente, clase y grupo no alcanzan nada (deniega por defecto)', function (): void {
@@ -104,22 +113,37 @@ test('RN-CALIF-26 REQ-FAM-UNIT-002: unidad_familiar solo alcanza lo publicado de
     expect(Calif::visible($s, $tutor, Grade::class))->toBe([]);
 });
 
-test('CA-CALIF-023 INV-001: dos centros con datos equivalentes; ningún ámbito de uno alcanza filas del otro y las cuatro tablas quedan acotadas', function (): void {
+test('CA-CALIF-023 INV-001: dos centros con datos equivalentes; ningún ámbito de uno alcanza filas del otro y las siete tablas quedan acotadas', function (): void {
     $a = Calif::world('calif-iso-a');
     $gradesA = Calif::grades($a);
     $b = Calif::world('calif-iso-b');
     $gradesB = Calif::grades($b);
+    $componentA = Calif::component($a, 'A', 'mat', $a['enrollments'][0]);
+    $componentB = Calif::component($b, 'A', 'mat', $b['enrollments'][0]);
+    Calif::as($a, fn () => GroupEvaluationTransition::create(Calif::transitionBody($a, 'publicacion')));
+    Calif::as($b, fn () => GroupEvaluationTransition::create(Calif::transitionBody($b, 'publicacion')));
 
     expect(Calif::visible($a, $a['users']['p'], Grade::class))->toBe(califIds($gradesA, 'e0mat', 'e1mat'))
         ->and(califSatisfies($a, $a['users']['p'], $gradesB['e0mat']))->toBeFalse()
         ->and(Calif::visible($a, $a['admin'], Grade::class))->toBe(califIds($gradesA, 'e0mat', 'e0len', 'e1mat', 'e2mat'))
-        ->and(Calif::visible($a, $a['admin'], GroupEvaluation::class, 'evaluacion.leer'))->toBe(califIds($a['evaluations'], 'A', 'B'));
+        ->and(Calif::visible($a, $a['admin'], GroupEvaluation::class, 'evaluacion.leer'))->toBe(califIds($a['evaluations'], 'A', 'B'))
+        // 1.16-b: elementos (y sus notas, que heredan su alcance) por `clase`.
+        ->and(Calif::visible($a, $a['users']['p'], GradingComponent::class))->toBe([$componentA->public_id])
+        ->and(Calif::visible($a, $a['users']['p'], ComponentGrade::class))->toHaveCount(1)
+        ->and(Calif::visible($a, $a['users']['q'], GradingComponent::class))->toBe([])
+        ->and(Calif::visible($a, $a['users']['q'], ComponentGrade::class))->toBe([])
+        ->and(Calif::visible($a, $a['users']['r'], ComponentGrade::class))->toBe([])
+        ->and(califSatisfies($a, $a['users']['p'], $componentB))->toBeFalse();
 
-    foreach (['evaluation_periods' => 1, 'grading_scale_assignments' => 1, 'group_evaluations' => 2, 'grades' => 4] as $table => $expected) {
+    foreach (['evaluation_periods' => 1, 'grading_scale_assignments' => 1, 'group_evaluations' => 2, 'grades' => 4, 'grading_components' => 1, 'component_grades' => 1, 'group_evaluation_transitions' => 1] as $table => $expected) {
         expect(Calif::as($a, fn (): int => DB::table($table)->count()))->toBe($expected, $table)
             ->and(Calif::as($a, fn (): int => DB::table($table)->where('tenant_id', $b['tenant']->id)->count()))->toBe(0, $table);
 
-        // RLS: ni una escritura directa alcanza las filas del otro centro.
+        // RLS: ni una escritura directa alcanza las filas del otro centro (las transiciones son de solo anexar).
+        if ($table === 'group_evaluation_transitions') {
+            continue;
+        }
+
         expect(Calif::as($a, fn (): int => DB::table($table)->where('tenant_id', $b['tenant']->id)->update(['updated_at' => now()])))->toBe(0, $table);
     }
 });

@@ -52,6 +52,8 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 > **Estado de la implementación (`1.6f-a`)**, sin cambiar lo aprobado: en **P-10** los filtros `autonomous_community` y `provisioning` no se ofrecen (issue [#933](https://github.com/pirexia/plataforma-educativa/issues/933)).
 
 > **Estado de la implementación (`1.6f-b`, implementada)**: P-12 a P-16 y P-20 entregadas. En **P-20** el filtro `requested_by` solo se ofrece con `admin.leer` (busca en `GET /admins`), y solicitante y aprobador se muestran por identificador público (o «Usted»).
+>
+> **Estado de la implementación (`1.6f-c`, implementada)**: P-30 a P-32 y P-40 a P-42 entregadas. P-40 y P-41 comparten la ruta `/centros/:id/salud`; la fecha final de los filtros se envía con `T23:59:59` para que el día elegido quede incluido; las métricas están en `/metricas`.
 
 ### 1.2 Fuera de alcance
 
@@ -213,7 +215,7 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 - **`CA-BOUI-021`** (`REQ-BO-001`, `RN-BO-13`) · *Dado* cualquier transición, *cuando* el motivo está vacío, *entonces* no se envía (validación de cliente) y, forzado, la API devuelve `422` mostrado en el campo.
 - **`CA-BOUI-022`** (`REQ-BO-001`, `RN-BO-18`) · *Dado* un centro `en_baja`, *cuando* se pide la eliminación con un `confirmation_name` distinto, *entonces* se muestra el `422` y no aparece ninguna solicitud en P-20; con el nombre exacto, *entonces* se muestra «pendiente de segundo administrador» y el centro **sigue** `en_baja`.
 - **`CA-BOUI-023`** (`REQ-BO-007`) · *Dado* una solicitud pendiente, *cuando* el mismo solicitante intenta aprobarla, *entonces* la UI muestra el `409` `bo.dual_auth.same_actor`; *cuando* la aprueba un segundo superadministrador reautenticado, *entonces* el centro pasa a `eliminado`.
-- **`CA-BOUI-024`** (`REQ-BO-007`) · *Dado* el detalle de una solicitud, *entonces* se muestra el `payload` congelado completo antes del botón de aprobar.
+- **`CA-BOUI-024`** (`REQ-BO-007`) · *Dado* el detalle de una solicitud, *entonces* se muestra el `payload` congelado completo antes del botón de aprobar. En una eliminación se muestra además el nombre y el identificador web del centro (issue #974).
 - **`CA-BOUI-025`** (`REQ-BO-001`) · *Dado* un clon, *cuando* termina, *entonces* la UI muestra `copied` y `not_copied` de la respuesta.
 - **`CA-BOUI-026`** (`REQ-BO-001`) · *Dado* un cambio de `slug`, *entonces* exige reautenticación y motivo y muestra el aviso de efectos antes de confirmar.
 

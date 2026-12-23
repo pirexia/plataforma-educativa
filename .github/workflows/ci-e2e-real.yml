@@ -94,11 +94,13 @@ jobs:
             solo: "core"
             claves: "core"
             directorio: apps/web
-          # `resto`: las otras seis suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`), `prl` (E2E-CI-c3), `inf` (1.18-a1) y `demo` (REQ-SEED 1.15b-a; al final, porque exige que no haya centros sin marca).
+          # `resto`: las otras siete suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`), `prl` (E2E-CI-c3), `inf`
+          # (1.18-a1), `pdf-pila-real` (paso P, T2: el único grupo que levanta el servicio `pdf`) y `demo`
+          # (REQ-SEED 1.15b-a; al final, porque exige que no haya centros sin marca).
           - grupo: resto
-            ordenes: "test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:demo"
-            solo: "acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
-            claves: "acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http demo-http"
+            ordenes: "test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:pdf test:e2e:real:demo"
+            solo: "core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
+            claves: "core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http pdf-pila-real demo-http"
             directorio: apps/web
           # `backoffice`: la SPA de plataforma (apps/backoffice), contra la imagen de producción de su contenedor de estáticos.
           # Sus tests esperados están en apps/backoffice/e2e-real-esperados.json.
@@ -274,6 +276,19 @@ jobs:
             type=gha,scope=api
           cache-to: ${{ github.event_name == 'push' && matrix.grupo == 'core' && 'type=gha,mode=max,scope=e2e-api' || '' }}
 
+      # Solo `resto` usa el servicio de PDF (`pdf-pila-real`): la imagen sale de la caché de build-images.yml y lleva el nombre
+      # que compose da a `pdf`; `ensure_pdf` la levanta cuando la suite la necesita.
+      - name: Imagen del servicio de PDF (con caché de capas)
+        if: ${{ matrix.grupo == 'resto' }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: infra/containers/pdf
+          file: infra/containers/pdf/Containerfile
+          target: prod
+          load: true
+          tags: plataforma-educativa-pdf
+          cache-from: type=gha,scope=pdf
+
       - name: Levantar la pila (postgres redis api worker garage)
         run: |
           set -euo pipefail
@@ -436,7 +451,7 @@ jobs:
       - name: Últimas líneas de los registros de api, worker y Garage
         if: failure()
         run: |
-          for c in plataforma-api plataforma-worker plataforma-garage; do
+          for c in plataforma-api plataforma-worker plataforma-garage plataforma-pdf; do
             echo "::group::$c"
             docker logs --tail 80 "$c" 2>&1 || true
             echo "::endgroup::"

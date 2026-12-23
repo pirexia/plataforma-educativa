@@ -69,7 +69,7 @@ function famRevokeAll(object $tenant): void
     app(TenantContext::class)->runFor($tenant->id, function (): void {
         PermissionRole::query()
             ->where(famCodeFilter())
-            ->get()->each->delete();
+            ->get()->each->forceDelete();
     });
 }
 
@@ -233,7 +233,7 @@ test('CA-FAM-UNIT-106 OPEN-FAM-UNIT-22: secretaria tiene texto_legal.leer con á
 
     // Centro existente: sin la concesión, el comando la repone.
     app(TenantContext::class)->runFor($tenant->id, fn () => PermissionRole::where('role_id', Role::where('code', 'secretaria')->firstOrFail()->id)
-        ->where('permission_code', 'like', 'texto_legal.%')->get()->each->delete());
+        ->where('permission_code', 'like', 'texto_legal.%')->get()->each->forceDelete());
     expect($secretariaTexts())->toBe([]);
 
     test()->artisan('fam_unit:grant-permissions')->assertSuccessful();
@@ -297,7 +297,7 @@ test('operacion.md §3: fam_unit:grant-permissions concede lo que falta a un cen
     // Una concesión previa de otro ámbito (un centro que acotó `administrativo`) no se toca ni se duplica.
     app(TenantContext::class)->runFor($tenant->id, function (): void {
         $role = Role::where('code', 'administrativo')->firstOrFail();
-        PermissionRole::query()->where('role_id', $role->id)->where('permission_code', 'familia.leer')->get()->each->delete();
+        PermissionRole::query()->where('role_id', $role->id)->where('permission_code', 'familia.leer')->get()->each->forceDelete();
         PermissionRole::create(['role_id' => $role->id, 'permission_code' => 'familia.leer', 'effect' => 'allow', 'scope' => 'unidad_familiar']);
     });
 

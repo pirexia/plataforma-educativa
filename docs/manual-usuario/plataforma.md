@@ -25,7 +25,7 @@ La sesión caduca tras un tiempo de inactividad y se le pide entrar de nuevo. «
 
 ## Confirmar su identidad
 
-Las operaciones sensibles (dar de alta o clonar un centro, cambiar su identificador, darlo de baja o eliminarlo, aprobar o rechazar una solicitud) pueden pedirle de nuevo la contraseña y un código. Si acaba de usar un código, espere al siguiente. Si cancela, la operación no se ejecuta. Tras 10 intentos fallidos en 15 minutos se le pide esperar antes de volver a intentarlo.
+Las operaciones sensibles (dar de alta o clonar un centro, cambiar su identificador, darlo de baja o eliminarlo, aprobar o rechazar una solicitud, descontratar un módulo, enviar una operación masiva de módulos o reintentar un trabajo fallido) pueden pedirle de nuevo la contraseña y un código. Si acaba de usar un código, espere al siguiente. Si cancela, la operación no se ejecuta. Tras 10 intentos fallidos en 15 minutos se le pide esperar antes de volver a intentarlo.
 
 ## Qué ve cada rol
 
@@ -73,3 +73,40 @@ En **Autorizaciones** está la bandeja de solicitudes, con filtros por estado y 
 3. Para **rechazar**, escriba el motivo (obligatorio) y pulse «Rechazar».
 
 Los botones solo aparecen si la solicitud está pendiente y tiene permiso para esa operación. No puede aprobar una solicitud que hizo usted. También se le avisa si ya estaba resuelta, si ha caducado o si las condiciones han cambiado desde que se pidió (la solicitud queda como fallida).
+
+## Módulos de un centro
+
+En la ficha del centro, pulse **Módulos del centro**. La tabla muestra cada módulo con su estado (esencial, contratado o no contratado), sus dependencias y el último motivo registrado. Los módulos **esenciales** están bloqueados: no se pueden contratar ni descontratar. Si un módulo contratado tiene una dependencia sin contratar, se marca como **incoherencia**.
+
+Contratar y descontratar solo está disponible con ese permiso y en centros activos, suspendidos o en baja:
+
+1. Pulse **Contratar** o **Descontratar** en la fila. Se calcula la **vista previa**: qué módulos cambiarían, cuáles se arrastran por dependencias y a cuántos usuarios afecta.
+2. El **arrastre** está desmarcado: si hace falta, márquelo. Sin él, la operación se rechaza y se indican los módulos implicados.
+3. Escriba el motivo y confirme. Descontratar pide además confirmar su identidad.
+
+Al terminar se muestra lo que se ha aplicado y lo que no ha cambiado. Si aparece el aviso de que no se ha podido invalidar la caché, avise a operaciones.
+
+## Operación masiva de módulos
+
+1. En **Centros**, marque los centros uno a uno (la selección se mantiene al buscar o pasar de página y se vacía al cerrar la sesión) y pulse **Operación masiva de módulos**.
+2. Elija el módulo, una sola operación (contratar o descontratar) y escriba el motivo.
+3. Pida la **vista previa**. Si no todos los centros cambiarían, se le avisa: se omiten los que ya están en ese estado o no admiten cambios de módulos.
+4. Envíe la operación y confirme su identidad. **Contratar** queda encolado y se aplica en segundo plano. **Descontratar** crea una solicitud de doble autorización: **ningún centro cambia** hasta que otro administrador la apruebe.
+
+## Salud de un centro
+
+En la ficha del centro, pulse **Salud del centro**. Se muestran solo los datos que la plataforma ha podido medir: estado del centro, trabajos en cola y fallidos, módulos contratados y sus incoherencias de dependencias, la versión desplegada y las últimas migraciones. Un apartado que no aparece no se ha medido (no equivale a cero). El apartado **Incidencia de plataforma** solo aparece si ha habido un aprovisionamiento fallido o ha vencido un plazo de gracia.
+
+### Trabajos fallidos y reintento
+
+Debajo está la lista de trabajos fallidos del centro. Puede filtrarla por fecha del fallo, cola y tipo de trabajo (no hay búsqueda de texto libre). **Cargar más** trae los siguientes.
+
+Con el permiso de reintento (soporte no lo tiene):
+
+1. Pulse **Reintentar** en la fila.
+2. Escriba el motivo y confirme su identidad.
+3. El trabajo vuelve a la cola y desaparece de la lista. Si otra persona ya lo había reintentado, se le avisa y la lista se actualiza.
+
+## Métricas
+
+En **Métricas**, del menú principal, están las altas, bajas y eliminaciones del período (tres cifras distintas, que no se suman), los centros por estado y la adopción de cada módulo sobre el número de centros considerados. Los módulos esenciales no tienen recuento porque van incluidos siempre. Para otro período, elija **Desde** y **Hasta** y pulse **Aplicar período**; sin fechas se muestran los últimos 30 días.

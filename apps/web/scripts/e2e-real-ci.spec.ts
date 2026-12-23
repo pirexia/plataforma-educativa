@@ -37,6 +37,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     // Claves de `e2e_playwright`: las del guion de la API (E2E_ONLY), `prl` y las dos invocaciones de `alum`.
     const claves = [
       'core',
+      'core-notificaciones',
       'acad-structure',
       'acad-periods',
       'acad-scales',
@@ -47,6 +48,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
       'alum-http',
       'alum-browser',
       'inf-http',
+      'pdf-pila-real',
       'demo-http',
     ]
     for (const clave of claves) {
@@ -64,6 +66,8 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     for (const m of alum.matchAll(/^e2e_playwright (\S+) /gm)) usadas.add(m[1])
     const inf = readFileSync(resolve(__dirname, 'e2e-real-inf.sh'), 'utf8')
     for (const m of inf.matchAll(/e2e_playwright (inf-\S+) /g)) usadas.add(m[1])
+    const pdf = readFileSync(resolve(__dirname, 'e2e-real-pdf.sh'), 'utf8')
+    for (const m of pdf.matchAll(/e2e_playwright (pdf-\S+) /g)) usadas.add(m[1])
     const demo = readFileSync(resolve(__dirname, 'e2e-real-demo.sh'), 'utf8')
     for (const m of demo.matchAll(/e2e_playwright (demo-\S+) /g)) usadas.add(m[1])
     const claves = Object.keys(esperados).filter((k) => !k.startsWith('_'))
@@ -247,13 +251,13 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(grupos[1][3]).toBe('core')
     expect(grupos[1][4]).toBe('core')
     expect(grupos[2][2]).toBe(
-      'test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:demo',
+      'test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:pdf test:e2e:real:demo',
     )
     expect(grupos[2][3]).toBe(
-      'acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
+      'core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
     )
     expect(grupos[2][4]).toBe(
-      'acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http demo-http',
+      'core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http pdf-pila-real demo-http',
     )
     expect(grupos[3].slice(2, 5)).toEqual(['test:e2e:real', '', 'backoffice'])
     const claves = grupos.slice(0, 3).flatMap((g) => g[4].split(' '))
@@ -263,10 +267,12 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     ).filter((k) => !k.startsWith('_'))
     expect([...claves].sort()).toEqual([...esperadas].sort())
     expect(new Set(claves).size).toBe(claves.length)
-    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl`, `inf-http` ni `demo-http` (otras órdenes) ni `alum-*`.
+    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl`, `inf-http`, `pdf-pila-real` ni `demo-http` (otras órdenes) ni `alum-*`.
     for (const g of grupos.filter((x) => x[3] !== '')) {
       expect(g[3].split(',')).toEqual(
-        g[4].split(' ').filter((c) => c !== 'prl' && c !== 'inf-http' && c !== 'demo-http'),
+        g[4]
+          .split(' ')
+          .filter((c) => !['prl', 'inf-http', 'pdf-pila-real', 'demo-http'].includes(c)),
       )
     }
     // Artefactos con nombre propio por job (upload-artifact no admite dos con el mismo nombre).

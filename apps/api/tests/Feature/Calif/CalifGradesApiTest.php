@@ -351,3 +351,14 @@ test('RN-CALIF-08 RPERM-007 ADR-035: una rejilla leída a la vez como docente y 
         ->and($rows->first()->context['purposes']['consulta_familiar'])->toBe(1)
         ->and($rows->first()->context['entries'])->toBe(3);
 });
+
+test('#978 RN-CALIF-33: una clave mal escrita es 422 y no borra la nota', function (): void {
+    $s = califGradesWorld('calif-grades-978');
+    [$e0] = $s['matricula'];
+    califPut($s, 'A', $s['mat'], [['enrollment' => $e0, 'value' => '7']], $s['users']['p'])->assertOk();
+
+    $response = califPut($s, 'A', $s['mat'], [['enrollment' => $e0, 'valor' => '8']], $s['users']['p'])->assertUnprocessable();
+
+    expect(califCode($response, 'grades.0.valor'))->toBe('calif.validation.unknown_field')
+        ->and(Tt::count($s['tenant'], 'grades', false))->toBe(1);
+});

@@ -65,6 +65,8 @@ Es el motivo por el que `RN-BO-06` y `RN-BO-07` se cumplen **también en la apli
 
 **`1.6f-b`** (ficha, ciclo de vida y doble autorización) no añade piezas de despliegue, variables ni migraciones: se entrega con la imagen de la SPA. La caducidad de las solicitudes de doble autorización es `BO_DUAL_AUTH_TTL` (minutos, 60 por omisión). El límite de reautenticación (10 fallos por administrador en 15 minutos) vive en la API.
 
+**`1.6f-c`** (módulos, salud, trabajos fallidos y métricas) tampoco añade piezas de despliegue, variables ni migraciones: se entrega con la imagen de la SPA. El E2E real usa además el modo `failed-job` de la semilla de plataforma (solo `local`/`testing`), que necesita `API_CONTAINER`.
+
 **Reversión de la SPA** (no toca base de datos ni API): `systemctl stop backoffice.service`, retirar `backoffice.container` del directorio de unidades y `systemctl daemon-reload`. El *host* de plataforma sigue sirviendo `/api/platform` y el backoffice vuelve a operarse por API; `/` responde `404`. Para volver a una versión anterior de la SPA, `install.sh` con la etiqueta anterior y `restart backoffice.service`. Una reversión a una etiqueta **sin imagen `plataforma-backoffice`** (anterior a `1.6f-a`) exige retirar la unidad (procedimiento en `RUNBOOK.md §3b.3`).
 
 ---

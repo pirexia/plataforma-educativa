@@ -4,6 +4,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaRecoveryCode;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
+use App\Support\Tenancy\Tenant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\E2ePlatformSeed;
@@ -14,9 +15,11 @@ afterEach(function (): void {
     DB::connection('pgsql_owner')->statement('TRUNCATE admin_action_logs');
 
     foreach (['platform_admin_sessions', 'platform_admin_mfa_challenges', 'platform_admin_mfa_recovery_codes', 'platform_admin_mfa_factors',
-        'platform_admin_roles', 'platform_admin_invitations', 'platform_admins', 'platform_ip_allowlist'] as $table) {
+        'platform_admin_roles', 'platform_admin_invitations', 'platform_admins', 'platform_ip_allowlist', 'jobs', 'failed_jobs'] as $table) {
         DB::connection('pgsql_platform')->table($table)->delete();
     }
+
+    DB::connection('pgsql_platform')->table('tenants')->delete();
 });
 
 test('REQ-BO-007: la semilla se niega fuera de local/testing', function (string $environment): void {
@@ -90,4 +93,20 @@ test('REQ-BO-007: la semilla deja las cuentas, la invitación y la lista blanca,
     E2ePlatformSeed::teardown();
 
     expect(PlatformAdmin::query()->count())->toBe(0)->and(PlatformIpAllowlistEntry::query()->count())->toBe(0);
+});
+
+test('REQ-BO-004: la semilla inserta un trabajo fallido solo en centros de los E2E y el teardown no deja filas', function (): void {
+    $tenant = Tenant::factory()->create(['slug' => 'e2e-bo-fallido']);
+
+    expect(fn () => E2ePlatformSeed::insertFailedJob('otro-centro'))->toThrow(RuntimeException::class);
+
+    $uuid = E2ePlatformSeed::insertFailedJob('e2e-bo-fallido');
+    $row = DB::connection('pgsql_platform')->table('failed_jobs')->where('uuid', $uuid)->first();
+
+    expect(json_decode($row->payload, true)['tenant_id'])->toBe($tenant->id)
+        ->and($row->queue)->toBe(E2ePlatformSeed::FAILED_JOB_QUEUE);
+
+    E2ePlatformSeed::teardown();
+
+    expect(DB::connection('pgsql_platform')->table('failed_jobs')->count())->toBe(0);
 });

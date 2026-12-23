@@ -21,7 +21,7 @@ class PutGradesRequest extends CalifWriteRequest
         }
 
         if (count($items) > GradeService::MAX_ITEMS) {
-            throw CalifErrors::invalid('grades', 'calif.validation.too_many_items');
+            throw CalifErrors::invalid('grades', 'calif.validation.too_many_items', ['max' => GradeService::MAX_ITEMS]);
         }
 
         return $items;

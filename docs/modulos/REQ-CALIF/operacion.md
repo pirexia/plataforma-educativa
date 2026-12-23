@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` a `-d` y `1.17` están sin construir (`funcional.md`); el despliegue previsto de `1.16-b` es §10, **APROBADO** (2026-12-23). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (propuesta) y de su propio paso (`OPEN-CALIF-20`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c`, `-d` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (propuesta) y de su propio paso (`OPEN-CALIF-20`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
@@ -94,6 +94,8 @@ Cada entrega con *endpoints* lleva su E2E real (HTTP con cookie de sesión y CSR
 
 El E2E `CA-CALIF-001` de `1.16-a` se demostró rojo al romper la comprobación de clase de la escritura (`writableClass`: esperaba `404`) y al quitar `evaluacion.leer` al `docente` en la siembra (esperaba `200`, recibió `403`).
 
+**E2E de `1.16-b`** (`alum-timetable-calificaciones-cierre-http-real.spec.ts`, suite `alum`): el modo `alum` de `e2e-real-tenant.php` añade la cuenta `e2e-tutor-grupo@example.com` (rol `tutor_grupo`). Demostrado rojo con cuatro roturas: sin la condición de publicación del resolutor `unidad_familiar`, con `groupIdsFor` en el cierre, sin la comprobación de evaluación abierta y sin registrar la validación de cierre del curso. Como un curso con evaluaciones sin publicar ya no se cierra, `alum-group-change-real.spec.ts`, que cierra el curso compartido, las cierra y publica antes (`settleEvaluations`). No cubre la simultaneidad (grupo `Concurrency`) ni el historial de un curso cerrado (Pest).
+
 ## 9. Despliegue de `1.16-a` (API, sin pantallas)
 
 Estado: implementado; su código está en `develop` (2026-12-23). Orden para cada centro, con la versión que lo contenga:
@@ -111,7 +113,7 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 
 1. `php artisan migrate --database=pgsql_owner`: tres tablas nuevas y vacías (`grading_components`, `component_grades`, `group_evaluation_transitions`). Ninguna tabla existente cambia, así que la versión anterior sigue funcionando.
 2. `php artisan platform:sync-registry` (declara `evaluacion.aprobar` y `evaluacion.publicar`).
-3. `php artisan calif:grant-permissions` en los centros existentes. **Aviso**: concede todo lo que falte de sus listas; si un centro retiró a un rol predefinido un permiso de `1.16-a`, lo recupera. Hoy no hay centros reales; si los hubiera al desplegar, se revisan antes sus roles predefinidos.
+3. `php artisan calif:grant-permissions` en los centros existentes. Concede lo que nunca se concedió; un permiso que el centro retiró a un rol predefinido no se repone (issue #980).
 
 **Efecto inmediato**: desde este despliegue, un centro con `calif` contratado no puede cerrar un curso académico con evaluaciones abiertas o sin publicar (`RN-CALIF-28`).
 

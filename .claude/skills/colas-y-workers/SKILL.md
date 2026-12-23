@@ -15,7 +15,7 @@ description: Reglas de colas, jobs y workers (INV-012). Úsala al escribir o cam
 
 | Proceso | Conexión y cola | Parámetros | Definición |
 |---------|-----------------|------------|-----------|
-| `worker` | `database`, colas `auth-mail,core-mail,bo-mail,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports` (el orden es la prioridad) | `--tries=3 --backoff=30 --timeout=120`, `retry_after` 180 | `infra/quadlet/worker.container`, servicio `worker` de `compose.yaml` |
+| `worker` | `database`, colas `notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk` (el orden es la prioridad) | `--tries=3 --backoff=30 --timeout=120`, `retry_after` 180 | `infra/quadlet/worker.container`, servicio `worker` de `compose.yaml` |
 | `worker-long` | `database_long`, cola `long` | `--tries=1 --timeout=600`, `retry_after` 900 | `infra/quadlet/worker-long.container`, servicio `worker-long` |
 
 - El `retry_after` es **de la conexión** con la que se lee la cola, no de la cola. Por eso lo que dura minutos (copia y reversión del rollover del curso, `REQ-CURSO 1.12b`, `RN-CURSO-84`) va a `long`: en `worker` se reentregaría a los 3 minutos mientras sigue ejecutándose. Regla: `timeout` del job < `retry_after` de la conexión, con margen.

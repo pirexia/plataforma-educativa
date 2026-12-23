@@ -35,6 +35,7 @@ use Tests\TestCase;
 
 // ADR-060 §4.2.1: ayudantes compartidos entre ficheros, cargados en todo proceso.
 require_once __DIR__.'/Support/BackofficeTestHelpers.php';
+require_once __DIR__.'/Support/NotificationTestHelpers.php';
 
 pest()->extend(TestCase::class)
  // ->use(RefreshDatabase::class)
@@ -45,6 +46,9 @@ pest()->extend(ConcurrentTestCase::class)->in('Concurrency');
 
 // ADR-076 §5: conformidad del almacén contra un S3 real. Fuera de `composer test`; se salta sin STORAGE_CONFORMANCE_ENABLED.
 pest()->extend(TestCase::class)->group('storage-conformance')->in('StorageConformance');
+
+// ADR-078 §4: conformidad del motor de PDF. Arranca la aplicación sin base de datos (no usa `Tests\TestCase`).
+pest()->extend(Illuminate\Foundation\Testing\TestCase::class)->group('pdf-conformance')->in('PdfConformance');
 
 /*
 |--------------------------------------------------------------------------
