@@ -40,6 +40,8 @@ Si falta el trabajador de cola, la ejecución queda `pendiente` y el comando lo 
 4. `demo:seed`; anotar la semilla y, si se generó, la contraseña.
 5. `demo:status` hasta `completada`.
 
+*(1.15b-a T2)* **Pendiente de decisión**: los lotes en cola van a `long`, pero `worker-long` no recibe `DB_PLATFORM_*` (`compose.yaml`, `plataforma-worker-long.env`) y cada lote consulta la conexión de plataforma (guarda de `RN-SEED-03` y cierre de la ejecución). Hasta resolverlo, un lote encolado falla en cerrado allí: usar `--sync`. El bloque `centros` se ejecuta en el propio comando y no encola nada.
+
 ## 4. Tareas programadas y jobs
 
 - **Tareas programadas**: ninguna. El generador nunca se ejecuta solo (`RN-SEED-05`).

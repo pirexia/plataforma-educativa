@@ -25,10 +25,16 @@ Genera centros de demostración o amplía una ejecución con bloques nuevos.
 | `--profiles` | No | Lista de claves de `RN-SEED-26`; por defecto, los tres | Centros a generar (`REQ-SEED-006`: «centros a generar») |
 | `--seed` | No | Entero | Semilla. Si se omite, se elige una y **se muestra**, para poder repetir la ejecución |
 | `--volume` | No | `reduced` (por defecto), `full` | `RN-SEED-28` |
-| `--academic-year` | No | Curso de referencia | Por defecto, el curso en vigor en la fecha de ejecución; se guarda con la ejecución (`RN-SEED-22`) |
+| `--academic-year` | No | Curso de referencia | Ver la nota de abajo; se guarda con la ejecución (`RN-SEED-22`) |
 | `--blocks` | No | Lista de códigos de `funcional.md §6.3`; por defecto, todos los disponibles | Con sus dependencias; un bloque sin su previo se rechaza |
 | `--run` | No | `public_id` de una ejecución `completada` | Amplía esa ejecución con los bloques indicados (`funcional.md §3.3`); incompatible con `--profiles`, `--seed`, `--volume` y `--academic-year`, que se toman de ella |
 | `--sync` | No | — | Ejecuta los lotes en línea (`OPEN-SEED-15`) |
+| `--resume` | No | `public_id` de una ejecución `pendiente`, `en_curso` o `fallida` | *(ajuste de diseño en 1.15b-a T2)* Reejecuta solo los lotes no hechos (`RN-SEED-38`); salida para una ejecución colgada |
+| `--abandon` | No | `public_id` de una ejecución `pendiente` o `en_curso` | *(ajuste de diseño en 1.15b-a T2)* La marca `fallida` y libera el cerrojo, sin borrar nada; sus lotes encolados ya no escriben |
+
+`--run`, `--resume` y `--abandon` son excluyentes entre sí y con `--profiles`, `--seed`, `--volume` y `--academic-year`.
+
+*(ajuste de diseño en 1.15b-a T2)* `--academic-year` es el año de inicio (`2025`); por defecto, el año natural anterior al actual (último curso cuyo primer trimestre ha terminado, `funcional.md §17`, `OPEN-SEED-21`).
 
 **No existe** `--force`, `--env`, `--yes` ni ninguna opción que afecte a las guardas (`RN-SEED-02`, `CA-SEED-003`).
 
@@ -52,6 +58,8 @@ Idempotencia: no. Dos ejecuciones con los mismos parámetros sobre la misma base
 | `--json` | No | Salida estructurada, para guiones de medición y E2E |
 
 Solo lectura. Muestra lo descrito en `funcional.md §3.2`. Pasa las guardas de entorno igual que los demás (en producción no existe).
+
+*(ajuste de diseño en 1.15b-a T2)* Forma de `--json`: `run` (`public_id`, `status`, `seed`, `volume`, `reference_academic_year`, `generator_version`, `environment`, `fingerprint`, `verifier_passed`, `error_summary`, `started_at`, `finished_at`) y `tenants[]` (`slug`, `profile`, `students`, `status`, `blocks[]` con `code`, `status`, `batches_done`, `batches_total`, `row_counts`, `duration_seconds`, `last_error`).
 
 ## 4. `demo:purge` (`1.15b-c`, pendiente de `OPEN-SEED-04`)
 
