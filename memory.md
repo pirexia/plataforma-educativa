@@ -25,6 +25,8 @@
 
 **Auditoría de instrucciones de Claude (2026-12-22)**: PR #941 mezclado (`b8022ce`): `ADR-097` y datos caducados. Segundo PR desde `chore/espera-ci-test-writer-contexto`: #942 (`espera-ci`), #939 (`test-writer` sin *worktree*) y `CLAUDE.md §2` sin duplicar las dos skills importadas (fuente única: las skills). `ADR-077` y `ADR-081` (`PROPUESTA`) piden traducción humana: se resuelve al decidirlos.
 
+**`1.16-b` (2026-12-23)**: revisión de vigencia en `REQ-CALIF/funcional.md §14`, **APROBADA** por el usuario el 2026-12-23 (`OPEN-CALIF-31` = A). Sin código: siguiente, implementar `1.16-b` (tres tramos, `§14.3`). `1.16-a` tiene 15 operaciones, no 16.
+
 **`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
 **Tests intermitentes (lote B, 2026-12-22)**: #535, #889, #814 y #866 corregidos (Auth, Prl y escalas: 437/437); #493 ya estaba corregido. Sin confirmar que el DNS fuera la causa de #814/#866 en el CI. Entorno de Pest en la nube: imagen propia `ubuntu:25.10` + `postgres:18` + `redis:8` con `dockerd`.
