@@ -4,9 +4,11 @@ namespace App\Modules\Core\Infrastructure\Jobs;
 
 use App\Models\User;
 use App\Modules\Core\Application\NotificationTextComposer;
+use App\Modules\Core\Application\ReplyToAddress;
 use App\Modules\Core\Application\SenderName;
 use App\Modules\Core\Domain\Models\Notification;
 use App\Modules\Core\Domain\Models\NotificationDelivery;
+use App\Modules\Core\Domain\Models\TenantSetting;
 use App\Modules\Core\Domain\NotificationChannel;
 use App\Modules\Core\Domain\NotificationDeliveryStatus;
 use App\Modules\Core\Domain\NotificationFailureReason;
@@ -24,6 +26,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -171,16 +174,25 @@ class DeliverNotification implements ShouldQueue
         /** @var array<string, string|int> $params */
         $params = $notification->params;
 
+        // `RN-COM-09`: se revalidan al enviar; un valor no admisible no llega a las cabeceras.
+        $settings = TenantSetting::query()->first();
+        $senderName = Arr::first(
+            [$settings?->notification_sender_name, $tenant->name],
+            static fn (?string $name): bool => $name !== null && SenderName::isSafe($name),
+        ) ?? (string) config('mail.from.name');
+        $replyTo = $settings?->notification_reply_to;
+
         $sent = Mail::to($user->email)
             ->locale(NotificationTextComposer::languageFor($this->recipientLocale))
             ->send(new NotificationMail(
-                senderName: SenderName::isSafe($tenant->name) ? $tenant->name : (string) config('mail.from.name'),
+                senderName: $senderName,
                 givenName: (string) ($user->person->given_name ?? ''),
                 subjectLine: $composer->subject($type, $params, $this->recipientLocale),
                 title: $composer->title($type, $params, $this->recipientLocale),
                 body: $composer->body($type, $params, $this->recipientLocale),
                 url: $notification->link === null ? null : "https://{$tenant->slug}.".config('tenancy.base_domain').$notification->link,
                 opaqueRef: $delivery->opaque_ref,
+                replyToAddress: $replyTo !== null && ReplyToAddress::isSafe($replyTo) ? $replyTo : null,
             ));
 
         return $sent?->getMessageId();

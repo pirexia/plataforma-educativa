@@ -34,7 +34,10 @@
       "roles": "Roles",
       "settings": "Centro",
       "modules": "Módulos",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "notificationSettings": "Avisos del centro",
+      "notificationDeliveries": "Entregas de avisos",
+      "notificationPreferences": "Preferencias de avisos"
     },
     "locale": {
       "name": {
@@ -366,6 +369,8 @@
         "user_import": "Importación de usuarios",
         "data_export": "Exportación de datos",
         "permission_role": "Permiso de un rol",
+        "notification_preference": "Preferencia de avisos",
+        "notification_tenant_default": "Valor de avisos del centro",
         "user_known_device": "Dispositivo conocido",
         "pickup_authorization": "Autorización de recogida",
         "terms_version": "Versión de condiciones",
@@ -972,6 +977,118 @@
       "empty": {
         "title": "Sin permisos",
         "text": "Esta persona no tiene ningún permiso concedido ni denegado por sus roles."
+      }
+    },
+    "notifications": {
+      "title": "Avisos",
+      "bell": {
+        "label": "Avisos",
+        "unread": "Sin leer: {count}",
+        "none": "No hay avisos sin leer"
+      },
+      "preferencesLink": "Preferencias de avisos",
+      "unread": "Sin leer",
+      "markRead": "Marcar como leído",
+      "markReadFor": "Marcar como leído: {title}",
+      "markAll": "Marcar todos como leídos",
+      "markedAll": "Avisos marcados como leídos: {count}",
+      "open": "Abrir",
+      "openFor": "Abrir: {title}",
+      "loadMore": "Cargar más",
+      "empty": {
+        "title": "No tiene avisos",
+        "text": "Aquí aparecerán los avisos del centro."
+      },
+      "errors": {
+        "unexpected": "No se ha podido completar la operación."
+      }
+    },
+    "notificationPreferences": {
+      "title": "Preferencias de avisos",
+      "intro": "Elija por qué canales quiere recibir cada tipo de aviso. En la aplicación se muestran siempre todos.",
+      "pushUnavailable": "La notificación push todavía no está disponible: aunque la active, no se envía.",
+      "category": {
+        "seguridad_cuenta": "Seguridad de la cuenta",
+        "urgente": "Urgente",
+        "obligacion_contractual_legal": "Obligación contractual o legal",
+        "servicio_educativo": "Servicio educativo",
+        "administracion_plataforma": "Administración de la plataforma",
+        "informativa_comercial": "Información comercial"
+      },
+      "channel": {
+        "email": "Correo",
+        "push": "Notificación push"
+      },
+      "alwaysOn": "Siempre activado; no se puede cambiar",
+      "unavailable": "Desactivado; todavía no se puede activar",
+      "save": "Guardar preferencias",
+      "reset": "Restablecer los valores por defecto",
+      "saved": "Preferencias guardadas.",
+      "restored": "Se han restablecido los valores por defecto."
+    },
+    "notificationSettings": {
+      "title": "Avisos del centro",
+      "intro": "Remitente de los correos y valores por defecto de los avisos.",
+      "senderName": "Nombre del remitente",
+      "senderNameHint": "Si se deja vacío se usa «{name}».",
+      "replyTo": "Dirección de respuesta",
+      "replyToHint": "Las respuestas a los correos llegarán a esta dirección.",
+      "defaultsTitle": "Valores por defecto",
+      "defaultsHint": "Se aplican a quien no haya elegido sus propias preferencias.",
+      "save": "Guardar cambios",
+      "saved": "Cambios guardados."
+    },
+    "notificationDeliveries": {
+      "title": "Entregas de avisos",
+      "intro": "Estado de cada envío por canal. La dirección de destino se muestra enmascarada.",
+      "caption": "Entregas de avisos",
+      "deletedRecipient": "Usuario eliminado",
+      "filters": {
+        "created": "Fecha de creación",
+        "status": "Estado",
+        "channel": "Canal",
+        "recipient": "Destinatario"
+      },
+      "columns": {
+        "recipient": "Destinatario",
+        "status": "Estado",
+        "reason": "Motivo",
+        "channel": "Canal",
+        "destination": "Destino",
+        "type": "Tipo",
+        "createdAt": "Creado",
+        "sentAt": "Enviado",
+        "attempts": "Intentos"
+      },
+      "status": {
+        "pendiente": "Pendiente",
+        "enviado": "Enviado",
+        "entregado": "Entregado",
+        "rebotado": "Rebotado",
+        "queja": "Queja",
+        "fallido": "Fallido",
+        "omitido": "Omitido"
+      },
+      "skipReason": {
+        "preferencia": "preferencia",
+        "categoria_no_permitida": "categoría no permitida",
+        "sin_direccion": "sin dirección",
+        "no_entregable": "dirección no entregable",
+        "sin_suscripcion": "sin suscripción",
+        "usuario_inactivo": "usuario inactivo",
+        "limite": "límite alcanzado",
+        "centro_inactivo": "centro inactivo",
+        "caducado": "caducado"
+      },
+      "failureReason": {
+        "proveedor_no_disponible": "proveedor no disponible",
+        "rechazo_temporal": "rechazo temporal",
+        "rechazo_permanente": "rechazo permanente",
+        "error_interno": "error interno"
+      },
+      "empty": {
+        "title": "No hay entregas",
+        "text": "Aquí aparecerán los envíos de avisos del centro."
       }
     }
   }

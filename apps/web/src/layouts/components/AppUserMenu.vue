@@ -101,9 +101,13 @@ async function onLogout(): Promise<void> {
         :aria-label="t('shell.userMenu.trigger')"
       >
         <CircleUser class="size-5" aria-hidden="true" />
-        <span v-if="!props.minimal" class="max-w-32 truncate" :title="displayName">{{
-          displayName
-        }}</span>
+        <!-- Por debajo de 640 px no cabe junto a la campana (WCAG 1.4.10): el nombre sigue dentro del menú. -->
+        <span
+          v-if="!props.minimal"
+          class="hidden max-w-32 truncate sm:inline"
+          :title="displayName"
+          >{{ displayName }}</span
+        >
       </Button>
     </DropdownMenuTrigger>
 

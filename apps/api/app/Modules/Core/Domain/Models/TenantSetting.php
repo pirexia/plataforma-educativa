@@ -32,6 +32,9 @@ class TenantSetting extends TenantModel implements Auditable
         // REQ-AUTH/datos.md §C.7.2 (1.3): configuración del tenant, no
         // dato personal.
         'mfa_allowed_methods', 'mfa_grace_period_days',
+        // REQ-CORE-007 (1.19a-2): el nombre visible es del centro; `notification_reply_to`
+        // queda fuera a propósito (dirección de correo, puede ser de una persona).
+        'notification_sender_name',
         'deleted_at', 'created_by', 'updated_by',
     ];
 
@@ -66,6 +69,9 @@ class TenantSetting extends TenantModel implements Auditable
         // REQ-AUTH/datos.md §C.7.2 (REQ-AUTH-003, 1.3).
         'mfa_allowed_methods',
         'mfa_grace_period_days',
+        // REQ-CORE-007 (1.19a-2), RN-COM-09, OPEN-COM-35 = A.
+        'notification_sender_name',
+        'notification_reply_to',
     ];
 
     protected $casts = [

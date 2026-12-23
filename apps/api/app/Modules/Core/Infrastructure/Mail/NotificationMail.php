@@ -11,7 +11,8 @@ use Illuminate\Mail\Mailables\Headers;
 /**
  * REQ-CORE-007, `RN-COM-09`, `CA-COM-010`: correo genérico de un aviso. HTML y
  * texto plano, sin adjuntos; remitente de la plataforma con el nombre del centro
- * como nombre visible; sin `Reply-To` hasta `1.19a-2`. Avisar y enlazar.
+ * como nombre visible; `Reply-To` solo si el centro fija una dirección y, sin
+ * ella, el pie pide no responder. Avisar y enlazar.
  */
 class NotificationMail extends Mailable
 {
@@ -23,12 +24,14 @@ class NotificationMail extends Mailable
         public readonly string $body,
         public readonly ?string $url,
         public readonly string $opaqueRef,
+        public readonly ?string $replyToAddress = null,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
             from: new Address((string) config('mail.from.address'), $this->senderName),
+            replyTo: $this->replyToAddress === null ? [] : [new Address($this->replyToAddress)],
             subject: $this->subjectLine,
         );
     }
@@ -49,6 +52,7 @@ class NotificationMail extends Mailable
                 'body' => $this->body,
                 'url' => $this->url,
                 'senderName' => $this->senderName,
+                'footerKey' => $this->replyToAddress === null ? 'core.mail.notification.footer' : 'core.mail.notification.footer_reply',
             ],
         );
     }

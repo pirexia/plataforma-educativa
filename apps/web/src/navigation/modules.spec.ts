@@ -30,6 +30,9 @@ const EMPTY_PERMISSIONS_CLOSED_LIST = [
   'core-profile',
   // Desde 1.14-c (ADR-067 L2, aprobada el 2026-10-28): el muro de condiciones de uso, segunda ruta `bare`.
   'fam-unit-terms-wall',
+  // Desde 1.19a-2 (REQ-CORE-007, `REQ-COM` `funcional.md §8`, V-10): avisos propios y sus preferencias, por identidad.
+  'core-notifications',
+  'core-notification-preferences',
 ].sort()
 
 describe('registro de navegación ensamblado — CA-CORE-103', () => {
@@ -82,8 +85,8 @@ describe('lista cerrada de rutas con permissions vacío — CA-CORE-264 (RN-CORE
       .sort()
   }
 
-  it('CA-067-09 (L2): son exactamente ocho: las seis de CA-CORE-103 más core-profile y fam-unit-terms-wall', () => {
-    expect(EMPTY_PERMISSIONS_CLOSED_LIST).toHaveLength(8)
+  it('CA-067-09 (L2) y REQ-CORE-007: son exactamente diez: las seis de CA-CORE-103 más core-profile, fam-unit-terms-wall y las dos de avisos', () => {
+    expect(EMPTY_PERMISSIONS_CLOSED_LIST).toHaveLength(10)
     expect(EMPTY_PERMISSIONS_CLOSED_LIST).toContain('core-profile')
     expect(EMPTY_PERMISSIONS_CLOSED_LIST).toContain('fam-unit-terms-wall')
     expect(emptyPermissionRoutes(router.getRoutes())).toEqual(EMPTY_PERMISSIONS_CLOSED_LIST)
@@ -95,7 +98,7 @@ describe('lista cerrada de rutas con permissions vacío — CA-CORE-264 (RN-CORE
     expect(route?.meta.permissions).toEqual(['modulo.leer'])
   })
 
-  it('caso fijo: una novena ruta con [] haría fallar la comprobación', () => {
+  it('caso fijo: una undécima ruta con [] haría fallar la comprobación', () => {
     const withNinth = [
       ...router.getRoutes(),
       { name: 'novena-ruta', meta: { layout: 'app', permissions: [] as string[] } },
@@ -169,8 +172,8 @@ describe('CA-PERM-100 (RN-PERM-25, ADR-053 §2): rutas de 1.5b', () => {
     }
   })
 
-  it('la lista cerrada de rutas con [] (ocho desde 1.14-c, L2) no incluye ninguna de 1.5b', () => {
-    expect(EMPTY_PERMISSIONS_CLOSED_LIST).toHaveLength(8)
+  it('la lista cerrada de rutas con [] (diez desde 1.19a-2) no incluye ninguna de 1.5b', () => {
+    expect(EMPTY_PERMISSIONS_CLOSED_LIST).toHaveLength(10)
 
     for (const name of Object.keys(EXPECTED)) {
       expect(EMPTY_PERMISSIONS_CLOSED_LIST).not.toContain(name)

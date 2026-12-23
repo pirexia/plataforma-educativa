@@ -8,6 +8,6 @@
     @if ($url !== null)
         <p><a href="{{ $url }}">{{ __('core.mail.notification.cta') }}</a></p>
     @endif
-    <p>{{ __('core.mail.notification.footer', ['tenant' => $senderName]) }}</p>
+    <p>{{ __($footerKey, ['tenant' => $senderName]) }}</p>
 </body>
 </html>

@@ -238,6 +238,8 @@ Las faltas y retrasos son datos de menores, aunque no de categoría especial. To
 
 **Avisos (`1.19a-1`).** La plataforma guarda el aviso de cada destinatario y la traza de sus entregas (canal, estado, indicio enmascarado del correo, nunca la dirección completa). Un aviso no lleva datos de categoría especial. Retención de 12 meses; la purga automática no corre hasta desplegar el planificador (#453).
 
+**Avisos (`1.19a-2`).** Cada usuario guarda sus preferencias de canal por categoría. Cada centro guarda, si los configura, un nombre visible de remitente y una dirección de respuesta. Administración, Dirección y Secretaría consultan la traza de entregas con el nombre del destinatario y el destino enmascarado; cada consulta queda registrada en la auditoría, sin valores.
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:

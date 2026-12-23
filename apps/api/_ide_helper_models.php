@@ -3279,6 +3279,8 @@ namespace App\Modules\Core\Domain\Models{
  * @property int $session_timeout_minutes
  * @property array<array-key, mixed> $mfa_allowed_methods
  * @property int $mfa_grace_period_days
+ * @property string|null $notification_sender_name
+ * @property string|null $notification_reply_to
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TenantSetting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TenantSetting newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TenantSetting onlyTrashed()
@@ -4747,4 +4749,51 @@ namespace App\Modules\Inf\Domain\Models{
  */
 	#[\AllowDynamicProperties]
 	class IdeHelperInfantRatioRecord {}
+}
+
+namespace App\Modules\Core\Domain\Models{
+/**
+ * REQ-CORE-007, `REQ-COM` `datos.md §1.3`.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property int $user_id
+ * @property \App\Modules\Core\Domain\NotificationCategory $category
+ * @property \App\Modules\Core\Domain\NotificationChannel $channel
+ * @property bool $enabled
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationPreference newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationPreference newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationPreference query()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperNotificationPreference {}
+}
+
+namespace App\Modules\Core\Domain\Models{
+/**
+ * REQ-CORE-007, `REQ-COM` `datos.md §1.3`.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property \App\Modules\Core\Domain\NotificationCategory $category
+ * @property \App\Modules\Core\Domain\NotificationChannel $channel
+ * @property bool $enabled
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationTenantDefault newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationTenantDefault newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationTenantDefault query()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperNotificationTenantDefault {}
 }

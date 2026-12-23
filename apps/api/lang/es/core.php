@@ -11,6 +11,7 @@ return [
             'greeting' => 'Hola, :name.',
             'cta' => 'Abrir en la plataforma',
             'footer' => 'Aviso automático de :tenant. No respondas a este correo.',
+            'footer_reply' => 'Aviso automático de :tenant. Si respondes a este correo, la respuesta llegará al centro.',
         ],
 
         'invitation' => [
@@ -20,6 +21,13 @@ return [
             'cta' => 'Activar mi cuenta',
             'expires' => 'Este enlace caduca en :days días. Si no lo esperabas, puedes ignorar este mensaje.',
         ],
+    ],
+
+    'notification' => [
+        'category_not_optional' => 'Esta categoría de avisos no se puede cambiar.',
+        'channel_unknown' => 'Este canal de aviso no existe.',
+        'sender_name_invalid' => 'El nombre del remitente no es válido: sin saltos de línea, direcciones de correo ni direcciones web.',
+        'reply_to_invalid' => 'La dirección de respuesta no es una dirección de correo válida.',
     ],
 
     'errors' => [
@@ -120,6 +128,8 @@ return [
             'auditoria' => 'Auditoría',
             'rol_datos_especiales' => 'Datos de categoría especial de un rol',
             'permiso_efectivo' => 'Permisos efectivos',
+            'configuracion_avisos' => 'Configuración de avisos',
+            'entrega_aviso' => 'Entregas de avisos',
         ],
     ],
 

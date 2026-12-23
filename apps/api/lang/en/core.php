@@ -8,6 +8,7 @@ return [
             'greeting' => 'Hello, :name.',
             'cta' => 'Open in the platform',
             'footer' => 'Automatic notice from :tenant. Please do not reply to this email.',
+            'footer_reply' => 'Automatic notice from :tenant. If you reply to this email, your reply will reach the school.',
         ],
 
         'invitation' => [
@@ -17,6 +18,13 @@ return [
             'cta' => 'Activate my account',
             'expires' => 'This link expires in :days days. If you were not expecting this, you can ignore it.',
         ],
+    ],
+
+    'notification' => [
+        'category_not_optional' => 'This notification category cannot be changed.',
+        'channel_unknown' => 'This notification channel does not exist.',
+        'sender_name_invalid' => 'The sender name is not valid: no line breaks, email addresses or web addresses.',
+        'reply_to_invalid' => 'The reply address is not a valid email address.',
     ],
 
     'errors' => [
@@ -110,6 +118,8 @@ return [
             'auditoria' => 'Audit',
             'rol_datos_especiales' => 'Special-category data of a role',
             'permiso_efectivo' => 'Effective permissions',
+            'configuracion_avisos' => 'Notification settings',
+            'entrega_aviso' => 'Notification deliveries',
         ],
     ],
 

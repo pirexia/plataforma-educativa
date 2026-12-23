@@ -5,13 +5,13 @@ use App\Support\Authorization\Scope;
 use Illuminate\Support\Facades\DB;
 
 // permisos.md §2, §9: tras `platform:sync-registry`, `permissions`
-// contiene exactamente los 25 códigos declarados por CoreServiceProvider
-// (20 de 1.1 + rol.actualizar de 1.3 + los cuatro de REQ-PERM/permisos.md
+// contiene exactamente los 28 códigos declarados por CoreServiceProvider
+// (20 de 1.1 + tres de 1.19a-2 + rol.actualizar de 1.3 + los cuatro de REQ-PERM/permisos.md
 // §2: rol.crear, rol.eliminar, rol_datos_especiales.actualizar,
 // permiso_efectivo.leer), con module_code = 'core', ninguno marcado
 // retired_at.
 
-test('platform:sync-registry materializa exactamente los 25 permisos de permisos.md §2 para el módulo core', function (): void {
+test('platform:sync-registry materializa exactamente los 28 permisos de permisos.md §2 para el módulo core', function (): void {
     $this->artisan('platform:sync-registry')->run();
 
     $codes = Permission::query()->where('module_code', 'core')->pluck('code')->sort()->values()->all();
@@ -20,6 +20,8 @@ test('platform:sync-registry materializa exactamente los 25 permisos de permisos
         'asignacion_rol.crear', 'asignacion_rol.eliminar', 'asignacion_rol.leer',
         'auditoria.exportar', 'auditoria.leer',
         'configuracion.actualizar', 'configuracion.leer',
+        'configuracion_avisos.actualizar', 'configuracion_avisos.leer',
+        'entrega_aviso.leer',
         'invitacion.crear', 'invitacion.eliminar', 'invitacion.leer',
         'modulo.actualizar', 'modulo.leer',
         'permiso.leer', 'permiso_efectivo.leer',

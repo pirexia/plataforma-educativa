@@ -447,6 +447,20 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     ];
 
     /**
+     * REQ-COM/permisos.md §3 (1.19a-2): permisos del motor de avisos, todos de ámbito
+     * `todos`. `docente` y `tutor_legal` no reciben ninguno (las bandejas propias son
+     * autoservicio, `OPEN-COM-04`). La lee también `GrantNotificationPermissionsCommand`
+     * (centros ya existentes), una sola lista por los dos caminos.
+     *
+     * @var array<string, list<string>>
+     */
+    public const NOTIFICATION_PERMISSION_GRANTS = [
+        'administrador_centro' => ['configuracion_avisos.leer', 'configuracion_avisos.actualizar', 'entrega_aviso.leer'],
+        'direccion' => ['configuracion_avisos.leer', 'configuracion_avisos.actualizar', 'entrega_aviso.leer'],
+        'secretaria' => ['entrega_aviso.leer'],
+    ];
+
+    /**
      * ADR-048 §4.5: columnas "operativas" de `tenant_settings` que
      * `provisionFromTemplate()` copia del origen. Nunca identidad fiscal
      * ni marca (funcional.md §5.6.2): esta lista vive aquí porque
@@ -686,6 +700,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             self::ASISTENCIA_PERMISSION_GRANTS,
             self::CALIF_PERMISSION_GRANTS,
             self::INF_PERMISSION_GRANTS,
+            self::NOTIFICATION_PERMISSION_GRANTS,
         );
 
         foreach ($grants as $roleCode => $permissionCodes) {

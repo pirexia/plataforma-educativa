@@ -72,6 +72,10 @@ Si la pantalla no está disponible, el centro tiene un **procedimiento de contin
 - No entregues a quien no figura en la lista, aunque lo conozcas o te lo pidan por teléfono.
 - No compartas tu sesión: cada consulta y cada registro queda a nombre de tu usuario.
 
+## Avisos
+
+La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
+
 ## Pendiente de este manual
 
 - Capturas de pantalla del centro `demo` (no se han podido generar al redactarlo).

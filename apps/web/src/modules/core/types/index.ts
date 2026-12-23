@@ -375,3 +375,72 @@ export interface UserImport {
 }
 
 export type BrandingAssetKind = 'logo' | 'favicon' | 'login-background'
+
+// REQ-CORE-007 (1.19a), `REQ-COM` `api.md §1.1.1`: avisos.
+
+export interface AppNotification {
+  public_id: PublicId
+  type: string
+  category: NotificationCategory
+  /** Compuestos por el servidor en el idioma de la petición (`RN-COM-07`): texto plano. */
+  title: string
+  body: string
+  link: string | null
+  read_at: string | null
+  created_at: string
+}
+
+export type NotificationCategory =
+  | 'seguridad_cuenta'
+  | 'urgente'
+  | 'obligacion_contractual_legal'
+  | 'servicio_educativo'
+  | 'administracion_plataforma'
+  | 'informativa_comercial'
+
+export type NotificationChannel = 'email' | 'push'
+
+export interface NotificationCell {
+  category: NotificationCategory
+  channel: NotificationChannel
+  enabled: boolean
+}
+
+export interface NotificationPreference extends NotificationCell {
+  optional: boolean
+  source: 'usuario' | 'centro' | 'producto'
+}
+
+export interface NotificationDefault extends NotificationCell {
+  source: 'centro' | 'producto'
+}
+
+export interface NotificationSettings {
+  sender_name: string | null
+  reply_to: string | null
+  default_sender_name: string
+  defaults: NotificationDefault[]
+}
+
+export interface NotificationSettingsPayload {
+  sender_name?: string | null
+  reply_to?: string | null
+  defaults?: NotificationCell[]
+}
+
+export interface NotificationDelivery {
+  public_id: PublicId
+  type: string | null
+  channel: string
+  status: string
+  skip_reason: string | null
+  failure_reason: string | null
+  attempts: number
+  recipient: { public_id: PublicId; display_name: string } | null
+  destination_hint: string | null
+  created_at: string
+  queued_at: string | null
+  sent_at: string | null
+  delivered_at: string | null
+  failed_at: string | null
+}
