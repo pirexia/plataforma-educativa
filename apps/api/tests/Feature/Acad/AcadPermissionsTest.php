@@ -244,7 +244,7 @@ function ACAD_CONFIG_PERMISSION_CODES_SORTED(): array
 function acadRevokeAll(object $tenant): void
 {
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'estructura_academica.%')->orWhere('permission_code', 'like', 'configuracion_academica.%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'estructura_academica.%')->orWhere('permission_code', 'like', 'configuracion_academica.%'))->get()->each->forceDelete();
     });
 }
 

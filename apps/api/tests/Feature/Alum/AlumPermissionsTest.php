@@ -44,7 +44,7 @@ function alumGrantsOf(string $roleCode): array
 function alumRevokeAll(object $tenant): void
 {
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'alumno.%')->orWhere('permission_code', 'like', 'matricula.%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'alumno.%')->orWhere('permission_code', 'like', 'matricula.%'))->get()->each->forceDelete();
     });
 }
 

@@ -184,3 +184,17 @@ test('CA-CALIF-007 RN-CALIF-03: una escala de otro curso académico es parent_no
 
     expect(Scales::errorCode($response, 'grading_scale'))->toBe('calif.validation.parent_not_found');
 });
+
+test('#977 RN-CALIF-38: el alta de una asignación bloquea la asignatura para que no se borre a la vez', function (): void {
+    $s = Calif::config('calif-api-977');
+    $locks = [];
+    DB::listen(function ($query) use (&$locks): void {
+        if (str_contains($query->sql, 'from "subjects"') && str_contains($query->sql, 'for share')) {
+            $locks[] = $query->sql;
+        }
+    });
+
+    Calif::send($s, 'POST', '/grading-scale-assignments', Calif::assignmentBody($s, ['subject' => $s['api']['subject']]))->assertCreated();
+
+    expect($locks)->not->toBeEmpty();
+});

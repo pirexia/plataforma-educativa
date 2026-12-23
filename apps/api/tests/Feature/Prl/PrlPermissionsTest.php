@@ -113,7 +113,7 @@ test('operacion.md §12.4 permisos.md §8.4: fam_unit:grant-permissions concede 
     $prlFilter = fn ($q) => $q->where('permission_code', 'like', 'entrega_menor.%')->orWhere('permission_code', 'like', 'alerta_entrega.%');
     $count = fn (): int => app(TenantContext::class)->runFor($tenant->id, fn (): int => PermissionRole::query()->where($prlFilter)->count());
 
-    app(TenantContext::class)->runFor($tenant->id, fn () => PermissionRole::query()->where($prlFilter)->get()->each->delete());
+    app(TenantContext::class)->runFor($tenant->id, fn () => PermissionRole::query()->where($prlFilter)->get()->each->forceDelete());
     expect($count())->toBe(0);
 
     // 5 (administrador) + 2 (secretaría) + 4 (dirección) + 4 (conserjería).

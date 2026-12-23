@@ -43,7 +43,7 @@ Errores comunes: `401`; `403` sin permiso; `403 urn:pge:error:module-disabled`; 
 
 ### `DELETE /students/{public_id}` · `POST /students/{public_id}/restore`
 - **Permiso**: `alumno.eliminar` · `todos`
-- **Errores**: `409 alum.conflict.has_active_enrollments` (`RN-ALUM-05`, desde `1.15-b`; en `1.15-a` la baja siempre cabe); `409 alum.conflict.cannot_restore` (`RN-ALUM-06`: la persona ya no existe o tiene otra faceta de alumno viva); `404` si el alumno no existe (o, en la restauración, no está dado de baja).
+- **Errores**: `409 alum.conflict.has_active_enrollments` (`RN-ALUM-05`, desde `1.15-b`, también con una baja de matrícula fechada a futuro; en `1.15-a` la baja siempre cabe); `409 alum.conflict.cannot_restore` (`RN-ALUM-06`: la persona ya no existe o tiene otra faceta de alumno viva); `404` si el alumno no existe (o, en la restauración, no está dado de baja).
 - **Respuesta**: `204` / `200` (la ficha). La baja no borra la persona ni su pertenencia a la unidad.
 
 ## 2. Matrícula (`1.15-b`)
