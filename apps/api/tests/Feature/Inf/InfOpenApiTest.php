@@ -86,5 +86,5 @@ test('REQ-INF-001 api.md §1: toda referencia $ref de inf.yaml resuelve, cada op
         }
     }
 
-    expect($ids)->toHaveCount(14)->and(array_unique($ids))->toHaveCount(14);
+    expect($ids)->toHaveCount(24)->and(array_unique($ids))->toHaveCount(24);
 });

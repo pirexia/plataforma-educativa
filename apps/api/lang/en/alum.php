@@ -55,7 +55,7 @@ return [
         'has_dependents' => 'The operation on the enrolment cannot be completed: it has dependent data (:dependents).',
         'cannot_restore' => 'This student cannot be restored: the person no longer exists or already has another student record.',
         'already_withdrawn' => 'The enrolment has already been withdrawn.',
-        'has_active_enrollments' => 'A student with active enrolments cannot be deactivated.',
+        'has_active_enrollments' => 'A student with active enrolments, or a withdrawal dated in the future, cannot be deactivated.',
         'request_closed' => 'The request has already been resolved and cannot be changed.',
         'enrollment_changed' => 'The enrolment has changed since the request was made: it is no longer active or no longer in the original group.',
     ],
@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'grades',
         'attendance_marks' => 'attendance marks',
+        'infant_ratio_exception' => 'infant ratio exception',
     ],
 ];

@@ -26,6 +26,7 @@ return [
         'reason_invalid' => 'The reason must be text between 1 and 500 characters.',
         'subject_not_in_group' => 'The group does not take this subject.',
         'enrollment_not_in_group' => 'The enrolment is not active in this group.',
+        'unknown_field' => 'Field not allowed.',
         'duplicate_enrollment' => 'The enrolment appears more than once.',
         'grades_required' => 'Send the list of grades.',
         'too_many_items' => 'No more than :max items are allowed at once.',

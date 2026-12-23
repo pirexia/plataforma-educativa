@@ -68,7 +68,7 @@ test('CA-CALIF-025: calif:grant-permissions repone la siembra, es idempotente y 
 
     $seeded = $count();
     $custom = $run(fn (): int => (int) Role::forceCreate(['tenant_id' => $tenant->id, 'code' => 'rol_propio', 'name' => 'Rol propio', 'is_system' => false])->id);
-    $run(fn () => PermissionRole::query()->whereIn('permission_code', CALIF_CODES)->get()->each->delete());
+    $run(fn () => PermissionRole::query()->whereIn('permission_code', CALIF_CODES)->get()->each->forceDelete());
 
     test()->artisan('calif:grant-permissions')->assertSuccessful();
     test()->artisan('calif:grant-permissions')->assertSuccessful();
@@ -82,7 +82,7 @@ test('issue #387: calif:grant-permissions no concede nada y falla si algún perm
     test()->artisan('platform:sync-registry')->assertSuccessful();
     [$tenant] = provisionCoreTenant('calif-cmd-ret');
     $run = fn (Closure $fn): mixed => app(TenantContext::class)->runFor($tenant->id, $fn);
-    $run(fn () => PermissionRole::query()->whereIn('permission_code', CALIF_CODES)->get()->each->delete());
+    $run(fn () => PermissionRole::query()->whereIn('permission_code', CALIF_CODES)->get()->each->forceDelete());
     $owner = DB::connection('pgsql_owner');
     $owner->table('permissions')->where('code', 'calificacion.leer')->update(['retired_at' => now()]);
 

@@ -12,7 +12,7 @@ afterEach(function (): void {
     DB::connection('pgsql_platform')->table('tenants')->delete();
 });
 
-const INF_CODES = ['ciclo_infantil.actualizar', 'ciclo_infantil.leer'];
+const INF_CODES = ['ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'ciclo_infantil.leer'];
 
 /** @return list<string> `código:ámbito` de `inf` de un rol del centro en curso */
 function infGrantsOf(string $roleCode): array
@@ -23,13 +23,13 @@ function infGrantsOf(string $roleCode): array
         ->map(static fn (PermissionRole $p): string => "{$p->permission_code}:{$p->scope}")->sort()->values()->all();
 }
 
-/** La siembra exacta de `permisos.md §4` para `1.18-a1`: `docente` y `tutor_grupo`, nada (CA-INF-073). */
+/** La siembra exacta de `permisos.md §4` para `1.18-a1` y `-a2`: `docente` y `tutor_grupo`, nada (CA-INF-073). */
 function expectInfSeed(): void
 {
-    $both = ['ciclo_infantil.actualizar:todos', 'ciclo_infantil.leer:todos'];
+    $all = ['ciclo_infantil.actualizar:todos', 'ciclo_infantil.aprobar:todos', 'ciclo_infantil.leer:todos'];
 
-    expect(infGrantsOf('administrador_centro'))->toBe($both)
-        ->and(infGrantsOf('direccion'))->toBe($both)
+    expect(infGrantsOf('administrador_centro'))->toBe($all)
+        ->and(infGrantsOf('direccion'))->toBe($all)
         ->and(infGrantsOf('secretaria'))->toBe(['ciclo_infantil.leer:todos']);
 
     foreach (Role::where('is_system', true)->whereNotIn('code', ['administrador_centro', 'direccion', 'secretaria'])->pluck('code') as $code) {
@@ -44,7 +44,7 @@ test('CA-INF-001: tras platform:sync-registry existen el módulo inf y sus permi
 
     expect(DB::table('modules')->where('code', 'inf')->exists())->toBeTrue()
         ->and($rows->pluck('code')->all())->toBe(INF_CODES)
-        ->and($rows->pluck('applicable_scopes')->all())->toBe([['todos'], ['todos']])
+        ->and($rows->pluck('applicable_scopes')->all())->toBe([['todos'], ['todos'], ['todos']])
         ->and($rows->contains(fn (Permission $p): bool => $p->is_special_category))->toBeFalse();
 });
 
@@ -62,7 +62,7 @@ test('REQ-INF-001 permisos.md §4: inf:grant-permissions repone la siembra, es i
 
     $seeded = $count();
     $custom = $run(fn (): int => (int) Role::forceCreate(['tenant_id' => $tenant->id, 'code' => 'rol_propio', 'name' => 'Rol propio', 'is_system' => false])->id);
-    $run(fn () => PermissionRole::query()->whereIn('permission_code', INF_CODES)->get()->each->delete());
+    $run(fn () => PermissionRole::query()->whereIn('permission_code', INF_CODES)->get()->each->forceDelete());
 
     test()->artisan('inf:grant-permissions')->assertSuccessful();
     test()->artisan('inf:grant-permissions')->assertSuccessful();
@@ -87,4 +87,18 @@ test('issue #387: inf:grant-permissions no concede nada y falla si algún permis
     } finally {
         $owner->table('permissions')->where('code', 'ciclo_infantil.leer')->update(['retired_at' => null]);
     }
+});
+
+test('#980 REQ-INF-001 INV-002: inf:grant-permissions no repone una concesión que el centro revocó', function (): void {
+    test()->artisan('platform:sync-registry')->assertSuccessful();
+    [$tenant] = provisionCoreTenant('inf-cmd-980');
+    $run = fn (Closure $fn): mixed => app(TenantContext::class)->runFor($tenant->id, $fn);
+    $count = fn (): int => $run(fn (): int => PermissionRole::query()->whereIn('permission_code', INF_CODES)->count());
+
+    $seeded = $count();
+    $run(fn () => PermissionRole::query()->whereIn('permission_code', INF_CODES)->firstOrFail()->delete());
+
+    test()->artisan('inf:grant-permissions')->assertSuccessful();
+
+    expect($count())->toBe($seeded - 1);
 });

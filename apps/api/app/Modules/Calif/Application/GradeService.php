@@ -392,6 +392,12 @@ final class GradeService
 
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
+
+            // Issue #978: omitir `value`, `scale_value` y `comment` borra la nota; una clave mal escrita no puede pasar por omisión.
+            foreach (array_diff(array_keys($item), ['enrollment', 'value', 'scale_value', 'comment']) as $unknown) {
+                $add("grades.{$n}.{$unknown}", 'calif.validation.unknown_field');
+            }
+
             $publicId = $item['enrollment'] ?? null;
             $entry = is_string($publicId) ? ($roster[$publicId] ?? null) : null;
 

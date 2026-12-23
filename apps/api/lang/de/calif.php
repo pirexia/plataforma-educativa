@@ -26,6 +26,7 @@ return [
         'reason_invalid' => 'Der Grund muss ein Text mit 1 bis 500 Zeichen sein.',
         'subject_not_in_group' => 'Die Gruppe belegt dieses Fach nicht.',
         'enrollment_not_in_group' => 'Die Einschreibung ist in dieser Gruppe nicht aktiv.',
+        'unknown_field' => 'Feld nicht zulässig.',
         'duplicate_enrollment' => 'Die Einschreibung ist mehrfach angegeben.',
         'grades_required' => 'Geben Sie die Liste der Noten an.',
         'too_many_items' => 'Es sind höchstens :max Einträge gleichzeitig zulässig.',

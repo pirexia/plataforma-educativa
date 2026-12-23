@@ -11,6 +11,7 @@ use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\Models\Student;
 use App\Modules\Core\Domain\PersonDirectory;
+use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Curso\Domain\AcademicYearContext;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\Curso\Domain\AcademicYearReadAccess;
@@ -66,6 +67,7 @@ final class EnrollmentService
         private readonly PersonDirectory $people,
         private readonly AcademicYearContext $yearContext,
         private readonly EnrollmentVetoes $vetoes,
+        private readonly EnrollmentPlacements $placements,
     ) {}
 
     /** Detalle sin acotar por ámbito (escrituras, que exigen ámbito `todos`): `404` si no existe o es de otro centro. */
@@ -361,8 +363,11 @@ final class EnrollmentService
             $groupId = $this->resolveGroup($groupPublicId, $course->id, $actor);
         }
 
+        // §13.2.2 punto 2: un `23505` o `23503` de una contribución posterior a guardar no es un error del alta.
+        $saved = false;
+
         try {
-            return DB::transaction(function () use ($year, $course, $groupId, $studentPublicId, $enrolledOn): Enrollment {
+            return DB::transaction(function () use ($year, $course, $groupId, $studentPublicId, $enrolledOn, &$saved): Enrollment {
                 $locked = $this->lockedYear($year->id);
 
                 if ($locked->isReadOnly()) {
@@ -389,10 +394,16 @@ final class EnrollmentService
                     'enrolled_on' => $enrolledOn,
                 ]);
                 $enrollment->save();
+                $saved = true;
+                $this->placements->placed($enrollment, null);
 
                 return $enrollment;
             });
         } catch (QueryException $e) {
+            if ($saved) {
+                throw $e;
+            }
+
             // `RN-ALUM-21`: índice único parcial (carrera entre dos altas); FK compuestas de curso y grupo (`RN-ALUM-20`)
             // si la estructura cambió entre la lectura y la escritura.
             $state = $e->errorInfo[0] ?? null;
@@ -460,12 +471,18 @@ final class EnrollmentService
                 $enrollment->setAttribute('enrolled_on', $enrolledOn);
             }
 
-            if ($hasGroup && $enrollment->group_id === null && $newGroupId !== null) {
+            $placing = $hasGroup && $enrollment->group_id === null && $newGroupId !== null;
+
+            if ($placing) {
                 $this->vetoes->assertAllowed(new EnrollmentVetoContext(EnrollmentVetoCase::GroupChange, (int) $enrollment->id, (int) $enrollment->student_id, (int) $enrollment->academic_year_id, (int) $enrollment->course_id, null, $newGroupId));
                 $enrollment->group_id = $newGroupId;
             }
 
             $enrollment->save();
+
+            if ($placing) {
+                $this->placements->placed($enrollment, null);
+            }
 
             return $enrollment;
         });
@@ -577,6 +594,7 @@ final class EnrollmentService
 
         $locked->group_id = $toGroupId;
         $locked->save();
+        $this->placements->placed($locked, $fromGroupId);
     }
 
     /**
@@ -606,7 +624,15 @@ final class EnrollmentService
     /** `RN-ALUM-05`: ¿tiene el alumno alguna matrícula `activa` viva? */
     public function hasActiveEnrollments(int $studentId): bool
     {
-        return Enrollment::query()->where('student_id', $studentId)->where('status', 'activa')->exists();
+        // Issue #979: una baja fechada a futuro sigue activa hasta ese día y ocupa plaza (`CA-INF-018`).
+        $today = CarbonImmutable::now(app(TenantSettingsReader::class)->timezone())->toDateString();
+
+        return Enrollment::query()
+            ->where('student_id', $studentId)
+            ->where(static fn ($query) => $query
+                ->where('status', 'activa')
+                ->orWhere(static fn ($withdrawn) => $withdrawn->where('status', 'baja')->whereDate('withdrawn_on', '>', $today)))
+            ->exists();
     }
 
     /**
@@ -691,14 +717,17 @@ final class EnrollmentService
 
     /**
      * REQ-INF (1.18-a1): sostiene `EnrollmentRoster::occupancyOfGroup()`. Matrículas vivas del grupo que ocupan plaza
-     * en `$day`: `activa`, o `baja` con `withdrawn_on` posterior. Sin ámbito de actor.
+     * en `$day`: `activa`, o `baja` con `withdrawn_on` posterior. Con `$startedOnly`, solo las de `enrolled_on` no posterior
+     * a `$day` (1.18-a2). Sin ámbito de actor.
      *
      * @return Collection<int, Enrollment>
      */
-    public function occupyingGroup(int $groupId, string $day): Collection
+    public function occupyingGroup(int $groupId, string $day, bool $startedOnly = false): Collection
     {
         return Enrollment::query()
             ->where('group_id', $groupId)
+            ->when($startedOnly, static fn ($query) => $query->whereDate('enrolled_on', '<=', $day))
+            ->orderBy('id')
             ->where(static fn ($query) => $query
                 ->where('status', 'activa')
                 ->orWhere(static fn ($withdrawn) => $withdrawn->where('status', 'baja')->whereDate('withdrawn_on', '>', $day)))

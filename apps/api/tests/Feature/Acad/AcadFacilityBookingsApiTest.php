@@ -452,7 +452,7 @@ test('CA-ACAD-133 operacion.md §3: acad:grant-structure-permissions concede res
     [$tenant] = provisionCoreTenant('bk-133b');
 
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where('permission_code', 'like', 'reservas.%')->get()->each->delete();
+        PermissionRole::query()->where('permission_code', 'like', 'reservas.%')->get()->each->forceDelete();
     });
 
     test()->artisan('acad:grant-structure-permissions')->assertSuccessful();

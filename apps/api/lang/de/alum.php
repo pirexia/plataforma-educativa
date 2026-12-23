@@ -55,7 +55,7 @@ return [
         'has_dependents' => 'Der Vorgang an der Einschreibung kann nicht abgeschlossen werden: Es bestehen abhängige Daten (:dependents).',
         'cannot_restore' => 'Dieser Schüler kann nicht wiederhergestellt werden: Die Person existiert nicht mehr oder hat bereits eine andere Schülerakte.',
         'already_withdrawn' => 'Die Einschreibung ist bereits abgemeldet.',
-        'has_active_enrollments' => 'Ein Schüler mit aktiven Einschreibungen kann nicht abgemeldet werden.',
+        'has_active_enrollments' => 'Ein Schüler mit aktiven Einschreibungen oder einer erst künftig wirksamen Abmeldung kann nicht abgemeldet werden.',
         'request_closed' => 'Der Antrag ist bereits entschieden und kann nicht mehr geändert werden.',
         'enrollment_changed' => 'Die Einschreibung hat sich seit dem Antrag geändert: Sie ist nicht mehr aktiv oder nicht mehr in der Ausgangsgruppe.',
     ],
@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'Noten',
         'attendance_marks' => 'Anwesenheitsmarkierungen',
+        'infant_ratio_exception' => 'Ausnahme vom Betreuungsschlüssel im Kleinkindbereich',
     ],
 ];

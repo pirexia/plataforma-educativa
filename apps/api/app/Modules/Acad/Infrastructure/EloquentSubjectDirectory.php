@@ -7,6 +7,8 @@ use App\Modules\Acad\Domain\Models\Subject;
 use App\Modules\Acad\Domain\SubjectDirectory;
 use App\Modules\Acad\Domain\SubjectSummary;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 /**
  * INV-001: la consulta pasa por `TenantScope` y por el borrado lógico. Memoiza por petición y centro (registrado con
@@ -24,6 +26,22 @@ final class EloquentSubjectDirectory implements SubjectDirectory
         $id = Subject::query()->where('public_id', $publicId)->value('id');
 
         return $id === null ? null : ($this->findManyById([(int) $id])[(int) $id] ?? null);
+    }
+
+    public function lockAliveForShare(int $id): ?SubjectSummary
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('lockAliveForShare() exige una transacción abierta.');
+        }
+
+        if (Subject::query()->whereKey($id)->sharedLock()->value('id') === null) {
+            return null;
+        }
+
+        // Sin la memoria de la petición: lo leído antes del bloqueo pudo cambiar.
+        unset($this->byId[$this->tenantContext->tenantId()][$id]);
+
+        return $this->findManyById([$id])[$id] ?? null;
     }
 
     public function findManyById(array $ids): array

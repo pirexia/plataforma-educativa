@@ -38,6 +38,8 @@ caso 1 'compose fuera de infra'    apps/web/docker-compose.yml "    image: redis
 caso 1 'imagen ajena plataforma-*' compose.yaml "    image: plataforma-x:latest"
 caso 1 'digest truncado'           infra/quadlet/redis.container "Image=redis:8@sha256:abc"
 caso 0 'Quadlet propio y plantilla' infra/quadlet/a.container "Image=ghcr.io/pirexia/plataforma-api:__TAG__\nImage=__TRAEFIK_IMAGE__\nImage=redis@$dg"
+caso 0 'Quadlet propio: imagen pdf'  infra/quadlet/pdf.container "Image=ghcr.io/pirexia/plataforma-pdf:__TAG__\nImage=redis@$dg"
+caso 1 'Containerfile pdf sin digest' infra/containers/pdf/Containerfile "FROM docker.io/library/python:3.13-slim-trixie AS prod"
 caso 1 'Traefik del instalador'    infra/install-lib.sh 'TRAEFIK_IMAGE="docker.io/library/traefik:v3"'
 caso 1 'raíz sin referencias'      nada.txt "vacío"
 

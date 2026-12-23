@@ -26,6 +26,7 @@ return [
         'reason_invalid' => 'El motivo debe ser texto de entre 1 y 500 caracteres.',
         'subject_not_in_group' => 'El grupo no cursa esta asignatura.',
         'enrollment_not_in_group' => 'La matrícula no está activa en este grupo.',
+        'unknown_field' => 'Campo no admitido.',
         'duplicate_enrollment' => 'La matrícula aparece más de una vez.',
         'grades_required' => 'Indica la lista de calificaciones.',
         'too_many_items' => 'No se admiten más de :max elementos a la vez.',

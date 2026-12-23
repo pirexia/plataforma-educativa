@@ -2,7 +2,9 @@
 
 namespace Tests\Support;
 
+use App\Modules\Backoffice\Application\AdminActionLogRecorder;
 use App\Modules\Backoffice\Application\PlatformMfaEnrollmentService;
+use App\Modules\Backoffice\Domain\AdminActionLogAction;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
@@ -12,6 +14,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdminRole;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Modules\Backoffice\Domain\PlatformRole;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -20,7 +23,7 @@ use RuntimeException;
 
 /**
  * `REQ-BO-007`, `interfaz.md §5.1`, `OPEN-BO-UI-04` A: semilla de plataforma **solo** para desarrollo y E2E. Sin ella no hay
- * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea dos superadministradores, uno de cada rol
+ * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea superadministradores (uno de ellos dado de alta por otro, `RN-BO-112`), uno de cada rol
  * restante, dos sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
  * generan en cada ejecución (nada en Git) y se devuelven a quien la llama. Es repetible: restablece las cuentas que ya existan.
  *
@@ -34,10 +37,15 @@ final class E2ePlatformSeed
     /** Loopback y redes privadas: el origen que ve la API en desarrollo (host, red de compose o Podman). */
     public const DEFAULT_CIDRS = ['127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
 
+    /** Cola que ningún worker consume: el reintento deja el trabajo en `jobs` y no vuelve a fallar (E2E determinista). */
+    public const FAILED_JOB_QUEUE = 'e2e-bo-sin-worker';
+
     /** clave => [correo, rol, con segundo factor, con contraseña] */
     public const ACCOUNTS = [
         'superadmin' => ['e2e-bo-superadmin@example.com', PlatformRole::Superadministrador, true, true],
         'superadmin2' => ['e2e-bo-superadmin2@example.com', PlatformRole::Superadministrador, true, true],
+        // Issue #971: dada de alta por `superadmin`, así que no puede aprobar sus solicitudes (RN-BO-112).
+        'derivado' => ['e2e-bo-derivado@example.com', PlatformRole::Superadministrador, true, true],
         'soporte' => ['e2e-bo-soporte@example.com', PlatformRole::Soporte, true, true],
         'operaciones' => ['e2e-bo-operaciones@example.com', PlatformRole::Operaciones, true, true],
         'comercial' => ['e2e-bo-comercial@example.com', PlatformRole::Comercial, true, true],
@@ -151,6 +159,15 @@ final class E2ePlatformSeed
                 ];
             }
 
+            // RN-BO-112: el vínculo que deja el alta por la API, con `superadmin` como autor.
+            Auth::guard('platform')->setUser(PlatformAdmin::query()->where('email', self::ACCOUNTS['superadmin'][0])->firstOrFail());
+            app(AdminActionLogRecorder::class)->record(
+                action: AdminActionLogAction::AdminCreado,
+                subjectPublicId: PlatformAdmin::query()->where('email', self::ACCOUNTS['derivado'][0])->firstOrFail()->public_id,
+                reason: 'alta sintética de E2E',
+            );
+            Auth::guard('platform')->forgetUser();
+
             foreach ($cidrs as $cidr) {
                 $exists = PlatformIpAllowlistEntry::query()
                     ->where('description', self::ALLOWLIST_DESCRIPTION)
@@ -175,6 +192,46 @@ final class E2ePlatformSeed
     }
 
     /**
+     * `CA-BOUI-035`: trabajo fallido sintético de un centro dado de alta por los E2E (no hay vía por API). Solo admite slugs
+     * `e2e-bo-…`. `payload.tenant_id` es el identificador interno (`ADR-033 §8`). Devuelve su `uuid`.
+     */
+    public static function insertFailedJob(string $slug): string
+    {
+        self::guard();
+
+        if (! str_starts_with($slug, 'e2e-bo-')) {
+            throw new RuntimeException("Semilla de plataforma rechazada: «{$slug}» no es un centro de los E2E.");
+        }
+
+        $tenantId = DB::connection('pgsql_platform')->table('tenants')->where('slug', $slug)->whereNull('deleted_at')->value('id');
+
+        if ($tenantId === null) {
+            throw new RuntimeException("Semilla de plataforma: no existe el centro «{$slug}».");
+        }
+
+        $uuid = (string) Str::uuid();
+        $name = 'App\\E2e\\TrabajoSintetico';
+
+        DB::connection('pgsql_platform')->table('failed_jobs')->insert([
+            'uuid' => $uuid,
+            'connection' => 'database',
+            'queue' => self::FAILED_JOB_QUEUE,
+            'payload' => json_encode([
+                'uuid' => $uuid,
+                'displayName' => $name,
+                'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+                'maxTries' => 1,
+                'data' => ['commandName' => $name, 'command' => 'sintetico'],
+                'tenant_id' => (int) $tenantId,
+            ], JSON_THROW_ON_ERROR),
+            'exception' => "RuntimeException: Fallo sintético de E2E in /dev/null:1\nStack trace:\n#0 {main}",
+            'failed_at' => now(),
+        ]);
+
+        return $uuid;
+    }
+
+    /**
      * Borrado lógico de las cuentas (`admin_action_logs` las referencia y es de solo anexar) y retirada de la lista blanca propia.
      */
     public static function teardown(): void
@@ -191,6 +248,10 @@ final class E2ePlatformSeed
             DB::connection('pgsql_platform')->table('tenants')->where('slug', 'like', 'e2e-bo-%')->whereNull('deleted_at')
                 ->update(['deleted_at' => now()]);
             PlatformIpAllowlistEntry::query()->where('description', self::ALLOWLIST_DESCRIPTION)->delete();
+
+            foreach (['jobs', 'failed_jobs'] as $table) {
+                DB::connection('pgsql_platform')->table($table)->where('queue', self::FAILED_JOB_QUEUE)->delete();
+            }
         });
     }
 }

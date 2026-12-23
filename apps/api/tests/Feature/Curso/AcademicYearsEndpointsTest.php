@@ -529,7 +529,7 @@ test('CA-CURSO-064 OPEN-CURSO-14: el comando curso:grant-year-permissions conced
 
     // Un centro «anterior al despliegue»: se retiran las concesiones de curso.
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->get()->each->forceDelete();
     });
 
     $count = fn (): int => app(TenantContext::class)->runFor($tenant->id, fn () => PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->count());
@@ -562,7 +562,7 @@ test('CA-CURSO-064 #385: el comando curso:grant-year-permissions se niega con un
     Artisan::registerCommand($unsynced);
 
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->get()->each->forceDelete();
     });
 
     test()->artisan('curso:grant-year-permissions')
@@ -621,7 +621,7 @@ test('CA-ACAD-041 issue #387 B-5: curso:grant-year-permissions no concede nada s
     [$tenant] = provisionCoreTenant('cur-041');
 
     app(TenantContext::class)->runFor($tenant->id, function (): void {
-        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->get()->each->delete();
+        PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->get()->each->forceDelete();
     });
 
     $count = fn (): int => app(TenantContext::class)->runFor($tenant->id, fn () => PermissionRole::query()->where(fn ($q) => $q->where('permission_code', 'like', 'curso%')->orWhere('permission_code', 'like', 'estado_curso%'))->count());

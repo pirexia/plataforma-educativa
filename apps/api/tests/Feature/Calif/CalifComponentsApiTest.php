@@ -340,3 +340,15 @@ test('INV-001: los endpoints de elementos de otro centro responden 404 y no escr
     expect(Calif::send($s, 'GET', $path('components'))->assertOk()->json('data.components.*.public_id'))->toBe([$a])
         ->and(Calif::as($s, fn (): int => DB::table('component_grades')->count()))->toBe(0);
 });
+
+test('#978: una clave desconocida en un elemento o en su nota es 422 y no escribe ni borra', function (): void {
+    $s = califComponentsWorld('calif-comp-unknown');
+    [$e0] = $s['matricula'];
+    [$a] = califSetComponents($s, [100])->assertOk()->json('data.components.*.public_id');
+    califSetNotes($s, [$a], $e0, ['7'])->assertOk();
+    $error = fn (string $resource, array $body, string $field): ?string => Calif::send($s, 'PUT', califClassPath($s, $resource), $body)->assertStatus(422)->json('errors')[$field][0]['code'] ?? null;
+
+    expect($error('component-grades', ['grades' => [['component' => $a, 'enrollment' => $e0, 'valeu' => '9']]], 'grades.0.valeu'))->toBe('calif.validation.unknown_field')
+        ->and($error('components', ['components' => [['publicid' => $a, 'name' => 'Prueba', 'weight' => 100]]], 'components.0.publicid'))->toBe('calif.validation.unknown_field')
+        ->and(Tt::count($s['tenant'], 'component_grades', false))->toBe(1);
+});

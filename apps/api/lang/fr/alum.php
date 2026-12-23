@@ -55,7 +55,7 @@ return [
         'has_dependents' => "L'opération sur l'inscription ne peut pas être effectuée : des données en dépendent (:dependents).",
         'cannot_restore' => 'Cet élève ne peut pas être restauré : la personne n\'existe plus ou possède déjà une autre fiche d\'élève.',
         'already_withdrawn' => 'L\'inscription est déjà radiée.',
-        'has_active_enrollments' => 'Un élève ayant des inscriptions actives ne peut pas être radié.',
+        'has_active_enrollments' => 'Un élève ayant des inscriptions actives, ou un retrait daté dans le futur, ne peut pas être radié.',
         'request_closed' => 'La demande est déjà traitée et ne peut plus être modifiée.',
         'enrollment_changed' => 'L\'inscription a changé depuis la demande : elle n\'est plus active ou n\'est plus dans le groupe d\'origine.',
     ],
@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'notes',
         'attendance_marks' => "marques d'assiduité",
+        'infant_ratio_exception' => "dérogation au taux d'encadrement de la petite enfance",
     ],
 ];

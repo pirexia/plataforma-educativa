@@ -26,4 +26,10 @@ interface SubjectDirectory
 
     /** REQ-CALIF/funcional.md §7.3 (1.16-a; ampliación aditiva): la asignatura viva de ese `public_id`, o `null`. */
     public function findByPublicId(string $publicId): ?SubjectSummary;
+
+    /**
+     * Issue #977: la asignatura viva, bloqueada `FOR SHARE` hasta el final de la transacción (su borrado la toma
+     * `FOR UPDATE`); `null` si ya no existe. Exige transacción abierta.
+     */
+    public function lockAliveForShare(int $id): ?SubjectSummary;
 }

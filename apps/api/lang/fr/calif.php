@@ -26,6 +26,7 @@ return [
         'reason_invalid' => 'Le motif doit être un texte de 1 à 500 caractères.',
         'subject_not_in_group' => 'Le groupe ne suit pas cette matière.',
         'enrollment_not_in_group' => 'L’inscription n’est pas active dans ce groupe.',
+        'unknown_field' => 'Champ non autorisé.',
         'duplicate_enrollment' => 'L’inscription figure plusieurs fois.',
         'grades_required' => 'Indiquez la liste des notes.',
         'too_many_items' => 'Vous ne pouvez pas envoyer plus de :max éléments à la fois.',

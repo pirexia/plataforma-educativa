@@ -422,6 +422,12 @@ final class ComponentService
 
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
+
+            // Como `PUT grades` (issue #978): una clave mal escrita no puede pasar por omisión.
+            foreach (array_diff(array_keys($item), ['public_id', 'name', 'weight']) as $unknown) {
+                $add("components.{$n}.{$unknown}", 'calif.validation.unknown_field');
+            }
+
             $publicId = $item['public_id'] ?? null;
             $component = null;
 
@@ -487,6 +493,12 @@ final class ComponentService
 
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
+
+            // Issue #978: omitir `value` borra la nota; una clave mal escrita no puede pasar por omisión.
+            foreach (array_diff(array_keys($item), ['component', 'enrollment', 'value']) as $unknown) {
+                $add("grades.{$n}.{$unknown}", 'calif.validation.unknown_field');
+            }
+
             $componentId = $item['component'] ?? null;
             $component = is_string($componentId) ? $byPublicId->get($componentId) : null;
             $enrollmentId = $item['enrollment'] ?? null;
