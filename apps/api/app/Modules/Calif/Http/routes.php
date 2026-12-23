@@ -10,6 +10,7 @@
 // ordena antes de `resolve-tenant` (500 real).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\Calif\Http\Controllers\ComponentsController;
 use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
 use App\Modules\Calif\Http\Controllers\GradesController;
 use App\Modules\Calif\Http\Controllers\GradingScaleAssignmentsController;
@@ -33,4 +34,8 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::get('/group-evaluations/{publicId}/grades', [GradesController::class, 'grid'])->middleware('permission:calificacion.leer')->name('calif.grades.grid');
     Route::put('/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades', [GradesController::class, 'update'])->middleware('permission:calificacion.actualizar')->name('calif.grades.update');
     Route::get('/grades/{publicId}', [GradesController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.grades.show');
+    // api.md §3 (1.16-b T1): elementos ponderados. Sin `Idempotency-Key`: el `PUT` de conjunto es idempotente.
+    Route::get('/group-evaluations/{publicId}/subjects/{subjectPublicId}/components', [ComponentsController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.components.show');
+    Route::put('/group-evaluations/{publicId}/subjects/{subjectPublicId}/components', [ComponentsController::class, 'update'])->middleware('permission:calificacion.actualizar')->name('calif.components.update');
+    Route::put('/group-evaluations/{publicId}/subjects/{subjectPublicId}/component-grades', [ComponentsController::class, 'updateGrades'])->middleware('permission:calificacion.actualizar')->name('calif.component-grades.update');
 });

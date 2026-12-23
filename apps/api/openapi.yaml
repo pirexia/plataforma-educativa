@@ -562,6 +562,10 @@ paths:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1grades"
   /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/grades:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1grades"
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/components:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1components"
+  /api/v1/group-evaluations/{publicId}/subjects/{subjectPublicId}/component-grades:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1subjects~1{subjectPublicId}~1component-grades"
   /api/v1/grades/{publicId}:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grades~1{publicId}"
   # REQ-INF (paso 1.18-a1). apps/api/openapi/paths/inf.yaml

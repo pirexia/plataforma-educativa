@@ -34,7 +34,9 @@ use App\Modules\Auth\Domain\Models\MfaReset;
 use App\Modules\Auth\Domain\Models\SamlIdentityProviderSettings;
 use App\Modules\Auth\Domain\Models\UserMfaExemption;
 use App\Modules\Auth\Domain\Models\UserMfaObligation;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
+use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Core\Domain\Models\DataExport;
@@ -132,6 +134,8 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         Guardian::class, FamilyUnitStudent::class, TermsVersion::class, Student::class, Enrollment::class, AttendanceRoll::class, AttendanceMark::class, AttendanceSetting::class, AttendanceAlert::class,
         // 1.16-a (REQ-CALIF/datos.md §4): `Grade` es Selective (no se registra el comentario).
         EvaluationPeriod::class, GradingScaleAssignment::class, GroupEvaluation::class,
+        // 1.16-b (REQ-CALIF/datos.md §4): `GroupEvaluationTransition` es Selective (no se registra el motivo).
+        GradingComponent::class, ComponentGrade::class,
         // 1.18-a1 (REQ-INF/datos.md §5): configuración del primer ciclo, sin datos personales.
         InfantCycleLevel::class, InfantGroup::class, InfantRatioRule::class,
     ]);

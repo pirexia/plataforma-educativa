@@ -13,17 +13,13 @@ use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
-use App\Modules\Curso\Domain\AcademicYearReadOnlyException;
-use App\Modules\Curso\Domain\AcademicYearSharedLock;
 use App\Support\Api\ApiException;
 use App\Support\Api\ValidationErrorBag;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\Scope;
 use App\Support\Authorization\ScopedQuery;
-use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * REQ-CALIF/funcional.md §4.3, §5.4 (`RN-CALIF-30` a `-37`), 1.16-a: rejilla, escritura por conjunto y detalle de
@@ -33,8 +29,7 @@ use Illuminate\Support\Facades\DB;
  * Auditoría de lectura (`RN-CALIF-08`): una fila `read` sin valores por consulta, **antes** de devolver. El `PUT` no es
  * una consulta: devuelve solo lo que se le ha enviado (`CA-CALIF-018`).
  *
- * Bloqueos del `PUT` (`RN-CALIF-33`), en orden fijo: curso (`FOR SHARE`) → evaluación de grupo (`FOR SHARE`) → aviso de
- * transacción por (evaluación de grupo, asignatura) → asignación de escala aplicada (`FOR SHARE`) → escala (`FOR SHARE`).
+ * Bloqueos del `PUT` (`RN-CALIF-33`): los de `ClassWriteSequence`, comunes a los `PUT` de elementos (1.16-b).
  */
 final class GradeService
 {
@@ -63,17 +58,17 @@ final class GradeService
         private readonly EnrollmentRoster $roster,
         private readonly PersonDirectory $people,
         private readonly TenantSettingsReader $settings,
-        private readonly AcademicYearSharedLock $sharedLock,
+        private readonly ClassWriteSequence $sequence,
+        private readonly ComponentService $components,
         private readonly ScopedQuery $scopedQuery,
         private readonly AuditRecorder $audit,
-        private readonly TenantContext $tenant,
     ) {}
 
     /**
      * Rejilla de una evaluación de grupo: matrículas × asignaturas, solo las celdas que alcanza el sujeto (unión de sus
      * ámbitos, `RN-CALIF-35`). Sin ninguna asignatura alcanzable ⇒ `404`.
      *
-     * @return array{evaluation: GroupEvaluation, subjects: list<SubjectSummary>, scaleIds: array<int, int|null>, scales: array<int, GradingScaleSummary>, rows: list<array{entry: RosterEntry, name: string, cells: list<array{subject: SubjectSummary, grade: Grade|null}>}>}
+     * @return array{evaluation: GroupEvaluation, subjects: list<SubjectSummary>, scaleIds: array<int, int|null>, scales: array<int, GradingScaleSummary>, rows: list<array{entry: RosterEntry, name: string, cells: list<array{subject: SubjectSummary, grade: Grade|null, calculated_value?: string|null}>}>}
      */
     public function grid(string $publicId, ?string $subjectPublicId, User $actor, PermissionDecision $decision): array
     {
@@ -148,13 +143,23 @@ final class GradeService
         $cellCount = 0;
         $staffCellCount = 0;
         $staffSubjectIds = array_fill_keys($staffSubjects, true);
+        $scaleIds = $this->scaleResolver->scaleIds($this->evaluations->educationLevelOf($evaluation), array_map(static fn (SubjectSummary $s): int => $s->id, $subjects));
+        $scales = $this->scalesOf([...array_values($scaleIds), ...$grades->pluck('grading_scale_id')->all()]);
+        // Media propuesta de los elementos (`RN-CALIF-43`): solo para celdas de personal (funcional.md §14.2 P7).
+        $proposals = $this->components->proposals($evaluation, array_values(array_intersect(array_map(static fn (SubjectSummary $s): int => $s->id, $subjects), $staffSubjects)), $scaleIds, $scales, $actor, $decision);
 
         foreach ($visible as $enrollmentId => $subjectIds) {
             $cells = [];
 
             foreach ($subjects as $subject) {
                 if (isset($subjectIds[$subject->id])) {
-                    $cells[] = ['subject' => $subject, 'grade' => $byCell->get("{$enrollmentId}:{$subject->id}")];
+                    $cell = ['subject' => $subject, 'grade' => $byCell->get("{$enrollmentId}:{$subject->id}")];
+
+                    if (isset($staffSubjectIds[$subject->id])) {
+                        $cell['calculated_value'] = $proposals["{$enrollmentId}:{$subject->id}"] ?? null;
+                    }
+
+                    $cells[] = $cell;
                 }
             }
 
@@ -173,9 +178,6 @@ final class GradeService
         }
 
         usort($rows, static fn (array $a, array $b): int => [mb_strtolower($a['name']), $a['entry']->enrollmentId] <=> [mb_strtolower($b['name']), $b['entry']->enrollmentId]);
-
-        $scaleIds = $this->scaleResolver->scaleIds($this->evaluations->educationLevelOf($evaluation), array_map(static fn (SubjectSummary $s): int => $s->id, $subjects));
-        $scales = $this->scalesOf([...array_values($scaleIds), ...$grades->pluck('grading_scale_id')->all()]);
 
         // `RN-CALIF-08`: una fila por consulta. Una celda que se alcanza como personal cuenta como `gestion`; el resto, como
         // familia. Si hay de las dos, la fila registra ambas finalidades con sus recuentos.
@@ -239,31 +241,9 @@ final class GradeService
      */
     public function write(array $class, array $items, User $actor, PermissionDecision $decision): array
     {
-        $found = $class['evaluation'];
         $subject = $class['subject'];
 
-        return DB::transaction(function () use ($found, $subject, $items, $actor, $decision): array {
-            $year = $this->sharedLock->lockForShareById((int) $found->academic_year_id) ?? throw ApiException::notFound();
-
-            if ($year->isReadOnly()) {
-                throw new AcademicYearReadOnlyException($year);
-            }
-
-            $evaluation = $this->evaluations->lockForGrading((int) $found->id);
-
-            if ($evaluation->status !== 'abierta') {
-                throw CalifErrors::conflict('calif.conflict.evaluation_closed');
-            }
-
-            DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["calif-grades:{$this->tenant->tenantId()}:{$evaluation->id}:{$subject->id}"]);
-
-            $assignment = $this->scaleResolver->lockApplied($this->evaluations->educationLevelOf($evaluation), $subject->id);
-            $scale = $assignment === null ? null : $this->scales->lockAliveForShare((int) $assignment->grading_scale_id);
-
-            if ($scale === null) {
-                throw CalifErrors::conflict('calif.conflict.scale_not_assigned');
-            }
-
+        return $this->sequence->run($class, function (GroupEvaluation $evaluation, GradingScaleSummary $scale) use ($subject, $items, $actor, $decision): array {
             $plan = $this->validated($items, (int) $evaluation->group_id, $scale);
 
             $existing = $this->scopedQuery->constrain(Grade::query(), 'calificacion', $decision, $actor)
@@ -317,7 +297,7 @@ final class GradeService
     /**
      * Detalle. Fuera de ámbito, sin publicar para la familia o de un curso ilegible ⇒ `404`.
      *
-     * @return array{evaluation: GroupEvaluation, grade: Grade, entry: RosterEntry|null, name: string, subject: SubjectSummary|null, scales: array<int, GradingScaleSummary>}
+     * @return array{evaluation: GroupEvaluation, grade: Grade, entry: RosterEntry|null, name: string, subject: SubjectSummary|null, scales: array<int, GradingScaleSummary>, calculated_value?: string|null}
      */
     public function detail(string $publicId, User $actor, PermissionDecision $decision): array
     {
@@ -331,12 +311,23 @@ final class GradeService
         $name = $entry === null ? '' : ($this->people->refsByIds([$entry->studentPersonId])[$entry->studentPersonId]->displayName ?? '');
         $subject = $this->subjects->findManyById([(int) $grade->subject_id])[(int) $grade->subject_id] ?? null;
 
+        $asStaff = $this->reachedAsStaff($grade, $evaluation, $actor, $decision);
+        $calculated = [];
+
+        // funcional.md §14.2 P7: la media propuesta solo llega al personal.
+        if ($asStaff) {
+            $subjectId = (int) $grade->subject_id;
+            $scaleIds = $this->scaleResolver->scaleIds($this->evaluations->educationLevelOf($evaluation), [$subjectId]);
+            $proposals = $this->components->proposals($evaluation, [$subjectId], $scaleIds, $this->scalesOf(array_values($scaleIds)), $actor, $decision);
+            $calculated = ['calculated_value' => $proposals["{$grade->enrollment_id}:{$subjectId}"] ?? null];
+        }
+
         $this->audit->recordRead('grade', (int) $grade->id, (string) $grade->public_id, [
-            'purpose' => $this->reachedAsStaff($grade, $evaluation, $actor, $decision) ? self::PURPOSE_STAFF : self::PURPOSE_FAMILY,
+            'purpose' => $asStaff ? self::PURPOSE_STAFF : self::PURPOSE_FAMILY,
             'entries' => 1,
         ]);
 
-        return [
+        return $calculated + [
             'evaluation' => $evaluation,
             'grade' => $grade,
             'entry' => $entry,

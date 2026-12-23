@@ -8,10 +8,13 @@ use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Acad\Domain\StructureEntity;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Calif\Application\CalifScopeService;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -41,6 +44,9 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'grading_scale_assignment' => GradingScaleAssignment::class,
             'group_evaluation' => GroupEvaluation::class,
             'grade' => Grade::class,
+            'grading_component' => GradingComponent::class,
+            'component_grade' => ComponentGrade::class,
+            'group_evaluation_transition' => GroupEvaluationTransition::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.

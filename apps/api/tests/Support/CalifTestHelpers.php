@@ -4,8 +4,10 @@ namespace Tests\Support;
 
 use App\Models\User;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Support\Authorization\PermissionResolver;
@@ -131,6 +133,43 @@ final class CalifTestHelpers
     public static function grade(array $s, string $evaluation, int $enrollment, string $subject, array $overrides = []): Grade
     {
         return self::as($s, fn (): Grade => Grade::create(self::gradeBody($s, $evaluation, $enrollment, $subject, $overrides)));
+    }
+
+    /** Un elemento de peso 100 en la clase y, con `$enrollment`, su nota. */
+    public static function component(array $s, string $evaluation, string $subject, ?int $enrollment = null): GradingComponent
+    {
+        return self::as($s, function () use ($s, $evaluation, $subject, $enrollment): GradingComponent {
+            $component = GradingComponent::create([
+                'academic_year_id' => $s['year']->id,
+                'group_evaluation_id' => $s['evaluations'][$evaluation]->id,
+                'subject_id' => $s['ids'][$subject],
+                'name' => 'Examen de prueba',
+                'weight' => 100,
+                'position' => 1,
+                'grading_scale_id' => $s['ids']['scale'],
+            ]);
+
+            if ($enrollment !== null) {
+                ComponentGrade::create(['academic_year_id' => $s['year']->id, 'grading_component_id' => $component->id, 'enrollment_id' => $enrollment, 'numeric_value' => '6.00']);
+            }
+
+            return $component;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    public static function transitionBody(array $s, string $kind, array $overrides = []): array
+    {
+        return $overrides + [
+            'academic_year_id' => $s['year']->id,
+            'group_evaluation_id' => $s['evaluations']['A']->id,
+            'kind' => $kind,
+            'occurred_at' => now(),
+            'actor_id' => $s['admin']->id,
+        ];
     }
 
     /**
