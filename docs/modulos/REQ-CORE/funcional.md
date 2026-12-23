@@ -1250,7 +1250,7 @@ La redacción original del plan la enumeraba como entregable. **Ningún requisit
   5. `fallida` ⇒ el mensaje traducido de `error_code` con `role="alert"`.
   6. `410` ⇒ «La exportación ha caducado; vuelve a solicitarla».
   7. `409` durante la consulta de estado ⇒ se trata como «aún no está lista» y se sigue esperando.
-  8. `422` en la solicitud (demasiadas filas, `RNF-LIM-004`) ⇒ `message` del servidor («acota el rango»).
+  8. `422` en la solicitud (demasiadas filas, `RNF-LIM-004`) ⇒ `message` del servidor («acota el rango»). Un `429` (límite de exportaciones) muestra el `detail` del servidor, con el motivo y la espera (#945).
 - **Parte del servidor**: cada módulo expone su `POST /<recurso>/exports` sobre la primitiva `ExportRequestService`/`data_exports` de §7. **1.9 no crea ninguno.** El único existente es el de auditoría. El de usuarios (`usuario.exportar`) no existe todavía (§13.1.2). La norma que obliga a todo *endpoint* de exportación nuevo o modificado (no a 1.9) está en `ADR-054 §8`-`§10` y se resume en §13.14.3 y en `api.md §13.4`: esquema fijo, **paridad exacta de filtros con su listado** (salvo paginación, `sort` y `q`), y **`q` rechazado con `422`**.
 
 #### 13.14.2 Qué columnas contiene el fichero
