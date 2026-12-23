@@ -529,7 +529,7 @@ Criterios añadidos (Pest):
 
 - **CA-INF-016** *Dado* un grupo con máximo 1 y una matrícula activa con `enrolled_on` futuro, *cuando* se matricula a otro alumno, *entonces* `409` por ratio.
 - **CA-INF-017** *Dado* el borrado de una etapa en curso en otra transacción, *cuando* se marca como primer ciclo, *entonces* o la marca se crea y el borrado recibe `409`, o el borrado gana y la marca recibe `422`; nunca queda marcada una etapa borrada (depende de `OPEN-INF-28`).
-- **CA-INF-018** (usuario pendiente de confirmar, 2026-12-22) *Dado* un grupo lleno y una baja fechada a futuro, *cuando* se matricula a otro alumno, *entonces* `409` por ratio; con la baja fechada hoy o antes, `201`. Cuenta las plazas `EnrollmentRoster::occupancyOfGroup()` (matrículas activas y bajas con `withdrawn_on` posterior a hoy).
+- **CA-INF-018** (decisión del usuario, 2026-12-23) *Dado* un grupo lleno y una baja fechada a futuro, *cuando* se matricula a otro alumno, *entonces* `409` por ratio; con la baja fechada hoy o antes, `201`. Cuenta las plazas `EnrollmentRoster::occupancyOfGroup()` (matrículas activas y bajas con `withdrawn_on` posterior a hoy).
 
 #### 13.1.3 E2E real de `-a1`
 
