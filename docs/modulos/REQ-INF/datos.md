@@ -232,7 +232,7 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 
 | Modelo | Alias | Política | Se registra el valor de | Sin valor |
 |--------|-------|----------|-------------------------|-----------|
-| `InfantCycleLevel`, `InfantGroup`, `InfantRatioRule` | `inf.cycle_level`, `inf.group`, `inf.ratio_rule` | `Full` | Todo (configuración, sin datos personales) | — |
+| `InfantCycleLevel`, `InfantGroup`, `InfantRatioRule` | `infant_cycle_level`, `infant_group`, `infant_ratio_rule` | `Full` | Todo (configuración, sin datos personales) | — |
 | `InfantRatioException` | `inf.ratio_exception` | `Selective` | `kind`, grupo | `justification` (texto libre), matrícula |
 | `InfantRatioRecord` | `inf.ratio_record` | `Selective` | Recuentos | — |
 | `InfantCycleAuthorization` | `inf.cycle_authorization` | `Full` | Todo salvo `notes` | `notes` |

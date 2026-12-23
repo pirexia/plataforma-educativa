@@ -8,6 +8,7 @@ use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -29,11 +30,14 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $this->loadMigrationsFrom(app_path('Modules/Inf/Database/migrations'));
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN (datos.md §5).
-        Relation::enforceMorphMap([
-            'inf.cycle_level' => InfantCycleLevel::class,
-            'inf.group' => InfantGroup::class,
-            'inf.ratio_rule' => InfantRatioRule::class,
-        ]);
+        $morphMap = [
+            'infant_cycle_level' => InfantCycleLevel::class,
+            'infant_group' => InfantGroup::class,
+            'infant_ratio_rule' => InfantRatioRule::class,
+        ];
+        Relation::enforceMorphMap($morphMap);
+        // #490: alias de auditoría que declara el módulo.
+        $this->app->make(AuditTypeRegistry::class)->register('inf', array_keys($morphMap));
 
         // `RN-ACAD-21`, `CA-INF-015`: vetos sobre la estructura de `acad`.
         $structureVetoes = $this->app->make(StructureDeletionVetoRegistry::class);

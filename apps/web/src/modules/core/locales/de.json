@@ -423,7 +423,10 @@
         "group_tutor": "Klassenleitung",
         "timetable_frame": "Zeitraster",
         "time_slot": "Zeitfenster",
-        "facility_booking": "Raumbuchung"
+        "facility_booking": "Raumbuchung",
+        "infant_cycle_level": "Erster Zyklus der frühkindlichen Bildung",
+        "infant_group": "Gruppe der frühkindlichen Bildung",
+        "infant_ratio_rule": "Höchstbetreuungsschlüssel"
       },
       "module": {
         "core": "Schule und Benutzer",
@@ -434,7 +437,8 @@
         "calif": "Noten",
         "curso": "Schuljahr",
         "fam_unit": "Familien",
-        "prl": "Sicherheit und Bewegungen"
+        "prl": "Sicherheit und Bewegungen",
+        "inf": "Frühkindliche Bildung 0-3"
       },
       "changes": {
         "title": "Änderungen des Eintrags",

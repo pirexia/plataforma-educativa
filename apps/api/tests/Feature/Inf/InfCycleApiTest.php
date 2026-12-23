@@ -24,7 +24,7 @@ test('CA-INF-002 RN-INF-01 RN-INF-02: marcar una etapa infantil privada responde
         ->assertJsonPath('development_scale', null);
     $id = $created->json('public_id');
 
-    expect(Scales::audit($s['tenant'], 'inf.cycle_level', 'created'))->toHaveCount(1);
+    expect(Scales::audit($s['tenant'], 'infant_cycle_level', 'created'))->toHaveCount(1);
 
     foreach (['PRI', 'INFC'] as $level) {
         $response = Inf::send($s, 'POST', '/infant-cycle-levels', ['academic_year' => $s['year']->public_id, 'education_level' => $s['levels'][$level], 'age_cutoff_date' => '2026-12-31'])->assertStatus(422);
@@ -52,8 +52,8 @@ test('CA-INF-002 RN-INF-01 RN-INF-02: marcar una etapa infantil privada responde
     Inf::send($s, 'PATCH', '/infant-cycle-levels/01ZZZZZZZZZZZZZZZZZZZZZZZZ', ['age_cutoff_date' => 'x'])->assertNotFound();
     Inf::send($s, 'DELETE', "/infant-cycle-levels/{$id}")->assertNoContent();
 
-    expect(Scales::audit($s['tenant'], 'inf.cycle_level', 'updated'))->toHaveCount(1)
-        ->and(Scales::audit($s['tenant'], 'inf.cycle_level', 'deleted'))->toHaveCount(1)
+    expect(Scales::audit($s['tenant'], 'infant_cycle_level', 'updated'))->toHaveCount(1)
+        ->and(Scales::audit($s['tenant'], 'infant_cycle_level', 'deleted'))->toHaveCount(1)
         ->and(Tt::count($s['tenant'], 'infant_cycle_levels', false))->toBe(1)
         ->and(Tt::count($s['tenant'], 'infant_cycle_levels'))->toBe(0);
 });
@@ -83,8 +83,8 @@ test('CA-INF-003 RN-INF-03: el tramo solo se asigna a un grupo de una etapa marc
     Inf::send($s, 'DELETE', "/infant-groups/{$id}")->assertNoContent();
     Inf::send($s, 'DELETE', "/infant-cycle-levels/{$level}")->assertNoContent();
 
-    expect(Scales::audit($s['tenant'], 'inf.group', 'created'))->toHaveCount(1)
-        ->and(Scales::audit($s['tenant'], 'inf.group', 'deleted'))->toHaveCount(1);
+    expect(Scales::audit($s['tenant'], 'infant_group', 'created'))->toHaveCount(1)
+        ->and(Scales::audit($s['tenant'], 'infant_group', 'deleted'))->toHaveCount(1);
 });
 
 test('CA-INF-004 RN-INF-04: una regla sin referencia normativa o con máximo 0 es 422; una por tramo y curso', function (): void {
@@ -113,9 +113,9 @@ test('CA-INF-004 RN-INF-04: una regla sin referencia normativa o con máximo 0 e
     Inf::send($s, 'DELETE', "/infant-ratio-rules/{$id}")->assertNoContent();
     Inf::send($s, 'POST', '/infant-ratio-rules', $body)->assertCreated();
 
-    expect(Scales::audit($s['tenant'], 'inf.ratio_rule', 'created'))->toHaveCount(2)
-        ->and(Scales::audit($s['tenant'], 'inf.ratio_rule', 'updated'))->toHaveCount(1)
-        ->and(Scales::audit($s['tenant'], 'inf.ratio_rule', 'deleted'))->toHaveCount(1);
+    expect(Scales::audit($s['tenant'], 'infant_ratio_rule', 'created'))->toHaveCount(2)
+        ->and(Scales::audit($s['tenant'], 'infant_ratio_rule', 'updated'))->toHaveCount(1)
+        ->and(Scales::audit($s['tenant'], 'infant_ratio_rule', 'deleted'))->toHaveCount(1);
 });
 
 test('REQ-INF-001 api.md §1.4 RN-INF-05 RN-INF-08 OPEN-INF-29: el estado de ratio cuenta a la fecha y en total, y decide con el total', function (): void {

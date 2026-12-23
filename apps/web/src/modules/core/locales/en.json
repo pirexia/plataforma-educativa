@@ -423,7 +423,10 @@
         "group_tutor": "Group tutor",
         "timetable_frame": "Timetable frame",
         "time_slot": "Time slot",
-        "facility_booking": "Facility booking"
+        "facility_booking": "Facility booking",
+        "infant_cycle_level": "Early years first cycle",
+        "infant_group": "Early years group",
+        "infant_ratio_rule": "Early years maximum ratio"
       },
       "module": {
         "core": "School and users",
@@ -434,7 +437,8 @@
         "calif": "Grades",
         "curso": "Academic year",
         "fam_unit": "Families",
-        "prl": "Safety and movements"
+        "prl": "Safety and movements",
+        "inf": "Early years 0-3"
       },
       "changes": {
         "title": "Record changes",
