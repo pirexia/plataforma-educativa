@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+# ADR-098 §2.3: un push nuevo a un PR cancela las ejecuciones antiguas de este flujo. En push y etiquetas cada ejecución
+# tiene su propio grupo: nunca se cancela ni se descarta ninguna.
+concurrency:
+  group: dependencias-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   trivy:
     name: Trivy (composer.lock, package-lock.json)
@@ -43,3 +49,7 @@ jobs:
 
       - run: .github/scripts/test-escaneo.sh
       - run: .github/scripts/test-fijado.sh
+      - run: .github/scripts/test-cambios-codigo.sh
+      # ADR-098 §2.1: formato de los fragmentos de docs/pendiente/ y prueba del guion que los consolida.
+      - run: bash infra/tools/test-consolidar-pendientes.sh
+      - run: bash infra/tools/consolidar-pendientes.sh --comprobar

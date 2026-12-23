@@ -11,13 +11,52 @@ on:
 permissions:
   contents: read
 
+# ADR-098 §2.3: un push nuevo a un PR cancela las ejecuciones antiguas de este flujo. En push y etiquetas cada ejecución
+# tiene su propio grupo: nunca se cancela ni se descarta ninguna.
+concurrency:
+  group: ci-web-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 defaults:
   run:
     working-directory: apps/web
 
 jobs:
+  # ADR-098 §2.2: un PR que solo toca documentación o `.claude/` no ejercita nada de este flujo. Los jobs se saltan (un check
+  # requerido saltado cuenta como superado). Si este job falla o no decide, los demás corren igualmente.
+  cambios:
+    name: CI · Web · detección de cambios
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      codigo: ${{ steps.decidir.outputs.codigo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Decidir si el cambio toca código
+        id: decidir
+        working-directory: .
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # Solo se salta en pull_request: en push y en etiquetas se ejecuta todo.
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "codigo=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only -z "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/ficheros-cambiados.bin"
+          codigo="$(bash .github/scripts/cambios-codigo.sh < "$RUNNER_TEMP/ficheros-cambiados.bin")"
+          echo "codigo=$codigo"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+
   lint:
     name: Lint (ESLint)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,6 +93,8 @@ jobs:
 
   typecheck-build:
     name: Typecheck y build (vue-tsc + Vite)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,6 +110,8 @@ jobs:
 
   test:
     name: Tests unitarios (Vitest)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,6 +127,8 @@ jobs:
 
   e2e:
     name: Tests e2e (Playwright)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.codigo != 'false' }}
     runs-on: ubuntu-26.04  # fijada por #609
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

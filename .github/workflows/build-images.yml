@@ -14,6 +14,12 @@ on:
     branches: [develop]
     tags: ["v*"]
 
+# ADR-098 §2.3: un push nuevo a un PR cancela las ejecuciones antiguas de este flujo. En push y etiquetas cada ejecución
+# tiene su propio grupo: nunca se cancela ni se descarta ninguna.
+concurrency:
+  group: imagenes-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   REGISTRY: ghcr.io
   IMAGE_API: ${{ github.repository_owner }}/plataforma-api
@@ -26,6 +32,36 @@ permissions:
   contents: read
 
 jobs:
+  # ADR-098 §2.2: un PR que solo toca documentación o `.claude/` no ejercita nada de este flujo. Los jobs se saltan (un check
+  # requerido saltado cuenta como superado). Si este job falla o no decide, los demás corren igualmente.
+  cambios:
+    name: Imágenes · detección de cambios
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      codigo: ${{ steps.decidir.outputs.codigo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Decidir si el cambio toca código
+        id: decidir
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # Solo se salta en pull_request: en push y en etiquetas se ejecuta todo.
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "codigo=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only -z "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/ficheros-cambiados.bin"
+          codigo="$(bash .github/scripts/cambios-codigo.sh < "$RUNNER_TEMP/ficheros-cambiados.bin")"
+          echo "codigo=$codigo"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+
   # ADR-037 §3.4: guarda barata contra la única forma en que el
   # acoplamiento web→api podría colarse de vuelta.
   guard-no-proxy-pass:
@@ -106,7 +142,10 @@ jobs:
   build-api:
     name: Construir plataforma-api
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
-    needs: [guard-no-proxy-pass, require-ci-green]
+    needs: [cambios, guard-no-proxy-pass, require-ci-green]
+    if: >-
+      !cancelled() && needs.cambios.outputs.codigo != 'false' &&
+      needs.guard-no-proxy-pass.result == 'success' && needs.require-ci-green.result == 'success'
     permissions:
       contents: read
       packages: write
@@ -209,7 +248,10 @@ jobs:
   build-web:
     name: Construir plataforma-web
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
-    needs: [guard-no-proxy-pass, require-ci-green]
+    needs: [cambios, guard-no-proxy-pass, require-ci-green]
+    if: >-
+      !cancelled() && needs.cambios.outputs.codigo != 'false' &&
+      needs.guard-no-proxy-pass.result == 'success' && needs.require-ci-green.result == 'success'
     permissions:
       contents: read
       packages: write
@@ -307,7 +349,10 @@ jobs:
   build-backoffice:
     name: Construir plataforma-backoffice
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
-    needs: [guard-no-proxy-pass, require-ci-green]
+    needs: [cambios, guard-no-proxy-pass, require-ci-green]
+    if: >-
+      !cancelled() && needs.cambios.outputs.codigo != 'false' &&
+      needs.guard-no-proxy-pass.result == 'success' && needs.require-ci-green.result == 'success'
     permissions:
       contents: read
       packages: write
