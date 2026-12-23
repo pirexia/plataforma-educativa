@@ -167,13 +167,22 @@ final class PlatformAuthenticationService
 
     public function reauthenticate(PlatformAdmin $admin, string $password, ?string $code, ?string $recoveryCode = null): void
     {
-        if (! Hash::check($password, $admin->password)) {
+        // Mismo límite que `attempt()`, por administrador: sin él, una sesión
+        // robada permitiría probar contraseña y código sin tope.
+        $key = "platform-reauth:{$admin->id}";
+
+        if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
+            throw ApiException::tooManyRequests(RateLimiter::availableIn($key));
+        }
+
+        if (! Hash::check($password, $admin->password) || ! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
+            RateLimiter::hit($key, self::DECAY_SECONDS);
+            $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, subjectPublicId: $admin->public_id, context: ['motivo' => 'reautenticacion']);
+
             throw ApiException::unauthenticated();
         }
 
-        if (! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
-            throw ApiException::unauthenticated();
-        }
+        RateLimiter::clear($key);
 
         request()->session()->put(RequirePlatformReauthentication::SESSION_KEY, now());
 

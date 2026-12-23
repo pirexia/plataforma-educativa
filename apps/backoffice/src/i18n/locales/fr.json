@@ -302,5 +302,130 @@
     "useRecovery": "Utiliser un code de secours",
     "useTotp": "Utiliser le code de l'application",
     "recoveryHint": "Chaque code de secours ne peut être utilisé qu'une seule fois."
+  },
+  "tenantDetail": {
+    "title": "Fiche de l’établissement",
+    "reasonRequired": "Le motif est obligatoire.",
+    "reauthCancelled": "Aucune modification : vous deviez confirmer votre identité.",
+    "fields": {
+      "reason": "Motif",
+      "suspensionMessage": "Message de suspension",
+      "suspendedAt": "Suspendu depuis",
+      "graceEndsAt": "Fin du délai de grâce",
+      "graceExpiredAt": "Délai de grâce expiré le"
+    }
+  },
+  "tenantEdit": {
+    "title": "Modifier les données",
+    "messageHint": "Les personnes de l’établissement le voient pendant la suspension. S’il reste vide, le message par défaut s’affiche.",
+    "submit": "Enregistrer les modifications",
+    "saved": "Modifications enregistrées.",
+    "unchanged": "Aucune modification à enregistrer."
+  },
+  "tenantSlug": {
+    "title": "Changer l’identifiant",
+    "warning": "L’identifiant est le sous-domaine utilisé par l’établissement pour se connecter. Après le changement, l’adresse actuelle (« {slug} ») ne fonctionnera plus pour les personnes qui l’ont enregistrée, et le certificat est concerné. Il vous sera demandé de confirmer votre identité.",
+    "newSlug": "Nouvel identifiant",
+    "submit": "Changer l’identifiant",
+    "saved": "Identifiant changé en « {slug} »."
+  },
+  "tenantTransitions": {
+    "title": "État de l’établissement",
+    "none": "Aucun changement d’état n’est disponible.",
+    "done": "État modifié.",
+    "pending": "En attente d’un deuxième administrateur : l’établissement ne change pas avant l’approbation.",
+    "confirmationName": "Nom de l’établissement (confirmation)",
+    "confirmationHint": "Saisissez exactement : {name}",
+    "actions": {
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "close": "Fermer",
+      "rescue": "Rétablir",
+      "delete": "Supprimer"
+    },
+    "effects": {
+      "suspend": "Les personnes de l’établissement ne pourront pas utiliser la plateforme tant qu’il reste suspendu.",
+      "reactivate": "L’établissement fonctionnera à nouveau et le message de suspension sera supprimé.",
+      "close": "Un délai de grâce de 90 jours commence avant que l’établissement puisse être supprimé. Il vous sera demandé de confirmer votre identité.",
+      "rescue": "L’établissement redevient actif et le délai de grâce est annulé.",
+      "delete": "La suppression nécessite l’approbation d’un deuxième administrateur et la confirmation de votre identité."
+    }
+  },
+  "tenantClone": {
+    "title": "Cloner l’établissement",
+    "open": "Cloner cet établissement",
+    "intro": "Un nouvel établissement est créé à partir de la configuration de celui-ci. Les personnes et l’identité fiscale ne sont pas copiées.",
+    "submit": "Créer le clone",
+    "copied": "Copié",
+    "notCopied": "Non copié",
+    "toClone": "Voir la fiche du clone",
+    "items": {
+      "settings": {
+        "operativos": "Paramètres opérationnels",
+        "fiscales": "Données fiscales",
+        "marca": "Image de marque"
+      },
+      "roles": "Rôles",
+      "role_permissions": "Permissions des rôles",
+      "module_subscriptions": "Modules souscrits",
+      "personas": "Personnes",
+      "usuarios": "Utilisateurs",
+      "invitaciones": "Invitations",
+      "auditoria": "Journal d’audit",
+      "estado": "État",
+      "early_adopter": "Statut d’établissement pilote"
+    }
+  },
+  "tenantHistory": {
+    "lifecycle": "Historique des états",
+    "actions": "Actions de la plateforme",
+    "emptyLifecycle": "Aucun changement d’état.",
+    "emptyActions": "Aucune action enregistrée.",
+    "change": "{from} → {to}",
+    "provisioned": "Provisionnement terminé",
+    "columns": {
+      "date": "Date",
+      "change": "Changement",
+      "action": "Action",
+      "actor": "Effectué par"
+    },
+    "actorType": {
+      "platform_admin": "Administrateur de la plateforme",
+      "system": "Système",
+      "console": "Console"
+    }
+  },
+  "adminActions": {
+    "tenant": {
+      "creado": "Établissement créé",
+      "actualizado": "Établissement mis à jour",
+      "suspendido": "Établissement suspendu",
+      "reactivado": "Établissement réactivé",
+      "baja_iniciada": "Fermeture engagée",
+      "rescatado": "Établissement rétabli",
+      "eliminado": "Établissement supprimé",
+      "clonado": "Établissement cloné",
+      "slug_cambiado": "Identifiant modifié",
+      "aprovisionamiento_fallido": "Échec du provisionnement",
+      "gracia_vencida": "Délai de grâce expiré",
+      "early_adopter_designado": "Désigné établissement pilote",
+      "early_adopter_retirado": "N’est plus établissement pilote"
+    },
+    "modulo": {
+      "contratado": "Module souscrit",
+      "descontratado": "Module résilié",
+      "masivo_ejecutado": "Opération groupée sur les modules"
+    },
+    "job": {
+      "reintentado": "Tâche relancée"
+    },
+    "autorizacion": {
+      "solicitada": "Autorisation demandée",
+      "aprobada": "Autorisation approuvée",
+      "rechazada": "Autorisation refusée",
+      "caducada": "Autorisation expirée",
+      "ejecutada": "Autorisation exécutée",
+      "fallida": "Autorisation échouée"
+    }
   }
 }

@@ -106,6 +106,32 @@ export async function fillTenantForm(page: Page, { name, slug }: NewTenantInput)
   await page.locator('#tenant-admin-family-name').fill('Sintética')
 }
 
+export async function signOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(page).toHaveURL(/\/entrar/)
+}
+
+/** Alta por la UI (con la sesión ya iniciada) y espera a que el worker la deje `activo`. Devuelve su identificador público. */
+export async function createActiveTenant(
+  page: Page,
+  who: Account,
+  input: NewTenantInput,
+): Promise<string> {
+  await page.goto('/centros/nuevo')
+  await fillTenantForm(page, input)
+  await page.locator('#tenant-submit').click()
+  await confirmIdentity(page, who)
+  await expect(page.getByTestId('provisioning-state')).toHaveAttribute('data-state', 'completado', {
+    timeout: 60_000,
+  })
+
+  const { body } = await api(page, 'GET', `/tenants?q=${input.slug}`)
+
+  return (body as { data: { public_id: string; slug: string }[] }).data.find(
+    (tenant) => tenant.slug === input.slug,
+  )!.public_id
+}
+
 export interface ApiReply {
   status: number
   body: Record<string, unknown> | null

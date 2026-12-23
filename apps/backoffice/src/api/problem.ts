@@ -24,6 +24,14 @@ export function fieldErrors(error: unknown): Record<string, string[]> {
   )
 }
 
+/** `detail` ya traducido por el servidor (p. ej. el `409` de una transición). */
+export function problemDetail(error: unknown): string | null {
+  const detail =
+    error instanceof ApiError ? (error.body as { detail?: unknown } | null)?.detail : null
+
+  return typeof detail === 'string' && detail !== '' ? detail : null
+}
+
 /** Clave genérica para lo que la pantalla no trata de forma específica. */
 export function genericErrorMessage(
   error: unknown,

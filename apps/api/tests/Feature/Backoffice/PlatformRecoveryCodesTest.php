@@ -113,3 +113,45 @@ test('REQ-BO-007 (#931): la reautenticación admite un código de respaldo, de u
 
     $client->postJson($url, ['password' => 'contraseña-larga-de-prueba', 'recovery_code' => 'QWERT12345'])->assertStatus(401);
 });
+
+test('REQ-BO-007 (RN-BO-08): cada reautenticación fallida queda auditada, sin revelar el motivo exacto ni el código', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin();
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = "{$this->base}/auth/reauthenticate";
+
+    $client->postJson($url, ['password' => 'mala', 'code' => '000000'])->assertStatus(401);
+    $client->postJson($url, ['password' => 'contraseña-larga-de-prueba', 'recovery_code' => 'ZZZZZ00000'])->assertStatus(401);
+
+    $entries = AdminActionLog::query()->where('action', 'acceso.rechazado')->where('subject_public_id', $admin->public_id)->get();
+
+    expect($entries)->toHaveCount(2)
+        ->and($entries->pluck('context')->all())->each->toMatchArray(['motivo' => 'reautenticacion'])
+        ->and(json_encode($entries->toArray()))->not->toContain('ZZZZZ00000')->not->toContain('mala');
+});
+
+test('REQ-BO-007 (RN-BO-08): la reautenticación se limita por administrador (429 con Retry-After) y el acierto limpia el contador', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin();
+    recoveryCodeFor($admin, 'QWERT12345');
+    recoveryCodeFor($admin, 'ASDFG12345');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+    $url = "{$this->base}/auth/reauthenticate";
+    $bad = ['password' => 'mala', 'code' => '000000'];
+
+    foreach (range(1, 9) as $attempt) {
+        $client->postJson($url, $bad)->assertStatus(401);
+    }
+
+    $client->postJson($url, ['password' => 'contraseña-larga-de-prueba', 'recovery_code' => 'QWERT12345'])->assertNoContent();
+
+    foreach (range(1, 10) as $attempt) {
+        $client->postJson($url, $bad)->assertStatus(401);
+    }
+
+    $response = $client->postJson($url, ['password' => 'contraseña-larga-de-prueba', 'recovery_code' => 'ASDFG12345']);
+
+    $response->assertStatus(429);
+    expect((int) $response->headers->get('Retry-After'))->toBeGreaterThan(0);
+    expect(PlatformAdminMfaRecoveryCode::query()->where('platform_admin_id', $admin->id)->whereNull('used_at')->count())->toBe(1);
+});
