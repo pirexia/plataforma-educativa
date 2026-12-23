@@ -6,6 +6,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaRecoveryCode;
 use Illuminate\Support\Facades\DB;
+use PragmaRX\Google2FA\Google2FA;
 
 // REQ-BO-007, issue #931: códigos de respaldo de plataforma, de un solo uso, en el desafío MFA y en la reautenticación.
 
@@ -154,4 +155,65 @@ test('REQ-BO-007 (RN-BO-08): la reautenticación se limita por administrador (42
     $response->assertStatus(429);
     expect((int) $response->headers->get('Retry-After'))->toBeGreaterThan(0);
     expect(PlatformAdminMfaRecoveryCode::query()->where('platform_admin_id', $admin->id)->whereNull('used_at')->count())->toBe(1);
+});
+
+test('REQ-BO-007 (#952): 10 fallos de segundo factor repartidos entre varios accesos bloquean con 429, también con un desafío nuevo', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin();
+    $code = recoveryCodeFor($admin, 'QWERT12345');
+    $url = "{$this->base}/auth/session/mfa";
+
+    foreach (range(1, 2) as $login) {
+        $cookie = openPlatformChallenge($admin);
+
+        foreach (range(1, 5) as $attempt) {
+            withSessionCookie($cookie)->postJson($url, ['recovery_code' => 'ZZZZZ00000'])->assertStatus(401);
+        }
+    }
+
+    // La contraseña correcta no limpia el contador.
+    $cookie = openPlatformChallenge($admin);
+    $response = withSessionCookie($cookie)->postJson($url, ['code' => (new Google2FA)->getCurrentOtp($secret)]);
+
+    $response->assertStatus(429);
+    expect((int) $response->headers->get('Retry-After'))->toBeGreaterThan(0);
+    withSessionCookie($cookie)->postJson($url, ['recovery_code' => 'QWERT12345'])->assertStatus(429);
+    expect($code->refresh()->used_at)->toBeNull();
+});
+
+test('REQ-BO-007 (#952): acertar el segundo factor reinicia la cuenta de fallos', function (): void {
+    [$admin] = boCreateEnrolledAdmin();
+    recoveryCodeFor($admin, 'QWERT12345');
+    $url = "{$this->base}/auth/session/mfa";
+
+    $fail = function (int $times) use ($admin, $url): string {
+        $cookie = openPlatformChallenge($admin);
+
+        foreach (range(1, $times) as $attempt) {
+            withSessionCookie($cookie)->postJson($url, ['recovery_code' => 'ZZZZZ00000'])->assertStatus(401);
+        }
+
+        return $cookie;
+    };
+
+    $fail(5);
+    withSessionCookie($fail(4))->postJson($url, ['recovery_code' => 'QWERT12345'])->assertOk();
+    $fail(5);
+});
+
+test('REQ-BO-007 (#931, INV-003): si la auditoría falla, el código de respaldo no se consume', function (): void {
+    [$admin, $secret] = boCreateEnrolledAdmin();
+    $code = recoveryCodeFor($admin, 'QWERT12345');
+    $this->actingAs($admin, 'platform');
+    $client = boSensitiveClient($admin, $secret);
+
+    AdminActionLog::creating(function (AdminActionLog $entry): void {
+        if (($entry->context['evento'] ?? null) === 'codigo_respaldo_usado') {
+            throw new RuntimeException('auditoría caída');
+        }
+    });
+
+    $client->postJson("{$this->base}/auth/reauthenticate", ['password' => 'contraseña-larga-de-prueba', 'recovery_code' => 'QWERT12345'])
+        ->assertStatus(500);
+
+    expect($code->refresh()->used_at)->toBeNull();
 });

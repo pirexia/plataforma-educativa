@@ -13,6 +13,7 @@ use App\Modules\Backoffice\Domain\PlatformAdminSessionEndReason;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Modules\Backoffice\Http\Middleware\RequirePlatformReauthentication;
 use App\Support\Api\ApiException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -128,6 +129,12 @@ final class PlatformAuthenticationService
 
         $admin = $challenge->admin;
 
+        // Issue #952: el desafío se renueva con cada acceso (`attempts` vuelve a
+        // 0), así que el tope real es por administrador. Acertar la contraseña
+        // no lo limpia; solo acertar el segundo factor.
+        $key = "platform-mfa:{$admin->id}";
+        $this->countAttempt($key);
+
         if (! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
             $challenge->increment('attempts');
             $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, subjectPublicId: $admin->public_id, context: ['motivo' => 'mfa']);
@@ -136,6 +143,7 @@ final class PlatformAuthenticationService
         }
 
         $challenge->forceFill(['consumed_at' => now()])->save();
+        RateLimiter::clear($key);
 
         return $admin;
     }
@@ -171,12 +179,9 @@ final class PlatformAuthenticationService
         // robada permitiría probar contraseña y código sin tope.
         $key = "platform-reauth:{$admin->id}";
 
-        if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
-            throw ApiException::tooManyRequests(RateLimiter::availableIn($key));
-        }
+        $this->countAttempt($key);
 
         if (! Hash::check($password, $admin->password) || ! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
-            RateLimiter::hit($key, self::DECAY_SECONDS);
             $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, subjectPublicId: $admin->public_id, context: ['motivo' => 'reautenticacion']);
 
             throw ApiException::unauthenticated();
@@ -191,6 +196,18 @@ final class PlatformAuthenticationService
             ->update(['reauthenticated_at' => now()]);
 
         $this->recorder->record(action: AdminActionLogAction::ReautenticacionSuperada, subjectPublicId: $admin->public_id);
+    }
+
+    /**
+     * Cuenta el intento ANTES de verificar y corta a partir del undécimo: con
+     * «comprobar y luego contar», una ráfaga concurrente pasaba entera. Quien
+     * acierta limpia la clave.
+     */
+    private function countAttempt(string $key): void
+    {
+        if (RateLimiter::hit($key, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
+            throw ApiException::tooManyRequests(RateLimiter::availableIn($key));
+        }
     }
 
     /**
@@ -226,28 +243,31 @@ final class PlatformAuthenticationService
     /**
      * Consumo atómico: el `UPDATE` condicional sobre `used_at IS NULL`
      * hace que, de dos usos concurrentes del mismo código, solo uno gane.
-     * La auditoría no lleva el código ni su hash (`ADR-035`).
+     * Consumo y auditoría van en la misma transacción: sin rastro, el código
+     * no se gasta. La auditoría no lleva el código ni su hash (`ADR-035`).
      */
     private function consumeRecoveryCode(PlatformAdmin $admin, string $recoveryCode): bool
     {
-        $consumed = PlatformAdminMfaRecoveryCode::query()
-            ->where('platform_admin_id', $admin->id)
-            ->where('code_hash', PlatformMfaEnrollmentService::hashRecoveryCode($recoveryCode))
-            ->whereNull('used_at')
-            ->update(['used_at' => now()]);
+        return DB::connection('pgsql_platform')->transaction(function () use ($admin, $recoveryCode): bool {
+            $consumed = PlatformAdminMfaRecoveryCode::query()
+                ->where('platform_admin_id', $admin->id)
+                ->where('code_hash', PlatformMfaEnrollmentService::hashRecoveryCode($recoveryCode))
+                ->whereNull('used_at')
+                ->update(['used_at' => now()]);
 
-        if ($consumed === 0) {
-            return false;
-        }
+            if ($consumed === 0) {
+                return false;
+            }
 
-        $remaining = PlatformAdminMfaRecoveryCode::query()
-            ->where('platform_admin_id', $admin->id)
-            ->whereNull('used_at')
-            ->count();
+            $remaining = PlatformAdminMfaRecoveryCode::query()
+                ->where('platform_admin_id', $admin->id)
+                ->whereNull('used_at')
+                ->count();
 
-        $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id, reason: 'uso de código de respaldo', context: ['evento' => 'codigo_respaldo_usado', 'codigos_restantes' => $remaining]);
+            $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id, reason: 'uso de código de respaldo', context: ['evento' => 'codigo_respaldo_usado', 'codigos_restantes' => $remaining]);
 
-        return true;
+            return true;
+        });
     }
 
     public function endSession(PlatformAdmin $admin, string $sessionId): void

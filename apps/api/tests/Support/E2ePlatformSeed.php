@@ -13,6 +13,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Modules\Backoffice\Domain\PlatformRole;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 use RuntimeException;
@@ -44,6 +45,8 @@ final class E2ePlatformSeed
         'invitado' => ['e2e-bo-invitado@example.com', PlatformRole::Comercial, false, false],
         // CA-BOUI-009: alta de factor (códigos de respaldo) y reautenticación en el mismo test.
         'sinFactorStorage' => ['e2e-bo-sinfactor-almacen@example.com', PlatformRole::Superadministrador, false, true],
+        // Issue #952: cuenta que un E2E deja bloqueada por fallos de segundo factor; ningún otro spec la usa.
+        'bloqueo' => ['e2e-bo-bloqueo@example.com', PlatformRole::Comercial, true, true],
     ];
 
     public static function refusalReason(string $environment, string $database): ?string
@@ -98,6 +101,10 @@ final class E2ePlatformSeed
                     'mfa_enrolled_at' => $factor ? now() : null,
                     'deleted_at' => null,
                 ])->save();
+
+                // Los límites de segundo factor viven en la caché, no en la base: sin esto la semilla no sería repetible.
+                RateLimiter::clear("platform-mfa:{$admin->id}");
+                RateLimiter::clear("platform-reauth:{$admin->id}");
 
                 PlatformAdminRole::withTrashed()->where('platform_admin_id', $admin->id)->forceDelete();
                 PlatformAdminMfaFactor::withTrashed()->where('platform_admin_id', $admin->id)->forceDelete();

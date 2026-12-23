@@ -120,3 +120,32 @@ test('REQ-BO-007 (#931): un código de respaldo da acceso y reautentica, y no va
   await expect(page.getByRole('alert')).toContainText('ya se ha utilizado')
   expect((await api(page, 'GET', '/me')).status).toBe(401)
 })
+
+test('REQ-BO-007 (#952): diez fallos de segundo factor entre varios accesos bloquean también el código correcto', async ({
+  page,
+}) => {
+  // Cuenta propia: queda bloqueada 15 minutos y ningún otro spec la usa.
+  const who = account('bloqueo')
+
+  const openChallenge = async () => {
+    await page.goto('/entrar')
+    await fillCredentials(page, who)
+    await expect(page.locator('#login-code')).toBeVisible()
+  }
+
+  for (let login = 0; login < 2; login++) {
+    await openChallenge()
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const reply = await api(page, 'POST', '/auth/session/mfa', { recovery_code: 'ZZZZZ00000' })
+
+      expect(reply.status).toBe(401)
+    }
+  }
+
+  await openChallenge()
+  await page.locator('#login-code').fill(await nextCode(who.totp_secret!))
+  await page.getByRole('button', { name: 'Verificar' }).click()
+  await expect(page.getByRole('alert')).toContainText('Demasiados intentos')
+  expect((await api(page, 'GET', '/me')).status).toBe(401)
+})
