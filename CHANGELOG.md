@@ -23,6 +23,10 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
 - Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
 
+## 2026-12-23 · `deps`: alertas de Dependabot en `apps/web` y `apps/backoffice`
+
+- `override` de `css-select` a 7.0.0 (arrastra `domutils` 4.1.2 y `css-what` 8.1.0; solo desarrollo, vía el CLI de `shadcn-vue`; retirarlo cuando `vue-metamorph` use `node-html-parser` 9). `hono` y `postcss-selector-parser` actualizados.
+
 ## 2026-12-23 · `test(e2e)`: E2E real de los arreglos del PR #929 (#927)
 
 - `CA-E2ECI-62`: siete tests contra la API real. Suite `core` (26 a 32, `z-core-fixes-real.spec.ts`): filtro de auditoría por módulo (#490, #318), descarga solo por `https` (#619), redirección por `401` de carga en sesiones y SSO, que desde #334 depende solo de `apiFetch`; `429` de la exportación de auditoría (#296) y `/mfa-exemptions` (#117). Suite `fam-unit` (6 a 7, `fam-unit-z-rate-limit-real.spec.ts`): `429` del módulo (#470).
