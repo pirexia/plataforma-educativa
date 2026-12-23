@@ -1,6 +1,6 @@
 # SYSADMIN.md
 
-> **Versión 0.9.8** · 2026-12-22
+> **Versión 0.9.9** · 2026-12-23
 > Documento vivo: se actualiza en cada fase (`CLAUDE.md` sección 6), no solo al final. Cubre el entorno de **desarrollo** en WSL2 (`ADR-030`) y, desde `§4c`, el de **staging** en un VPS; el alojamiento del piloto y de producción se documentará aquí cuando `OPEN-11` se resuelva.
 
 ---
@@ -466,6 +466,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5173/
 ## 4. CI/CD (GitHub Actions)
 
 Siete workflows en `.github/workflows/` (la tabla lista los cuatro de CI de PR; `build-images.yml`, `escaneo-desplegado.yml` y `ci-landing.yml` se describen aparte), disparados por `push`/`pull_request` sobre `develop` y `main` (y sobre `staging`, solo en `pull_request`). `ci-api.yml` y `ci-web.yml` corrían solo si el PR tocaba `apps/api/**`/`apps/web/**` respectivamente; se quitó ese filtro `paths:` porque combinado con *required status checks* en branch protection dejaba bloqueado para siempre cualquier PR que no tocara esas rutas (p.ej. uno que solo cambia documentación) — GitHub no considera "aprobado" un check requerido que nunca se dispara. Ahora los workflows de la tabla corren siempre (`ci-e2e-real.yml` decide por diff dentro del job y su agregador queda verde sin ejecutar el E2E cuando no hay cambios relevantes).
+
+**Menos esperas (`ADR-098`)**: en `pull_request`, `ci-api.yml`, `ci-web.yml` y `build-images.yml` saltan sus jobs cuando el PR solo toca `docs/` (salvo `docs/design-system.md`), `.claude/` o `.md` de la raíz (job `cambios`, regla en `.github/scripts/cambios-codigo.sh`; un check requerido saltado cuenta como superado, no hay que cambiar la protección de ramas). Un push nuevo cancela las ejecuciones antiguas del mismo PR. El E2E real construye la imagen de la API desde la caché de capas y levanta la pila con `--no-build`. Para forzar el CI completo en un PR de documentación no hay interruptor: basta tocar cualquier fichero fuera de esas rutas, o confiar en el `push` a `develop`, que lo ejecuta todo.
 
 | Workflow | Jobs (nombre mostrado en GitHub) | Qué cubre |
 |----------|------|-----------|
