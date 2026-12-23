@@ -16,4 +16,5 @@ enum NotificationSkipReason: string
     case UsuarioInactivo = 'usuario_inactivo';
     case Limite = 'limite';
     case CentroInactivo = 'centro_inactivo';
+    case Caducado = 'caducado';
 }

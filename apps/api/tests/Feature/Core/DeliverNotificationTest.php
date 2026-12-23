@@ -126,6 +126,19 @@ test('RN-COM-15 CA-COM-011: el trabajo de un centro suspendido o eliminado se de
         ->and(theDelivery($tenant)->skip_reason)->toBe(NotificationSkipReason::CentroInactivo);
 })->with([TenantStatus::Suspendido, TenantStatus::Eliminado]);
 
+test('REQ-CORE-007 RN-COM-14: un aviso caducado antes del envío queda omitido y no se envía (#1002)', function (): void {
+    [$tenant, [$user]] = notifTenant('notif-expired');
+    notifInTenant($tenant, fn () => app(Notifier::class)->notify('prueba.masivo', [$user->id], expiresAt: now()->addHour()));
+    $job = Queue::pushed(DeliverNotification::class)->first();
+    $this->travel(2)->hours();
+
+    runNotifJob($job);
+
+    expect(sentMessages())->toBe([])
+        ->and(theDelivery($tenant)->status)->toBe(NotificationDeliveryStatus::Omitido)
+        ->and(theDelivery($tenant)->skip_reason)->toBe(NotificationSkipReason::Caducado);
+});
+
 test('funcional.md §5: un usuario dado de baja entre la emisión y el envío queda omitido', function (): void {
     [$tenant, [$user]] = notifTenant('notif-inactive');
     $job = notifJob($tenant, $user->id);

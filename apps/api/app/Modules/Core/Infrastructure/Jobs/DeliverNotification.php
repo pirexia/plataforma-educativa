@@ -109,6 +109,13 @@ class DeliverNotification implements ShouldQueue
             return;
         }
 
+        // `RN-COM-14`: un aviso caducado ya no existe para el usuario; no se envía.
+        if ($notification->expires_at !== null && $notification->expires_at->lessThanOrEqualTo(now())) {
+            $this->skip($delivery, NotificationSkipReason::Caducado);
+
+            return;
+        }
+
         if (app(UserDirectory::class)->activeIdsAmong([(int) $notification->recipient_user_id]) === []) {
             $this->skip($delivery, NotificationSkipReason::UsuarioInactivo);
 

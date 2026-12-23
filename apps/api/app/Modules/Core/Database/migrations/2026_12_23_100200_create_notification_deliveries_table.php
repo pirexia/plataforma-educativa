@@ -41,7 +41,7 @@ return new class extends Migration
             'notification_deliveries_channel_check' => "channel IN ('email', 'push', 'sms')",
             'notification_deliveries_status_check' => "status IN ('pendiente', 'enviado', 'entregado', 'rebotado', 'queja', 'fallido', 'omitido')",
             'notification_deliveries_skip_reason_check' => "skip_reason IS NULL OR skip_reason IN ('preferencia', 'categoria_no_permitida', "
-                ."'sin_direccion', 'no_entregable', 'sin_suscripcion', 'usuario_inactivo', 'limite', 'centro_inactivo')",
+                ."'sin_direccion', 'no_entregable', 'sin_suscripcion', 'usuario_inactivo', 'limite', 'centro_inactivo', 'caducado')",
             // Motivo de omisión si y solo si la entrega está omitida.
             'notification_deliveries_skipped_check' => "(status = 'omitido') = (skip_reason IS NOT NULL)",
             'notification_deliveries_attempts_check' => 'attempts >= 0',
@@ -55,9 +55,6 @@ return new class extends Migration
         $owner->statement(
             'CREATE UNIQUE INDEX notification_deliveries_tenant_notification_channel_unique '
             .'ON notification_deliveries (tenant_id, notification_id, channel) WHERE deleted_at IS NULL'
-        );
-        $owner->statement(
-            'CREATE INDEX notification_deliveries_tenant_status_created_idx ON notification_deliveries (tenant_id, status, created_at)'
         );
         $owner->statement(
             'CREATE UNIQUE INDEX notification_deliveries_tenant_opaque_ref_unique '
