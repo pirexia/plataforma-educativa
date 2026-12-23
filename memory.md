@@ -19,6 +19,8 @@
 
 ## Trabajo en curso
 
+**#927, E2E real de los arreglos del PR #929 (2026-12-23, rama `claude/project-thread-d76ifp`)**: `CA-E2ECI-62`, 7 tests nuevos (`core` 26→32, `fam-unit` 6→7), detalle en `docs/proceso/e2e-real-ci.md §9.14`. En local (nube, imagen PHP propia): `core` 31/32 y `fam-unit` 6/7; los dos fallos (`CA-E2ECI-40`) eran del proxy del contenedor y pasan al excluir `.plataforma.test`. No ejecutados: las demás suites, `:prl` y `:alum` (los corre el CI). Codex no disponible: security y doc en Sonnet, sin Críticos ni Altos. Abierto: #945 (Baja, texto del `429` de exportación).
+
 **Auditoría de instrucciones de Claude (2026-12-22)**: PR #941 mezclado (`b8022ce`): `ADR-097` y datos caducados. Segundo PR desde `chore/espera-ci-test-writer-contexto`: #942 (`espera-ci`), #939 (`test-writer` sin *worktree*) y `CLAUDE.md §2` sin duplicar las dos skills importadas (fuente única: las skills). `ADR-077` y `ADR-081` (`PROPUESTA`) piden traducción humana: se resuelve al decidirlos.
 
 **`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
