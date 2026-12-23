@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) está aprobada (2026-11-14) y sin construir; sus precisiones (§3.1) están **aprobadas** (2026-12-23). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16; OpenAPI no se ha vuelto a contar).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) está aprobada (2026-11-14) y sin construir; sus precisiones (§3.1) están **aprobadas** (2026-12-23). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -96,7 +96,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 - **Orden de comprobación** en toda escritura: permiso → ámbito de la **ruta** (`404`) → validación del cuerpo → bloqueos → estado → reglas de negocio.
 - **`GET …/components`**: `{scale, components: [{public_id, name, weight, position}], rows: [{enrollment, student, grades: [{component, value}], calculated_value}]}`. Filas: las matrículas activas hoy más las que tienen notas de elemento, como la rejilla. Sin paginar.
 - **`PUT …/components`**: mismos `components` en la respuesta. Lista vacía admitida (P2). `409 evaluation_closed`, `scale_not_assigned`, `scale_in_use` (P1).
-- **`PUT …/component-grades`**: `value: null` borra la nota; lo no enviado no se toca. Tope de 1.000 elementos por petición (`too_many_items`) [DERIVADA: el de `PUT grades` es 100 por matrícula; aquí cada matrícula lleva varias]. Un par (elemento, matrícula) repetido ⇒ `422 duplicate_enrollment`. Errores en `grades.<n>.<campo>`. La respuesta lleva las filas de las matrículas enviadas, con su `calculated_value`.
+- **`PUT …/component-grades`**: `value: null` borra la nota; lo no enviado no se toca. Tope de 1.000 elementos por petición (`too_many_items`; el mensaje actual de `calif.php` fija «100», así que T1 le añade el parámetro `:max`) [DERIVADA: el de `PUT grades` es 100 por matrícula; aquí cada matrícula lleva varias]. Un par (elemento, matrícula) repetido ⇒ `422 duplicate_enrollment`. Errores en `grades.<n>.<campo>`. La respuesta lleva las filas de las matrículas enviadas, con su `calculated_value`.
 - **`calculated_value`** en la rejilla y el detalle: solo si el acceso viene de `todos`, `grupo` o `clase` (P7); la familia no recibe el campo.
 - **`closure`, `reopening`, `publication`**: devuelven la evaluación con la misma forma que `GET /group-evaluations/{id}`. `missing_grades` lleva `params: {missing}`, sin identificar alumnos.
 - **`GET …/transitions`**: también con ámbito `clase` (P9). Campos: `kind`, `occurred_at`, `missing_grades` y, solo para quien puede reabrir esa evaluación, `reason` y `actor` (nombre). Orden `-occurred_at`, desempate por `id`.

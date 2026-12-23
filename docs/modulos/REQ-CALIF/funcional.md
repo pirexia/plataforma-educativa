@@ -620,7 +620,7 @@ Rutas relativas a `apps/api/` salvo que se diga otra cosa.
 
 **Mapa de `AR-10`** (aprobar este apartado aprueba la ampliación, dentro de `OPEN-CALIF-05`): `evaluacion` gana el modelo `GroupEvaluationTransition`, el servicio de transiciones y la validación de cierre; `calificacion` gana `GradingComponent` y `ComponentGrade`, el servicio de elementos y el del historial. Los servicios que leen con actor usan `ScopedQuery` y llevan su `arch()`.
 
-**Solape con `1.18-a1`/`-a2` (Infantil, `REQ-INF §13.1` y `§14.4`)**: ninguno en `TeachingMembership` ni, gracias a P3, en `StructureErrors` o `lang/*/acad.php`. Tocan los mismos ficheros `ProvisionTenantDefaults.php`, el mapa de `AR-10`, `CHANGELOG.md` y `e2e-real-esperados.json`: conflictos de texto, no de diseño; la segunda rama en mezclarse los resuelve. `Alum\Domain` lo tocan las dos en ficheros distintos (`EnrollmentVetoFailure` frente a `StudentDirectory`). No hay orden obligado entre ambos pasos, pero los tramos no se ejecutan en paralelo sobre el mismo *checkout*.
+**Solape con `1.18-a1`/`-a2` (Infantil, `REQ-INF §13.1` y `§14.4`)**: ninguno en `TeachingMembership` ni, gracias a P3, en `StructureErrors` o `lang/*/acad.php`. Tocan los mismos ficheros `ProvisionTenantDefaults.php`, el mapa de `AR-10`, `CHANGELOG.md` y `e2e-real-esperados.json`: conflictos de texto, no de diseño. `1.18-a1` ya está en `develop` (2026-12-23), así que las ramas de `1.16-b` parten de él. `Alum\Domain` lo tocan las dos en ficheros distintos (`EnrollmentVetoFailure` frente a `StudentDirectory`). No hay orden obligado entre ambos pasos, pero los tramos no se ejecutan en paralelo sobre el mismo *checkout*.
 
 ### 14.4 Criterios de aceptación
 
