@@ -16,6 +16,7 @@ use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Calif\Application\AcademicRecordService;
 use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
@@ -217,6 +218,8 @@ function scopedResourceMap(): array
                 'Modules/Calif/Application/GradeService.php',
                 // 1.16-b T1 (ampliación del mapa aprobada, funcional.md §14.3): elementos ponderados y sus notas.
                 'Modules/Calif/Application/ComponentService.php',
+                // 1.16-b T3: historial académico.
+                'Modules/Calif/Application/AcademicRecordService.php',
             ],
         ],
     ];
@@ -370,6 +373,10 @@ arch('AR-10 CA-056-11 CA-CALIF-047: el servicio de elementos ponderados usa Scop
     ->expect(ComponentService::class)
     ->toUse(ScopedQuery::class);
 
+arch('AR-10 CA-056-11 CA-CALIF-043: el servicio del historial académico usa ScopedQuery')
+    ->expect(AcademicRecordService::class)
+    ->toUse(ScopedQuery::class);
+
 test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los ficheros del mapa', function (): void {
     $toPath = static fn (string $c): string => str_replace('\\', '/', substr($c, strlen('App\\'))).'.php';
 
@@ -386,7 +393,8 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and($toPath(GroupEvaluationService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
         ->and($toPath(GroupEvaluationTransitionService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
         ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
-        ->and($toPath(ComponentService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
+        ->and($toPath(ComponentService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
+        ->and($toPath(AcademicRecordService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
 });
 
 test('AR-10 CA-056-14 control negativo: la función detecta consulta no sancionada y no detecta ::class, escrituras ni comentarios', function (): void {

@@ -40,7 +40,7 @@ return [
         'value_not_in_scale' => 'Der Wert gehört nicht zur Skala.',
         'not_applicable_to_scale_type' => 'Dieses Feld passt nicht zum Skalentyp.',
         'comment_invalid' => 'Der Kommentar muss ein Text mit 1 bis 2000 Zeichen sein.',
-        'view_too_large' => 'Die Ansicht ist zu groß. Filtern Sie nach Fach.',
+        'view_too_large' => 'Die Ansicht ist zu groß. Filtern Sie nach Fach oder Schuljahr.',
         'kind_invalid' => 'Die Art des Bewertungszeitraums ist ungültig.',
         'academic_period_required' => 'Ein Teilbewertungszeitraum benötigt einen Unterrichtszeitraum derselben Bildungsstufe.',
         'not_applicable' => 'Diese Art von Bewertungszeitraum erlaubt keinen Unterrichtszeitraum.',

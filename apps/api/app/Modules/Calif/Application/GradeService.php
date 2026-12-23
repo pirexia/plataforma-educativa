@@ -311,7 +311,7 @@ final class GradeService
         $name = $entry === null ? '' : ($this->people->refsByIds([$entry->studentPersonId])[$entry->studentPersonId]->displayName ?? '');
         $subject = $this->subjects->findManyById([(int) $grade->subject_id])[(int) $grade->subject_id] ?? null;
 
-        $asStaff = $this->reachedAsStaff($grade, $evaluation, $actor, $decision);
+        $asStaff = $this->scope->reachesAsStaff($actor, $decision, (int) $evaluation->group_id, (int) $grade->subject_id);
         $calculated = [];
 
         // funcional.md §14.2 P7: la media propuesta solo llega al personal.
@@ -356,20 +356,6 @@ final class GradeService
             ->count();
 
         return count($enrollmentIds) * count($subjectIds) - $graded;
-    }
-
-    /** ¿Alcanza el sujeto esta nota por un ámbito de personal (`todos`, `grupo`, `clase`)? Si no, es la familia. */
-    private function reachedAsStaff(Grade $grade, GroupEvaluation $evaluation, User $actor, PermissionDecision $decision): bool
-    {
-        $groupId = (int) $evaluation->group_id;
-
-        return $decision->isUnrestricted()
-            || ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->scope->groupIdsOf($actor), true))
-            || ($decision->hasScope(Scope::Clase) && in_array(
-                ['group_id' => $groupId, 'subject_id' => (int) $grade->subject_id],
-                $this->scope->classPairsOf($actor),
-                false,
-            ));
     }
 
     /**

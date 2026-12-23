@@ -103,6 +103,32 @@ final class GroupEvaluationService
         return GroupEvaluation::query()->whereKey($id)->firstOrFail();
     }
 
+    /**
+     * Las evaluaciones de grupo de unas calificaciones ya autorizadas (historial).
+     *
+     * @param  list<int>  $ids
+     * @return array<int, GroupEvaluation> por id interno
+     */
+    public function findManyById(array $ids): array
+    {
+        return GroupEvaluation::query()->whereKey($ids)->get()->keyBy(static fn (GroupEvaluation $e): int => (int) $e->id)->all();
+    }
+
+    /**
+     * @param  list<int>  $periodIds
+     * @return array<int, array{public_id: string, position: int}> período de evaluación por id interno
+     */
+    public function periodsById(array $periodIds): array
+    {
+        $periods = [];
+
+        foreach (EvaluationPeriod::query()->whereKey($periodIds)->get() as $period) {
+            $periods[(int) $period->id] = ['public_id' => (string) $period->public_id, 'position' => (int) $period->position];
+        }
+
+        return $periods;
+    }
+
     /** `RN-CALIF-33` (1): `FOR SHARE` de la fila; convive con otros `PUT` y excluye el `FOR UPDATE` del cierre. */
     public function lockForGrading(int $id): GroupEvaluation
     {

@@ -3558,6 +3558,41 @@ components:
             created_at: { type: string, format: date-time }
             updated_at: { type: string, format: date-time }
 
+    CalifAcademicRecord:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [student, academic_years]
+          properties:
+            student: { $ref: '#/components/schemas/PublicId' }
+            academic_years:
+              type: array
+              items:
+                type: object
+                required: [academic_year, enrollments]
+                properties:
+                  academic_year: { $ref: '#/components/schemas/PublicId' }
+                  enrollments:
+                    type: array
+                    items:
+                      type: object
+                      required: [enrollment, evaluations]
+                      properties:
+                        enrollment: { $ref: '#/components/schemas/PublicId' }
+                        evaluations:
+                          type: array
+                          items:
+                            type: object
+                            required: [group_evaluation, evaluation_period, group, grades]
+                            properties:
+                              group_evaluation: { $ref: '#/components/schemas/PublicId' }
+                              evaluation_period: { $ref: '#/components/schemas/PublicId' }
+                              group: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+                              published_at: { type: [string, 'null'], format: date-time, description: 'No se envía a la familia.' }
+                              grades: { type: array, items: { $ref: '#/components/schemas/CalifGradeCell' } }
+
     CalifComponent:
       type: object
       required: [public_id, name, weight, position]

@@ -40,7 +40,7 @@ return [
         'value_not_in_scale' => 'The value does not belong to the scale.',
         'not_applicable_to_scale_type' => 'This field does not apply to the scale type.',
         'comment_invalid' => 'The comment must be text between 1 and 2000 characters.',
-        'view_too_large' => 'The view is too large. Filter by subject.',
+        'view_too_large' => 'The view is too large. Filter by subject or academic year.',
         'kind_invalid' => 'The assessment period type is not valid.',
         'academic_period_required' => 'A term assessment period needs an academic term of the same stage.',
         'not_applicable' => 'This assessment period type does not take an academic term.',

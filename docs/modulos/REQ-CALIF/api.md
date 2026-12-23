@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) está aprobada (2026-11-14) y sin construir; sus precisiones (§3.1) están **aprobadas** (2026-12-23). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 10 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -104,6 +104,14 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 - **Auditoría de lectura** de `GET …/components` y del historial: una fila, con las finalidades de §2.2; en el historial, la referencia es el alumno y los recuentos, nunca valores.
 - **Límite de tasa**: el de §2.1, compartido con las escrituras de `1.16-a`.
 - **Códigos añadidos a §8**: `calif.validation.components_required`, `name_invalid`, `weight_invalid` y `reason_invalid` (más de 500 caracteres o texto no plano; vacío o ausente es `reason_required`).
+
+### 3.2 Precisiones de implementación del historial (`1.16-b`, T3)
+
+- La respuesta va en `data`, como la rejilla. `student` es el `public_id` de la ficha pedida. Solo aparecen cursos, matrículas y evaluaciones con alguna calificación visible.
+- Orden: curso por fecha de inicio descendente, matrícula por creación, evaluación por `position` de su período y asignaturas por código.
+- `published_at` se envía (puede ser `null`) si el sujeto alcanza como personal alguna celda de esa evaluación; a la familia no se le envía el campo.
+- La fila `read` usa la referencia del alumno como persona (`person`, id y `public_id` de la persona; precedente: la lista de recogida), con `purpose`, `purposes` si es mixta y `entries`.
+- Sin límite de tasa: es una lectura. `view_too_large` va en `academic_year`.
 
 ## 4. Endpoints de `1.17-a`
 

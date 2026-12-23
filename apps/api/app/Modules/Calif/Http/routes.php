@@ -10,6 +10,7 @@
 // ordena antes de `resolve-tenant` (500 real).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\Calif\Http\Controllers\AcademicRecordController;
 use App\Modules\Calif\Http\Controllers\ComponentsController;
 use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
 use App\Modules\Calif\Http\Controllers\GradesController;
@@ -44,4 +45,6 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::post('/group-evaluations/{publicId}/publication', [GroupEvaluationsController::class, 'publish'])->middleware('permission:evaluacion.publicar')->name('calif.group-evaluations.publish');
     Route::post('/evaluation-periods/{publicId}/publication', [GroupEvaluationsController::class, 'publishPeriod'])->middleware('permission:evaluacion.publicar')->name('calif.evaluation-periods.publish');
     Route::get('/group-evaluations/{publicId}/transitions', [GroupEvaluationsController::class, 'transitions'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.transitions');
+    // api.md §3 (1.16-b T3): historial académico; `publicId` es el de la ficha del alumno (`OPEN-CALIF-31`).
+    Route::get('/students/{publicId}/academic-record', [AcademicRecordController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.academic-record.show');
 });

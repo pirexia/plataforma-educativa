@@ -40,7 +40,7 @@ return [
         'value_not_in_scale' => 'La valeur n’appartient pas au barème.',
         'not_applicable_to_scale_type' => 'Ce champ ne correspond pas au type de barème.',
         'comment_invalid' => 'Le commentaire doit être un texte de 1 à 2000 caractères.',
-        'view_too_large' => 'La vue est trop grande. Filtrez par matière.',
+        'view_too_large' => 'La vue est trop grande. Filtrez par matière ou par année scolaire.',
         'kind_invalid' => 'Le type de période d’évaluation n’est pas valide.',
         'academic_period_required' => 'Une période d’évaluation intermédiaire nécessite une période scolaire du même cycle.',
         'not_applicable' => 'Ce type de période d’évaluation n’admet pas de période scolaire.',

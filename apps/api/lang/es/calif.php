@@ -40,7 +40,7 @@ return [
         'value_not_in_scale' => 'El valor no pertenece a la escala.',
         'not_applicable_to_scale_type' => 'Este campo no corresponde al tipo de escala.',
         'comment_invalid' => 'El comentario debe ser texto de entre 1 y 2000 caracteres.',
-        'view_too_large' => 'La vista es demasiado grande. Filtra por asignatura.',
+        'view_too_large' => 'La vista es demasiado grande. Filtra por asignatura o por curso académico.',
         'kind_invalid' => 'El tipo de período de evaluación no es válido.',
         'academic_period_required' => 'Un período parcial necesita un período lectivo de la misma etapa.',
         'not_applicable' => 'Este tipo de período de evaluación no admite período lectivo.',

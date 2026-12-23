@@ -171,3 +171,19 @@ test('REQ-INF-001 OPEN-INF-28 INV-001: EducationLevelDirectory resuelve public_i
 
     expect($foreign)->toBe([null, null]);
 });
+
+test('OPEN-CALIF-31 CA-CALIF-049 INV-001: personIdOfStudent solo resuelve la ficha viva del centro actual; borrada, ajena, desconocida o sin alum, null', function (): void {
+    $a = directoryScenario('dir-ficha-a');
+    $b = directoryScenario('dir-ficha-b');
+    [$enrolled, $without] = $a['ids'];
+    [$first, $second, $third] = array_map(static fn (array $s): string => $s['public_id'], $a['students']);
+    En::as($a['tenant'], $a['admin'], fn () => Student::query()->where('public_id', $third)->firstOrFail()->delete());
+    $read = fn (array $s, string $publicId): ?int => En::as($s['tenant'], $s['admin'], fn (): ?int => app(StudentDirectory::class)->personIdOfStudent($publicId));
+
+    expect([$read($a, $first), $read($a, $second), $read($a, $third), $read($a, '01ZZZZZZZZZZZZZZZZZZZZZZZZ'), $read($b, $first)])
+        ->toBe([$enrolled, $without, null, null, null]);
+
+    Alum::disableModule($a['tenant']);
+
+    expect($read($a, $first))->toBeNull();
+});

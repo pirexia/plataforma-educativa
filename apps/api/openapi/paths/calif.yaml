@@ -575,3 +575,27 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/students/{publicId}/academic-record:
+    get:
+      operationId: showStudentAcademicRecord
+      summary: Historial académico de un alumno
+      description: >
+        Permiso `calificacion.leer` (`todos`, `grupo`, `clase`, `unidad_familiar`). `publicId` es el de la ficha del alumno. Solo evaluaciones
+        cerradas; para la familia, además publicadas y sin `published_at`. Curso más reciente primero, sin paginar. Alumno fuera de alcance: `404`;
+        alcanzable sin nada que mostrar: lista vacía. Deja una fila de auditoría de lectura sin valores. RN-CALIF-08, RN-CALIF-26.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: academic_year, in: query, description: 'Curso académico. Cerrado sin `curso_historico.leer`: `404`.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifAcademicRecord' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
