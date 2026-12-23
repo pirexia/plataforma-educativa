@@ -24,6 +24,8 @@ Antes de iniciar sesión puedes elegir el idioma con el selector del pie de la p
 
 El rol de tutor legal ya tiene permiso de lectura de las marcas de asistencia de sus hijos (`asistencia.leer` con ámbito `unidad_familiar`, `RN-ACAD-182`). Esa lectura se limita a la fecha de cada falta o retraso, su tipo, la asignatura y si está justificada. No muestra nombres de otros alumnos ni quién pasó lista. Cada consulta de faltas y retrasos queda registrada en la auditoría del centro: quién y cuándo, sin copiar las marcas.
 
+Si el centro ha fijado un umbral, los tutores legales reciben un aviso cuando su hijo o hija acumula ese número de faltas sin justificar, y otro cada vez que se alcanza un múltiplo. El aviso llega a la campana de la aplicación y por correo. El correo se puede desactivar en «Preferencias de avisos» (categoría de servicio educativo); el aviso en la aplicación, no. Si cree que hay un error, contacte con el centro.
+
 La pantalla para consultar la asistencia desde la aplicación de familias llega con el paso `1.22`. Hasta entonces, este manual no describe ninguna pantalla de asistencia para familias.
 
 ## Avisos

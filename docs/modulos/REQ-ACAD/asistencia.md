@@ -215,6 +215,7 @@ Se comprueban **permisos, nunca roles** (`AR-08`); los roles de esta tabla son s
 | `RN-ACAD-191` | La evaluación se hace **en la misma transacción** que la escritura que añade faltas (alta o corrección de un pase), solo para las matrículas afectadas: es una cuenta por matrícula, no una tarea pesada (`INV-012` no aplica). No necesita planificador (#453) |
 | `RN-ACAD-192` | Una alerta se **atiende** (`PATCH /attendance-alerts/{id}` con `status: "atendida"`; guarda quién y cuándo) y no se reabre ni se borra por la API. La ve quien alcanza la matrícula con `asistencia.leer` de ámbito `todos` o `grupo` (no `clase` ni `unidad_familiar`: es una herramienta de tutoría) |
 | `RN-ACAD-193` | Cambiar el umbral no recalcula ni borra alertas existentes; rige para las escrituras posteriores |
+| `RN-ACAD-197` | **Aviso a la familia** (`REQ-ACAD-003` punto 3, `OPEN-COM-34`): cada alerta nueva avisa a los **tutores legales** (`is_legal_guardian`) con vínculo activo del alumno, en la aplicación y por correo, con el nombre de pila y el recuento de la alerta. Tipo `asistencia.faltas_sin_justificar`, categoría servicio educativo: el usuario y el centro pueden desactivar el correo (`REQ-COM` `RN-COM-06`), no el aviso en la aplicación. Sin enlace hasta `1.22`. Las alertas anteriores a la entrega no se avisan; corregir el pase o justificar después no retira el aviso enviado. Sin umbral (`NULL`) no hay alertas ni avisos |
 
 ### 3.7 Auditoría de lectura (2026-12-22)
 
@@ -528,7 +529,7 @@ Falla en cerrado (módulo no contratado ⇒ «no se sabe»). La semántica exact
 
 | Evento | Cuándo | Consumidor previsto | En `1.13` |
 |--------|--------|---------------------|-----------|
-| `UnjustifiedAbsenceThresholdReached` (ids de matrícula, grupo y curso, recuento; **sin nombres**) | Al crear una alerta (`RN-ACAD-190`) | `REQ-COM` (`1.19`): aviso a los tutores legales con vínculo activo y, si se decide, al tutor de grupo | **Contrato escrito, no emitido** (sin consumidor no se construye: principio aplicado en `ADR-048 §4.6`). `1.19` lo activa. Hasta entonces la alerta solo se ve en la aplicación: **`REQ-ACAD-003` punto 3 queda cubierto parcialmente** y así debe constar en el plan |
+| `UnjustifiedAbsenceThresholdReached` (`public_id` de la alerta, ids de matrícula, grupo y curso, recuento; **sin nombres**) | Al crear una alerta (`RN-ACAD-190`), tras confirmarse la transacción del pase | *Listener* de `asistencia` en cola (`ADR-079 §4.1`), que emite el aviso por el contrato `Notifier` de `core` | **Emitido desde la entrega corta tras `1.19a-2`** (`OPEN-COM-34`, `RN-ACAD-197`). El tutor de grupo no se avisa: ve la alerta en la bandeja |
 
 No consume eventos. `UserDeactivated` no cambia nada (los pases se conservan).
 
@@ -691,7 +692,7 @@ Revisión: Codex primero, `security-reviewer` con su columna y `db-reviewer` en 
 | Base legal | El registro de asistencia es parte de la función educativa del centro: obligación legal o misión de interés público (art. 6.1.c/e RGPD; LOE, DA 23.ª), **no consentimiento**. **Pendiente de validación jurídica** (`OPEN-ACAD-47`); se registra en el registro de actividades (`PRIVACY.md`, §16) |
 | Minimización | Solo excepciones (`RN-ACAD-166`); sin motivo, texto libre ni fichero (`RN-ACAD-168`, `-184`); respuestas sin foto ni contacto (`RN-ACAD-162`); errores e informes sin datos de terceros |
 | Categoría especial | Ninguna mientras no haya motivo de la falta (H4) |
-| Custodia | La lectura por familias usa solo vínculos activos (`RN-ACAD-182`); un tutor con acceso revocado no ve nada y no recibirá avisos (`1.19`) |
+| Custodia | La lectura por familias usa solo vínculos activos (`RN-ACAD-182`); un tutor con acceso revocado no ve nada y no recibe avisos (`RN-ACAD-197`) |
 | Dispositivo | §10.3 y §10.6 |
 | Retención | Sin decidir (`OPEN-ACAD-57`); hasta entonces se conserva con el curso académico |
 | Datos de prueba | Solo `REQ-SEED` (`ADR-030`): nombres ficticios, nunca datos reales |
@@ -773,7 +774,7 @@ Pest en `apps/api/tests/Feature/<Módulo>/` (concurrencia en `tests/Concurrency/
 - **`CA-ACAD-185`** (`RN-ACAD-192`) — T ve y atiende la alerta de un alumno de 2A (`200`, `attended_by`, `attended_at`); atender otra vez ⇒ `200` sin cambios; P (`clase`) y un tutor legal no la ven (`404` y listado vacío); una alerta de 2B ⇒ `404` para T.
 - **`CA-ACAD-186`** (`RN-ACAD-182`, `REQ-FAM-UNIT-002`; **listado y detalle**) — *Dado* un tutor legal con vínculo activo con un alumno de 2A y `asistencia.leer` (`unidad_familiar`): `GET /attendance-marks` de la matrícula de su hijo devuelve fecha, tipo, asignatura y `justified`, **sin** `taken_by` ni otros alumnos; la de otro alumno ⇒ `404`; `GET /attendance-rolls`, el resumen y las alertas ⇒ vacío o `404`; `GET /attendance/day-sheet?group=<2A>` (el grupo de su hijo) ⇒ `404` sin ningún nombre de alumno, y sin `group` ⇒ hoja vacía (`RN-ACAD-177`). Con el vínculo **revocado** ⇒ `404` en la petición siguiente.
 - **`CA-ACAD-187`** (ajustes) — `PUT /attendance-settings` con 5 ⇒ `200` y una entrada de auditoría; con 0 o 1000 ⇒ `422 threshold_invalid`; con `null` ⇒ alertas desactivadas; dos `PUT` simultáneos iniciales ⇒ una sola fila.
-- **`CA-ACAD-188`** (§8.4, §8.3; principio aplicado en `ADR-048 §4.6`) — El contrato del evento `UnjustifiedAbsenceThresholdReached` está documentado y **no hay código que lo emita** ni *listener* registrado; el contrato `AttendancePresence` está documentado y no construido.
+- **`CA-ACAD-188`** (`RN-ACAD-197`, §8.4; sustituye desde `OPEN-COM-34` al anterior «no hay código que lo emita») — Con umbral 2, la segunda falta sin justificar crea la alerta y **un** aviso `asistencia.faltas_sin_justificar` por tutor legal con vínculo activo, con entrega de correo; el nombre de pila va en el cuerpo y nunca en el asunto; repetir el evento no duplica; un tutor sin representación legal o con el vínculo revocado no recibe nada. El contrato `AttendancePresence` sigue documentado y no construido.
 - **`CA-ACAD-189`** — `CA-ACAD-161`, `-174` y `-175` para los *endpoints* 7 a 14.
 - **`CA-ACAD-190`** (Vitest y Playwright contra la API real) — Justificar un intervalo desde la ficha del alumno, ver el resumen del grupo, fijar el umbral, provocar una alerta y atenderla; textos en los cuatro idiomas (`AR-12`).
 - **`CA-ACAD-201`** (`RN-ACAD-194`, `-195`) — `GET` de un pase con dos marcas y de otro sin ninguna ⇒ una fila `read` cada uno (`entries` 2 y 0), `changes` nulo y el actor correcto.
