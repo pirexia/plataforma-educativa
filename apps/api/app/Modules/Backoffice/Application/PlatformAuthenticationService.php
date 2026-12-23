@@ -7,6 +7,7 @@ use App\Modules\Backoffice\Domain\AdminActionLogAction;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaFactor;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaRecoveryCode;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminSession;
 use App\Modules\Backoffice\Domain\PlatformAdminSessionEndReason;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
@@ -105,9 +106,11 @@ final class PlatformAuthenticationService
 
     /**
      * POST /auth/session/mfa. Resuelve el desafío y deja la sesión lista
-     * para que el controlador la regenere y registre el acceso.
+     * para que el controlador la regenere y registre el acceso. Llega
+     * exactamente uno de `$code` (TOTP) o `$recoveryCode` (lo garantiza
+     * la petición).
      */
-    public function resolveChallenge(string $sessionId, string $code): PlatformAdmin
+    public function resolveChallenge(string $sessionId, ?string $code, ?string $recoveryCode = null): PlatformAdmin
     {
         $challenge = PlatformAdminMfaChallenge::query()
             ->where('challenge_hash', hash('sha256', $sessionId))
@@ -124,23 +127,14 @@ final class PlatformAuthenticationService
         }
 
         $admin = $challenge->admin;
-        $factor = PlatformAdminMfaFactor::query()
-            ->where('platform_admin_id', $admin->id)
-            ->whereNotNull('confirmed_at')
-            ->first();
 
-        $verifiedStep = $factor !== null
-            ? $this->mfaVerifier->verify($factor->secret_encrypted, $code, $factor->last_used_step)
-            : null;
-
-        if ($verifiedStep === null) {
+        if (! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
             $challenge->increment('attempts');
             $this->recorder->record(action: AdminActionLogAction::AccesoRechazado, subjectPublicId: $admin->public_id, context: ['motivo' => 'mfa']);
 
             throw ApiException::unauthenticated();
         }
 
-        $factor->forceFill(['last_used_step' => $verifiedStep, 'last_used_at' => now()])->save();
         $challenge->forceFill(['consumed_at' => now()])->save();
 
         return $admin;
@@ -171,26 +165,15 @@ final class PlatformAuthenticationService
         return $session;
     }
 
-    public function reauthenticate(PlatformAdmin $admin, string $password, string $code): void
+    public function reauthenticate(PlatformAdmin $admin, string $password, ?string $code, ?string $recoveryCode = null): void
     {
         if (! Hash::check($password, $admin->password)) {
             throw ApiException::unauthenticated();
         }
 
-        $factor = PlatformAdminMfaFactor::query()
-            ->where('platform_admin_id', $admin->id)
-            ->whereNotNull('confirmed_at')
-            ->first();
-
-        $verifiedStep = $factor !== null
-            ? $this->mfaVerifier->verify($factor->secret_encrypted, $code, $factor->last_used_step)
-            : null;
-
-        if ($verifiedStep === null) {
+        if (! $this->verifySecondFactor($admin, $code, $recoveryCode)) {
             throw ApiException::unauthenticated();
         }
-
-        $factor->forceFill(['last_used_step' => $verifiedStep, 'last_used_at' => now()])->save();
 
         request()->session()->put(RequirePlatformReauthentication::SESSION_KEY, now());
 
@@ -199,6 +182,63 @@ final class PlatformAuthenticationService
             ->update(['reauthenticated_at' => now()]);
 
         $this->recorder->record(action: AdminActionLogAction::ReautenticacionSuperada, subjectPublicId: $admin->public_id);
+    }
+
+    /**
+     * Segundo factor de un administrador con factor confirmado: código
+     * TOTP (sin reutilizar el paso) o código de respaldo de un solo uso.
+     */
+    private function verifySecondFactor(PlatformAdmin $admin, ?string $code, ?string $recoveryCode): bool
+    {
+        $factor = PlatformAdminMfaFactor::query()
+            ->where('platform_admin_id', $admin->id)
+            ->whereNotNull('confirmed_at')
+            ->first();
+
+        if ($factor === null) {
+            return false;
+        }
+
+        if ($recoveryCode !== null) {
+            return $this->consumeRecoveryCode($admin, $recoveryCode);
+        }
+
+        $verifiedStep = $this->mfaVerifier->verify($factor->secret_encrypted, (string) $code, $factor->last_used_step);
+
+        if ($verifiedStep === null) {
+            return false;
+        }
+
+        $factor->forceFill(['last_used_step' => $verifiedStep, 'last_used_at' => now()])->save();
+
+        return true;
+    }
+
+    /**
+     * Consumo atómico: el `UPDATE` condicional sobre `used_at IS NULL`
+     * hace que, de dos usos concurrentes del mismo código, solo uno gane.
+     * La auditoría no lleva el código ni su hash (`ADR-035`).
+     */
+    private function consumeRecoveryCode(PlatformAdmin $admin, string $recoveryCode): bool
+    {
+        $consumed = PlatformAdminMfaRecoveryCode::query()
+            ->where('platform_admin_id', $admin->id)
+            ->where('code_hash', PlatformMfaEnrollmentService::hashRecoveryCode($recoveryCode))
+            ->whereNull('used_at')
+            ->update(['used_at' => now()]);
+
+        if ($consumed === 0) {
+            return false;
+        }
+
+        $remaining = PlatformAdminMfaRecoveryCode::query()
+            ->where('platform_admin_id', $admin->id)
+            ->whereNull('used_at')
+            ->count();
+
+        $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id, reason: 'uso de código de respaldo', context: ['evento' => 'codigo_respaldo_usado', 'codigos_restantes' => $remaining]);
+
+        return true;
     }
 
     public function endSession(PlatformAdmin $admin, string $sessionId): void

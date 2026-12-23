@@ -25,11 +25,11 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 | P-03 | **Desafío MFA** (TOTP o código de respaldo) | `POST /auth/session/mfa` | — | — | `REQ-BO-007` |
 | P-04 | **Alta del segundo factor** obligatoria (sin factor confirmado, la sesión solo alcanza `/mfa/*`, `RN-BO-05`) y presentación única de códigos de respaldo | `POST /mfa/factors`, `POST /mfa/factors/{id}/confirm`, `GET /mfa/recovery-codes` | Identidad | — | `REQ-BO-007` |
 | P-05 | **Cierre de sesión**; caducidad por inactividad (`RN-BO-09`) | `DELETE /auth/session`; respuesta `401` de cualquier ruta | Identidad | — | `REQ-BO-007` |
-| P-06 | **Diálogo de reautenticación** (transversal: se abre al recibir `403` `urn:pge:error:reauthentication-required` y reintenta la petición original una vez) | `POST /auth/reauthenticate` | Identidad | — | `REQ-BO-007`, `RN-BO-08` |
+| P-06 | **Diálogo de reautenticación** (transversal: se abre al recibir `403` `urn:pge:error:reauthentication-required` y reintenta la petición original una vez; admite código de respaldo) | `POST /auth/reauthenticate` | Identidad | — | `REQ-BO-007`, `RN-BO-08` |
 | P-07 | **Marco de la aplicación**: cabecera con identidad y roles, navegación filtrada por capacidad, idioma | `GET /me` | Identidad | — | `REQ-BO-007` |
 | P-10 | **Inventario de centros** (tabla paginada; filtros `status`, `module_code`, `autonomous_community`, `q`, `grace_expired`, `provisioning`; orden de `api.md §3.3`) | `GET /tenants` | `tenant.leer` | — | `REQ-BO-001` |
 | P-11 | **Alta de centro** (formulario de `api.md §2.4.1`; `Idempotency-Key` obligatoria; seguimiento de `provisioning.state`) | `POST /tenants`, `GET /tenants/{id}` | `tenant.crear` | Sí | `REQ-BO-001` |
-| P-12 | **Ficha del centro**: datos, estado, historial de estados, acciones de plataforma sobre el centro | `GET /tenants/{id}`, `GET /tenants/{id}/lifecycle-events` (cursor), `GET /tenants/{id}/admin-action-logs` | `tenant.leer` | — | `REQ-BO-001`, `-007` |
+| P-12 | **Ficha del centro**: datos, estado, historial de estados, acciones de plataforma sobre el centro | `GET /tenants/{id}`, `GET /tenants/{id}/lifecycle-events` (página), `GET /tenants/{id}/admin-action-logs` | `tenant.leer` | — | `REQ-BO-001`, `-007` |
 | P-13 | Editar nombre y `suspension_message` | `PATCH /tenants/{id}` | `tenant.actualizar` | — | `REQ-BO-001` |
 | P-14 | Cambio de `slug` (con aviso de efectos, `api.md §2.5`) | `POST /tenants/{id}/slug` | `tenant.actualizar` | Sí | `REQ-BO-001` |
 | P-15 | **Transiciones de estado** (suspender/reactivar, baja, rescate, eliminación con `confirmation_name`); solo se ofrecen las de la matriz de `api.md §2.4.2` para el estado actual; eliminación muestra «pendiente de segundo administrador» (`202`) | `POST /tenants/{id}/transitions` | Según destino (`tenant.suspender`, `tenant.baja`, `tenant.eliminar`) | Solo `en_baja`/`eliminado` | `REQ-BO-001` |
@@ -49,7 +49,7 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 | P-61 | **Lista blanca de IP** (con el aviso de `api.md §2.3`: borrar no comprueba autobloqueo) | `GET/POST /ip-allowlist`, `DELETE /ip-allowlist/{id}` | `ip_allowlist.*` | Sí (alta y baja) | `REQ-BO-007` |
 | P-62 | **Registro de acciones de plataforma** (cursor; filtros de `api.md §3.3`; **sin exportación**, `api.md §2.9`) | `GET /admin-action-logs` | `auditoria_plataforma.leer` | — | `REQ-BO-007` |
 
-> **Estado de la implementación (`1.6f-a`)**, sin cambiar lo aprobado: en **P-03** la API no acepta el código de respaldo en `POST /auth/session/mfa`, así que la pantalla solo pide el TOTP (issue [#931](https://github.com/pirexia/plataforma-educativa/issues/931)); en **P-10** los filtros `autonomous_community` y `provisioning` no se ofrecen (issue [#933](https://github.com/pirexia/plataforma-educativa/issues/933)).
+> **Estado de la implementación (`1.6f-a`)**, sin cambiar lo aprobado: en **P-10** los filtros `autonomous_community` y `provisioning` no se ofrecen (issue [#933](https://github.com/pirexia/plataforma-educativa/issues/933)).
 
 ### 1.2 Fuera de alcance
 
@@ -100,7 +100,7 @@ Reglas: **ningún `import` desde `apps/web`** (ni ruta relativa ni alias), compr
 | Pieza de `apps/web` | Uso en el backoffice |
 |---|---|
 | `src/components/ui/*` (15 componentes vendorizados, `components.json` estilo `reka-nova`) | Mismos componentes. **Mecanismo: `ADR-096`** (copia verificada en el CI; la lista cerrada de rutas copiadas es la del ADR, que amplía esta tabla) |
-| `src/data-table/` (TanStack, modos página y cursor, `ADR-054`) | Ídem. El backoffice usa página (`/tenants`, `/admins`, `/ip-allowlist`, `/dual-authorizations`, `/feature-flags`) y cursor (`/admin-action-logs`, `/lifecycle-events`, `/failed-jobs`) |
+| `src/data-table/` (TanStack, modos página y cursor, `ADR-054`) | Ídem. El backoffice usa página (`/tenants`, `/admins`, `/ip-allowlist`, `/dual-authorizations`, `/feature-flags`) y cursor (`/admin-action-logs`, `/failed-jobs`); `/lifecycle-events` pagina por página |
 | `src/api/client.ts` (`apiFetch`, lectura de `XSRF-TOKEN`, `X-XSRF-TOKEN` en métodos no seguros, `credentials: 'include'`) | **Patrón**, no el fichero: el manejo de `401`/`403` de `apps/web` (`redirectToSessionWall`) es del tenant. El cliente del backoffice se escribe propio |
 | Tokens de `ADR-052` y reglas de `design-system.md §22` | Mismos tokens y reglas; **sin** capa de marca por tenant (`useTenantBranding` no aplica) |
 | `apps/web/src/i18n` | Mismo mecanismo (vue-i18n, códigos `es`/`en`/`de`/`fr`); claves propias, salvo los bloques `dataTable` y `shell.states`, idénticos a los de `apps/web` (`ADR-096`). Correspondencia `platform_admins.locale` (`es-ES`…) → código de la SPA en un único sitio |

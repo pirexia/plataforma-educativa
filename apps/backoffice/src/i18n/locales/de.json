@@ -157,7 +157,8 @@
     "password": "Passwort",
     "newPassword": "Neues Passwort",
     "passwordConfirmation": "Passwort wiederholen",
-    "totp": "Bestätigungscode"
+    "totp": "Bestätigungscode",
+    "recoveryCode": "Wiederherstellungscode"
   },
   "errors": {
     "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -184,7 +185,9 @@
     "invalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
     "invalidCode": "Der Code ist ungültig oder abgelaufen. Warten Sie auf den nächsten Code oder melden Sie sich erneut an.",
     "expired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
-    "activated": "Konto aktiviert. Sie können sich jetzt anmelden."
+    "activated": "Konto aktiviert. Sie können sich jetzt anmelden.",
+    "recoveryIntro": "Geben Sie einen der Wiederherstellungscodes ein, die Sie beim Einrichten des zweiten Faktors gespeichert haben.",
+    "invalidRecoveryCode": "Der Wiederherstellungscode ist ungültig oder wurde bereits verwendet."
   },
   "enrol": {
     "title": "Zweiten Faktor einrichten",
@@ -294,5 +297,10 @@
     "VC": "Comunitat Valenciana",
     "CE": "Ceuta",
     "ML": "Melilla"
+  },
+  "secondFactor": {
+    "useRecovery": "Wiederherstellungscode verwenden",
+    "useTotp": "Code aus der App verwenden",
+    "recoveryHint": "Jeder Wiederherstellungscode kann nur einmal verwendet werden."
   }
 }

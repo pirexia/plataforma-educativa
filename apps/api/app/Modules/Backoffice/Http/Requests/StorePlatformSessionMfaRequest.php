@@ -18,7 +18,8 @@ class StorePlatformSessionMfaRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'code' => ['required', 'string'],
+            'code' => ['required_without:recovery_code', 'prohibits:recovery_code', 'string'],
+            'recovery_code' => ['required_without:code', 'prohibits:code', 'string'],
         ];
     }
 }

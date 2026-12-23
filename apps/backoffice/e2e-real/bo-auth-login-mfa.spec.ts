@@ -1,5 +1,14 @@
-/** `REQ-BO-007`: acceso con segundo factor y cierre de sesión (`CA-BOUI-005`, `CA-BOUI-007`). */
-import { account, api, expect, fillCredentials, signIn, test, uniqueSlug } from './support/fixtures'
+/** `REQ-BO-007`: acceso con segundo factor y cierre de sesión (`CA-BOUI-005`, `CA-BOUI-007`) y con código de respaldo (#931). */
+import {
+  account,
+  api,
+  expect,
+  fillCredentials,
+  seed,
+  signIn,
+  test,
+  uniqueSlug,
+} from './support/fixtures'
 import { nextCode } from './support/totp'
 
 test('CA-BOUI-005 (REQ-BO-007): sin el segundo factor no se alcanza ninguna pantalla y el error no delata la cuenta', async ({
@@ -77,4 +86,37 @@ test('CA-BOUI-007 (REQ-BO-007): al cerrar sesión o perderla se vuelve al acceso
   await context.clearCookies()
   await page.reload()
   await expect(page).toHaveURL(/\/entrar/)
+})
+
+test('REQ-BO-007 (#931): un código de respaldo da acceso y reautentica, y no vale dos veces', async ({
+  page,
+}) => {
+  const who = account('operaciones')
+  const [first, second] = seed().recovery_codes.operaciones!
+
+  const enterRecoveryCode = async (code: string) => {
+    await page.goto('/entrar')
+    await fillCredentials(page, who)
+    await page.getByRole('button', { name: 'Usar un código de respaldo' }).click()
+    await page.locator('#login-code').fill(code)
+    await page.getByRole('button', { name: 'Verificar' }).click()
+  }
+
+  // Con guion y en minúsculas: el servidor lo normaliza.
+  await enterRecoveryCode(`${first!.slice(0, 5)}-${first!.slice(5)}`.toLowerCase())
+  await expect(page).toHaveURL(/\/centros/)
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible()
+
+  const reauthenticate = () =>
+    api(page, 'POST', '/auth/reauthenticate', { password: who.password, recovery_code: second })
+
+  expect((await reauthenticate()).status).toBe(204)
+  expect((await reauthenticate()).status).toBe(401)
+
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(page).toHaveURL(/\/entrar/)
+
+  await enterRecoveryCode(first!)
+  await expect(page.getByRole('alert')).toContainText('ya se ha utilizado')
+  expect((await api(page, 'GET', '/me')).status).toBe(401)
 })

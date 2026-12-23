@@ -157,7 +157,8 @@
     "password": "Contraseña",
     "newPassword": "Contraseña nueva",
     "passwordConfirmation": "Repita la contraseña",
-    "totp": "Código de verificación"
+    "totp": "Código de verificación",
+    "recoveryCode": "Código de respaldo"
   },
   "errors": {
     "network": "No se ha podido contactar con el servidor. Compruebe su conexión e inténtelo de nuevo.",
@@ -184,7 +185,9 @@
     "invalidCredentials": "El correo o la contraseña no son correctos.",
     "invalidCode": "El código no es válido o ha caducado. Espere al siguiente código o vuelva a iniciar sesión.",
     "expired": "Su sesión ha caducado. Vuelva a iniciar sesión.",
-    "activated": "Cuenta activada. Ya puede iniciar sesión."
+    "activated": "Cuenta activada. Ya puede iniciar sesión.",
+    "recoveryIntro": "Introduzca uno de los códigos de respaldo que guardó al configurar el segundo factor.",
+    "invalidRecoveryCode": "El código de respaldo no es válido o ya se ha utilizado."
   },
   "enrol": {
     "title": "Configurar el segundo factor",
@@ -294,5 +297,10 @@
     "VC": "Comunitat Valenciana",
     "CE": "Ceuta",
     "ML": "Melilla"
+  },
+  "secondFactor": {
+    "useRecovery": "Usar un código de respaldo",
+    "useTotp": "Usar el código de la aplicación",
+    "recoveryHint": "Cada código de respaldo solo sirve una vez."
   }
 }

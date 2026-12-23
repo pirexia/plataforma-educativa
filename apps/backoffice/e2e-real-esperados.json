@@ -1,4 +1,4 @@
 {
   "_comentario": "Tests reales que debe ejecutar y pasar el E2E real del backoffice en el CI (equivalente de apps/web/e2e/e2e-real-esperados.json, ADR-091 §2.4). Subir o bajar un número exige un cambio visible en el PR.",
-  "backoffice": 11
+  "backoffice": 12
 }

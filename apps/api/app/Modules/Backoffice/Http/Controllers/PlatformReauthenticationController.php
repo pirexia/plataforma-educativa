@@ -28,7 +28,8 @@ class PlatformReauthenticationController extends Controller
         $this->authentication->reauthenticate(
             $admin,
             $request->string('password')->value(),
-            $request->string('code')->value(),
+            $request->has('code') ? $request->string('code')->value() : null,
+            $request->has('recovery_code') ? $request->string('recovery_code')->value() : null,
         );
 
         return response()->noContent();

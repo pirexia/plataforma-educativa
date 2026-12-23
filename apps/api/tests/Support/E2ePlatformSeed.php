@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Modules\Backoffice\Application\PlatformMfaEnrollmentService;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
@@ -71,7 +72,7 @@ final class E2ePlatformSeed
 
     /**
      * @param  list<string>  $cidrs
-     * @return array{admins: array<string, array<string, ?string>>, invitation: array{email: string, token: string, path: string}}
+     * @return array{admins: array<string, array<string, ?string>>, recovery_codes: array<string, list<string>>, invitation: array{email: string, token: string, path: string}}
      */
     public static function setup(array $cidrs = self::DEFAULT_CIDRS): array
     {
@@ -80,6 +81,7 @@ final class E2ePlatformSeed
         return DB::connection('pgsql_platform')->transaction(function () use ($cidrs): array {
             $admins = [];
             $token = bin2hex(random_bytes(32));
+            $recoveryCodes = [];
 
             foreach (self::ACCOUNTS as $key => [$email, $role, $factor, $withPassword]) {
                 $password = 'E2e-'.Str::random(24);
@@ -114,6 +116,19 @@ final class E2ePlatformSeed
                     ]);
                 }
 
+                // Issue #931: códigos de respaldo conocidos por el E2E de acceso (dos, de un solo uso).
+                if ($key === 'operaciones') {
+                    foreach (range(1, 2) as $ignored) {
+                        $code = Str::upper(Str::random(10));
+                        $recoveryCodes[$key][] = $code;
+
+                        PlatformAdminMfaRecoveryCode::create([
+                            'platform_admin_id' => $admin->id,
+                            'code_hash' => PlatformMfaEnrollmentService::hashRecoveryCode($code),
+                        ]);
+                    }
+                }
+
                 if ($key === 'invitado') {
                     PlatformAdminInvitation::create([
                         'platform_admin_id' => $admin->id,
@@ -142,6 +157,7 @@ final class E2ePlatformSeed
 
             return [
                 'admins' => $admins,
+                'recovery_codes' => $recoveryCodes,
                 'invitation' => [
                     'email' => self::ACCOUNTS['invitado'][0],
                     'token' => $token,

@@ -15,6 +15,7 @@ export interface Account {
 
 export interface Seed {
   admins: Record<string, Account>
+  recovery_codes: Record<string, string[]>
   invitation: { email: string; token: string; path: string }
 }
 
