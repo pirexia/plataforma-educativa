@@ -137,3 +137,12 @@ test('REQ-CORE-007: la traza tiene su índice (tenant_id, status, created_at), v
     expect($index->def)->toContain('(tenant_id, status, created_at)')
         ->and($index->valid)->toBeTrue();
 });
+
+test('REQ-CORE-007: el listado sin filtro de la traza tiene su índice (tenant_id, created_at DESC, id DESC), válido (#1024)', function (): void {
+    $index = DB::connection('pgsql_owner')->selectOne(
+        "SELECT pg_get_indexdef(i.indexrelid) AS def, i.indisvalid AS valid FROM pg_index i WHERE i.indexrelid = 'notification_deliveries_tenant_created_idx'::regclass"
+    );
+
+    expect($index->def)->toContain('(tenant_id, created_at DESC, id DESC)')
+        ->and($index->valid)->toBeTrue();
+});

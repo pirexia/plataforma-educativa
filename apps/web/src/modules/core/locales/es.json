@@ -1006,6 +1006,7 @@
     "notificationPreferences": {
       "title": "Preferencias de avisos",
       "intro": "Elija por qué canales quiere recibir cada tipo de aviso. En la aplicación se muestran siempre todos.",
+      "pushUnavailable": "La notificación push todavía no está disponible: aunque la active, no se envía.",
       "category": {
         "seguridad_cuenta": "Seguridad de la cuenta",
         "urgente": "Urgente",

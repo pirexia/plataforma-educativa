@@ -69,3 +69,18 @@ test('RN-COM-13: urgente y los avisos que no son masivos no consumen cupo', func
 
     expect(notifCounts($tenant)['notifications'])->toBe(2);
 });
+
+test('CA-COM-009 RN-COM-13: reutilizar la clave con destinatarios nuevos es otro envío y consume cupo (#1025, #1026)', function (): void {
+    config(['core.notification_limits.massive_sends_per_day' => 2]);
+    [$tenant, [$a, $b, $c]] = notifTenant('limit-key', ['es-ES', 'es-ES', 'es-ES']);
+
+    notifSend($tenant, [$a->id], 'prueba.masivo', 'misma');
+    notifSend($tenant, [$a->id, $b->id], 'prueba.masivo', 'misma');
+
+    expect(fn () => notifSend($tenant, [$c->id], 'prueba.masivo', 'misma'))->toThrow(NotificationLimitExceededException::class, 'envios_masivos_por_dia')
+        ->and(notifCounts($tenant)['notifications'])->toBe(2);
+
+    // Todos tienen ya su aviso: es un reintento.
+    notifSend($tenant, [$b->id, $a->id], 'prueba.masivo', 'misma');
+    expect(notifCounts($tenant)['notifications'])->toBe(2);
+});

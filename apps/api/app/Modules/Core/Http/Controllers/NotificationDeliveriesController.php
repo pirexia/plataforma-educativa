@@ -9,6 +9,7 @@ use App\Modules\Core\Http\Requests\IndexNotificationDeliveriesRequest;
 use App\Modules\Core\Http\Resources\NotificationDeliveryResource;
 use App\Support\Api\ApiException;
 use App\Support\Api\PagePaginatedResponse;
+use App\Support\Audit\AuditRecorder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -17,11 +18,15 @@ use Illuminate\Support\Carbon;
 /**
  * REQ-CORE-007 (1.19a-2), `REQ-COM` `api.md §1.1`, `CA-COM-013`: traza de
  * entregas (`entrega_aviso.leer`). Sin cuerpo del aviso ni dirección completa
- * (`ADR-079 §4.9.3`). Solo el centro en curso (`INV-001`).
+ * (`ADR-079 §4.9.3`). Solo el centro en curso (`INV-001`). Cada consulta deja
+ * su fila `read` antes de devolver (`REQ-COM` `permisos.md §5`, `INV-003`).
  */
 class NotificationDeliveriesController extends Controller
 {
-    public function __construct(private readonly UserDirectory $users) {}
+    public function __construct(
+        private readonly UserDirectory $users,
+        private readonly AuditRecorder $audit,
+    ) {}
 
     public function index(IndexNotificationDeliveriesRequest $request): JsonResponse
     {
@@ -59,6 +64,7 @@ class NotificationDeliveriesController extends Controller
 
         $paginator = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($request->integer('per_page', 25));
         $this->attachRecipients($paginator->items());
+        $this->recordReads($paginator->items());
 
         return PagePaginatedResponse::make($paginator, NotificationDeliveryResource::class);
     }
@@ -68,6 +74,7 @@ class NotificationDeliveriesController extends Controller
         $delivery = NotificationDelivery::query()->with('notification')->where('public_id', $publicId)->first()
             ?? throw ApiException::notFound();
         $this->attachRecipients([$delivery]);
+        $this->recordReads([$delivery]);
 
         return response()->json(['data' => (new NotificationDeliveryResource($delivery))->resolve()]);
     }
@@ -87,6 +94,29 @@ class NotificationDeliveriesController extends Controller
         foreach ($deliveries as $delivery) {
             /** @var NotificationDelivery $delivery */
             $delivery->setRelation('recipient', $refs[(int) $delivery->notification?->recipient_user_id] ?? null);
+        }
+    }
+
+    /**
+     * `NotificationDelivery` no tiene alias de auditoría: el sujeto de la lectura
+     * es el destinatario, una fila por cada uno distinto de la página.
+     *
+     * @param  array<array-key, mixed>  $deliveries
+     */
+    private function recordReads(array $deliveries): void
+    {
+        $entries = [];
+        $publicIds = [];
+
+        foreach ($deliveries as $delivery) {
+            /** @var NotificationDelivery $delivery */
+            $userId = (int) $delivery->notification?->recipient_user_id;
+            $entries[$userId] = ($entries[$userId] ?? 0) + 1;
+            $publicIds[$userId] = $delivery->getRelation('recipient')?->publicId;
+        }
+
+        foreach ($entries as $userId => $count) {
+            $this->audit->recordRead('user', $userId, $publicIds[$userId], ['purpose' => 'traza_avisos', 'entries' => $count]);
         }
     }
 }

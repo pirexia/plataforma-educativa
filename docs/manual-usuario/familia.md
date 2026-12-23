@@ -28,4 +28,4 @@ La pantalla para consultar la asistencia desde la aplicación de familias llega 
 
 ## Avisos
 
-La **campana** de la cabecera muestra cuántos avisos tiene sin leer. Al pulsarla se abre **Avisos**, donde puede abrir cada aviso (queda marcado como leído), marcar uno o marcarlos todos. En **Preferencias de avisos** (menú «Mi cuenta») elige si los avisos de servicio educativo y de administración de la plataforma le llegan además por correo o por notificación push. Los de seguridad de la cuenta, urgentes y de obligación contractual o legal no se pueden desactivar. En la aplicación se muestran siempre.
+La **campana** de la cabecera muestra cuántos avisos tiene sin leer. Al pulsarla se abre **Avisos**, donde puede abrir cada aviso (queda marcado como leído), marcar uno o marcarlos todos. En **Preferencias de avisos** (menú «Mi cuenta») elige si los avisos de servicio educativo y de administración de la plataforma le llegan además por correo o por notificación push (la notificación push todavía no se envía). Los de seguridad de la cuenta, urgentes y de obligación contractual o legal no se pueden desactivar. En la aplicación se muestran siempre.

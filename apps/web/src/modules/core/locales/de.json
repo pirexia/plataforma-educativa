@@ -1006,6 +1006,7 @@
     "notificationPreferences": {
       "title": "Mitteilungseinstellungen",
       "intro": "Wählen Sie, über welche Kanäle Sie jede Art von Mitteilung erhalten. In der Anwendung werden immer alle angezeigt.",
+      "pushUnavailable": "Push-Benachrichtigungen sind noch nicht verfügbar: Auch wenn Sie sie aktivieren, werden sie nicht gesendet.",
       "category": {
         "seguridad_cuenta": "Kontosicherheit",
         "urgente": "Dringend",

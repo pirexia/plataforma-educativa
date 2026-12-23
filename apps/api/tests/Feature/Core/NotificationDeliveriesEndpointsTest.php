@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Modules\Core\Domain\Models\NotificationDelivery;
 use App\Support\Tenancy\Tenant;
 use Illuminate\Support\Carbon;
@@ -96,4 +97,29 @@ test('CA-COM-012 INV-001: la traza de un centro no aparece, ni se cuenta, ni se 
     expect(deliveriesGet($b, $adminB)->assertOk()->json('meta.total'))->toBe(0)
         ->and(deliveriesGet($b, $adminB, "?recipient={$userA->public_id}")->assertOk()->json('meta.total'))->toBe(0);
     deliveriesGet($b, $adminB, "/{$delivery}")->assertNotFound();
+});
+
+test('REQ-CORE-007 INV-003: consultar la traza deja una lectura sin valores por destinatario, también en el detalle', function (): void {
+    [$tenant, [$a, $b]] = notifTenant('trace-audit', ['es-ES', 'es-ES']);
+    notifSend($tenant, [$a->id, $b->id]);
+    notifSend($tenant, [$a->id]);
+    $admin = notifAdmin($tenant);
+    $reads = fn () => notifInTenant($tenant, fn () => AuditLog::query()->where('auditable_type', 'user')->where('event', 'read')->orderBy('id')->get());
+
+    deliveriesGet($tenant, $admin)->assertOk();
+
+    $rows = $reads();
+    expect($rows)->toHaveCount(2)
+        ->and($rows->pluck('context', 'auditable_public_id')->all())->toEqual([
+            $a->public_id => ['purpose' => 'traza_avisos', 'entries' => 2],
+            $b->public_id => ['purpose' => 'traza_avisos', 'entries' => 1],
+        ])
+        ->and($rows->pluck('changes')->filter())->toBeEmpty()
+        ->and($rows->pluck('actor_user_id')->unique()->all())->toBe([$admin->id]);
+
+    $delivery = notifInTenant($tenant, fn () => NotificationDelivery::query()->orderByDesc('id')->firstOrFail()->public_id);
+    deliveriesGet($tenant, $admin, "/{$delivery}")->assertOk();
+
+    expect($reads())->toHaveCount(3)
+        ->and($reads()->last()->auditable_public_id)->toBe($a->public_id);
 });

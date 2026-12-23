@@ -92,6 +92,9 @@ onMounted(load)
     <div>
       <h1 class="text-lg font-semibold">{{ t('core.notificationPreferences.title') }}</h1>
       <p class="text-muted-foreground text-sm">{{ t('core.notificationPreferences.intro') }}</p>
+      <p class="text-muted-foreground text-sm">
+        {{ t('core.notificationPreferences.pushUnavailable') }}
+      </p>
     </div>
 
     <LoadingState v-if="loading" />

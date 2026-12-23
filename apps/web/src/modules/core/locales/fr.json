@@ -1006,6 +1006,7 @@
     "notificationPreferences": {
       "title": "Préférences de notification",
       "intro": "Choisissez les canaux par lesquels vous recevez chaque type de notification. Elles sont toujours toutes affichées dans l’application.",
+      "pushUnavailable": "Les notifications push ne sont pas encore disponibles : même si vous les activez, elles ne sont pas envoyées.",
       "category": {
         "seguridad_cuenta": "Sécurité du compte",
         "urgente": "Urgent",

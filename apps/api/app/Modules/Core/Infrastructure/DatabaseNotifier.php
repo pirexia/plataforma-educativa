@@ -97,8 +97,13 @@ final class DatabaseNotifier implements Notifier
         if ($limited) {
             $this->quota->assertRecipients(count($active));
 
-            // Repetir una emisión ya hecha (reintento del emisor) no es otro envío.
-            if ($idempotencyKey === null || ! Notification::query()->where('type_code', $type->code)->where('idempotency_key', $idempotencyKey)->exists()) {
+            // Repetir una emisión ya hecha (reintento del emisor) no es otro envío: solo si
+            // todos los destinatarios activos tienen ya su aviso con esta clave (#1025, #1026).
+            if ($idempotencyKey === null || Notification::query()
+                ->where('type_code', $type->code)
+                ->where('idempotency_key', $idempotencyKey)
+                ->whereIn('recipient_user_id', $active)
+                ->count() < count($active)) {
                 $this->quota->consume($tenantId);
                 $consumed = true;
             }

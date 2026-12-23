@@ -10,7 +10,7 @@ El menú de navegación, a la izquierda en pantallas grandes y tras el botón de
 
 ## Menú de usuario, idioma y modo de color
 
-El menú de usuario (arriba a la derecha, con tu nombre) reúne el acceso a tu contraseña, tus sesiones abiertas, la seguridad de tu cuenta, el selector de idioma, el control de modo de color y cerrar sesión.
+El menú de usuario (arriba a la derecha (con tu nombre en pantallas anchas)) reúne el acceso a tu contraseña, tus sesiones abiertas, la seguridad de tu cuenta, el selector de idioma, el control de modo de color y cerrar sesión.
 
 **Idioma**: el selector ofrece los idiomas que el centro tiene activos (de los cuatro disponibles: español, inglés, alemán, francés), cada uno en su propia lengua. El cambio es inmediato, sin recargar la página. Si el centro retira mientras tanto el idioma que tenías elegido, la próxima vez que entres verás la interfaz en el idioma por defecto del centro. También puedes elegir el idioma antes de entrar, con el selector del pie de la pantalla de acceso; la aplicación recuerda tu elección en ese navegador y prevalece sobre el idioma que envíe el navegador.
 
@@ -574,6 +574,6 @@ En la ficha de una unidad familiar (**Familias**, `/familias`), el Administrador
 
 ## Avisos del centro
 
-**Avisos del centro** (`/administracion/avisos`): nombre visible del remitente de los correos (si se deja vacío, el del centro), dirección de respuesta y valores por defecto de correo y notificación push para quien no haya elegido sus preferencias. Cambiar un valor por defecto no afecta a quien ya eligió el suyo.
+**Avisos del centro** (`/administracion/avisos`): nombre visible del remitente de los correos (si se deja vacío, el del centro), dirección de respuesta y valores por defecto de correo y notificación push para quien no haya elegido sus preferencias. Cambiar un valor por defecto no afecta a quien ya eligió el suyo. La notificación push todavía no se envía.
 
-**Entregas de avisos** (`/administracion/avisos/entregas`): estado de cada envío por canal y, si no salió, el motivo (por ejemplo, «preferencia»). Se filtra por fecha, estado, canal y destinatario. La dirección de destino se muestra enmascarada y no se ve el texto del aviso. Ambas pantallas las ven el Administrador de Centro y Dirección; la campana (`/avisos`) la tiene cualquier usuario.
+**Entregas de avisos** (`/administracion/avisos/entregas`): estado de cada envío por canal y, si no salió, el motivo (por ejemplo, «preferencia»). Se filtra por fecha, estado, canal y destinatario. La dirección de destino se muestra enmascarada y no se ve el texto del aviso. **Avisos del centro** la ven el Administrador de Centro y Dirección; **Entregas de avisos**, además, Secretaría. La campana (`/avisos`) la tiene cualquier usuario.

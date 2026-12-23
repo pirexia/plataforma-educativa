@@ -72,6 +72,16 @@ test('CA-COM-010: el validador del nombre visible rechaza saltos, controles, dir
     ['www.banco.es', false],
     ['https://example', false],
     ['   ', false],
+    ['C.E.I.P. San José', true],
+    ['Col. Sta. Ana', true],
+    ['I.E.S. Nº 1 «La Paz», S.L.', true],
+    ['soporte＠banco', false],
+    ['banco．es', false],
+    ['banco。es', false],
+    ['ｂａｎｃｏ．ｃｏｍ', false],
+    ['Avisos banco.example', false],
+    ['banco.online', false],
+    ['seguro.москва', false],
 ]);
 
 test('RN-COM-09 OPEN-COM-35: con los ajustes del centro salen su nombre y su Reply-To, y el pie cambia en los cuatro idiomas', function (string $locale): void {

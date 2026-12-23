@@ -1006,6 +1006,7 @@
     "notificationPreferences": {
       "title": "Notification preferences",
       "intro": "Choose the channels through which you receive each kind of notification. All of them are always shown in the application.",
+      "pushUnavailable": "Push notifications are not available yet: even if you turn them on, they are not sent.",
       "category": {
         "seguridad_cuenta": "Account security",
         "urgente": "Urgent",

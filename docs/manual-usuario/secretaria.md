@@ -126,4 +126,6 @@ Cada consulta de faltas y retrasos queda registrada en la auditoría del centro:
 
 ## Avisos
 
-La **campana** de la cabecera muestra sus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) elige por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
+La **campana** de la cabecera muestra sus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) elige por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar. La notificación push todavía no se envía.
+
+**Entregas de avisos** (`/administracion/avisos/entregas`): estado de cada envío por canal y, si no salió, el motivo. Se filtra por fecha, estado, canal y destinatario. La dirección de destino se muestra enmascarada y no se ve el texto del aviso. Cada consulta queda registrada en la auditoría del centro.
