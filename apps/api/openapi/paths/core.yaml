@@ -1415,7 +1415,7 @@ paths:
                 occurred_at_to: { type: string, format: date-time }
                 actor_id: { $ref: '../components.yaml#/components/schemas/PublicId' }
                 actor_type:
-                  description: Array (S7 de 1.9d, paridad con `GET`); un valor escalar sigue aceptándose y equivale a una lista de uno.
+                  description: Array (S7 de 1.9d, paridad con `GET`); un valor escalar sigue aceptándose y puede llevar varios separados por comas.
                   type: array
                   items: { type: string, enum: [user, system, console, import, platform, anonymous] }
                 event:
@@ -1426,7 +1426,7 @@ paths:
                   items: { type: string }
                 auditable_id: { $ref: '../components.yaml#/components/schemas/PublicId' }
                 module:
-                  description: Array (S7 de 1.9d); un valor escalar sigue aceptándose.
+                  description: Array (S7 de 1.9d); un valor escalar sigue aceptándose y puede llevar varios separados por comas.
                   type: array
                   items: { type: string }
       responses:

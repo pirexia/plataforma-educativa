@@ -2,6 +2,7 @@
 
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
+use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaRecoveryCode;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
@@ -69,13 +70,15 @@ test('REQ-BO-007: la semilla deja las cuentas, la invitación y la lista blanca,
 
     $roles = PlatformAdmin::query()->get()->map(fn (PlatformAdmin $admin): string => $admin->roles()[0]->value)->countBy()->all();
 
-    expect(PlatformAdmin::query()->count())->toBe(8)
-        ->and($roles)->toMatchArray(['superadministrador' => 3, 'soporte' => 1, 'operaciones' => 2, 'comercial' => 2])
+    expect(PlatformAdmin::query()->count())->toBe(9)
+        ->and($roles)->toMatchArray(['superadministrador' => 3, 'soporte' => 1, 'operaciones' => 2, 'comercial' => 3])
         ->and(PlatformAdmin::query()->whereNull('mfa_enrolled_at')->count())->toBe(3)
         ->and(PlatformAdminInvitation::query()->whereNull('accepted_at')->whereNull('revoked_at')->count())->toBe(1)
         ->and(PlatformIpAllowlistEntry::query()->count())->toBe(count(E2ePlatformSeed::DEFAULT_CIDRS))
         ->and($second['invitation']['token'])->toMatch('/^[0-9a-f]{64}$/')
-        ->and($second['admins']['sinFactor']['totp_secret'])->toBeNull();
+        ->and($second['admins']['sinFactor']['totp_secret'])->toBeNull()
+        ->and($second['recovery_codes']['operaciones'])->toHaveCount(2)
+        ->and(PlatformAdminMfaRecoveryCode::query()->count())->toBe(2);
 
     // Las credenciales devueltas sirven de verdad: superan el primer paso del acceso.
     $host = 'http://'.boPlatformHost().'/api/platform/v1';

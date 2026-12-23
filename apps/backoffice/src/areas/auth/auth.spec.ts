@@ -102,6 +102,56 @@ describe('CA-BOUI-005 · credenciales y segundo factor (REQ-BO-007)', () => {
   })
 })
 
+describe('REQ-BO-007 · código de respaldo (#931)', () => {
+  const toCodeStep = async (body: Awaited<ReturnType<typeof mountApp>>['body']) => {
+    await fill(body, { 'login-email': 'admin@example.com', 'login-password': password })
+    await body.get('form').trigger('submit')
+    await flushPromises()
+  }
+
+  it('envía recovery_code en vez de code y entra', async () => {
+    let verified = false
+    const api = fakeApi({
+      'GET /me': () => (verified ? [200, meBody()] : [401]),
+      'POST /auth/session': [200, { mfa_required: true }],
+      'POST /auth/session/mfa': () => {
+        verified = true
+
+        return [200, { mfa_required: false }]
+      },
+      'GET /tenants': [200, emptyPage],
+      'GET /modules': [200, { data: [] }],
+    })
+    const { router, body } = await mountApp('/entrar')
+
+    await toCodeStep(body)
+    await body.get('[data-testid="second-factor-toggle"]').trigger('click')
+    await fill(body, { 'login-code': ' ABCDE12345 ' })
+    await body.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(api.of('POST /auth/session/mfa')[0]!.body).toEqual({ recovery_code: 'ABCDE12345' })
+    expect(router.currentRoute.value.name).toBe('tenants')
+  })
+
+  it('un 401 dice que el código de respaldo no vale o ya se usó', async () => {
+    fakeApi({
+      'GET /me': [401],
+      'POST /auth/session': [200, { mfa_required: true }],
+      'POST /auth/session/mfa': [401],
+    })
+    const { body } = await mountApp('/entrar')
+
+    await toCodeStep(body)
+    await body.get('[data-testid="second-factor-toggle"]').trigger('click')
+    await fill(body, { 'login-code': 'ABCDE12345' })
+    await body.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(body.get('[role="alert"]').text()).toContain('ya se ha utilizado')
+  })
+})
+
 describe('CA-BOUI-006 y CA-BOUI-009 · alta del segundo factor (REQ-BO-007, RN-BO-05)', () => {
   it('solo deja ver P-04, muestra los códigos una vez, no guarda nada y entra', async () => {
     let enrolled = false

@@ -126,7 +126,15 @@ function goToNew(): void {
       url-state
       :empty-title="t('tenants.empty')"
       :card-heading-level="2"
-    />
+    >
+      <template #cell-name="{ row }">
+        <RouterLink
+          :to="{ name: 'tenant-detail', params: { id: row.public_id } }"
+          class="text-primary-on-background focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-md underline outline-none focus-visible:ring-3"
+          >{{ row.name }}</RouterLink
+        >
+      </template>
+    </DataTable>
     <LoadingState v-else />
   </div>
 </template>

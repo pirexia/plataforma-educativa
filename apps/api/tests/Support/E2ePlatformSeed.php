@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Modules\Backoffice\Application\PlatformMfaEnrollmentService;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
@@ -12,6 +13,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Modules\Backoffice\Domain\PlatformRole;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 use RuntimeException;
@@ -43,6 +45,8 @@ final class E2ePlatformSeed
         'invitado' => ['e2e-bo-invitado@example.com', PlatformRole::Comercial, false, false],
         // CA-BOUI-009: alta de factor (códigos de respaldo) y reautenticación en el mismo test.
         'sinFactorStorage' => ['e2e-bo-sinfactor-almacen@example.com', PlatformRole::Superadministrador, false, true],
+        // Issue #952: cuenta que un E2E deja bloqueada por fallos de segundo factor; ningún otro spec la usa.
+        'bloqueo' => ['e2e-bo-bloqueo@example.com', PlatformRole::Comercial, true, true],
     ];
 
     public static function refusalReason(string $environment, string $database): ?string
@@ -71,7 +75,7 @@ final class E2ePlatformSeed
 
     /**
      * @param  list<string>  $cidrs
-     * @return array{admins: array<string, array<string, ?string>>, invitation: array{email: string, token: string, path: string}}
+     * @return array{admins: array<string, array<string, ?string>>, recovery_codes: array<string, list<string>>, invitation: array{email: string, token: string, path: string}}
      */
     public static function setup(array $cidrs = self::DEFAULT_CIDRS): array
     {
@@ -80,6 +84,7 @@ final class E2ePlatformSeed
         return DB::connection('pgsql_platform')->transaction(function () use ($cidrs): array {
             $admins = [];
             $token = bin2hex(random_bytes(32));
+            $recoveryCodes = [];
 
             foreach (self::ACCOUNTS as $key => [$email, $role, $factor, $withPassword]) {
                 $password = 'E2e-'.Str::random(24);
@@ -97,6 +102,10 @@ final class E2ePlatformSeed
                     'deleted_at' => null,
                 ])->save();
 
+                // Los límites de segundo factor viven en la caché, no en la base: sin esto la semilla no sería repetible.
+                RateLimiter::clear("platform-mfa:{$admin->id}");
+                RateLimiter::clear("platform-reauth:{$admin->id}");
+
                 PlatformAdminRole::withTrashed()->where('platform_admin_id', $admin->id)->forceDelete();
                 PlatformAdminMfaFactor::withTrashed()->where('platform_admin_id', $admin->id)->forceDelete();
                 PlatformAdminMfaRecoveryCode::query()->where('platform_admin_id', $admin->id)->delete();
@@ -112,6 +121,19 @@ final class E2ePlatformSeed
                         'secret_encrypted' => $secret,
                         'confirmed_at' => now(),
                     ]);
+                }
+
+                // Issue #931: códigos de respaldo conocidos por el E2E de acceso (dos, de un solo uso).
+                if ($key === 'operaciones') {
+                    foreach (range(1, 2) as $ignored) {
+                        $code = Str::upper(Str::random(10));
+                        $recoveryCodes[$key][] = $code;
+
+                        PlatformAdminMfaRecoveryCode::create([
+                            'platform_admin_id' => $admin->id,
+                            'code_hash' => PlatformMfaEnrollmentService::hashRecoveryCode($code),
+                        ]);
+                    }
                 }
 
                 if ($key === 'invitado') {
@@ -142,6 +164,7 @@ final class E2ePlatformSeed
 
             return [
                 'admins' => $admins,
+                'recovery_codes' => $recoveryCodes,
                 'invitation' => [
                     'email' => self::ACCOUNTS['invitado'][0],
                     'token' => $token,

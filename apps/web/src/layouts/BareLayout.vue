@@ -47,7 +47,8 @@ function retry(): void {
     </header>
 
     <main id="main-content" ref="mainRef" class="mx-auto max-w-2xl px-4 py-8 outline-none">
-      <LoadingState v-if="status === 'loading'" />
+      <!-- #304: `anonymous` es transitorio (se navega a /entrar); no se evalúan permisos sin usuario. -->
+      <LoadingState v-if="status === 'loading' || status === 'anonymous'" />
       <ErrorState
         v-else-if="moduleUnavailableDetail !== null"
         :state="{ kind: 'module-disabled', detail: moduleUnavailableDetail }"

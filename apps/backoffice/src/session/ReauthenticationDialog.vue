@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** P-06 (`RN-BO-08`): contraseña y código TOTP. Cerrar o cancelar no reintenta la operación original. */
+/** P-06 (`RN-BO-08`): contraseña y código TOTP o de respaldo. Cerrar o cancelar no reintenta la operación original. */
 import { ref, watch } from 'vue'
 
 import { reauthenticate } from '@/api/auth'
@@ -16,17 +16,20 @@ import {
 import { Input } from '@/components/ui/input'
 import { useT } from '@/i18n'
 import FormField from '@/layouts/FormField.vue'
+import SecondFactorField from '@/layouts/SecondFactorField.vue'
 import { finishReauthentication, reauthenticationOpen } from './reauthentication'
 
 const t = useT()
 const password = ref('')
 const code = ref('')
+const recovery = ref(false)
 const busy = ref(false)
 const error = ref<string | null>(null)
 
 watch(reauthenticationOpen, () => {
   password.value = ''
   code.value = ''
+  recovery.value = false
   error.value = null
 })
 
@@ -35,7 +38,11 @@ async function submit(): Promise<void> {
   error.value = null
 
   try {
-    await reauthenticate(password.value, code.value.trim())
+    const value = code.value.trim()
+    await reauthenticate(
+      password.value,
+      recovery.value ? { recovery_code: value } : { code: value },
+    )
     finishReauthentication(true)
   } catch (cause) {
     code.value = ''
@@ -70,25 +77,21 @@ function onOpenChange(open: boolean): void {
             required
           />
         </FormField>
-        <FormField
-          v-slot="{ control }"
+        <SecondFactorField
           id="reauth-code"
-          :label="t('fields.totp')"
+          v-model="code"
+          v-model:recovery="recovery"
           :hint="t('reauth.codeHint')"
-        >
-          <Input
-            v-bind="control"
-            v-model="code"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            class="min-h-11"
-            required
-          />
-        </FormField>
+        />
         <p v-if="error" role="alert" class="text-destructive text-sm">{{ error }}</p>
         <DialogFooter>
-          <Button type="button" variant="outline" class="min-h-11" @click="onOpenChange(false)">
+          <Button
+            type="button"
+            variant="outline"
+            class="min-h-11"
+            data-testid="reauth-cancel"
+            @click="onOpenChange(false)"
+          >
             {{ t('common.cancel') }}
           </Button>
           <Button type="submit" class="min-h-11" :disabled="busy">{{ t('reauth.submit') }}</Button>

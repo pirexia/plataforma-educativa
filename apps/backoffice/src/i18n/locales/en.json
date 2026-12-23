@@ -144,7 +144,8 @@
     "label": "Main navigation",
     "tenants": "Schools",
     "tenantNew": "New school",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "dualAuthorizations": "Authorisations"
   },
   "roles": {
     "soporte": "Support",
@@ -157,7 +158,8 @@
     "password": "Password",
     "newPassword": "New password",
     "passwordConfirmation": "Repeat the password",
-    "totp": "Verification code"
+    "totp": "Verification code",
+    "recoveryCode": "Recovery code"
   },
   "errors": {
     "network": "The server could not be reached. Check your connection and try again.",
@@ -184,7 +186,9 @@
     "invalidCredentials": "The email address or password is incorrect.",
     "invalidCode": "The code is invalid or has expired. Wait for the next code or sign in again.",
     "expired": "Your session has expired. Please sign in again.",
-    "activated": "Account activated. You can now sign in."
+    "activated": "Account activated. You can now sign in.",
+    "recoveryIntro": "Enter one of the recovery codes you saved when setting up the second factor.",
+    "invalidRecoveryCode": "The recovery code is not valid or has already been used."
   },
   "enrol": {
     "title": "Set up the second factor",
@@ -294,5 +298,186 @@
     "VC": "Comunitat Valenciana",
     "CE": "Ceuta",
     "ML": "Melilla"
+  },
+  "secondFactor": {
+    "useRecovery": "Use a recovery code",
+    "useTotp": "Use the code from the app",
+    "recoveryHint": "Each recovery code can only be used once."
+  },
+  "tenantDetail": {
+    "title": "School record",
+    "reasonRequired": "A reason is required.",
+    "reauthCancelled": "No changes were made: you had to confirm your identity.",
+    "fields": {
+      "reason": "Reason",
+      "suspensionMessage": "Suspension message",
+      "suspendedAt": "Suspended since",
+      "graceEndsAt": "Grace period ends",
+      "graceExpiredAt": "Grace period expired on"
+    }
+  },
+  "tenantEdit": {
+    "title": "Edit details",
+    "messageHint": "People at the school see it while it is suspended. If left empty, the default message is shown.",
+    "submit": "Save changes",
+    "saved": "Changes saved.",
+    "unchanged": "There are no changes to save."
+  },
+  "tenantSlug": {
+    "title": "Change the identifier",
+    "warning": "The identifier is the subdomain the school uses to sign in. Changing it means the current address (“{slug}”) will stop working for anyone who has saved it, and it affects the certificate. You will be asked to confirm your identity.",
+    "newSlug": "New identifier",
+    "submit": "Change identifier",
+    "saved": "Identifier changed to “{slug}”."
+  },
+  "tenantTransitions": {
+    "title": "School status",
+    "none": "No status change is available.",
+    "done": "Status changed.",
+    "pending": "Waiting for a second administrator: the school does not change until it is approved.",
+    "confirmationName": "School name (confirmation)",
+    "confirmationHint": "Type exactly: {name}",
+    "actions": {
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "close": "Close down",
+      "rescue": "Restore",
+      "delete": "Delete"
+    },
+    "effects": {
+      "suspend": "People at the school will not be able to use the platform while it stays suspended.",
+      "reactivate": "The school will work again and the suspension message will be removed.",
+      "close": "A 90-day grace period starts before the school can be deleted. You will be asked to confirm your identity.",
+      "rescue": "The school becomes active again and the grace period is cancelled.",
+      "delete": "Deletion needs the approval of a second administrator and requires you to confirm your identity."
+    },
+    "pendingLink": "View the request"
+  },
+  "tenantClone": {
+    "title": "Clone school",
+    "open": "Clone this school",
+    "intro": "A new school is created from this school’s configuration. People and tax identity are not copied.",
+    "submit": "Create clone",
+    "copied": "Copied",
+    "notCopied": "Not copied",
+    "toClone": "View the clone’s record",
+    "items": {
+      "settings": {
+        "operativos": "Operational settings",
+        "fiscales": "Tax details",
+        "marca": "Branding"
+      },
+      "roles": "Roles",
+      "role_permissions": "Role permissions",
+      "module_subscriptions": "Subscribed modules",
+      "personas": "People",
+      "usuarios": "Users",
+      "invitaciones": "Invitations",
+      "auditoria": "Audit log",
+      "estado": "Status",
+      "early_adopter": "Early adopter flag"
+    }
+  },
+  "tenantHistory": {
+    "lifecycle": "Status history",
+    "actions": "Platform actions",
+    "emptyLifecycle": "No status changes.",
+    "emptyActions": "No actions recorded.",
+    "change": "{from} → {to}",
+    "provisioned": "Provisioning completed",
+    "columns": {
+      "date": "Date",
+      "change": "Change",
+      "action": "Action",
+      "actor": "Performed by"
+    },
+    "actorType": {
+      "platform_admin": "Platform administrator",
+      "system": "System",
+      "console": "Console"
+    }
+  },
+  "adminActions": {
+    "tenant": {
+      "creado": "School created",
+      "actualizado": "School updated",
+      "suspendido": "School suspended",
+      "reactivado": "School reactivated",
+      "baja_iniciada": "Closure started",
+      "rescatado": "School restored",
+      "eliminado": "School deleted",
+      "clonado": "School cloned",
+      "slug_cambiado": "Identifier changed",
+      "aprovisionamiento_fallido": "Provisioning failed",
+      "gracia_vencida": "Grace period expired",
+      "early_adopter_designado": "Designated as early adopter",
+      "early_adopter_retirado": "Removed as early adopter"
+    },
+    "modulo": {
+      "contratado": "Module subscribed",
+      "descontratado": "Module unsubscribed",
+      "masivo_ejecutado": "Bulk module operation"
+    },
+    "job": {
+      "reintentado": "Job retried"
+    },
+    "autorizacion": {
+      "solicitada": "Authorisation requested",
+      "aprobada": "Authorisation approved",
+      "rechazada": "Authorisation rejected",
+      "caducada": "Authorisation expired",
+      "ejecutada": "Authorisation executed",
+      "fallida": "Authorisation failed"
+    }
+  },
+  "dualAuth": {
+    "title": "Dual authorisation",
+    "detailTitle": "Dual authorisation request",
+    "caption": "Dual authorisation requests",
+    "empty": "There are no requests.",
+    "toList": "Back to the requests",
+    "you": "You",
+    "payload": "Frozen details of the operation",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reasonHint": "Optional when approving, required when rejecting.",
+    "approved": "Request approved.",
+    "rejected": "Request rejected.",
+    "columns": {
+      "action": "Operation",
+      "status": "Status",
+      "requestedBy": "Requested by",
+      "requestedAt": "Requested on",
+      "expiresAt": "Expires on"
+    },
+    "filters": {
+      "status": "Status",
+      "action": "Operation",
+      "requestedBy": "Requested by"
+    },
+    "fields": {
+      "approvedBy": "Approved by",
+      "approvedAt": "Approved on",
+      "resolutionReason": "Resolution reason",
+      "executedAt": "Executed on",
+      "executionError": "Execution error"
+    },
+    "status": {
+      "pendiente": "Pending",
+      "aprobada": "Approved",
+      "rechazada": "Rejected",
+      "caducada": "Expired",
+      "ejecutada": "Executed",
+      "fallida": "Failed"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Delete school",
+        "baja": "Close a school"
+      },
+      "modulo": {
+        "descontratar_masivo": "Remove a module from several schools"
+      }
+    }
   }
 }

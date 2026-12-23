@@ -70,13 +70,20 @@ done
 # 2. Layout: solo si el nodo no tiene rol asignado.
 node_id="$(g node id -q 2>/dev/null | cut -d@ -f1)" || true
 [[ "$node_id" =~ ^[0-9a-f]{64}$ ]] || fail "no se pudo obtener el id del nodo"
-if g layout show 2>/dev/null | grep -qE "^${node_id:0:16}[[:space:]]"; then
+# La salida se captura entera antes de buscar (#758, #818): con `g layout show | grep -q`, `grep` cerraba la tubería al
+# encontrar el nodo, `exec` podía morir por SIGPIPE y con `pipefail` un layout ya aplicado parecía sin aplicar; se intentaba
+# entonces aplicar la versión 1 otra vez («Invalid new layout version»).
+layout="$(g layout show 2>/dev/null)" || fail "layout show falló"
+if grep -qE "^${node_id:0:16}[[:space:]]" <<<"$layout"; then
   log "layout ya aplicado, no se toca"
 else
-  log "asignando el nodo (zona $zone, capacidad $capacity) y aplicando la versión 1"
+  # La siguiente a la vigente, que no tiene por qué ser la 1 (un nodo recreado sobre metadatos ya usados).
+  current="$(sed -n 's/^Current cluster layout version: \([0-9]\{1,9\}\).*/\1/p' <<<"$layout" | tail -n1)"
+  next=$(( ${current:-0} + 1 ))
+  log "asignando el nodo (zona $zone, capacidad $capacity) y aplicando la versión $next"
   g layout assign -z "$zone" -c "$capacity" "${node_id:0:16}" >/dev/null \
     || fail "layout assign falló"
-  g layout apply --version 1 >/dev/null || fail "layout apply falló"
+  g layout apply --version "$next" >/dev/null || fail "layout apply falló"
 fi
 
 # 3. Clave de acceso con id y secreto fijos (key import falla con 409 si existe).

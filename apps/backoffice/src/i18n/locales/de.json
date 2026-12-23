@@ -144,7 +144,8 @@
     "label": "Hauptnavigation",
     "tenants": "Schulen",
     "tenantNew": "Schule anlegen",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "dualAuthorizations": "Freigaben"
   },
   "roles": {
     "soporte": "Support",
@@ -157,7 +158,8 @@
     "password": "Passwort",
     "newPassword": "Neues Passwort",
     "passwordConfirmation": "Passwort wiederholen",
-    "totp": "Bestätigungscode"
+    "totp": "Bestätigungscode",
+    "recoveryCode": "Wiederherstellungscode"
   },
   "errors": {
     "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -184,7 +186,9 @@
     "invalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
     "invalidCode": "Der Code ist ungültig oder abgelaufen. Warten Sie auf den nächsten Code oder melden Sie sich erneut an.",
     "expired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
-    "activated": "Konto aktiviert. Sie können sich jetzt anmelden."
+    "activated": "Konto aktiviert. Sie können sich jetzt anmelden.",
+    "recoveryIntro": "Geben Sie einen der Wiederherstellungscodes ein, die Sie beim Einrichten des zweiten Faktors gespeichert haben.",
+    "invalidRecoveryCode": "Der Wiederherstellungscode ist ungültig oder wurde bereits verwendet."
   },
   "enrol": {
     "title": "Zweiten Faktor einrichten",
@@ -294,5 +298,186 @@
     "VC": "Comunitat Valenciana",
     "CE": "Ceuta",
     "ML": "Melilla"
+  },
+  "secondFactor": {
+    "useRecovery": "Wiederherstellungscode verwenden",
+    "useTotp": "Code aus der App verwenden",
+    "recoveryHint": "Jeder Wiederherstellungscode kann nur einmal verwendet werden."
+  },
+  "tenantDetail": {
+    "title": "Schulakte",
+    "reasonRequired": "Eine Begründung ist erforderlich.",
+    "reauthCancelled": "Es wurde nichts geändert: Sie mussten Ihre Identität bestätigen.",
+    "fields": {
+      "reason": "Begründung",
+      "suspensionMessage": "Sperrhinweis",
+      "suspendedAt": "Gesperrt seit",
+      "graceEndsAt": "Ende der Nachfrist",
+      "graceExpiredAt": "Nachfrist abgelaufen am"
+    }
+  },
+  "tenantEdit": {
+    "title": "Angaben bearbeiten",
+    "messageHint": "Die Personen der Schule sehen ihn, solange sie gesperrt ist. Bleibt das Feld leer, wird der Standardhinweis angezeigt.",
+    "submit": "Änderungen speichern",
+    "saved": "Änderungen gespeichert.",
+    "unchanged": "Es gibt keine Änderungen zu speichern."
+  },
+  "tenantSlug": {
+    "title": "Kennung ändern",
+    "warning": "Die Kennung ist die Subdomain, mit der sich die Schule anmeldet. Nach der Änderung funktioniert die bisherige Adresse („{slug}“) für alle, die sie gespeichert haben, nicht mehr, und das Zertifikat ist betroffen. Sie werden aufgefordert, Ihre Identität zu bestätigen.",
+    "newSlug": "Neue Kennung",
+    "submit": "Kennung ändern",
+    "saved": "Kennung in „{slug}“ geändert."
+  },
+  "tenantTransitions": {
+    "title": "Status der Schule",
+    "none": "Es ist keine Statusänderung verfügbar.",
+    "done": "Status geändert.",
+    "pending": "Wartet auf eine zweite Administratorin oder einen zweiten Administrator: Die Schule ändert sich erst nach der Genehmigung.",
+    "confirmationName": "Name der Schule (Bestätigung)",
+    "confirmationHint": "Geben Sie genau Folgendes ein: {name}",
+    "actions": {
+      "suspend": "Sperren",
+      "reactivate": "Reaktivieren",
+      "close": "Stilllegen",
+      "rescue": "Wiederherstellen",
+      "delete": "Löschen"
+    },
+    "effects": {
+      "suspend": "Die Personen der Schule können die Plattform nicht nutzen, solange sie gesperrt ist.",
+      "reactivate": "Die Schule funktioniert wieder und der Sperrhinweis wird entfernt.",
+      "close": "Vor der Löschung beginnt eine Nachfrist von 90 Tagen. Sie werden aufgefordert, Ihre Identität zu bestätigen.",
+      "rescue": "Die Schule ist wieder aktiv und die Nachfrist wird aufgehoben.",
+      "delete": "Die Löschung benötigt die Genehmigung einer zweiten Person mit Administrationsrechten und die Bestätigung Ihrer Identität."
+    },
+    "pendingLink": "Antrag ansehen"
+  },
+  "tenantClone": {
+    "title": "Schule klonen",
+    "open": "Diese Schule klonen",
+    "intro": "Aus der Konfiguration dieser Schule wird eine neue Schule angelegt. Personen und steuerliche Angaben werden nicht kopiert.",
+    "submit": "Klon anlegen",
+    "copied": "Kopiert",
+    "notCopied": "Nicht kopiert",
+    "toClone": "Akte des Klons ansehen",
+    "items": {
+      "settings": {
+        "operativos": "Betriebliche Einstellungen",
+        "fiscales": "Steuerliche Angaben",
+        "marca": "Erscheinungsbild"
+      },
+      "roles": "Rollen",
+      "role_permissions": "Berechtigungen der Rollen",
+      "module_subscriptions": "Gebuchte Module",
+      "personas": "Personen",
+      "usuarios": "Benutzerkonten",
+      "invitaciones": "Einladungen",
+      "auditoria": "Prüfprotokoll",
+      "estado": "Status",
+      "early_adopter": "Kennzeichnung als Pilotschule"
+    }
+  },
+  "tenantHistory": {
+    "lifecycle": "Statusverlauf",
+    "actions": "Aktionen der Plattform",
+    "emptyLifecycle": "Keine Statusänderungen.",
+    "emptyActions": "Keine Aktionen erfasst.",
+    "change": "{from} → {to}",
+    "provisioned": "Bereitstellung abgeschlossen",
+    "columns": {
+      "date": "Datum",
+      "change": "Änderung",
+      "action": "Aktion",
+      "actor": "Ausgeführt von"
+    },
+    "actorType": {
+      "platform_admin": "Plattformadministration",
+      "system": "System",
+      "console": "Konsole"
+    }
+  },
+  "adminActions": {
+    "tenant": {
+      "creado": "Schule angelegt",
+      "actualizado": "Schule aktualisiert",
+      "suspendido": "Schule gesperrt",
+      "reactivado": "Schule reaktiviert",
+      "baja_iniciada": "Stilllegung begonnen",
+      "rescatado": "Schule wiederhergestellt",
+      "eliminado": "Schule gelöscht",
+      "clonado": "Schule geklont",
+      "slug_cambiado": "Kennung geändert",
+      "aprovisionamiento_fallido": "Bereitstellung fehlgeschlagen",
+      "gracia_vencida": "Nachfrist abgelaufen",
+      "early_adopter_designado": "Als Pilotschule bestimmt",
+      "early_adopter_retirado": "Nicht mehr Pilotschule"
+    },
+    "modulo": {
+      "contratado": "Modul gebucht",
+      "descontratado": "Modul abbestellt",
+      "masivo_ejecutado": "Sammelvorgang für Module"
+    },
+    "job": {
+      "reintentado": "Auftrag wiederholt"
+    },
+    "autorizacion": {
+      "solicitada": "Genehmigung beantragt",
+      "aprobada": "Genehmigung erteilt",
+      "rechazada": "Genehmigung abgelehnt",
+      "caducada": "Genehmigung abgelaufen",
+      "ejecutada": "Genehmigung ausgeführt",
+      "fallida": "Genehmigung fehlgeschlagen"
+    }
+  },
+  "dualAuth": {
+    "title": "Doppelte Freigabe",
+    "detailTitle": "Antrag auf doppelte Freigabe",
+    "caption": "Anträge auf doppelte Freigabe",
+    "empty": "Es liegen keine Anträge vor.",
+    "toList": "Zurück zu den Anträgen",
+    "you": "Sie",
+    "payload": "Festgeschriebene Angaben zum Vorgang",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "reasonHint": "Beim Genehmigen freiwillig, beim Ablehnen erforderlich.",
+    "approved": "Antrag genehmigt.",
+    "rejected": "Antrag abgelehnt.",
+    "columns": {
+      "action": "Vorgang",
+      "status": "Status",
+      "requestedBy": "Beantragt von",
+      "requestedAt": "Beantragt am",
+      "expiresAt": "Läuft ab am"
+    },
+    "filters": {
+      "status": "Status",
+      "action": "Vorgang",
+      "requestedBy": "Beantragt von"
+    },
+    "fields": {
+      "approvedBy": "Genehmigt von",
+      "approvedAt": "Genehmigt am",
+      "resolutionReason": "Begründung der Entscheidung",
+      "executedAt": "Ausgeführt am",
+      "executionError": "Ausführungsfehler"
+    },
+    "status": {
+      "pendiente": "Ausstehend",
+      "aprobada": "Genehmigt",
+      "rechazada": "Abgelehnt",
+      "caducada": "Abgelaufen",
+      "ejecutada": "Ausgeführt",
+      "fallida": "Fehlgeschlagen"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Schule löschen",
+        "baja": "Schule abmelden"
+      },
+      "modulo": {
+        "descontratar_masivo": "Modul bei mehreren Schulen abbestellen"
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { apiFetch, apiFetchWithStatus, ApiError } from './client'
+import { apiFetch, apiFetchWithStatus, ApiError, trackCsrfRequest } from './client'
 
 // REQ-AUTH (1.3), funcional.md §C.4.9: la sesión restringida por el muro
 // de MFA. `router` se mockea porque `client.ts` la importa dinámicamente
@@ -255,5 +255,60 @@ describe('apiFetchWithStatus', () => {
 
     expect(clearSessionMock).toHaveBeenCalledTimes(1)
     expect(pushMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('#817: una escritura espera a la cookie CSRF que está pidiéndose', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT'
+  })
+
+  it('no sale el POST hasta que responde la petición registrada, y sale con X-XSRF-TOKEN', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
+    vi.stubGlobal('fetch', fetchMock)
+    let arrive!: () => void
+    void trackCsrfRequest(new Promise<void>((resolve) => (arrive = resolve)))
+
+    const post = apiFetch('/auth/session', { method: 'POST', body: '{}' })
+    await Promise.resolve()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    document.cookie = 'XSRF-TOKEN=abc'
+    arrive()
+    await post
+
+    expect(fetchMock.mock.calls[0]![1].headers['X-XSRF-TOKEN']).toBe('abc')
+  })
+
+  it('si la petición de la cookie falla, la escritura sale igualmente', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
+    vi.stubGlobal('fetch', fetchMock)
+    void trackCsrfRequest(Promise.reject(new Error('sin red'))).catch(() => {})
+
+    await apiFetch('/auth/session', { method: 'POST', body: '{}' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('#305: un 403 de GET /me no vuelve a pedir /me', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    reloadSessionAfterForbiddenMock.mockClear()
+  })
+
+  it('no avisa a la sesión; en otra ruta, o en PATCH /me, sí', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 403, json: async () => ({ status: 403 }) }),
+    )
+
+    await expect(apiFetch('/me')).rejects.toMatchObject({ status: 403 })
+    await vi.dynamicImportSettled()
+    expect(reloadSessionAfterForbiddenMock).not.toHaveBeenCalled()
+
+    await expect(apiFetch('/me', { method: 'PATCH', body: '{}' })).rejects.toBeInstanceOf(ApiError)
+    await vi.waitFor(() => expect(reloadSessionAfterForbiddenMock).toHaveBeenCalledTimes(1))
   })
 })

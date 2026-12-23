@@ -7,6 +7,9 @@ import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import ActivateView from '@/areas/auth/ActivateView.vue'
 import EnrolView from '@/areas/auth/EnrolView.vue'
 import LoginView from '@/areas/auth/LoginView.vue'
+import DualAuthorizationDetailView from '@/areas/dual-authorizations/DualAuthorizationDetailView.vue'
+import DualAuthorizationsListView from '@/areas/dual-authorizations/DualAuthorizationsListView.vue'
+import TenantDetailView from '@/areas/tenants/TenantDetailView.vue'
 import TenantNewView from '@/areas/tenants/TenantNewView.vue'
 import TenantsListView from '@/areas/tenants/TenantsListView.vue'
 import { can, loadSession } from '@/session/session'
@@ -58,6 +61,24 @@ export function createBackofficeRouter(history: RouterHistory = createWebHistory
         name: 'tenant-new',
         component: TenantNewView,
         meta: { title: 'tenantNew.title', capability: 'tenant.crear' },
+      },
+      {
+        path: '/centros/:id',
+        name: 'tenant-detail',
+        component: TenantDetailView,
+        meta: { title: 'tenantDetail.title', capability: 'tenant.leer' },
+      },
+      {
+        path: '/autorizaciones',
+        name: 'dual-authorizations',
+        component: DualAuthorizationsListView,
+        meta: { title: 'dualAuth.title', capability: 'autorizacion.leer' },
+      },
+      {
+        path: '/autorizaciones/:id',
+        name: 'dual-authorization',
+        component: DualAuthorizationDetailView,
+        meta: { title: 'dualAuth.detailTitle', capability: 'autorizacion.leer' },
       },
       {
         path: '/sin-acceso',

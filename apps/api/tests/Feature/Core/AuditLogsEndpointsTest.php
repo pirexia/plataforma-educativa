@@ -518,8 +518,15 @@ test('CA-CORE-245: POST /audit-logs/exports acepta actor_type y module como arra
         ->and($values($console, 2))->toBe(['console'])
         ->and($values($both, 2))->toBe(['console', 'user'])
         ->and($rowsOf(['actor_type' => 'console']))->toEqual($console)
+        // #319: el escalar con comas vale lo mismo que en `GET`.
+        ->and($values($rowsOf(['actor_type' => 'user,console']), 2))->toBe(['console', 'user'])
         ->and($values($rowsOf(['module' => ['core', 'no-existe']]), 3))->toBe($values($rowsOf(['module' => 'core']), 3))
         ->and($rowsOf(['module' => ['no-existe']]))->toBe([]);
+
+    // #965: un elemento vacío tras las comas se rechaza, como en `GET`.
+    test()->actingAs($admin)
+        ->postJson(coreApiUrl($tenant->slug, '/audit-logs/exports'), ['format' => 'csv', 'actor_type' => 'user,'])
+        ->assertStatus(422);
 
     test()->actingAs($admin)
         ->postJson(coreApiUrl($tenant->slug, '/audit-logs/exports'), ['format' => 'csv', 'actor_type' => ['user', 'inventado']])

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * P-02 y P-03 (`CA-BOUI-005`, `REQ-BO-007`): credenciales y código TOTP. La plataforma responde `200` con `mfa_required` o
+ * P-02 y P-03 (`CA-BOUI-005`, `REQ-BO-007`): credenciales y código TOTP o de respaldo. La plataforma responde `200` con `mfa_required` o
  * `mfa_enrollment_required`. El mensaje de credenciales es el mismo exista o no la cuenta.
  */
 import { nextTick, ref } from 'vue'
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/i18n'
 import FormField from '@/layouts/FormField.vue'
+import SecondFactorField from '@/layouts/SecondFactorField.vue'
 import { safeRedirect } from '@/router/redirect'
 
 const t = useT()
@@ -22,6 +23,7 @@ const step = ref<'credentials' | 'code'>('credentials')
 const email = ref('')
 const password = ref('')
 const code = ref('')
+const recovery = ref(false)
 const busy = ref(false)
 const errors = ref<Record<string, string[]>>({})
 const formError = ref<string | null>(null)
@@ -66,12 +68,15 @@ async function submitCode(): Promise<void> {
   formError.value = null
 
   try {
-    await verifyMfa(code.value.trim())
+    const value = code.value.trim()
+    await verifyMfa(recovery.value ? { recovery_code: value } : { code: value })
     await router.push(safeRedirect(route.query.redirect))
   } catch (cause) {
     code.value = ''
     formError.value =
-      problemStatus(cause) === 401 ? t('login.invalidCode') : genericErrorMessage(cause, t)
+      problemStatus(cause) === 401
+        ? t(recovery.value ? 'login.invalidRecoveryCode' : 'login.invalidCode')
+        : genericErrorMessage(cause, t)
   } finally {
     busy.value = false
   }
@@ -80,6 +85,7 @@ async function submitCode(): Promise<void> {
 function back(): void {
   step.value = 'credentials'
   code.value = ''
+  recovery.value = false
   formError.value = null
   void focus('login-email')
 }
@@ -139,18 +145,10 @@ function back(): void {
     </form>
 
     <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submitCode">
-      <p class="text-muted-foreground text-sm">{{ t('login.codeIntro') }}</p>
-      <FormField v-slot="{ control }" id="login-code" :label="t('fields.totp')">
-        <Input
-          v-bind="control"
-          v-model="code"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          maxlength="6"
-          class="min-h-11"
-          required
-        />
-      </FormField>
+      <p class="text-muted-foreground text-sm">
+        {{ t(recovery ? 'login.recoveryIntro' : 'login.codeIntro') }}
+      </p>
+      <SecondFactorField id="login-code" v-model="code" v-model:recovery="recovery" />
       <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
       <Button type="submit" class="min-h-11" :disabled="busy">{{ t('login.verify') }}</Button>
       <Button type="button" variant="ghost" class="min-h-11" @click="back">
