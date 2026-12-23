@@ -84,3 +84,9 @@ Cada consulta de faltas y retrasos queda registrada en la auditoría del centro:
 **Alertas** (`/asistencia/alertas`). Cuando un alumno acumula el número de faltas sin justificar que fija el umbral del centro (y cada múltiplo), aparece una alerta «Abierta» con el recuento. Con permiso de edición de asistencia, **Atender** la marca como «Atendida» (queda quién y cuándo); no se reabre ni se borra. Justificar después no borra la alerta. Esta pantalla no envía avisos a las familias.
 
 **Ajustes de asistencia** (`/asistencia/ajustes`, menú de administración). Fija el **umbral de faltas sin justificar** (entero de 1 a 999; vacío = sin alertas) y pulsa **Guardar**. Cambiarlo no recalcula ni borra las alertas existentes: rige para los pases posteriores. Solo ve y edita esta pantalla quien tiene los permisos de configuración de asistencia.
+
+## Avisos
+
+La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
+
+**Avisos del centro** (`/administracion/avisos`): nombre visible del remitente de los correos, dirección de respuesta y valores por defecto para quien no haya elegido sus preferencias. **Entregas de avisos** (`/administracion/avisos/entregas`): estado de cada envío y, si no salió, el motivo; la dirección de destino se muestra enmascarada y no se ve el texto del aviso. Cada consulta de las entregas queda registrada en la auditoría del centro.

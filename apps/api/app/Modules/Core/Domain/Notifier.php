@@ -24,6 +24,9 @@ interface Notifier
      *
      * @throws UnknownNotificationTypeException tipo no declarado (`RN-COM-01`); no se crea nada
      * @throws InvalidNotificationException parámetros, enlace o clave no válidos; no se crea nada
+     * @throws NotificationLimitExceededException envío masivo por encima de un tope del centro
+     *                                            (`RN-COM-13`); no se crea ni se encola nada. Una audiencia masiva se
+     *                                            pasa entera en una sola llamada
      */
     public function notify(
         string $typeCode,

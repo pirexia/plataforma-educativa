@@ -1589,6 +1589,151 @@ paths:
                       updated: { type: integer, minimum: 0 }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
 
+  /api/v1/me/notification-preferences:
+    get:
+      operationId: getMyNotificationPreferences
+      summary: Matriz categoría por canal de las preferencias propias (REQ-CORE-007)
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: La matriz
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/NotificationPreference' } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+    put:
+      operationId: putMyNotificationPreferences
+      summary: Sustituye las preferencias propias
+      description: >
+        El conjunto enviado sustituye al guardado (ADR-038 §9.3): lo que no viene vuelve a heredar y `[]` lo restablece todo.
+        Una categoría fija admite su propio valor (se ignora) y rechaza el contrario con
+        `core.notification.category_not_optional`; un canal distinto de email o push es `core.notification.channel_unknown`.
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/NotificationPreferencesPut' }
+      responses:
+        '200':
+          description: La matriz resultante
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/NotificationPreference' } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/notification-settings:
+    get:
+      operationId: getNotificationSettings
+      summary: Ajustes de avisos del centro (configuracion_avisos.leer)
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Ajustes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '../components.yaml#/components/schemas/NotificationSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '../components.yaml#/components/responses/Forbidden' }
+    put:
+      operationId: putNotificationSettings
+      summary: Cambia los ajustes de avisos del centro (configuracion_avisos.actualizar)
+      description: >
+        Clave ausente no se toca y `null` la vacía (ADR-038 §9.2); `defaults`, si viene, sustituye al conjunto entero.
+        Errores: `core.notification.sender_name_invalid`, `reply_to_invalid`, `category_not_optional`, `channel_unknown`.
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/NotificationSettingsPut' }
+      responses:
+        '200':
+          description: Ajustes resultantes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '../components.yaml#/components/schemas/NotificationSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '../components.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/notification-deliveries:
+    get:
+      operationId: listNotificationDeliveries
+      summary: Traza de entregas del centro (entrega_aviso.leer)
+      description: Orden (created_at DESC, id DESC). Sin cuerpo ni dirección completa. Un filtro desconocido es 422.
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: status, in: query, description: Uno o varios separados por comas, schema: { type: string } }
+        - { name: channel, in: query, description: Uno o varios separados por comas, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: recipient, in: query, description: public_id del usuario, schema: { type: string } }
+        - { name: from, in: query, description: Fecha o instante ISO 8601 (creación), schema: { type: string } }
+        - { name: to, in: query, description: Fecha (día entero) o instante ISO 8601, schema: { type: string } }
+        - { name: origin, in: query, description: Clave de origen exacta, schema: { type: string } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Página de entregas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/NotificationDelivery' } }
+                  meta: { $ref: '../components.yaml#/components/schemas/PageMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '../components.yaml#/components/responses/Forbidden' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/notification-deliveries/{publicId}:
+    get:
+      operationId: getNotificationDelivery
+      summary: Una entrega (entrega_aviso.leer)
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: La entrega
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '../components.yaml#/components/schemas/NotificationDelivery' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '../components.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
   /api/v1/platform-actions:
     get:
       operationId: listPlatformActions
