@@ -9,9 +9,9 @@
 | Depende de | Según el requisito: `CORE`, `CURSO`, `ALUM`, `RRHH`. **`RRHH` no está implementado** (§0.2). Dependencias reales de `1.15b`: `Core`, `Auth`, `Curso`, `Acad`, `Alum`, `FamUnit`, `Prl` y `Backoffice` (aprovisionamiento) |
 | Esencial | No aplica: se propone que no sea un módulo del catálogo (`OPEN-SEED-01`) |
 | Naturaleza | Herramienta interna. **No se despliega en producción** (`§5.53`) |
-| Estado | PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). **Decididas por el usuario (2026-11-12)**: `OPEN-SEED-01`, `-02`, `-03` y `-06`; el resto de §13 sigue abierto |
-| **Clasificación del paso** | **crítico** las tres entregas (`ADR-069 §4.2`), motivo por entrega en §11 |
-| Decisiones vinculantes de partida | `ADR-020`, `ADR-029`, `ADR-030`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-039`, `ADR-045`, `ADR-048`, `ADR-057`, `ADR-060`, `ADR-066`, `ADR-068`, `ADR-076`. En `PROPUESTA` (ola 1, 2026-11-13; contraste pendiente al integrar, §15): `ADR-077` (purga de tenant) y `ADR-080` (staging). `ADR-080` remite a esta especificación la resolución de `OPEN-STG-09`; aquí **sigue abierta** como `OPEN-SEED-05` (§13.2), que decide el usuario |
+| Estado | PROPUESTO (2026-11-12; correcciones de la revisión `C3` el 2026-11-13). **Decididas por el usuario (2026-11-12)**: `OPEN-SEED-01`, `-02`, `-03` y `-06`; el resto de §13 sigue abierto. **Revisión de vigencia del 2026-12-23 en §16, PROPUESTA**: donde §16 y el resto difieran, prevalece §16. **La purga y la medición, llamadas `1.15b-c` hasta esa fecha, son ahora `1.15b-d`** |
+| **Clasificación del paso** | **crítico** las cuatro entregas (`ADR-069 §4.2`), motivo por entrega en §11 |
+| Decisiones vinculantes de partida | `ADR-020`, `ADR-029`, `ADR-030`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-039`, `ADR-045`, `ADR-048`, `ADR-057`, `ADR-060`, `ADR-066`, `ADR-068`, `ADR-076`. `ADR-080` (staging, **ACEPTADA** el 2026-11-14; `OPEN-STG-09` decidida allí), `ADR-098` (notas en `docs/pendiente/`). Sigue en `PROPUESTA`: `ADR-077` (purga de tenant). Contraste en §16 |
 
 ## 0. Resumen y avisos previos
 
@@ -28,7 +28,7 @@ Precedentes que sustituye o absorbe:
 
 1. **Dependencia no implementada: `RRHH`.** `REQ-SEED-003` pide plantilla completa con jornadas, contratos y personal de empresa externa. No existe `Employee` ni nada de `REQ-RRHH` (fase 2). En `1.15b` solo se puede representar al personal como persona con cuenta y rol predefinido. La parte de plantilla que exige `RRHH` se difiere a su bloque (`OPEN-SEED-06`, bloqueante de alcance).
 2. **Contradicción entre `REQ-SEED-005` y una regla ya implementada.** `REQ-SEED-005` exige documentos de identidad con dígito de control deliberadamente incorrecto. `Core` valida el dígito de control de `dni`/`nie` (`RN-CORE-90` a `-93`, `PersonDocumentRules`) en el alta y **revalida el par resultante en cada edición**. Un documento con dígito inválido solo puede escribirse por debajo de esa validación, y la persona resultante no se podría editar desde la aplicación (cualquier `PATCH` devolvería `422`). El precedente E2E lo esquivó con `pasaporte` ficticio (`REQ-PRL/operacion.md`). **Decidido por el usuario (2026-11-12, `OPEN-SEED-03` = A)**: pasaporte ficticio para casi todas las personas y un grupo pequeño y fijo con `dni`/`nie` de dígito inválido. Esa decisión **se aparta del texto vigente de `REQ-SEED-005` y de `CLAUDE.md §11`**: §14 deja el texto exacto propuesto para ambos, que se aplica solo con aprobación del usuario. **Hecho comprobado el 2026-11-13, no visto al decidir**: `apps/api/config/core.php` (`documents.validate_check_digit`, variable `CORE_VALIDATE_DOCUMENT_CHECK_DIGIT`, decisión `OPEN-CORE-06 (b)`) permite apagar la validación del dígito de control **por entorno**, y `production` la fuerza a `true` sin excepción (`CoreServiceProvider::boot()`, `DocumentValidationConfigTest`); existe justo para `REQ-SEED-005`. Por tanto: en `local`, CI y E2E (`APP_ENV=local` o `testing`) se puede sembrar `dni`/`nie` inválidos para todas las personas apagando ese conmutador, y la persona sí es editable; **en staging (`APP_ENV=production`, `ADR-080`) no**, y ahí rige `OPEN-SEED-03` = A. El usuario, informado de esto, **mantuvo `OPEN-SEED-03` = A** para todos los entornos (2026-11-13). La opción C de `§13` («relajar la validación en centros sintéticos») sigue desaconsejada: el conmutador es por entorno, no por centro.
-3. **`REQ-SEED-004` casi entero queda fuera de `1.15b`** porque sus módulos no existen: asistencia (`1.13`), calificaciones (`1.16`), convivencia, comunicaciones (`1.19`), transporte, cuotas, becas y facturación. También NEAE (`REQ-SEED-002`): no hay tabla de categoría especial y `AR-09` es un cable trampa. Entran con el bloque de cada módulo (§6.3). El paso `1.15b` del plan dice «datos operativos»: con lo construido hoy, el único dato operativo disponible son horarios y asignación docente (`Acad`) y, si se aprueba, movimientos de puerta (`OPEN-SEED-13`).
+3. **(Obsoleto en parte desde 2026-12-23: asistencia y calificaciones ya existen, §16.2 y §16.3.)** **`REQ-SEED-004` casi entero queda fuera de `1.15b`** porque sus módulos no existen: asistencia (`1.13`), calificaciones (`1.16`), convivencia, comunicaciones (`1.19`), transporte, cuotas, becas y facturación. También NEAE (`REQ-SEED-002`): no hay tabla de categoría especial y `AR-09` es un cable trampa. Entran con el bloque de cada módulo (§6.3). El paso `1.15b` del plan dice «datos operativos»: con lo construido hoy, el único dato operativo disponible son horarios y asignación docente (`Acad`) y, si se aprueba, movimientos de puerta (`OPEN-SEED-13`).
 4. **No existe hoy ninguna marca de «sintético» en el esquema** (búsqueda en `apps/api` sin resultados). `REQ-SEED-005` y la guarda de `REQ-SEED-006` («detecta datos no sintéticos») la necesitan: `OPEN-SEED-02`, bloqueante, toca la tabla de plataforma `tenants`.
 5. **No hay purga física de un centro en la aplicación.** Las tablas con `tenant_id` no tienen cascada y el rol de plataforma no puede borrar de las de solo anexar; el E2E purga con el superusuario del contenedor de desarrollo desde un guion de *shell*. El «comando complementario de purga» de `REQ-SEED-006` depende de esa decisión (`ADR-077`, en `PROPUESTA`): `OPEN-SEED-04`, bloquea solo la entrega `1.15b-c`.
 
@@ -51,8 +51,7 @@ Precedentes que sustituye o absorbe:
 |---|---|---|
 | Jornadas, contratos, personal subcontratado, puestos sin cuenta (cocina, limpieza, mantenimiento, monitores, enfermería) | Exige `REQ-RRHH` | Bloque `rrhh` |
 | NEAE en tabla separada | No existe la tabla ni el mecanismo de categoría especial (`ADR-044 §4.4`) | Bloque `neae` |
-| Asistencia de un trimestre | `1.13` sin implementar | Bloque `asistencia` |
-| Calificaciones de una evaluación | `1.16` sin implementar | Bloque `calif` |
+| Cierre y publicación de una evaluación | `1.16-b` sin implementar (asistencia y notas de `1.16-a` **sí entran**, §16.3) | Ampliación del bloque `calif` |
 | Convivencia, comunicaciones | Sin implementar | Bloques `conv`, `com` |
 | Transporte, cuotas 0-3, becas, facturación, IBAN de prueba | `REQ-TRAN`, `REQ-FIN`, `REQ-BEC` en fase 2 | Bloques propios |
 | Cualquier *endpoint* HTTP, pantalla o permiso | El requisito pide un comando de consola. Lanzar el generador desde el backoffice no está en el documento | No previsto |
@@ -108,7 +107,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 - **RN-SEED-05** Solo se ejecuta por consola. No hay ruta HTTP, tarea programada ni disparador que lo invoque.
 - **RN-SEED-06** Las guardas se evalúan en el comando **y al comienzo de cada lote en cola**. Un lote que no las supera se marca `fallido` y no escribe.
 - **RN-SEED-07** Las guardas se evalúan antes de leer cualquier otro parámetro que pueda escribir, y antes de `platform:sync-registry` o cualquier otra orden con efectos.
-- **RN-SEED-08** `e2e-real-tenant.php` marca como sintéticos los centros que crea (modos normal, `door`, `alum` y `showcase`). Sin esto, `RN-SEED-03` bloquearía el generador en cualquier base de desarrollo con un centro de E2E. Es el único cambio a ese guion.
+- **RN-SEED-08** `e2e-real-tenant.php` marca como sintéticos los centros que crea, en **todos** sus modos (hoy normal, `door`, `door academico`, `alum`, `inf` y `showcase`). Sin esto, `RN-SEED-03` bloquearía el generador en cualquier base de desarrollo con un centro de E2E. Es el único cambio a ese guion.
 - **RN-SEED-09** La marca de sintético se fija **al crear el centro** y no se puede cambiar después, ni de sintético a real ni al revés (`datos.md §1.1`). Ninguna pantalla ni *endpoint* del backoffice la escribe.
 - **RN-SEED-10** El generador no envía correos, SMS ni notificaciones, ni encola trabajos de otros módulos que los envíen. Las cuentas nacen activas sin invitación. Un test lo comprueba con el correo simulado (`CA-SEED-014`).
 - **RN-SEED-11** El generador no hace ninguna petición de red saliente (ni servicios de nombres, ni imágenes, ni generadores externos).
@@ -147,7 +146,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 - **RN-SEED-21** Una única semilla entera por ejecución. De ella se deriva una subsemilla por (perfil, bloque, lote). Ningún generador de números aleatorios se comparte entre lotes: el orden en que la cola ejecute los lotes no cambia el resultado.
 - **RN-SEED-22** Ninguna fuente de azar fuera de la semilla: ni reloj, ni azar del sistema, ni orden de filas sin `ORDER BY`. Las fechas del conjunto son relativas al **curso académico de referencia**, que es un parámetro de la ejecución y se guarda con ella; no a la fecha del día.
 - **RN-SEED-23** «El mismo conjunto» se define por una **huella**: resumen criptográfico de una exportación canónica y ordenada de los datos de negocio generados, **excluidos** identificadores internos, `public_id`, marcas de tiempo de sistema, *hashes* de contraseña y secretos. Misma semilla, mismos perfiles, mismo volumen, mismo curso de referencia y misma versión del generador producen la misma huella. La huella se guarda en `seed_runs`.
-- **RN-SEED-24** El generador tiene una **versión** propia, que se guarda en cada ejecución. Un cambio que altere los datos de un bloque existente para la misma semilla sube la versión y se anota en `CHANGELOG.md`.
+- **RN-SEED-24** El generador tiene una **versión** propia, que se guarda en cada ejecución. Un cambio que altere los datos de un bloque existente para la misma semilla sube la versión y se anota en `docs/pendiente/changelog/` (`ADR-098`).
 - **RN-SEED-25** Los catálogos (nombres, vías, materias por etapa) son ficheros de datos del propio generador, no los de una biblioteca externa cuyo contenido cambie entre versiones. Si se usa una biblioteca de datos ficticios, solo como apoyo y nunca como fuente de lo que entra en la huella.
 
 ### 4.5 Perfiles y volumen (`REQ-SEED-001`, `-002`)
@@ -160,7 +159,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 | `demo-publico` | CEIP Demo Dos | Público | Sin facturación de enseñanza |
 | `demo-privado` | Colegio Demo Tres | Privado | Todas las etapas |
 
-  El régimen por etapa se escribe solo si el modelo de `Acad` lo tiene hoy (§15); si no, queda para el bloque que lo introduzca y se dice en el informe del tramo.
+  El régimen por etapa se escribe siempre: `Acad` ya lo modela (`regime` en la etapa, comprobado el 2026-12-23).
 - **RN-SEED-27** Cada centro tiene un conjunto de módulos contratados distinto, para probar `RMOD-008` y `RMOD-009`. Reparto propuesto con los módulos no esenciales existentes: `OPEN-SEED-08`. Las suscripciones las escribe la conexión de plataforma con motivo (`RMOD-002`), respetando `depends_on`.
 - **RN-SEED-28** Número de alumnos por centro: entero en [300, 1.200] derivado de la semilla, **distinto en los tres**. Volúmenes: `full` usa todo el rango; `reduced` (día a día, `ADR-030`) acota a la parte baja del rango, sin bajar de 300 [DERIVADA: el requisito fija 300 como mínimo y `ADR-030` pide 300 para el día a día]. Un volumen de medición por encima de 1.200 es `OPEN-SEED-10`.
 - **RN-SEED-29** Distribuciones mínimas que todo conjunto contiene, sea cual sea la semilla (lo comprueba el verificador): al menos un repetidor por etapa con repetición posible; altas y bajas a mitad de curso; unidades biparentales, monoparentales, con hermanos y con custodia compartida; **al menos un caso con restricción judicial de acceso** por centro (`REQ-FAM-UNIT-002`); los tres estados de consentimiento de imagen en ambos niveles; los cuatro idiomas preferidos.
@@ -219,7 +218,9 @@ Cada bloque declara: **código**, **módulo** del que depende (se omite si no es
 
 ### 6.3 Bloques
 
-Bloques de `1.15b`:
+**Los bloques `asistencia`, `calif` e `inf` entran en `1.15b` según §16.3, que además cambia el orden y la entrega de los de estas tablas.**
+
+Bloques de `1.15b` (redacción de 2026-11-12):
 
 | Bloque | Módulo | Contenido | Previos | Entrega |
 |---|---|---|---|---|
@@ -302,15 +303,16 @@ Concurrencia y picos (`RNF-PERF-002`, `-008`): requieren una herramienta de carg
 
 ## 11. Entregas y tramos
 
-`1.15b` no cabe en tres tramos de `implementer` (`CLAUDE.md §2.7`). Se parte en tres entregas, cada una con hasta tres tramos secuenciales y su PR:
+`1.15b` no cabe en tres tramos de `implementer` (`CLAUDE.md §2.7`). Se parte en cuatro entregas (repartición PROPUESTA el 2026-12-23; sustituye a la de tres), cada una con tres tramos secuenciales y su PR. E2E de cada una en §16.5:
 
 | Entrega | Contenido | Tramos | Clasificación |
 |---|---|---|---|
-| **`1.15b-a` Cimientos** | Antes de T1: `db-reviewer` revisa el diseño de las migraciones (`datos.md §1.5`, `GRANT` nuevo sobre tabla de plataforma). T1: migraciones (marca de sintético en `tenants`, tablas `seed_*` con RLS y `GRANT` de `seed_run_blocks`), guardas, cambio en `e2e-real-tenant.php`. T2: comandos `demo:seed` y `demo:status`, cola y progreso, semilla y subsemillas, bloque `centros`. T3: bloques `curso`, `personal` y `estructura`, contraseñas por entorno, verificador, *spec* de E2E real (acceso a un centro generado) | 3 | **crítico**: migración que crea tablas y cambia una tabla de plataforma; autenticación (cuentas, contraseñas, exención de MFA); tablas que cruzan tenants |
-| **`1.15b-b` Alumnado y familias** | T1: bloque `alumnado`. T2: bloque `familias`. T3: bloque `puerta` si se aprueba, huella de reproducibilidad, ampliación por bloque (§3.3), volumen `full`, E2E real | 3 | **crítico**: sin migraciones ni *endpoints*, pero escribe datos con forma de datos de menores, ficheros si entra `OPEN-SEED-12`, y vínculos revocados. Duda: crítico |
-| **`1.15b-c` Purga y medición** | T1: `demo:purge` según `OPEN-SEED-04`. T2: guion de medición y resultados de §10. T3: destino de `seed/` (`OPEN-SEED-16`), documentación | 3 | **crítico**: borrado físico por encima de RLS y de tablas de solo anexar |
+| **`1.15b-a` Cimientos** | Antes de T1: `db-reviewer` revisa el diseño de las migraciones (`datos.md §1.5`). T1: migraciones (`is_synthetic`, tablas `seed_*`, RLS y `GRANT` de `seed_run_blocks`), guardas, marca en `e2e-real-tenant.php`. T2: `demo:seed` y `demo:status`, cola y modo síncrono, semilla y subsemillas, huella por bloque, bloque `centros`. T3: bloques `curso` y `personal`, contraseñas, verificador, *spec* y guion de E2E | 3 | **crítico**: migraciones, `GRANT` y RLS; tabla de plataforma; cuentas, contraseñas y exención de MFA |
+| **`1.15b-b` Centro completo** | T1: bloque `estructura` (con períodos lectivos y escalas). T2: bloques `inf` y `alumnado`, en ese orden. T3: bloque `familias` y *specs* de E2E | 3 | **crítico**: datos con forma de datos de menores y de terceros; vínculos revocados |
+| **`1.15b-c` Datos operativos** | T1: bloque `asistencia`. T2: bloque `calif`, y `puerta` si se aprueba `OPEN-SEED-13`. T3: ampliación por bloque (§3.3), volumen `full`, *specs* de E2E | 3 | **crítico**: mismos motivos; escribe en tablas de solo anexar |
+| **`1.15b-d` Purga y medición** | T1: `demo:purge` según `OPEN-SEED-04`, con su E2E. T2: guion de medición y resultados de §10. T3: destino de `seed/` (`OPEN-SEED-16`) y documentación | 3 | **crítico**: borrado físico por encima de RLS y de tablas de solo anexar |
 
-`1.15b-c` no empieza hasta decidir `OPEN-SEED-04`. Las entregas `-a` y `-b` son útiles sin la purga: en desarrollo la base se puede recrear, que es lo que se hace hoy.
+`1.15b-d` no empieza hasta decidir `OPEN-SEED-04` y mezclar `S-2`. Las demás son útiles sin la purga: en desarrollo la base se puede recrear, que es lo que se hace hoy.
 
 Para cada tramo, la sesión pasa a `implementer` solo las secciones que necesita y el briefing de `explorer`, con las comprobaciones pendientes de §15.
 
@@ -340,7 +342,7 @@ Formato Dado/Cuando/Entonces. Cada uno tiene un test que cita su ID (`INV-015`).
 - **CA-SEED-015** *Dado* un centro generado, *cuando* un docente sintético inicia sesión por HTTP real y pide sus grupos, *entonces* ve solo los de su asignación docente (E2E real).
 - **CA-SEED-016** *Dado* el caso de restricción judicial generado, *cuando* el tutor revocado con cuenta pide los datos del alumno, *entonces* recibe la misma respuesta que si no existiera (`REQ-FAM-UNIT-002`).
 - **CA-SEED-017** *Dado* un centro generado, *cuando* se consulta `GET /image-consents` filtrando por cada estado y nivel, *entonces* cada combinación devuelve al menos un alumno.
-- **CA-SEED-018** *Dado* un centro generado, *cuando* se agrupan las personas por idioma preferido, *entonces* aparecen `es`, `en`, `de` y `fr`.
+- **CA-SEED-018** *Dado* un centro generado, *cuando* se agrupan las personas por idioma preferido, *entonces* aparecen `es-ES`, `en`, `de` y `fr`.
 - **CA-SEED-019** *Dado* un curso generado, *cuando* se compara la edad de cada alumno con la del curso en el que está matriculado, *entonces* es coherente, salvo en los marcados como repetidores, que tienen exactamente la edad esperada más los años repetidos.
 
 ### 12.3 Convención sintética (`REQ-SEED-005`)
@@ -413,9 +415,9 @@ Las cuatro decididas se conservan en la tabla de §13.1 como registro, marcadas 
 
 | ID | Pregunta | **Recomendada** (y valor por defecto) | Alternativas | Impacto | Decide |
 |---|---|---|---|---|---|
-| `OPEN-SEED-05` | Entornos permitidos y contraseñas fuera de desarrollo (`ADR-080`, `OPEN-STG-09`: credenciales de demostración con repositorio público) | Lista permitida `local` y `testing`. `staging` se añade **solo** al aceptar `ADR-080`, con contraseña obligatoria desde el gestor de secretos, nunca en el repositorio, y sin cuenta compartida publicada | Contraseña fija documentada (descartada: con repositorio público cualquiera entraría en staging, que tiene subida de ficheros y cuentas de administrador); cuentas sin contraseña activadas por invitación (inviable con `@example.com`) | Sin `staging` en la lista, la demo comercial solo existe en local. No bloquea `-a` | Usuario |
+| `OPEN-SEED-05` | Entornos permitidos y contraseñas fuera de desarrollo (`ADR-080`, `OPEN-STG-09`: credenciales de demostración con repositorio público) | **Reformulada el 2026-12-23 (§16.1)**: solo `local` y `testing`. La recomendación anterior (añadir `staging` a la lista) es inviable: staging corre con `APP_ENV=production` y su imagen no contiene el generador | Contraseña fija documentada (descartada: con repositorio público cualquiera entraría en staging, que tiene subida de ficheros y cuentas de administrador); cuentas sin contraseña activadas por invitación (inviable con `@example.com`) | Sin `staging` en la lista, la demo comercial solo existe en local. No bloquea `-a` | Usuario |
 | `OPEN-SEED-07` | ¿Qué es «detectar datos no sintéticos»? | Cualquier centro sin marca, sin excepciones | Ignorar centros vacíos; ignorar por nombre | Con la recomendada, un centro creado a mano desde el backoffice en desarrollo bloquea el generador hasta retirarlo. Es el fallo en cerrado | Usuario |
-| `OPEN-SEED-08` | Módulos contratados por centro | `demo-concertado`: todos. `demo-publico`: sin `prl`. `demo-privado`: todos (se diferenciará al llegar módulos económicos y de transporte) | Otro reparto | `seed/README.md` diferenciaba por transporte, que no existe. Hoy solo hay cuatro no esenciales y `alum`, `fam_unit` y `acad` son necesarios para generar alumnado | Usuario |
+| `OPEN-SEED-08` | Módulos contratados por centro | **Reformulada el 2026-12-23**: `demo-concertado`, todos; `demo-publico`, sin `prl` ni `inf`; `demo-privado`, sin `inf` (su Infantil empieza a los 3 años) | Otro reparto con tres conjuntos distintos | Hoy hay siete no esenciales (`acad`, `fam_unit`, `alum`, `prl`, `asistencia`, `calif`, `inf`). El reparto anterior daba dos centros iguales e incumplía `RN-SEED-27` y `CA-SEED-010` | Usuario |
 | `OPEN-SEED-09` | MFA de las cuentas con rol que lo exige | Exención temporal solo en `local`/`testing`; en otros entornos, ninguna | Exención en todos; ninguna en ninguno | Sin exención en local, cada regeneración obliga a inscribir un factor | Usuario |
 | `OPEN-SEED-10` | Volumen de medición por encima de 1.200 | Medir a 1.200 (máximo del requisito). No añadir un volumen mayor en `1.15b` | Un perfil técnico de 3.000 (`RNF-PERF-002` habla de 3.000 usuarios por centro) | «Miles de alumnos» por centro excede `REQ-SEED-002`; añadirlo es un requisito nuevo | Usuario |
 | `OPEN-SEED-11` | Texto legal de demostración (consentimiento de imagen, condiciones de uso) | Un texto marcador que dice que es de demostración y sin validez, escrito a mano en los cuatro idiomas; no es un texto legal y no se traduce automáticamente | Solo en es-ES | Sin texto publicado no se puede registrar `autorizo` | Usuario |
@@ -484,6 +486,91 @@ Esta sesión no disponía de búsqueda local ni de consola; se localizó con lec
 10. No existe tabla de lotes de trabajos del framework (búsqueda sin resultados): el progreso se lleva en las tablas `seed_*`, que es lo especificado.
 11. **Tamaño de lote y duración total** con 1.200 alumnos: sin medir; se calibra en `1.15b-a` T2.
 
+## 16. Revisión de vigencia (2026-12-23) — PROPUESTO
+
+Contraste con el código de `develop` en el *worktree* de esta rama, solo por lectura de ficheros: no se ejecutó ningún comando ni test. `OPEN-SEED-01`, `-02`, `-03` y `-06` no se reabren.
+
+### 16.1 Staging: la recomendación anterior no funciona
+
+`ADR-080 §3.2` fija que staging corre con `APP_ENV=production` y la imagen de producción. Esa imagen se construye sin dependencias de desarrollo y sin `tests/Support`: no contiene el generador, ni Faker, ni la autocarga de `Tests\`. Y `RN-SEED-01` rechaza `production`. Por tanto `demo:seed` **no puede ejecutarse en staging**, aunque `CLAUDE.md §9` y `ADR-080 §3.6` esperen allí datos de `REQ-SEED`. Además, un centro creado allí por el backoffice nace sin marca y activaría `RN-SEED-03`.
+
+| Opción | Qué supone |
+|---|---|
+| **A (recomendada)** | `1.15b` sirve a `local` y `testing`. Staging se llena a mano desde el backoffice (`1.6f`), con datos ficticios, y su E2E con el contenedor de un solo uso de `ADR-080 §3.6 (a)` |
+| B | Entrega posterior: contenedor de un solo uso con el generador montado y una señal positiva de «esto es staging». Exige enmendar `RN-SEED-01`, `-02` y `CA-SEED-001`, y revisión de seguridad: abre una excepción en el bloqueo de producción |
+| C | Generar en local y restaurar el volcado en staging. Descartada: las claves de cifrado de cada entorno difieren y el volcado no sería legible en lo cifrado |
+
+### 16.2 Qué ha quedado obsoleto
+
+| Punto | Estado real a 2026-12-23 | Qué cambia |
+|---|---|---|
+| Marca de sintético | Sigue sin existir: `Tenant` solo declara `slug`, `name`, `status`; ni el guion E2E ni el backoffice marcan nada | Nada; `datos.md §1.1` sigue vigente |
+| Módulos | Existen además `asistencia` (`1.13-a/-b`), `calif` (`1.16-a`) e `inf` (`1.18-a1`) | §0.2 punto 3, §1.2, §6.3, cabecera «Depende de»: se añaden los tres |
+| Centros creados por el backoffice (`1.6f`) | Nacen sin marca | Uno en la base de desarrollo bloquea el generador (`OPEN-SEED-07`): hay que retirarlo o recrear la base |
+| `RN-SEED-14` contra `-19`, `-22`, `-25` | `PersonFactory` usa `fake()` para nombres y correos | `RN-SEED-45` |
+| `RN-SEED-22` contra `RN-ACAD-164` | Asistencia no admite fechas futuras; el generador promete el mismo resultado en cualquier fecha | `RN-SEED-46`, `OPEN-SEED-21` |
+| Purga (`OPEN-SEED-04`) | `ADR-077` sigue `PROPUESTA`. `purge_tenant_rows` (`e2e-purge.sh`) borra de **toda** tabla con `tenant_id`, sin tocar S3 | `RN-SEED-47`. `ADR-077` (`OPEN-PURGA-10`) prevé unificar después las dos limpiezas |
+| `S-2` | Especificada; `TenantObjectStore` no está en `app/Support/Files/` | Sigue siendo condición previa de la entrega de purga |
+| `permisos.md §6`, §14 (`CHANGELOG.md`, `memory.md`) | Solución 1 de `datos.md §1.5` ya elegida; `ADR-098` mueve notas y changelog | Corregido, o léase `docs/pendiente/` |
+| §15 puntos 1, 2, 3 y 5 | Resueltos: `ADR-080` aceptada; `ADR-077` leída; imagen comprobada; régimen por etapa existe | Los demás puntos siguen pendientes |
+| Cola | `database_long`, cola `long`, 900 s: igual que lo escrito. El CI de E2E **no** levanta `worker-long` | El E2E genera en modo síncrono (`OPEN-SEED-15`) |
+
+### 16.3 Bloques nuevos (`OPEN-SEED-20`)
+
+Orden completo: `centros` → `curso` → `personal` → `estructura` → `inf` → `alumnado` → `familias` → `asistencia` → `calif` → (`puerta`).
+
+| Bloque | Módulo | Contenido | Previos | Entrega |
+|---|---|---|---|---|
+| `inf` | `Inf` | Solo `demo-concertado`: etapa 0-3 marcada como primer ciclo, tramo por grupo y regla de ratio por tramo. **Antes de `alumnado`**, para que el veto de ratio actúe al matricular | `estructura` | `-b` |
+| `asistencia` | `Asistencia` | Primer trimestre de pases, con unos grupos en modo diario y otros por sesión (nunca los dos en el mismo grupo y día), faltas y retrasos, parte justificadas, umbral y alguna alerta | `alumnado` | `-c` |
+| `calif` | `Calif` | Períodos de evaluación, escalas asignadas, evaluaciones de grupo abiertas y notas de la primera evaluación | `estructura`, `alumnado` | `-c` |
+
+- `estructura` genera también los períodos lectivos y las escalas que `calif` necesita. `familias`, los textos legales de recogida además de los de imagen.
+- **Cobertura parcial, dicha expresamente**: la «evaluación completa» de `REQ-SEED-004` no se alcanza hasta `1.16-b` (cierre y publicación).
+- **Reparto con los pasos vecinos**: `1.15b` siembra lo que esté mezclado al empezar cada tramo. `1.16-b` y `1.18-a2`, si se mezclan después de `1.15b-a`, traen su propia ampliación de bloque; si se mezclan antes, la ampliación va en `-c` solo si cabe, y si no, en una entrega posterior. Esto salda la deuda anotada en `1.16-a` y `1.18-a1`.
+
+Reglas nuevas:
+
+- **RN-SEED-45** Quien use una factoría fija **todos** los campos que entran en la huella o en la convención sintética; ninguno queda al valor por defecto de `fake()`.
+- **RN-SEED-46** (`OPEN-SEED-21`) Un bloque con hechos fechados (`asistencia`, `puerta`) exige que su período haya terminado en la fecha de ejecución. Si no, se rechaza en validación, antes de escribir. Nunca se genera a medias en silencio. El curso de referencia por defecto es el más reciente cuyo primer trimestre haya terminado.
+- **RN-SEED-47** La purga excluye las tablas `seed_*` del borrado por catálogo (`RN-SEED-43`). Con `OPEN-SEED-04` = A, el comando comprueba las tres condiciones y la confirmación, y verifica al final; el borrado de filas lo hace el guion de *shell* de desarrollo, porque la aplicación no tiene credenciales de superusuario ni debe tenerlas.
+- **RN-SEED-48** Las reglas de ratio sembradas son ficticias y su `legal_reference` lo dice de forma visible; no citan una norma real (`OPEN-SEED-22`).
+
+### 16.4 Criterios de aceptación nuevos
+
+- **CA-SEED-049** *Dado* `demo-concertado` generado, *cuando* se compara cada grupo 0-3 con su regla, *entonces* ninguno la supera, y matricular a uno más en un grupo lleno devuelve el `409` de `inf`.
+- **CA-SEED-050** *Dado* un centro generado con `asistencia`, *cuando* se revisan sus pases, *entonces* todos caen en días lectivos del primer trimestre, ningún grupo mezcla los dos modos en una fecha, y hay faltas, retrasos, justificadas y al menos una alerta.
+- **CA-SEED-051** *Dado* un curso de referencia cuyo primer trimestre no ha terminado, *cuando* se pide el bloque `asistencia`, *entonces* el comando se niega antes de escribir y dice por qué.
+- **CA-SEED-052** *Dado* un centro generado con `calif`, *cuando* un docente pide la rejilla de una de sus materias, *entonces* recibe notas de la primera evaluación; *y* la de un grupo ajeno se le deniega.
+- **CA-SEED-053** *Dado* un conjunto generado, *cuando* se ejecuta el verificador, *entonces* ningún nombre, apellido o correo procede de fuera de los catálogos propios.
+- **CA-SEED-054** *Dado* un centro purgado, *cuando* se consultan `seed_run_tenants` y `seed_run_blocks`, *entonces* sus filas siguen ahí.
+
+### 16.5 E2E reales (`CLAUDE.md §3`)
+
+Guion nuevo `apps/web/scripts/e2e-real-demo.sh` (`npm run test:e2e:real:demo`), a imagen de `e2e-real-inf.sh`: HTTP real con cookie y CSRF, volumen `reduced`, modo síncrono. Se registra en `package.json`, en la matriz de `ci-e2e-real.yml` (no en el job `backoffice`, que crea centros sin marca) y en `e2e-real-esperados.json`. Los nombres son propuestas.
+
+| Entrega | E2E | Criterios | Rotura que debe detectar |
+|---|---|---|---|
+| `-a` | Acceso con una cuenta generada en dos centros; módulo no contratado; petición cruzada entre centros; rechazo con un centro sin marca | `-013`, `-031` (usuarios), `-004` | Quitar la guarda; contratar todos los módulos |
+| `-b` | Docente ve solo sus grupos; tutor revocado; estados de consentimiento; ratio 0-3 | `-015`, `-016`, `-017`, `-049` | No revocar el vínculo; no sembrar la regla de ratio |
+| `-c` | Resumen de asistencia y rejilla de notas por ámbito de docente | `-050`, `-052` | Omitir las marcas; asignar mal la docencia |
+| `-d` | Purga de un centro y acceso intacto a otro | `-046`, `-054` | Purgar sin filtrar por centro |
+
+El tiempo de generación en el CI está **sin medir**: se mide en `-a` T3 y, si alarga el job más lento, se genera un solo perfil por suite.
+
+### 16.6 Preguntas nuevas
+
+| ID | Pregunta | **Recomendada** | Alternativas | Bloquea |
+|---|---|---|---|---|
+| `OPEN-SEED-20` | ¿Entran `asistencia`, `calif` e `inf` en `1.15b`? | Sí, los tres, con cuatro entregas | Solo asistencia y notas; ninguno, en pasos aparte | `-b` y `-c`; conviene decidir antes de `-a` |
+| `OPEN-SEED-21` | ¿Qué hacer si el trimestre no ha terminado? | Usar por defecto el último curso con el primer trimestre terminado, y negarse si se pide otro | Generar solo hasta hoy (rompe la reproducibilidad de `REQ-SEED-006`) | `-c` |
+| `OPEN-SEED-22` | Cifras de ratio 0-3 de la demo | Ficticias y rotuladas como tales | Esperar a las cifras legales reales | No |
+| `OPEN-SEED-23` | ¿Casos de salida autónoma en `familias`? | No en `1.15b`: `REQ-SEED` no los pide | Unos pocos casos | No |
+
+### 16.7 Sin comprobar
+
+Texto literal de `REQ-SEED` en el documento de requisitos durante esta revisión; que ninguna migración añada ya una marca de sintético (visto solo el modelo y los dos caminos de alta); cómo retira sus centros el E2E del backoffice; rango de teléfonos ficticios; roles predefinidos completos; si `student_movements` admite fechas pasadas; tamaño de lote y tiempos.
+
 ---
 
-¿Se aprueba esta especificación para pasar a implementación? `OPEN-SEED-01`, `-02`, `-03` y `-06` ya están decididas; falta además aprobar el texto de §14.1 (`REQ-SEED-005` y `CLAUDE.md §11`) y la decisión de `datos.md §1.5` (escritura de `seed_run_blocks` por el rol de tenant), y `OPEN-SEED-04` antes de `1.15b-c`.
+¿Se aprueba esta especificación, con la revisión de §16, para pasar a implementación? Antes de `1.15b-a` hacen falta además la aprobación del texto de §14.1 (`REQ-SEED-005` y `CLAUDE.md §11`), de la escritura de `seed_run_blocks` por el rol de tenant (`datos.md §1.5`), de `RN-SEED-44`, y las respuestas a `OPEN-SEED-08` y `-20`. `OPEN-SEED-21` se necesita antes de `-c`, y `OPEN-SEED-04` antes de `-d`.

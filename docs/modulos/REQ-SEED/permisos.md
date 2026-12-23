@@ -1,6 +1,6 @@
 # REQ-SEED · Permisos
 
-Estado: PROPUESTO (2026-11-12).
+Estado: PROPUESTO (2026-11-12; revisión de vigencia del 2026-12-23 en `funcional.md §16`, sin cambios de permisos).
 
 ## 1. Recursos que aporta el módulo
 
@@ -57,7 +57,7 @@ No son permisos de aplicación, pero son lo que `security-reviewer` y `db-review
 |---|---|---|
 | `tenants.is_synthetic` | Lectura como el resto de `tenants`, si la tiene | Inserción; actualización rechazada por disparador |
 | `seed_runs`, `seed_run_tenants` | Ninguno | Lectura y escritura |
-| `seed_run_blocks` | Escritura restringida por RLS a su centro, si se elige la solución 1 de `datos.md §1.5`; si no, ninguno | Lectura y escritura |
+| `seed_run_blocks` | `SELECT` y `UPDATE`, restringidos por RLS a su centro (solución 1 de `datos.md §1.5`) | Lectura y escritura |
 | Tablas de negocio | Las de siempre, con RLS | El generador no las escribe por esta conexión (`RN-SEED-12`) |
 
 La purga (`OPEN-SEED-04`) es la única operación que necesita más privilegio que estos, y por eso tiene sus propias condiciones (`RN-SEED-40` a `-43`).

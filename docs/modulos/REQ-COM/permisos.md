@@ -2,6 +2,8 @@
 
 > **Estado: PROPUESTO** (2026-11-13). Se comprueban permisos, nunca roles (`INV-002`, `AR-08`). Denegar por defecto; *deny* prevalece en multi-rol (`RPERM-007`). Ámbitos del vocabulario cerrado de `ADR-044 §4.1`: `todos`, `propios`, `departamento`, `grupo`, `clase`, `unidad_familiar`. Ningún permiso de este módulo es de categoría especial (`AR-09` no se dispara).
 
+> **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: las etiquetas de los permisos de `core` son `core.permissions.resources.<recurso>`, no `core.resources.<recurso>`; las rutas `[]` nuevas se añaden a las listas cerradas de `AR-07a` y `RN-CORE-24`.
+
 ## 1. Recursos que aporta el módulo
 
 ### 1.1 Catálogo (`declaredPermissions()`)

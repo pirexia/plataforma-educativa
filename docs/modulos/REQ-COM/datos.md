@@ -4,6 +4,8 @@
 >
 > Las tablas marcadas [`1.19a`], [`1.19e`] y [`1.19f`] son del módulo `core` (`ADR-079 §4.1`); el resto, de `com`.
 
+> **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: falta la categoría `obligacion_contractual_legal` en los `CHECK` (`RN-COM-17`); la política de auditoría `None` de `§4` no existe en el código (`OPEN-COM-33`); no está definido dónde se guardan los datos del remitente (`OPEN-COM-35`).
+
 ## 1. Entidades
 
 ### 1.1 [`1.19a`] `notifications` (aviso en la aplicación, `core`)
