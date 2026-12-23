@@ -3,6 +3,7 @@
 # `demo-seed-http-real.spec.ts` (HTTP real con cookie de sesión y CSRF, sin navegador). Comprueba antes dos rechazos por consola
 # (centro sin marca de sintético y `--env=local` con `APP_ENV=production`), ejecuta `demo:seed --sync` (volumen `reduced`, los tres
 # centros) y los retira al terminar, también si falla (purga de `lib/e2e-purge.sh`, solo centros con las tres marcas de RN-SEED-40).
+# AVISO: la retirada incluye los centros `demo-*` generados a mano con `demo:seed` antes de lanzarlo.
 # La contraseña de las cuentas es aleatoria por ejecución, viaja en `DEMO_SEED_PASSWORD` y no se imprime.
 #
 # Requisitos: pila de desarrollo levantada (`plataforma-api` en :8000 y `plataforma-postgres`), migraciones aplicadas y ningún centro
@@ -31,14 +32,21 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/e2e-purge.sh"
 support() { "$CONTAINER_RUNTIME" exec -e E2E_ALLOW_DESTRUCTIVE=1 "$API_CONTAINER" php tests/Support/e2e-real-demo.php "$@"; }
 artisan_seed() { "$CONTAINER_RUNTIME" exec -e DEMO_SEED_PASSWORD "$@"; }
 
+# Primero la purga y después la fila de `tenants`: un fallo deja el centro a la vista y el guion sale con error.
 cleanup() {
-  local ids id
+  local ids id fallo=0
   support real-off
   ids="$(support teardown)"
   for id in $ids; do
-    purge_tenant_rows "$id" || echo "AVISO: no se pudieron purgar las filas del tenant $id." >&2
+    if ! { purge_tenant_rows "$id" && support drop "$id"; }; then
+      echo "ERROR: no se pudo retirar el tenant $id." >&2
+      fallo=1
+    fi
   done
+  return "$fallo"
 }
+
+echo "AVISO: este guion borra TODOS los centros demo-* generados con demo:seed, también los generados a mano." >&2
 
 teardown_final() { e2e_tiempo_medir demo teardown cleanup; }
 trap teardown_final EXIT

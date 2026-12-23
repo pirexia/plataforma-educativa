@@ -5,13 +5,14 @@
  * ni código de aplicación.
  *
  * Uso (dentro del contenedor de la API):
- *   php tests/Support/e2e-real-demo.php teardown      # retira los centros `demo-*` generados; imprime sus tenant_id
+ *   php tests/Support/e2e-real-demo.php teardown      # cierra la ejecución activa e imprime los tenant_id a retirar
+ *   php tests/Support/e2e-real-demo.php drop <id>     # borra la fila de `tenants`, DESPUÉS de purgar sus datos
  *   php tests/Support/e2e-real-demo.php real-on|real-off  # crea/retira un centro SIN marca de sintético (CA-SEED-004)
  *   php tests/Support/e2e-real-demo.php count         # centros `demo-*` existentes
  *
  * Mismas salvaguardas que `e2e-real-tenant.php`. `teardown` solo retira un centro con las TRES marcas de `RN-SEED-40`
- * (sintético, slug `demo-` y registrado en `seed_run_tenants`); las filas con `tenant_id` las purga después el guion de
- * shell (`lib/e2e-purge.sh`).
+ * (sintético, slug `demo-` y registrado en `seed_run_tenants`, también los generados a mano); las filas con `tenant_id`
+ * las purga el guion de shell (`lib/e2e-purge.sh`) ANTES de `drop`: si la purga falla, el centro sigue ahí y se reintenta.
  */
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -28,7 +29,7 @@ const E2E_REAL_NAME = 'Centro ficticio e2e sin marca (CA-SEED-004)';
 
 $mode = $argv[1] ?? '';
 
-if (! in_array($mode, ['teardown', 'real-on', 'real-off', 'count'], true) || getenv('E2E_ALLOW_DESTRUCTIVE') !== '1') {
+if (! in_array($mode, ['teardown', 'drop', 'real-on', 'real-off', 'count'], true) || getenv('E2E_ALLOW_DESTRUCTIVE') !== '1') {
     fwrite(STDERR, "e2e-real-demo: modo no válido o falta E2E_ALLOW_DESTRUCTIVE=1.\n");
     exit(2);
 }
@@ -65,18 +66,28 @@ if ($mode === 'count') {
     exit(0);
 }
 
-$tenants = $platform->table('tenants')->where('slug', 'like', 'demo-%')->where('is_synthetic', true)
+$marked = fn () => $platform->table('tenants')->where('slug', 'like', 'demo-%')->where('is_synthetic', true)
     ->whereExists(fn ($query) => $query->from('seed_run_tenants')
         ->whereColumn('seed_run_tenants.affected_tenant_id', 'tenants.id')
-        ->whereColumn('seed_run_tenants.tenant_slug', 'tenants.slug'))
-    ->get(['id', 'slug']);
+        ->whereColumn('seed_run_tenants.tenant_slug', 'tenants.slug'));
+
+if ($mode === 'drop') {
+    $tenant = $marked()->where('id', (int) ($argv[2] ?? 0))->first(['id', 'slug']);
+
+    if ($tenant === null) {
+        fwrite(STDERR, "e2e-real-demo: el centro no existe o le falta alguna de las tres marcas.\n");
+        exit(1);
+    }
+
+    $platform->table('tenants')->where('id', $tenant->id)->delete();
+    Cache::forget("tenant-resolution:{$tenant->slug}");
+    exit(0);
+}
 
 // Una ejecución interrumpida dejaría el cerrojo tomado: se cierra la activa (solo desarrollo).
 $platform->table('seed_runs')->whereIn('status', ['pendiente', 'en_curso'])
     ->update(['status' => 'fallida', 'finished_at' => now(), 'updated_at' => now()]);
 
-foreach ($tenants as $tenant) {
-    $platform->table('tenants')->where('id', $tenant->id)->delete();
-    Cache::forget("tenant-resolution:{$tenant->slug}");
-    echo $tenant->id, "\n";
+foreach ($marked()->pluck('id') as $id) {
+    echo $id, "\n";
 }
