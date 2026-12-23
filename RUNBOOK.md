@@ -468,7 +468,7 @@ La retención de imágenes (`build-images.yml`, job `prune-old-images`, con `.gi
 ### 3c.2 Arreglo urgente
 
 - **Norma**: el arreglo va por `develop` (`fix/…`, *squash*) y se promociona.
-- **Excepción**, solo si `develop` contiene algo que no puede ir aún a staging: rama `fix/…` desde `staging`, PR a `staging` con ***merge commit*** (`gh pr merge --merge`, sin borrar `staging`) y **en la misma sesión** un PR `staging` → `develop` también con *merge commit*, para que `staging` vuelva a ser ancestro de `develop`. Hasta que ese segundo PR se mezcle no hay más promociones. Se anota en `memory.md`. Ninguno de estos PR usa `espera-ci`.
+- **Excepción**, solo si `develop` contiene algo que no puede ir aún a staging: rama `fix/…` desde `staging`, PR a `staging` con ***merge commit*** (`gh pr merge --merge`, sin borrar `staging`) y **en la misma sesión** un PR `staging` → `develop` también con *merge commit*, para que `staging` vuelva a ser ancestro de `develop`. Hasta que ese segundo PR se mezcle no hay más promociones. Se anota en `docs/pendiente/memoria/`. Ninguno de estos PR usa `espera-ci`.
 - La reconciliación `main` → `develop` (cuando `main` lleva un commit que `develop` no tiene) se hace igual: PR con *merge commit*, sin borrar la rama de origen.
 
 ## 4. Copias de seguridad y recuperación

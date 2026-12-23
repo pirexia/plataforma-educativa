@@ -2,7 +2,7 @@
 
 > **Versión 2.3.33** · 2026-12-22
 
-> Plan de ejecución dimensionado a **sesiones de ~5 horas** (límite del plan Pro). Cada paso cabe en una o dos sesiones y termina con el repositorio en estado compilable, tests en verde y `memory.md` actualizado.
+> Plan de ejecución dimensionado a **sesiones de ~5 horas** (límite del plan Pro). Cada paso cabe en una o dos sesiones y termina con el repositorio en estado compilable, tests en verde y la nota del paso guardada (`ADR-098`).
 >
 > Marca el progreso aquí mismo: `[ ]` pendiente · `[~]` en curso · `[x]` terminado.
 >
@@ -13,10 +13,10 @@
 ## Cómo usar este plan
 
 - **Un paso = una sesión.** Si un paso no cabe, pártelo y anótalo.
-- Antes de empezar: lee `CLAUDE.md` y `memory.md`.
+- Antes de empezar: lee `CLAUDE.md`, `memory.md` y las notas de `docs/pendiente/memoria/`.
 - Los pasos marcados **[OPUS]** requieren especificación o diseño: úsalos al principio de la sesión, cuando tienes cuota.
 - Los pasos **[SONNET]** son implementación. Los **[HAIKU]** son mecánicos y se delegan a subagentes.
-- Ningún paso se cierra sin: tests, documentación del módulo, commit, `memory.md`.
+- Ningún paso se cierra sin: tests, documentación del módulo, commit y, en `docs/pendiente/`, la nota del paso y la entrada de changelog (`ADR-098`).
 
 ---
 

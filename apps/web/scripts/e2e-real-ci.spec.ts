@@ -181,7 +181,11 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
   })
 
   it('levanta solo los servicios nombrados (sin web) con la base «plataforma»', () => {
-    expect(workflow).toContain('up -d --build postgres redis api worker garage')
+    expect(workflow).toContain('up -d --no-build postgres redis api worker garage')
+    // ADR-098 §2.4: con `--no-build`, la imagen la construye antes el paso con caché, con los nombres que compose espera.
+    expect(workflow).toContain('plataforma-educativa-api')
+    expect(workflow).toContain('plataforma-educativa-worker')
+    expect(workflow).toContain('context: infra/containers/api')
     expect(workflow).not.toMatch(/compose up[^\n]*\bweb\b/)
     expect(workflow).toContain('POSTGRES_DB=plataforma"')
     expect(workflow).not.toContain('plataforma_test')

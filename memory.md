@@ -5,6 +5,8 @@
 
 ---
 
+> **Desde `ADR-098`**: las notas de «Trabajo en curso» nuevas están en `docs/pendiente/memoria/`; léelas junto a este fichero.
+
 ## Estado actual
 
 **Lote de issues pequeños (2026-12-23, rama `claude/project-thread-n15s70`)**: #935, #914, #592, #919, #913, #852, #782 y #581. Queda como Bajo que un `5xx` posterior al commit en `POST /students` permite duplicar al reintentar, y que el `503` de marca no registra la causa.
