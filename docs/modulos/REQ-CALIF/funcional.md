@@ -60,9 +60,9 @@ Ninguno es una contradicción irresoluble entre requisitos; cada uno queda con s
 
 | Dependencia | Estado (2026-11-12) | Efecto |
 |-------------|---------------------|--------|
-| Módulo `calif` | Existía solo como especificación al 2026-11-12. **Construido en `1.16-a`** (`apps/api/app/Modules/Calif/`, 2026-12-22) | Sin pantallas (`1.16-d`); `1.16-b` no empezado |
+| Módulo `calif` | Existía solo como especificación al 2026-11-12. **Construido en `1.16-a`** (`apps/api/app/Modules/Calif/`, 2026-12-22) | Sin pantallas (`1.16-d`); `1.16-b` construido el 2026-12-23 |
 | `Acad\Domain`: `GradingScaleDirectory`, `AcademicPeriodDirectory`, `SubjectDirectory`, `TeachingMembership::classPairsFor()`, registros de vetos de períodos y escalas | «Escritas, no construidas» (`REQ-ACAD §7.2`, `§18.7`) | Se construyen en `1.16-a`, con `calif` como primer consumidor (`ADR-048`), **salvo `TeachingMembership::classPairsFor()`: la construye `1.13-a1`** (`REQ-ACAD/asistencia.md §8.2.1` y `§12`, y el plan pone 1.13 antes de 1.16) y `1.16-a` solo la consume |
-| `Acad\Domain`: `TeachingMembership::tutoredGroupIdsFor()` | **No escrita**: la interfaz solo tiene `groupIdsFor()`, que une tutorías y asignaciones (`apps/api/app/Modules/Acad/Domain/TeachingMembership.php`, `RN-ACAD-98`) | Cambio aditivo propuesto (§7.3, `OPEN-CALIF-06`); se construye en `1.16-b` con el cierre, su primer consumidor (`RN-CALIF-09`) |
+| `Acad\Domain`: `TeachingMembership::tutoredGroupIdsFor()` | **Construida en `1.16-b`** (antes la interfaz solo tenía `groupIdsFor()`, que une tutorías y asignaciones (`apps/api/app/Modules/Acad/Domain/TeachingMembership.php`, `RN-ACAD-98`)) | Cambio aditivo propuesto (§7.3, `OPEN-CALIF-06`); se construye en `1.16-b` con el cierre, su primer consumidor (`RN-CALIF-09`) |
 | `Core\Domain`: `PersonDirectory::localesByPersonIds()` | **No existe**: `PersonDirectory` no expone `people.locale` (comprobado en `apps/api/app/Modules/Core/Domain/PersonDirectory.php`; la columna sí está en `App\Models\Person`) | Cambio aditivo propuesto (§7.3, `OPEN-CALIF-06`); se construye en `1.17-a` con la emisión (`RN-CALIF-52`) |
 | `Alum\Domain`: `EnrollmentRoster`, operación «matrículas por persona» y registro único de vetos de `alum` | Los **construye `1.13`** (`1.13-a` y `1.13-b`, tabla de dueños en `docs/modulos/REQ-ACAD/asistencia.md §8.2.1`, que es la fuente; criterio único de la revisión de coherencia H5, 2026-11-13). Un solo registro de vetos en `alum` para todos los casos (anulación de matrícula, alta, cambio de grupo) | `1.16-a` **solo los consume** y registra su veto en ese registro; no construye nada en `alum`. Sin `1.13-b` mezclada, `1.16-a` queda bloqueada |
 | `REQ-SEED` (bloque `calificaciones`) | Sin implementar | El bloque de siembra de este módulo va **en el propio paso `1.16`** (criterio de `REQ-SEED §14`, revisión de coherencia H4); `1.15b` no se amplía |
@@ -309,7 +309,7 @@ Toda interfaz vive en `Domain` (nunca `Domain\Models`); ningún módulo lee tabl
 |----|-----|--------|
 | `curso` | `AcademicYearContext`, `AcademicYearDirectory`, `AcademicYearReadAccess`; registro de validaciones de cierre (`RN-CURSO-30`) | Existen |
 | `acad` | `GroupDirectory`, `TeachingMembership::groupIdsFor()` | Existen (`1.15-b`) |
-| `acad` | `TeachingMembership::tutoredGroupIdsFor()` (`RN-CALIF-09`) | **No escrita**: cambio aditivo de §7.3, `1.16-b` |
+| `acad` | `TeachingMembership::tutoredGroupIdsFor()` (`RN-CALIF-09`) | **Construida** en `1.16-b` (§7.3) |
 | `acad` | `TeachingMembership::classPairsFor()` (la construye `1.13-a1`; aquí solo se consume), `SubjectDirectory`, `AcademicPeriodDirectory`, `GradingScaleDirectory`, registros de vetos de períodos y escalas | Escritas, no construidas: las cuatro últimas, en `1.16-a` T1 (§7.3) |
 | `alum` | `EnrollmentRoster`, `StudentEnrollmentDirectory`, registro de vetos de anulación de matrícula | Especificadas; se construyen con su primer consumidor (§7.3) |
 | `fam_unit` | `FamilyMembership` («alumnos alcanzados», solo vínculos activos) | Existe |

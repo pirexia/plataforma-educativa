@@ -173,7 +173,7 @@ final class ComponentService
 
     /**
      * api.md §3.1, `PUT …/component-grades`: cada elemento pone o, con `value: null`, borra la nota de un par (elemento,
-     * matrícula). Todo o nada; lo no enviado no se toca.
+     * matrícula). Todo o nada; lo no enviado no se toca ni se devuelve.
      *
      * @param  array{evaluation: GroupEvaluation, subject: SubjectSummary}  $class  de `GradeService::writableClass()`
      * @param  list<mixed>  $items
@@ -221,6 +221,19 @@ final class ComponentService
             }
 
             $rows = $this->rows(array_values($entries), $components, $this->gradesOf($components, $actor, $decision), $scale, [$scale->id => $scale]);
+
+            // #996: el `PUT` no deja fila `read` (P8), así que solo devuelve las celdas enviadas. `calculated_value` sale de todas.
+            $sent = [];
+
+            foreach ($plan as $item) {
+                $sent[$item['entry']->publicId][(string) $item['component']->public_id] = true;
+            }
+
+            $rows = array_map(static function (array $row) use ($sent): array {
+                $row['grades'] = array_values(array_filter($row['grades'], static fn (array $cell): bool => isset($sent[$row['enrollment']][$cell['component']])));
+
+                return $row;
+            }, $rows);
 
             return ['evaluation' => $evaluation, 'rows' => $rows];
         }, $items);

@@ -403,7 +403,7 @@ paths:
       operationId: putClassComponentGrades
       summary: Guarda notas de elemento
       description: >
-        Permiso `calificacion.actualizar` (`todos`, `clase`). Todo o nada; `value` nulo borra; lo no enviado no se toca. Tope 1.000. `409 evaluation_closed`, `scale_not_assigned`, `scale_in_use`.
+        Permiso `calificacion.actualizar` (`todos`, `clase`). Todo o nada; `value` nulo borra; lo no enviado no se toca ni se devuelve. Tope 1.000. `409 evaluation_closed`, `scale_not_assigned`, `scale_in_use`.
       tags: ['Calif / Evaluación']
       security: [{ SessionCookie: [] }]
       parameters:
@@ -552,7 +552,7 @@ paths:
       operationId: listGroupEvaluationTransitions
       summary: Registro de cierres, reaperturas y publicaciones
       description: >
-        Permiso `evaluacion.leer` (`todos`, `grupo`, `clase`). `reason` y `actor` solo para quien puede reabrir esa evaluación. Orden `-occurred_at`.
+        Permiso `evaluacion.leer` (`todos`, `grupo`, `clase`). `reason` y `actor` solo para quien puede reabrir esa evaluación. Orden `-occurred_at`, desempate por `id` descendente.
       tags: ['Calif / Evaluación']
       security: [{ SessionCookie: [] }]
       parameters:

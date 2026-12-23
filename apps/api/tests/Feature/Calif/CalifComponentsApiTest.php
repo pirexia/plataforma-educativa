@@ -150,7 +150,9 @@ test('CA-CALIF-031 RN-CALIF-40 RN-CALIF-41 RN-CALIF-42 RN-CALIF-45 INV-010: vali
     expect(Scales::auditCount($s['tenant']))->toBe($total);
 
     // `value: null` borra la nota; lo no enviado no se toca.
-    califSetNotes($s, [$a], $e0, [null], $p)->assertOk()->assertJsonPath('data.rows.0.grades.0.value', null)->assertJsonPath('data.rows.0.grades.1.value', '6.0');
+    califSetNotes($s, [$a], $e0, [null], $p)->assertOk()->assertJsonPath('data.rows.0.grades.0.value', null)->assertJsonCount(1, 'data.rows.0.grades');
+    $row = collect(Calif::send($s, 'GET', $path, [], $p)->assertOk()->json('data.rows'))->firstWhere('enrollment', $e0);
+    expect(collect($row['grades'])->pluck('value')->all())->toBe([null, '6.0']);
 
     // Retirar `b` del conjunto borra sus notas.
     Calif::send($s, 'PUT', $path, ['components' => [['public_id' => $a, 'name' => 'Única', 'weight' => 100]]], $p)->assertOk()->assertJsonCount(1, 'data.components');
@@ -310,4 +312,31 @@ test('CA-CALIF-047 REQ-FAM-UNIT-002 funcional.md §14.2 P7: la familia no recibe
     expect(califCell($s, $e0, $family))->toHaveKey('value')->not->toHaveKey('calculated_value')
         ->and(Calif::send($s, 'GET', "/grades/{$grade}", [], $family)->assertOk()->json())->not->toHaveKey('calculated_value')
         ->and(califCell($s, $e0))->toHaveKey('calculated_value');
+});
+
+test('#996 INV-003: PUT component-grades solo devuelve las celdas enviadas; calculated_value sale de todas', function (): void {
+    $s = califComponentsWorld('calif-comp-sent');
+    [$e0] = $s['matricula'];
+    [$a, $b] = califSetComponents($s, [60, 40])->assertOk()->json('data.components.*.public_id');
+    califSetNotes($s, [$a, $b], $e0, ['7', '9'])->assertOk();
+
+    $row = califSetNotes($s, [$b], $e0, ['8'])->assertOk()->json('data.rows.0');
+
+    expect($row['grades'])->toBe([['component' => $b, 'value' => '8.0']])
+        ->and($row['calculated_value'])->toBe('7.4');
+});
+
+test('INV-001: los endpoints de elementos de otro centro responden 404 y no escriben nada', function (): void {
+    $s = califComponentsWorld('calif-comp-iso-a');
+    $other = califComponentsWorld('calif-comp-iso-b');
+    [$e0] = $s['matricula'];
+    [$a] = califSetComponents($s, [100])->assertOk()->json('data.components.*.public_id');
+    $path = fn (string $resource): string => califClassPath($s, $resource);
+
+    Calif::send($other, 'GET', $path('components'))->assertNotFound();
+    Calif::send($other, 'PUT', $path('components'), ['components' => []])->assertNotFound();
+    Calif::send($other, 'PUT', $path('component-grades'), ['grades' => [['component' => $a, 'enrollment' => $e0, 'value' => '5']]])->assertNotFound();
+
+    expect(Calif::send($s, 'GET', $path('components'))->assertOk()->json('data.components.*.public_id'))->toBe([$a])
+        ->and(Calif::as($s, fn (): int => DB::table('component_grades')->count()))->toBe(0);
 });

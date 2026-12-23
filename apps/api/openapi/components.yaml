@@ -3687,7 +3687,10 @@ components:
               required: [subject, rows]
               properties:
                 subject: { $ref: '#/components/schemas/PublicId' }
-                rows: { type: array, items: { $ref: '#/components/schemas/CalifComponentRow' } }
+                rows:
+                  type: array
+                  description: Una fila por matrícula enviada; `grades` trae solo las celdas enviadas y `calculated_value` sale de todos los elementos.
+                  items: { $ref: '#/components/schemas/CalifComponentRow' }
 
     PublicId:
       type: string

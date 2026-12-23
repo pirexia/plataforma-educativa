@@ -162,7 +162,7 @@ final class GroupEvaluationTransitionService
         $page = GroupEvaluationTransition::query()
             ->where('group_evaluation_id', $evaluation->id)
             ->orderByDesc('occurred_at')
-            ->orderBy('id')
+            ->orderByDesc('id')
             ->paginate($perPage);
 
         $approve = $this->permissions->decide($actor, 'evaluacion.aprobar');

@@ -83,7 +83,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 ### 3.2 Precisiones de `1.16-b` (**APROBADO**, 2026-12-23; `funcional.md §14`)
 
-- **Resolutores**: `CalifGrupoScopeResolver` y `CalifClaseScopeResolver` devuelven hoy conjunto vacío para `GradingComponent` y `ComponentGrade`; se amplían (`component_grades` hereda el alcance de su elemento). `CalifUnidadFamiliarScopeResolver` no se toca: ya exige `cerrada` y publicada y deniega los elementos.
+- **Resolutores**: `CalifGrupoScopeResolver` y `CalifClaseScopeResolver` cubren desde `1.16-b` `GradingComponent` y `ComponentGrade` (`component_grades` hereda el alcance de su elemento). `CalifUnidadFamiliarScopeResolver` no se toca: ya exige `cerrada` y publicada y deniega los elementos.
 - **Mapa de `AR-10`**: `evaluacion` añade el modelo `GroupEvaluationTransition`, el servicio de transiciones y la validación de cierre del curso (recuento del centro entero, sin actor); `calificacion` añade `GradingComponent` y `ComponentGrade`, el servicio de elementos y el del historial. Todo servicio con actor usa `ScopedQuery` y lleva su `arch()`.
 - **`transitions`** se lee con los tres ámbitos de `evaluacion.leer`; `reason` y el actor exigen además poder reabrir esa evaluación.
 - **Siembra**: `evaluacion.aprobar` y `.publicar` en `todos` a `administrador_centro` y `direccion`; `evaluacion.aprobar` en `grupo` a `tutor_grupo` (§4, sin cambios). Se añaden a las listas `CALIF_PERMISSION_*` de `ProvisionTenantDefaults`, que ya lee `calif:grant-permissions`; efecto de reejecutarlo, en `operacion.md §10`.

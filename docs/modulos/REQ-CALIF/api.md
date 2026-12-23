@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 10 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -86,7 +86,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 | `POST /group-evaluations/{public_id}/reopening` | `evaluacion.aprobar` · `todos`, `grupo` | Cuerpo: `reason` (1-500). `409 calif.conflict.not_closed`. Con solo `grupo`, como `closure` (`RN-CALIF-09`) |
 | `POST /group-evaluations/{public_id}/publication` | `evaluacion.publicar` · `todos` | `200`; `409 not_closed`; desde `1.17-b`, `409 report_cards_not_validated` |
 | `POST /evaluation-periods/{public_id}/publication` | `evaluacion.publicar` · `todos` | En bloque: `200` con `{published, already_published, still_open}` |
-| `GET /group-evaluations/{public_id}/transitions` | `evaluacion.leer` · `todos`, `grupo` | Registro de cierres, reaperturas y publicaciones; el motivo solo con `evaluacion.aprobar` |
+| `GET /group-evaluations/{public_id}/transitions` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Registro de cierres, reaperturas y publicaciones; el motivo solo con `evaluacion.aprobar` |
 | `GET /students/{public_id}/academic-record` (L) | `calificacion.leer` · los cuatro ámbitos | Historial (`funcional.md §4.6`). El alumno fuera de todo ámbito del sujeto ⇒ `404`. Filtro `academic_year` opcional |
 
 `closure`, `reopening` y `publication` no llevan `Idempotency-Key`: el reintento choca con `409` o es inocuo (criterio de `ADR-038 §8.1`, precedente `RN-ALUM-27`).
@@ -94,12 +94,12 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 ### 3.1 Precisiones de vigencia (**APROBADO**, 2026-12-23; `funcional.md §14`)
 
 - **Orden de comprobación** en toda escritura: permiso → ámbito de la **ruta** (`404`) → validación del cuerpo → bloqueos → estado → reglas de negocio.
-- **`GET …/components`**: `{scale, components: [{public_id, name, weight, position}], rows: [{enrollment, student, grades: [{component, value}], calculated_value}]}`. Filas: las matrículas activas hoy más las que tienen notas de elemento, como la rejilla. Sin paginar.
+- **`GET …/components`**: `{data: {…claves de la evaluación (`group_evaluation`, `academic_year`, `group`, `evaluation_status`), subject, scale, components: [{public_id, name, weight, position}], rows: [{enrollment, student, grades: [{component, value}], calculated_value}]}}`. Filas: las matrículas activas hoy más las que tienen notas de elemento, como la rejilla. Sin paginar.
 - **`PUT …/components`**: mismos `components` en la respuesta. Lista vacía admitida (P2). `409 evaluation_closed`, `scale_not_assigned`, `scale_in_use` (P1).
-- **`PUT …/component-grades`**: `value: null` borra la nota; lo no enviado no se toca. Tope de 1.000 elementos por petición (`too_many_items`; el mensaje actual de `calif.php` fija «100», así que T1 le añade el parámetro `:max`) [DERIVADA: el de `PUT grades` es 100 por matrícula; aquí cada matrícula lleva varias]. Un par (elemento, matrícula) repetido ⇒ `422 duplicate_enrollment`. Errores en `grades.<n>.<campo>`. La respuesta lleva las filas de las matrículas enviadas, con su `calculated_value`.
+- **`PUT …/component-grades`**: `value: null` borra la nota; lo no enviado no se toca. Tope de 1.000 elementos por petición (`too_many_items`; el mensaje usa el parámetro `:max`) [DERIVADA: el de `PUT grades` es 100 por matrícula; aquí cada matrícula lleva varias]. Un par (elemento, matrícula) repetido ⇒ `422 duplicate_enrollment`. Errores en `grades.<n>.<campo>`. La respuesta lleva las filas de las matrículas enviadas con **solo las celdas enviadas** (#996: el `PUT` no deja fila `read`); `calculated_value` se calcula con todos los elementos.
 - **`calculated_value`** en la rejilla y el detalle: solo si el acceso viene de `todos`, `grupo` o `clase` (P7); la familia no recibe el campo.
 - **`closure`, `reopening`, `publication`**: devuelven la evaluación con la misma forma que `GET /group-evaluations/{id}`. `missing_grades` lleva `params: {missing}`, sin identificar alumnos.
-- **`GET …/transitions`**: también con ámbito `clase` (P9). Campos: `kind`, `occurred_at`, `missing_grades` y, solo para quien puede reabrir esa evaluación, `reason` y `actor` (nombre). Orden `-occurred_at`, desempate por `id`.
+- **`GET …/transitions`**: también con ámbito `clase` (P9). Campos: `kind`, `occurred_at`, `missing_grades` y, solo para quien puede reabrir esa evaluación, `reason` y `actor` (nombre). Orden `-occurred_at`, desempate por `id` descendente.
 - **`GET /students/{public_id}/academic-record`**: `public_id` es el de la **ficha del alumno** (el de `/students/{public_id}`), no el de la persona (`OPEN-CALIF-31`). Respuesta: `{student, academic_years: [{academic_year, enrollments: [{enrollment, evaluations: [{group_evaluation, evaluation_period, group, published_at, grades: [celda de la rejilla, sin `calculated_value`]}]}]}]}`, con el curso más reciente primero. `published_at` no se envía a la familia. Sin paginar, con el tope de celdas de la rejilla (`view_too_large`; se acota con `academic_year`). Un `academic_year` cerrado sin `curso_historico.leer` ⇒ `404` (§1); sin el filtro, simplemente no aparece (`CA-CALIF-042`).
 - **Auditoría de lectura** de `GET …/components` y del historial: una fila, con las finalidades de §2.2; en el historial, la referencia es el alumno y los recuentos, nunca valores.
 - **Límite de tasa**: el de §2.1, compartido con las escrituras de `1.16-a`.
@@ -140,7 +140,7 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 - **Por página** (`ADR-038 §4`) en `GET /evaluation-periods`, `/grading-scale-assignments`, `/group-evaluations`, `/report-card-runs`, `/report-cards` y `/transitions`: conjuntos pequeños y acotados por curso académico, con salto a página en la tabla de la interfaz. **A confirmar en implementación contra el criterio objetivo de `ADR-038 §4`**, en particular para `/report-cards` de un centro grande (miles por curso).
 - **Sin paginar**, con tope: la rejilla de calificaciones y los elementos (una clase tiene decenas de filas).
-- Orden: `sort` con los campos indicados en cada listado; por defecto `position`/`created_at` y desempate por `id`.
+- Orden: `sort` con los campos indicados en cada listado; por defecto `position`/`created_at` y desempate por `id` (en `/transitions`, `id` descendente).
 - `q` no se admite en ningún listado del módulo en `1.16`/`1.17` [DERIVADA: ningún requisito pide búsqueda de texto sobre notas].
 
 ## 7. Exportación de listados (`ADR-054`, `ADR-055`)
@@ -149,12 +149,12 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` o `1.16-b` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
 
 | Estado | Códigos |
 |--------|---------|
 | `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`) |
-| `422` | `calif.validation.kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid` |
+| `422` | `calif.validation.kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid` |
 
 Ningún `params` lleva nombres, documentos ni valores de calificaciones (`ADR-035 §5`).
 

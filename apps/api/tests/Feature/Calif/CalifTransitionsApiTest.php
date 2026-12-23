@@ -274,3 +274,14 @@ test('CA-CALIF-041 RN-CALIF-28 funcional.md §14.2 P11: no se cierra el curso co
 
     Calif::send($s, 'POST', $close, ['status' => 'cerrado'])->assertOk()->assertJsonPath('status', 'cerrado');
 });
+
+test('api.md §3.1: a igual instante sale primero la transición escrita después', function (): void {
+    $s = califTransitionsWorld('calif-trans-order');
+    $this->freezeTime();
+    califTransition($s, 'A', 'closure', ['confirm_missing' => true])->assertOk();
+    califTransition($s, 'A', 'publication')->assertOk();
+    califTransition($s, 'A', 'reopening', ['reason' => 'Rectificación'])->assertOk();
+
+    expect(Calif::send($s, 'GET', "/group-evaluations/{$s['evaluation']['A']}/transitions")->assertOk()->json('data.*.kind'))
+        ->toBe(['retirada_publicacion', 'reapertura', 'publicacion', 'cierre']);
+});

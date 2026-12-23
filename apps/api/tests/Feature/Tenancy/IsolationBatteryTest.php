@@ -14,6 +14,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdminSession;
 use App\Modules\Backoffice\Domain\Models\PlatformIdempotencyKey;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use App\Modules\Backoffice\Domain\Models\TenantLifecycleEvent;
+use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use App\Modules\Core\Domain\Models\FeatureFlag;
 use App\Modules\Core\Domain\Models\FeatureFlagRule;
 use App\Modules\Curso\Domain\Models\AcademicYearReopening;
@@ -177,6 +178,9 @@ test('los modelos Eloquent de app/Modules extienden TenantModel', function (): v
         // deleted_at, que TenantModel escribe). Usa BelongsToTenant: RLS y el scope
         // de tenant aplican igual.
         AcademicYearReopening::class,
+        // REQ-CALIF/datos.md §1.7 (1.16-b): mismo motivo — registro append-only de cierres, reaperturas y publicaciones
+        // (sin updated_by ni deleted_at). Usa BelongsToTenant: RLS y el scope de tenant aplican igual.
+        GroupEvaluationTransition::class,
         // REQ-CURSO/datos.md §1.7 (paso 1.12b, RN-CURSO-73): mismo motivo — registro
         // append-only de qué filas creó cada copia (sin updated_by ni deleted_at, que
         // TenantModel escribe). Usa BelongsToTenant: RLS y el scope de tenant aplican igual.
