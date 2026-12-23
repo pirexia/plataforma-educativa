@@ -437,7 +437,7 @@ Alcance: `1.19a-1` y `1.19a-2`. Contraste **por lectura** del código de `develo
 | V-02 | `RN-COM-02`, `-06`; `datos.md §1.1`, `§1.3` | Falta la categoría **«obligación contractual o legal»**, decidida por el usuario el 2026-11-13 (`ADR-079 §4.7` regla 7) | `RN-COM-17` (`§12.2`), desde la primera migración, para no cambiar los `CHECK` después |
 | V-03 | `§4.1`, `api.md §1.1` | Falta la regla de sesión de `ADR-079 §4.5.5`. `EnforceSessionIdleTimeout` refresca la marca de actividad en **toda** petición autenticada: con sondeo cada minuto, la sesión no caducaría nunca (`REQ-AUTH-005`) | `RN-COM-18`, `CA-COM-015`. Va en `1.19a-1` |
 | V-04 | `api.md §1.1` | El contrato `Notifier` no permite al emisor consultar el estado de la entrega, que `1.14b-d3` necesita | `RN-COM-19`, `CA-COM-016`. Va en `1.19a-1` |
-| V-05 | `datos.md §4` | La política de auditoría `None` **no existe**: `AuditValuePolicy` solo tiene `Full`, `Selective` y `Redacted` | Para `Notification` y `NotificationDelivery`, exclusión por `auditExcludedEvents()` (`ADR-040 §4`) con su justificación: la traza es el registro (`ADR-079 §4.1.8`). Ese mecanismo **solo filtra `created`** en `RecordsAuditTrail`; los `updated` (marcar leído, cambio de estado) se seguirían auditando. `OPEN-COM-33`, técnica, bloquea el tramo 1 |
+| V-05 | `datos.md §4` | La política de auditoría `None` no es un caso de `AuditValuePolicy` (solo `Full`, `Selective` y `Redacted`): se expresa **no implementando `Auditable`** | Resolución de `OPEN-COM-33` (`§12.8`) |
 | V-06 | `operacion.md §4`, `§11` | El orden «`…, notify, notify-bulk, calif-pdf`» no coincide con la lista completa de `ADR-079 §4.8.3`; `calif-pdf` aún no existe | `§12.3` |
 | V-07 | `operacion.md §1` | `MAIL_ENCRYPTION` no existe: es `MAIL_SCHEME`. `MailEnvironmentGuard` solo vigila `mail.default`: un segundo *mailer* en `log` escribiría correos en los registros de producción sin que nada lo impida | No crear `NOTIFY_BULK_MAILER` ni `NOTIFY_BULK_FROM_ADDRESS` en `1.19a`: su primer uso es `1.19c`. Quien lo cree extiende la guarda a ese *mailer* (la refuerza, no la relaja) |
 | V-08 | `operacion.md §4` | `retry_after` verificado: 90 s por defecto en `config/queue.php`, 180 s en el `worker`, con `--timeout=120`. El tiempo de espera SMTP es `null` y `after_commit` es `false` | `DeliverNotification`: tiempo de espera de red explícito, `timeout` por debajo de 90 s y despacho tras confirmar la transacción |
@@ -535,6 +535,16 @@ La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de 
 | `OPEN-COM-35` | ¿A qué dirección llegan las respuestas a los correos del centro? | A (recomendada): dirección de contacto opcional que fija el centro; sin ella, el correo dice que no se responda. B: obligatoria. C: nunca se admite respuesta | `1.19a-2`, tramo 1 | Usuario |
 | `OPEN-COM-36` | Mientras no existan planes, ¿dónde viven los topes ya decididos (2.000 y 20 al día)? | A (recomendada): iguales para todos, en la configuración de la plataforma, hasta `REQ-SAAS`. B: ajustables por centro desde el backoffice. C: aplazar los límites a `1.19c` | `1.19a-2`, tramo 2 | Usuario |
 | `OPEN-COM-37` | ¿Se avisa de la reapertura de un curso cerrado (`OPEN-059-05`)? ¿A quién? | No en `1.19a`; decidirlo como mejora de `curso`. Hoy queda auditada | No | Usuario |
+
+**Resolución técnica de `OPEN-COM-33`** (`architect`, 2026-12-23; sin ADR nuevo; **la excepción de `AR-06` necesita aprobación expresa del usuario**, `ADR-056 §3.2`):
+
+- `Notification` y `NotificationDelivery` extienden `TenantModel`, no implementan `Auditable` ni usan `RecordsAuditTrail`, y no tienen alias en el *morph map* (`CoreModelsTest` exige que todo alias sea `Auditable`). Es la forma vigente de `None` (`REQ-AUTH/datos.md §G.4.1`) y cubre también `updated`.
+- Se añaden a `auditableExceptions()` de `AuditableModelsTest` con su motivo (`ADR-079 §4.1.8`); el recuento pasa de 6 a 8.
+- No se usa `auditExcludedEvents()`: `ADR-040 §4.5` exige que el hecho conste en `audit_logs` por otro camino. `ADR-040` no cambia.
+- Se siguen auditando las preferencias, los valores por defecto del centro (`CA-COM-014`) y el envío masivo o la circular en su módulo.
+- Test de `1.19a-1` (`INV-003`, `INV-015`): emitir, entregar, fallar y marcar como leído (uno o todos) no escriben en `audit_logs`, y cada hecho consta en `notifications` o `notification_deliveries`.
+- Los demás `None` de `datos.md §4` se deciden al aprobar `1.19b` y `1.19c`.
+
 
 ### 12.9 Decisiones del usuario (2026-12-23)
 

@@ -27,7 +27,7 @@
 | `expires_at` | `timestamptz` | sí | Caducidad opcional |
 | `created_at`, `updated_at` | `timestamptz` | no | |
 
-Sin `deleted_at` ni `created_by`/`updated_by`: no es una entidad crítica (`INV-004`), la crea el sistema y se purga por retención (`OPEN-079-09`). Excepción a `INV-005` que `db-reviewer` debe confirmar.
+No es una entidad crítica (`INV-004`): la crea el sistema y se purga por retención (`OPEN-079-09`). `TenantMigration::tenantTable()` crea siempre `deleted_at`, `created_by` y `updated_by`: se aceptan y la purga usa `forceDelete`; `db-reviewer` lo confirma.
 
 ### 1.2 [`1.19a`] `notification_deliveries` (traza, `core`)
 
@@ -200,14 +200,14 @@ Las claves foráneas hacia tablas de otros módulos (`users`, `people`, `groups`
 - [x] `tenant_id` en todas las tablas e indexado delante en las consultas frecuentes (salvo el índice del comando de programación, justificado).
 - [x] RLS en todas las tablas nuevas (`IsolationBatteryTest` #8). **Ninguna tabla de plataforma nueva** (`ADR-079 §6.4`).
 - [x] `academic_year_id` obligatorio en las tablas de circulares (salvo plantillas), con `tenantForeignId`, disparador de `ADR-057` y solo `NO ACTION` (`AR-13`). Las de mensajería y `core` no lo llevan (no dependen del curso).
-- [x] `created_at`, `updated_at`, `deleted_at`, `created_by`, `updated_by` en entidades críticas; excepciones declaradas: `notifications` y `notification_deliveries` (sistema, retención), `messages` y `circular_acknowledgements` (solo anexar).
+- [x] `created_at`, `updated_at`, `deleted_at`, `created_by`, `updated_by` en entidades críticas; excepciones declaradas: `messages` y `circular_acknowledgements` (solo anexar).
 - [x] Claves foráneas, `CHECK` y unicidades en base de datos.
 - [ ] **Política de auditoría (`ADR-035`) y alias en el *morph map*** (los fija el implementador con estos valores):
 
 | Modelo | Alias | Política | Notas |
 |---|---|---|---|
-| `Notification` | `notification` | `None` | La traza es su registro (`ADR-079 §4.1.8`); `AR-06` exige `Auditable` igualmente |
-| `NotificationDelivery` | `notification_delivery` | `None` | Ídem |
+| `Notification` | (sin alias) | `None` | La traza es su registro (`ADR-079 §4.1.8`); no implementa `Auditable` (`funcional.md §12.8`) |
+| `NotificationDelivery` | (sin alias) | `None` | Ídem |
 | `NotificationPreference`, `NotificationTenantDefault` | `notification_preference`, `notification_tenant_default` | `Full` | `CA-COM-014` |
 | `Conversation` | `conversation` | `Selective` (`kind`, `deleted_at`); `subject` redactado | |
 | `ConversationParticipant` | `conversation_participant` | `None` en `last_read_*` | Escritura muy frecuente sin valor de auditoría |
