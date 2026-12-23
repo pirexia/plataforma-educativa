@@ -9,6 +9,9 @@ import EnrolView from '@/areas/auth/EnrolView.vue'
 import LoginView from '@/areas/auth/LoginView.vue'
 import DualAuthorizationDetailView from '@/areas/dual-authorizations/DualAuthorizationDetailView.vue'
 import DualAuthorizationsListView from '@/areas/dual-authorizations/DualAuthorizationsListView.vue'
+import FlagDetailView from '@/areas/flags/FlagDetailView.vue'
+import FlagsListView from '@/areas/flags/FlagsListView.vue'
+import TenantFlagsView from '@/areas/flags/TenantFlagsView.vue'
 import TenantHealthView from '@/areas/health/TenantHealthView.vue'
 import MetricsView from '@/areas/metrics/MetricsView.vue'
 import ModuleRolloutView from '@/areas/modules/ModuleRolloutView.vue'
@@ -83,6 +86,24 @@ export function createBackofficeRouter(history: RouterHistory = createWebHistory
         name: 'tenant-health',
         component: TenantHealthView,
         meta: { title: 'tenantHealth.title', capability: 'salud.leer' },
+      },
+      {
+        path: '/centros/:id/flags',
+        name: 'tenant-flags',
+        component: TenantFlagsView,
+        meta: { title: 'flags.tenant.title', capability: 'flag.leer' },
+      },
+      {
+        path: '/flags',
+        name: 'flags',
+        component: FlagsListView,
+        meta: { title: 'flags.title', capability: 'flag.leer' },
+      },
+      {
+        path: '/flags/:key',
+        name: 'flag-detail',
+        component: FlagDetailView,
+        meta: { title: 'flags.detailTitle', capability: 'flag.leer' },
       },
       {
         path: '/metricas',

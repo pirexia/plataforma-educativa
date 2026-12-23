@@ -146,7 +146,8 @@
     "tenantNew": "Nouvel établissement",
     "signOut": "Se déconnecter",
     "dualAuthorizations": "Autorisations",
-    "metrics": "Indicateurs"
+    "metrics": "Indicateurs",
+    "flags": "Feature flags"
   },
   "roles": {
     "soporte": "Assistance",
@@ -322,7 +323,8 @@
       "graceExpiredAt": "Délai de grâce expiré le"
     },
     "modules": "Modules de l’établissement",
-    "health": "État de l'établissement"
+    "health": "État de l'établissement",
+    "flags": "Fonctionnalités de l'établissement (flags)"
   },
   "tenantEdit": {
     "title": "Modifier les données",
@@ -649,6 +651,131 @@
       "retired": "Retiré",
       "notApplicable": "Sans objet : toujours inclus",
       "empty": "Aucun module."
+    }
+  },
+  "flags": {
+    "title": "Feature flags",
+    "detailTitle": "Feature flag",
+    "caption": "Catalogue des feature flags",
+    "empty": "Il n'y a aucun feature flag.",
+    "toList": "Retour au catalogue des flags",
+    "retiredNotice": "Ce flag a été retiré du code : il ne peut plus être modifié.",
+    "columns": {
+      "key": "Clé",
+      "name": "Nom",
+      "rules": "Règles",
+      "exposed": "Exposé",
+      "matchedBy": "Motif de la décision"
+    },
+    "fields": {
+      "module": "Module",
+      "status": "État",
+      "statusReason": "Motif de l'état",
+      "rolloutUnit": "Unité de déploiement",
+      "rulesVersion": "Version des règles",
+      "retiredAt": "Retiré le"
+    },
+    "filters": {
+      "retired": "Retiré"
+    },
+    "status": {
+      "activo": "Actif",
+      "forced_off": "Arrêt d'urgence",
+      "retired": "Retiré"
+    },
+    "rolloutUnit": {
+      "tenant": "Établissement",
+      "user": "Utilisateur"
+    },
+    "scope": {
+      "global": "Tous les établissements",
+      "early_adopters": "Établissements pilotes",
+      "percentage": "Pourcentage",
+      "tenant": "Un établissement précis",
+      "role": "Un rôle"
+    },
+    "rules": {
+      "title": "Règles en vigueur",
+      "none": "Aucune règle : désactivé pour tous.",
+      "on": "Active",
+      "off": "Exclut"
+    },
+    "editor": {
+      "title": "Modifier les règles",
+      "hint": "L'enregistrement remplace l'ensemble des règles par celui affiché ici.",
+      "empty": "Aucune règle : enregistrer ainsi les supprime toutes et désactive le flag pour tous.",
+      "rule": "Règle {n} : {scope}",
+      "percentage": "Pourcentage (0 à 100)",
+      "tenant": "Identifiant public de l'établissement",
+      "tenantHint": "Il figure dans l'adresse de la fiche de l'établissement.",
+      "roleCode": "Code de rôle",
+      "roleHint": "Un code qu'aucun établissement n'utilise n'expose personne.",
+      "enabled": "La règle active la fonctionnalité (décochée, elle exclut)",
+      "remove": "Retirer la règle {n}",
+      "newScope": "Type de la nouvelle règle",
+      "add": "Ajouter une règle",
+      "preview": "Aperçu",
+      "save": "Enregistrer les règles",
+      "saved": "Règles enregistrées.",
+      "invalid": {
+        "tenant_public_id": "Indiquez l'établissement.",
+        "role_code": "Indiquez le code de rôle.",
+        "percentage": "Indiquez un nombre entier de 0 à 100."
+      }
+    },
+    "impact": {
+      "previewTitle": "Aperçu de l'exposition",
+      "resultTitle": "Résultat",
+      "exposed": "Établissements exposés",
+      "ofTotal": "{count} sur {total}",
+      "newlyExposed": "Vont le voir",
+      "newlyHidden": "Ne le verront plus",
+      "notListed": "Aucun, ou trop nombreux pour être listés",
+      "byRule": "Par la règle « {rule} »",
+      "roleFilter": "Uniquement pour les rôles"
+    },
+    "state": {
+      "title": "Interrupteur d'urgence",
+      "actions": {
+        "forced_off": "Éteindre (forced_off)",
+        "activo": "Réactiver"
+      },
+      "effects": {
+        "forced_off": "Il est immédiatement éteint pour tous. Les règles sont conservées.",
+        "activo": "Les règles enregistrées s’appliquent de nouveau. Il vous sera demandé de confirmer votre identité."
+      },
+      "done": {
+        "forced_off": "Flag éteint.",
+        "activo": "Flag réactivé."
+      }
+    },
+    "exposed": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "tenant": {
+      "title": "Flags de l'établissement",
+      "heading": "Flags de « {name} »",
+      "caption": "Flags évalués pour l'établissement {name}"
+    },
+    "earlyAdopter": {
+      "title": "Établissement pilote",
+      "intro": "Les établissements pilotes reçoivent les fonctionnalités ayant une règle « Établissements pilotes ».",
+      "designate": "Désigner comme pilote",
+      "remove": "Retirer des pilotes",
+      "designated": "Établissement pilote depuis le {date}.",
+      "removed": "L'établissement n'est plus pilote."
+    },
+    "matchedBy": {
+      "tenant": "Règle de l'établissement",
+      "early_adopters": "Établissement pilote",
+      "percentage": "Dans le pourcentage",
+      "global": "Règle pour tous",
+      "forced_off": "Arrêt d'urgence",
+      "retired": "Flag retiré",
+      "module_disabled": "Module non souscrit",
+      "role_filtered": "Uniquement pour certains rôles",
+      "none": "Aucune règle ne s’applique"
     }
   }
 }

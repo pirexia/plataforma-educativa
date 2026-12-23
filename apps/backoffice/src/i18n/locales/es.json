@@ -146,7 +146,8 @@
     "tenantNew": "Alta de centro",
     "signOut": "Cerrar sesión",
     "dualAuthorizations": "Autorizaciones",
-    "metrics": "Métricas"
+    "metrics": "Métricas",
+    "flags": "Feature flags"
   },
   "roles": {
     "soporte": "Soporte",
@@ -322,7 +323,8 @@
       "graceExpiredAt": "Plazo de gracia vencido el"
     },
     "modules": "Módulos del centro",
-    "health": "Salud del centro"
+    "health": "Salud del centro",
+    "flags": "Funcionalidades del centro (flags)"
   },
   "tenantEdit": {
     "title": "Editar datos",
@@ -649,6 +651,131 @@
       "retired": "Retirado",
       "notApplicable": "No aplica: incluido siempre",
       "empty": "No hay módulos."
+    }
+  },
+  "flags": {
+    "title": "Feature flags",
+    "detailTitle": "Feature flag",
+    "caption": "Catálogo de feature flags",
+    "empty": "No hay feature flags.",
+    "toList": "Volver al catálogo de flags",
+    "retiredNotice": "Este flag está retirado del código: no admite cambios.",
+    "columns": {
+      "key": "Clave",
+      "name": "Nombre",
+      "rules": "Reglas",
+      "exposed": "Expuesto",
+      "matchedBy": "Motivo de la decisión"
+    },
+    "fields": {
+      "module": "Módulo",
+      "status": "Estado",
+      "statusReason": "Motivo del estado",
+      "rolloutUnit": "Unidad de reparto",
+      "rulesVersion": "Versión de las reglas",
+      "retiredAt": "Retirado el"
+    },
+    "filters": {
+      "retired": "Retirado"
+    },
+    "status": {
+      "activo": "Activo",
+      "forced_off": "Apagado de emergencia",
+      "retired": "Retirado"
+    },
+    "rolloutUnit": {
+      "tenant": "Centro",
+      "user": "Usuario"
+    },
+    "scope": {
+      "global": "Todos los centros",
+      "early_adopters": "Centros piloto",
+      "percentage": "Porcentaje",
+      "tenant": "Un centro concreto",
+      "role": "Un rol"
+    },
+    "rules": {
+      "title": "Reglas vigentes",
+      "none": "Sin reglas: está apagado para todos.",
+      "on": "Activa",
+      "off": "Excluye"
+    },
+    "editor": {
+      "title": "Editar las reglas",
+      "hint": "Al guardar se sustituye el conjunto completo de reglas por el que se muestra aquí.",
+      "empty": "Sin reglas: si se guarda así, se retiran todas y queda apagado para todos.",
+      "rule": "Regla {n}: {scope}",
+      "percentage": "Porcentaje (0 a 100)",
+      "tenant": "Identificador público del centro",
+      "tenantHint": "Figura en la dirección de la ficha del centro.",
+      "roleCode": "Código de rol",
+      "roleHint": "Un código que ningún centro use no expone a nadie.",
+      "enabled": "La regla activa la funcionalidad (sin marcar, la excluye)",
+      "remove": "Quitar la regla {n}",
+      "newScope": "Tipo de la regla nueva",
+      "add": "Añadir regla",
+      "preview": "Vista previa",
+      "save": "Guardar reglas",
+      "saved": "Reglas guardadas.",
+      "invalid": {
+        "tenant_public_id": "Indique el centro.",
+        "role_code": "Indique el código de rol.",
+        "percentage": "Indique un número entero de 0 a 100."
+      }
+    },
+    "impact": {
+      "previewTitle": "Vista previa de exposición",
+      "resultTitle": "Resultado",
+      "exposed": "Centros expuestos",
+      "ofTotal": "{count} de {total}",
+      "newlyExposed": "Pasan a verlo",
+      "newlyHidden": "Dejan de verlo",
+      "notListed": "Ninguno, o demasiados para enumerarlos",
+      "byRule": "Por la regla «{rule}»",
+      "roleFilter": "Solo para los roles"
+    },
+    "state": {
+      "title": "Interruptor de emergencia",
+      "actions": {
+        "forced_off": "Apagar (forced_off)",
+        "activo": "Volver a encender"
+      },
+      "effects": {
+        "forced_off": "Se apaga de inmediato para todos. Las reglas se conservan.",
+        "activo": "Vuelven a aplicarse las reglas guardadas. Se le pedirá confirmar su identidad."
+      },
+      "done": {
+        "forced_off": "Flag apagado.",
+        "activo": "Flag encendido de nuevo."
+      }
+    },
+    "exposed": {
+      "yes": "Sí",
+      "no": "No"
+    },
+    "tenant": {
+      "title": "Flags del centro",
+      "heading": "Flags de «{name}»",
+      "caption": "Flags evaluados para el centro {name}"
+    },
+    "earlyAdopter": {
+      "title": "Centro piloto",
+      "intro": "Los centros piloto reciben las funcionalidades con regla «Centros piloto».",
+      "designate": "Designar como piloto",
+      "remove": "Retirar como piloto",
+      "designated": "Centro piloto desde {date}.",
+      "removed": "El centro ya no es piloto."
+    },
+    "matchedBy": {
+      "tenant": "Regla del centro",
+      "early_adopters": "Centro piloto",
+      "percentage": "Dentro del porcentaje",
+      "global": "Regla para todos",
+      "forced_off": "Apagado de emergencia",
+      "retired": "Flag retirado",
+      "module_disabled": "Módulo no contratado",
+      "role_filtered": "Solo para algunos roles",
+      "none": "Ninguna regla le aplica"
     }
   }
 }

@@ -146,7 +146,8 @@
     "tenantNew": "Schule anlegen",
     "signOut": "Abmelden",
     "dualAuthorizations": "Freigaben",
-    "metrics": "Kennzahlen"
+    "metrics": "Kennzahlen",
+    "flags": "Feature-Flags"
   },
   "roles": {
     "soporte": "Support",
@@ -322,7 +323,8 @@
       "graceExpiredAt": "Nachfrist abgelaufen am"
     },
     "modules": "Module der Schule",
-    "health": "Zustand der Einrichtung"
+    "health": "Zustand der Einrichtung",
+    "flags": "Funktionen der Schule (Flags)"
   },
   "tenantEdit": {
     "title": "Angaben bearbeiten",
@@ -649,6 +651,131 @@
       "retired": "Eingestellt",
       "notApplicable": "Entfällt: immer enthalten",
       "empty": "Es gibt keine Module."
+    }
+  },
+  "flags": {
+    "title": "Feature-Flags",
+    "detailTitle": "Feature-Flag",
+    "caption": "Katalog der Feature-Flags",
+    "empty": "Es gibt keine Feature-Flags.",
+    "toList": "Zurück zum Flag-Katalog",
+    "retiredNotice": "Dieses Flag wurde aus dem Code entfernt und kann nicht geändert werden.",
+    "columns": {
+      "key": "Schlüssel",
+      "name": "Name",
+      "rules": "Regeln",
+      "exposed": "Freigeschaltet",
+      "matchedBy": "Grund der Entscheidung"
+    },
+    "fields": {
+      "module": "Modul",
+      "status": "Status",
+      "statusReason": "Grund für den Status",
+      "rolloutUnit": "Verteilungseinheit",
+      "rulesVersion": "Version der Regeln",
+      "retiredAt": "Entfernt am"
+    },
+    "filters": {
+      "retired": "Entfernt"
+    },
+    "status": {
+      "activo": "Aktiv",
+      "forced_off": "Notabschaltung",
+      "retired": "Entfernt"
+    },
+    "rolloutUnit": {
+      "tenant": "Schule",
+      "user": "Benutzer"
+    },
+    "scope": {
+      "global": "Alle Schulen",
+      "early_adopters": "Pilotschulen",
+      "percentage": "Prozentsatz",
+      "tenant": "Eine bestimmte Schule",
+      "role": "Eine Rolle"
+    },
+    "rules": {
+      "title": "Geltende Regeln",
+      "none": "Keine Regeln: für alle ausgeschaltet.",
+      "on": "Schaltet frei",
+      "off": "Schließt aus"
+    },
+    "editor": {
+      "title": "Regeln bearbeiten",
+      "hint": "Beim Speichern wird der gesamte Regelsatz durch den hier angezeigten ersetzt.",
+      "empty": "Keine Regeln: So gespeichert werden alle entfernt und das Flag ist für alle aus.",
+      "rule": "Regel {n}: {scope}",
+      "percentage": "Prozentsatz (0 bis 100)",
+      "tenant": "Öffentliche Kennung der Schule",
+      "tenantHint": "Sie steht in der Adresse der Schulakte.",
+      "roleCode": "Rollencode",
+      "roleHint": "Ein von keiner Schule verwendeter Code schaltet niemanden frei.",
+      "enabled": "Die Regel schaltet die Funktion frei (nicht markiert: schließt aus)",
+      "remove": "Regel {n} entfernen",
+      "newScope": "Art der neuen Regel",
+      "add": "Regel hinzufügen",
+      "preview": "Vorschau",
+      "save": "Regeln speichern",
+      "saved": "Regeln gespeichert.",
+      "invalid": {
+        "tenant_public_id": "Geben Sie die Schule an.",
+        "role_code": "Geben Sie den Rollencode an.",
+        "percentage": "Geben Sie eine ganze Zahl von 0 bis 100 an."
+      }
+    },
+    "impact": {
+      "previewTitle": "Vorschau der Freischaltung",
+      "resultTitle": "Ergebnis",
+      "exposed": "Freigeschaltete Schulen",
+      "ofTotal": "{count} von {total}",
+      "newlyExposed": "Neu freigeschaltet",
+      "newlyHidden": "Nicht mehr freigeschaltet",
+      "notListed": "Keine oder zu viele zum Auflisten",
+      "byRule": "Durch die Regel „{rule}“",
+      "roleFilter": "Nur für die Rollen"
+    },
+    "state": {
+      "title": "Notschalter",
+      "actions": {
+        "forced_off": "Ausschalten (forced_off)",
+        "activo": "Wieder einschalten"
+      },
+      "effects": {
+        "forced_off": "Es wird sofort für alle ausgeschaltet. Die Regeln bleiben erhalten.",
+        "activo": "Die gespeicherten Regeln gelten wieder. Sie werden gebeten, Ihre Identität zu bestätigen."
+      },
+      "done": {
+        "forced_off": "Flag ausgeschaltet.",
+        "activo": "Flag wieder eingeschaltet."
+      }
+    },
+    "exposed": {
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "tenant": {
+      "title": "Flags der Schule",
+      "heading": "Flags von „{name}“",
+      "caption": "Für die Schule {name} ausgewertete Flags"
+    },
+    "earlyAdopter": {
+      "title": "Pilotschule",
+      "intro": "Pilotschulen erhalten die Funktionen mit der Regel „Pilotschulen“.",
+      "designate": "Als Pilotschule festlegen",
+      "remove": "Als Pilotschule entfernen",
+      "designated": "Pilotschule seit {date}.",
+      "removed": "Die Schule ist keine Pilotschule mehr."
+    },
+    "matchedBy": {
+      "tenant": "Regel für die Schule",
+      "early_adopters": "Pilotschule",
+      "percentage": "Innerhalb des Prozentsatzes",
+      "global": "Regel für alle",
+      "forced_off": "Notabschaltung",
+      "retired": "Flag entfernt",
+      "module_disabled": "Modul nicht gebucht",
+      "role_filtered": "Nur für bestimmte Rollen",
+      "none": "Keine Regel trifft zu"
     }
   }
 }

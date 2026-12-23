@@ -146,7 +146,8 @@
     "tenantNew": "New school",
     "signOut": "Sign out",
     "dualAuthorizations": "Authorisations",
-    "metrics": "Metrics"
+    "metrics": "Metrics",
+    "flags": "Feature flags"
   },
   "roles": {
     "soporte": "Support",
@@ -322,7 +323,8 @@
       "graceExpiredAt": "Grace period expired on"
     },
     "modules": "School modules",
-    "health": "Tenant health"
+    "health": "Tenant health",
+    "flags": "School features (flags)"
   },
   "tenantEdit": {
     "title": "Edit details",
@@ -649,6 +651,131 @@
       "retired": "Retired",
       "notApplicable": "Not applicable: always included",
       "empty": "There are no modules."
+    }
+  },
+  "flags": {
+    "title": "Feature flags",
+    "detailTitle": "Feature flag",
+    "caption": "Feature flag catalogue",
+    "empty": "There are no feature flags.",
+    "toList": "Back to the flag catalogue",
+    "retiredNotice": "This flag has been retired from the code and cannot be changed.",
+    "columns": {
+      "key": "Key",
+      "name": "Name",
+      "rules": "Rules",
+      "exposed": "Exposed",
+      "matchedBy": "Reason for the decision"
+    },
+    "fields": {
+      "module": "Module",
+      "status": "Status",
+      "statusReason": "Status reason",
+      "rolloutUnit": "Rollout unit",
+      "rulesVersion": "Rules version",
+      "retiredAt": "Retired on"
+    },
+    "filters": {
+      "retired": "Retired"
+    },
+    "status": {
+      "activo": "Active",
+      "forced_off": "Emergency off",
+      "retired": "Retired"
+    },
+    "rolloutUnit": {
+      "tenant": "School",
+      "user": "User"
+    },
+    "scope": {
+      "global": "All schools",
+      "early_adopters": "Pilot schools",
+      "percentage": "Percentage",
+      "tenant": "A specific school",
+      "role": "A role"
+    },
+    "rules": {
+      "title": "Current rules",
+      "none": "No rules: it is off for everyone.",
+      "on": "Enables",
+      "off": "Excludes"
+    },
+    "editor": {
+      "title": "Edit the rules",
+      "hint": "Saving replaces the whole set of rules with the one shown here.",
+      "empty": "No rules: saving like this removes them all and turns it off for everyone.",
+      "rule": "Rule {n}: {scope}",
+      "percentage": "Percentage (0 to 100)",
+      "tenant": "Public identifier of the school",
+      "tenantHint": "It appears in the address of the school record.",
+      "roleCode": "Role code",
+      "roleHint": "A code no school uses exposes nobody.",
+      "enabled": "The rule enables the feature (unchecked, it excludes)",
+      "remove": "Remove rule {n}",
+      "newScope": "Type of the new rule",
+      "add": "Add rule",
+      "preview": "Preview",
+      "save": "Save rules",
+      "saved": "Rules saved.",
+      "invalid": {
+        "tenant_public_id": "Enter the school.",
+        "role_code": "Enter the role code.",
+        "percentage": "Enter a whole number from 0 to 100."
+      }
+    },
+    "impact": {
+      "previewTitle": "Exposure preview",
+      "resultTitle": "Result",
+      "exposed": "Schools exposed",
+      "ofTotal": "{count} of {total}",
+      "newlyExposed": "Start seeing it",
+      "newlyHidden": "Stop seeing it",
+      "notListed": "None, or too many to list",
+      "byRule": "By the rule “{rule}”",
+      "roleFilter": "Only for the roles"
+    },
+    "state": {
+      "title": "Emergency switch",
+      "actions": {
+        "forced_off": "Turn off (forced_off)",
+        "activo": "Turn back on"
+      },
+      "effects": {
+        "forced_off": "It turns off immediately for everyone. The rules are kept.",
+        "activo": "The saved rules apply again. You will be asked to confirm your identity."
+      },
+      "done": {
+        "forced_off": "Flag turned off.",
+        "activo": "Flag turned back on."
+      }
+    },
+    "exposed": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "tenant": {
+      "title": "School flags",
+      "heading": "Flags of “{name}”",
+      "caption": "Flags evaluated for school {name}"
+    },
+    "earlyAdopter": {
+      "title": "Pilot school",
+      "intro": "Pilot schools receive the features that have a “Pilot schools” rule.",
+      "designate": "Designate as pilot",
+      "remove": "Remove as pilot",
+      "designated": "Pilot school since {date}.",
+      "removed": "The school is no longer a pilot."
+    },
+    "matchedBy": {
+      "tenant": "School rule",
+      "early_adopters": "Pilot school",
+      "percentage": "Within the percentage",
+      "global": "Rule for everyone",
+      "forced_off": "Emergency off",
+      "retired": "Flag retired",
+      "module_disabled": "Module not subscribed",
+      "role_filtered": "Only for some roles",
+      "none": "No rule applies"
     }
   }
 }
