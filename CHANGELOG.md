@@ -17,6 +17,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · `docs(calif)`: revisión de vigencia de `1.16-b` (aprobada)
+
+- `REQ-CALIF/funcional.md §14`: contraste de `1.16-b` con el código tras `1.13` y `1.16-a`, tres tramos, precisiones P1-P12, criterios `CA-CALIF-045` a `-049` y E2E. Aprobada por el usuario el 2026-12-23, con `OPEN-CALIF-31` = A. Sin código.
+
+---
+
 ## 2026-12-23 · `docs(inf)`: revisión de vigencia de `1.18-a2` [REQ-INF-001]
 
 - `REQ-INF/funcional.md §13.2` aprobada (`OPEN-INF-33` a `-35`, opción A): sin recuperar días perdidos del registro de ratio, columna de plazas de excepción y estado `no_iniciada` de la autorización. Sin código.
@@ -114,7 +120,7 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 - Módulo `calif` nuevo: períodos de evaluación, asignación de escalas por etapa y asignatura, apertura de evaluaciones de grupo y calificaciones por conjunto con comentario, resolutores `clase`, `grupo` y `unidad_familiar`, límite de escrituras (`config/calif.php`) y comando `calif:grant-permissions`.
 - Cuatro tablas nuevas y vacías, y una migración de `acad` con índices únicos en `subjects`, `grading_scales` y `grading_scale_values`. Interfaces `AcademicPeriodDirectory` y `GradingScaleDirectory` de `acad` construidas, con sus registros de vetos; vetos de `calif` en `acad` y en `alum`.
-- Estado: en la rama `feature/REQ-CALIF-001-calif-api`, sin PR ni mezcla. Sin pantallas (`1.16-d`). Documentación en `docs/modulos/REQ-CALIF/` y `REQ-ACAD`; despliegue en `REQ-CALIF/operacion.md §9` y `SYSADMIN.md`.
+- Estado: en `develop` (PR #915). Sin pantallas (`1.16-d`). Documentación en `docs/modulos/REQ-CALIF/` y `REQ-ACAD`; despliegue en `REQ-CALIF/operacion.md §9` y `SYSADMIN.md`.
 
 ---
 
