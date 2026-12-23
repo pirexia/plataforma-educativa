@@ -14,6 +14,12 @@ error() { echo "consolidar-pendientes: $*" >&2; exit 1; }
 # Fragmentos de una carpeta, el más reciente primero (el nombre empieza por la fecha).
 listar() { find "docs/pendiente/$1" -maxdepth 1 -type f -name '*.md' | LC_ALL=C sort -r; }
 
+# Nada fuera de las tres carpetas: un fragmento mal colocado se perdería sin consolidar.
+intrusos="$(find docs/pendiente -mindepth 1 ! -path docs/pendiente/README.md ! -path docs/pendiente/changelog \
+  ! -path docs/pendiente/memoria ! -path docs/pendiente/metricas \
+  ! -regex 'docs/pendiente/\(changelog\|memoria\|metricas\)/\([^/]*\.md\|\.gitkeep\)')"
+[ -z "$intrusos" ] || error "ficheros fuera de sitio en docs/pendiente: $intrusos"
+
 for carpeta in changelog memoria metricas; do
   [ -d "docs/pendiente/$carpeta" ] || error "falta docs/pendiente/$carpeta"
   while IFS= read -r f; do
@@ -84,5 +90,10 @@ if [ -s "$tmp/metricas" ]; then
   insertar docs/metricas-agentes.md '^## Resumen' "$tmp/bloque" antes
 fi
 
-find docs/pendiente -mindepth 2 -maxdepth 2 -type f -name '*.md' -delete
+# Solo se borra lo que se ha leído.
+for carpeta in changelog memoria metricas; do
+  while IFS= read -r f; do
+    if [ -n "$f" ]; then rm -- "$f"; fi
+  done < <(listar "$carpeta")
+done
 echo "consolidar-pendientes: hecho"

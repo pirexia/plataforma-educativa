@@ -22,7 +22,7 @@ Un PR normal no edita `CHANGELOG.md`, `memory.md` ni `docs/metricas-agentes.md`:
 
 ### 2.2 PR solo de documentación
 
-`ci-api.yml`, `ci-web.yml` y `build-images.yml` tienen un job `cambios` que aplica `.github/scripts/cambios-codigo.sh`: si **todos** los ficheros del PR están en `docs/`, en `.claude/` o son `.md` de la raíz, sus jobs se saltan. Un check requerido saltado cuenta como superado. Excepción: `docs/design-system.md`, que lee un test de Vitest. En `push` y etiquetas se ejecuta todo; si `cambios` falla, los jobs corren igualmente; el diff vacío cuenta como código. Trivy de dependencias y la comprobación de fijado se ejecutan siempre.
+`ci-api.yml`, `ci-web.yml` y `build-images.yml` tienen un job `cambios` que aplica `.github/scripts/cambios-codigo.sh`: si **todos** los ficheros del PR están en `docs/`, en `.claude/` o son `.md` de la raíz, sus jobs se saltan. Un check requerido saltado cuenta como superado. Excepción: `docs/design-system.md`, que lee un test de Vitest. En `push` y etiquetas se ejecuta todo; si `cambios` falla, los jobs corren igualmente; el diff vacío cuenta como código, igual que cualquier cambio en `.github/`; el diff se calcula con `--no-renames`. Trivy de dependencias y la comprobación de fijado se ejecutan siempre.
 
 ### 2.3 Cancelar ejecuciones antiguas
 
@@ -45,4 +45,6 @@ Cada job del E2E construye la imagen `dev` con la caché de capas de GitHub (`sc
 - Los PR abiertos antes de este ADR siguen editando los ficheros grandes hasta mezclarse.
 - Un test que empiece a leer un fichero de `docs/` o `.claude/` debe añadirlo a `cambios-codigo.sh`.
 - Los conflictos entre código, ADR o documentos de módulo no desaparecen.
+- El gate de versión (`evaluar-checks.sh`) cuenta `skipped` como fallo: una etiqueta `v*` sobre un commit que fue cabeza de un PR solo de documentación se bloquearía (ya podía pasar con el E2E real). Falla en cerrado.
+- Cancelar a mano un run mientras corre `cambios` deja sus jobs sin ejecutar; no se ha comprobado cómo lo cuenta GitHub. No mezclar tras cancelar sin relanzar.
 - Sin medir todavía: el ahorro real. Revisar una semana después de mezclar.

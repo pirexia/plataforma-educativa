@@ -22,7 +22,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 |-------|--------|
 | Especificaciones, arquitectura, planificación, decisiones de diseño, revisión crítica | **Opus** |
 | Implementación, refactor, tests, depuración, `memory.md` | **Sonnet** |
-| Las tres revisiones obligatorias (piloto, regla 3). Tareas mecánicas: búsquedas e inventarios, resúmenes de ficheros largos, PR y diffs, triaje de logs de CI/E2E/suite, inventario de PR de Renovate, ejecución de tests, linters y E2E real con informe literal, correcciones textuales de documentación con hallazgo cerrado, briefing de tramo previo a `implementer`, traducción de claves de interfaz, trámites de Git y GitHub (issues ya clasificados, PR, borrado de ramas, entrada de `CHANGELOG.md`), comprobaciones de existencia en documentación, formateo, renombrados | **Haiku** |
+| Las tres revisiones obligatorias (piloto, regla 3). Tareas mecánicas: búsquedas e inventarios, resúmenes de ficheros largos, PR y diffs, triaje de logs de CI/E2E/suite, inventario de PR de Renovate, ejecución de tests, linters y E2E real con informe literal, correcciones textuales de documentación con hallazgo cerrado, briefing de tramo previo a `implementer`, traducción de claves de interfaz, trámites de Git y GitHub (issues ya clasificados, PR, borrado de ramas, entrada de changelog en `docs/pendiente/`), comprobaciones de existencia en documentación, formateo, renombrados | **Haiku** |
 
 ## Agente → modelo
 
@@ -37,7 +37,7 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 | `verificador` | Haiku | Ejecuta suite, linters y E2E real y devuelve el resultado literal; no corrige ni diagnostica |
 | `traductor` | Haiku | Completa en/de/fr a partir de es-ES, incluidos los textos legales, que lista para avisar al usuario (`ADR-097`) |
 | `doc-precheck` | Haiku | Pasada mecánica previa a `doc-reviewer` (existencia, formato de commits, enlaces rotos, paridad de claves de idioma); no lo sustituye en la primera ronda (sí en la segunda, skill `ahorro-de-cuota`, punto 8) |
-| `janitor` | Haiku | `.gitignore`, formateo, commits rutinarios, issues ya clasificados, PR, ramas, `CHANGELOG.md`, correcciones textuales de documentación con hallazgo cerrado, filas de `docs/metricas-agentes.md`, retirada de *worktrees* mezclados |
+| `janitor` | Haiku | `.gitignore`, formateo, commits rutinarios, issues ya clasificados, PR, ramas, entrada de changelog, correcciones textuales de documentación con hallazgo cerrado, filas de métricas (todo en `docs/pendiente/`), retirada de *worktrees* mezclados |
 
 > **Fuera de la cuota de Claude (`ADR-093`).** `infra/tools/nemotron-ask` (Nemotron, NVIDIA, gratuito) lee y resume ficheros y logs largos, tría fallos de CI o E2E y redacta borradores, siempre como pista que la sesión verifica. `explorer`, `triage-ci` y `doc-precheck` lo consultan primero por su cuenta. Protocolo: skill `consulta-nemotron`. Si Nemotron no sirve, `infra/tools/copilot-ask` (Copilot Free, `ADR-095`, con reserva de cuota para el usuario). Ninguno de los dos escribe código ni sustituye a ningún agente de esta tabla.
 
@@ -62,4 +62,4 @@ Orden de preferencia para lectura y comprobación, de menos a más cuota de Clau
 - **Opus** si la decisión es cara de revertir (modelo de datos núcleo, dependencia nueva, ADR, partición de entregas). Separa siempre la **recopilación** (Haiku/Sonnet) de la **decisión** (Opus).
 - **Nunca Haiku**: código de negocio, tests que son la red de seguridad (`INV-015`), aislamiento de tenant, permisos, auditoría, migraciones y **redactar** textos legales o de consentimiento (traducirlos sí, `ADR-097`); revisar todo ello sí es posible en el piloto de los revisores, con Codex detrás.
 - Una ejecución corta cuesta 50-100 k tokens solo de arranque (`docs/metricas-agentes.md`): no partas un agente en varios si cada trozo es pequeño.
-- Para cambiar el modelo de un agente: edita su frontmatter **y** esta skill en el mismo commit, y anota en `docs/metricas-agentes.md` qué se espera ahorrar; con <5 observaciones las cifras son orientativas.
+- Para cambiar el modelo de un agente: edita su frontmatter **y** esta skill en el mismo commit, y anota en `docs/pendiente/metricas/` qué se espera ahorrar; con <5 observaciones las cifras son orientativas.

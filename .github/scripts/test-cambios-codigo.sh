@@ -35,5 +35,14 @@ caso true README.md apps/web/src/main.ts
 caso false $'docs/nombre\ncon salto'
 caso true $'apps/x\ndocs/y'
 
+# Sin --no-renames, git solo lista el destino de un renombrado y mover código a docs/ saltaría el CI.
+for flujo in ../workflows/ci-api.yml ../workflows/ci-web.yml ../workflows/build-images.yml ../workflows/ci-e2e-real.yml; do
+  if grep -E 'git diff .*--name-only' "$flujo" | grep -qv -- '--no-renames'; then
+    echo "FALLO: $flujo usa git diff --name-only sin --no-renames"
+    fallos=$((fallos + 1))
+  fi
+  grep -qE 'git diff --no-renames --name-only' "$flujo" || { echo "FALLO: $flujo no calcula el diff"; fallos=$((fallos + 1)); }
+done
+
 [ "$fallos" -eq 0 ] || exit 1
 echo "cambios-codigo: correcto"

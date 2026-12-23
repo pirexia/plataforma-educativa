@@ -57,8 +57,10 @@ jobs:
             echo "codigo=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git diff --name-only -z "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/ficheros-cambiados.bin"
+          git diff --no-renames --name-only -z "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/ficheros-cambiados.bin"
           codigo="$(bash .github/scripts/cambios-codigo.sh < "$RUNNER_TEMP/ficheros-cambiados.bin")"
+          # La regla no se juzga a sí misma: un PR que toca .github/ ejecuta todo.
+          if ! git diff --quiet --no-renames "origin/${BASE_REF}...HEAD" -- .github; then codigo=true; fi
           echo "codigo=$codigo"
           echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
 
@@ -452,9 +454,9 @@ jobs:
   subir-sarif:
     name: Subir SARIF de las imágenes
     runs-on: ubuntu-26.04
-    needs: [build-api, build-web, build-backoffice]
+    needs: [cambios, build-api, build-web, build-backoffice]
     if: >-
-      !cancelled() && (github.event_name != 'pull_request' ||
+      !cancelled() && needs.cambios.outputs.codigo != 'false' && (github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
     permissions:
       contents: read

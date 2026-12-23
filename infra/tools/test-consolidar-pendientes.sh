@@ -43,6 +43,13 @@ rechaza() { # ruta contenido
   [ "$antes" = "$(foto)" ] || fallo "modifica ficheros al rechazar $1"
 }
 rechaza changelog/sin-fecha.md '## 2026-01-04 · x'
+rechaza changelog/2026-01-04-c.txt '## 2026-01-04 · x'
+preparar
+mkdir "$tmp/r/docs/pendiente/memory"
+printf '**x**\n' > "$tmp/r/docs/pendiente/memory/2026-01-04-c.md"
+antes="$(foto)"
+if RAIZ="$tmp/r" bash "$guion" > /dev/null 2>&1; then fallo "acepta una carpeta desconocida"; fi
+[ "$antes" = "$(foto)" ] || fallo "modifica ficheros con una carpeta desconocida"
 rechaza changelog/2026-01-04-c.md 'sin cabecera'
 rechaza memoria/2026-01-04-c.md 'sin negrita'
 rechaza metricas/2026-01-04-c.md 'texto suelto'
