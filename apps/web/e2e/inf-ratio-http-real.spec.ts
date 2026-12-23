@@ -640,9 +640,9 @@ test.describe('CA-INF-085..095 (REQ-INF-001): ratio del primer ciclo por HTTP re
     }
 
     expect(
-      (
-        (await adminB.json('GET', 'infant-cycle-authorizations', 200)).data as any[]
-      ).map((row) => row.public_id),
+      ((await adminB.json('GET', 'infant-cycle-authorizations', 200)).data as any[]).map(
+        (row) => row.public_id,
+      ),
     ).not.toContain(authorizationId)
 
     const foreign = await grant(adminB, s.banded)
