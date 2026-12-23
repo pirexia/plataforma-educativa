@@ -388,3 +388,20 @@ Ninguna nueva. Conviene mirar, con las de §7: profundidad de `core-exports` (ah
 - **Irreversible a propósito** (`OPEN-CORE-52` = A): `down()` está vacío porque la grafía original no se conserva. **La reversión se apoya en la copia de seguridad / PITR** previa al despliegue (`REQ-BKP`), no en `down()`. La forma canónica es válida para la versión anterior de la aplicación, así que volver a la imagen anterior no exige deshacer datos.
 - **Excepción consciente a `INV-003`.** El `UPDATE` no pasa por los *observers* de auditoría ni toca `updated_at`: es una migración de datos del esquema, no una modificación hecha por una persona (`datos.md` Parte E).
 - **Si aborta** (`RuntimeException` con los `public_id` de los tipos sin correspondencia o de los duplicados): no ha modificado nada. Corrige o fusiona esas personas desde la aplicación (o resiembra en desarrollo) y vuelve a lanzar `migrate`. Procedimiento: `RUNBOOK.md §3b.6`; orden de despliegue y variables: `SYSADMIN.md §2e`.
+
+## 15. Paso 1.19a-1 (motor de avisos, `REQ-CORE-007`)
+
+Especificación: `docs/modulos/REQ-COM/` (`funcional.md §12`, `api.md §1.1`). Sin interfaz todavía (llega con `1.19a-2`), por eso no hay cambios en los manuales de usuario.
+
+| Aspecto | Paso 1.19a-1 |
+|---------|--------------|
+| Migraciones | `notifications` y `notification_deliveries` (tablas nuevas) |
+| *Endpoints* | `GET /me/notifications`, `GET /me/notifications/unread-count`, `POST /me/notifications/{publicId}/read`, `POST /me/notifications/read-all`; autoservicio por identidad, sin permiso (`openapi/paths/core.yaml`) |
+| Sesión | `unread-count` comprueba la caducidad por inactividad pero no la refresca (`RN-COM-18`, por nombre de ruta en `EnforceSessionIdleTimeout`) |
+| Variables de entorno | Ninguna nueva. Límite del sondeo en `config/core.php` (`notification_unread_rate_limit`, 60 por minuto, centro y usuario) |
+| Colas | El `worker` atiende `notify-urgent` la primera y `notify-bulk` la última: hay que reiniciarlo al desplegar |
+| Purga | `core:purge-notifications` (12 meses) |
+
+**Diagnóstico.** Un aviso está en la aplicación pero no llega el correo: comprueba que el `worker` corre y atiende `notify`, y el `status`, `skip_reason` y `failure_reason` de `notification_deliveries`. Un aviso no aparece en el listado: está caducado (`expires_at`) o su tipo ya no lo declara ningún módulo.
+
+**E2E.** Suite `core-notificaciones` (`E2E-19a1-1` a `-4`): `E2E_ONLY=core-notificaciones npm run test:e2e:real`, con el `worker` levantado y `MAIL_MAILER=log`. Emite con `apps/api/tests/Support/e2e-real-notify.php` (tipos de prueba, solo `local` y `testing`).
