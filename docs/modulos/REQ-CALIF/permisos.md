@@ -1,6 +1,6 @@
 # REQ-CALIF · Permisos
 
-> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` son de `1.16-b` y aún no se declaran ni se siembran (comprobado el 2026-12-23). Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **en PROPUESTA** (2026-12-23).
+> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` son de `1.16-b` y aún no se declaran ni se siembran (comprobado el 2026-12-23). Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **aprobadas** (2026-12-23).
 
 ## 1. Recursos que aporta el módulo
 
