@@ -136,7 +136,10 @@ test('CA-SEED-007 RN-SEED-04: tests/Support queda fuera de la imagen y el códig
 
             $checked++;
 
-            if (str_contains(file_get_contents($file->getPathname()), 'Tests\\Support\\Seed')) {
+            $code = file_get_contents($file->getPathname());
+
+            // Única referencia admitida: un registro que antes comprueba que la clase existe.
+            if (str_contains($code, 'Tests\\Support\\Seed') && ! str_contains($code, 'class_exists($seedProvider)')) {
                 $offenders[] = $file->getPathname();
             }
         }
