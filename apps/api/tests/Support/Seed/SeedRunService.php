@@ -8,10 +8,10 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Support\Seed\Blocks\BlockContext;
 use Tests\Support\Seed\Blocks\BlockRegistry;
-use Tests\Support\Seed\Blocks\SeedBlock;
 use Throwable;
 
 /**
@@ -20,11 +20,19 @@ use Throwable;
  */
 final class SeedRunService
 {
+    private ?SeedPassword $password = null;
+
     public function __construct(
         private readonly BlockRegistry $registry,
         private readonly BatchRunner $runner,
         private readonly SeedRunStore $store,
     ) {}
+
+    /** La contraseña de las cuentas de esta invocación, para que el comando la muestre si la generó (`RN-SEED-30`). */
+    public function password(): ?SeedPassword
+    {
+        return $this->password;
+    }
 
     /**
      * @param  list<string>  $profiles  claves; vacía: los tres
@@ -34,6 +42,7 @@ final class SeedRunService
     {
         (new SeedGuards)->assertCanRun();
 
+        $password = SeedPassword::resolve();
         $selected = $this->profiles($profiles);
         $seedValue = $this->seed($seed);
         $volume ??= 'reduced';
@@ -58,6 +67,7 @@ final class SeedRunService
             $this->reject('seed.error.slug_taken', ['slugs' => $taken->implode(', ')]);
         }
 
+        $this->password = $password;
         $publicId = (string) Str::ulid();
         $runId = $this->locking(fn (): int => (int) $this->store->table('seed_runs')->insertGetId([
             'public_id' => $publicId, 'seed' => $seedValue, 'volume' => $volume, 'reference_academic_year' => $academicYear,
@@ -101,6 +111,7 @@ final class SeedRunService
     {
         (new SeedGuards)->assertCanRun();
 
+        $password = SeedPassword::resolve();
         $run = $this->existing($publicId, ['completada']);
         $codes = $this->blockCodes($blocks === [] ? $this->registry->codes() : $blocks);
         $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->orderBy('id')->get();
@@ -120,6 +131,7 @@ final class SeedRunService
             $this->reject('seed.error.nothing_to_add', ['run' => $publicId]);
         }
 
+        $this->password = $password;
         $this->locking(fn () => $this->store->table('seed_runs')->where('id', $run->id)
             ->update(['status' => 'pendiente', 'finished_at' => null, 'updated_at' => now()]));
 
@@ -144,12 +156,14 @@ final class SeedRunService
     {
         (new SeedGuards)->assertCanRun();
 
+        $password = SeedPassword::resolve();
         $run = $this->existing($publicId, ['pendiente', 'en_curso', 'fallida']);
 
         if (! $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->exists()) {
             $this->reject('seed.error.nothing_to_resume', ['run' => $publicId]);
         }
 
+        $this->password = $password;
         $this->locking(fn () => $this->store->table('seed_runs')->where('id', $run->id)
             ->update(['status' => 'pendiente', 'error_summary' => null, 'finished_at' => null, 'updated_at' => now()]));
 
@@ -182,6 +196,8 @@ final class SeedRunService
         $run = $this->store->table('seed_runs')->where('id', $runId)->first();
         $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $runId)->orderBy('id')->get();
         $chains = [];
+        // Un solo hash por invocación: bcrypt por cuenta multiplicaría el tiempo de los lotes.
+        $hash = $this->password === null ? null : Hash::make($this->password->plain);
 
         foreach ($tenants as $tenant) {
             $rows = $this->store->table('seed_run_blocks')->where('seed_run_tenant_id', $tenant->id)
@@ -189,7 +205,7 @@ final class SeedRunService
 
             foreach ($this->registry->ordered($rows->keys()->all()) as $block) {
                 $row = $rows[$block->code()];
-                $context = $this->context($run, $tenant, $block, (int) $row->id);
+                $context = BlockContext::fromRows($run, $tenant, $block->code(), (int) $row->id, $hash);
                 $done = json_decode($row->done_batches, true);
 
                 for ($batch = 0; $batch < $row->batches_total; $batch++) {
@@ -228,24 +244,8 @@ final class SeedRunService
 
         // Una cadena por centro: los bloques respetan sus dependencias.
         foreach ($chains as $jobs) {
-            Bus::chain($jobs)->onConnection('database_long')->onQueue('long')->dispatch();
+            Bus::chain($jobs)->onConnection('database')->onQueue('default')->dispatch();
         }
-    }
-
-    private function context(object $run, object $tenant, SeedBlock $block, int $blockRowId): BlockContext
-    {
-        return new BlockContext(
-            runId: (int) $run->id,
-            blockRowId: $blockRowId,
-            blockCode: $block->code(),
-            tenantId: (int) $tenant->affected_tenant_id,
-            profileKey: $tenant->profile_key,
-            seed: (int) $run->seed,
-            volume: $run->volume,
-            referenceYear: $run->reference_academic_year,
-            studentCount: (int) $tenant->student_count,
-            generatorVersion: $run->generator_version,
-        );
     }
 
     /**
@@ -262,7 +262,7 @@ final class SeedRunService
             $this->store->table('seed_run_blocks')->insert([
                 'tenant_id' => $tenantId, 'seed_run_tenant_id' => $runTenantId, 'block_code' => $block->code(),
                 'status' => $omitted ? 'omitido' : 'pendiente',
-                'batches_total' => $omitted ? 0 : $block->batches($this->context($run, $tenant, $block, 0)),
+                'batches_total' => $omitted ? 0 : $block->batches(BlockContext::fromRows($run, $tenant, $block->code(), 0)),
             ]);
         }
     }

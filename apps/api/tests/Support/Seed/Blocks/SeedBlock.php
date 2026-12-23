@@ -9,7 +9,8 @@ use Random\Randomizer;
  * centro (`TenantContext::runFor`), con la transacción del lote abierta en `pgsql` y el actor de auditoría `console`.
  * Un bloque no lee datos de otro centro ni escribe fuera del suyo, escribe los datos de negocio por la conexión de
  * tenant (`RN-SEED-12`) y no envía ni encola comunicaciones (`RN-SEED-10`). Todo azar sale del `Randomizer` recibido
- * (`RN-SEED-21`/`-22`). La parte de cada bloque en el verificador de la convención sintética llega con él (T3).
+ * (`RN-SEED-21`/`-22`). `verify()` es la parte del bloque en el verificador (`funcional.md §6.2`): lo que garantiza, además
+ * de la convención común de `ConventionVerifier`.
  */
 interface SeedBlock
 {
@@ -46,4 +47,11 @@ interface SeedBlock
      * @return array<string, mixed>
      */
     public function export(BlockContext $context): array;
+
+    /**
+     * Se ejecuta dentro del contexto del centro, al completarse la ejecución.
+     *
+     * @return list<string> códigos de incumplimiento, sin datos personales; vacía: todo bien
+     */
+    public function verify(BlockContext $context): array;
 }

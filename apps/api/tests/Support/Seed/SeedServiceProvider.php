@@ -7,6 +7,8 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Tests\Support\Seed\Blocks\BlockRegistry;
 use Tests\Support\Seed\Blocks\CentrosBlock;
+use Tests\Support\Seed\Blocks\CursoBlock;
+use Tests\Support\Seed\Blocks\PersonalBlock;
 use Tests\Support\Seed\Console\DemoSeedCommand;
 use Tests\Support\Seed\Console\DemoStatusCommand;
 
@@ -24,10 +26,10 @@ final class SeedServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        // Punto de extensión: `curso` y `personal` (T3) y los bloques posteriores se añaden aquí.
+        // Punto de extensión: los bloques posteriores se añaden aquí.
         $this->app->singleton(BlockRegistry::class, fn (Application $app): BlockRegistry => new BlockRegistry(
             $app->make(ModuleCatalog::class),
-            [$app->make(CentrosBlock::class)],
+            [$app->make(CentrosBlock::class), $app->make(CursoBlock::class), $app->make(PersonalBlock::class)],
         ));
     }
 

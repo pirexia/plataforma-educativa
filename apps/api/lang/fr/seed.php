@@ -2,6 +2,7 @@
 
 // REQ-SEED : messages de console du générateur de données synthétiques (environnements de développement et de test uniquement).
 return [
+    'mfa_reason' => 'Exemption temporaire pour la démonstration avec des données synthétiques (REQ-SEED).',
     'guard' => [
         'environment' => 'Le générateur de données synthétiques ne s’exécute pas dans l’environnement « :environment ». Environnements autorisés : :allowed.',
         'non_synthetic' => 'Il y a :count établissement(s) sans la marque « synthétique » : :slugs. Tant qu’ils existent, le générateur n’écrit rien.',
@@ -22,6 +23,8 @@ return [
         'sync' => 'Exécute les lots directement, sans processus de file d’attente.',
     ],
     'error' => [
+        'password_missing' => 'La variable d’environnement :variable est absente : elle est obligatoire hors de local et testing.',
+        'password_policy' => 'Le mot de passe de :variable ne respecte pas la politique : :rules',
         'volume' => 'Le volume « :volume » n’est pas admis. Valeurs : :allowed.',
         'academic_year' => 'Année scolaire de référence « :year » non valide : indiquez son année de début (quatre chiffres).',
         'seed' => 'La graine « :seed » n’est pas un nombre entier.',
@@ -44,7 +47,8 @@ return [
         'seed' => 'Graine : :seed · année de référence : :year · volume : :volume',
         'tenant' => 'Établissement :slug : :students élèves prévus.',
         'completed' => 'Exécution terminée.',
-        'queued' => 'Lots placés dans la file « long » : ils nécessitent le processus worker-long. Suivez la progression avec demo:status.',
+        'queued' => 'Lots placés dans la file « default » : ils nécessitent le processus worker. Suivez l’avancement avec demo:status.',
+        'password' => 'Mot de passe des comptes synthétiques créés maintenant (il ne sera plus affiché) : :password',
         'failed' => 'L’exécution a échoué : :error',
         'abandoned' => 'Exécution :run abandonnée.',
         'status' => 'État : :status',

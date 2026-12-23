@@ -51,9 +51,18 @@ test('CA-SEED-002 RN-SEED-01: un entorno desconocido, vacío o staging se rechaz
 
 test('CA-SEED-002 RN-SEED-01: local y testing están permitidos', function (string $environment): void {
     app()->detectEnvironment(fn (): string => $environment);
+    config(['app.env' => $environment]);
 
     expect(seedGuardMessage(fn () => (new EnvironmentGuard)->assert()))->toBeNull();
 })->with(['local', 'testing']);
+
+test('CA-SEED-001 RN-SEED-01: `--env=local` no salta la guarda si APP_ENV es production', function (): void {
+    // `--env=` solo cambia `app()->environment()`; `config('app.env')` sigue saliendo de `APP_ENV`.
+    app()->detectEnvironment(fn (): string => 'local');
+    config(['app.env' => 'production']);
+
+    expect(seedGuardMessage(fn () => (new EnvironmentGuard)->assert()))->toContain('production');
+});
 
 test('CA-SEED-006 RN-SEED-07: en un entorno no permitido las guardas no llegan a consultar la base', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
@@ -111,7 +120,9 @@ test('CA-SEED-003 RN-SEED-02: las guardas no aceptan parámetros ni leen variabl
 
         expect($reflection->getConstructor())->toBeNull()
             ->and($reflection->getMethod($method)->getNumberOfParameters())->toBe(0)
-            ->and(file_get_contents($reflection->getFileName()))->not->toMatch('/\b(env|getenv|config)\s*\(|\$_(ENV|SERVER)/');
+            // La única lectura admitida es `config('app.env')`, que solo puede restringir (`EnvironmentGuard`).
+            ->and(str_replace("config('app.env')", '', file_get_contents($reflection->getFileName())))
+            ->not->toMatch('/\b(env|getenv|config)\s*\(|\$_(ENV|SERVER)/');
     }
 });
 

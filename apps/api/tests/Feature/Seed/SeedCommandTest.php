@@ -7,14 +7,20 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\Support\CommittedTenantRows;
 use Tests\Support\Seed\BatchRunner;
 use Tests\Support\Seed\Blocks\BlockRegistry;
 use Tests\Support\Seed\Blocks\CentrosBlock;
+use Tests\Support\Seed\Blocks\PersonalBlock;
+use Tests\Support\Seed\ConventionVerifier;
 use Tests\Support\Seed\DemoProfile;
+use Tests\Support\Seed\SeedPassword;
+use Tests\Support\Seed\SeedRejected;
 use Tests\Support\Seed\SeedServiceProvider;
+use Tests\Support\Seed\SyntheticDocuments;
 use Tests\Support\SeedProbeBlock;
 
 /*
@@ -159,7 +165,7 @@ test('CA-SEED-011 CA-SEED-014 CA-SEED-035: centros crea los tres centros sintét
     Mail::fake();
     config(['queue.default' => 'database']);
 
-    [$code, $output] = seedCommand(['--seed' => '4242']);
+    [$code, $output] = seedCommand(['--seed' => '4242', '--sync' => true]);
 
     expect($code)->toBe(0)->and($output)->toContain('4242')->and(config('queue.default'))->toBe('database');
     Mail::assertNothingSent();
@@ -182,7 +188,8 @@ test('CA-SEED-011 CA-SEED-014 CA-SEED-035: centros crea los tres centros sintét
         expect($modules)->toBe($profile->modules())
             ->and($settings->color_primary)->toBe($profile->primaryColor())
             ->and(json_decode($settings->active_locales))->toBe(['es-ES', 'en', 'de', 'fr'])
-            ->and($admin->pluck('email')->all())->toBe([$profile->adminEmail()])
+            ->and($admin->pluck('email')->all())->toContain($profile->adminEmail())
+            ->and($admin->pluck('status')->unique()->all())->toBe(['activo'])
             ->and($platform->table('user_invitations')->where('tenant_id', $tenant->id)->whereNull('revoked_at')->count())->toBe(0)
             ->and($platform->table('audit_logs')->where('tenant_id', $tenant->id)->where('event', 'created')->distinct()->pluck('actor_type')->all())->toBe(['console']);
     }
@@ -197,7 +204,7 @@ test('CA-SEED-011 CA-SEED-014 CA-SEED-035: centros crea los tres centros sintét
     expect($run->status)->toBe('completada')->and((int) $run->seed)->toBe(4242)->and($run->volume)->toBe('reduced')
         ->and($run->reference_academic_year)->toBe((string) (now()->year - 1))->and($run->generator_version)->toBe('1')
         ->and($run->environment)->toBe('testing')->and($run->started_at)->not->toBeNull()->and($run->finished_at)->not->toBeNull()
-        ->and($run->fingerprint)->toHaveLength(64)->and($run->verifier_passed)->toBeNull();
+        ->and($run->fingerprint)->toHaveLength(64)->and($run->verifier_passed)->toBeTrue();
 
     foreach (seedBlocks('centros') as $block) {
         expect($block->status)->toBe('completado')->and($block->block_fingerprint)->toHaveLength(64)
@@ -240,16 +247,16 @@ test('CA-SEED-026 CA-SEED-027: misma semilla, misma huella; otra semilla, otra h
     expect($fingerprint('99'))->toBe($first)->and($fingerprint('100'))->not->toBe($first);
 });
 
-test('CA-SEED-028 CA-SEED-037: en cola (worker long) y en línea producen la misma huella', function (): void {
+test('CA-SEED-028 CA-SEED-037: en cola (worker, cola default) y en línea producen la misma huella', function (): void {
     seedProbe();
     expect(seedCommand(['--seed' => '5', '--sync' => true])[0])->toBe(0);
     $sync = seedLastRun()->fingerprint;
     seedReset(0);
 
     [$code, $output] = seedCommand(['--seed' => '5']);
-    expect($code)->toBe(0)->and($output)->toContain('worker-long')
+    expect($code)->toBe(0)->and($output)->toContain('worker')
         ->and(seedLastRun()->status)->toBe('pendiente')
-        ->and(DB::table('jobs')->pluck('queue')->unique()->all())->toBe(['long'])
+        ->and(DB::table('jobs')->pluck('queue')->unique()->all())->toBe(['default'])
         ->and(DB::table('jobs')->count())->toBe(3);
 
     expect(Artisan::call('demo:status', ['--json' => true]))->toBe(0);
@@ -257,7 +264,7 @@ test('CA-SEED-028 CA-SEED-037: en cola (worker long) y en línea producen la mis
     expect($json['run']['status'])->toBe('pendiente')->and($json['tenants'])->toHaveCount(3)
         ->and($json['tenants'][0]['blocks'][1])->toMatchArray(['code' => 'sonda', 'status' => 'pendiente', 'batches_done' => 0, 'batches_total' => 3]);
 
-    Artisan::call('queue:work', ['connection' => 'database_long', '--queue' => 'long', '--stop-when-empty' => true]);
+    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true]);
 
     expect(seedLastRun()->status)->toBe('completada')->and(seedLastRun()->fingerprint)->toBe($sync)
         ->and(DB::connection('pgsql_owner')->table('failed_jobs')->count())->toBe(0);
@@ -275,7 +282,7 @@ test('CA-SEED-005: un lote encolado no escribe con el entorno no permitido o un 
         Tenant::factory()->create(['slug' => 'real-dos']);
     }
 
-    Artisan::call('queue:work', ['connection' => 'database_long', '--queue' => 'long', '--stop-when-empty' => true]);
+    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true]);
 
     expect(seedProbePeople())->toBe(0)
         ->and(seedBlocks('sonda')[0]->status)->toBe('fallido')
@@ -308,7 +315,11 @@ test('CA-SEED-036 RN-SEED-36 RN-SEED-38: un lote que falla no deja nada a medias
 test('RN-SEED-36: entregar dos veces un lote hecho no repite nada', function (): void {
     seedProbe();
     expect(seedCommand(['--seed' => '3', '--profiles' => 'demo-privado'])[0])->toBe(0);
-    $job = unserialize(json_decode(DB::table('jobs')->value('payload'), true)['data']['command']);
+    $job = unserialize(app('encrypter')->decrypt(json_decode(DB::table('jobs')->value('payload'), true)['data']['command']));
+
+    // `RN-SEED-35`: por debajo del `retry_after` de la conexión que consume `worker`.
+    expect($job->connection)->toBe('database')->and($job->queue)->toBe('default')
+        ->and($job->timeout)->toBeLessThan((int) config('queue.connections.database.retry_after'));
 
     app(BatchRunner::class)->run($job->context, $job->batch);
     app(BatchRunner::class)->run($job->context, $job->batch);
@@ -328,7 +339,7 @@ test('CA-SEED-038: con una ejecución activa se rechaza otra; --abandon libera e
     expect(seedCommand(['--abandon' => $active])[0])->toBe(0)->and(seedLastRun()->status)->toBe('fallida');
 
     // Los lotes que quedaron en la cola de la ejecución abandonada ya no escriben.
-    Artisan::call('queue:work', ['connection' => 'database_long', '--queue' => 'long', '--stop-when-empty' => true]);
+    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true]);
     expect(seedProbePeople())->toBe(0)
         ->and(seedCommand(['--profiles' => 'demo-publico', '--sync' => true])[0])->toBe(0);
 });
@@ -360,4 +371,106 @@ test('CA-SEED-032 CA-SEED-033 INV-001: el bloque escribe por la conexión de ten
         ->and($probe->writes[0])->toBe(['connection' => 'pgsql', 'user' => 'plataforma_app'])
         ->and(seedBlocks('sonda')[0]->last_error)->toBe('QueryException SQLSTATE 42501')
         ->and(seedProbePeople())->toBe(0);
+});
+
+test('CA-SEED-010 CA-SEED-018 CA-SEED-021 CA-SEED-022 CA-SEED-044: curso y personal dejan el curso activo, cuentas activas y la convención sintética', function (): void {
+    expect(seedCommand(['--seed' => '77', '--academic-year' => '2025', '--sync' => true])[0])->toBe(0);
+    $platform = DB::connection('pgsql_platform');
+
+    foreach ($platform->table('tenants')->get() as $tenant) {
+        $of = fn (string $table) => $platform->table($table)->where('tenant_id', $tenant->id);
+        $students = (int) $platform->table('seed_run_tenants')->where('affected_tenant_id', $tenant->id)->value('student_count');
+        $expected = PersonalBlock::staff($students);
+        $roles = $platform->table('role_user')->join('roles', 'roles.id', '=', 'role_user.role_id')->where('role_user.tenant_id', $tenant->id)
+            ->selectRaw('roles.code, count(*) as total')->groupBy('roles.code')->pluck('total', 'code')->all();
+        $documents = $of('people')->pluck('document_type')->countBy()->all();
+
+        expect($of('academic_years')->get(['code', 'status'])->map(fn (object $y): array => (array) $y)->all())->toBe([['code' => '2025-2026', 'status' => 'activo']])
+            ->and($roles)->toEqual([...$expected, 'administrador_centro' => 1])
+            ->and($of('users')->where('status', '!=', 'activo')->count())->toBe(0)
+            ->and($of('people')->pluck('locale')->unique()->sort()->values()->all())->toBe(['de', 'en', 'es-ES', 'fr'])
+            ->and($of('people')->whereNotNull('contact_phone')->count())->toBe(0)
+            ->and($documents['dni'])->toBe(1)->and($documents['nie'])->toBe(1)
+            ->and($of('user_mfa_exemptions')->count())->toBe(1);
+
+        foreach ($of('people')->whereIn('document_type', ['dni', 'nie'])->pluck('document_number') as $number) {
+            expect(SyntheticDocuments::hasValidCheckLetter($number))->toBeFalse();
+        }
+
+        foreach ($of('people')->where('document_type', 'pasaporte')->pluck('document_number') as $number) {
+            expect($number)->toStartWith('DEMO');
+        }
+
+        foreach ($of('users')->pluck('email') as $email) {
+            expect($email)->toMatch('/@example\.(com|org)$/');
+        }
+    }
+});
+
+test('CA-SEED-023 RN-SEED-19: si el verificador no pasa, la ejecución queda fallida y el comando sale con 1', function (): void {
+    $probe = seedProbe();
+    $probe->violations = ['sonda.rota'];
+
+    [$code, $output] = seedCommand(['--seed' => '6', '--profiles' => 'demo-publico', '--sync' => true]);
+
+    expect($code)->toBe(1)->and($output)->toContain('sonda.rota')
+        ->and(seedLastRun()->status)->toBe('fallida')->and(seedLastRun()->verifier_passed)->toBeFalse()
+        ->and(seedLastRun()->error_summary)->toBe('demo-publico: sonda.rota');
+});
+
+test('CA-SEED-020 CA-SEED-021 CA-SEED-022: el verificador detecta nombre, correo, teléfono y documento fuera de la convención', function (): void {
+    expect(seedCommand(['--seed' => '9', '--profiles' => 'demo-publico', '--sync' => true])[0])->toBe(0);
+    $tenant = Tenant::findBySlug('demo-publico');
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($tenant): void {
+        $verifier = app(ConventionVerifier::class);
+        expect($verifier->violations($tenant->id, DemoProfile::Publico))->toBe([]);
+
+        DB::table('people')->where('tenant_id', $tenant->id)->where('document_type', 'dni')->update([
+            'given_name' => 'Zzz', 'contact_email' => 'persona@ejemplo.test', 'contact_phone' => '600000000', 'document_number' => '00000000T',
+        ]);
+
+        expect($verifier->violations($tenant->id, DemoProfile::Publico))->toBe([
+            'people.name_outside_catalog(1)', 'people.email_domain(1)', 'people.phone(1)', 'people.document_valid_check_digit(1)',
+        ]);
+    });
+});
+
+test('CA-SEED-042 RN-SEED-31: una DEMO_SEED_PASSWORD que no cumple la política se rechaza sin escribir', function (): void {
+    $_SERVER['DEMO_SEED_PASSWORD'] = 'corta';
+
+    try {
+        expect(seedCommand(['--sync' => true])[0])->toBe(2);
+        seedNothingWritten();
+    } finally {
+        unset($_SERVER['DEMO_SEED_PASSWORD']);
+    }
+});
+
+test('CA-SEED-041 RN-SEED-30: fuera de local y testing la variable es obligatoria', function (): void {
+    app()->detectEnvironment(fn (): string => 'staging');
+
+    expect(fn () => SeedPassword::resolve())->toThrow(SeedRejected::class, 'DEMO_SEED_PASSWORD');
+});
+
+test('CA-SEED-040 CA-SEED-043 RN-SEED-32: la contraseña de la variable no sale por la salida ni se guarda; la generada se muestra una vez', function (): void {
+    $_SERVER['DEMO_SEED_PASSWORD'] = 'Variable-Ficticia-2468';
+
+    try {
+        [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--sync' => true]);
+    } finally {
+        unset($_SERVER['DEMO_SEED_PASSWORD']);
+    }
+
+    $platform = DB::connection('pgsql_platform');
+    $hashes = $platform->table('users')->pluck('password');
+    expect($code)->toBe(0)->and($output)->not->toContain('Variable-Ficticia-2468')
+        ->and(json_encode($platform->table('seed_runs')->get()))->not->toContain('Variable-Ficticia-2468')
+        ->and(json_encode($platform->table('seed_run_blocks')->get()))->not->toContain('Variable-Ficticia-2468')
+        ->and($hashes->every(fn (string $hash): bool => Hash::check('Variable-Ficticia-2468', $hash)))->toBeTrue();
+
+    seedReset(0);
+    [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--sync' => true]);
+    expect($code)->toBe(0)->and(preg_match_all('/Dm-7[A-Za-z0-9]{20,}/', $output, $found))->toBe(1)
+        ->and(Hash::check($found[0][0], $platform->table('users')->value('password')))->toBeTrue();
 });

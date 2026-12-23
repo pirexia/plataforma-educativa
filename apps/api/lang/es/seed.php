@@ -2,6 +2,7 @@
 
 // REQ-SEED: mensajes de consola del generador de datos sintéticos (solo entornos de desarrollo y pruebas).
 return [
+    'mfa_reason' => 'Exención temporal de la demostración con datos sintéticos (REQ-SEED).',
     'guard' => [
         'environment' => 'El generador de datos sintéticos no se ejecuta en el entorno «:environment». Entornos permitidos: :allowed.',
         'non_synthetic' => 'Hay :count centro(s) sin la marca de sintético: :slugs. El generador no escribe nada mientras existan.',
@@ -22,6 +23,8 @@ return [
         'sync' => 'Ejecuta los lotes en línea, sin trabajador de cola.',
     ],
     'error' => [
+        'password_missing' => 'Falta la variable de entorno :variable: fuera de local y testing es obligatoria.',
+        'password_policy' => 'La contraseña de :variable no cumple la política: :rules',
         'volume' => 'Volumen «:volume» no admitido. Valores: :allowed.',
         'academic_year' => 'Curso de referencia «:year» no válido: indique el año de inicio (cuatro cifras).',
         'seed' => 'La semilla «:seed» no es un número entero.',
@@ -44,7 +47,8 @@ return [
         'seed' => 'Semilla: :seed · curso de referencia: :year · volumen: :volume',
         'tenant' => 'Centro :slug: :students alumnos previstos.',
         'completed' => 'Ejecución completada.',
-        'queued' => 'Lotes encolados en la cola «long»: requieren el trabajador worker-long. Consulte el progreso con demo:status.',
+        'queued' => 'Lotes encolados en la cola «default»: requieren el trabajador worker. Consulte el progreso con demo:status.',
+        'password' => 'Contraseña de las cuentas sintéticas creadas ahora (no se volverá a mostrar): :password',
         'failed' => 'La ejecución ha fallado: :error',
         'abandoned' => 'Ejecución :run abandonada.',
         'status' => 'Estado: :status',

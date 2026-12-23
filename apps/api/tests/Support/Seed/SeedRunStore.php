@@ -68,10 +68,13 @@ final class SeedRunStore
                 return;
             }
 
-            // Punto de extensión (T3): el verificador de la convención sintética fija aquí `verifier_passed` y, si no
-            // pasa, la ejecución queda `fallida` (`funcional.md §3.1` paso 8).
+            // `funcional.md §3.1` paso 8: si el verificador de la convención sintética no pasa, la ejecución queda `fallida`.
+            $violations = app(RunVerifier::class)->violations($run, $tenants, $blocks);
+
             $this->table('seed_runs')->where('id', $runId)->update([
-                'status' => 'completada', 'fingerprint' => Fingerprint::of($prints), 'error_summary' => null,
+                'status' => $violations === [] ? 'completada' : 'fallida', 'verifier_passed' => $violations === [],
+                'fingerprint' => Fingerprint::of($prints),
+                'error_summary' => $violations === [] ? null : implode('; ', array_slice($violations, 0, 20)),
                 'finished_at' => now(), 'updated_at' => now(),
             ]);
         });

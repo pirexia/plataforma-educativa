@@ -21,7 +21,26 @@ final readonly class BlockContext
         public string $referenceYear,
         public int $studentCount,
         public string $generatorVersion,
+        /** Hash (nunca la contraseña) de las cuentas que cree esta invocación; `null` si no crea ninguna. */
+        public ?string $passwordHash = null,
     ) {}
+
+    public static function fromRows(object $run, object $tenant, string $blockCode, int $blockRowId, ?string $passwordHash = null): self
+    {
+        return new self(
+            runId: (int) $run->id,
+            blockRowId: $blockRowId,
+            blockCode: $blockCode,
+            tenantId: (int) $tenant->affected_tenant_id,
+            profileKey: $tenant->profile_key,
+            seed: (int) $run->seed,
+            volume: $run->volume,
+            referenceYear: $run->reference_academic_year,
+            studentCount: (int) $tenant->student_count,
+            generatorVersion: $run->generator_version,
+            passwordHash: $passwordHash,
+        );
+    }
 
     public function profile(): DemoProfile
     {

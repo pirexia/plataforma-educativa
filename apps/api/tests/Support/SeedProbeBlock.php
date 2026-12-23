@@ -23,6 +23,9 @@ final class SeedProbeBlock implements SeedBlock
 
     public ?int $foreignTenantId = null;
 
+    /** @var list<string> */
+    public array $violations = [];
+
     public function __construct(private readonly ?string $module = null, private readonly string $code = 'sonda') {}
 
     public function code(): string
@@ -84,6 +87,11 @@ final class SeedProbeBlock implements SeedBlock
     }
 
     public function afterBatch(BlockContext $context): void {}
+
+    public function verify(BlockContext $context): array
+    {
+        return $this->violations;
+    }
 
     public function export(BlockContext $context): array
     {

@@ -2,6 +2,7 @@
 
 // REQ-SEED: Konsolenmeldungen des Generators für synthetische Daten (nur Entwicklungs- und Testumgebungen).
 return [
+    'mfa_reason' => 'Befristete Ausnahme für die Demonstration mit synthetischen Daten (REQ-SEED).',
     'guard' => [
         'environment' => 'Der Generator für synthetische Daten läuft nicht in der Umgebung „:environment“. Zulässige Umgebungen: :allowed.',
         'non_synthetic' => 'Es gibt :count Schule(n) ohne Kennzeichnung als synthetisch: :slugs. Solange sie vorhanden sind, schreibt der Generator nichts.',
@@ -22,6 +23,8 @@ return [
         'sync' => 'Führt die Stapel direkt aus, ohne Warteschlangenprozess.',
     ],
     'error' => [
+        'password_missing' => 'Die Umgebungsvariable :variable fehlt: Außerhalb von local und testing ist sie erforderlich.',
+        'password_policy' => 'Das Passwort in :variable entspricht nicht der Richtlinie: :rules',
         'volume' => 'Der Umfang „:volume“ wird nicht unterstützt. Werte: :allowed.',
         'academic_year' => 'Ungültiges Referenzschuljahr „:year“: Geben Sie das Anfangsjahr an (vier Ziffern).',
         'seed' => 'Der Startwert „:seed“ ist keine ganze Zahl.',
@@ -44,7 +47,8 @@ return [
         'seed' => 'Startwert: :seed · Referenzschuljahr: :year · Umfang: :volume',
         'tenant' => 'Schule :slug: :students Schüler vorgesehen.',
         'completed' => 'Lauf abgeschlossen.',
-        'queued' => 'Stapel in die Warteschlange „long“ eingereiht: Sie benötigen den Prozess worker-long. Prüfen Sie den Fortschritt mit demo:status.',
+        'queued' => 'Stapel in die Warteschlange „default“ eingereiht: Sie benötigen den Prozess worker. Den Fortschritt zeigt demo:status.',
+        'password' => 'Passwort der jetzt angelegten synthetischen Konten (es wird nicht erneut angezeigt): :password',
         'failed' => 'Der Lauf ist fehlgeschlagen: :error',
         'abandoned' => 'Lauf :run verworfen.',
         'status' => 'Status: :status',

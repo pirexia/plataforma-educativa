@@ -2,6 +2,7 @@
 
 // REQ-SEED: console messages of the synthetic data generator (development and test environments only).
 return [
+    'mfa_reason' => 'Temporary exemption for the demonstration with synthetic data (REQ-SEED).',
     'guard' => [
         'environment' => 'The synthetic data generator does not run in the “:environment” environment. Allowed environments: :allowed.',
         'non_synthetic' => 'There are :count school(s) not marked as synthetic: :slugs. The generator writes nothing while they exist.',
@@ -22,6 +23,8 @@ return [
         'sync' => 'Runs the batches inline, without a queue worker.',
     ],
     'error' => [
+        'password_missing' => 'The environment variable :variable is missing: outside local and testing it is mandatory.',
+        'password_policy' => 'The password in :variable does not comply with the policy: :rules',
         'volume' => 'Volume ":volume" is not supported. Values: :allowed.',
         'academic_year' => 'Invalid reference academic year ":year": give its start year (four digits).',
         'seed' => 'The seed ":seed" is not an integer.',
@@ -44,7 +47,8 @@ return [
         'seed' => 'Seed: :seed · reference academic year: :year · volume: :volume',
         'tenant' => 'School :slug: :students students planned.',
         'completed' => 'Run completed.',
-        'queued' => 'Batches queued on the "long" queue: they require the worker-long worker. Check progress with demo:status.',
+        'queued' => 'Batches queued on the “default” queue: they require the worker process. Check progress with demo:status.',
+        'password' => 'Password of the synthetic accounts created now (it will not be shown again): :password',
         'failed' => 'The run failed: :error',
         'abandoned' => 'Run :run abandoned.',
         'status' => 'Status: :status',
