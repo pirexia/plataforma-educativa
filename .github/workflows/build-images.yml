@@ -25,6 +25,7 @@ env:
   IMAGE_API: ${{ github.repository_owner }}/plataforma-api
   IMAGE_WEB: ${{ github.repository_owner }}/plataforma-web
   IMAGE_BACKOFFICE: ${{ github.repository_owner }}/plataforma-backoffice
+  IMAGE_PDF: ${{ github.repository_owner }}/plataforma-pdf
 
 # Issue #401: el GITHUB_TOKEN solo lee por defecto; los jobs que escriben
 # declaran sus propios permisos.
@@ -449,12 +450,123 @@ jobs:
           timeout: 15m
           skip-setup-trivy: "true"
 
+  build-pdf:
+    name: Construir plataforma-pdf
+    runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
+    needs: [cambios, guard-no-proxy-pass, require-ci-green]
+    if: >-
+      !cancelled() && needs.cambios.outputs.codigo != 'false' &&
+      needs.guard-no-proxy-pass.result == 'success' && needs.require-ci-green.result == 'success'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Metadatos y etiquetas
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_PDF }}
+          tags: |
+            type=sha,format=short,prefix=sha-
+            type=raw,value=develop,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+
+      - name: Login en GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
+        with:
+          context: infra/containers/pdf
+          file: infra/containers/pdf/Containerfile
+          target: prod
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          # En PR se carga en el runner con una etiqueta local para escanearla (ADR-090); no se publica.
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            ${{ github.event_name == 'pull_request' && 'local/plataforma-pdf:ci' || '' }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=pdf
+          cache-to: type=gha,mode=max,scope=pdf
+
+      # ADR-090 §2.1 (OPEN-090-14 y -17): en PR se escanea la imagen cargada en el runner, sin publicar; en push a
+      # develop y en etiquetas, la imagen ya publicada, por digest. Revisar este orden antes de la siguiente
+      # etiqueta v*: las imágenes con versión no se purgan.
+      - name: Imagen que se escanea
+        id: objetivo
+        env:
+          EVENTO: ${{ github.event_name }}
+          PUBLICADA: ${{ env.REGISTRY }}/${{ env.IMAGE_PDF }}@${{ steps.build.outputs.digest }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then ref="local/plataforma-pdf:ci"; else ref="$PUBLICADA"; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      # ADR-078 §6.2 y REQ-CORE/servicio-pdf.md §7: la imagen se prueba antes de escanearla (también la publicada).
+      - name: Pruebas del envoltorio (dentro de la imagen)
+        env:
+          IMAGEN: ${{ steps.objetivo.outputs.ref }}
+        run: docker run --rm --network none -v "$PWD/infra/containers/pdf/tests:/tests:ro" "$IMAGEN" python -m unittest discover -s /tests
+
+      - name: Prueba HTTP real del servicio levantado
+        env:
+          IMAGEN: ${{ steps.objetivo.outputs.ref }}
+          CONTAINER_RUNTIME: docker
+        run: python3 -B infra/containers/pdf/herramientas/probar.py "$IMAGEN"
+
+      # Informe completo (HIGH y CRITICAL, también sin arreglo y linux-libc-dev): no hace fallar.
+      - name: Trivy · informe SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: "true"
+          format: sarif
+          output: trivy-pdf.sarif
+          exit-code: "0"
+          timeout: 15m
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sarif-pdf
+          path: trivy-pdf.sarif
+          retention-days: 7
+
+      # El control: CRITICAL con arreglo (.github/trivy/bloqueo-imagen.yaml). Salida ante un bloqueo legítimo:
+      # exclusión con caducidad en .trivyignore e issue `vuln-seguimiento` (OPEN-090-17).
+      - name: Trivy · bloqueo por CRITICAL con arreglo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.event_name != 'pull_request' && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ github.event_name != 'pull_request' && github.token || '' }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.objetivo.outputs.ref }}
+          trivy-config: .github/trivy/bloqueo-imagen.yaml
+          timeout: 15m
+          skip-setup-trivy: "true"
+
   # ADR-090 §2.1: SARIF a code scanning, en un job aparte y NO requerido; es el único de este flujo con
   # security-events: write. En PR de un fork o de Dependabot el token es de solo lectura: se omite.
   subir-sarif:
     name: Subir SARIF de las imágenes
     runs-on: ubuntu-26.04
-    needs: [cambios, build-api, build-web, build-backoffice]
+    needs: [cambios, build-api, build-web, build-backoffice, build-pdf]
     if: >-
       !cancelled() && needs.cambios.outputs.codigo != 'false' && (github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
@@ -464,7 +576,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servicio: [api, web, backoffice]
+        servicio: [api, web, backoffice, pdf]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -487,7 +599,7 @@ jobs:
   prune-old-images:
     name: Purgar imágenes antiguas de develop
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
-    needs: [build-api, build-web, build-backoffice]
+    needs: [build-api, build-web, build-backoffice, build-pdf]
     # !cancelled(): desde ADR-090 los jobs de construcción fallan también por el escaneo, DESPUÉS de publicar; la
     # purga no puede depender de eso o las imágenes se acumularían mientras haya un CRITICAL sin corregir.
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
@@ -504,7 +616,7 @@ jobs:
       # Un paquete que aún no existe (su primera construcción falló antes de publicar) no cancela las otras purgas.
       fail-fast: false
       matrix:
-        package: [plataforma-api, plataforma-web, plataforma-backoffice]
+        package: [plataforma-api, plataforma-web, plataforma-backoffice, plataforma-pdf]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

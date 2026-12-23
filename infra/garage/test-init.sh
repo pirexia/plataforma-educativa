@@ -9,6 +9,11 @@ node="$(printf 'a%.0s' $(seq 64))"
 # fila del nodo, como el binario real: si el lector cierra la tubería, muere por SIGPIPE.
 cat > "$tmp/docker" <<STUB
 #!/usr/bin/env bash
+if [ "\$1" = network ]; then
+  echo "\$*" >> "$tmp/ordenes"
+  [ "\$2" = inspect ] && exit "\${STUB_SIN_RED:-0}"
+  exit 0
+fi
 while [ \$# -gt 0 ] && [ "\$1" != /garage ]; do shift; done
 shift
 echo "\$*" >> "$tmp/ordenes"
@@ -36,4 +41,7 @@ ejecutar "Current cluster layout version: 0"
 comprobar "sin layout: aplica la versión 1" "grep -q '^layout apply --version 1$' '$tmp/ordenes'"
 ejecutar "Current cluster layout version: 3"
 comprobar "nodo sin rol con versiones usadas: aplica la siguiente" "grep -q '^layout apply --version 4$' '$tmp/ordenes'"
+comprobar "red de PDF ya creada: no se vuelve a crear" "! grep -q '^network create' '$tmp/ordenes'"
+STUB_SIN_RED=1 ejecutar "Current cluster layout version: 0"
+comprobar "sin red de PDF: la crea interna" "grep -q '^network create --internal --subnet 10.89.11.0/24 plataforma-pdf$' '$tmp/ordenes'"
 exit "$fallos"

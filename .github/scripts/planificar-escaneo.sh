@@ -6,8 +6,8 @@
 #   HAY_ETIQUETA            1 si ya existe una etiqueta v*: desde entonces `main` es obligatoria; antes solo avisa.
 #   STAGING_DIR             checkout del commit de staging (de él se leen las imágenes de terceros).
 #   MAIN_DIR                checkout del commit de main (obligatorio si MAIN_SHA no está vacío).
-#                           La imagen del backoffice (REQ-BO-007) solo se planifica si el commit de la rama tiene su
-#                           Containerfile: los anteriores a él no publicaron ninguna.
+#                           Las imágenes del backoffice (REQ-BO-007) y del servicio de PDF (ADR-078) solo se planifican
+#                           si el commit de la rama tiene su Containerfile: los anteriores no publicaron ninguna.
 #   PREFIJO                 p. ej. ghcr.io/propietario
 #   SIMULAR                 `true` añade una imagen de prueba con un CRITICAL con arreglo: el flujo DEBE fallar.
 # Salida (stdout): líneas `imagenes=<json>`, `lockfiles=<json>` y `sarif=<json>`, para $GITHUB_OUTPUT.
@@ -41,6 +41,9 @@ rama() { # <rama> <sha> <obligatoria> <checkout>
   imagen "$1-web" "${PREFIJO}/plataforma-web:sha-${2:0:7}" "$3" "" false
   if [ -f "$4/infra/containers/backoffice/Containerfile" ]; then
     imagen "$1-backoffice" "${PREFIJO}/plataforma-backoffice:sha-${2:0:7}" "$3" "" false
+  fi
+  if [ -f "$4/infra/containers/pdf/Containerfile" ]; then
+    imagen "$1-pdf" "${PREFIJO}/plataforma-pdf:sha-${2:0:7}" "$3" "" false
   fi
   lockfiles="$(jq -c --arg id "$1" --arg sha "$2" --argjson obl "$3" '. + [{id: $id, sha: $sha, obligatoria: $obl}]' <<<"$lockfiles")"
 }

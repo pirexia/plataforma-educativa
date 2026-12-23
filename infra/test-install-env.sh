@@ -205,9 +205,11 @@ for f in "$HERE"/quadlet/*.container; do
 done
 if [[ -z "$bad" ]]; then echo "ok     SecurityLabelDisable=true solo en traefik.container (#705)"; else echo "FALLA  SecurityLabelDisable:$bad"; FAILS=$((FAILS + 1)); fi
 # Hueco de #705: ninguna vía alternativa (PodmanArgs, espacios, --privileged, SecurityLabel*) fuera de
-# comentarios; lo único admitido es la línea exacta SecurityLabelDisable=true de traefik.container.
+# comentarios; lo único admitido son las líneas exactas SecurityLabelDisable=true de traefik.container y
+# PodmanArgs=--memory=512m de pdf.container (límite de memoria, ADR-078 §6.2; `Memory=` no existe en Podman 4.9).
 bad="$(grep -rnE 'label[:=]disable|SecurityLabel|PodmanArgs|privileged|label *= *disable' "$HERE"/quadlet/*.container \
-    | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -vE '^[^:]*/traefik\.container:[0-9]+:SecurityLabelDisable=true$' || true)"
+    | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -vE '^[^:]*/traefik\.container:[0-9]+:SecurityLabelDisable=true$' \
+    | grep -vE '^[^:]*/pdf\.container:[0-9]+:PodmanArgs=--memory=512m$' || true)"
 if [[ -z "$bad" ]]; then echo "ok     ninguna otra vía de label=disable/privileged/PodmanArgs en infra/quadlet (#705)"; else echo "FALLA  vía no admitida: $bad"; FAILS=$((FAILS + 1)); fi
 # Con el generador: solo el ExecStart de traefik.service lleva label=disable (los comentarios
 # de la unidad también salen en --dryrun, por eso se mira solo la línea ExecStart=).

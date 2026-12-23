@@ -33,13 +33,16 @@ Registros configurados en `~/.config/containers/registries.conf` (`docker.io`, `
 
 ### 1.3 Red
 
-Una única red externa, creada una vez y **nunca destruida** (`ADR-028`):
+Dos redes externas, creadas una vez y **nunca destruidas** (`ADR-028`): la de la plataforma y la interna del servicio de PDF:
 
 ```bash
 podman network create --subnet 10.89.10.0/24 plataforma-net
+# Red interna del servicio de PDF (ADR-078), sin salida. Solo la usan `worker` y `pdf`.
+# `infra/garage/init.sh` la crea también si falta. Nunca se destruye.
+podman network create --internal --subnet 10.89.11.0/24 plataforma-pdf
 ```
 
-`podman compose down` está prohibido salvo en un entorno completamente desechable: borra la red y rompe la resolución de nombres entre servicios.
+`podman compose down` está prohibido salvo en un entorno completamente desechable: borra las redes y rompe la resolución de nombres entre servicios.
 
 ---
 
@@ -54,6 +57,7 @@ Vive en la raíz del repositorio. Perfil reducido por defecto (`ADR-030`): solo 
 | `api` (Laravel, PHP 8.4) | por defecto | `127.0.0.1:8000` |
 | `web` (Vue 3 + Vite) | por defecto | `127.0.0.1:5173` |
 | `backoffice` (SPA de plataforma, Vue 3 + Vite, `§2d.0`) | por defecto | `127.0.0.1:5174` |
+| `pdf` (WeasyPrint, `ADR-078`; red interna `plataforma-pdf`, sin salida ni secretos, 512 MB) | `worker`, `full` | ninguno |
 | `worker` (`queue:work`, misma imagen que `api`) | `worker`, `full` | ninguno |
 | `worker-long` (`queue:work database_long --queue=long`, copia y reversión del rollover del curso, `1.12b`) | `worker`, `full` | ninguno |
 | `garage` (S3 de desarrollo, CI y E2E, `ADR-076`) | `full` | `127.0.0.1:3900` (API S3) |

@@ -69,6 +69,27 @@
       "enabled": false
     },
     {
+      "description": "ADR-078: dependencias de Python del servicio de PDF (requirements.txt con hashes), agrupadas en menores y parches",
+      "matchFileNames": ["infra/containers/pdf/**"],
+      "matchDatasources": ["pypi"],
+      "groupName": "pdf dependencies (pip)",
+      "commitMessageSuffix": "[infra/containers/pdf]"
+    },
+    {
+      "description": "Las mayores de las dependencias de PDF van una por PR (debe ir después de la regla de grupo de arriba)",
+      "matchFileNames": ["infra/containers/pdf/**"],
+      "matchDatasources": ["pypi"],
+      "matchUpdateTypes": ["major"],
+      "groupName": null
+    },
+    {
+      "description": "ADR-078: las mayores de la imagen base python, una por PR",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python", "docker.io/library/python"],
+      "matchUpdateTypes": ["major"],
+      "groupName": null
+    },
+    {
       "matchDepNames": ["docker.io/dxflrs/garage", "dxflrs/garage"],
       "groupName": "garage (compose y CI, ADR-076)"
     },

@@ -58,6 +58,13 @@ wait_s="${GARAGE_WAIT_SECONDS:-60}"
 
 g() { "$cli" exec -e RUST_LOG=warn "$container" /garage "$@"; }
 
+# 0. Red interna del servicio de PDF (REQ-CORE/servicio-pdf.md §4.3): compose.yaml la declara externa y `worker` la
+# necesita. Idempotente y sin destruirla nunca (ADR-028).
+if ! "$cli" network inspect plataforma-pdf >/dev/null 2>&1; then
+  log "creando la red interna plataforma-pdf"
+  "$cli" network create --internal --subnet 10.89.11.0/24 plataforma-pdf >/dev/null || fail "no se pudo crear la red plataforma-pdf"
+fi
+
 # 1. Esperar a que el nodo responda.
 log "esperando a que $container responda (máx. ${wait_s}s)"
 ready=0
