@@ -1492,6 +1492,103 @@ paths:
   # REQ-CORE (INV-007, routes.php: reutiliza auditoria.leer) — un
   # usuario de tenant no debe conocer ni la existencia del host del
   # backoffice.
+  /api/v1/me/notifications:
+    get:
+      operationId: listMyNotifications
+      summary: Avisos propios (autoservicio por identidad, REQ-CORE-007)
+      description: >
+        Orden (created_at DESC, id DESC), paginación por cursor. Los caducados no se muestran. Un parámetro desconocido
+        o mal formado es 422.
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - name: unread
+          in: query
+          schema: { type: string, enum: ['true', 'false'] }
+        - { $ref: '../components.yaml#/components/parameters/CursorParam' }
+        - { $ref: '../components.yaml#/components/parameters/LimitParam' }
+      responses:
+        '200':
+          description: Página de avisos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../components.yaml#/components/schemas/Notification' }
+                  meta: { $ref: '../components.yaml#/components/schemas/CursorMeta' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/me/notifications/unread-count:
+    get:
+      operationId: getMyUnreadNotificationCount
+      summary: Número de avisos sin leer (sondeo)
+      description: >
+        Comprueba la caducidad por inactividad pero NO la refresca (RN-COM-18). Límite de ritmo por usuario.
+        Cache-Control: no-store.
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Recuento
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      count: { type: integer, minimum: 0 }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/me/notifications/{publicId}/read:
+    post:
+      operationId: markMyNotificationRead
+      summary: Marca un aviso propio como leído (idempotente)
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: El aviso; si ya estaba leído, con su read_at original
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '../components.yaml#/components/schemas/Notification' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/me/notifications/read-all:
+    post:
+      operationId: markAllMyNotificationsRead
+      summary: Marca como leídos todos los avisos propios (idempotente)
+      tags: [Core / Avisos]
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Cuántos estaban sin leer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      updated: { type: integer, minimum: 0 }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+
   /api/v1/platform-actions:
     get:
       operationId: listPlatformActions

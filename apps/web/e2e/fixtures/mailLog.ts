@@ -73,20 +73,51 @@ function decodeQuotedPrintable(text: string): string {
     .replace(/=([0-9A-F]{2})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
 }
 
-/** Ruta del enlace (`/activar/<token>`…) del último correo para `to` escrito después de `mark`, o `null` si aún no ha llegado. */
-export function findMailLink(log: string, to: string, route: MailLinkRoute): string | null {
-  const entries = log.split(/^(?=\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\] )/m)
+function entriesFor(log: string, to: string): string[] {
   const recipient = new RegExp(
     `^To:(?:[^\\n]*[<\\s,])?${to.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[>\\s,]|$)`,
     'im',
   )
-  const link = new RegExp(`https?://[^\\s"'<>]+(/${route}/[A-Za-z0-9_-]+)`)
 
-  for (const entry of entries.reverse()) {
-    if (!recipient.test(entry)) {
-      continue
+  return log
+    .split(/^(?=\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\] )/m)
+    .filter((entry) => recipient.test(entry))
+}
+
+/** Correos enviados a `to` desde `mark`, en orden de envío, tal como los escribe el *mailer* `log`. */
+export async function mailsSince(mark: number, to: string): Promise<string[]> {
+  return entriesFor(await readSince(mark), to).map(decodeQuotedPrintable)
+}
+
+/** Espera a que haya al menos `count` correos para `to` desde `mark`. */
+export async function waitForMails(
+  mark: number,
+  to: string,
+  count: number,
+  timeoutMs = 60_000,
+): Promise<string[]> {
+  const deadline = Date.now() + timeoutMs
+
+  while (Date.now() < deadline) {
+    const found = await mailsSince(mark, to)
+
+    if (found.length >= count) {
+      return found
     }
 
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
+
+  throw new Error(
+    `No llegaron ${count} correos a ${to} en ${timeoutMs} ms (${MAIL_LOG}): ¿el worker procesa las colas notify* y el mailer es «log»?`,
+  )
+}
+
+/** Ruta del enlace (`/activar/<token>`…) del último correo para `to` escrito después de `mark`, o `null` si aún no ha llegado. */
+export function findMailLink(log: string, to: string, route: MailLinkRoute): string | null {
+  const link = new RegExp(`https?://[^\\s"'<>]+(/${route}/[A-Za-z0-9_-]+)`)
+
+  for (const entry of entriesFor(log, to).reverse()) {
     const match = link.exec(decodeQuotedPrintable(entry))
 
     if (match !== null) {
