@@ -65,11 +65,13 @@ final class PlatformAdminManagementService
 
     public function update(PlatformAdmin $admin, string $name, string $locale): PlatformAdmin
     {
-        $admin->forceFill(['name' => $name, 'locale' => $locale])->save();
+        return DB::connection('pgsql_platform')->transaction(function () use ($admin, $name, $locale): PlatformAdmin {
+            $admin->forceFill(['name' => $name, 'locale' => $locale])->save();
 
-        $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id);
+            $this->recorder->record(action: AdminActionLogAction::AdminActualizado, subjectPublicId: $admin->public_id);
 
-        return $admin;
+            return $admin;
+        });
     }
 
     /**
@@ -96,34 +98,41 @@ final class PlatformAdminManagementService
     {
         $this->guardSelfModification($actor, $admin);
 
-        if ($status === PlatformAdminStatus::Suspendido) {
-            $this->guardLastSuperadministrator($admin, []);
-        }
+        // La guarda, el cambio y la auditoría van juntos: fuera de la
+        // transacción el FOR UPDATE de la guarda no retiene nada (#970).
+        return DB::connection('pgsql_platform')->transaction(function () use ($admin, $status, $reason): PlatformAdmin {
+            if ($status === PlatformAdminStatus::Suspendido) {
+                $this->guardLastSuperadministrator($admin, []);
+            }
 
-        $admin->forceFill(['status' => $status])->save();
+            $admin->forceFill(['status' => $status])->save();
 
-        if ($status === PlatformAdminStatus::Suspendido) {
-            $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::AdminSuspendido);
-        }
+            if ($status === PlatformAdminStatus::Suspendido) {
+                $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::AdminSuspendido);
+            }
 
-        $this->recorder->record(
-            action: $status === PlatformAdminStatus::Suspendido ? AdminActionLogAction::AdminSuspendido : AdminActionLogAction::AdminReactivado,
-            subjectPublicId: $admin->public_id,
-            reason: $reason,
-        );
+            $this->recorder->record(
+                action: $status === PlatformAdminStatus::Suspendido ? AdminActionLogAction::AdminSuspendido : AdminActionLogAction::AdminReactivado,
+                subjectPublicId: $admin->public_id,
+                reason: $reason,
+            );
 
-        return $admin;
+            return $admin;
+        });
     }
 
     public function delete(PlatformAdmin $actor, PlatformAdmin $admin, string $reason): void
     {
         $this->guardSelfModification($actor, $admin);
-        $this->guardLastSuperadministrator($admin, []);
 
-        $admin->delete();
-        $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::RevocadaAdmin);
+        DB::connection('pgsql_platform')->transaction(function () use ($admin, $reason): void {
+            $this->guardLastSuperadministrator($admin, []);
 
-        $this->recorder->record(action: AdminActionLogAction::AdminEliminado, subjectPublicId: $admin->public_id, reason: $reason);
+            $admin->delete();
+            $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::RevocadaAdmin);
+
+            $this->recorder->record(action: AdminActionLogAction::AdminEliminado, subjectPublicId: $admin->public_id, reason: $reason);
+        });
     }
 
     /**
@@ -136,12 +145,14 @@ final class PlatformAdminManagementService
     {
         $this->guardSelfModification($actor, $admin);
 
-        $admin->mfaFactors()->delete();
-        $admin->forceFill(['mfa_enrolled_at' => null])->save();
+        DB::connection('pgsql_platform')->transaction(function () use ($admin): void {
+            $admin->mfaFactors()->delete();
+            $admin->forceFill(['mfa_enrolled_at' => null])->save();
 
-        $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::MfaRestablecido);
+            $this->revokeLiveSessions($admin, PlatformAdminSessionEndReason::MfaRestablecido);
 
-        $this->recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id);
+            $this->recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id);
+        });
     }
 
     private function guardSelfModification(PlatformAdmin $actor, PlatformAdmin $admin): void
@@ -185,11 +196,15 @@ final class PlatformAdminManagementService
             ->whereNull('platform_admin_roles.deleted_at')
             ->whereNull('platform_admins.deleted_at')
             ->where('platform_admins.status', PlatformAdminStatus::Activo->value)
-            ->where('platform_admins.id', '<>', $admin->id)
+            ->orderBy('platform_admins.id')
+            // Sin `count()`: PostgreSQL no admite FOR UPDATE con agregados (#970).
+            // Se bloquea el conjunto entero, incluido el afectado, para que dos
+            // bajas cruzadas se serialicen en vez de bloquear filas disjuntas.
             ->lockForUpdate()
-            ->count();
+            ->pluck('platform_admins.id')
+            ->reject(fn (mixed $id): bool => (int) $id === $admin->id);
 
-        if ($otherLiveSuperadmins === 0) {
+        if ($otherLiveSuperadmins->isEmpty()) {
             throw ApiException::conflict('bo.admin.last_superadministrator');
         }
     }

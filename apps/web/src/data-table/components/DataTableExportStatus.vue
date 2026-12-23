@@ -63,7 +63,7 @@ const failedMessage = computed(() => {
     <p v-else-if="props.state.phase === 'completed'" role="status" class="flex flex-wrap gap-x-3">
       <a
         :href="props.state.url"
-        rel="noopener"
+        rel="noreferrer noopener"
         class="text-primary-on-background focus-visible:ring-ring/50 rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
       >
         {{ t('dataTable.export.download') }}

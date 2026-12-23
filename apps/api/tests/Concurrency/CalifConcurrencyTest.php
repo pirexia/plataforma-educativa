@@ -237,3 +237,39 @@ test('CA-CALIF-036 RN-CALIF-22: el PUT que llega mientras se cierra espera y rec
         expect(DB::table($table)->count())->toBe(0);
     });
 })->with('califWrites');
+
+test('RN-CALIF-29 RN-CALIF-30 (#975, #976): anular la matrícula o retirar la asignatura mientras se guardan notas espera y queda vetado', function (string $operation): void {
+    $s = Calif::world('calif-conc-veto');
+    $enrollment = Calif::as($s, fn (): string => app(EnrollmentRoster::class)->entriesByIds($s['enrollments'])[$s['enrollments'][0]]->publicId);
+    $group = Calif::as($s, fn (): string => DB::table('groups')->where('id', $s['evaluations']['A']->group_id)->value('public_id'));
+
+    // Con la tabla retenida, el PUT se queda a punto de insertar y con sus bloqueos ya tomados.
+    $holder = califPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table grades in share row exclusive mode');
+
+    $put = califSpawn($s, 'put-grades', $s['evaluations']['A']->public_id, $s['api']['subject'], '6', $enrollment);
+
+    try {
+        califWaitBlocked(1, [$put]);
+        $other = califSpawn($s, $operation, $operation === 'annul-enrollment' ? $enrollment : $group);
+        califWaitBlocked(2, [$put, $other]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(califCollect($put))->toBe(['outcome' => 'ok'])
+        ->and(califCollect($other))->toMatchArray(['outcome' => 'api_error', 'status' => 409]);
+})->with(['annul-enrollment', 'remove-subjects']);
+
+test('RN-CALIF-29 RN-CALIF-30 (#975, #976): lo mismo mientras se guardan notas de elemento', function (string $operation): void {
+    $s = Calif::world('calif-conc-veto-comp');
+    $enrollment = Calif::as($s, fn (): string => app(EnrollmentRoster::class)->entriesByIds($s['enrollments'])[$s['enrollments'][0]]->publicId);
+    $group = Calif::as($s, fn (): string => DB::table('groups')->where('id', $s['evaluations']['A']->group_id)->value('public_id'));
+    $put = ['put-component-grades', $s['evaluations']['A']->public_id, $s['api']['subject'], Calif::component($s, 'A', 'mat')->public_id, '6', $enrollment];
+
+    $results = califRace($s, 'component_grades', $put, [$operation, $operation === 'annul-enrollment' ? $enrollment : $group]);
+
+    expect($results[0])->toBe(['outcome' => 'ok'])
+        ->and($results[1])->toMatchArray(['outcome' => 'api_error', 'status' => 409]);
+})->with(['annul-enrollment', 'remove-subjects']);

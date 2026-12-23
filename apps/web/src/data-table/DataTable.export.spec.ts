@@ -274,6 +274,7 @@ describe('CA-CORE-189 (RN-CORE-49): consulta del estado', () => {
 
     const link = wrapper.get('a[href="https://files.example.com/signed?x=1"]')
     expect(link.text()).toBe('Descargar exportación')
+    expect(link.attributes('rel')).toBe('noreferrer noopener')
     expect(wrapper.text()).toContain('Caduca el')
     // No se genera ningún fichero en el cliente (RN-CORE-46).
     expect(wrapper.find('a[download]').exists()).toBe(false)

@@ -216,11 +216,23 @@ describe('CA-ACAD-107 / CA-ACAD-109: asignar profesorado', () => {
     await open()
 
     expect(buttonByText('Asignar profesorado')!.disabled).toBe(true)
+    expect(buttonByText('Asignar profesorado')!.getAttribute('aria-busy')).toBe('true')
 
     release({ data: [subject()] })
     await flushPromises()
 
     expect(buttonByText('Asignar profesorado')!.disabled).toBe(false)
+    expect(buttonByText('Asignar profesorado')!.hasAttribute('aria-busy')).toBe(false)
+  })
+
+  it('#757: si las asignaturas no cargan, no se puede abrir el diálogo y se ve el error', async () => {
+    vi.mocked(acadApi.listGroupSubjects).mockRejectedValue(new Error('500'))
+
+    const wrapper = await open()
+
+    expect(buttonByText('Asignar profesorado')!.disabled).toBe(true)
+    expect(buttonByText('Asignar profesorado')!.hasAttribute('aria-busy')).toBe(false)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
   })
 
   it('sin asignatura o sin profesor no se envía nada y se avisa junto al campo', async () => {

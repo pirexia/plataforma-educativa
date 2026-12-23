@@ -222,11 +222,7 @@ final class GradeService
             throw ApiException::notFound();
         }
 
-        $taken = array_map(static fn (SubjectSummary $s): int => $s->id, $this->subjects->subjectsOfGroup((int) $evaluation->group_id));
-
-        if (! in_array($subject->id, $taken, true)) {
-            throw CalifErrors::invalid('subject', 'calif.validation.subject_not_in_group');
-        }
+        ClassWriteSequence::assertTaught($this->subjects, (int) $evaluation->group_id, $subject);
 
         return ['evaluation' => $evaluation, 'subject' => $subject];
     }
@@ -291,7 +287,7 @@ final class GradeService
             }
 
             return ['evaluation' => $evaluation, 'scales' => [$scale->id => $scale], 'grades' => $result];
-        });
+        }, $items);
     }
 
     /**

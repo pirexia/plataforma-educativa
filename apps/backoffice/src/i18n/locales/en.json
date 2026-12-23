@@ -431,6 +431,7 @@
     }
   },
   "dualAuth": {
+    "executionFailed": "The approved operation could not be executed. Details are in the server log.",
     "title": "Dual authorisation",
     "detailTitle": "Dual authorisation request",
     "caption": "Dual authorisation requests",

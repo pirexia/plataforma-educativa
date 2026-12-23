@@ -223,7 +223,7 @@ final class ComponentService
             $rows = $this->rows(array_values($entries), $components, $this->gradesOf($components, $actor, $decision), $scale, [$scale->id => $scale]);
 
             return ['evaluation' => $evaluation, 'rows' => $rows];
-        });
+        }, $items);
     }
 
     /**

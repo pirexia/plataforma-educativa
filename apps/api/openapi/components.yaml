@@ -1860,7 +1860,7 @@ components:
         approved_at: { type: string, format: date-time, nullable: true }
         resolution_reason: { type: string, nullable: true }
         executed_at: { type: string, format: date-time, nullable: true }
-        execution_error: { type: string, nullable: true }
+        execution_error: { type: string, nullable: true, enum: [execution_failed, null], description: 'Código estable; el detalle queda en el registro del servidor' }
 
     PlatformFeatureFlag:
       type: object
