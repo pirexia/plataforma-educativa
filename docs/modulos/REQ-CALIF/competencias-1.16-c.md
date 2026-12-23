@@ -33,18 +33,24 @@ Comprobado por la sesión el 2026-12-23:
 | Catálogo oficial estatal descargable en formato estructurado | **No se ha encontrado** en búsqueda web. No demuestra que no exista |
 | `https://huggingface.co/datasets/noeliarico/lomloe` | De un tercero. Texto estatal de Primaria y ESO, licencia «other»; según su ficha, sin Bachillerato |
 | `https://github.com/ateeducacion/curriculo_lomloe_canarias` | Currículo **autonómico** de Canarias, JSON/CSV, CC BY 4.0 |
-| `www.boe.es` | **No accesible** desde el entorno en la nube actual. **El texto oficial no se ha leído ni verificado** |
+| `www.boe.es` | Permitido en el entorno el 2026-12-23, tras redactar la propuesta. Se ha comprobado la **estructura** (abajo); los textos aún **no** se han extraído ni comparado |
 
 **La única fuente válida es el BOE**: RD 157/2022 (Primaria), RD 217/2022 (ESO) y RD 243/2022 (Bachillerato). Los conjuntos de terceros no se copian ni se usan como fuente.
 
-**Por verificar contra el BOE** (conocimiento general, no comprobado; ninguna regla depende de ello):
+**Comprobado en el BOE** (texto consolidado, 2026-12-23; recuento automático de códigos en las tablas del anexo I):
 
-- Códigos CCL, CP, STEM, CD, CPSAA, CC, CE y CCEC.
-- Subcódigos en Bachillerato, del tipo `CPSAA1.1`. Por eso el código es texto libre y no un patrón.
-- Descriptores formulados «al completar» Primaria, la enseñanza básica o Bachillerato, no por curso. Si se confirma, un alumno de 1.º se valora contra el nivel del final de la etapa, y la plantilla lo advierte.
-- Número de descriptores y versión consolidada vigente de cada norma.
+| Plantilla | Norma y columna | Descriptores |
+|---|---|---|
+| Primaria | RD 157/2022, «Al completar la Educación Primaria» | 34 |
+| ESO | RD 217/2022, «Al completar la enseñanza básica» | 34 |
+| Bachillerato | RD 243/2022, «Al completar el Bachillerato» | 38, con subcódigos `CPSAA1.1`, `1.2`, `3.1`, `3.2` y `CCEC3.1`, `3.2`, `4.1`, `4.2` |
 
-**Extracción y verificación** (dentro de `1.16-c1`; necesita acceso al BOE, `OPEN-CALIF-41`):
+- Cada tabla del anexo trae **dos columnas** (el nivel anterior y el de la etapa): la extracción toma solo la de la etapa.
+- Ocho competencias: CCL, CP, STEM, CD, CPSAA, CC, CE y CCEC. El código es texto libre, no un patrón.
+- Los descriptores se formulan «al completar» la etapa, no por curso: un alumno de 1.º se valora contra el nivel final, y la plantilla lo advierte.
+- El RD 243/2022 tiene modificaciones posteriores (la última consta del 02/07/2026, RD 535/2026, sobre el art. 23.4; no se ha encontrado que toque el anexo I). La extracción anota la versión consultada.
+
+**Extracción y verificación** (dentro de `1.16-c1`):
 
 1. Se extrae de la versión consolidada y se anota norma, anexo, dirección, fecha de consulta y fecha de la versión.
 2. Una segunda pasada independiente compara **todo** el texto en español, elemento a elemento, contra el BOE. El recuento sale de ahí, no de memoria.
@@ -241,7 +247,7 @@ No cabe en tres tramos: **dos entregas**. `-c2` depende de `-c1` T2, no de los t
 |---|---|---|
 | **`1.16-c1`** Catálogo y plantilla | T1 | Tres tablas, modelos, auditoría, vetos y cambio en `acad` |
 | | T2 | *Endpoints* del catálogo, motor de importación con una plantilla **de prueba** y E2E |
-| | T3 | Textos reales: extracción, verificación, traducción y avisos. **Bloqueado por `OPEN-CALIF-38` y `-41`** |
+| | T3 | Textos reales: extracción, verificación, traducción y avisos. **Bloqueado por `OPEN-CALIF-38`** |
 | **`1.16-c2`** Evaluación | T1 | `competency_results`, permisos, resolutores, `AR-10` y siembra |
 | | T2 | Lectura y escritura, vetos, cierre y concurrencia |
 | | T3 | Visibilidad de familias, E2E y documentación de los cinco ficheros |
@@ -256,13 +262,14 @@ La primera opción es la recomendada. Las decide el usuario.
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Bloquea |
 |---|---|---|---|---|
-| `OPEN-CALIF-36` | ¿Quién pone la valoración de las competencias de cada alumno? | **A** el tutor del grupo, recogiendo lo que acuerda el equipo docente. **B** cada profesor pone la suya. **C** jefatura de estudios | **A**: una valoración por alumno y una persona responsable. B obliga a inventar cómo se combinan opiniones distintas y multiplica el trabajo. C aleja la decisión de quien conoce al alumno. El administrador del centro podrá corregir en todo caso. Está por verificar en el BOE qué dice la norma sobre el equipo docente | `-c2` |
+| `OPEN-CALIF-36` | ¿Quién pone la valoración de las competencias de cada alumno? | **A** el tutor del grupo, recogiendo lo que acuerda el equipo docente. **B** cada profesor pone la suya. **C** jefatura de estudios | **A**: una valoración por alumno y una persona responsable. B obliga a inventar cómo se combinan opiniones distintas y multiplica el trabajo. C aleja la decisión de quien conoce al alumno. El administrador del centro podrá corregir en todo caso. En el BOE: en Primaria el equipo docente, coordinado por el tutor, valora de forma colegiada el progreso (RD 157/2022); en ESO la evaluación es colegiada (RD 217/2022); en Bachillerato la adquisición de las competencias la decide el profesorado de cada materia (RD 243/2022), así que ahí A es una simplificación | `-c2` |
 | `OPEN-CALIF-37` | ¿Se valora cada competencia entera o cada uno de sus descriptores? | **A** la competencia; los descriptores se muestran como guía. **B** cada descriptor | **A**: son pocas valoraciones por alumno. B multiplica las casillas por alumno y obliga a decidir cómo se resumen. Pasar después de A a B es ampliar; al revés se pierden datos | `-c2` |
 | `OPEN-CALIF-38` | El BOE está en español. ¿En qué idiomas damos la plantilla? | **A** en los cuatro, avisando de que en, de y fr son traducciones no oficiales nuestras. **B** solo en español; cada centro traduce. **C** nombres en cuatro idiomas y descriptores en español | **A**: las familias reciben la información en su idioma. Con B o C, un centro cuyo idioma principal no sea el español **no podría importarla**. Te avisaríamos con la lista de textos traducidos (`ADR-097`) | `-c1` T3 |
 | `OPEN-CALIF-39` | ¿Dónde guardamos la plantilla? | **A** en un fichero dentro del programa. **B** en una tabla común a todos los centros | **A**: el texto se revisa como el código y no abre ninguna excepción en la separación entre centros. A cambio, actualizarla exige publicar una versión. B permite cambiarla al momento, pero necesita esa excepción y una pantalla de administración | `-c1` T2 |
-| `OPEN-CALIF-41` | Desde aquí no se puede abrir la web del BOE. ¿Cómo conseguimos el texto oficial? | **A** permites el acceso a `www.boe.es` en la configuración del entorno. **B** descargas tú los tres decretos y los subes. **C** se usa una copia de terceros | **A**: se puede verificar y volver a consultar. B vale igual. C no: no hay garantía de que coincida con el oficial | `-c1` T3 |
 | `OPEN-CALIF-42` | ¿Hay que valorar competencias en todas las evaluaciones? ¿Qué pasa si faltan al cerrar? | **A** es opcional; al cerrar se avisa si es la evaluación final o si se empezó y quedó a medias, y se puede cerrar confirmando. **B** nunca se avisa. **C** se impide cerrar | **A**: hay centros que solo las valoran a final de curso, y así no se olvidan. C bloquearía a quien no las usa | `-c2` T2 |
 | `OPEN-CALIF-45` | Hacen falta un permiso nuevo («evaluación de competencias»), su entrada en la lista cerrada de datos con acceso restringido y un cambio menor en el módulo académico para que explique por qué no deja borrar una etapa. ¿Lo apruebas? | **A** sí (§8 y §9). **B** reutilizar el permiso de calificaciones | **A**: con B, dar esta tarea al tutor le permitiría también cambiar notas de asignaturas que no imparte | `-c1` T1, `-c2` T1 |
+
+**`OPEN-CALIF-41`** (cómo obtener el texto del BOE): **resuelta** el 2026-12-23; el usuario permitió `www.boe.es` en el entorno.
 
 ### No bloquean (rige la recomendación mientras no se decida)
 
@@ -274,7 +281,7 @@ La primera opción es la recomendada. Las decide el usuario.
 
 ## 14. No verificado
 
-- Nada del contenido del BOE (§3).
+- Los textos de los descriptores: ni extraídos ni comparados (§3).
 - El entorno de esta redacción no tenía buscador: los números libres de `OPEN-CALIF`, `RN-CALIF` y `CA-CALIF` se comprobaron leyendo los seis ficheros de esta carpeta (máximos previos: `-35`, `-60` y `-092`), no el resto del repositorio. La sesión lo confirma con `grep`.
 - Del código se han leído, entre otros, `CalifServiceProvider`, las rutas, los resolutores, `GradeService`, `TenantMigration`, `StructureErrors` y las interfaces de `Acad\Domain` citadas. La revisión de documentación leyó `GroupEvaluationTransitionService`: `close()` admite el enganche de `RN-CALIF-96`.
 - Si la imagen de la API empaqueta ficheros `.json` dentro de `app/`: se comprueba en `-c1` T2.
