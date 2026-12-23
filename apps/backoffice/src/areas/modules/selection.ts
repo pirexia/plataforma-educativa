@@ -1,6 +1,6 @@
 /**
  * P-32 (`RN-BO-81`): selección **explícita** de centros hecha en el inventario. Solo en memoria (`CA-BOUI-009`), se conserva al
- * paginar o filtrar y se vacía al cerrar la sesión.
+ * paginar o filtrar y se vacía al cerrar la sesión o cambiar de administrador.
  */
 import { computed, ref, watch } from 'vue'
 
@@ -28,8 +28,8 @@ export function clearSelection(): void {
   selected.value = []
 }
 
-watch(me, (value) => {
-  if (value === null) {
-    clearSelection()
-  }
-})
+// Cambia la identidad (cierre de sesión u otro administrador en otra pestaña): la selección no se hereda.
+watch(
+  () => me.value?.public_id,
+  () => clearSelection(),
+)

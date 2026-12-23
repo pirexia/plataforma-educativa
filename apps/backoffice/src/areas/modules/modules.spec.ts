@@ -14,7 +14,8 @@ import {
   type Handler,
   type Reply,
 } from '@/testing/harness'
-import { clearSelection, setSelected } from './selection'
+import { loadSession } from '@/session/session'
+import { clearSelection, selectedTenants, setSelected } from './selection'
 
 resetApp()
 
@@ -282,5 +283,18 @@ describe('CA-BOUI-033 · operación masiva (RN-BO-79 a -81)', () => {
     const second = await mountApp('/centros')
 
     expect(second.body.find('[data-testid="tenants-selected"]').exists()).toBe(false)
+  })
+
+  it('otro administrador en la misma pestaña no hereda la selección', async () => {
+    fakeApi({ 'GET /me': [200, meBody({ public_id: '01ADMINA' })] })
+    await loadSession()
+    setSelected({ publicId: '01A', name: 'Centro Ficticio A' }, true)
+    await flushPromises()
+
+    fakeApi({ 'GET /me': [200, meBody({ public_id: '01ADMINB' })] })
+    await loadSession()
+    await flushPromises()
+
+    expect(selectedTenants.value).toEqual([])
   })
 })

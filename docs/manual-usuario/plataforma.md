@@ -25,7 +25,7 @@ La sesión caduca tras un tiempo de inactividad y se le pide entrar de nuevo. «
 
 ## Confirmar su identidad
 
-Las operaciones sensibles (dar de alta o clonar un centro, cambiar su identificador, darlo de baja o eliminarlo, aprobar o rechazar una solicitud) pueden pedirle de nuevo la contraseña y un código. Si acaba de usar un código, espere al siguiente. Si cancela, la operación no se ejecuta. Tras 10 intentos fallidos en 15 minutos se le pide esperar antes de volver a intentarlo.
+Las operaciones sensibles (dar de alta o clonar un centro, cambiar su identificador, darlo de baja o eliminarlo, aprobar o rechazar una solicitud, descontratar un módulo, enviar una operación masiva de módulos o reintentar un trabajo fallido) pueden pedirle de nuevo la contraseña y un código. Si acaba de usar un código, espere al siguiente. Si cancela, la operación no se ejecuta. Tras 10 intentos fallidos en 15 minutos se le pide esperar antes de volver a intentarlo.
 
 ## Qué ve cada rol
 
