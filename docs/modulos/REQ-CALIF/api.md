@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados en la rama `feature/REQ-CALIF-001-calif-api`, sin mezclar** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) sigue como propuesta del 2026-11-12. Los de `1.16-c` no se listan (`OPEN-CALIF-12`). Las 16 operaciones de `1.16-a` coinciden entre las rutas y OpenAPI (revisión de documentación, 2026-12-22).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) está aprobada (2026-11-14) y sin construir; sus precisiones (§3.1) están **en PROPUESTA** (2026-12-23). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16; OpenAPI no se ha vuelto a contar).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -90,6 +90,20 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 | `GET /students/{public_id}/academic-record` (L) | `calificacion.leer` · los cuatro ámbitos | Historial (`funcional.md §4.6`). El alumno fuera de todo ámbito del sujeto ⇒ `404`. Filtro `academic_year` opcional |
 
 `closure`, `reopening` y `publication` no llevan `Idempotency-Key`: el reintento choca con `409` o es inocuo (criterio de `ADR-038 §8.1`, precedente `RN-ALUM-27`).
+
+### 3.1 Precisiones de vigencia (**PROPUESTA**, 2026-12-23; `funcional.md §14`)
+
+- **Orden de comprobación** en toda escritura: permiso → ámbito de la **ruta** (`404`) → validación del cuerpo → bloqueos → estado → reglas de negocio.
+- **`GET …/components`**: `{scale, components: [{public_id, name, weight, position}], rows: [{enrollment, student, grades: [{component, value}], calculated_value}]}`. Filas: las matrículas activas hoy más las que tienen notas de elemento, como la rejilla. Sin paginar.
+- **`PUT …/components`**: mismos `components` en la respuesta. Lista vacía admitida (P2). `409 evaluation_closed`, `scale_not_assigned`, `scale_in_use` (P1).
+- **`PUT …/component-grades`**: `value: null` borra la nota; lo no enviado no se toca. Tope de 1.000 elementos por petición (`too_many_items`) [DERIVADA: el de `PUT grades` es 100 por matrícula; aquí cada matrícula lleva varias]. Un par (elemento, matrícula) repetido ⇒ `422 duplicate_enrollment`. Errores en `grades.<n>.<campo>`. La respuesta lleva las filas de las matrículas enviadas, con su `calculated_value`.
+- **`calculated_value`** en la rejilla y el detalle: solo si el acceso viene de `todos`, `grupo` o `clase` (P7); la familia no recibe el campo.
+- **`closure`, `reopening`, `publication`**: devuelven la evaluación con la misma forma que `GET /group-evaluations/{id}`. `missing_grades` lleva `params: {missing}`, sin identificar alumnos.
+- **`GET …/transitions`**: también con ámbito `clase` (P9). Campos: `kind`, `occurred_at`, `missing_grades` y, solo para quien puede reabrir esa evaluación, `reason` y `actor` (nombre). Orden `-occurred_at`, desempate por `id`.
+- **`GET /students/{public_id}/academic-record`**: `public_id` es el de la **ficha del alumno** (el de `/students/{public_id}`), no el de la persona (`OPEN-CALIF-31`). Respuesta: `{student, academic_years: [{academic_year, enrollments: [{enrollment, evaluations: [{group_evaluation, evaluation_period, group, published_at, grades: [celda de la rejilla, sin `calculated_value`]}]}]}]}`, con el curso más reciente primero. `published_at` no se envía a la familia. Sin paginar, con el tope de celdas de la rejilla (`view_too_large`; se acota con `academic_year`). Un `academic_year` cerrado sin `curso_historico.leer` ⇒ `404` (§1); sin el filtro, simplemente no aparece (`CA-CALIF-042`).
+- **Auditoría de lectura** de `GET …/components` y del historial: una fila, con las finalidades de §2.2; en el historial, la referencia es el alumno y los recuentos, nunca valores.
+- **Límite de tasa**: el de §2.1, compartido con las escrituras de `1.16-a`.
+- **Códigos añadidos a §8**: `calif.validation.components_required`, `name_invalid`, `weight_invalid` y `reason_invalid` (más de 500 caracteres o texto no plano; vacío o ausente es `reason_required`).
 
 ## 4. Endpoints de `1.17-a`
 

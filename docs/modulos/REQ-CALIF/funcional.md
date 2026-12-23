@@ -7,7 +7,7 @@
 | Fase | 1 · pasos **1.16** (calificaciones) y **1.17** (boletines en PDF) del plan, bloque E |
 | Depende de | Documento (3.2.30): `ACAD`. Real: `CURSO` (toda tabla lleva `academic_year_id`), `ACAD` (períodos lectivos, escalas, asignaturas, asignación docente) y `ALUM` (la matrícula es el eje, `§16.3` regla 4). **Decidido** (`OPEN-CALIF-01` = A, 2026-11-14): `depends_on: ['curso', 'acad', 'alum']` |
 | Esencial | Decidido: `essential: false` (un esencial no puede depender de `acad` ni de `alum`, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `OPEN-CALIF-01` a `-09`, `-12`, `-20` a `-24` y `-26` decididas con la opción A, y las no bloqueantes con su recomendación. **`1.16-a` implementada en la rama `feature/REQ-CALIF-001-calif-api`, sin PR ni mezcla** (2026-12-22): API y datos, sin pantallas; `1.16-b` a `-d` y `1.17` no se han empezado. `1.17` necesita el servicio `pdf` (paso `P`). `OPEN-CALIF-27` (base legal de las calificaciones) queda como condición antes de datos reales |
+| Estado | **APROBADO** (2026-11-14, el usuario): `OPEN-CALIF-01` a `-09`, `-12`, `-20` a `-24` y `-26` decididas con la opción A, y las no bloqueantes con su recomendación. **`1.16-a` implementada** (2026-12-22; su código está en `develop`): API y datos, sin pantallas; `1.16-b` a `-d` y `1.17` no se han empezado. **`1.16-b` tiene una revisión de vigencia en PROPUESTA (§14, 2026-12-23)**, con `OPEN-CALIF-31` abierta. `1.17` necesita el servicio `pdf` (paso `P`). `OPEN-CALIF-27` (base legal de las calificaciones) queda como condición antes de datos reales |
 | Clasificación del paso: crítico | Todas las entregas (`1.16-a` a `-d`, `1.17-a`, `-b`). Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-012`, `ADR-013`, `ADR-016`, `ADR-020`, `ADR-021`, `ADR-029`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-056`, `ADR-057`/`ADR-058`, `ADR-059`, `ADR-062`, `ADR-063 §5.2`-`§5.4`, `ADR-069 §4.2`, `ADR-071`, `ADR-076`; contratos aprobados de `REQ-ACAD/funcional.md §4.8`, `§4.9`, `§7.2`, `§18.7` (`RN-ACAD-63`, `-77`, `-98`), `REQ-ALUM/funcional.md §7.2` y `REQ-CURSO/funcional.md §1.2` (`RN-CURSO-30`). **En propuesta, no vinculantes todavía**: `ADR-078` (motor de PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -56,9 +56,11 @@ Ninguno es una contradicción irresoluble entre requisitos; cada uno queda con s
 
 ### 0.3 Dependencias no implementadas (se declaran antes de seguir)
 
+> Estado del 2026-11-12. Lo relativo a `acad` y `alum` ya está construido salvo `tutoredGroupIdsFor()`: ver §14.1 (2026-12-23), que también actualiza §7.1 y §7.3.
+
 | Dependencia | Estado (2026-11-12) | Efecto |
 |-------------|---------------------|--------|
-| Módulo `calif` | Existía solo como especificación al 2026-11-12. **Construido en `1.16-a`** (`apps/api/app/Modules/Calif/`, rama sin mezclar, 2026-12-22) | Sin pantallas (`1.16-d`); `1.16-b` no empezado |
+| Módulo `calif` | Existía solo como especificación al 2026-11-12. **Construido en `1.16-a`** (`apps/api/app/Modules/Calif/`, 2026-12-22) | Sin pantallas (`1.16-d`); `1.16-b` no empezado |
 | `Acad\Domain`: `GradingScaleDirectory`, `AcademicPeriodDirectory`, `SubjectDirectory`, `TeachingMembership::classPairsFor()`, registros de vetos de períodos y escalas | «Escritas, no construidas» (`REQ-ACAD §7.2`, `§18.7`) | Se construyen en `1.16-a`, con `calif` como primer consumidor (`ADR-048`), **salvo `TeachingMembership::classPairsFor()`: la construye `1.13-a1`** (`REQ-ACAD/asistencia.md §8.2.1` y `§12`, y el plan pone 1.13 antes de 1.16) y `1.16-a` solo la consume |
 | `Acad\Domain`: `TeachingMembership::tutoredGroupIdsFor()` | **No escrita**: la interfaz solo tiene `groupIdsFor()`, que une tutorías y asignaciones (`apps/api/app/Modules/Acad/Domain/TeachingMembership.php`, `RN-ACAD-98`) | Cambio aditivo propuesto (§7.3, `OPEN-CALIF-06`); se construye en `1.16-b` con el cierre, su primer consumidor (`RN-CALIF-09`) |
 | `Core\Domain`: `PersonDirectory::localesByPersonIds()` | **No existe**: `PersonDirectory` no expone `people.locale` (comprobado en `apps/api/app/Modules/Core/Domain/PersonDirectory.php`; la columna sí está en `App\Models\Person`) | Cambio aditivo propuesto (§7.3, `OPEN-CALIF-06`); se construye en `1.17-a` con la emisión (`RN-CALIF-52`) |
@@ -78,7 +80,7 @@ Ninguno es una contradicción irresoluble entre requisitos; cada uno queda con s
 | Entrega | Contenido | Tramos previstos | Bloqueada por |
 |---------|-----------|------------------|---------------|
 | **`1.16-a`** | Módulo `calif`; interfaces y vetos en `acad`; registro del veto de `calif` en el registro único de `alum` (construido por `1.13`); períodos de evaluación; asignación de escalas; evaluaciones de grupo (apertura); calificaciones con comentario; resolutores `clase`, `grupo` y `unidad_familiar`; auditoría de lectura. Solo API | T1 `acad` (interfaces, vetos) y consumo de `alum` · T2 migraciones, permisos y siembra · T3 servicios y *endpoints* | `OPEN-CALIF-01` a `-06`; `1.13-b` mezclada |
-| **`1.16-b`** | Elementos ponderados y media calculada; cierre, reapertura y publicación con su registro; visibilidad para familias; validación de cierre del curso (`RN-CURSO-30`); historial académico (lectura) | T1 datos y elementos · T2 transiciones (con `tutoredGroupIdsFor` en `acad`, `RN-CALIF-09`), publicación y validación de cierre · T3 historial y concurrencia | `OPEN-CALIF-07` a `-09` |
+| **`1.16-b`** | Elementos ponderados y media calculada; cierre, reapertura y publicación con su registro; visibilidad para familias; validación de cierre del curso (`RN-CURSO-30`); historial académico (lectura) | T1 datos y elementos · T2 transiciones (con `tutoredGroupIdsFor` en `acad`, `RN-CALIF-09`), publicación y validación de cierre · T3 historial y concurrencia. **Tramos vigentes: §14.3** | `OPEN-CALIF-07` a `-09` (decididas); `OPEN-CALIF-31` solo para T3 |
 | **`1.16-c`** | Competencias LOMLOE con descriptores | Por dimensionar tras la decisión | `OPEN-CALIF-12` (necesita detalle propio antes de implementar) |
 | **`1.16-d`** | Pantallas de personal (§10) y E2E contra la API real | T1 configuración y evaluaciones · T2 rejilla de calificación · T3 E2E | Detalle de interfaz (§10.2) |
 | **`1.17-a`** | Ajustes del boletín, emisión en cola, plantilla en cuatro idiomas, almacén, descarga auditada, historial de boletines. Sin firma ni aviso | T1 medición del motor con la plantilla (`ADR-078 §5.4`) y datos · T2 trabajos, servicios y *endpoints* · T3 conformidad e idiomas | `ADR-078` aceptada **e implementada**; `OPEN-CALIF-20` a `-24` |
@@ -430,6 +432,8 @@ Cada criterio tiene un test que cita su ID (`INV-015`). Entre paréntesis, la en
 
 ### 11.3 Elementos, transiciones, publicación e historial (`1.16-b`)
 
+> Precisiones y criterios nuevos `CA-CALIF-045` a `-049` en §14.4 (PROPUESTA, 2026-12-23).
+
 - **`CA-CALIF-030`** *Dado* elementos con pesos 40, 40 y 20 y notas 6, 7 y 9 en una escala 0-10 con un decimal, *cuando* se lee la clase, *entonces* `calculated_value` es `"7.0"`; si falta una nota de elemento, es `null`.
 - **`CA-CALIF-031`** *Dado* pesos que no suman 100, o una clase con escala `cualitativa`, *cuando* se guardan los elementos, *entonces* `422` (`RN-CALIF-41`, `-40`).
 - **`CA-CALIF-032`** *Dado* una media cuyo tercer decimal es 5 (p. ej. 6,95 con un decimal), *cuando* se calcula, *entonces* redondea hacia arriba (`"7.0"`) y el resultado es idéntico en cien ejecuciones (aritmética decimal exacta).
@@ -493,6 +497,8 @@ No se resuelve ninguna aquí. «Decide»: U = usuario, N = negocio, L = legal, T
 | `OPEN-CALIF-06` | Cambios aditivos en `acad`, `alum` y `Core` (§7.3) | **A** aprobarlos, cada uno en la entrega de su primer consumidor (`1.16-a` T1 los ya escritos; `tutoredGroupIdsFor` en `1.16-b`; `localesByPersonIds` en `1.17-a`). **B** entrega previa separada | **A**: casi todos son interfaces ya escritas en sus especificaciones; `tutoredGroupIdsFor` y `localesByPersonIds` son nuevos, un método de lectura cada uno, con la forma de sus vecinos. B solo si T1 no cabe | U · **DECIDIDA: A (usuario, 2026-11-14)** |
 
 ### 12.2 Bloquean `1.16-b`
+
+> Decididas las tres. Queda abierta `OPEN-CALIF-31` (§14.6), que bloquea solo el tramo T3.
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Decide |
 |----|----------|----------|-------------------------|--------|
@@ -560,4 +566,106 @@ No los aplica esta especificación (`docs/proceso/ola1-arquitectura-2026-11.md �
 
 ---
 
-¿Se aprueba esta especificación, con las decisiones de §12.1 para `1.16-a`, antes de pasar a implementación?
+## 14. Revisión de vigencia de `1.16-b` (2026-12-23) — **PROPUESTA**, sin aprobar
+
+Contraste de lo aprobado el 2026-11-14 con el código tras `1.13` y `1.16-a`. **No reabre** `OPEN-CALIF-07`, `-08`, `-09` ni `-30`. Es lectura estática del código: no se ha ejecutado nada. Donde este apartado precisa §4 a §11, `datos.md`, `api.md` o `permisos.md`, prevalece este apartado una vez aprobado. Fuera de alcance: el bloque de calificaciones de `REQ-SEED` (diferido hasta después de `1.15b`), pantallas (`1.16-d`) y boletines (`1.17`).
+
+**Clasificación del paso: crítico** (`ADR-069 §4.2`): crea tres tablas con RLS, declara dos permisos, amplía resolutores de ámbito y lee y escribe datos de menores.
+
+### 14.1 Qué ha cambiado y qué falta
+
+| # | Comprobado en el código | Consecuencia para `1.16-b` |
+|---|-------------------------|----------------------------|
+| V1 | Ya existen `SubjectDirectory`, `AcademicPeriodDirectory`, `GradingScaleDirectory`, `classPairsFor()`, los registros de vetos de `acad` y `alum`, `EnrollmentRoster` y `PersonEnrollmentDirectory`. `StructureEntity` ya cubre `group`, `course`, `subject` y etapa | Solo se consumen. §0.3, §7.1 y §7.3 quedan superadas en esto |
+| V2 | `TeachingMembership::tutoredGroupIdsFor()` **no existe** (`Acad/Domain/TeachingMembership.php` solo tiene `groupIdsFor` y `classPairsFor`) | Se construye en T2, ya aprobada (`OPEN-CALIF-06`) |
+| V3 | `AcademicYearClosureRegistry` y `AcademicYearClosureCheck` existen y **nadie los usa todavía** | `calif` es el primero en registrar una validación de cierre (T2). Sin cambios en `curso` |
+| V4 | `group_evaluations` ya trae `closed_*`, `published_*`, sus `CHECK` y el índice parcial de pendientes | Solo hacen falta **tres tablas nuevas** (`datos.md §1.5` a `§1.7`); no se altera ninguna existente |
+| V5 | El resolutor `unidad_familiar` ya exige `cerrada` y publicada y devuelve vacío para otros modelos. Los de `grupo` y `clase` devuelven vacío para todo lo que no sea `GroupEvaluation` o `Grade` | El primero no se toca. Los otros dos se amplían a `GradingComponent` y `ComponentGrade`: sin ello, los elementos responderían siempre `404` |
+| V6 | El `409 evaluation_closed`, el `FOR SHARE` de la evaluación y el bloqueo de aviso por clase ya están en `GradeService` | El cierre solo añade el `FOR UPDATE`. Los `PUT` nuevos reutilizan la misma secuencia y la misma clave |
+| V7 | Los vetos de matrícula, asignatura y escala, y `AssignmentGradeUsage`, solo cuentan `Grade` | Con elementos puede haber notas de elemento sin calificación: hay que contarlas también (P3) |
+| V8 | `GradingScaleAssignmentService::create()` permite crear la excepción de una asignatura que ya tiene notas con la escala de la etapa | El conjunto de elementos necesita guardar su escala, como hace `Grade` (P1) |
+| V9 | `CalifDecimal::format` **trunca** y `CalifErrors::conflict` no admite `params` | La media necesita su propio redondeo (P5); `missing_grades` necesita ampliar `CalifErrors` |
+| V10 | `evaluacion.leer` admite `clase` desde el 2026-12-22, pero `api.md §3` da `transitions` solo a `todos` y `grupo` | Se admite también `clase` (P9) |
+| V11 | `GET /students/{public_id}/academic-record` recibe el identificador de la **ficha del alumno**, y ninguna interfaz de `Alum\Domain` lo traduce | Decisión nueva: `OPEN-CALIF-31` (§14.6). Solo afecta a T3 |
+| V12 | `calif:grant-permissions` concede todo lo que falte de sus listas | Al reejecutarlo, un centro que hubiera **retirado** a un rol predefinido un permiso de `1.16-a` lo recuperaría. Sin centros reales no tiene efecto hoy; se avisa en `operacion.md §10` |
+
+**Consecuencia de lo ya aprobado que conviene conocer**: no hay forma de borrar una evaluación de grupo. Una abierta por error tendrá que cerrarse (con `confirm_missing`) y publicarse para poder cerrar el curso académico (`RN-CALIF-28`).
+
+### 14.2 Precisiones **[DERIVADAS]** de implementación
+
+| # | Precisión | Motivo |
+|---|-----------|--------|
+| P1 | **Escala de los elementos.** `grading_components` guarda `grading_scale_id`, igual en todos los elementos vivos de la clase. Con ella se validan las notas de elemento y se calcula la media. Si la escala vigente de la clase pasa a ser otra: `calculated_value` es `null`; `PUT components` adopta la vigente si no hay notas de elemento vivas y, si las hay, responde `409 calif.conflict.scale_in_use`, igual que `PUT component-grades`. Vaciar el conjunto (P2) desbloquea | V8; misma regla que `RN-CALIF-16` |
+| P2 | `PUT components` con lista vacía es válido: retira los elementos y sus notas. La suma 100 se exige con uno o más | Sin ello no se puede dejar de usar elementos |
+| P3 | El uso de una asignación de escala y los vetos de escala, matrícula y asignatura cuentan también elementos o notas de elemento vivos, con la clave de dependiente **ya existente** `grades`: escala y asignatura, elementos y notas; matrícula, notas | V7; sin claves nuevas en `acad` ni `alum`, y sin coincidir con `1.18` |
+| P4 | **Bloqueos.** Los dos `PUT` nuevos siguen el orden de `PUT grades` y su **misma** clave de aviso. Cierre, reapertura y publicación: curso académico `FOR SHARE` → evaluación `FOR UPDATE`; la publicación en bloque, evaluaciones por `id` ascendente. El estado se comprueba después de obtener el bloqueo y antes de contar pendientes | `RN-CALIF-23`, `-33`. El cierre del curso bloquea su fila `FOR UPDATE`, así que no convive con una transición |
+| P5 | Media en enteros (centésimas × peso), mitad hacia arriba a los decimales de la escala; nunca coma flotante ni `CalifDecimal::format` sobre el valor sin redondear | V9, `RN-CALIF-43` |
+| P6 | **Pendiente** = matrícula activa hoy (fecha del centro) × asignatura del grupo sin `numeric_value` ni `scale_value_id`. Un comentario solo **no** es una nota | `RN-CALIF-23` no lo decía y `RN-CALIF-32` admite comentario sin valor |
+| P7 | `calculated_value` se devuelve solo por ámbitos de personal; la familia no recibe el campo | Los elementos son trabajo interno (`api.md §3`) |
+| P8 | Las seis escrituras nuevas usan `CalifWriteRateLimit` y no llevan `Idempotency-Key`. Los `PUT` no dejan fila `read`; `GET components` y el historial, sí | Igual que `1.16-a` |
+| P9 | `transitions` se lee con cualquier ámbito de `evaluacion.leer`. `reason` y el actor solo se devuelven a quien puede reabrir **esa** evaluación (`evaluacion.aprobar` en `todos`, o en `grupo` y tutorizada) | V10; `GroupEvaluationResource` tampoco dice quién cerró |
+| P10 | Una reapertura de lo publicado escribe dos filas de transición en la misma transacción. `reason` no llega a `audit_logs` | `RN-CALIF-07`, `-25` |
+| P11 | La validación de cierre del curso cuenta el centro entero de ese curso, sin ámbito de actor ni bloqueos, y no comprueba la contratación: ya lo hace el registro de `curso` | `RN-CALIF-28`, `RN-CURSO-60` |
+| P12 | **Historial.** Solo evaluaciones `cerrada`; forma en `api.md §3.1`. Alumno fuera de alcance ⇒ `404`: con `todos`, si no es un alumno vivo del centro; con `grupo` o `clase`, si no hay ninguna calificación viva suya alcanzable; con `unidad_familiar`, sin vínculo activo. Alcanzable pero sin nada que mostrar ⇒ `200` con lista vacía | `CA-CALIF-038`, `-043` |
+
+### 14.3 Tramos de `implementer` (tres, secuenciales)
+
+Rutas relativas a `apps/api/` salvo que se diga otra cosa.
+
+| Tramo | Contenido | Ficheros que necesita |
+|-------|-----------|-----------------------|
+| **T1 · Datos y elementos** | Tres migraciones y modelos; P1 a P5 y P7; `GET`/`PUT components`, `PUT component-grades`, `calculated_value`. Criterios `CA-CALIF-030` a `-033`, `-035` (elementos), `-045` a `-047` | A imitar: `database/migrations/2026_12_22_100500*` y la migración de `academic_year_reopenings`; `Calif/Domain/Models/Grade.php`; `Curso/Domain/Models/AcademicYearReopening.php`. A cambiar: `Calif/Infrastructure/CalifServiceProvider.php`, `CalifGrupoScopeResolver`, `CalifClaseScopeResolver`, `GradeEnrollmentVeto`, `GradeSubjectStructureDeletionVeto`, `GradeGradingScaleVeto`; `Calif/Application/{GradeService,AssignmentGradeUsage,CalifScopeService,CalifDecimal}.php`; `Calif/Http/Resources/GradePresenter.php`; `routes.php` del módulo; `lang/{es,en,de,fr}/calif.php`; `openapi/paths/calif.yaml`; `_ide_helper_models.php`; `tests/Feature/Architecture/ScopedQueryConfinementTest.php` |
+| **T2 · Transiciones y cierre del curso** | `tutoredGroupIdsFor`; dos permisos y su siembra; `closure`, `reopening`, `publication` (una y en bloque), `transitions`; validación de cierre. P4, P6, P8 a P11. Criterios `CA-CALIF-034` a `-037`, `-040`, `-041`, `-044`, `-048` | `Acad/Domain/TeachingMembership.php`, `Acad/Infrastructure/EloquentTeachingMembership.php`; `Calif/Application/{GroupEvaluationService,CalifErrors}.php`; `CalifServiceProvider`; `Core/Application/ProvisionTenantDefaults.php`, `Core/Infrastructure/Console/GrantCalifPermissionsCommand.php`; `Curso/Domain/AcademicYearClosure{Registry,Check,Failure}.php` (solo consumo); `tests/Concurrency/CalifConcurrencyTest.php` y `calif-worker.php`; `lang`, OpenAPI y mapa de `AR-10` |
+| **T3 · Historial, familia y E2E** | Interfaz de `OPEN-CALIF-31`; historial (P12); pruebas de visibilidad de la familia; *spec* de E2E (§14.5). Criterios `CA-CALIF-038`, `-039`, `-042`, `-043`, `-049` | `Alum/Domain/{StudentDirectory,PersonEnrollmentDirectory,EnrollmentRoster}.php`, `Alum/Infrastructure/EloquentStudentDirectory.php`, `Alum/Application/StudentService.php`; `FamUnit/Domain/FamilyMembership.php` y `Curso/Domain/AcademicYearReadAccess.php` (consumo); `Calif/Application/CalifScopeService.php`; ficheros de §14.5 |
+
+**Mapa de `AR-10`** (aprobar este apartado aprueba la ampliación, dentro de `OPEN-CALIF-05`): `evaluacion` gana el modelo `GroupEvaluationTransition`, el servicio de transiciones y la validación de cierre; `calificacion` gana `GradingComponent` y `ComponentGrade`, el servicio de elementos y el del historial. Los servicios que leen con actor usan `ScopedQuery` y llevan su `arch()`.
+
+**Solape con `1.18-a1`/`-a2` (Infantil, `REQ-INF §13.1` y `§14.4`)**: ninguno en `TeachingMembership` ni, gracias a P3, en `StructureErrors` o `lang/*/acad.php`. Tocan los mismos ficheros `ProvisionTenantDefaults.php`, el mapa de `AR-10`, `CHANGELOG.md` y `e2e-real-esperados.json`: conflictos de texto, no de diseño; la segunda rama en mezclarse los resuelve. `Alum\Domain` lo tocan las dos en ficheros distintos (`EnrollmentVetoFailure` frente a `StudentDirectory`). No hay orden obligado entre ambos pasos, pero los tramos no se ejecutan en paralelo sobre el mismo *checkout*.
+
+### 14.4 Criterios de aceptación
+
+**Precisiones** a los de §11.3:
+
+- `CA-CALIF-032`: donde dice «tercer decimal» se entiende «primer decimal descartado»; el ejemplo (6,95 con un decimal ⇒ `"7.0"`) es correcto.
+- `CA-CALIF-034`: una celda con solo comentario cuenta como pendiente (P6).
+- `CA-CALIF-036`: se repite con `PUT component-grades`.
+- `CA-CALIF-038` y `-039`: la parte de boletines es de `1.17-a`. El historial del propio hijo sin nada publicado es `200` con lista vacía (P12); una calificación por `public_id`, `404`.
+- `CA-CALIF-040`: el motivo no aparece en `audit_logs`.
+
+**Nuevos**:
+
+- **`CA-CALIF-045`** (P1, P2) *Dado* una clase con notas de elemento y una excepción de escala creada después para su asignatura, *cuando* se lee la rejilla, *entonces* `calculated_value` es `null`; *cuando* se escriben elementos o notas de elemento, `409 scale_in_use`; *cuando* se envía el conjunto vacío, `200`, y después se admiten elementos con la escala nueva.
+- **`CA-CALIF-046`** (P3) *Dado* una matrícula con nota de elemento y sin calificación, *cuando* se anula la matrícula, se retira la asignatura del grupo o se cambia la asignación de escala, *entonces* `409` en los tres casos y nada cambia.
+- **`CA-CALIF-047`** (acceso denegado) *Dado* una clase con elementos, *cuando* un docente que no la imparte los lee o los escribe, o un tutor legal los lee, *entonces* `404` idéntico al de inexistente y sin fila `read`; un tutor de grupo los lee y, al escribirlos, no lo consigue (`403` sin el permiso, `404` con él en `clase`).
+- **`CA-CALIF-048`** *Dado* un período con una evaluación `abierta`, una `cerrada` y una ya publicada, *cuando* se publica en bloque, *entonces* `200` con `{published: 1, already_published: 1, still_open: 1}`; repetirlo da `published: 0` y no escribe transición ni auditoría.
+- **`CA-CALIF-049`** (P12) *Dado* un alumno del centro sin ninguna calificación alcanzable para el sujeto, *cuando* un docente (`clase`) o un tutor de grupo (`grupo`) pide su historial, *entonces* `404` igual que con un identificador inexistente o de otro centro, y no se registra lectura; un `200` deja **una** fila `read` sin valores.
+
+Sin cambios: `CA-CALIF-030`, `-031`, `-033`, `-035`, `-037`, `-041` a `-044`.
+
+### 14.5 E2E real (HTTP con cookie de sesión y CSRF, sin navegador)
+
+- *Spec* nuevo `apps/web/e2e/alum-timetable-calificaciones-cierre-http-real.spec.ts`, imitando `alum-timetable-calificaciones-http-real.spec.ts` y sus `fixtures`. El nombre lo ordena después de `alum-enrollments-real.spec.ts`, que crea el curso activo. Se registra en la lista `alum-http` de `apps/web/scripts/e2e-real-alum.sh` y se sube su recuento en `apps/web/e2e/e2e-real-esperados.json` (hoy 25).
+- El modo `alum` de `apps/api/tests/Support/e2e-real-tenant.php` no tiene ningún usuario con el rol `tutor_grupo`: se añade una **cuenta propia**. No se da ese rol a los docentes existentes, porque ampliaría lo que ven en otros *specs*.
+- **Flujo**: elementos y media → calificar → el tutor legal no ve nada → cerrar B sin tutorizarlo (`404`) → cerrar A (`409` con recuento, luego `200`) → `PUT` en cerrada (`409`) → cierre del curso (`409` con `unpublished_evaluations`) → publicar → el tutor legal ve solo lo de su hijo, en rejilla e historial → reabrir → deja de verlo.
+- **El cierre del curso solo se prueba por su `409`**: la suite comparte centro y curso activo. El *spec* deja una evaluación pendiente mientras lo pide y no lo repite sin ella.
+
+| Rotura deliberada (el *spec* debe fallar en cada una) | Qué detecta |
+|--------------------------------------------------------|-------------|
+| Quitar la condición de publicación del resolutor `unidad_familiar` | La familia ve notas sin publicar |
+| Usar `groupIdsFor` en vez de `tutoredGroupIdsFor` en el cierre | Un docente cierra un grupo que no tutoriza |
+| Quitar la comprobación de `abierta` en la escritura | Se cambian notas definitivas |
+| No registrar la validación de cierre (**la última, y recreando después el centro**: el curso se cerraría de verdad) | Se cierra el curso con notas sin publicar |
+
+No los cubre el E2E: la simultaneidad (`CA-CALIF-036`, grupo `Concurrency`) ni el historial con un curso cerrado (`CA-CALIF-042`, Pest). **Por comprobar antes de T3**: que ningún otro *spec* de la suite `alum` cierra el curso activo; con evaluaciones abiertas en el centro compartido recibiría ahora un `409`.
+
+### 14.6 Pregunta abierta nueva
+
+| ID | Pregunta | Opciones | Recomendación e impacto | Decide |
+|----|----------|----------|-------------------------|--------|
+| `OPEN-CALIF-31` | Para mostrar el historial de notas de un alumno hay que localizarlo por el identificador de su ficha, y el módulo de alumnado todavía no ofrece esa consulta a los demás. Añadirla es ampliar otro módulo, y eso necesita tu aprobación (`ADR-048`; no estaba entre las de `OPEN-CALIF-06`) | **A** añadir al módulo de alumnado una consulta de solo lectura: «dado el identificador de la ficha, ¿qué persona es?». Solo responde para alumnos vivos del propio centro; en cualquier otro caso, nada (método nuevo en `StudentDirectory`). **B** no tocar ese módulo y pedir el historial a partir de una matrícula, cambiando la dirección ya aprobada (`/enrollments/{id}/…`) | **A**: es una consulta pequeña, no cambia nada existente y mantiene la dirección aprobada. Con B, quien quiera ver el historial tendría que elegir antes una matrícula, aunque el historial abarque todas. Bloquea solo T3; T1 y T2 pueden empezar | U |
+
+No se ha encontrado ninguna otra decisión de usuario: lo demás son las precisiones de §14.2.
+
+---
+
+¿Se aprueba la revisión de vigencia de `1.16-b` (§14), con `OPEN-CALIF-31` = A, antes de pasar a implementación? El resto de la especificación está aprobado desde el 2026-11-14.

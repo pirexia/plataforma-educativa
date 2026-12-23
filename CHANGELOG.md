@@ -6,6 +6,12 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · `docs(calif)`: revisión de vigencia de `1.16-b` (PROPUESTA)
+
+- `REQ-CALIF/funcional.md §14`: contraste de `1.16-b` con el código tras `1.13` y `1.16-a`, tres tramos, precisiones P1-P12, criterios `CA-CALIF-045` a `-049` y E2E. Pendiente de aprobación y de `OPEN-CALIF-31`.
+
+---
+
 ## 2026-12-23 · `test(e2e)`: E2E real de los arreglos del PR #929 (#927)
 
 - `CA-E2ECI-62`: siete tests contra la API real. Suite `core` (26 a 32, `z-core-fixes-real.spec.ts`): filtro de auditoría por módulo (#490, #318), descarga solo por `https` (#619), redirección por `401` de carga en sesiones y SSO, que desde #334 depende solo de `apiFetch`; `429` de la exportación de auditoría (#296) y `/mfa-exemptions` (#117). Suite `fam-unit` (6 a 7, `fam-unit-z-rate-limit-real.spec.ts`): `429` del módulo (#470).

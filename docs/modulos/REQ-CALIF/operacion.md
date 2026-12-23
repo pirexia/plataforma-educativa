@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada en la rama `feature/REQ-CALIF-001-calif-api`, sin PR ni mezcla** (2026-12-22); §9 describe su despliegue. `1.16-b` a `-d` y `1.17` siguen como propuesta del 2026-11-12 (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (propuesta) y de su propio paso (`OPEN-CALIF-20`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` a `-d` y `1.17` están sin construir (`funcional.md`); el despliegue previsto de `1.16-b` es §10, **en PROPUESTA** (2026-12-23). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (propuesta) y de su propio paso (`OPEN-CALIF-20`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
@@ -96,7 +96,7 @@ El E2E `CA-CALIF-001` de `1.16-a` se demostró rojo al romper la comprobación d
 
 ## 9. Despliegue de `1.16-a` (API, sin pantallas)
 
-Estado: implementado en la rama `feature/REQ-CALIF-001-calif-api`; **no está en `develop` ni desplegado**. Orden para cada centro, con la versión que lo contenga:
+Estado: implementado; su código está en `develop` (2026-12-23). Orden para cada centro, con la versión que lo contenga:
 
 1. Tener contratados `curso`, `acad` y `alum` en el centro antes de contratar `calif` (`RMOD-006`).
 2. `php artisan migrate --database=pgsql_owner` (SYSADMIN, `1.13-b` en adelante, usa este mismo `--database`). Cinco migraciones: `2026_12_22_100100` (índices únicos de `acad`, §3) y `2026_12_22_100200` a `_100500` (`evaluation_periods`, `grading_scale_assignments`, `group_evaluations` y `grades`, tablas nuevas y vacías).
@@ -106,3 +106,17 @@ Estado: implementado en la rama `feature/REQ-CALIF-001-calif-api`; **no está en
 **Variables de entorno, colas y tareas programadas**: ninguna nueva. El diff de la rama no toca `compose.yaml` ni las plantillas de entorno, y no añade jobs ni tareas programadas.
 
 **Reversión**: desplegar la imagen anterior. No ejecutar `migrate:rollback` sin revisarlo antes: los `down()` de las migraciones de `calif` hacen `DROP TABLE` y borrarían las calificaciones. Si un centro ya tiene calificaciones, las tablas se quedan.
+
+## 10. Despliegue de `1.16-b` (**PROPUESTA**, 2026-12-23; `funcional.md §14`)
+
+1. `php artisan migrate --database=pgsql_owner`: tres tablas nuevas y vacías (`grading_components`, `component_grades`, `group_evaluation_transitions`). Ninguna tabla existente cambia, así que la versión anterior sigue funcionando.
+2. `php artisan platform:sync-registry` (declara `evaluacion.aprobar` y `evaluacion.publicar`).
+3. `php artisan calif:grant-permissions` en los centros existentes. **Aviso**: concede todo lo que falte de sus listas; si un centro retiró a un rol predefinido un permiso de `1.16-a`, lo recupera. Hoy no hay centros reales; si los hubiera al desplegar, se revisan antes sus roles predefinidos.
+
+**Efecto inmediato**: desde este despliegue, un centro con `calif` contratado no puede cerrar un curso académico con evaluaciones abiertas o sin publicar (`RN-CALIF-28`).
+
+**Variables de entorno, colas y tareas programadas**: ninguna nueva.
+
+**Reversión**: desplegar la imagen anterior y dejar las tablas. Los `down()` borran elementos, notas de elemento y el registro de cierres: no se ejecutan si un centro ya los usa. Con la versión anterior, lo cerrado sigue sin admitir escritura y lo publicado sigue visible para las familias, pero **no hay forma de reabrir ni de retirar una publicación** hasta volver a desplegar.
+
+**E2E**: `funcional.md §14.5`.

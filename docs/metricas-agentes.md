@@ -398,6 +398,7 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | #927 E2E de los arreglos de #929 (2026-12-23) | security-reviewer (sonnet) | ronda única; Codex no disponible | 122593 | 8 | 0.9 | 15324 | 1 Medio y 4 Bajos; útil |
 | #927 E2E de los arreglos de #929 (2026-12-23) | doc-precheck | ronda única; sin Nemotron | 84229 | 7 | 0.4 | 12033 | 1 Bajo; útil |
 | #927 E2E de los arreglos de #929 (2026-12-23) | doc-reviewer (sonnet) | ronda única; sin Codex | 89278 | 5 | 0.4 | 17856 | 2 Bajos; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | spec-writer (opus) | ronda única; sin Nemotron | 189823 | 130 | 5.8 | 1460 | 1 pregunta nueva; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 
