@@ -132,6 +132,20 @@ const rows = computed(() => {
           <dd class="break-words" :data-testid="`tenant-${row.id}`">{{ row.text }}</dd>
         </template>
       </dl>
+      <RouterLink
+        v-if="can('modulo.leer')"
+        :to="{ name: 'tenant-modules', params: { id: tenant.public_id } }"
+        class="text-primary-on-background inline-flex min-h-11 items-center self-start underline"
+        data-testid="tenant-modules-link"
+        >{{ t('tenantDetail.modules') }}</RouterLink
+      >
+      <RouterLink
+        v-if="can('salud.leer')"
+        :to="{ name: 'tenant-health', params: { id: tenant.public_id } }"
+        class="text-primary-on-background inline-flex min-h-11 items-center self-start underline"
+        data-testid="tenant-health-link"
+        >{{ t('tenantDetail.health') }}</RouterLink
+      >
       <div :key="tenant.public_id" class="flex flex-col gap-8">
         <TenantTransitions :tenant="tenant" @changed="onChanged" />
         <TenantEditForm v-if="can('tenant.actualizar')" :tenant="tenant" @updated="onUpdated" />

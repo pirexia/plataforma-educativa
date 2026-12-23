@@ -484,7 +484,7 @@ Cuatro bloques con su alcance declarado, porque mezclar en una ficha datos de pl
     "last_failed_at": "2026-09-16T08:12:00Z"
   },
   "platform_incident": {                         // alcance: el centro, por affected_tenant_id
-    "action": "tenant.aprovisionamiento_fallido",
+    "action": "tenant.aprovisionamiento_fallido",   // o "tenant.gracia_vencida"; la entrada más reciente de las dos
     "occurred_at": "2026-09-16T08:12:00Z"
   },
   "modules": {
@@ -498,7 +498,7 @@ Cuatro bloques con su alcance declarado, porque mezclar en una ficha datos de pl
 
 **Cinco decisiones de esta respuesta que hay que poder defender:**
 
-1. **`platform_incident` existe porque `jobs` no puede cubrirlo.** Los trabajos que despacha el backoffice llevan `payload.tenant_id` nulo (`funcional.md §5.9.3`, `RN-BO-90`), así que un aprovisionamiento fallido **no** sale en `jobs` por mucho que la fila esté en `failed_jobs`. Este bloque lee `admin_action_logs` por `affected_tenant_id` y es lo que de verdad responde a «¿por qué lleva este centro dos horas en `en_alta`?». **Se omite si no hay ninguna** (`RN-BO-83`).
+1. **`platform_incident` existe porque `jobs` no puede cubrirlo.** Los trabajos que despacha el backoffice llevan `payload.tenant_id` nulo (`funcional.md §5.9.3`, `RN-BO-90`), así que un aprovisionamiento fallido **no** sale en `jobs` por mucho que la fila esté en `failed_jobs`. Este bloque lee `admin_action_logs` por `affected_tenant_id` y devuelve la entrada más reciente con `action` igual a `tenant.aprovisionamiento_fallido` o `tenant.gracia_vencida`. El primero responde a «¿por qué lleva este centro dos horas en `en_alta`?»; el segundo, a que venció el plazo de gracia de la baja (`RN-BO-60`, `funcional.md §5.9.2`). **Se omite si no hay ninguna** (`RN-BO-83`).
 2. **`dependency_inconsistencies` no se recalcula aquí.** Sale del mismo servicio de `REQ-CORE` que sirve a `GET /tenants/{public_id}/modules` (§2.6.2): `RN-BO-22` exige una sola implementación del cierre de dependencias, y eso alcanza también a leerlo. Dos cálculos del mismo grafo es cómo la ficha y la matriz acaban diciendo cosas distintas.
 3. **`failed_recent_hours` viaja en la respuesta.** Una cifra «reciente» sin su ventana no se puede comparar entre dos consultas, y esa ventana además **la acota la purga de `failed_jobs`** (`funcional.md §5.9.6`): pedir 72 horas cuando la retención es de 24 devolvería siempre lo mismo que pedir 24.
 4. **No hay bloque de recursos, certificado ni conectores.** No se omiten campos sueltos: se omiten los bloques enteros, porque ninguna de sus fuentes existe (`funcional.md §5.9`).

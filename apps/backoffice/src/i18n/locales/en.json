@@ -145,7 +145,8 @@
     "tenants": "Schools",
     "tenantNew": "New school",
     "signOut": "Sign out",
-    "dualAuthorizations": "Authorisations"
+    "dualAuthorizations": "Authorisations",
+    "metrics": "Metrics"
   },
   "roles": {
     "soporte": "Support",
@@ -217,7 +218,8 @@
       "slug": "Identifier",
       "status": "Status",
       "provisioning": "Provisioning",
-      "createdAt": "Created"
+      "createdAt": "Created",
+      "select": "Selection"
     },
     "filters": {
       "status": "Status",
@@ -235,7 +237,11 @@
       "en_curso": "In progress",
       "fallido": "Failed",
       "completado": "Completed"
-    }
+    },
+    "selectNamed": "Select {name}",
+    "selected": "No schools selected | One school selected | {count} schools selected",
+    "bulk": "Bulk module operation",
+    "clearSelection": "Clear selection"
   },
   "tenantNew": {
     "title": "New school",
@@ -314,7 +320,9 @@
       "suspendedAt": "Suspended since",
       "graceEndsAt": "Grace period ends",
       "graceExpiredAt": "Grace period expired on"
-    }
+    },
+    "modules": "School modules",
+    "health": "Tenant health"
   },
   "tenantEdit": {
     "title": "Edit details",
@@ -479,6 +487,168 @@
       "modulo": {
         "descontratar_masivo": "Remove a module from several schools"
       }
+    }
+  },
+  "modules": {
+    "core": "Platform core",
+    "auth": "Authentication and sessions",
+    "curso": "Academic year",
+    "acad": "Academic management",
+    "fam_unit": "Family unit",
+    "prl": "Door and release of minors",
+    "alum": "Students and enrollment",
+    "asistencia": "Attendance",
+    "calif": "Grades and assessment",
+    "inf": "Early childhood education (0-3)"
+  },
+  "bo": {
+    "module": {
+      "essential": "The module \"{module_code}\" is essential: it cannot be contracted or decontracted.",
+      "retired": "The module \"{module_code}\" no longer exists in the catalogue: it cannot be contracted."
+    }
+  },
+  "modulePreview": {
+    "title": "Preview",
+    "loading": "Calculating the preview…",
+    "toContract": "Would be contracted",
+    "toDecontract": "Would be decontracted",
+    "cascaded": "Through dependency cascade",
+    "usersAffected": "Affected users",
+    "screensRemoved": "Screens removed",
+    "integrationsDisabled": "Integrations disabled",
+    "none": "None",
+    "nothing": "There is nothing to change."
+  },
+  "tenantModules": {
+    "title": "School modules",
+    "heading": "Modules of \"{name}\"",
+    "caption": "Modules of the school {name}",
+    "toTenant": "Back to the school record",
+    "empty": "There are no modules.",
+    "notWritable": "In its current state, this school does not allow module changes.",
+    "columns": {
+      "module": "Module",
+      "state": "Status",
+      "dependencies": "Dependencies",
+      "reason": "Reason",
+      "actions": "Actions"
+    },
+    "state": {
+      "esencial": "Essential",
+      "contratado": "Contracted",
+      "no_contratado": "Not contracted"
+    },
+    "retired": "Removed from the catalogue",
+    "locked": "Locked: it cannot be contracted or decontracted",
+    "incoherent": "Inconsistency: missing dependencies {modules}",
+    "missing": "Requires contracting: {modules}",
+    "dependents": "Required by: {modules}",
+    "contract": "Contract",
+    "decontract": "Decontract",
+    "contractNamed": "Contract {module}",
+    "decontractNamed": "Decontract {module}",
+    "confirmContract": "Contract \"{module}\"",
+    "confirmDecontract": "Decontract \"{module}\"",
+    "decontractNotice": "People at the school will lose access to the module. You will be asked to confirm your identity.",
+    "cascadeContract": "Also contract the dependencies (cascade)",
+    "cascadeDecontract": "Also decontract the dependent modules (cascade)",
+    "applied": "Change applied:",
+    "appliedContract": "{module}: contracted",
+    "appliedDecontract": "{module}: decontracted",
+    "byCascade": "(by cascade)",
+    "unchanged": "Unchanged: {modules}",
+    "cacheNotInvalidated": "The change is saved, but the cache could not be invalidated: it may take a while to take effect. Notify operations."
+  },
+  "moduleRollout": {
+    "title": "Bulk module operation",
+    "noSelection": "No schools are selected. Select them in the school inventory.",
+    "selected": "Selected schools ({count})",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "module": "Module",
+    "moduleRequired": "Choose a module.",
+    "direction": "Operation (one per batch)",
+    "preview": "Show the preview",
+    "previewRequired": "To submit, request the preview first.",
+    "affected": "Schools that would change: {affected} of {total}.",
+    "skipped": "Not all selected schools would change: the rest are already in that state or their status does not allow module changes, and they will be skipped.",
+    "decontractNotice": "A bulk decontracting is not applied until a second administrator approves it.",
+    "submit": "Submit the operation",
+    "queued": "Operation queued for {count} schools. Changes are applied in the background.",
+    "pending": "Awaiting a second administrator: no school changes until it is approved."
+  },
+  "tenantHealth": {
+    "title": "Tenant health",
+    "heading": "Health of {name}",
+    "blocks": {
+      "tenant": "Tenant",
+      "jobs": "Tenant jobs",
+      "platform_incident": "Platform incident",
+      "modules": "Modules",
+      "platform": "Platform"
+    },
+    "jobs": {
+      "queued": "Queued",
+      "failed": "Failed",
+      "failedRecent": "Failed in the last {hours} hours",
+      "lastFailedAt": "Last failure"
+    },
+    "incident": {
+      "action": "Incident"
+    },
+    "modules": {
+      "contracted": "Contracted modules",
+      "consistent": "No dependency inconsistencies.",
+      "inconsistent": "{module}: {modules} still to be contracted"
+    },
+    "platform": {
+      "version": "Version",
+      "migrations": "Latest migrations",
+      "migration": "{name} (batch {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Failed jobs",
+    "empty": "There are no failed jobs.",
+    "retry": "Retry",
+    "retryNamed": "Retry {job}",
+    "confirm": "Retry {job}",
+    "retried": "Job queued again.",
+    "gone": "That job is no longer in the failed list.",
+    "columns": {
+      "failedAt": "Failure date",
+      "jobClass": "Job type",
+      "queue": "Queue",
+      "exception": "Exception",
+      "actions": "Actions"
+    },
+    "filters": {
+      "failedAt": "Failure date",
+      "apply": "Filter"
+    }
+  },
+  "metrics": {
+    "title": "Metrics",
+    "apply": "Apply period",
+    "periodHeading": "From {from} to {to}",
+    "byStatus": "Tenants by status",
+    "series": {
+      "created": "Sign-ups",
+      "closed": "Closures",
+      "deleted": "Deletions"
+    },
+    "adoption": {
+      "title": "Adoption by module",
+      "ofTenants": "Tenants considered: {total}",
+      "phase": "Phase",
+      "kind": "Type",
+      "contracted": "Tenants that have contracted it",
+      "share": "{count} of {total}",
+      "essential": "Essential",
+      "optional": "Optional",
+      "retired": "Retired",
+      "notApplicable": "Not applicable: always included",
+      "empty": "There are no modules."
     }
   }
 }
