@@ -94,11 +94,11 @@ jobs:
             solo: "core"
             claves: "core"
             directorio: apps/web
-          # `resto`: las otras seis suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`), `prl` (E2E-CI-c3) e `inf` (1.18-a1).
+          # `resto`: las otras siete suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`), `prl` (E2E-CI-c3) e `inf` (1.18-a1).
           - grupo: resto
             ordenes: "test:e2e:real test:e2e:real:prl test:e2e:real:inf"
-            solo: "acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
-            claves: "acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http"
+            solo: "core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
+            claves: "core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http"
             directorio: apps/web
           # `backoffice`: la SPA de plataforma (apps/backoffice), contra la imagen de producción de su contenedor de estáticos.
           # Sus tests esperados están en apps/backoffice/e2e-real-esperados.json.

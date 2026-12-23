@@ -33,4 +33,26 @@ trait RunsPerTenant
             });
         }
     }
+
+    /**
+     * Para purgas por retención, que obligan también con el centro suspendido,
+     * en baja o eliminado sin purga física (REQ-CORE-007, #1003). No sirve
+     * para operar sobre el negocio de un centro: para eso, eachTenant().
+     */
+    protected function eachTenantForRetention(Closure $callback): void
+    {
+        $context = app(TenantContext::class);
+
+        $tenants = $context->runAsPlatform(
+            PlatformAccessPurpose::Mantenimiento,
+            // Los purgados físicamente ya no tienen fila; los borrados lógicamente sí conservan sus datos.
+            fn () => Tenant::withTrashed()->orderBy('id')->get()
+        );
+
+        foreach ($tenants as $tenant) {
+            $context->runFor($tenant->id, function () use ($callback, $tenant): void {
+                $callback($tenant);
+            });
+        }
+    }
 }

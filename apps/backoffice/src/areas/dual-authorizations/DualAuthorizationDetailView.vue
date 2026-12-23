@@ -13,6 +13,7 @@ import {
   getDualAuthorization,
   rejectDualAuthorization,
 } from '@/api/dualAuthorizations'
+import { getTenant } from '@/api/tenants'
 import type { DualAuthorization } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -34,6 +35,26 @@ const authorization = shallowRef<DualAuthorization | null>(null)
 const error = shallowRef<ShellErrorState | null>(null)
 const form = ref<HTMLFormElement | null>(null)
 const resolutionReason = ref('')
+// Issue #974: nombre y `slug` del centro que se va a eliminar; sin ellos queda el identificador del `payload`.
+const tenantLabel = ref<string | null>(null)
+
+async function loadTenant(value: DualAuthorization): Promise<void> {
+  const id = value.payload.tenant_public_id
+
+  if (value.action !== 'tenant.eliminar' || typeof id !== 'string') {
+    return
+  }
+
+  try {
+    const tenant = await getTenant(id)
+
+    if (publicId.value === value.public_id) {
+      tenantLabel.value = `${tenant.name} (${tenant.slug})`
+    }
+  } catch {
+    // Centro ya eliminado o sin permiso de lectura: no se bloquea la pantalla.
+  }
+}
 const notice = ref<string | null>(null)
 const { busy, errors, formError, focusInvalid, reset, run } = useFormSubmit()
 
@@ -55,6 +76,7 @@ async function load(): Promise<void> {
 
     if (publicId.value === id) {
       authorization.value = value
+      void loadTenant(value)
     }
   } catch (cause) {
     error.value = resolveErrorState(cause)
@@ -66,6 +88,7 @@ watch(
   (id) => {
     if (id !== null) {
       authorization.value = null
+      tenantLabel.value = null
       resolutionReason.value = ''
       notice.value = null
       reset()
@@ -96,6 +119,7 @@ const rows = computed(() => {
   return [
     { id: 'action', label: 'dualAuth.columns.action', text: t(`dualAuth.actions.${value.action}`) },
     { id: 'status', label: 'dualAuth.columns.status', text: t(`dualAuth.status.${value.status}`) },
+    { id: 'tenant', label: 'dualAuth.fields.tenant', text: tenantLabel.value },
     { id: 'reason', label: 'tenantDetail.fields.reason', text: value.reason },
     {
       id: 'requested-by',

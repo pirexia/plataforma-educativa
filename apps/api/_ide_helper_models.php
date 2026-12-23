@@ -3121,6 +3121,131 @@ namespace App\Modules\Core\Domain\Models{
 
 namespace App\Modules\Core\Domain\Models{
 /**
+ * REQ-CORE-007, `REQ-COM` `datos.md §1.1`: aviso en la aplicación. Guarda la
+ * clave del tipo y sus parámetros, nunca el texto compuesto (`RN-COM-07`).
+ *
+ * **No es `Auditable`** y no tiene alias en el *morph map* (`ADR-079 §4.1.8`,
+ * `funcional.md §12.8`, excepción de `AR-06` aprobada por el usuario): la traza
+ * es su propio registro. Se purga físicamente por retención
+ * (`PurgeExpiredNotifications`).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $recipient_user_id
+ * @property string $type_code
+ * @property \App\Modules\Core\Domain\NotificationCategory $category
+ * @property \App\Modules\Core\Domain\NotificationPriority $priority
+ * @property array<array-key, mixed> $params
+ * @property string|null $link
+ * @property string|null $origin_key
+ * @property string|null $idempotency_key
+ * @property \Illuminate\Support\Carbon|null $read_at
+ * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Core\Domain\Models\NotificationDelivery> $deliveries
+ * @property-read int|null $deliveries_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereIdempotencyKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereLink($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereOriginKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereParams($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification wherePriority($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereReadAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereRecipientUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereTypeCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperNotification {}
+}
+
+namespace App\Modules\Core\Domain\Models{
+/**
+ * REQ-CORE-007, `REQ-COM` `datos.md §1.2`: traza de la entrega de un aviso por
+ * un canal externo, una por (aviso, canal) (`RN-COM-11`). Nunca guarda la
+ * dirección completa, solo un indicio enmascarado (`ADR-079 §4.9.3`).
+ *
+ * **No es `Auditable`**, por el mismo motivo que `Notification`.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $notification_id
+ * @property \App\Modules\Core\Domain\NotificationChannel $channel
+ * @property \App\Modules\Core\Domain\NotificationDeliveryStatus $status
+ * @property \App\Modules\Core\Domain\NotificationSkipReason|null $skip_reason
+ * @property string|null $failure_reason
+ * @property int $attempts
+ * @property string|null $destination_hint
+ * @property string $opaque_ref
+ * @property string|null $provider_message_id
+ * @property bool $simulated
+ * @property \Illuminate\Support\Carbon|null $queued_at
+ * @property \Illuminate\Support\Carbon|null $sent_at
+ * @property \Illuminate\Support\Carbon|null $delivered_at
+ * @property \Illuminate\Support\Carbon|null $failed_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Modules\Core\Domain\Models\Notification|null $notification
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereAttempts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereChannel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereDeliveredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereDestinationHint($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereFailedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereFailureReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereNotificationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereOpaqueRef($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereProviderMessageId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereQueuedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereSentAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereSimulated($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereSkipReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDelivery withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperNotificationDelivery {}
+}
+
+namespace App\Modules\Core\Domain\Models{
+/**
  * datos.md §A.1. Selective: se redactan como `identifier` los datos
  * fiscales (razón social, NIF, dirección) porque en un centro que sea
  * persona física o sociedad unipersonal son datos personales; las claves

@@ -1296,7 +1296,7 @@ Aserción nueva: **ninguna llamada a `runAsPlatform()` en `app/` pasa un propós
 | `RN-BO-17` | `en_baja` fija `grace_period_ends_at` a 90 días. Vencido el plazo, **no se elimina nada de forma automática**: se marca como candidato y se avisa. Una purga automática por temporizador sobre datos de menores no es aceptable sin decisión humana |
 | `RN-BO-18` | `eliminado` exige capacidad de `superadministrador`, reautenticación, confirmación por nombre exacto y doble autorización aprobada. En 1.6 es borrado lógico y revocación de acceso; **nunca purga física** (`ADR-004` nivel 1) |
 | `RN-BO-19` | En una doble autorización, **quien aprueba no puede ser quien solicita**, y lo garantiza un `CHECK` de base de datos, no el controlador |
-| `RN-BO-20` | La ejecución usa **los parámetros congelados en la solicitud**. Si su huella no coincide con lo aprobado, la operación se rechaza |
+| `RN-BO-20` | La ejecución usa **los parámetros congelados en la solicitud**. Si su huella no coincide con lo aprobado, la operación se rechaza. En `tenant.eliminar` la solicitud lleva además la baja que la motivó (`closing_event`): si el centro se rescata y vuelve a darse de baja, falla (issue #974) |
 | `RN-BO-21` | La clonación copia configuración, roles, concesiones y suscripciones de módulo. **Nunca personas, usuarios, invitaciones ni auditoría** |
 
 #### 7.2.1 Reglas que añade el sub-paso `1.6b`
