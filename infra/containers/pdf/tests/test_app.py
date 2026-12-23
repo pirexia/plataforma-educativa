@@ -10,9 +10,11 @@ import json
 import os
 import shutil
 import socket
+import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from unittest import mock
 
 sys.path.insert(0, os.environ.get('PDF_APP_DIR', '/app'))
@@ -166,6 +168,32 @@ class RenderTest(NoNetwork):
             with self.subTest(name):
                 self.assertCode(call(body(assets={'a.png': spec})), 400, 'invalid_request')
         self.assertIsNone(shutil.which('gs'))
+
+    def test_decoding_limits(self):
+        # #990: un fichero pequeño no puede expandirse sin tope (píxeles por imagen, en total y tamaño del SVG).
+        def huge_png(side):
+            header = struct.pack('>IIBBBBB', side, side, 8, 2, 0, 0, 0)
+            chunk = lambda kind, data: (struct.pack('>I', len(data)) + kind + data
+                                        + struct.pack('>I', zlib.crc32(kind + data)))
+            return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(b'\x00'))
+                    + chunk(b'IEND', b''))
+
+        big_svg = SVG.replace(b'</svg>', b'<rect/>' * 80_000 + b'</svg>')
+        cases = [
+            {'a.png': asset('image/png', huge_png(9000))},
+            {f'{n}.png': asset('image/png', huge_png(3000)) for n in range(3)},
+            {'a.svg': asset('image/svg+xml', big_svg)},
+        ]
+        for assets in cases:
+            self.assertCode(call(body(assets=assets)), 400, 'invalid_request')
+
+    def test_svg_doctype_is_rejected_in_any_encoding(self):
+        # #991: la DTD la detecta el analizador, no una búsqueda de bytes ASCII.
+        doc = ('<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "x">]>'
+               '<svg xmlns="http://www.w3.org/2000/svg">&a;</svg>')
+        for encoding in ('utf-8', 'utf-16', 'utf-16-le'):
+            response = call(body(assets={'a.svg': asset('image/svg+xml', doc.encode(encoding))}))
+            self.assertCode(response, 400, 'invalid_request')
 
     def test_asset_names_cannot_be_paths(self):
         for name in ('../a.png', '/a.png', 'a/b.png', 'http:a.png', '', '.hidden', 'a' * 101):

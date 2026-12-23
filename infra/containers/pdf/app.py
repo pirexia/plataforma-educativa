@@ -19,12 +19,17 @@ import time
 import uuid
 import warnings
 from xml.etree import ElementTree
+from xml.parsers import expat
 
 from PIL import Image
 from weasyprint import CSS, HTML
 from weasyprint.urls import FatalURLFetchingError, URLFetcher, URLFetcherResponse
 
 MAX_BODY = 8 * 1024 * 1024
+# Topes de decodificación (issue #990): un recurso pequeño puede expandirse hasta agotar los 512 MB.
+MAX_IMAGE_PIXELS = 12_000_000
+MAX_TOTAL_PIXELS = 24_000_000
+MAX_SVG_BYTES = 512 * 1024
 LOCALES = frozenset({'es-ES', 'en', 'de', 'fr'})
 # Perfil propio -> variante del motor (ADR-078 §7.2). El nivel «a» exige etiquetado.
 PROFILES = {'accessible': 'pdf/ua-1', 'archival': 'pdf/a-3a'}
@@ -66,7 +71,27 @@ class DeclaredAssetsFetcher(URLFetcher):
         return URLFetcherResponse(url, content, {'Content-Type': content_type})
 
 
+def _forbid_doctype(*_):
+    raise InvalidRequest
+
+
+def _check_svg(content):
+    """Sin DTD (issue #991): lo detecta el propio analizador, sea cual sea la codificación del fichero."""
+    if len(content) > MAX_SVG_BYTES:
+        raise InvalidRequest
+    parser = expat.ParserCreate()
+    parser.StartDoctypeDeclHandler = _forbid_doctype
+    try:
+        parser.Parse(content, True)
+        root = ElementTree.fromstring(content)
+    except (expat.ExpatError, ElementTree.ParseError, ValueError, LookupError):
+        raise InvalidRequest from None
+    if root.tag != '{http://www.w3.org/2000/svg}svg':
+        raise InvalidRequest
+
+
 def _decode_asset(spec):
+    """Devuelve (tipo, contenido, píxeles)."""
     if not isinstance(spec, dict) or set(spec) != {'type', 'content'}:
         raise InvalidRequest
     content_type, encoded = spec['type'], spec['content']
@@ -78,28 +103,25 @@ def _decode_asset(spec):
         raise InvalidRequest from None
 
     # Tipo real y no el declarado: Pillow abriría un EPS etiquetado como PNG.
+    pixels = 0
     if content_type in RASTER:
         magic, pillow_format = RASTER[content_type]
         if not content.startswith(magic):
             raise InvalidRequest
         try:
             with Image.open(io.BytesIO(content), formats=[pillow_format]) as image:
+                pixels = image.width * image.height
+                if pixels > MAX_IMAGE_PIXELS:
+                    raise InvalidRequest
                 image.verify()
         except Exception:
             raise InvalidRequest from None
     elif content_type == SVG_TYPE:
-        if b'<!DOCTYPE' in content or b'<!ENTITY' in content:
-            raise InvalidRequest
-        try:
-            root = ElementTree.fromstring(content)
-        except (ElementTree.ParseError, ValueError, LookupError):
-            raise InvalidRequest from None
-        if root.tag != '{http://www.w3.org/2000/svg}svg':
-            raise InvalidRequest
+        _check_svg(content)
     else:
         raise InvalidRequest
 
-    return content_type, content
+    return content_type, content, pixels
 
 
 def parse_payload(raw):
@@ -122,10 +144,15 @@ def parse_payload(raw):
     if not isinstance(assets, dict):
         raise InvalidRequest
     decoded = {}
+    total_pixels = 0
     for name, spec in assets.items():
         if not ASSET_NAME.fullmatch(name):
             raise InvalidRequest
-        decoded[name] = _decode_asset(spec)
+        content_type, content, pixels = _decode_asset(spec)
+        total_pixels += pixels
+        if total_pixels > MAX_TOTAL_PIXELS:
+            raise InvalidRequest
+        decoded[name] = content_type, content
     payload['assets'] = decoded
 
     return payload

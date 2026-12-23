@@ -483,6 +483,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Construir y cargar para probar
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: infra/containers/pdf
+          file: infra/containers/pdf/Containerfile
+          target: prod
+          platforms: linux/amd64
+          load: true
+          tags: local/plataforma-pdf:ci
+          cache-from: type=gha,scope=pdf
+
+      # ADR-078 §6.2 y REQ-CORE/servicio-pdf.md §7: la imagen se prueba ANTES de publicarla (issue #993).
+      - name: Pruebas del envoltorio (dentro de la imagen)
+        env:
+          IMAGEN: local/plataforma-pdf:ci
+        run: docker run --rm --network none -v "$PWD/infra/containers/pdf/tests:/tests:ro" "$IMAGEN" python -m unittest discover -s /tests
+
+      - name: Prueba HTTP real del servicio levantado
+        env:
+          IMAGEN: local/plataforma-pdf:ci
+          CONTAINER_RUNTIME: docker
+        run: python3 -B infra/containers/pdf/herramientas/probar.py "$IMAGEN"
+
+      # Solo publica lo ya probado; las capas salen de la caché de la construcción anterior.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: build
         with:
@@ -491,11 +515,7 @@ jobs:
           target: prod
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
-          # En PR se carga en el runner con una etiqueta local para escanearla (ADR-090); no se publica.
-          load: ${{ github.event_name == 'pull_request' }}
-          tags: |
-            ${{ steps.meta.outputs.tags }}
-            ${{ github.event_name == 'pull_request' && 'local/plataforma-pdf:ci' || '' }}
+          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=pdf
           cache-to: type=gha,mode=max,scope=pdf
@@ -511,18 +531,6 @@ jobs:
         run: |
           if [ "$EVENTO" = "pull_request" ]; then ref="local/plataforma-pdf:ci"; else ref="$PUBLICADA"; fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
-
-      # ADR-078 §6.2 y REQ-CORE/servicio-pdf.md §7: la imagen se prueba antes de escanearla (también la publicada).
-      - name: Pruebas del envoltorio (dentro de la imagen)
-        env:
-          IMAGEN: ${{ steps.objetivo.outputs.ref }}
-        run: docker run --rm --network none -v "$PWD/infra/containers/pdf/tests:/tests:ro" "$IMAGEN" python -m unittest discover -s /tests
-
-      - name: Prueba HTTP real del servicio levantado
-        env:
-          IMAGEN: ${{ steps.objetivo.outputs.ref }}
-          CONTAINER_RUNTIME: docker
-        run: python3 -B infra/containers/pdf/herramientas/probar.py "$IMAGEN"
 
       # Informe completo (HIGH y CRITICAL, también sin arreglo y linux-libc-dev): no hace fallar.
       - name: Trivy · informe SARIF

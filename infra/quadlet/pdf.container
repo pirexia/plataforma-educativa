@@ -20,7 +20,7 @@ ReadOnly=true
 Tmpfs=/tmp:size=64m
 NoNewPrivileges=true
 DropCapability=ALL
-PodmanArgs=--memory=512m
+PodmanArgs=--memory=512m --memory-swap=512m
 HealthCmd=python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"
 HealthInterval=30s
 HealthTimeout=10s
