@@ -41,7 +41,16 @@ class ResetMfaCommand extends Command
                 ->where('platform_admin_id', $admin->id)
                 ->whereNull('ended_at')
                 ->get()
-                ->each(fn (PlatformAdminSession $session) => $session->close(PlatformAdminSessionEndReason::MfaRestablecido));
+                ->each(function (PlatformAdminSession $session) use ($admin, $recorder): void {
+                    $session->close(PlatformAdminSessionEndReason::MfaRestablecido);
+
+                    // datos.md §2.7: cada revocación deja su `sesion.cerrada`.
+                    $recorder->record(
+                        action: AdminActionLogAction::SesionCerrada,
+                        subjectPublicId: $admin->public_id,
+                        context: ['end_reason' => PlatformAdminSessionEndReason::MfaRestablecido->value],
+                    );
+                });
 
             $recorder->record(action: AdminActionLogAction::AdminMfaRestablecido, subjectPublicId: $admin->public_id, reason: 'restablecido desde consola');
         });

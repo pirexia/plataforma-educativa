@@ -24,11 +24,6 @@ export function listFailedJobs(
   const params = new URLSearchParams()
   const values: Record<string, string | undefined> = { ...filters, ...query.filters }
 
-  // La API compara `failed_at` con un instante: una fecha sola como final dejaría fuera ese mismo día.
-  if (values.failed_at_to !== undefined) {
-    values.failed_at_to = `${values.failed_at_to}T23:59:59`
-  }
-
   for (const [key, value] of Object.entries({
     ...values,
     cursor: query.cursor,

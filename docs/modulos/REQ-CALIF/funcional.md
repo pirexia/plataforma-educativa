@@ -81,7 +81,7 @@ Ninguno es una contradicción irresoluble entre requisitos; cada uno queda con s
 |---------|-----------|------------------|---------------|
 | **`1.16-a`** | Módulo `calif`; interfaces y vetos en `acad`; registro del veto de `calif` en el registro único de `alum` (construido por `1.13`); períodos de evaluación; asignación de escalas; evaluaciones de grupo (apertura); calificaciones con comentario; resolutores `clase`, `grupo` y `unidad_familiar`; auditoría de lectura. Solo API | T1 `acad` (interfaces, vetos) y consumo de `alum` · T2 migraciones, permisos y siembra · T3 servicios y *endpoints* | `OPEN-CALIF-01` a `-06`; `1.13-b` mezclada |
 | **`1.16-b`** | Elementos ponderados y media calculada; cierre, reapertura y publicación con su registro; visibilidad para familias; validación de cierre del curso (`RN-CURSO-30`); historial académico (lectura) | T1 datos y elementos · T2 transiciones (con `tutoredGroupIdsFor` en `acad`, `RN-CALIF-09`), publicación y validación de cierre · T3 historial y concurrencia. **Tramos vigentes: §14.3** | `OPEN-CALIF-07` a `-09` (decididas); `OPEN-CALIF-31` solo para T3 |
-| **`1.16-c`** | Competencias LOMLOE con descriptores | Por dimensionar tras la decisión | `OPEN-CALIF-12` (necesita detalle propio antes de implementar) |
+| **`1.16-c`** | Competencias LOMLOE con descriptores. Detalle en `competencias-1.16-c.md` (PROPUESTA, 2026-12-23) | `1.16-c1` y `-c2`, tres cada una (propuesta) | `OPEN-CALIF-36` a `-39`, `-41`, `-42` y `-45` |
 | **`1.16-d`** | Pantallas de personal (§10) y E2E contra la API real | T1 configuración y evaluaciones · T2 rejilla de calificación · T3 E2E | Detalle de interfaz (§10.2) |
 | **`1.17-a`** | Ajustes del boletín, emisión en cola, plantilla en cuatro idiomas, almacén, descarga auditada, historial de boletines. Sin firma ni aviso | T1 medición del motor con la plantilla (`ADR-078 §5.4`) y datos · T2 trabajos, servicios y *endpoints* · T3 conformidad e idiomas | `ADR-078` aceptada **e implementada**; `OPEN-CALIF-20` a `-24` |
 | **`1.17-b`** | Validación del tutor de grupo (N1), aviso a tutores legales con enlace autenticado, pantallas y E2E | T1 validación · T2 aviso · T3 pantallas y E2E | `ADR-079` y `ADR-082` aceptadas e implementadas; `OPEN-CALIF-26` (`OPEN-CALIF-25` cerrada por `OPEN-079-03`) |
@@ -507,6 +507,8 @@ No se resuelve ninguna aquí. «Decide»: U = usuario, N = negocio, L = legal, T
 | `OPEN-CALIF-09` | Cierre con calificaciones pendientes | **A** se permite con confirmación explícita. **B** se bloquea siempre. **C** se permite sin aviso | **A**: hay alumnos sin nota legítimamente (exenciones, incorporaciones tardías) y ningún requisito lo prohíbe | U · **DECIDIDA: A (usuario, 2026-11-14)** |
 
 ### 12.3 Bloquean `1.16-c`
+
+> Precisión de `OPEN-CALIF-12` = A (usuario, 2026-12-23: plantilla del BOE importable, no obligatoria) y preguntas `OPEN-CALIF-36` a `-45`: `competencias-1.16-c.md`.
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Decide |
 |----|----------|----------|-------------------------|--------|
