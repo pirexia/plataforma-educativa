@@ -23,8 +23,8 @@ use RuntimeException;
 
 /**
  * `REQ-BO-007`, `interfaz.md §5.1`, `OPEN-BO-UI-04` A: semilla de plataforma **solo** para desarrollo y E2E. Sin ella no hay
- * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea superadministradores (uno de ellos dado de alta por otro, `RN-BO-112`), uno de cada rol
- * restante, dos sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
+ * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea superadministradores (uno de ellos dado de alta por otro, `RN-BO-112`), cuentas de cada rol
+ * restante, algunas sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
  * generan en cada ejecución (nada en Git) y se devuelven a quien la llama. Es repetible: restablece las cuentas que ya existan.
  *
  * Nunca en staging ni en producción: `refusalReason()` exige entorno `local`/`testing` y base `plataforma`/`plataforma_test`
@@ -52,6 +52,13 @@ final class E2ePlatformSeed
         'sinFactorStorage' => ['e2e-bo-sinfactor-almacen@example.com', PlatformRole::Superadministrador, false, true],
         // Issue #952: cuenta que un E2E deja bloqueada por fallos de segundo factor; ningún otro spec la usa.
         'bloqueo' => ['e2e-bo-bloqueo@example.com', PlatformRole::Comercial, true, true],
+        // Issues #969, #970 y #972: cuentas que `bo-admin-revocation` suspende, degrada, elimina o restablece; ningún otro spec las usa.
+        'revocaActor' => ['e2e-bo-revoca-actor@example.com', PlatformRole::Superadministrador, true, true],
+        'revocaSoporte' => ['e2e-bo-revoca-soporte@example.com', PlatformRole::Soporte, true, true],
+        'revocaMfa' => ['e2e-bo-revoca-mfa@example.com', PlatformRole::Soporte, true, true],
+        'revocaSuper' => ['e2e-bo-revoca-super@example.com', PlatformRole::Superadministrador, true, true],
+        'revocaBaja' => ['e2e-bo-revoca-baja@example.com', PlatformRole::Superadministrador, true, true],
+        'revocaAlta' => ['e2e-bo-revoca-alta@example.com', PlatformRole::Operaciones, false, true],
     ];
 
     public static function refusalReason(string $environment, string $database): ?string
