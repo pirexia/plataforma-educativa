@@ -19,9 +19,14 @@ return [
         'evaluation_closed' => 'La evaluación está cerrada y no admite cambios en las calificaciones.',
         'has_dependents' => 'No se puede borrar: el período de evaluación tiene evaluaciones de grupo.',
         'scale_not_assigned' => 'La etapa no tiene una escala de calificación asignada.',
-        'scale_in_use' => 'No se puede cambiar ni borrar: ya hay calificaciones puestas con esta escala.',
+        'scale_in_use' => 'No se puede cambiar ni borrar: ya hay calificaciones o valoraciones de competencias puestas con esta escala.',
+        'template_not_available' => 'Esta etapa no tiene plantilla de competencias. Puedes crear el catálogo a mano.',
+        'template_locale_missing' => 'La plantilla no está disponible en el idioma principal del centro (:locale). No se ha importado nada.',
     ],
     'validation' => [
+        'catalog_exists' => 'Ya existe un catálogo de competencias para esta etapa.',
+        'scale_not_qualitative' => 'La escala de un catálogo de competencias debe ser cualitativa.',
+        'code_taken' => 'Ya existe un elemento con este código.',
         'reason_required' => 'Indica el motivo de la reapertura.',
         'reason_invalid' => 'El motivo debe ser texto de entre 1 y 500 caracteres.',
         'subject_not_in_group' => 'El grupo no cursa esta asignatura.',
@@ -52,6 +57,10 @@ return [
         'parent_not_found' => 'No se ha encontrado el elemento indicado.',
         'parent_immutable' => 'Este campo no se puede cambiar.',
         'academic_year_not_allowed' => 'El curso académico no se indica: es el del elemento padre.',
+    ],
+    'templates' => [
+        'notice_regions' => 'Las comunidades autónomas pueden añadir o concretar contenido: revísalo antes de usarlo.',
+        'notice_unofficial' => 'Traducción no oficial.',
     ],
     'errors' => [
         'write_rate_limited' => 'Has hecho demasiados cambios. Vuelve a intentarlo en :minutes minutos.',

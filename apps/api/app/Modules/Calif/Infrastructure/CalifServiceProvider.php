@@ -18,6 +18,8 @@ use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
+use App\Modules\Calif\Infrastructure\CompetencyTemplates\CompetencyTemplateSource;
+use App\Modules\Calif\Infrastructure\CompetencyTemplates\JsonCompetencyTemplateSource;
 use App\Modules\Curso\Domain\AcademicYearClosureRegistry;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -36,6 +38,8 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
     {
         // Memoiza por petición (`ADR-044 §4.7`: nunca entre peticiones; el contenedor olvida lo `scoped()`).
         $this->app->scoped(CalifScopeService::class);
+        // competencias-1.16-c.md §4: las plantillas se leen solo por su interfaz; memoizadas por petición.
+        $this->app->scoped(CompetencyTemplateSource::class, JsonCompetencyTemplateSource::class);
     }
 
     public function boot(): void

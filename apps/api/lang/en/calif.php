@@ -19,9 +19,14 @@ return [
         'evaluation_closed' => 'The assessment is closed and grades cannot be changed.',
         'has_dependents' => 'It cannot be deleted: the assessment period has group assessments.',
         'scale_not_assigned' => 'The stage has no grading scale assigned.',
-        'scale_in_use' => 'It cannot be changed or deleted: grades have already been given with this scale.',
+        'scale_in_use' => 'It cannot be changed or deleted: grades or competency assessments have already been given with this scale.',
+        'template_not_available' => 'This stage has no competency template. You can create the catalogue by hand.',
+        'template_locale_missing' => 'The template is not available in the school’s main language (:locale). Nothing has been imported.',
     ],
     'validation' => [
+        'catalog_exists' => 'There is already a competency catalogue for this stage.',
+        'scale_not_qualitative' => 'The scale of a competency catalogue must be qualitative.',
+        'code_taken' => 'There is already an item with this code.',
         'reason_required' => 'Enter the reason for reopening.',
         'reason_invalid' => 'The reason must be text between 1 and 500 characters.',
         'subject_not_in_group' => 'The group does not take this subject.',
@@ -52,6 +57,10 @@ return [
         'parent_not_found' => 'The referenced item was not found.',
         'parent_immutable' => 'This field cannot be changed.',
         'academic_year_not_allowed' => 'Do not send the academic year: it is taken from the parent item.',
+    ],
+    'templates' => [
+        'notice_regions' => 'Autonomous communities may add or specify content: review it before using it.',
+        'notice_unofficial' => 'Unofficial translation.',
     ],
     'errors' => [
         'write_rate_limited' => 'You have made too many changes. Try again in :minutes minutes.',

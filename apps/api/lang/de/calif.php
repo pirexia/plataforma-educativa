@@ -19,9 +19,14 @@ return [
         'evaluation_closed' => 'Die Beurteilung ist abgeschlossen; die Noten können nicht mehr geändert werden.',
         'has_dependents' => 'Löschen nicht möglich: Der Bewertungszeitraum hat Gruppenbewertungen.',
         'scale_not_assigned' => 'Der Bildungsstufe ist keine Notenskala zugeordnet.',
-        'scale_in_use' => 'Ändern oder Löschen nicht möglich: Mit dieser Skala wurden bereits Noten vergeben.',
+        'scale_in_use' => 'Ändern oder Löschen nicht möglich: Mit dieser Skala wurden bereits Noten oder Kompetenzbewertungen vergeben.',
+        'template_not_available' => 'Für diese Schulstufe gibt es keine Kompetenzvorlage. Sie können den Katalog selbst anlegen.',
+        'template_locale_missing' => 'Die Vorlage ist in der Hauptsprache der Schule (:locale) nicht verfügbar. Es wurde nichts importiert.',
     ],
     'validation' => [
+        'catalog_exists' => 'Für diese Schulstufe gibt es bereits einen Kompetenzkatalog.',
+        'scale_not_qualitative' => 'Die Skala eines Kompetenzkatalogs muss qualitativ sein.',
+        'code_taken' => 'Es gibt bereits ein Element mit diesem Code.',
         'reason_required' => 'Geben Sie den Grund für die Wiedereröffnung an.',
         'reason_invalid' => 'Der Grund muss ein Text mit 1 bis 500 Zeichen sein.',
         'subject_not_in_group' => 'Die Gruppe belegt dieses Fach nicht.',
@@ -52,6 +57,10 @@ return [
         'parent_not_found' => 'Das angegebene Element wurde nicht gefunden.',
         'parent_immutable' => 'Dieses Feld kann nicht geändert werden.',
         'academic_year_not_allowed' => 'Das Schuljahr wird nicht angegeben: Es wird vom übergeordneten Element übernommen.',
+    ],
+    'templates' => [
+        'notice_regions' => 'Die autonomen Gemeinschaften können Inhalte ergänzen oder konkretisieren: Prüfen Sie diese vor der Verwendung.',
+        'notice_unofficial' => 'Nicht amtliche Übersetzung.',
     ],
     'errors' => [
         'write_rate_limited' => 'Sie haben zu viele Änderungen vorgenommen. Versuchen Sie es in :minutes Minuten erneut.',
