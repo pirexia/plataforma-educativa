@@ -90,6 +90,9 @@ return [
         'mfa_enrollment_user' => ['max' => (int) env('AUTH_RATE_LIMIT_MFA_ENROLLMENT_USER_MAX', 10), 'decay' => 3600],
         'mfa_recovery_codes_user' => ['max' => (int) env('AUTH_RATE_LIMIT_MFA_RECOVERY_CODES_USER_MAX', 5), 'decay' => 3600],
         'mfa_resets_admin' => ['max' => (int) env('AUTH_RATE_LIMIT_MFA_RESETS_ADMIN_MAX', 20), 'decay' => 3600],
+        // Issue #117: las tres rutas de `/mfa-exemptions` comparten un cubo por centro y usuario (incluye el listado, por eso
+        // es más holgado que `mfa_resets_admin`).
+        'mfa_exemption_admin' => ['max' => (int) env('AUTH_RATE_LIMIT_MFA_EXEMPTION_ADMIN_MAX', 60), 'decay' => 3600],
         // REQ-AUTH-002 (1.4), operacion.md §E.6. GET/DELETE /auth/identities
         // no llevan bucket propio a propósito (mismo criterio que las
         // sesiones activas de 1.2b y DELETE /auth/mfa-factors de 1.3: el

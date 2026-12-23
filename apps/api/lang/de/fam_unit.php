@@ -99,6 +99,7 @@ return [
     ],
 
     'errors' => [
+        'rate_limited' => 'Sie haben das Anfragelimit für Familien und Erziehungsberechtigte erreicht. Versuchen Sie es in etwa :minutes Minuten erneut.',
         'consent_rate_limited' => 'Sie haben das Limit für Bildentscheidungen oder Einwilligungsberichte erreicht. Versuchen Sie es in etwa :minutes Minuten erneut.',
         'revocation_rate_limited' => 'Das Limit für Entzüge oder Aufhebungen von Entzügen wurde erreicht. Versuche es in etwa :minutes Minuten erneut.',
         'pickup_read_rate_limited' => 'Sie haben das Limit für Abfragen der Abholliste und der Fotos erreicht. Versuchen Sie es in etwa :minutes Minuten erneut.',

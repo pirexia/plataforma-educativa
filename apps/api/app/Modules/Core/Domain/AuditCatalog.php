@@ -2,6 +2,8 @@
 
 namespace App\Modules\Core\Domain;
 
+use App\Support\Audit\AuditTypeRegistry;
+
 /**
  * api.md §14.4 (1.9d, S10, `OPEN-CORE-34` = B): el catálogo declarado en
  * código de los valores filtrables del registro de auditoría. Una sola
@@ -12,19 +14,6 @@ namespace App\Modules\Core\Domain;
  */
 final class AuditCatalog
 {
-    /**
-     * Módulo → alias del morph map (`auditable_type`) que declara. En 1.1
-     * solo existe `core`.
-     *
-     * @var array<string, list<string>>
-     */
-    public const MODULE_ALIASES = [
-        'core' => [
-            'person', 'user', 'role', 'academic_year', 'module_subscription',
-            'tenant_setting', 'user_invitation', 'user_import', 'data_export',
-        ],
-    ];
-
     /** ADR-039 §4.1 (nueve valores, `datos.md` Parte 0.9). */
     public const EVENTS = [
         'created', 'updated', 'deleted', 'restored', 'read', 'exported',
@@ -35,11 +24,21 @@ final class AuditCatalog
     public const ACTOR_TYPES = ['user', 'system', 'console', 'import', 'platform', 'anonymous'];
 
     /**
+     * Módulo → alias del morph map (`auditable_type`) que declara cada módulo en `AuditTypeRegistry` (#490, #318).
+     *
+     * @return array<string, list<string>>
+     */
+    public static function moduleAliases(): array
+    {
+        return app(AuditTypeRegistry::class)->all();
+    }
+
+    /**
      * @return list<string>
      */
     public static function modules(): array
     {
-        return array_keys(self::MODULE_ALIASES);
+        return array_keys(self::moduleAliases());
     }
 
     /**
@@ -49,7 +48,7 @@ final class AuditCatalog
     {
         $types = [];
 
-        foreach (self::MODULE_ALIASES as $module => $aliases) {
+        foreach (self::moduleAliases() as $module => $aliases) {
             foreach ($aliases as $alias) {
                 $types[] = ['alias' => $alias, 'module' => $module];
             }
@@ -67,10 +66,11 @@ final class AuditCatalog
      */
     public static function aliasesOf(array $modules): array
     {
+        $declared = self::moduleAliases();
         $aliases = [];
 
         foreach ($modules as $module) {
-            array_push($aliases, ...(self::MODULE_ALIASES[$module] ?? []));
+            array_push($aliases, ...($declared[$module] ?? []));
         }
 
         return array_values(array_unique($aliases));

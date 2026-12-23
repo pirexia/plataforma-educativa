@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\UserStatus;
 use App\Modules\Core\Application\AdministrationCapacityGuard;
 use App\Modules\Core\Application\CreateUser;
+use App\Modules\Core\Application\ExportRateLimit;
 use App\Modules\Core\Application\SchoolAdministratorGuard;
 use App\Modules\Core\Application\UpdateUser;
 use App\Modules\Core\Domain\Events\UserDeactivated;
@@ -124,13 +125,15 @@ class UsersController extends Controller
      * ruta, y `include_deleted` exige además `usuario.eliminar`, igual que
      * el listado.
      */
-    public function storeExport(StoreUserExportRequest $request, ExportRequestService $exports): JsonResponse
+    public function storeExport(StoreUserExportRequest $request, ExportRequestService $exports, ExportRateLimit $rateLimit): JsonResponse
     {
         $actor = Auth::user();
 
         if (! $actor instanceof User) {
             throw ApiException::unauthenticated();
         }
+
+        $rateLimit->hit('users', $actor);
 
         $filters = Arr::except($request->validated(), ['format']);
 

@@ -16,6 +16,10 @@ return [
         ],
     ],
 
+    'errors' => [
+        'export_rate_limited' => 'Has alcanzado el límite de solicitudes de exportación. Inténtalo de nuevo en unos :minutes minutos.',
+    ],
+
     'validation' => [
         'locale_not_active' => 'El idioma «:locale» no está activo en este centro.',
         'default_locale_not_active' => 'El idioma por defecto debe estar entre los idiomas activos.',

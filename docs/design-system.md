@@ -666,7 +666,7 @@ Además, 1.9b usa casillas nativas (`<input type="checkbox">`) con `accent-prima
 
 - Deja de importar y llamar a `getTenantBranding()` (`RN-DS-22`).
 - Sigue sembrando la cookie CSRF en `onMounted`, exactamente como hoy.
-- Sigue resolviendo el idioma (`resolveTenantLocale`, sin cambios) y llamando a `setLocale(...)`: en `onMounted` si `branding` ya está disponible; si no, en cuanto lo esté (vigilancia que se desactiva tras la primera aplicación). Resultado observable idéntico al actual (`CA-AUTH-063`).
+- Sigue resolviendo el idioma (`resolveTenantLocale`) y lo aplica con `applyLocale(...)`, que no escribe `plataforma.locale` (#674; `setLocale` queda para la elección explícita del selector): en `onMounted` si `branding` ya está disponible; si no, en cuanto lo esté (vigilancia que se desactiva tras la primera aplicación). Resultado observable idéntico al actual (`CA-AUTH-063`).
 - Devuelve la misma forma `{ branding, brandingFailed }`, ahora de solo lectura: `branding` es el de la capa B; `brandingFailed` es `true` cuando `status` es `not-found` o `unavailable`.
 
 ### 13.3 Cambio visible previsto (el único)
@@ -788,7 +788,7 @@ Todos con test Vitest salvo los marcados **[Playwright]**, que necesitan cálcul
 
 - **`CA-DS-044`** [`RUX-004`, `RNF-UX-002`] · **Dado** `RadioGroupItem` montado con `checked`, **entonces** su clase contiene `data-checked:border-primary-on-background`; **dado** `Button` con `variant="link"`, contiene `text-primary-on-background`; **dado** `Button` y `Badge` con la variante por defecto, contienen `border-primary-on-background` y ninguna `bg-primary/`.
 - **`CA-DS-045`** [`RUX-BRAND-002`, `RUX-BRAND-004`] · **Dado** el contexto de la capa B con un *branding* simulado, **cuando** se monta `PublicAuthShell`, **entonces** pinta nombre, logo y fondo del contexto, su tarjeta **no** tiene `--primary` ni `--primary-foreground` en `style`, y el componente no declara la *prop* `branding`.
-- **`CA-DS-046`** [`CA-AUTH-063`] · **Dado** `usePublicAuthScreen` con el contexto en `loading`, **cuando** el contexto pasa a `ready` con `default_locale = 'fr'`, `active_locales = ['es-ES','fr']` y `navigator.languages = ['de-DE']`, **entonces** `setLocale('fr')` se llama una vez; **y** `getTenantBranding` no se llama desde el *composable*; **y** con `status = 'not-found'` o `'unavailable'`, `brandingFailed` es `true`.
+- **`CA-DS-046`** [`CA-AUTH-063`] · **Dado** `usePublicAuthScreen` con el contexto en `loading`, **cuando** el contexto pasa a `ready` con `default_locale = 'fr'`, `active_locales = ['es-ES','fr']` y `navigator.languages = ['de-DE']`, **entonces** `applyLocale('fr')` se llama una vez; **y** `getTenantBranding` no se llama desde el *composable*; **y** con `status = 'not-found'` o `'unavailable'`, `brandingFailed` es `true`.
 - **`CA-DS-047`** · **Dado** la suite completa de `apps/web`, **cuando** se ejecuta tras la migración, **entonces** todos los tests preexistentes de `REQ-AUTH` pasan (con la única reescritura permitida de §13.3).
 
 ### Traducción y configuración

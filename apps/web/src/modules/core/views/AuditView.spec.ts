@@ -221,7 +221,7 @@ describe('CA-CORE-242 (RN-CORE-76, ADR-038 §4.4): modo cursor', () => {
           actor: null,
           actor_type: 'console',
           event: 'login',
-          auditable_type: 'user_session',
+          auditable_type: 'alias_sin_catalogo',
         }),
         log('L3', { event: 'nuevo_evento' }),
       ]),
@@ -234,7 +234,7 @@ describe('CA-CORE-242 (RN-CORE-76, ADR-038 §4.4): modo cursor', () => {
     expect(text).toContain('Consola')
     expect(text).toContain('Inicio de sesión')
     // ADR-038 §7.3: alias sin catálogo y evento nuevo muestran su código.
-    expect(text).toContain('user_session')
+    expect(text).toContain('alias_sin_catalogo')
     expect(text).toContain('nuevo_evento')
     expect(text).not.toContain('203.0.113.7')
     expect(text).not.toContain('req-1')

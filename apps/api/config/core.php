@@ -33,6 +33,8 @@ return [
     | Exportación del registro de auditoría
     |--------------------------------------------------------------------------
     */
+    // Issue #296: peticiones de exportación por centro y usuario, un cubo por exportación (usuarios, auditoría).
+    'export_rate_limit' => ['attempts' => 10, 'decay_seconds' => 3600],
     'export_max_rows' => (int) env('CORE_EXPORT_MAX_ROWS', 500000),
     'export_retention_days' => (int) env('CORE_EXPORT_RETENTION_DAYS', 7),
 

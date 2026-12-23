@@ -24,6 +24,7 @@ use App\Modules\FamUnit\Domain\Models\TermsAcceptance;
 use App\Modules\FamUnit\Domain\Models\TermsVersion;
 use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Modules\FamUnit\Infrastructure\Console\PurgeOrphanPickupPhotosCommand;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use App\Support\Sessions\SessionWallRegistry;
@@ -78,7 +79,7 @@ class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRe
         }
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN.
-        Relation::enforceMorphMap([
+        $morphMap = [
             'family_unit' => FamilyUnit::class,
             'guardian' => Guardian::class,
             'family_unit_student' => FamilyUnitStudent::class,
@@ -92,7 +93,9 @@ class FamUnitServiceProvider extends ServiceProvider implements DeclaresModuleRe
             // 1.14c (REQ-PRL/datos.md §8.10.1, §8.10.2).
             'autonomous_exit_authorization' => AutonomousExitAuthorization::class,
             'autonomous_exit_age_rule' => AutonomousExitAgeRule::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('fam_unit', array_keys($morphMap));
 
         // permisos.md §3.1 (`ADR-044 §3.4`): `unidad_familiar` sobre los recursos propios del módulo.
         $registry = $this->app->make(ScopeResolverRegistry::class);

@@ -416,6 +416,7 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '../components.yaml#/components/schemas/Problem' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
 
   /api/v1/users/{publicId}:
     parameters:
@@ -1438,6 +1439,7 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '../components.yaml#/components/schemas/Problem' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
 
   /api/v1/data-exports/{publicId}:
     parameters:

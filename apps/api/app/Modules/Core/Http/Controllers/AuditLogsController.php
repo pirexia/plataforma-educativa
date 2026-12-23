@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Models\User;
+use App\Modules\Core\Application\ExportRateLimit;
 use App\Modules\Core\Domain\AuditCatalog;
 use App\Modules\Core\Domain\AuditQuery;
 use App\Modules\Core\Domain\ExportRequestService;
@@ -70,8 +71,10 @@ class AuditLogsController extends Controller
      * issue #267) más `format`; sin `cursor`, `limit` ni `q`. En 1.1 solo
      * `csv` (`pdf` diferido a 1.17).
      */
-    public function storeExport(Request $request, ExportRequestService $exports): JsonResponse
+    public function storeExport(Request $request, ExportRequestService $exports, ExportRateLimit $rateLimit): JsonResponse
     {
+        $rateLimit->hit('audit_logs', $this->actor($request));
+
         // 1.9d, S7: `actor_type` y `module` admiten varios valores (array en
         // el cuerpo, paridad con `GET`, ADR-054 §8.2). Un valor escalar —la
         // forma anterior— sigue aceptándose y equivale a una lista de uno

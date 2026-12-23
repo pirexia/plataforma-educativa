@@ -260,11 +260,13 @@ describe('CA-CORE-294 (RN-CORE-84, RN-CORE-64, REQ-AUTH-005, WCAG 2.4.6): migrac
     )
   })
 
-  it('un 401 en la carga navega a login', async () => {
+  it('CA-CORE-092, #334: un 401 en la carga no navega desde la vista; la única vía es apiFetch', async () => {
     listSessions.mockRejectedValue(new ApiError('unauthenticated', 401, null))
     await mountView()
 
-    expect(router.currentRoute.value.name).toBe('login')
+    // La redirección (con `redirect`) la hace `apiFetch`, simulado aquí con el módulo `api` (`client.spec.ts`).
+    expect(listSessions).toHaveBeenCalled()
+    expect(router.currentRoute.value.name).toBe('sessions')
   })
 
   it('un 503 en la carga pinta el estado de error del componente con «Reintentar»', async () => {

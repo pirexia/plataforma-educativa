@@ -5,6 +5,7 @@ namespace App\Modules\Prl\Infrastructure;
 use App\Modules\Prl\Application\PrlRefs;
 use App\Modules\Prl\Domain\Models\PickupAlert;
 use App\Modules\Prl\Domain\Models\StudentMovement;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -34,10 +35,12 @@ class PrlServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $this->loadMigrationsFrom(app_path('Modules/Prl/Database/migrations'));
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN. ADR-068 §6 `L10`: alias estables.
-        Relation::enforceMorphMap([
+        $morphMap = [
             'student_movement' => StudentMovement::class,
             'pickup_alert' => PickupAlert::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('prl', array_keys($morphMap));
     }
 
     public function moduleDescriptor(): array

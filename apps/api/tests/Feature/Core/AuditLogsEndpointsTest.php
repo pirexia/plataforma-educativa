@@ -367,7 +367,7 @@ test('ADR-054 §8.2 (#267): el CSV contiene solo las filas del filtro, por cada 
     $rows = array_slice(parseAuditCsv(exportAuditCsv($tenant, $admin, ['module' => 'core'])), 1);
     expect($rows)->not->toBeEmpty()
         ->and(array_diff(array_unique(array_column($rows, 3)), [
-            'person', 'user', 'role', 'academic_year', 'module_subscription',
+            'person', 'user', 'role', 'module_subscription', 'permission_role',
             'tenant_setting', 'user_invitation', 'user_import', 'data_export',
         ]))->toBe([]);
 });

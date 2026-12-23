@@ -11,6 +11,7 @@ use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Asistencia\Domain\Models\AttendanceSetting;
 use App\Modules\Asistencia\Http\AttendanceJustificationIdempotencyReplayer;
 use App\Modules\Asistencia\Http\AttendanceRollIdempotencyReplayer;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -40,12 +41,14 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
         $this->loadMigrationsFrom(app_path('Modules/Asistencia/Database/migrations'));
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN (asistencia.md §5.6).
-        Relation::enforceMorphMap([
+        $morphMap = [
             'attendance_roll' => AttendanceRoll::class,
             'attendance_mark' => AttendanceMark::class,
             'attendance_setting' => AttendanceSetting::class,
             'attendance_alert' => AttendanceAlert::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('asistencia', array_keys($morphMap));
 
         // asistencia.md §7.2 (`ADR-063 §5.2`): los resolutores los registra el módulo dueño del recurso.
         $resolvers = $this->app->make(ScopeResolverRegistry::class);
