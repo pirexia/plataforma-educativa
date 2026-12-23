@@ -9,10 +9,14 @@
  *   create-period <levelPublicId> <academicPeriodPublicId>
  *   delete-academic-period <academicPeriodPublicId>
  *   put-grades <groupEvaluationPublicId> <subjectPublicId> <value> <enrollmentPublicId…>
+ *   annul-enrollment <enrollmentPublicId>
+ *   remove-subjects <groupPublicId>
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\AcademicPeriodService;
+use App\Modules\Acad\Application\GroupSubjectsService;
+use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
 use App\Support\Api\ApiException;
@@ -56,6 +60,8 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
                 'position' => null,
             ], $actor),
             'delete-academic-period' => app(AcademicPeriodService::class)->delete($args[0], $actor),
+            'annul-enrollment' => app(EnrollmentService::class)->annul($actor, $args[0]),
+            'remove-subjects' => app(GroupSubjectsService::class)->replace($args[0], [], $actor),
             'put-grades' => (static function () use ($args, $actor): void {
                 $decision = app(PermissionResolver::class)->decide($actor, 'calificacion.actualizar');
                 $service = app(GradeService::class);
