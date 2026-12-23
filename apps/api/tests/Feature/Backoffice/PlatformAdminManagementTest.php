@@ -1,7 +1,9 @@
 <?php
 
+use App\Modules\Backoffice\Application\PlatformAdminManagementService;
 use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaFactor;
+use App\Support\Api\ApiException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
@@ -148,4 +150,19 @@ test('CA-BO-012: un superadministrador restablece el MFA de otro administrador, 
     $response->assertNoContent();
     expect(PlatformAdminMfaFactor::query()->where('platform_admin_id', $victim->id)->exists())->toBeFalse();
     expect(AdminActionLog::query()->where('action', 'admin.mfa_restablecido')->where('subject_public_id', $victim->public_id)->exists())->toBeTrue();
+});
+
+// CA-BOUI-043, RN-BO-11: no se alcanza por HTTP (quien actúa es siempre superadministrador y cuenta como el que queda), así que
+// se comprueba sobre el servicio con un actor que no lo es.
+test('REQ-BO-007, RN-BO-11: no se puede dejar la plataforma sin superadministrador activo', function (): void {
+    [$only] = boCreateEnrolledAdmin();
+    [$actor] = boCreateEnrolledAdmin('operaciones');
+
+    try {
+        app(PlatformAdminManagementService::class)->delete($actor, $only, 'prueba');
+        $this->fail('Se esperaba el 409 de último superadministrador.');
+    } catch (ApiException $e) {
+        expect($e->detailKey)->toBe('bo.admin.last_superadministrator');
+    }
+    expect($only->fresh()->deleted_at)->toBeNull();
 });
