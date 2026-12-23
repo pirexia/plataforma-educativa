@@ -164,6 +164,7 @@ Solo SPA (pantallas de personal de `funcional.md §10`): ninguna migración, var
 | `fam_unit.pickup.photo.max_input_pixels` | 12 000 000 (4000 × 3000) | Píxeles máximos de **entrada**, comprobados antes de decodificar (`ADR-068 §5.3`); acota la memoria de `gd` (`funcional.md §22` D-57) |
 | `fam_unit.pickup.photo.signed_url_ttl_minutes` | 5 | `RN-FAM-UNIT-83` |
 | `fam_unit.pickup.photo.orphan_grace_days` | 30 (`OPEN-FAM-UNIT-37`) | §8.8 de `datos.md` |
+| `fam_unit.rate_limit` | 240 por minuto, por centro y usuario, común a todas las rutas del módulo | Issue #470 |
 | `fam_unit.pickup.read_rate_limit` | 300 por hora, por centro y usuario (`attempts` y `decay_seconds`) | `RN-FAM-UNIT-93` |
 | `fam_unit.pickup.person_rate_limit.lookup` / `.register` | 60 por hora cada uno, por centro y usuario | Búsqueda por documento y alta de personas (`funcional.md §22` D-66) |
 

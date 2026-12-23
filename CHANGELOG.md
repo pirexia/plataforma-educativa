@@ -13,6 +13,24 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 - `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
 - Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
 
+## 2026-12-22 · `fix(api)`: límites de frecuencia, filtro de auditoría y pendientes de REQ-AUTH (#158, #89, #490, #318, #117, #296, #470)
+
+- La guarda SSRF en cada redirección tiene test (`CA-AUTH-320`, `CA-AUTH-263`); el transporte de `SsrfSafeFetcher` es sustituible solo para probarlo (#158).
+- `plataforma.env.example` documenta las variables `AUTH_*` de sesión y dispositivos (#89).
+- `GET /audit-logs?module=` y sus facetas cubren todos los módulos: cada uno declara sus alias. `academic_year` pasa de `core` a `curso` y `permission_role` entra en `core` (#490, #318).
+- Límites nuevos con `429` y `Retry-After`: `/mfa-exemptions` 60 por hora (#117); exportación de usuarios y de auditoría 10 por hora cada una (#296); rutas de `fam_unit` 240 por minuto (#470). Todos por centro y usuario.
+
+---
+
+## 2026-12-22 · `fix(web)`: idioma, almacenamiento bloqueado, descargas y `401` (#674, #676, #619, #334)
+
+- Con `localStorage` bloqueado, `resolveInitialLocale` ya no lanza al arrancar (#676).
+- La descarga de una exportación solo se ofrece por `https:`; `http:` únicamente si la propia SPA se sirve por `http` (#619).
+- `SessionsView` y `AdminSsoView` dejan de navegar por su cuenta ante un `401` de carga: la redirección a `/entrar` la hace solo `apiFetch` (#334).
+- #674 (la resolución automática de idioma no se guarda como elección) ya estaba corregido desde `1.15a-a`; se añade su E2E real (`core-public-locale-real.spec.ts`, suite `core`, 24 a 26 tests), que cubre también #676.
+
+---
+
 ## 2026-12-22 · `chore(claude)`: `espera-ci`, `test-writer` y contexto sin duplicar (#942, #939)
 
 - `espera-ci`: la rama remota solo se borra con la mezcla confirmada; si falla, el PR sigue abierto y el guion termina con error.

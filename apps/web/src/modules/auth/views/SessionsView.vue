@@ -137,23 +137,15 @@ const columns: DataTableColumn<UserSessionSummary>[] = [
 
 /**
  * `GET /auth/sessions` con `page` y `per_page` del componente. Un `401` navega
- * a `login` (paridad) y relanza el error; los demás errores de carga los trata
- * el componente (`RN-CORE-95`).
+ * a `/entrar` desde `apiFetch` (`CA-CORE-092`, #334); los demás errores de carga
+ * los trata el componente (`RN-CORE-95`).
  */
 const fetchSessions: DataTableFetcher<UserSessionSummary> = async (query) => {
-  try {
-    const result = await listSessions({ page: query.page, per_page: query.per_page })
+  const result = await listSessions({ page: query.page, per_page: query.per_page })
 
-    totalSessions.value = result.meta.total
+  totalSessions.value = result.meta.total
 
-    return result
-  } catch (err) {
-    if (apiErrorStatus(err) === 401) {
-      await router.push({ name: 'login' })
-    }
-
-    throw err
-  }
+  return result
 }
 
 async function revoke(session: UserSessionSummary): Promise<void> {

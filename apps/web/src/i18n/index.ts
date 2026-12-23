@@ -76,9 +76,9 @@ function isSupportedLocale(value: string | null | undefined): value is Supported
  * defecto en vez de romper el arranque de la SPA.
  */
 export function resolveInitialLocale(): SupportedLocale {
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = getStoredLocale()
 
-  if (isSupportedLocale(stored)) {
+  if (stored) {
     return stored
   }
 

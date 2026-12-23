@@ -36,6 +36,7 @@ use App\Modules\Core\Infrastructure\Console\GrantStructurePermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\ProvisionTenantDefaultsCommand;
 use App\Modules\Core\Infrastructure\Console\PurgeCoreMaintenanceCommand;
 use App\Modules\Core\Infrastructure\Console\QueueHealthCommand;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\FeatureFlags\FeatureFlagCatalogInvalidator;
 use App\Support\FeatureFlags\FeatureFlagEvaluator;
@@ -107,7 +108,7 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
 
         // merge=true (por defecto): se suma al morph map de AppServiceProvider,
         // no lo sustituye — cada módulo registra el suyo (INV-007).
-        Relation::enforceMorphMap([
+        $morphMap = [
             'tenant_setting' => TenantSetting::class,
             'user_invitation' => UserInvitation::class,
             'user_import' => UserImport::class,
@@ -116,7 +117,9 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
             // a Auditable — sin alias estable, AuditRecorder lanzaría
             // RuntimeException en la primera concesión.
             'permission_role' => PermissionRole::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        $this->app->make(AuditTypeRegistry::class)->register('core', array_keys($morphMap));
 
         // REQ-PERM/funcional.md §6, ADR-044 §8 (1.5): el único resolutor
         // real de este paso, registrado desde el módulo propietario de

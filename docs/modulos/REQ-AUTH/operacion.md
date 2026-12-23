@@ -545,6 +545,7 @@ Es, otra vez, la defensa activa de la superficie que este paso abre. Amplía §6
 | `POST /auth/mfa-enrollments` | 10 / hora | `(tenant_id, user_id)` |
 | `POST /auth/mfa-recovery-codes` | 5 / hora | `(tenant_id, user_id)` |
 | `POST /mfa-resets` | 20 / hora | `(tenant_id, user_id del administrador)` |
+| `POST`, `GET` y `DELETE /mfa-exemptions` (cubo común, `mfa_exemption_admin`; issue #117) | 60 / hora (`AUTH_RATE_LIMIT_MFA_EXEMPTION_ADMIN_MAX`) | `(tenant_id, user_id del administrador)` |
 
 - **Toda clave incluye el `tenant_id`** (`ADR-033 §9`). Sin cambios respecto de §6.
 - **El límite de verificación se lleva por sesión y no por correo**, a diferencia del de login. El correo no está disponible en el paso 2 sin ir a buscarlo, y la sesión es la clave natural: **es lo que identifica el desafío** (`RN-AUTH-53`).
@@ -813,7 +814,7 @@ Reglas comunes, que `§C.5` ya fijó y este paso convierte en verificables:
 | `POST /auth/mfa-challenges` | **3 / 10 min** por `(tenant_id, session_id)` | El **envío de correos**, no solo el cambio de método. Junto con `AUTH_MFA_MAX_DELIVERIES` (3 por desafío) son **dos topes distintos**: el de tasa se olvida a los diez minutos; el del desafío **muere con él** |
 | `POST /auth/mfa-enrollments` | 10 / hora por `(tenant_id, user_id)` | El envío de correos de alta, ahora que abrir un alta encola un correo. Es lo que sustituye a un endpoint de reenvío que no existe (`funcional.md §D.4.1`) |
 
-**Los tres endpoints nuevos de excepciones no llevan límite propio**, y hay que decir por qué para que no se lea como un olvido: son operaciones de administración autenticadas, con permiso, que solo tiene `administrador_centro`, y **ninguna encola correo ni entrega nada**. `POST /mfa-resets` sí lo lleva (20/hora) porque revoca todas las sesiones de alguien; conceder una excepción no tiene efecto amplificable. Si en algún momento se le añade notificación (`funcional.md §D.4.10`), **habrá que reconsiderarlo en el mismo cambio**.
+**Actualizado (issue #117): los tres comparten hoy el cubo `mfa_exemption_admin`** (tabla de límites de arriba). El texto siguiente es la decisión original de `1.3b`: **los tres endpoints nuevos de excepciones no llevaban límite propio**, y hay que decir por qué para que no se lea como un olvido: son operaciones de administración autenticadas, con permiso, que solo tiene `administrador_centro`, y **ninguna encola correo ni entrega nada**. `POST /mfa-resets` sí lo lleva (20/hora) porque revoca todas las sesiones de alguien; conceder una excepción no tiene efecto amplificable. Si en algún momento se le añade notificación (`funcional.md §D.4.10`), **habrá que reconsiderarlo en el mismo cambio**.
 
 **El punto ciego de `§C.6` empeora otra vez**: un centro entero detrás de una IP de salida, con MFA por correo, son N logins **más** N verificaciones **más** los reenvíos de quien no vea llegar el correo. **Sigue pendiente de medir con `REQ-SEED` (1.15b)** antes de fijar el número definitivo del límite por IP; nada de este paso cambia esa recomendación, solo la hace más urgente.
 

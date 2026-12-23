@@ -220,7 +220,7 @@ El texto genérico no nombra módulos (calificaciones, horarios…): un centro p
 
 **`RN-UI-14`** · Lista de los **idiomas activos del centro** (`active_locales` de la capa B); si solo hay uno, no se pinta. Cada opción muestra el código y tiene como nombre accesible el nombre del idioma en ese idioma, con su atributo `lang`; la activa lleva `aria-current`. Navegación con nombre accesible traducido. Si ya existe un selector en el *shell* de 1.8, se reutiliza su lógica; no se duplica (§17, sin verificar).
 
-**`RN-UI-15`** · Precedencia del idioma en pantallas públicas **(amplía `CA-AUTH-063`; `OPEN-UI-12`)**: elección explícita guardada (`plataforma.locale`), **si está entre los idiomas activos del centro** → idiomas del navegador ∩ activos → `default_locale`. Hoy `usePublicAuthScreen` vuelve a calcular el idioma en cada montaje y pisaría la elección al pasar de `/entrar` a `/recuperar`. Sin elección explícita, el resultado es idéntico al actual.
+**`RN-UI-15`** · Precedencia del idioma en pantallas públicas **(amplía `CA-AUTH-063`; `OPEN-UI-12`)**: elección explícita guardada (`plataforma.locale`), **si está entre los idiomas activos del centro** → idiomas del navegador ∩ activos → `default_locale`. Hoy `usePublicAuthScreen` vuelve a calcular el idioma en cada montaje y pisaría la elección al pasar de `/entrar` a `/recuperar`. Sin elección explícita, el resultado es idéntico al actual. Solo la elección del selector escribe `plataforma.locale` (`setLocale`); la resolución automática aplica el idioma sin guardarlo (`applyLocale`, #674). Con el almacenamiento bloqueado, la lectura no lanza y rige la precedencia sin elección (#676).
 
 ### 5.8 Accesibilidad (WCAG 2.2 AA, `RNF-UX-002`, `RUX-004`)
 

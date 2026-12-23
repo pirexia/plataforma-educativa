@@ -12,6 +12,7 @@ use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -35,12 +36,15 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         $this->loadMigrationsFrom(app_path('Modules/Calif/Database/migrations'));
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN (datos.md §4).
-        Relation::enforceMorphMap([
+        $morphMap = [
             'evaluation_period' => EvaluationPeriod::class,
             'grading_scale_assignment' => GradingScaleAssignment::class,
             'group_evaluation' => GroupEvaluation::class,
             'grade' => Grade::class,
-        ]);
+        ];
+        Relation::enforceMorphMap($morphMap);
+        // #490: alias de auditoría que declara el módulo.
+        $this->app->make(AuditTypeRegistry::class)->register('calif', array_keys($morphMap));
 
         // permisos.md §3.1 (`ADR-063 §5.2`): los resolutores los registra el módulo dueño del recurso.
         $resolvers = $this->app->make(ScopeResolverRegistry::class);

@@ -262,11 +262,14 @@ describe('AdminSsoView', () => {
     ).toBe(true)
   })
 
-  it('funcional.md §F.9: un 401 al cargar el catálogo redirige a /entrar en vez de mostrar un error genérico', async () => {
+  it('funcional.md §F.9, CA-CORE-092, #334: un 401 al cargar el catálogo no navega desde la vista; la única vía es apiFetch', async () => {
     getIdentityProvidersCatalog.mockRejectedValue(new ApiError('unauthenticated', 401, null))
     const { router } = await mountView()
 
-    expect(router.currentRoute.value.name).toBe('login')
+    // La redirección a /entrar la hace `apiFetch`, simulado aquí con el módulo `api` (`client.spec.ts`).
+    expect(getIdentityProvidersCatalog).toHaveBeenCalled()
+    expect(router.currentRoute.value.name).toBe('sso-administration')
+    expect(document.body.querySelector('[role="alert"]')).toBeNull()
   })
 })
 

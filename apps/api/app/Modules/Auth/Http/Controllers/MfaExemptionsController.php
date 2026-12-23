@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Http\Controllers;
 
 use App\Models\User;
 use App\Modules\Auth\Application\MfaExemptionService;
+use App\Modules\Auth\Application\RateLimitGuard;
 use App\Modules\Auth\Domain\Models\UserMfaExemption;
 use App\Modules\Auth\Http\Requests\IndexMfaExemptionsRequest;
 use App\Modules\Auth\Http\Requests\StoreMfaExemptionRequest;
@@ -28,11 +29,13 @@ class MfaExemptionsController extends Controller
 {
     public function __construct(
         private readonly MfaExemptionService $service,
+        private readonly RateLimitGuard $rateLimits,
     ) {}
 
     public function store(StoreMfaExemptionRequest $request): JsonResponse
     {
         $actor = $this->currentUser();
+        $this->limit($actor);
 
         // RN-AUTH-07: el sujeto se resuelve dentro del tenant activo —
         // TenantModel ya acota la consulta (RLS + predicado explícito).
@@ -59,6 +62,8 @@ class MfaExemptionsController extends Controller
 
     public function index(IndexMfaExemptionsRequest $request): JsonResponse
     {
+        $this->limit($this->currentUser());
+
         $query = UserMfaExemption::query()->with(['user.person', 'grantedByUser.person', 'revokedByUser.person']);
 
         if ($request->filled('user')) {
@@ -87,6 +92,7 @@ class MfaExemptionsController extends Controller
     public function destroy(string $publicId): Response
     {
         $actor = $this->currentUser();
+        $this->limit($actor);
 
         $exemption = UserMfaExemption::query()
             ->where('public_id', $publicId)
@@ -100,6 +106,14 @@ class MfaExemptionsController extends Controller
         $this->service->revoke($actor, $exemption);
 
         return response()->noContent();
+    }
+
+    /**
+     * Issue #117: un solo cubo para las tres rutas, por centro y usuario.
+     */
+    private function limit(User $actor): void
+    {
+        $this->rateLimits->hit('mfa_exemption_admin', (string) $actor->id);
     }
 
     private function currentUser(): User

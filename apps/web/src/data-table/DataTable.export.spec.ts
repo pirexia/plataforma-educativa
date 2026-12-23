@@ -567,3 +567,42 @@ describe('CA-CORE-190 (issue #275): esquema de la URL de descarga', () => {
     },
   )
 })
+
+describe('CA-CORE-190 (#619): descarga por http solo si la propia SPA se sirve por http', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function exportWith(pageOrigin: string, url: string): Promise<VueWrapper> {
+    vi.useFakeTimers()
+    vi.stubGlobal('location', new URL(pageOrigin))
+    const wrapper = mountTable({
+      canExport: true,
+      request: vi.fn().mockResolvedValue({ public_id: 'exp-1' }),
+      status: vi
+        .fn()
+        .mockResolvedValue(status({ status: 'completada', download_url: url, expires_at: null })),
+    })
+    await flushPromises()
+    await click(button('Exportar'))
+    await vi.advanceTimersByTimeAsync(EXPORT_POLL_INITIAL_MS)
+    await flushPromises()
+
+    return wrapper
+  }
+
+  const insecure = 'http://files.example.com/export.csv'
+
+  it('SPA en https: una download_url http no llega a un href', async () => {
+    const wrapper = await exportWith('https://centro.example.com/', insecure)
+
+    expect(wrapper.find(`a[href="${insecure}"]`).exists()).toBe(false)
+    expect(wrapper.html()).not.toContain(insecure)
+  })
+
+  it('SPA en http (desarrollo): la download_url http se ofrece', async () => {
+    const wrapper = await exportWith('http://centro.example.com/', insecure)
+
+    expect(wrapper.find(`a[href="${insecure}"]`).exists()).toBe(true)
+  })
+})

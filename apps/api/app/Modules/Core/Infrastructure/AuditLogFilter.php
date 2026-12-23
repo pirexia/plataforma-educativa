@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  * Claves: `occurred_at_from`, `occurred_at_to` (ADR-038 §5.2, issue #266),
  * `actor_id`, `actor_type` (lista), `event` (lista), `auditable_type` (lista),
  * `auditable_id`, `module` (lista, 1.9d S7). `module` se resuelve a los alias
- * del morph map que esos módulos declaran (`AuditCatalog`) — en 1.1 solo
- * existe `core`.
+ * del morph map que esos módulos declaran (`AuditCatalog`), que agrega
+ * los que cada módulo declara al arrancar (`AuditTypeRegistry`).
  */
 final class AuditLogFilter
 {

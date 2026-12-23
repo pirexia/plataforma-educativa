@@ -36,7 +36,10 @@ export type ExportFlowState =
   /** Error inesperado al consultar el estado. */
   | { phase: 'statusError' }
 
-/** Solo http(s): Vue no filtra el esquema de `href` (issue #275, CA-CORE-190). */
+/**
+ * Solo https: Vue no filtra el esquema de `href` (issue #275, CA-CORE-190) y un fichero con datos personales no debe
+ * viajar sin cifrar (#619). `http:` solo se admite si la propia SPA se sirve por http (desarrollo).
+ */
 function isSafeDownloadUrl(url: string | null | undefined): url is string {
   if (!url) {
     return false
@@ -45,7 +48,7 @@ function isSafeDownloadUrl(url: string | null | undefined): url is string {
   try {
     const { protocol } = new URL(url, window.location.origin)
 
-    return protocol === 'https:' || protocol === 'http:'
+    return protocol === 'https:' || (protocol === 'http:' && window.location.protocol === 'http:')
   } catch {
     return false
   }

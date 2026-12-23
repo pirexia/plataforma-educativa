@@ -13,6 +13,10 @@ return [
         ],
     ],
 
+    'errors' => [
+        'export_rate_limited' => 'Vous avez atteint la limite de demandes d’exportation. Réessayez dans environ :minutes minutes.',
+    ],
+
     'validation' => [
         'locale_not_active' => 'La langue « :locale » n\'est pas active pour cet établissement.',
         'default_locale_not_active' => 'La langue par défaut doit faire partie des langues actives.',

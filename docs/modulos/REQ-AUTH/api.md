@@ -1214,6 +1214,8 @@ Implementan `§C.4.11`, que 1.3 dejó escrito y explícitamente sin entregar (`�
 
 Concede una excepción temporal nominal.
 
+Las tres rutas de `/mfa-exemptions` comparten un límite de 60 peticiones por hora por centro y usuario: al agotarse responden `429 too-many-requests` con `Retry-After` (issue #117).
+
 - **Permiso**: `exencion_mfa.crear`
 - **Cabeceras**: `X-XSRF-TOKEN` obligatoria (`RN-AUTH-29`)
 - **Cuerpo**:
