@@ -118,7 +118,7 @@ Actualización parcial. Se aceptan los grupos `regional`, `fiscal` y `branding` 
 - **Permiso**: `configuracion` · `actualizar` · `todos`
 - **Validación** (`RSEC-OWASP-012`, `RN-CORE-18`): tipo real por contenido; `logo` acepta `image/svg+xml`, `image/png`, `image/webp` (≤ 1 MB); `favicon` acepta `image/png`, `image/x-icon`, `image/svg+xml` (≤ 256 KB); `login-background` acepta `image/jpeg`, `image/png`, `image/webp` (≤ 3 MB, SVG **no** admitido). SVG saneado antes de almacenar.
 - **Respuesta 200**: `{ "kind": "logo", "url": "https://.../signed?..." }`
-- **Errores**: 401, 403, 404 (`kind` fuera de `{logo, favicon, login-background}`), 413 (excede tamaño), 415 (tipo no admitido), 422 (tipo real distinto del declarado o SVG irreparable)
+- **Errores**: 401, 403, 404 (`kind` fuera de `{logo, favicon, login-background}`), 413 (excede tamaño), 415 (tipo no admitido), 422 (tipo real distinto del declarado o SVG irreparable), 503 (el almacenamiento no ha guardado el fichero; no cambia el ajuste)
 
 ### `DELETE /api/v1/tenant/settings/assets/{kind}`
 

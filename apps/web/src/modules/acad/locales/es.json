@@ -65,7 +65,10 @@
       "timetable_sessions": "Sesiones de horario",
       "facility_bookings": "Reservas de espacios",
       "evaluation_periods": "Períodos de evaluación",
-      "grading_scale_assignments": "Asignaciones de escala"
+      "grading_scale_assignments": "Asignaciones de escala",
+      "enrollments": "Matrículas",
+      "group_evaluations": "Evaluaciones de grupo",
+      "grades": "Calificaciones"
     },
     "structure": {
       "title": "Estructura académica",

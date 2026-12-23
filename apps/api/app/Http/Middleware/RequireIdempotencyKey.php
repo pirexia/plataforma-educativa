@@ -123,6 +123,14 @@ class RequireIdempotencyKey
 
     private function store(IdempotencyKey $record, Response $response, ?IdempotencyReplayer $replayer, Request $request): void
     {
+        // #935: un 5xx es un fallo transitorio, no un resultado: se libera la clave (como con una excepción no
+        // controlada) para que el reintento vuelva a ejecutarse en vez de recibir el mismo error durante 24 h.
+        if ($response->getStatusCode() >= 500) {
+            $record->forceDelete();
+
+            return;
+        }
+
         $content = $response->getContent();
         $body = $content !== false && $content !== '' ? json_decode($content, true) : null;
 

@@ -65,7 +65,10 @@
       "timetable_sessions": "Unterrichtsstunden",
       "facility_bookings": "Raumreservierungen",
       "evaluation_periods": "Beurteilungszeiträume",
-      "grading_scale_assignments": "Skalenzuordnungen"
+      "grading_scale_assignments": "Skalenzuordnungen",
+      "enrollments": "Einschreibungen",
+      "group_evaluations": "Gruppenbewertungen",
+      "grades": "Noten"
     },
     "structure": {
       "title": "Akademische Struktur",

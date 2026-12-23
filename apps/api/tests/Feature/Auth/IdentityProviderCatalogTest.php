@@ -345,3 +345,21 @@ test('CA-AUTH-274: un proveedor activo sin credencial vigente responde 422 al ar
         'intent' => 'login',
     ])->assertStatus(422);
 });
+
+// CA-AUTH-261, #919
+test('CA-AUTH-261: un documento de descubrimiento con un endpoint no seguro responde 422 y no crea nada', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('idp-919');
+
+    $response = test()->actingAs($admin)->postJson(coreApiUrl($tenant->slug, '/identity-providers'), [
+        'protocol' => 'oidc',
+        'display_name' => 'Proveedor inseguro',
+        'discovery_url' => OIDC_DISCOVERY_URL.'?broken=endpoint_no_seguro',
+        'client_id' => 'client-919',
+    ])->assertStatus(422);
+
+    expect($response->json('errors.discovery_url.0.code'))->toBe('auth.sso.discovery.endpoint_no_seguro');
+
+    app(TenantContext::class)->runFor($tenant->id, function (): void {
+        expect(IdentityProvider::query()->count())->toBe(0);
+    });
+});
