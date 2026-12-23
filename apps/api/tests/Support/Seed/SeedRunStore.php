@@ -28,6 +28,12 @@ final class SeedRunStore
         return $this->table('seed_runs')->where('id', $runId)->whereIn('status', self::ACTIVE)->exists();
     }
 
+    /** `false` si un `--resume` o `--run` posterior abrió otra generación. */
+    public function isGeneration(int $runId, int $generation): bool
+    {
+        return $this->table('seed_runs')->where('id', $runId)->where('generation', $generation)->exists();
+    }
+
     public function markRunning(int $runId): void
     {
         $this->table('seed_runs')->where('id', $runId)->where('status', 'pendiente')

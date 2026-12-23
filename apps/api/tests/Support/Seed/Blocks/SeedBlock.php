@@ -27,8 +27,11 @@ interface SeedBlock
     /** Se ejecuta en el propio comando, antes de encolar (solo `centros`, `funcional.md §3.1` paso 5). */
     public function runsInline(): bool;
 
-    /** Escribe además filas de plataforma (suscripciones): el lote las confirma junto con los datos. */
-    public function writesPlatformRows(): bool;
+    /**
+     * Escrituras de plataforma del bloque (suscripciones), fuera de la transacción del lote para que queden confirmadas
+     * antes de anotarlo. Idempotente: se repite si el lote falla después.
+     */
+    public function prepare(BlockContext $context): void;
 
     public function batches(BlockContext $context): int;
 

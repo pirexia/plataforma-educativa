@@ -35,6 +35,7 @@ return [
         'already_running' => 'Es ist bereits ein Lauf aktiv (:run). Warten Sie, setzen Sie ihn mit --resume fort oder verwerfen Sie ihn mit --abandon.',
         'unknown_run' => 'Der Lauf :run ist nicht vorhanden.',
         'run_status' => 'Der Lauf :run hat den Status „:status“; erforderlich: :allowed.',
+        'run_busy' => 'Der Lauf :run wird von einem anderen Prozess verwendet oder hat seinen Status geändert. Prüfen Sie demo:status.',
         'version' => 'Der Lauf gehört zur Generatorversion :run, die aktuelle ist :current; Versionen werden nicht gemischt.',
         'nothing_to_add' => 'Der Lauf :run enthält die angeforderten Blöcke bereits.',
         'nothing_to_resume' => 'Der Lauf :run hat keine Schule angelegt; verwerfen Sie ihn und starten Sie einen neuen.',

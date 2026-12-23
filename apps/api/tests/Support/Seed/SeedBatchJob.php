@@ -37,8 +37,8 @@ final class SeedBatchJob implements ShouldBeEncrypted, ShouldQueue
     public function handle(BatchRunner $runner, SeedRunStore $store): void
     {
         try {
-            // Una ejecución abandonada o ya cerrada no vuelve a escribir.
-            if (! $store->isActive($this->context->runId)) {
+            // Una ejecución abandonada, ya cerrada o reanudada después de encolar este trabajo no vuelve a escribir.
+            if (! $store->isActive($this->context->runId) || ! $store->isGeneration($this->context->runId, $this->context->generation)) {
                 return;
             }
 
@@ -47,11 +47,19 @@ final class SeedBatchJob implements ShouldBeEncrypted, ShouldQueue
             $store->finalize($this->context->runId);
         } catch (SeedGuardViolation|SeedRejected $exception) {
             $this->fail($exception);
+        } catch (Throwable $exception) {
+            // Sin `previous`: el mensaje de un error de base de datos lleva sus valores, incluido el hash de la
+            // contraseña, y acabaría en los logs y en `failed_jobs`.
+            throw new SeedRunFailed(BatchRunner::describe($exception));
         }
     }
 
     public function failed(Throwable $exception): void
     {
-        app(SeedRunStore::class)->markFailed($this->context->runId, $this->context->tenantId, BatchRunner::describe($exception));
+        $store = app(SeedRunStore::class);
+
+        if ($store->isGeneration($this->context->runId, $this->context->generation)) {
+            $store->markFailed($this->context->runId, $this->context->tenantId, BatchRunner::describe($exception));
+        }
     }
 }

@@ -35,6 +35,7 @@ return [
         'already_running' => 'Une exécution est déjà active (:run). Patientez, reprenez-la avec --resume ou abandonnez-la avec --abandon.',
         'unknown_run' => 'L’exécution :run n’existe pas.',
         'run_status' => 'L’exécution :run est à l’état « :status » ; état requis : :allowed.',
+        'run_busy' => 'L’exécution :run est utilisée par un autre processus ou a changé d’état. Consultez demo:status.',
         'version' => 'L’exécution relève de la version :run du générateur et la version actuelle est :current ; les versions ne sont pas mélangées.',
         'nothing_to_add' => 'L’exécution :run contient déjà les blocs demandés.',
         'nothing_to_resume' => 'L’exécution :run n’a créé aucun établissement ; abandonnez-la et lancez-en une autre.',

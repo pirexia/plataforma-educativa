@@ -36,6 +36,8 @@ return new class extends Migration
             $table->text('generator_version');
             $table->text('environment');
             $table->text('status')->default('pendiente');
+            // Sube con cada `--resume` o `--run`: invalida los trabajos encolados antes.
+            $table->integer('generation')->default(0);
             $table->text('fingerprint')->nullable();
             $table->boolean('verifier_passed')->nullable();
             $table->text('error_summary')->nullable();

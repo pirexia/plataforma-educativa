@@ -35,6 +35,7 @@ return [
         'already_running' => 'Ya hay una ejecución activa (:run). Espere, reanúdela con --resume o abandónela con --abandon.',
         'unknown_run' => 'No existe la ejecución :run.',
         'run_status' => 'La ejecución :run está en estado «:status»; se requiere: :allowed.',
+        'run_busy' => 'La ejecución :run está en uso por otro proceso o ha cambiado de estado. Consulta demo:status.',
         'version' => 'La ejecución es de la versión :run del generador y la actual es la :current; no se mezclan versiones.',
         'nothing_to_add' => 'La ejecución :run ya tiene los bloques pedidos.',
         'nothing_to_resume' => 'La ejecución :run no llegó a crear centros; abandónela y lance otra.',

@@ -54,9 +54,18 @@ final class CentrosBlock implements SeedBlock
         return true;
     }
 
-    public function writesPlatformRows(): bool
+    public function prepare(BlockContext $context): void
     {
-        return true;
+        foreach ($context->profile()->modules() as $module) {
+            if (ModuleSubscription::on('pgsql_platform')->select('id')->where('module_code', $module)->exists()) {
+                continue;
+            }
+
+            // La suscripción solo se confirma si su auditoría (conexión de tenant) se escribió.
+            DB::connection('pgsql_platform')->transaction(fn () => ModuleSubscription::on('pgsql_platform')->create([
+                'module_code' => $module, 'enabled' => true, 'enabled_at' => now(), 'reason' => self::REASON,
+            ]));
+        }
     }
 
     public function batches(BlockContext $context): int
@@ -87,16 +96,6 @@ final class CentrosBlock implements SeedBlock
 
         foreach (UserInvitation::query()->whereNull('revoked_at')->whereNull('accepted_at')->get() as $invitation) {
             $invitation->forceFill(['revoked_at' => now()])->save();
-        }
-
-        foreach ($profile->modules() as $module) {
-            if (ModuleSubscription::on('pgsql_platform')->select('id')->where('module_code', $module)->exists()) {
-                continue;
-            }
-
-            ModuleSubscription::on('pgsql_platform')->create([
-                'module_code' => $module, 'enabled' => true, 'enabled_at' => now(), 'reason' => self::REASON,
-            ]);
         }
 
         return [

@@ -23,6 +23,8 @@ final readonly class BlockContext
         public string $generatorVersion,
         /** Hash (nunca la contraseña) de las cuentas que cree esta invocación; `null` si no crea ninguna. */
         public ?string $passwordHash = null,
+        /** Generación de la ejecución al encolar: un `--resume` o `--run` posterior la cambia. */
+        public int $generation = 0,
     ) {}
 
     public static function fromRows(object $run, object $tenant, string $blockCode, int $blockRowId, ?string $passwordHash = null): self
@@ -39,6 +41,7 @@ final readonly class BlockContext
             studentCount: (int) $tenant->student_count,
             generatorVersion: $run->generator_version,
             passwordHash: $passwordHash,
+            generation: (int) $run->generation,
         );
     }
 

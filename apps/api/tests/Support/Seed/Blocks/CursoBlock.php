@@ -39,10 +39,7 @@ final class CursoBlock implements SeedBlock
         return false;
     }
 
-    public function writesPlatformRows(): bool
-    {
-        return false;
-    }
+    public function prepare(BlockContext $context): void {}
 
     public function batches(BlockContext $context): int
     {

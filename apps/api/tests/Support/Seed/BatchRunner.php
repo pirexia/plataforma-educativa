@@ -43,10 +43,9 @@ final class BatchRunner
                 $this->row($context)->increment('attempts', 1, ['updated_at' => now()]);
 
                 AuditActor::actingAs('console', function () use ($block, $context, $batch): void {
-                    $block->writesPlatformRows()
-                        // La transacción de plataforma envuelve a la del lote: si el lote falla, también se deshace.
-                        ? DB::connection('pgsql_platform')->transaction(fn () => $this->commit($block, $context, $batch))
-                        : $this->commit($block, $context, $batch);
+                    // Antes de la transacción del lote: lo que vaya a otra conexión queda confirmado antes de anotarlo.
+                    $block->prepare($context);
+                    $this->commit($block, $context, $batch);
                 });
 
                 $block->afterBatch($context);
@@ -64,7 +63,7 @@ final class BatchRunner
     public static function describe(Throwable $exception): string
     {
         return match (true) {
-            $exception instanceof SeedGuardViolation, $exception instanceof SeedRejected => $exception->getMessage(),
+            $exception instanceof SeedGuardViolation, $exception instanceof SeedRejected, $exception instanceof SeedRunFailed => $exception->getMessage(),
             $exception instanceof QueryException => 'QueryException SQLSTATE '.$exception->getCode(),
             default => class_basename($exception),
         };
@@ -115,7 +114,9 @@ final class BatchRunner
     {
         $this->tenantContext->runFor($context->tenantId, function () use ($context, $exception): void {
             $this->row($context)->where('status', '!=', 'completado')->update([
-                'status' => 'fallido', 'last_error' => self::describe($exception), 'updated_at' => now(),
+                // La fila la lee el centro: de una guarda, solo su código (el mensaje nombra otros centros).
+                'status' => 'fallido', 'last_error' => $exception instanceof SeedGuardViolation ? $exception->guard : self::describe($exception),
+                'updated_at' => now(),
             ]);
         });
     }

@@ -35,6 +35,7 @@ return [
         'already_running' => 'A run is already active (:run). Wait, resume it with --resume or abandon it with --abandon.',
         'unknown_run' => 'Run :run does not exist.',
         'run_status' => 'Run :run is in status ":status"; required: :allowed.',
+        'run_busy' => 'Run :run is in use by another process or has changed status. Check demo:status.',
         'version' => 'The run belongs to generator version :run and the current one is :current; versions are not mixed.',
         'nothing_to_add' => 'Run :run already has the requested blocks.',
         'nothing_to_resume' => 'Run :run never created any school; abandon it and start another.',

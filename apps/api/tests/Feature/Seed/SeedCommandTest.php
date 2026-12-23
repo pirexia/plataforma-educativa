@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ModuleSubscription;
 use App\Modules\Core\Domain\ModuleCatalog;
 use App\Support\Modules\ModuleAvailability;
 use App\Support\Tenancy\Tenant;
@@ -17,8 +18,11 @@ use Tests\Support\Seed\Blocks\CentrosBlock;
 use Tests\Support\Seed\Blocks\PersonalBlock;
 use Tests\Support\Seed\ConventionVerifier;
 use Tests\Support\Seed\DemoProfile;
+use Tests\Support\Seed\SeedBatchJob;
 use Tests\Support\Seed\SeedPassword;
 use Tests\Support\Seed\SeedRejected;
+use Tests\Support\Seed\SeedRunFailed;
+use Tests\Support\Seed\SeedRunStore;
 use Tests\Support\Seed\SeedServiceProvider;
 use Tests\Support\Seed\SyntheticDocuments;
 use Tests\Support\SeedProbeBlock;
@@ -60,6 +64,12 @@ function seedCommand(array $options = []): array
     $code = Artisan::call('demo:seed', $options, $output);
 
     return [$code, $output->fetch()];
+}
+
+/** Sin `--memory` alto, el trabajador sale tras un lote si el proceso de test (suite en paralelo) ya supera 128 MB. */
+function seedWork(): void
+{
+    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true, '--memory' => 4096]);
 }
 
 function seedProbe(?string $module = null, string $code = 'sonda'): SeedProbeBlock
@@ -264,7 +274,7 @@ test('CA-SEED-028 CA-SEED-037: en cola (worker, cola default) y en línea produc
     expect($json['run']['status'])->toBe('pendiente')->and($json['tenants'])->toHaveCount(3)
         ->and($json['tenants'][0]['blocks'][1])->toMatchArray(['code' => 'sonda', 'status' => 'pendiente', 'batches_done' => 0, 'batches_total' => 3]);
 
-    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true]);
+    seedWork();
 
     expect(seedLastRun()->status)->toBe('completada')->and(seedLastRun()->fingerprint)->toBe($sync)
         ->and(DB::connection('pgsql_owner')->table('failed_jobs')->count())->toBe(0);
@@ -282,10 +292,11 @@ test('CA-SEED-005: un lote encolado no escribe con el entorno no permitido o un 
         Tenant::factory()->create(['slug' => 'real-dos']);
     }
 
-    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true]);
+    seedWork();
 
     expect(seedProbePeople())->toBe(0)
         ->and(seedBlocks('sonda')[0]->status)->toBe('fallido')
+        ->and(seedBlocks('sonda')[0]->last_error)->toBe($case === 'entorno' ? 'seed.guard.environment' : 'seed.guard.non_synthetic')
         ->and(seedLastRun()->status)->toBe('fallida')
         ->and(DB::table('jobs')->count())->toBe(0);
 })->with(['entorno', 'centro real']);
@@ -339,7 +350,7 @@ test('CA-SEED-038: con una ejecución activa se rechaza otra; --abandon libera e
     expect(seedCommand(['--abandon' => $active])[0])->toBe(0)->and(seedLastRun()->status)->toBe('fallida');
 
     // Los lotes que quedaron en la cola de la ejecución abandonada ya no escriben.
-    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'default', '--stop-when-empty' => true]);
+    seedWork();
     expect(seedProbePeople())->toBe(0)
         ->and(seedCommand(['--profiles' => 'demo-publico', '--sync' => true])[0])->toBe(0);
 });
@@ -473,4 +484,121 @@ test('CA-SEED-040 CA-SEED-043 RN-SEED-32: la contraseña de la variable no sale 
     [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--sync' => true]);
     expect($code)->toBe(0)->and(preg_match_all('/Dm-7[A-Za-z0-9]{20,}/', $output, $found))->toBe(1)
         ->and(Hash::check($found[0][0], $platform->table('users')->value('password')))->toBeTrue();
+});
+
+/** El primer lote encolado, tal como lo recibiría el trabajador. */
+function seedQueuedJob(): SeedBatchJob
+{
+    return unserialize(app('encrypter')->decrypt(json_decode(DB::table('jobs')->orderBy('id')->value('payload'), true)['data']['command']));
+}
+
+test('RN-SEED-38: reanudar o ampliar se rechaza si el estado cambió entre la lectura y la escritura', function (): void {
+    seedProbe();
+    expect(seedCommand(['--seed' => '14', '--profiles' => 'demo-privado'])[0])->toBe(0);
+    $run = seedLastRun();
+    $changed = false;
+    DB::listen(function ($query) use (&$changed, $run): void {
+        if (! $changed && str_starts_with($query->sql, 'select * from "seed_runs" where "public_id"')) {
+            $changed = true;
+            DB::connection('pgsql_owner')->table('seed_runs')->where('id', $run->id)->update(['status' => 'fallida']);
+        }
+    });
+
+    [$code, $output] = seedCommand(['--resume' => $run->public_id, '--sync' => true]);
+
+    expect($changed)->toBeTrue()->and($code)->toBe(2)->and($output)->toContain($run->public_id)
+        ->and(seedLastRun()->status)->toBe('fallida')->and((int) seedLastRun()->generation)->toBe(0)
+        ->and(seedProbePeople())->toBe(0);
+});
+
+test('RN-SEED-38: no se reanuda una ejecución que otro proceso está escribiendo', function (): void {
+    seedProbe();
+    expect(seedCommand(['--seed' => '15', '--profiles' => 'demo-privado'])[0])->toBe(0);
+    $run = seedLastRun();
+    $other = DB::connection('pgsql_owner');
+    $key = ["seed-run:{$run->id}"];
+    $other->select('select pg_advisory_lock(hashtextextended(?, 0))', $key);
+
+    try {
+        [$code] = seedCommand(['--resume' => $run->public_id, '--sync' => true]);
+    } finally {
+        $other->select('select pg_advisory_unlock(hashtextextended(?, 0))', $key);
+    }
+
+    expect($code)->toBe(2)->and(seedProbePeople())->toBe(0)->and(seedLastRun()->status)->toBe('pendiente')
+        ->and(seedCommand(['--resume' => $run->public_id, '--sync' => true])[0])->toBe(0);
+});
+
+test('RN-SEED-30 RN-SEED-38: los trabajos encolados antes de --resume no escriben con el hash anterior', function (): void {
+    $probe = seedProbe();
+
+    try {
+        $_SERVER['DEMO_SEED_PASSWORD'] = 'Primera-Ficticia-2468';
+        expect(seedCommand(['--seed' => '16', '--profiles' => 'demo-privado'])[0])->toBe(0);
+        $run = seedLastRun();
+        $_SERVER['DEMO_SEED_PASSWORD'] = 'Segunda-Ficticia-1357';
+        expect(seedCommand(['--resume' => $run->public_id])[0])->toBe(0)->and(DB::table('jobs')->count())->toBe(2);
+    } finally {
+        unset($_SERVER['DEMO_SEED_PASSWORD']);
+    }
+
+    seedWork();
+
+    expect($probe->hashes)->toHaveCount(3)
+        ->and(collect($probe->hashes)->every(fn (string $hash): bool => Hash::check('Segunda-Ficticia-1357', $hash)))->toBeTrue()
+        ->and(seedLastRun()->status)->toBe('completada');
+});
+
+test('RN-SEED-16: el fallo de un lote en cola no arrastra el mensaje original (puede llevar el hash)', function (): void {
+    $probe = seedProbe();
+    expect(seedCommand(['--seed' => '17', '--profiles' => 'demo-privado'])[0])->toBe(0);
+    $probe->failOnBatch = 0;
+    $probe->failMessage = 'hash-secreto-en-el-mensaje';
+    $caught = null;
+
+    try {
+        seedQueuedJob()->handle(app(BatchRunner::class), app(SeedRunStore::class));
+    } catch (SeedRunFailed $exception) {
+        $caught = $exception;
+    }
+
+    expect($caught?->getMessage())->toBe('RuntimeException')->and($caught?->getPrevious())->toBeNull()
+        ->and((string) $caught)->not->toContain('hash-secreto');
+});
+
+test('CA-SEED-038 RN-SEED-38: --abandon no exige la versión actual del generador', function (): void {
+    seedProbe();
+    expect(seedCommand(['--seed' => '18', '--profiles' => 'demo-privado'])[0])->toBe(0);
+    $run = seedLastRun();
+    DB::connection('pgsql_platform')->table('seed_runs')->where('id', $run->id)->update(['generator_version' => '0']);
+
+    expect(seedCommand(['--resume' => $run->public_id])[0])->toBe(2)
+        ->and(seedCommand(['--abandon' => $run->public_id])[0])->toBe(0)
+        ->and(seedLastRun()->status)->toBe('fallida');
+});
+
+test('RN-SEED-36 INV-003: las suscripciones están confirmadas y auditadas antes de anotar el bloque centros', function (): void {
+    $seen = [];
+    DB::listen(function ($query) use (&$seen): void {
+        if (str_starts_with($query->sql, 'update "seed_run_blocks"') && ($query->bindings[0] ?? null) === 'completado') {
+            // Otra conexión: solo ve lo confirmado por la de plataforma.
+            $seen[] = DB::connection('pgsql')->table('module_subscriptions')->count('id');
+
+            if (count($seen) === 1) {
+                throw new RuntimeException('fallo al anotar el lote');
+            }
+        }
+    });
+
+    expect(seedCommand(['--seed' => '19', '--profiles' => 'demo-privado', '--sync' => true])[0])->toBe(1);
+    $modules = count(DemoProfile::Privado->modules());
+    expect($seen)->toBe([$modules])->and(seedBlocks('centros')[0]->status)->toBe('fallido');
+
+    expect(seedCommand(['--resume' => seedLastRun()->public_id, '--sync' => true])[0])->toBe(0);
+
+    $platform = DB::connection('pgsql_platform');
+    // El intento fallido y, al reanudar, los tres bloques del centro.
+    expect($seen)->toBe(array_fill(0, 4, $modules))
+        ->and($platform->table('module_subscriptions')->count())->toBe($modules)
+        ->and($platform->table('audit_logs')->where('auditable_type', (new ModuleSubscription)->getMorphClass())->where('event', 'created')->count())->toBe($modules);
 });

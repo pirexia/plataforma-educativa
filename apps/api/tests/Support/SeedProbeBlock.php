@@ -23,6 +23,11 @@ final class SeedProbeBlock implements SeedBlock
 
     public ?int $foreignTenantId = null;
 
+    public string $failMessage = 'probe failure';
+
+    /** @var list<?string> hash de contraseña con el que llegó cada lote */
+    public array $hashes = [];
+
     /** @var list<string> */
     public array $violations = [];
 
@@ -48,10 +53,7 @@ final class SeedProbeBlock implements SeedBlock
         return false;
     }
 
-    public function writesPlatformRows(): bool
-    {
-        return false;
-    }
+    public function prepare(BlockContext $context): void {}
 
     public function batches(BlockContext $context): int
     {
@@ -60,6 +62,8 @@ final class SeedProbeBlock implements SeedBlock
 
     public function generate(BlockContext $context, int $batch, Randomizer $random): array
     {
+        $this->hashes[] = $context->passwordHash;
+
         for ($i = 0; $i < 2; $i++) {
             [$given, $family] = SeedCatalog::personName($random);
             $person = Person::query()->create([
@@ -80,7 +84,7 @@ final class SeedProbeBlock implements SeedBlock
         if ($this->failOnBatch === $batch) {
             $this->failOnBatch = null;
 
-            throw new RuntimeException('probe failure');
+            throw new RuntimeException($this->failMessage);
         }
 
         return ['people' => 2];

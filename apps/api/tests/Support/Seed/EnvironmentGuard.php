@@ -23,7 +23,7 @@ final class EnvironmentGuard
                 throw new SeedGuardViolation(__('seed.guard.environment', [
                     'environment' => $environment,
                     'allowed' => implode(', ', self::ALLOWED),
-                ]));
+                ]), 'seed.guard.environment');
             }
         }
     }

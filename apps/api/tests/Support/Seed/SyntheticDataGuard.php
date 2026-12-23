@@ -24,7 +24,7 @@ final class SyntheticDataGuard
             throw new SeedGuardViolation(__('seed.guard.non_synthetic', [
                 'count' => count($slugs),
                 'slugs' => implode(', ', $slugs),
-            ]));
+            ]), 'seed.guard.non_synthetic');
         }
     }
 }

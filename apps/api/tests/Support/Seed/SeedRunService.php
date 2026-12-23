@@ -75,7 +75,7 @@ final class SeedRunService
             'status' => 'pendiente', 'started_at' => now(),
         ]));
 
-        return $this->guarded($runId, function () use ($runId, $publicId, $selected, $seedValue, $volume, $codes, $sync): string {
+        return $this->exclusively($runId, $publicId, fn (): string => $this->guarded($runId, function () use ($runId, $publicId, $selected, $seedValue, $volume, $codes, $sync): string {
             Artisan::call('platform:sync-registry');
             $counts = DemoProfile::studentCounts($seedValue, $volume);
 
@@ -99,7 +99,7 @@ final class SeedRunService
             $this->execute($runId, $sync);
 
             return $publicId;
-        });
+        }));
     }
 
     /**
@@ -114,37 +114,39 @@ final class SeedRunService
         $password = SeedPassword::resolve();
         $run = $this->existing($publicId, ['completada']);
         $codes = $this->blockCodes($blocks === [] ? $this->registry->codes() : $blocks);
-        $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->orderBy('id')->get();
-        $missing = [];
 
-        foreach ($tenants as $tenant) {
-            $present = $this->store->table('seed_run_blocks')->where('seed_run_tenant_id', $tenant->id)->pluck('block_code')->all();
-            $new = array_values(array_diff($codes, $present));
-            $this->assertDependencies($new, [...$present, ...$new]);
+        return $this->exclusively((int) $run->id, $publicId, function () use ($run, $publicId, $codes, $password, $sync): string {
+            $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->orderBy('id')->get();
+            $missing = [];
 
-            if ($new !== []) {
-                $missing[] = [$tenant, $new];
-            }
-        }
+            foreach ($tenants as $tenant) {
+                $present = $this->store->table('seed_run_blocks')->where('seed_run_tenant_id', $tenant->id)->pluck('block_code')->all();
+                $new = array_values(array_diff($codes, $present));
+                $this->assertDependencies($new, [...$present, ...$new]);
 
-        if ($missing === []) {
-            $this->reject('seed.error.nothing_to_add', ['run' => $publicId]);
-        }
-
-        $this->password = $password;
-        $this->locking(fn () => $this->store->table('seed_runs')->where('id', $run->id)
-            ->update(['status' => 'pendiente', 'finished_at' => null, 'updated_at' => now()]));
-
-        return $this->guarded((int) $run->id, function () use ($run, $publicId, $missing, $sync): string {
-            DB::connection('pgsql_platform')->transaction(function () use ($run, $missing): void {
-                foreach ($missing as [$tenant, $new]) {
-                    $this->insertBlocks((int) $run->id, (int) $tenant->id, (int) $tenant->affected_tenant_id, DemoProfile::from($tenant->profile_key), $new);
+                if ($new !== []) {
+                    $missing[] = [$tenant, $new];
                 }
+            }
+
+            if ($missing === []) {
+                $this->reject('seed.error.nothing_to_add', ['run' => $publicId]);
+            }
+
+            $this->password = $password;
+            $this->reopen($run, $publicId, []);
+
+            return $this->guarded((int) $run->id, function () use ($run, $publicId, $missing, $sync): string {
+                DB::connection('pgsql_platform')->transaction(function () use ($run, $missing): void {
+                    foreach ($missing as [$tenant, $new]) {
+                        $this->insertBlocks((int) $run->id, (int) $tenant->id, (int) $tenant->affected_tenant_id, DemoProfile::from($tenant->profile_key), $new);
+                    }
+                });
+
+                $this->execute((int) $run->id, $sync);
+
+                return $publicId;
             });
-
-            $this->execute((int) $run->id, $sync);
-
-            return $publicId;
         });
     }
 
@@ -163,22 +165,23 @@ final class SeedRunService
             $this->reject('seed.error.nothing_to_resume', ['run' => $publicId]);
         }
 
-        $this->password = $password;
-        $this->locking(fn () => $this->store->table('seed_runs')->where('id', $run->id)
-            ->update(['status' => 'pendiente', 'error_summary' => null, 'finished_at' => null, 'updated_at' => now()]));
+        return $this->exclusively((int) $run->id, $publicId, function () use ($run, $publicId, $password, $sync): string {
+            $this->password = $password;
+            $this->reopen($run, $publicId, ['error_summary' => null]);
 
-        return $this->guarded((int) $run->id, function () use ($run, $publicId, $sync): string {
-            Artisan::call('platform:sync-registry');
+            return $this->guarded((int) $run->id, function () use ($run, $publicId, $sync): string {
+                Artisan::call('platform:sync-registry');
 
-            $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->pluck('id');
-            $this->store->table('seed_run_blocks')->whereIn('seed_run_tenant_id', $tenants)->where('status', 'fallido')
-                ->update(['status' => 'pendiente', 'updated_at' => now()]);
-            $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->where('status', 'fallido')
-                ->update(['status' => 'en_curso', 'updated_at' => now()]);
+                $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->pluck('id');
+                $this->store->table('seed_run_blocks')->whereIn('seed_run_tenant_id', $tenants)->where('status', 'fallido')
+                    ->update(['status' => 'pendiente', 'updated_at' => now()]);
+                $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->where('status', 'fallido')
+                    ->update(['status' => 'en_curso', 'updated_at' => now()]);
 
-            $this->execute((int) $run->id, $sync);
+                $this->execute((int) $run->id, $sync);
 
-            return $publicId;
+                return $publicId;
+            });
         });
     }
 
@@ -187,7 +190,8 @@ final class SeedRunService
     {
         (new SeedGuards)->assertCanRun();
 
-        $run = $this->existing($publicId, ['pendiente', 'en_curso']);
+        // Sin exigir la versión del generador: abandonar es la salida también para una ejecución de otra versión.
+        $run = $this->existing($publicId, ['pendiente', 'en_curso'], sameVersion: false);
         $this->store->markFailed((int) $run->id, null, __('seed.error.abandoned'));
     }
 
@@ -279,6 +283,42 @@ final class SeedRunService
         }
     }
 
+    /**
+     * Cerrojo consultivo de sesión por ejecución: mientras un proceso la crea, amplía o reanuda, ningún otro puede
+     * tocarla (dos `--resume` no escriben a la vez).
+     */
+    private function exclusively(int $runId, string $publicId, \Closure $callback): mixed
+    {
+        $platform = DB::connection('pgsql_platform');
+        $key = ["seed-run:{$runId}"];
+
+        if ($platform->selectOne('select pg_try_advisory_lock(hashtextextended(?, 0)) as locked', $key)->locked !== true) {
+            $this->reject('seed.error.run_busy', ['run' => $publicId]);
+        }
+
+        try {
+            return $callback();
+        } finally {
+            $platform->select('select pg_advisory_unlock(hashtextextended(?, 0))', $key);
+        }
+    }
+
+    /**
+     * Vuelve a `pendiente` solo si el estado sigue siendo el leído, y abre una generación nueva: los trabajos que
+     * quedaran encolados de la anterior (con su hash de contraseña) ya no escriben.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function reopen(object $run, string $publicId, array $values): void
+    {
+        $updated = $this->locking(fn (): int => $this->store->table('seed_runs')->where('id', $run->id)->where('status', $run->status)
+            ->increment('generation', 1, ['status' => 'pendiente', 'finished_at' => null, 'updated_at' => now(), ...$values]));
+
+        if ($updated === 0) {
+            $this->reject('seed.error.run_busy', ['run' => $publicId]);
+        }
+    }
+
     /** Cualquier fallo después de tomar el cerrojo deja la ejecución `fallida`, nunca colgada. */
     private function guarded(int $runId, \Closure $callback): mixed
     {
@@ -294,7 +334,7 @@ final class SeedRunService
     /**
      * @param  list<string>  $statuses
      */
-    private function existing(string $publicId, array $statuses): object
+    private function existing(string $publicId, array $statuses, bool $sameVersion = true): object
     {
         $run = $this->store->find($publicId) ?? $this->reject('seed.error.unknown_run', ['run' => $publicId]);
 
@@ -302,7 +342,7 @@ final class SeedRunService
             $this->reject('seed.error.run_status', ['run' => $publicId, 'status' => $run->status, 'allowed' => implode(', ', $statuses)]);
         }
 
-        if ($run->generator_version !== GeneratorVersion::CURRENT) {
+        if ($sameVersion && $run->generator_version !== GeneratorVersion::CURRENT) {
             $this->reject('seed.error.version', ['run' => $run->generator_version, 'current' => GeneratorVersion::CURRENT]);
         }
 
