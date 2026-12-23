@@ -40,5 +40,5 @@ echo "== fallos =="; grep -E "^\s+[0-9]+\) |Error:|Expected|Received|Timeout" "$
 ## Al terminar
 
 1. Deja el checkout en `develop` con el árbol limpio si saliste de ella.
-2. Registra en el informe del paso y en `memory.md` **qué se probó y qué no** (p. ej. el S3 real del proveedor, `ADR-076 §2.3`; el scroll en «atrás/adelante»).
+2. Registra en el informe del paso y en la nota de `docs/pendiente/memoria/` **qué se probó y qué no** (p. ej. el S3 real del proveedor, `ADR-076 §2.3`; el scroll en «atrás/adelante»).
 3. Si el cambio altera un comportamiento visible y **no hay spec que lo ejercite**, el E2E «verde» no vale como prueba de ese cambio: falta el spec (`CLAUDE.md §10`).

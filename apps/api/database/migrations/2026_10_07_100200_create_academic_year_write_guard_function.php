@@ -81,7 +81,7 @@ return new class extends Migration
         }
 
         $owner->unprepared(<<<'SQL'
-            CREATE FUNCTION app.assert_academic_year_writable() RETURNS trigger
+            CREATE OR REPLACE FUNCTION app.assert_academic_year_writable() RETURNS trigger
             LANGUAGE plpgsql
             SET search_path = pg_catalog, pg_temp
             AS $fn$

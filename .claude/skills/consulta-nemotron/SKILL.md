@@ -18,7 +18,7 @@ description: Consulta de solo lectura a Nemotron (NVIDIA, infra/tools/nemotron-a
 
 - `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron por su cuenta: lo llevan en su definición. Si vas a lanzar uno de ellos, **no repitas tú la consulta**.
 - La sesión consulta directamente cuando le basta la respuesta y no necesita un agente que la contraste.
-- Esos agentes no escriben ficheros: devuelven la línea de stderr de cada consulta y la sesión añade la fila en `docs/metricas-agentes.md`.
+- Esos agentes no escriben ficheros: devuelven la línea de stderr de cada consulta y la sesión añade la fila en `docs/pendiente/metricas/`.
 
 ## Cuándo no
 
@@ -41,7 +41,7 @@ gh run view <id> --log-failed | tail -n 3000 | infra/tools/nemotron-ask --model 
 
 - La respuesta es **una pista**. Contrasta en el código lo que vayas a usar antes de actuar o de afirmarlo.
 - Códigos de salida: **3** si rechaza por un posible secreto o por tamaño (no lo esquives: enmascara o recorta); **4** si falta `NVIDIA_API_KEY`; **5** si falla la API tras reintentar. Con 4 o 5, sigue sin Nemotron y dilo en la traza. Nunca falles en silencio.
-- **Traza**: al final de la tarea, di qué subtareas resolvió Nemotron. Por cada uso, añade una fila en `docs/metricas-agentes.md` con el agente `nemotron-ask (modelo)`, los tokens de la línea de stderr y, en Notas, una estimación de los tokens de Claude evitados. El piloto termina el 2026-12-28.
+- **Traza**: al final de la tarea, di qué subtareas resolvió Nemotron. Por cada uso, añade una fila en `docs/pendiente/metricas/` con el agente `nemotron-ask (modelo)`, los tokens de la línea de stderr y, en Notas, una estimación de los tokens de Claude evitados. El piloto termina el 2026-12-28.
 
 ## Copilot como segunda consulta (`ADR-095`)
 
@@ -59,4 +59,4 @@ infra/tools/copilot-ask -q "¿Ves algún fallo de aislamiento de tenant en este 
 ```
 
 - No lo uses en lugar de Codex ni de un revisor obligatorio.
-- Anota cada uso en `docs/metricas-agentes.md`, con la cuota de antes y la de después que deja la línea de stderr.
+- Anota cada uso en `docs/pendiente/metricas/`, con la cuota de antes y la de después que deja la línea de stderr.

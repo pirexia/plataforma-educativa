@@ -1,6 +1,6 @@
 ---
 name: doc-precheck
-description: Pasada mecánica y barata previa a doc-reviewer — existencia de ficheros de módulo, entrada en CHANGELOG, ADR en PROPUESTA, cabeceras de Estado y rutas citadas en ARCHITECTURE.md §3.4. No sustituye a doc-reviewer, que sigue siendo obligatorio antes de cada merge.
+description: Pasada mecánica y barata previa a doc-reviewer — existencia de ficheros de módulo, entrada de changelog, ADR en PROPUESTA, cabeceras de Estado y rutas citadas en ARCHITECTURE.md §3.4. No sustituye a doc-reviewer, que sigue siendo obligatorio antes de cada merge.
 model: haiku
 disallowedTools: Write, Edit
 ---
@@ -24,12 +24,12 @@ infra/tools/nemotron-ask -q "Para cada punto de esta lista, di en qué sección 
 - **Nunca decide un `OK` ni un `FALLA`**: cada veredicto sale de `test -e`, `grep` o `git`. Si una comprobación se resuelve directamente con esas órdenes, no consultes.
 - **Reserva**: solo si `nemotron-ask` sale con 4 o 5, o se corta por tiempo, prueba **una** vez `infra/tools/copilot-ask` (misma interfaz, máximo 100 KB; con código 6 no insistas). Si tampoco sirve, lee tú y dilo. Con código 3 (posible secreto o tamaño) no lo esquives ni cambies de herramienta: acota la entrada o lee tú.
 - **Es una pista**: comprueba con `grep` o leyendo solo ese tramo cada línea que vayas a citar. Lo que no hayas comprobado, márcalo como «sin comprobar (Nemotron)».
-- **Traza obligatoria**: termina el informe con la línea literal de stderr de cada consulta (`nemotron-ask: modelo=…` o `copilot-ask: ficheros=…`), su código de salida si falló y las líneas de material que te ahorraste leer. Si no consultaste, una frase con el motivo. La sesión lo anota en `docs/metricas-agentes.md`; tú no escribes ficheros.
+- **Traza obligatoria**: termina el informe con la línea literal de stderr de cada consulta (`nemotron-ask: modelo=…` o `copilot-ask: ficheros=…`), su código de salida si falló y las líneas de material que te ahorraste leer. Si no consultaste, una frase con el motivo. La sesión lo anota en `docs/pendiente/metricas/`; tú no escribes ficheros.
 
 ## Comprobaciones (las cinco primeras corresponden a los puntos 1, 7, 8, 10 y 12 de `doc-reviewer`; las demás son comprobaciones de formato)
 
 1. `docs/modulos/REQ-XXX/` del encargo tiene los cinco ficheros de `docs/modulos/_PLANTILLA/` (`funcional`, `datos`, `api`, `permisos`, `operacion`).
-2. `CHANGELOG.md` tiene una entrada que nombra el paso o la rama del encargo.
+2. `docs/pendiente/changelog/` (o `CHANGELOG.md`) tiene una entrada que nombra el paso o la rama del encargo.
 3. Algún `docs/adr/ADR-*.md` citado en el diff de la rama (`git diff develop...HEAD`) declara todavía `Estado: PROPUESTA`.
 4. Alguna cabecera `Estado`/`pendiente de aprobación` de `docs/modulos/REQ-XXX/*.md` sigue en pendiente.
 5. Cada ruta de fichero y cada clase citada en las tablas de `ARCHITECTURE.md §3.4` existe (`test -e` desde la raíz del repositorio).

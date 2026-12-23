@@ -65,7 +65,12 @@
       "timetable_sessions": "Timetable sessions",
       "facility_bookings": "Facility bookings",
       "evaluation_periods": "Assessment periods",
-      "grading_scale_assignments": "Scale assignments"
+      "grading_scale_assignments": "Scale assignments",
+      "enrollments": "Enrollments",
+      "group_evaluations": "Group evaluations",
+      "grades": "Grades",
+      "infant_cycle_levels": "Early childhood first-cycle stages",
+      "infant_groups": "Early childhood groups"
     },
     "structure": {
       "title": "Academic structure",

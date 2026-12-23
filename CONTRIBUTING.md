@@ -1,6 +1,6 @@
 # CONTRIBUTING.md
 
-> **Versión 0.3.4** · 2026-11-16
+> **Versión 0.3.5** · 2026-12-23
 > Estilo de código, flujo de trabajo Git y revisión de código. Extraído de `CLAUDE.md`, que es la fuente de verdad si algo difiere.
 
 ---
@@ -16,6 +16,7 @@
 - Flujo `develop` → `staging` → `main` (`ADR-080 §4`): `staging` y `main` solo avanzan por **avance rápido** (`git push origin <sha de 40 hex>:refs/heads/<rama>`, desde HEAD desacoplado), **sin *squash*, sin `--force` y sin el botón de mezclar**. `main` solo recibe lo que ya está en `staging`, con etiqueta de versión semántica y a petición del propietario. Los PR de trabajo van siempre a `develop`. Procedimiento: `RUNBOOK.md §3c`.
 - Formato de commit: `tipo(ámbito): descripción [REQ-XXX-NNN]`. Todo commit referencia al menos un ID de requisito o de issue.
 - Antes de cualquier merge: tests en verde, lint limpio, documentación del módulo actualizada.
+- **Changelog, memoria y métricas** (`ADR-098`): un PR normal no edita `CHANGELOG.md`, `memory.md` ni `docs/metricas-agentes.md`; crea sus ficheros en `docs/pendiente/` (ver su `README.md`).
 
 ## 2. Revisión de código
 

@@ -40,46 +40,51 @@ final class TenantMigration
     {
         self::assertSafeIdentifier($table);
 
-        self::$tableInProgress = $table;
+        // #914: la creación es atómica en `pgsql_owner`; si un paso posterior falla, no queda una tabla a medias.
+        $callerHasTransaction = DB::connection('pgsql_owner')->transactionLevel() > 0;
 
-        try {
-            Schema::connection('pgsql_owner')->create($table, function (Blueprint $blueprint) use ($columns): void {
-                $blueprint->id();
-                $blueprint->foreignId('tenant_id');
+        DB::connection('pgsql_owner')->transaction(function () use ($table, $columns, $callerHasTransaction): void {
+            self::$tableInProgress = $table;
 
-                $columns($blueprint);
+            try {
+                Schema::connection('pgsql_owner')->create($table, function (Blueprint $blueprint) use ($columns): void {
+                    $blueprint->id();
+                    $blueprint->foreignId('tenant_id');
 
-                $blueprint->unsignedBigInteger('created_by')->nullable();
-                $blueprint->unsignedBigInteger('updated_by')->nullable();
+                    $columns($blueprint);
 
-                $blueprint->timestampsTz();
-                $blueprint->softDeletesTz();
+                    $blueprint->unsignedBigInteger('created_by')->nullable();
+                    $blueprint->unsignedBigInteger('updated_by')->nullable();
 
-                // Clave foránea compuesta (ADR-033 §6): RLS no protege la
-                // integridad referencial, la comprobación de un FK la ejecuta
-                // el sistema saltándose las políticas. Sin este índice único,
-                // un hijo no puede declarar FOREIGN KEY (tenant_id, padre_id)
-                // REFERENCES padre (tenant_id, id).
-                $blueprint->unique(['tenant_id', 'id']);
-            });
+                    $blueprint->timestampsTz();
+                    $blueprint->softDeletesTz();
 
-            self::applyTenantDefaultsAndRls($table);
-            self::guardAcademicYearWritesIfApplicable($table);
-            self::applyPendingTranslationChecks($table);
-        } finally {
-            self::clearCreationState($table);
-        }
+                    // Clave foránea compuesta (ADR-033 §6): RLS no protege la
+                    // integridad referencial, la comprobación de un FK la ejecuta
+                    // el sistema saltándose las políticas. Sin este índice único,
+                    // un hijo no puede declarar FOREIGN KEY (tenant_id, padre_id)
+                    // REFERENCES padre (tenant_id, id).
+                    $blueprint->unique(['tenant_id', 'id']);
+                });
 
-        // hasColumn, no hasTable: hasta 0.8.4 existe un `users` heredado del
-        // starter kit de Laravel sin tenant_id ni UNIQUE (tenant_id, id) —
-        // un FK compuesto contra esa tabla fallaría igual que contra una
-        // tabla inexistente. hasColumn distingue ese `users` provisional
-        // del `users` de tenant que crea 0.8.4. Cuando $table es el propio
-        // `users`, la comprobación ya ve la columna (la acabamos de crear
-        // arriba) y añade el FK autorreferenciado sin caso especial.
-        if (Schema::connection('pgsql_owner')->hasColumn('users', 'tenant_id')) {
-            self::addAuthorshipForeignKeys($table);
-        }
+                self::applyTenantDefaultsAndRls($table);
+                self::guardAcademicYearWritesIfApplicable($table, $callerHasTransaction);
+                self::applyPendingTranslationChecks($table);
+            } finally {
+                self::clearCreationState($table);
+            }
+
+            // hasColumn, no hasTable: hasta 0.8.4 existe un `users` heredado del
+            // starter kit de Laravel sin tenant_id ni UNIQUE (tenant_id, id) —
+            // un FK compuesto contra esa tabla fallaría igual que contra una
+            // tabla inexistente. hasColumn distingue ese `users` provisional
+            // del `users` de tenant que crea 0.8.4. Cuando $table es el propio
+            // `users`, la comprobación ya ve la columna (la acabamos de crear
+            // arriba) y añade el FK autorreferenciado sin caso especial.
+            if (Schema::connection('pgsql_owner')->hasColumn('users', 'tenant_id')) {
+                self::addAuthorshipForeignKeys($table);
+            }
+        });
     }
 
     /**
@@ -95,34 +100,39 @@ final class TenantMigration
     {
         self::assertSafeIdentifier($table);
 
-        self::$tableInProgress = $table;
+        // #914: la creación es atómica en `pgsql_owner`; si un paso posterior falla, no queda una tabla a medias.
+        $callerHasTransaction = DB::connection('pgsql_owner')->transactionLevel() > 0;
 
-        try {
-            Schema::connection('pgsql_owner')->create($table, function (Blueprint $blueprint) use ($columns): void {
-                $blueprint->id();
-                $blueprint->foreignId('tenant_id');
+        DB::connection('pgsql_owner')->transaction(function () use ($table, $columns, $callerHasTransaction): void {
+            self::$tableInProgress = $table;
 
-                $columns($blueprint);
+            try {
+                Schema::connection('pgsql_owner')->create($table, function (Blueprint $blueprint) use ($columns): void {
+                    $blueprint->id();
+                    $blueprint->foreignId('tenant_id');
 
-                $blueprint->unique(['tenant_id', 'id']);
-            });
+                    $columns($blueprint);
 
-            self::applyTenantDefaultsAndRls($table);
-            self::guardAcademicYearWritesIfApplicable($table);
-            self::applyPendingTranslationChecks($table);
-        } finally {
-            self::clearCreationState($table);
-        }
+                    $blueprint->unique(['tenant_id', 'id']);
+                });
 
-        // De los dos roles, no solo plataforma_app: plataforma_platform
-        // tiene BYPASSRLS (ADR-033 §5) y es la conexión que más fácil
-        // tocaría estas tablas por error en un futuro script de
-        // mantenimiento entre tenants. "Inmutabilidad forzada en el motor"
-        // no lo es si un camino de escritura se queda sin revocar
-        // (hallazgo propio de revisión, ver `docs/historial/0.8-modelo-de-datos-nucleo.md`).
-        DB::connection('pgsql_owner')->statement(
-            "REVOKE UPDATE, DELETE ON {$table} FROM plataforma_app, plataforma_platform"
-        );
+                self::applyTenantDefaultsAndRls($table);
+                self::guardAcademicYearWritesIfApplicable($table, $callerHasTransaction);
+                self::applyPendingTranslationChecks($table);
+            } finally {
+                self::clearCreationState($table);
+            }
+
+            // De los dos roles, no solo plataforma_app: plataforma_platform
+            // tiene BYPASSRLS (ADR-033 §5) y es la conexión que más fácil
+            // tocaría estas tablas por error en un futuro script de
+            // mantenimiento entre tenants. "Inmutabilidad forzada en el motor"
+            // no lo es si un camino de escritura se queda sin revocar
+            // (hallazgo propio de revisión, ver `docs/historial/0.8-modelo-de-datos-nucleo.md`).
+            DB::connection('pgsql_owner')->statement(
+                "REVOKE UPDATE, DELETE ON {$table} FROM plataforma_app, plataforma_platform"
+            );
+        });
     }
 
     /**
@@ -411,11 +421,19 @@ final class TenantMigration
             .'y ya tenía la columna academic_year_id, el disparador viene puesto y esta llamada sobra.';
     }
 
-    private static function guardAcademicYearWritesIfApplicable(string $table): void
+    private static function guardAcademicYearWritesIfApplicable(string $table, bool $callerHasTransaction): void
     {
-        if (Schema::connection('pgsql_owner')->hasColumn($table, 'academic_year_id')) {
-            self::guardAcademicYearWrites($table);
+        if (! Schema::connection('pgsql_owner')->hasColumn($table, 'academic_year_id')) {
+            return;
         }
+
+        // La transacción propia de `tenantTable*()` no basta: sin la del llamante (migración sin
+        // `--database=pgsql_owner`) se sigue rechazando, y el rechazo deshace el CREATE TABLE.
+        if (! $callerHasTransaction) {
+            throw new RuntimeException(self::guardRequiresTransactionMessage($table));
+        }
+
+        self::guardAcademicYearWrites($table);
     }
 
     /**

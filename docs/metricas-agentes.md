@@ -202,6 +202,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 | Issues lote B (2026-12-22) | doc-reviewer | ronda única | 68522 | 2 | 0.2 | 34261 | Sonnet; 1 Medio (CONTRIBUTING), corregido |
 | #593 favicon (2026-12-22) | security-reviewer | ronda única | 69172 | 2 | 0.1 | 34586 | Sonnet (sin Codex); sin hallazgos |
 | #593 favicon (2026-12-22) | doc-reviewer | ronda única | 73626 | 2 | 0.1 | 36813 | Sonnet; 1 Bajo (README), corregido |
+| Dependabot #947 (2026-12-23) | security-reviewer | ronda única | 83196 | 2 | 0.1 | 41598 | Sonnet (sin Codex); sin hallazgos |
 
 Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la notificación de fin de cada agente, duraciones redondeadas; el resumen de abajo se recalculó solo para `0.10e-b` (n = 1 `implementer`); el resto de pasos de hoy no son de `implementer`. Las filas del 2026-11-18 no entran en ninguna media.
 
@@ -412,6 +413,9 @@ Con estas observaciones no hay aún base para comparar coste Fable frente a Opus
 | #927 E2E de los arreglos de #929 (2026-12-23) | security-reviewer (sonnet) | ronda única; Codex no disponible | 122593 | 8 | 0.9 | 15324 | 1 Medio y 4 Bajos; útil |
 | #927 E2E de los arreglos de #929 (2026-12-23) | doc-precheck | ronda única; sin Nemotron | 84229 | 7 | 0.4 | 12033 | 1 Bajo; útil |
 | #927 E2E de los arreglos de #929 (2026-12-23) | doc-reviewer (sonnet) | ronda única; sin Codex | 89278 | 5 | 0.4 | 17856 | 2 Bajos; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | spec-writer (opus) | ronda única; sin Nemotron | 189823 | 130 | 5.8 | 1460 | 1 pregunta nueva; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | doc-precheck | ronda única; sin Nemotron | 102176 | 8 | 0.9 | 12772 | 2 hallazgos; útil |
+| `1.16-b` revisión de vigencia (2026-12-23) | doc-reviewer (sonnet) | ronda única; sin Codex | 147004 | 13 | 1.0 | 11308 | 1 Medio y 3 Bajos; útil |
 
 ## Piloto: revisores obligatorios en Haiku (2026-12-15)
 

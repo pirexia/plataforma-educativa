@@ -87,7 +87,10 @@ final class UploadBrandingAsset
             $extension,
         );
 
-        Storage::disk(config('filesystems.default'))->put($objectKey, $content);
+        // #592: los discos van con `throw => false`; sin mirar el resultado se guardaría la clave de un objeto inexistente.
+        if (! Storage::disk(config('filesystems.default'))->put($objectKey, $content)) {
+            throw ApiException::unavailable();
+        }
 
         $settings->{$kind->settingsColumn()} = $objectKey;
 
