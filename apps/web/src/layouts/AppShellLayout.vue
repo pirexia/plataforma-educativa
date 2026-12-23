@@ -21,6 +21,7 @@ import { reloadSession, useSession } from '@/session/useSession'
 import { hasAnyPermission, visibleNavigationEntries } from '@/navigation/registry'
 import AppNavList from './components/AppNavList.vue'
 import AppUserMenu from './components/AppUserMenu.vue'
+import AppNotificationBell from './components/AppNotificationBell.vue'
 import AppBreadcrumb from './components/AppBreadcrumb.vue'
 import SkipLink from './components/SkipLink.vue'
 import ErrorState from './components/ErrorState.vue'
@@ -113,6 +114,7 @@ function onLogoError(url: string): void {
       </RouterLink>
 
       <div class="ml-auto flex items-center gap-2">
+        <AppNotificationBell v-if="status === 'ready' && user !== null" :key="user.public_id" />
         <AppUserMenu />
       </div>
     </header>

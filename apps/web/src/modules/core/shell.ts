@@ -46,12 +46,15 @@
  * del panel en este paso (`OPEN-CORE-13`).
  */
 import {
+  BellRing,
   Blocks,
   Building2,
   FileUp,
   House,
   KeyRound,
   Mail,
+  MailCheck,
+  SlidersHorizontal,
   ScrollText,
   UserRound,
   Users,
@@ -261,6 +264,41 @@ export const shell: ModuleShell = {
       component: () => import('./views/ProfileView.vue'),
       meta: { layout: 'app', permissions: [], titleKey: 'core.profile.title' },
     },
+    // REQ-CORE-007 (1.19a-2, `REQ-COM` `funcional.md §8`, V-10). Avisos propios y sus preferencias son autoservicio
+    // por identidad (`permisos.md §1`): se suman a la lista cerrada de `RN-CORE-24`. `/avisos` no tiene entrada de
+    // menú: se llega por la campana de la cabecera.
+    {
+      path: '/avisos',
+      name: 'core-notifications',
+      component: () => import('./views/NotificationsView.vue'),
+      meta: { layout: 'app', permissions: [], titleKey: 'core.notifications.title' },
+    },
+    {
+      path: '/cuenta/avisos',
+      name: 'core-notification-preferences',
+      component: () => import('./views/NotificationPreferencesView.vue'),
+      meta: { layout: 'app', permissions: [], titleKey: 'core.notificationPreferences.title' },
+    },
+    {
+      path: '/administracion/avisos',
+      name: 'core-notification-settings',
+      component: () => import('./views/NotificationSettingsView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['configuracion_avisos.actualizar'],
+        titleKey: 'core.notificationSettings.title',
+      },
+    },
+    {
+      path: '/administracion/avisos/entregas',
+      name: 'core-notification-deliveries',
+      component: () => import('./views/NotificationDeliveriesView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['entrega_aviso.leer'],
+        titleKey: 'core.notificationDeliveries.title',
+      },
+    },
   ],
   navigation: [
     {
@@ -325,6 +363,30 @@ export const shell: ModuleShell = {
       labelKey: 'core.nav.modules',
       icon: Blocks,
       section: 'administracion',
+      shortcut: false,
+    },
+    {
+      id: 'core.notificationSettings',
+      route: 'core-notification-settings',
+      labelKey: 'core.nav.notificationSettings',
+      icon: BellRing,
+      section: 'administracion',
+      shortcut: false,
+    },
+    {
+      id: 'core.notificationDeliveries',
+      route: 'core-notification-deliveries',
+      labelKey: 'core.nav.notificationDeliveries',
+      icon: MailCheck,
+      section: 'administracion',
+      shortcut: false,
+    },
+    {
+      id: 'core.notificationPreferences',
+      route: 'core-notification-preferences',
+      labelKey: 'core.nav.notificationPreferences',
+      icon: SlidersHorizontal,
+      section: 'cuenta',
       shortcut: false,
     },
     {
