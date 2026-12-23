@@ -9,8 +9,6 @@
 
 ## Estado actual
 
-**Lote de issues pequeños (2026-12-23, rama `claude/project-thread-n15s70`)**: #935, #914, #592, #919, #913, #852, #782 y #581. Queda como Bajo que un `5xx` posterior al commit en `POST /students` permite duplicar al reintentar, y que el `503` de marca no registra la causa.
-
 **Lote C de seguridad (2026-12-22, rama `claude/project-thread-kl5aur`)**: #612 (purgas con `PrivateObjectStore`, `OPEN-CORE-71` = A; el resto de llamadas a `Storage` sigue en `S-2`), #867 (no explotable: las escrituras de `familia` solo admiten `todos`) y #620 (teardown E2E). Bajos abiertos de la revisión: resolutor sin `applicableScopes` y borrado S3 fallido no detectado.
 
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1: bloques A, B y C completos; bloque D en curso** (`1.14`, `1.15` completas; `1.14b` cerrada con `-d1` por `OPEN-PRL-01` A; `-d2` es el paso `1.14c`, cerrado y mezclado; `-d3`/`-d4` heredadas de `1.19a` y `1.13`+#453, no ejecutables). Serie `E2E-CI` (`b` a `e`) cerrada y mezclada: E2E real completo en el CI, tres jobs (`alum`, `core`, `resto`).
