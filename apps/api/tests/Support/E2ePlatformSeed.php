@@ -275,7 +275,9 @@ final class E2ePlatformSeed
         self::removeFeatureFlags();
 
         DB::connection('pgsql_platform')->transaction(function (): void {
-            $ids = PlatformAdmin::query()->whereIn('email', array_column(self::ACCOUNTS, 0))->pluck('id');
+            // Las de la semilla y las que dan de alta los E2E (`e2e-bo-alta-…`), que ellos mismos dan de baja si llegan al final.
+            $ids = PlatformAdmin::query()->whereIn('email', array_column(self::ACCOUNTS, 0))
+                ->orWhere('email', 'like', 'e2e-bo-alta-%@example.com')->pluck('id');
 
             PlatformAdminInvitation::query()->whereIn('platform_admin_id', $ids)->whereNull('accepted_at')->whereNull('revoked_at')
                 ->update(['revoked_at' => now()]);
@@ -283,7 +285,8 @@ final class E2ePlatformSeed
             // Centros que dan de alta los E2E (slug `e2e-bo-…`): borrado lógico, sus filas son sintéticas.
             DB::connection('pgsql_platform')->table('tenants')->where('slug', 'like', 'e2e-bo-%')->whereNull('deleted_at')
                 ->update(['deleted_at' => now()]);
-            PlatformIpAllowlistEntry::query()->where('description', self::ALLOWLIST_DESCRIPTION)->delete();
+            // Incluye las entradas que añaden los E2E, cuya descripción empieza igual.
+            PlatformIpAllowlistEntry::query()->where('description', 'like', self::ALLOWLIST_DESCRIPTION.'%')->delete();
 
             foreach (['jobs', 'failed_jobs'] as $table) {
                 DB::connection('pgsql_platform')->table($table)->where('queue', self::FAILED_JOB_QUEUE)->delete();
