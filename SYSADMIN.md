@@ -327,6 +327,7 @@ Variables nuevas, ninguna con valor por defecto seguro que sirva para producció
 | `BO_SESSION_LIFETIME` | Vida de la sesión de plataforma, minutos | Más corta que la del tenant (`RN-BO-09`) |
 | `BO_REAUTH_WINDOW` | Ventana de reautenticación para operaciones sensibles, minutos | `RN-BO-08` |
 | `BO_DUAL_AUTH_TTL` | Vida de una solicitud de doble autorización, minutos | Mecanismo genérico; sin *endpoint* que la use todavía en `1.6` |
+| `BO_DUAL_AUTH_NEW_APPROVER_WAIT_HOURS` | Horas de espera antes de que una cuenta creada por otro administrador pueda aprobar (`RN-BO-113`), `72` por defecto | El segundo `superadministrador` se crea con `bo:create-admin` (`RN-BO-112`) |
 
 Procedimiento de arranque, **en este orden** (detalle completo, con salida de un bloqueo total y diagnóstico, en `docs/modulos/REQ-BO/operacion.md §5`/`§5.1`/`§8` — no se duplica aquí):
 
