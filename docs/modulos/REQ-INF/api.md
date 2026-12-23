@@ -1,6 +1,6 @@
 # REQ-INF · API
 
-> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 (`funcional.md §13.1`) está aprobada (usuario, 2026-12-22); la de `1.18-a2` (2026-12-23, `funcional.md §13.2`), **PROPUESTA**. Nombres de ruta, de campo y de código de error son **[DERIVADA]** salvo cita: los fija esta especificación siguiendo los precedentes de `REQ-ALUM/api.md` y `REQ-FAM-UNIT`. Lo que depende de una `OPEN-INF` se indica en cada sección.
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`; la revisión de vigencia del 2026-12-22 (`funcional.md §13.1`) está aprobada (usuario, 2026-12-22); la de `1.18-a2` (2026-12-23, `funcional.md §13.2`), aprobada (usuario, 2026-12-23). Nombres de ruta, de campo y de código de error son **[DERIVADA]** salvo cita: los fija esta especificación siguiendo los precedentes de `REQ-ALUM/api.md` y `REQ-FAM-UNIT`. Lo que depende de una `OPEN-INF` se indica en cada sección.
 
 Prefijo: `/api/v1`. Todo se ajusta a `ADR-038`: envoltura (`§3`), paginación (`§4`), filtros y orden (`§5`), errores RFC 9457 con `type` URN (`§6`), compatibilidad (`§7`) e idempotencia (`§8`). Toda ruta lleva `RequireAuthenticatedUser`, `module-enabled:inf` **antes** de `permission:` (`AR-07a`, `AR-07b`) y pasa por el muro de sesión (`ADR-067`). Validación siempre en servidor (`INV-010`). Documentación OpenAPI en `apps/api/openapi/paths/inf.yaml` al implementar (definición de terminado, `CLAUDE.md §10`).
 
@@ -84,14 +84,14 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 #### `GET /infant-ratio-records`
 - **Permiso**: `ciclo_infantil.leer` · `todos`
 - **Parámetros**: `academic_year` (obligatorio), `group`, `from`, `to`, `exceeded` (booleano), `sort` (`record_date`, por defecto descendente; desempate por `id`).
-- **Respuesta 200**: paginado **por página** (acotado: grupos × días lectivos de un curso). Elementos: `group`, `record_date`, `age_band`, `active_enrollments`, `max_allowed`, `exceeded`.
+- **Respuesta 200**: paginado **por página** (acotado: grupos × días lectivos de un curso). Elementos: `group`, `record_date`, `age_band`, `active_enrollments`, `max_allowed`, `exception_places`, `exceeded` (`OPEN-INF-34`).
 - Escritura solo por la tarea diaria (`operacion.md §4`); ningún *endpoint* escribe aquí.
 
 ### 1.7 Autorización administrativa
 
 | Verbo y ruta | Permiso · ámbito | Cuerpo / parámetros | Respuesta | Errores propios |
 |--------------|------------------|---------------------|-----------|-----------------|
-| `GET /infant-cycle-authorizations` | `ciclo_infantil.leer` · `todos` | `state` (`vigente`, `proxima_a_caducar`, `caducada`) | `200` sin paginar | — |
+| `GET /infant-cycle-authorizations` | `ciclo_infantil.leer` · `todos` | `state` (`no_iniciada`, `vigente`, `proxima_a_caducar`, `caducada`) | `200` sin paginar | — |
 | `POST /infant-cycle-authorizations` | `ciclo_infantil.actualizar` · `todos` | `reference`, `issuing_body`, `valid_from`, `valid_until` (opcional), `notes` (opcional) | `201` | `422 inf.validation.validity_range_invalid` |
 | `GET /infant-cycle-authorizations/{public_id}` | `ciclo_infantil.leer` · `todos` | — | `200` | — |
 | `PATCH /infant-cycle-authorizations/{public_id}` | `ciclo_infantil.actualizar` · `todos` | los mismos campos | `200` | ídem |

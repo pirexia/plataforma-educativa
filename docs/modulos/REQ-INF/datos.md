@@ -1,6 +1,6 @@
 # REQ-INF · Modelo de datos
 
-> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`, con la opción A en `OPEN-INF-04`, `-05`, `-07`, `-08` y `-09`. La revisión de vigencia del 2026-12-22 no cambia las tablas de `1.18-a1`; `OPEN-INF-31` = A conserva §1.4. La de `1.18-a2` (2026-12-23, `funcional.md §13.2`, **PROPUESTA**) precisa índices y longitudes de §1.4 y §1.6, y `OPEN-INF-34` puede añadir una columna a §1.5.
+> **Estado**: **APROBADO** (2026-11-14, el usuario), junto con `funcional.md`, con la opción A en `OPEN-INF-04`, `-05`, `-07`, `-08` y `-09`. La revisión de vigencia del 2026-12-22 no cambia las tablas de `1.18-a1`; `OPEN-INF-31` = A conserva §1.4. La de `1.18-a2` (2026-12-23, `funcional.md §13.2`, aprobada el 2026-12-23) precisa índices y longitudes de §1.4 y §1.6, y `OPEN-INF-34` = A añade una columna a §1.5.
 >
 > **Resumen**: catorce tablas de tenant nuevas en `apps/api/app/Modules/Inf/Database/migrations/`, repartidas por entrega: tres en `1.18-a1`, tres en `-a2`, dos en `-b`, cuatro en `-c` (más una columna nula en `infant_cycle_levels`), dos en `-d`. Ninguna altera una tabla de otro módulo. **Ninguna contiene datos de salud** (`funcional.md §11.2`): la tabla cifrada de `REQ-INF-006` no se diseña aquí (`OPEN-INF-03`).
 
@@ -65,7 +65,8 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 | `age_band` | `text` | No | Tramo ese día |
 | `active_enrollments` | `integer` | No | `CHECK (>= 0)` |
 | `max_allowed` | `integer` | Sí | Nulo si no había regla |
-| `exceeded` | `boolean` | No | |
+| `exception_places` | `integer` | No | `CHECK (>= 0)`. Plazas de excepción consumidas que sumaban ese día (`OPEN-INF-34`) |
+| `exceeded` | `boolean` | No | `active_enrollments > max_allowed + exception_places`; falso sin regla |
 
 Única: `(tenant_id, group_id, record_date)` (idempotencia de la tarea).
 
