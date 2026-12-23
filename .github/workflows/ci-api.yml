@@ -578,7 +578,7 @@ jobs:
         run: |
           set -euo pipefail
           gateway="$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}')"
-          python3 -m http.server 18999 --bind 0.0.0.0 >/dev/null 2>&1 &
+          python3 -m http.server 18999 --bind 0.0.0.0 --directory "$(mktemp -d)" >/dev/null 2>&1 &
           oyente=$!
           sleep 2
           docker exec plataforma-pdf python -c "import socket,sys; socket.create_connection((sys.argv[1], 18999), 5)" "$gateway"

@@ -70,6 +70,12 @@ if ($command === 'result') {
 if ($command === 'cleanup') {
     $context->runFor($tenantId, function () use ($argv): void {
         foreach (array_slice($argv, 3) as $token) {
+            // Con un token vacío, el `like` de abajo borraría todos los `failed_jobs` (#1009).
+            if (preg_match('/^t[0-9a-f]{16}$/', $token) !== 1) {
+                fwrite(STDERR, "Token no válido.\n");
+                exit(2);
+            }
+
             $key = Cache::get(PdfPilaRealJob::cacheKey($token))['key'] ?? null;
 
             if ($key !== null) {

@@ -4,7 +4,7 @@
  * servicio `pdf` y guarda en Garage; la red se comprueba desde dentro de los contenedores. Lo ejecuta
  * `npm run test:e2e:real:pdf`.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 
@@ -22,7 +22,11 @@ test.skip(process.env.E2E_REAL_API !== '1', 'Solo contra la pila real (E2E_REAL_
 test.setTimeout(180_000)
 
 function run(args: string[]): string {
-  return execFileSync(runtime, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  return execFileSync(runtime, args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 256 * 1024 * 1024,
+  })
 }
 
 /** Código de salida de una orden dentro de un contenedor (0 = éxito). */
@@ -159,13 +163,17 @@ test('CA-PDF-006 (REQ-CALIF-002): con pdf parado falla como no disponible y el w
 })
 
 test('CA-PDF-009 (REQ-CALIF-002): el texto del documento no aparece en los registros de pdf ni del worker', () => {
-  const pdfLog = execFileSync('sh', ['-c', `${runtime} logs --since ${started} ${pdf} 2>&1`], {
-    encoding: 'utf8',
-  })
-  const workerLog =
-    execFileSync('sh', ['-c', `${runtime} logs --since ${started} ${worker} 2>&1`], {
+  const logs = (container: string) => {
+    const out = spawnSync(runtime, ['logs', '--since', started, container], {
       encoding: 'utf8',
-    }) + run(['exec', worker, 'sh', '-c', 'cat storage/logs/*.log 2>/dev/null || true'])
+      maxBuffer: 256 * 1024 * 1024,
+    })
+    expect(out.status).toBe(0)
+    return out.stdout + out.stderr
+  }
+  const pdfLog = logs(pdf)
+  const workerLog =
+    logs(worker) + run(['exec', worker, 'sh', '-c', 'cat storage/logs/*.log 2>/dev/null || true'])
 
   // Que haya algo que mirar: las generaciones (correctas y fallidas) han dejado rastro en los dos.
   expect(pdfLog).toContain('"code": "ok"')
