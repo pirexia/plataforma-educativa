@@ -2,7 +2,9 @@
 
 namespace Tests\Support;
 
+use App\Modules\Backoffice\Application\AdminActionLogRecorder;
 use App\Modules\Backoffice\Application\PlatformMfaEnrollmentService;
+use App\Modules\Backoffice\Domain\AdminActionLogAction;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminInvitation;
 use App\Modules\Backoffice\Domain\Models\PlatformAdminMfaChallenge;
@@ -12,6 +14,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdminRole;
 use App\Modules\Backoffice\Domain\Models\PlatformIpAllowlistEntry;
 use App\Modules\Backoffice\Domain\PlatformAdminStatus;
 use App\Modules\Backoffice\Domain\PlatformRole;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -20,7 +23,7 @@ use RuntimeException;
 
 /**
  * `REQ-BO-007`, `interfaz.md §5.1`, `OPEN-BO-UI-04` A: semilla de plataforma **solo** para desarrollo y E2E. Sin ella no hay
- * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea dos superadministradores, uno de cada rol
+ * E2E real posible (con la lista blanca vacía, `RN-BO-07` deniega todo). Crea superadministradores (uno de ellos dado de alta por otro, `RN-BO-112`), uno de cada rol
  * restante, dos sin segundo factor, una invitación pendiente y la lista blanca del origen. Contraseñas, secretos TOTP y token se
  * generan en cada ejecución (nada en Git) y se devuelven a quien la llama. Es repetible: restablece las cuentas que ya existan.
  *
@@ -38,6 +41,8 @@ final class E2ePlatformSeed
     public const ACCOUNTS = [
         'superadmin' => ['e2e-bo-superadmin@example.com', PlatformRole::Superadministrador, true, true],
         'superadmin2' => ['e2e-bo-superadmin2@example.com', PlatformRole::Superadministrador, true, true],
+        // Issue #971: dada de alta por `superadmin`, así que no puede aprobar sus solicitudes (RN-BO-112).
+        'derivado' => ['e2e-bo-derivado@example.com', PlatformRole::Superadministrador, true, true],
         'soporte' => ['e2e-bo-soporte@example.com', PlatformRole::Soporte, true, true],
         'operaciones' => ['e2e-bo-operaciones@example.com', PlatformRole::Operaciones, true, true],
         'comercial' => ['e2e-bo-comercial@example.com', PlatformRole::Comercial, true, true],
@@ -150,6 +155,15 @@ final class E2ePlatformSeed
                     'totp_secret' => $secret,
                 ];
             }
+
+            // RN-BO-112: el vínculo que deja el alta por la API, con `superadmin` como autor.
+            Auth::guard('platform')->setUser(PlatformAdmin::query()->where('email', self::ACCOUNTS['superadmin'][0])->firstOrFail());
+            app(AdminActionLogRecorder::class)->record(
+                action: AdminActionLogAction::AdminCreado,
+                subjectPublicId: PlatformAdmin::query()->where('email', self::ACCOUNTS['derivado'][0])->firstOrFail()->public_id,
+                reason: 'alta sintética de E2E',
+            );
+            Auth::guard('platform')->forgetUser();
 
             foreach ($cidrs as $cidr) {
                 $exists = PlatformIpAllowlistEntry::query()

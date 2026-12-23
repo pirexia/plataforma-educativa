@@ -53,7 +53,10 @@ return [
 
     // RN-BO-113 (issue #971): horas que una cuenta dada de alta por otro
     // administrador espera antes de poder aprobar. 0 lo desactiva.
-    'dual_authorization_new_approver_wait_hours' => (int) env('BO_DUAL_AUTH_NEW_APPROVER_WAIT_HOURS', 72),
+    // Solo un número escrito cambia las 72 h: una variable vacía o mal escrita no desactiva la espera.
+    'dual_authorization_new_approver_wait_hours' => ctype_digit((string) env('BO_DUAL_AUTH_NEW_APPROVER_WAIT_HOURS'))
+        ? (int) env('BO_DUAL_AUTH_NEW_APPROVER_WAIT_HOURS')
+        : 72,
 
     /*
     |--------------------------------------------------------------------------
