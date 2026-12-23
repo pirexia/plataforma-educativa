@@ -53,7 +53,7 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 | `enrollment_id` | `bigint` | Sí | En `consumo`, la matrícula que la usa (`CHECK`) |
 | `justification` | `text` | Sí | Obligatoria y no vacía en `concesion` y en `anulacion` (motivo de la anulación); nula en `consumo` (`CHECK`); máximo 1.000 caracteres (`CHECK`) |
 
-Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está vigente si no tiene `consumo` ni `anulacion`: índice único parcial `(tenant_id, grant_id) WHERE grant_id IS NOT NULL` para que solo exista uno de los dos. La clave foránea de `grant_id` incluye grupo y curso, `(tenant_id, grant_id, group_id, academic_year_id)`, con su único de destino, para que un consumo o una anulación no apunte a la concesión de otro grupo.
+Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está vigente si no tiene `consumo` ni `anulacion`: índice único parcial `(tenant_id, grant_id) WHERE grant_id IS NOT NULL` para que solo exista uno de los dos. La clave foránea de `grant_id` incluye grupo y curso, `(tenant_id, grant_id, group_id, academic_year_id)`, con su único de destino `(tenant_id, id, group_id, academic_year_id)`, para que un consumo o una anulación no apunte a la concesión de otro grupo.
 
 ### 1.5 `infant_ratio_records` — registro diario (`1.18-a2`, **solo anexar**)
 
