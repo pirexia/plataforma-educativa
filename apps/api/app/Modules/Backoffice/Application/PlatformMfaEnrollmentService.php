@@ -88,6 +88,15 @@ final class PlatformMfaEnrollmentService
     }
 
     /**
+     * Único punto de *hash* de los códigos de respaldo de plataforma:
+     * mayúsculas, sin espacios ni guiones, SHA-256.
+     */
+    public static function hashRecoveryCode(string $code): string
+    {
+        return hash('sha256', Str::upper((string) preg_replace('/[\s-]+/u', '', $code)));
+    }
+
+    /**
      * @return list<string>
      */
     private function generateRecoveryCodes(PlatformAdmin $admin): array
@@ -102,7 +111,7 @@ final class PlatformMfaEnrollmentService
 
             PlatformAdminMfaRecoveryCode::create([
                 'platform_admin_id' => $admin->id,
-                'code_hash' => hash('sha256', $plain),
+                'code_hash' => self::hashRecoveryCode($plain),
             ]);
         }
 

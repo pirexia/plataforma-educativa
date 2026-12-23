@@ -144,7 +144,8 @@
     "label": "Navegación principal",
     "tenants": "Centros",
     "tenantNew": "Alta de centro",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "dualAuthorizations": "Autorizaciones"
   },
   "roles": {
     "soporte": "Soporte",
@@ -157,7 +158,8 @@
     "password": "Contraseña",
     "newPassword": "Contraseña nueva",
     "passwordConfirmation": "Repita la contraseña",
-    "totp": "Código de verificación"
+    "totp": "Código de verificación",
+    "recoveryCode": "Código de respaldo"
   },
   "errors": {
     "network": "No se ha podido contactar con el servidor. Compruebe su conexión e inténtelo de nuevo.",
@@ -184,7 +186,9 @@
     "invalidCredentials": "El correo o la contraseña no son correctos.",
     "invalidCode": "El código no es válido o ha caducado. Espere al siguiente código o vuelva a iniciar sesión.",
     "expired": "Su sesión ha caducado. Vuelva a iniciar sesión.",
-    "activated": "Cuenta activada. Ya puede iniciar sesión."
+    "activated": "Cuenta activada. Ya puede iniciar sesión.",
+    "recoveryIntro": "Introduzca uno de los códigos de respaldo que guardó al configurar el segundo factor.",
+    "invalidRecoveryCode": "El código de respaldo no es válido o ya se ha utilizado."
   },
   "enrol": {
     "title": "Configurar el segundo factor",
@@ -294,5 +298,186 @@
     "VC": "Comunitat Valenciana",
     "CE": "Ceuta",
     "ML": "Melilla"
+  },
+  "secondFactor": {
+    "useRecovery": "Usar un código de respaldo",
+    "useTotp": "Usar el código de la aplicación",
+    "recoveryHint": "Cada código de respaldo solo sirve una vez."
+  },
+  "tenantDetail": {
+    "title": "Ficha del centro",
+    "reasonRequired": "El motivo es obligatorio.",
+    "reauthCancelled": "No se ha hecho ningún cambio: era necesario confirmar su identidad.",
+    "fields": {
+      "reason": "Motivo",
+      "suspensionMessage": "Mensaje de suspensión",
+      "suspendedAt": "Suspendido desde",
+      "graceEndsAt": "Fin del plazo de gracia",
+      "graceExpiredAt": "Plazo de gracia vencido el"
+    }
+  },
+  "tenantEdit": {
+    "title": "Editar datos",
+    "messageHint": "Lo ven las personas del centro mientras está suspendido. Si se deja vacío se muestra el mensaje por defecto.",
+    "submit": "Guardar cambios",
+    "saved": "Cambios guardados.",
+    "unchanged": "No hay cambios que guardar."
+  },
+  "tenantSlug": {
+    "title": "Cambiar el identificador",
+    "warning": "El identificador es el subdominio con el que el centro entra. Al cambiarlo, la dirección actual («{slug}») dejará de funcionar para quien la tenga guardada y afectará al certificado. Se le pedirá confirmar su identidad.",
+    "newSlug": "Identificador nuevo",
+    "submit": "Cambiar identificador",
+    "saved": "Identificador cambiado a «{slug}»."
+  },
+  "tenantTransitions": {
+    "title": "Estado del centro",
+    "none": "No hay ningún cambio de estado disponible.",
+    "done": "Estado cambiado.",
+    "pending": "Pendiente de un segundo administrador: el centro no cambia hasta que se apruebe.",
+    "confirmationName": "Nombre del centro (confirmación)",
+    "confirmationHint": "Escriba exactamente: {name}",
+    "actions": {
+      "suspend": "Suspender",
+      "reactivate": "Reactivar",
+      "close": "Dar de baja",
+      "rescue": "Rescatar",
+      "delete": "Eliminar"
+    },
+    "effects": {
+      "suspend": "Las personas del centro no podrán usar la plataforma mientras siga suspendido.",
+      "reactivate": "El centro volverá a funcionar y se borrará el mensaje de suspensión.",
+      "close": "Se abre un plazo de gracia de 90 días antes de poder eliminar el centro. Se le pedirá confirmar su identidad.",
+      "rescue": "El centro vuelve a estar activo y se cancela el plazo de gracia.",
+      "delete": "La eliminación necesita la aprobación de un segundo administrador y requiere confirmar su identidad."
+    },
+    "pendingLink": "Ver la solicitud"
+  },
+  "tenantClone": {
+    "title": "Clonar centro",
+    "open": "Clonar este centro",
+    "intro": "Se crea un centro nuevo a partir de la configuración de este. Las personas y la identidad fiscal no se copian.",
+    "submit": "Crear clon",
+    "copied": "Se ha copiado",
+    "notCopied": "No se ha copiado",
+    "toClone": "Ver la ficha del clon",
+    "items": {
+      "settings": {
+        "operativos": "Configuración operativa",
+        "fiscales": "Datos fiscales",
+        "marca": "Imagen de marca"
+      },
+      "roles": "Roles",
+      "role_permissions": "Permisos de los roles",
+      "module_subscriptions": "Módulos contratados",
+      "personas": "Personas",
+      "usuarios": "Usuarios",
+      "invitaciones": "Invitaciones",
+      "auditoria": "Registro de auditoría",
+      "estado": "Estado",
+      "early_adopter": "Condición de centro piloto"
+    }
+  },
+  "tenantHistory": {
+    "lifecycle": "Historial de estados",
+    "actions": "Acciones de plataforma",
+    "emptyLifecycle": "Sin cambios de estado.",
+    "emptyActions": "Sin acciones registradas.",
+    "change": "{from} → {to}",
+    "provisioned": "Aprovisionamiento completado",
+    "columns": {
+      "date": "Fecha",
+      "change": "Cambio",
+      "action": "Acción",
+      "actor": "Realizado por"
+    },
+    "actorType": {
+      "platform_admin": "Administrador de plataforma",
+      "system": "Sistema",
+      "console": "Consola"
+    }
+  },
+  "adminActions": {
+    "tenant": {
+      "creado": "Centro creado",
+      "actualizado": "Centro actualizado",
+      "suspendido": "Centro suspendido",
+      "reactivado": "Centro reactivado",
+      "baja_iniciada": "Baja iniciada",
+      "rescatado": "Centro rescatado",
+      "eliminado": "Centro eliminado",
+      "clonado": "Centro clonado",
+      "slug_cambiado": "Identificador cambiado",
+      "aprovisionamiento_fallido": "Aprovisionamiento fallido",
+      "gracia_vencida": "Plazo de gracia vencido",
+      "early_adopter_designado": "Designado centro piloto",
+      "early_adopter_retirado": "Retirado como centro piloto"
+    },
+    "modulo": {
+      "contratado": "Módulo contratado",
+      "descontratado": "Módulo descontratado",
+      "masivo_ejecutado": "Operación masiva de módulos"
+    },
+    "job": {
+      "reintentado": "Trabajo reintentado"
+    },
+    "autorizacion": {
+      "solicitada": "Autorización solicitada",
+      "aprobada": "Autorización aprobada",
+      "rechazada": "Autorización rechazada",
+      "caducada": "Autorización caducada",
+      "ejecutada": "Autorización ejecutada",
+      "fallida": "Autorización fallida"
+    }
+  },
+  "dualAuth": {
+    "title": "Doble autorización",
+    "detailTitle": "Solicitud de doble autorización",
+    "caption": "Solicitudes de doble autorización",
+    "empty": "No hay solicitudes.",
+    "toList": "Volver a las solicitudes",
+    "you": "Usted",
+    "payload": "Datos congelados de la operación",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "reasonHint": "Opcional al aprobar y obligatorio al rechazar.",
+    "approved": "Solicitud aprobada.",
+    "rejected": "Solicitud rechazada.",
+    "columns": {
+      "action": "Operación",
+      "status": "Estado",
+      "requestedBy": "Solicitada por",
+      "requestedAt": "Solicitada el",
+      "expiresAt": "Caduca el"
+    },
+    "filters": {
+      "status": "Estado",
+      "action": "Operación",
+      "requestedBy": "Solicitada por"
+    },
+    "fields": {
+      "approvedBy": "Aprobada por",
+      "approvedAt": "Aprobada el",
+      "resolutionReason": "Motivo de la resolución",
+      "executedAt": "Ejecutada el",
+      "executionError": "Error de ejecución"
+    },
+    "status": {
+      "pendiente": "Pendiente",
+      "aprobada": "Aprobada",
+      "rechazada": "Rechazada",
+      "caducada": "Caducada",
+      "ejecutada": "Ejecutada",
+      "fallida": "Fallida"
+    },
+    "actions": {
+      "tenant": {
+        "eliminar": "Eliminar centro",
+        "baja": "Dar de baja un centro"
+      },
+      "modulo": {
+        "descontratar_masivo": "Descontratar un módulo en varios centros"
+      }
+    }
   }
 }

@@ -30,7 +30,7 @@ class DualAuthorizationsController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = DualAuthorization::query();
+        $query = DualAuthorization::query()->with(['requester', 'approver']);
 
         if ($request->filled('status')) {
             $query->whereIn('status', explode(',', (string) $request->string('status')));
@@ -52,7 +52,7 @@ class DualAuthorizationsController extends Controller
 
     public function show(string $publicId): JsonResponse
     {
-        return response()->json(new DualAuthorizationResource($this->find($publicId)));
+        return response()->json($this->resource($this->find($publicId)));
     }
 
     public function approve(StorePlatformDualAuthorizationApprovalRequest $request, string $publicId): JsonResponse
@@ -63,7 +63,7 @@ class DualAuthorizationsController extends Controller
             $request->input('resolution_reason'),
         );
 
-        return response()->json(new DualAuthorizationResource($authorization));
+        return response()->json($this->resource($authorization));
     }
 
     public function reject(StorePlatformDualAuthorizationRejectionRequest $request, string $publicId): JsonResponse
@@ -74,7 +74,13 @@ class DualAuthorizationsController extends Controller
             $request->string('resolution_reason')->value(),
         );
 
-        return response()->json(new DualAuthorizationResource($authorization));
+        return response()->json($this->resource($authorization));
+    }
+
+    /** `requested_by`/`approved_by` salen de las relaciones cargadas. */
+    private function resource(DualAuthorization $authorization): DualAuthorizationResource
+    {
+        return new DualAuthorizationResource($authorization->loadMissing(['requester', 'approver']));
     }
 
     private function find(string $publicId): DualAuthorization

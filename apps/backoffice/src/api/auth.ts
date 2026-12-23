@@ -7,6 +7,9 @@ export interface LoginResult {
   mfa_enrollment_required?: boolean
 }
 
+/** Segundo factor: exactamente uno de código TOTP o de respaldo (`api.md §2.1.1`). */
+export type SecondFactor = { code: string } | { recovery_code: string }
+
 export interface MfaFactor {
   public_id: string
   otpauth_uri: string
@@ -29,12 +32,12 @@ export const redeemInvitation = (token: string, password: string, confirmation: 
 export const login = (email: string, password: string) =>
   post<LoginResult>('/auth/session', { email, password })
 
-export const verifyMfa = (code: string) => post<LoginResult>('/auth/session/mfa', { code })
+export const verifyMfa = (factor: SecondFactor) => post<LoginResult>('/auth/session/mfa', factor)
 
 export const logout = () => apiFetch<null>('/auth/session', { method: 'DELETE' })
 
-export const reauthenticate = (password: string, code: string) =>
-  post<null>('/auth/reauthenticate', { password, code })
+export const reauthenticate = (password: string, factor: SecondFactor) =>
+  post<null>('/auth/reauthenticate', { password, ...factor })
 
 export const getMe = () => apiFetch<Me>('/me')
 

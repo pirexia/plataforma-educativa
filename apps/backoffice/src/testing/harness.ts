@@ -94,6 +94,10 @@ export function tenantBody(state: Tenant['provisioning']['state'] = 'completado'
     name: 'Colegio Ficticio',
     status: state === 'completado' ? 'activo' : 'en_alta',
     provisioning: { state, started_at: null },
+    suspended_at: null,
+    suspension_message: null,
+    grace_period_ends_at: null,
+    grace_period_expired_at: null,
     created_at: '2026-12-01T10:00:00Z',
   }
 }

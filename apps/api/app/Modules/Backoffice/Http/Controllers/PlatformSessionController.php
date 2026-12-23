@@ -55,7 +55,8 @@ class PlatformSessionController extends Controller
     {
         $admin = $this->authentication->resolveChallenge(
             $request->session()->getId(),
-            $request->string('code')->value(),
+            $request->has('code') ? $request->string('code')->value() : null,
+            $request->has('recovery_code') ? $request->string('recovery_code')->value() : null,
         );
 
         $request->session()->regenerate();
