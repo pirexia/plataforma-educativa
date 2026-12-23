@@ -18,7 +18,7 @@ namespace App\Modules\Core\Domain;
  */
 final class NotificationTypeDescriptor
 {
-    private const NAME_PATTERN = '/^[a-z_][a-z0-9_]*$/';
+    private const NAME_PATTERN = '/^[a-z_][a-z0-9_]*$/D';
 
     /**
      * @param  list<NotificationChannel>  $channels
@@ -44,7 +44,7 @@ final class NotificationTypeDescriptor
     {
         $code = $type['code'];
 
-        if (preg_match('/^[a-z_]+\.[a-z_]+$/', $code) !== 1 || ! str_starts_with($code, $moduleCode.'.')) {
+        if (preg_match('/^[a-z_]+\.[a-z_]+$/D', $code) !== 1 || ! str_starts_with($code, $moduleCode.'.')) {
             throw self::invalid($code, "el código debe ser «{$moduleCode}.<nombre>» (RN-COM-02)");
         }
 

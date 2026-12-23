@@ -120,6 +120,8 @@ test('REQ-CORE-007 RN-COM-02: declaraciones mal formadas se rechazan', function 
 })->with([
     'código de otro módulo' => [['code' => 'otro.aviso']],
     'código sin formato' => [['code' => 'demo.aviso.dos']],
+    'código con salto final (#1001)' => [['code' => "demo.aviso\n"]],
+    'parámetro con salto final (#1001)' => [['params' => [['name' => "fecha\n"]]]],
     'categoría desconocida' => [['category' => 'publicidad']],
     'prioridad desconocida' => [['priority' => 'alta']],
     'canal desconocido' => [['channels' => ['fax']]],

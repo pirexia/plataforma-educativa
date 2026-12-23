@@ -19,12 +19,13 @@ use App\Modules\Core\Domain\Notifier;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Core\Domain\UserDirectory;
 use App\Modules\Core\Infrastructure\Jobs\DeliverNotification;
+use App\Support\Audit\AuditActor;
 use App\Support\Tenancy\TenantContext;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * REQ-CORE-007 (1.19a-1): el motor. Crea el aviso en la aplicación, decide las
@@ -34,6 +35,8 @@ use Illuminate\Support\Str;
  */
 final class DatabaseNotifier implements Notifier
 {
+    private const INSERT_CHUNK = 500;
+
     public function __construct(
         private readonly NotificationTypeCatalog $types,
         private readonly UserDirectory $users,
@@ -81,25 +84,25 @@ final class DatabaseNotifier implements Notifier
             $defaultLocale = $this->settings->defaultLocale();
             $ids = [];
 
-            foreach (User::query()->with('person')->whereIn('id', $active)->orderBy('id')->get() as $user) {
-                $userId = (int) $user->id;
+            $users = User::query()->with('person')->whereIn('id', $active)->orderBy('id')->get();
 
-                if ($idempotencyKey !== null && ($existing = $this->existing($type->code, $userId, $idempotencyKey)) !== null) {
-                    $ids[$userId] = $existing;
+            foreach ($users->chunk(self::INSERT_CHUNK) as $chunk) {
+                $created = $this->insertNotifications($tenantId, $chunk->all(), $attributes);
+                $this->insertDeliveries($type, $tenantId, $chunk->all(), $created, $defaultLocale, $simulate);
 
-                    continue;
-                }
-
-                try {
-                    // Punto de retorno propio: una emisión concurrente con la misma clave no aborta la transacción.
-                    $ids[$userId] = DB::transaction(fn (): string => $this->create(
-                        $type, $tenantId, $user, $user->person->locale ?? $defaultLocale, $attributes, $simulate,
-                    ));
-                } catch (UniqueConstraintViolationException $e) {
-                    $existing = $idempotencyKey === null ? null : $this->existing($type->code, $userId, $idempotencyKey);
-                    $ids[$userId] = $existing ?? throw $e;
+                foreach ($created as $userId => $notification) {
+                    $ids[$userId] = $notification['public_id'];
                 }
             }
+
+            // Los que `ON CONFLICT` saltó: ya tenían aviso con esta clave (también si lo creó otra transacción).
+            $skipped = $users->modelKeys() === [] ? [] : array_values(array_diff($users->modelKeys(), array_keys($ids)));
+
+            if ($skipped !== []) {
+                $ids += $this->existing($type->code, $skipped, (string) $idempotencyKey);
+            }
+
+            ksort($ids);
 
             return $ids;
         });
@@ -151,48 +154,146 @@ final class DatabaseNotifier implements Notifier
         return $states;
     }
 
-    private function existing(string $typeCode, int $userId, string $idempotencyKey): ?string
+    /**
+     * @param  list<int>  $userIds
+     * @return array<int, string> id de usuario => `public_id` del aviso ya emitido
+     */
+    private function existing(string $typeCode, array $userIds, string $idempotencyKey): array
     {
-        return Notification::query()
-            ->where('recipient_user_id', $userId)
+        $found = Notification::query()
+            ->whereIn('recipient_user_id', $userIds)
             ->where('type_code', $typeCode)
             ->where('idempotency_key', $idempotencyKey)
-            ->first()?->public_id;
+            ->pluck('public_id', 'recipient_user_id')
+            ->all();
+
+        if (count($found) !== count($userIds)) {
+            throw new RuntimeException("Aviso «{$typeCode}»: conflicto al insertar sin aviso previo con la misma clave.");
+        }
+
+        return $found;
     }
 
-    /** @param array<string, mixed> $attributes */
-    private function create(
+    /**
+     * `RN-COM-03`: el aviso en la aplicación se crea siempre. Por lotes, sin
+     * eventos de modelo (`datos.md §4`), así que centro, `public_id`, marcas de
+     * tiempo y autoría se rellenan aquí. `ON CONFLICT DO NOTHING` sobre el índice
+     * parcial de idempotencia: una emisión concurrente con la misma clave no
+     * aborta la transacción.
+     *
+     * @param  array<int, User>  $users
+     * @param  array<string, mixed>  $attributes
+     * @return array<int, array{id: int, public_id: string}> por id de usuario, solo los insertados
+     */
+    private function insertNotifications(int $tenantId, array $users, array $attributes): array
+    {
+        $model = new Notification;
+        $shared = [
+            ...$this->stamps($model, $tenantId),
+            'type_code' => $attributes['type_code'],
+            'category' => $attributes['category']->value,
+            'priority' => $attributes['priority']->value,
+            'params' => json_encode($attributes['params'], JSON_THROW_ON_ERROR),
+            'link' => $attributes['link'],
+            'origin_key' => $attributes['origin_key'],
+            'idempotency_key' => $attributes['idempotency_key'],
+            'expires_at' => $attributes['expires_at'] === null ? null : $model->fromDateTime($attributes['expires_at']),
+        ];
+        $rows = [];
+
+        foreach ($users as $user) {
+            $rows[] = [...$shared, 'public_id' => (string) Str::ulid(), 'recipient_user_id' => (int) $user->id];
+        }
+
+        $inserted = Notification::query()->getQuery()
+            ->insertOrIgnoreReturning($rows, ['id', 'public_id', 'recipient_user_id']);
+        $created = [];
+
+        foreach ($inserted as $row) {
+            $created[(int) $row->recipient_user_id] = ['id' => (int) $row->id, 'public_id' => (string) $row->public_id];
+        }
+
+        return $created;
+    }
+
+    /**
+     * `RN-COM-11`: la fila, con su clave única, existe antes de encolar.
+     *
+     * @param  array<int, User>  $users
+     * @param  array<int, array{id: int, public_id: string}>  $created
+     */
+    private function insertDeliveries(
         NotificationTypeDescriptor $type,
         int $tenantId,
-        User $user,
-        string $locale,
-        array $attributes,
+        array $users,
+        array $created,
+        string $defaultLocale,
         bool $simulate,
-    ): string {
-        // `RN-COM-03`: el aviso en la aplicación se crea siempre.
-        $notification = Notification::create([...$attributes, 'recipient_user_id' => $user->id]);
+    ): void {
+        $model = new NotificationDelivery;
+        $stamps = $this->stamps($model, $tenantId);
+        $rows = [];
+        $locales = [];
 
-        foreach ($type->channels as $channel) {
-            $skip = $this->skipReason($type, $channel, (string) $user->email);
+        foreach ($users as $user) {
+            $notification = $created[(int) $user->id] ?? null;
 
-            // `RN-COM-11`: la fila, con su clave única, existe antes de encolar.
-            $delivery = NotificationDelivery::create([
-                'notification_id' => $notification->id,
-                'channel' => $channel,
-                'status' => $skip === null ? NotificationDeliveryStatus::Pendiente : NotificationDeliveryStatus::Omitido,
-                'skip_reason' => $skip,
-                'destination_hint' => $channel === NotificationChannel::Email ? self::maskEmail((string) $user->email) : null,
-                'opaque_ref' => Str::random(40),
-                'simulated' => $simulate,
-                'queued_at' => $skip === null ? now() : null,
-            ]);
+            if ($notification === null) {
+                continue;
+            }
 
-            if ($skip === null) {
-                DeliverNotification::dispatch($tenantId, (int) $delivery->id, $locale, $type->priority);
+            $locales[$notification['id']] = $user->person->locale ?? $defaultLocale;
+
+            foreach ($type->channels as $channel) {
+                $skip = $this->skipReason($type, $channel, (string) $user->email);
+
+                $rows[] = [
+                    ...$stamps,
+                    'public_id' => (string) Str::ulid(),
+                    'notification_id' => $notification['id'],
+                    'channel' => $channel->value,
+                    'status' => ($skip === null ? NotificationDeliveryStatus::Pendiente : NotificationDeliveryStatus::Omitido)->value,
+                    'skip_reason' => $skip?->value,
+                    'destination_hint' => $channel === NotificationChannel::Email ? self::maskEmail((string) $user->email) : null,
+                    'opaque_ref' => Str::random(40),
+                    'simulated' => $simulate,
+                    'queued_at' => $skip === null ? $stamps['created_at'] : null,
+                ];
             }
         }
 
-        return $notification->public_id;
+        if ($rows === []) {
+            return;
+        }
+
+        foreach (array_chunk($rows, self::INSERT_CHUNK) as $chunk) {
+            NotificationDelivery::query()->insert($chunk);
+        }
+
+        $pending = NotificationDelivery::query()
+            ->whereIn('notification_id', array_keys($locales))
+            ->where('status', NotificationDeliveryStatus::Pendiente)
+            ->orderBy('id')
+            ->get(['id', 'notification_id']);
+
+        foreach ($pending as $delivery) {
+            DeliverNotification::dispatch($tenantId, (int) $delivery->id, $locales[(int) $delivery->notification_id], $type->priority);
+        }
+    }
+
+    /** @return array<string, mixed> lo que `TenantModel` rellenaría en `creating` */
+    private function stamps(Notification|NotificationDelivery $model, int $tenantId): array
+    {
+        $now = $model->fromDateTime(now());
+        $actor = AuditActor::resolveUserId();
+
+        return [
+            'tenant_id' => $tenantId,
+            'created_at' => $now,
+            'updated_at' => $now,
+            'created_by' => $actor,
+            'updated_by' => $actor,
+        ];
     }
 
     /**
@@ -238,7 +339,7 @@ final class DatabaseNotifier implements Notifier
         }
 
         foreach ($params as $name => $value) {
-            if (! is_int($value) && (! is_string($value) || preg_match('/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u', $value) !== 1)) {
+            if (! is_int($value) && (! is_string($value) || preg_match('/^[^\p{Cc}\p{Zl}\p{Zp}]*$/uD', $value) !== 1)) {
                 throw new InvalidNotificationException("Aviso «{$type->code}»: el parámetro «{$name}» debe ser un entero o un texto sin caracteres de control.");
             }
         }
@@ -254,7 +355,7 @@ final class DatabaseNotifier implements Notifier
         if (! $type->hasLink
             || ! str_starts_with($link, '/')
             || str_starts_with($link, '//')
-            || preg_match('/^[^\\\\\p{C}\p{Z}]*$/u', $link) !== 1) {
+            || preg_match('/^[^\\\\\p{C}\p{Z}]*$/uD', $link) !== 1) {
             throw new InvalidNotificationException("Aviso «{$type->code}»: enlace no válido.");
         }
     }

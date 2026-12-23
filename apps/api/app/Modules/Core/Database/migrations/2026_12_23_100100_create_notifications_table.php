@@ -56,7 +56,7 @@ return new class extends Migration
         $owner->statement(
             'CREATE INDEX notifications_tenant_recipient_unread_idx ON notifications (tenant_id, recipient_user_id) WHERE read_at IS NULL'
         );
-        $owner->statement('CREATE INDEX notifications_tenant_origin_key_idx ON notifications (tenant_id, origin_key)');
+        $owner->statement('CREATE INDEX notifications_tenant_origin_key_idx ON notifications (tenant_id, origin_key) WHERE origin_key IS NOT NULL');
         $owner->statement('CREATE INDEX notifications_tenant_created_idx ON notifications (tenant_id, created_at, id)');
         $owner->statement(
             'CREATE UNIQUE INDEX notifications_tenant_recipient_type_idempotency_unique '

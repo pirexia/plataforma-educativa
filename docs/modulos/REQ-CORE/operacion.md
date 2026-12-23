@@ -400,7 +400,7 @@ Especificación: `docs/modulos/REQ-COM/` (`funcional.md §12`, `api.md §1.1`). 
 | Sesión | `unread-count` comprueba la caducidad por inactividad pero no la refresca (`RN-COM-18`, por nombre de ruta en `EnforceSessionIdleTimeout`) |
 | Variables de entorno | Ninguna nueva. Límite del sondeo en `config/core.php` (`notification_unread_rate_limit`, 60 por minuto, centro y usuario) |
 | Colas | El `worker` atiende `notify-urgent` la primera y `notify-bulk` la última: hay que reiniciarlo al desplegar |
-| Purga | `core:purge-notifications` (12 meses) |
+| Purga | `core:purge-notifications` (12 meses), en todos los centros con fila, cualquiera que sea su estado (#1003) |
 
 **Diagnóstico.** Un aviso está en la aplicación pero no llega el correo: comprueba que el `worker` corre y atiende `notify`, y el `status`, `skip_reason` y `failure_reason` de `notification_deliveries`. Un aviso no aparece en el listado: está caducado (`expires_at`) o su tipo ya no lo declara ningún módulo.
 

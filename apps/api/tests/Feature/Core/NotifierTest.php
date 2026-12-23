@@ -65,6 +65,23 @@ test('CA-COM-005 RN-COM-11: la misma clave de idempotencia da un solo aviso, una
     Queue::assertPushed(DeliverNotification::class, 1);
 });
 
+test('CA-COM-005 RN-COM-11: en un mismo lote, los ya emitidos devuelven su aviso y los nuevos se crean con su autoría y entrega', function (): void {
+    [$tenant, [$first, $second]] = notifTenant('notif-batch', ['es-ES', 'de']);
+    $previous = notifSend($tenant, [$first->id], idempotencyKey: 'lote')->notificationIds[$first->id];
+
+    $result = notifSend($tenant, [$second->id, $first->id], idempotencyKey: 'lote');
+
+    expect(array_keys($result->notificationIds))->toBe([$first->id, $second->id])
+        ->and($result->notificationIds[$first->id])->toBe($previous)
+        ->and(notifCounts($tenant))->toBe(['notifications' => 2, 'deliveries' => 2]);
+    notifInTenant($tenant, function () use ($tenant): void {
+        expect(Notification::query()->whereNull('created_at')->orWhereNull('public_id')->count())->toBe(0)
+            ->and(NotificationDelivery::query()->where('tenant_id', $tenant->id)->whereNotNull('queued_at')->count())->toBe(2);
+    });
+    Queue::assertPushed(DeliverNotification::class, 2);
+    Queue::assertPushed(DeliverNotification::class, fn (DeliverNotification $job): bool => $job->recipientLocale === 'de');
+});
+
 test('CA-COM-004 RN-COM-10: un aviso urgente encola en notify-urgent un trabajo por canal utilizable; push sin suscripción queda omitido', function (): void {
     [$tenant, [$user]] = notifTenant('notif-urgent');
 
@@ -121,6 +138,8 @@ test('REQ-CORE-007: parámetros, enlace o clave no válidos se rechazan sin crea
     'enlace con //' => [['referencia' => 'a', 'alumno' => 'b'], '//example.com', null],
     'enlace con barra invertida' => [['referencia' => 'a', 'alumno' => 'b'], '/\\example.com', null],
     'enlace con tabulador' => [['referencia' => 'a', 'alumno' => 'b'], "/\t/example.com", null],
+    'parámetro con salto final (#1001)' => [['referencia' => "a\n", 'alumno' => 'b'], '/avisos', null],
+    'enlace con salto final (#1001)' => [['referencia' => 'a', 'alumno' => 'b'], "/avisos\n", null],
     'clave vacía' => [['referencia' => 'a', 'alumno' => 'b'], '/avisos', ''],
     'clave demasiado larga' => [['referencia' => 'a', 'alumno' => 'b'], '/avisos', str_repeat('k', 129)],
 ]);

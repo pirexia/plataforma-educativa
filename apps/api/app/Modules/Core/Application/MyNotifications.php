@@ -44,12 +44,8 @@ final class MyNotifications
         if ($cursor !== null) {
             [$createdAt, $id] = $this->cursorCodec->decode($cursor, $fingerprint, $this->tenant->tenantId());
 
-            $query->where(function (Builder $q) use ($createdAt, $id): void {
-                $q->where('created_at', '<', $createdAt)
-                    ->orWhere(function (Builder $q2) use ($createdAt, $id): void {
-                        $q2->where('created_at', '=', $createdAt)->where('id', '<', $id);
-                    });
-            });
+            // Comparación de fila: recorre el índice `(created_at DESC, id DESC)` en un solo rango.
+            $query->whereRaw('(created_at, id) < (?, ?)', [$createdAt, $id]);
         }
 
         $rows = $query->orderByDesc('created_at')->orderByDesc('id')->limit($limit + 1)->get();
