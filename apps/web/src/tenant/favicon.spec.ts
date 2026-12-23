@@ -52,6 +52,23 @@ describe('applyFavicon — CA-DS-026', () => {
     expect(link.getAttribute('type')).toBe('image/svg+xml')
   })
 
+  it.each(['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'http://['])(
+    '#254: ignora %s y deja el favicon por defecto',
+    async (url) => {
+      const link = document.createElement('link')
+      link.setAttribute('rel', 'icon')
+      link.setAttribute('href', '/favicon.svg')
+      document.head.appendChild(link)
+
+      const { applyFavicon } = await freshFavicon()
+
+      applyFavicon('https://cdn.example.com/a.png')
+      applyFavicon(url)
+
+      expect(link.getAttribute('href')).toBe('/favicon.svg')
+    },
+  )
+
   it('sin link[rel~="icon"] en el documento, no lanza', async () => {
     const { applyFavicon } = await freshFavicon()
 

@@ -431,6 +431,7 @@
     }
   },
   "dualAuth": {
+    "executionFailed": "L’opération approuvée n’a pas pu être exécutée. Le détail figure dans le journal du serveur.",
     "title": "Double autorisation",
     "detailTitle": "Demande de double autorisation",
     "caption": "Demandes de double autorisation",

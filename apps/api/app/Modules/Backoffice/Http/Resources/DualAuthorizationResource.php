@@ -35,7 +35,8 @@ class DualAuthorizationResource extends JsonResource
             'approved_at' => $this->approved_at?->toJSON(),
             'resolution_reason' => $this->resolution_reason,
             'executed_at' => $this->executed_at?->toJSON(),
-            'execution_error' => $this->execution_error,
+            // Las filas anteriores a #953 guardan el mensaje en crudo: no se expone.
+            'execution_error' => $this->execution_error === null ? null : DualAuthorization::EXECUTION_FAILED,
         ];
     }
 }
