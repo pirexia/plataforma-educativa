@@ -46,6 +46,8 @@ class GrantRoleAdministrationCommand extends Command
             AuditActor::actingAs('console', function () use ($role, $tenant): void {
                 foreach (ProvisionTenantDefaults::ROLE_ADMINISTRATION_PERMISSIONS as $permissionCode) {
                     $exists = PermissionRole::query()
+                        // Issue #980: una concesión revocada por el centro (borrado lógico) no se repone.
+                        ->withTrashed()
                         ->where('role_id', $role->id)
                         ->where('permission_code', $permissionCode)
                         ->exists();

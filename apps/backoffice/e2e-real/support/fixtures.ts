@@ -2,6 +2,7 @@
  * Base de los E2E reales del backoffice (`REQ-BO-007`): semilla (`E2E_BO_SEED`, la escribe el guion), escucha de
  * `securitypolicyviolation` en **todos** los tests (`CA-BOUI-003`) y los pasos comunes de acceso, reautenticación y API.
  */
+import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { expect, test as base, type Page } from '@playwright/test'
 
@@ -120,7 +121,16 @@ export async function createActiveTenant(
   await page.goto('/centros/nuevo')
   await fillTenantForm(page, input)
   await page.locator('#tenant-submit').click()
-  await confirmIdentity(page, who)
+
+  // La reautenticación solo se pide si la anterior ya no es reciente (p. ej. al dar de alta un segundo centro).
+  const dialog = page.getByTestId('reauth-dialog')
+
+  await expect(dialog.or(page.getByTestId('provisioning-state')).first()).toBeVisible()
+
+  if (await dialog.isVisible()) {
+    await confirmIdentity(page, who)
+  }
+
   await expect(page.getByTestId('provisioning-state')).toHaveAttribute('data-state', 'completado', {
     timeout: 60_000,
   })
@@ -168,4 +178,35 @@ export async function api(
     },
     { method, path, body, headers },
   )
+}
+
+/** Estado de cada módulo del centro, leído de la API real. */
+export async function moduleStates(page: Page, tenantId: string): Promise<Record<string, string>> {
+  const { status, body } = await api(page, 'GET', `/tenants/${tenantId}/modules`)
+
+  expect(status).toBe(200)
+
+  return Object.fromEntries(
+    (body as { data: { code: string; state: string }[] }).data.map((row) => [row.code, row.state]),
+  )
+}
+
+/** Trabajo fallido sintético del centro: no hay vía por API, lo inserta la semilla de plataforma (solo desarrollo y E2E). */
+export function insertFailedJob(slug: string): string {
+  const output = execFileSync(
+    process.env.CONTAINER_RUNTIME!,
+    [
+      'exec',
+      '-e',
+      'E2E_ALLOW_DESTRUCTIVE=1',
+      process.env.API_CONTAINER!,
+      'php',
+      'tests/Support/e2e-real-platform.php',
+      'failed-job',
+      slug,
+    ],
+    { encoding: 'utf8' },
+  )
+
+  return (JSON.parse(output.trim().split('\n').at(-1)!) as { uuid: string }).uuid
 }

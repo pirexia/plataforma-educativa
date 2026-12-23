@@ -55,7 +55,7 @@ return [
         'has_dependents' => 'No se puede completar la operación sobre la matrícula: tiene datos dependientes (:dependents).',
         'cannot_restore' => 'No se puede restaurar este alumno: la persona ya no existe o ya tiene otra ficha de alumno.',
         'already_withdrawn' => 'La matrícula ya está dada de baja.',
-        'has_active_enrollments' => 'No se puede dar de baja a un alumno con matrículas activas.',
+        'has_active_enrollments' => 'No se puede dar de baja a un alumno con matrículas activas o con una baja de matrícula todavía por llegar.',
         'request_closed' => 'La solicitud ya está resuelta y no admite más cambios.',
         'enrollment_changed' => 'La matrícula ha cambiado desde que se hizo la solicitud: ya no está activa o ya no está en el grupo de origen.',
     ],

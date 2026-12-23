@@ -104,3 +104,116 @@ export interface PlatformAdminSummary {
   name: string
   email: string
 }
+
+/** `api.md §2.6.1`. `name_key` llega sin traducir: la SPA tiene las claves `modules.<code>`. */
+export interface ModuleDefinition {
+  code: string
+  name_key: string
+  phase: unknown
+  essential: boolean
+  depends_on: string[]
+  retired_at: string | null
+}
+
+export type ModuleState = 'esencial' | 'contratado' | 'no_contratado'
+
+/** `api.md §2.6.2`. */
+export interface TenantModule {
+  code: string
+  state: ModuleState
+  enabled_at: string | null
+  disabled_at: string | null
+  reason: string | null
+  depends_on: string[]
+  missing_dependencies: string[]
+  dependent_modules: string[]
+}
+
+/** `api.md §2.7`: sin envoltorio `data`. */
+export interface ModulePreview {
+  affected_tenants: number
+  modules_to_contract: string[]
+  modules_to_decontract: string[]
+  cascaded_dependencies: string[]
+  blocked: { module_code: string; reason_code: string }[]
+  impact: { users_affected: number; screens_removed: string[]; integrations_disabled: string[] }
+}
+
+/** `api.md §2.6.3`. */
+export interface ModuleChangeResult {
+  tenant_public_id: string
+  applied: { code: string; enabled: boolean; cascaded: boolean }[]
+  unchanged: string[]
+  cache_invalidated: boolean
+}
+
+export interface ModuleRolloutInput {
+  module_code: string
+  enabled: boolean
+  reason: string
+  cascade: boolean
+  tenant_public_ids: string[]
+}
+
+/** `api.md §2.6.4`: los dos `202`. */
+export type ModuleRolloutResult =
+  | { type: 'module_rollout'; state: string; module_code: string; tenants: number }
+  | { type: 'dual_authorization'; public_id: string; status: string; action: string }
+
+/** `api.md §2.10.1`: un bloque o un campo ausente no se ha medido; no es un cero (`RN-BO-83`). */
+export interface TenantJobs {
+  queued: number
+  failed: number
+  failed_recent: number
+  failed_recent_hours: number
+  last_failed_at?: string
+}
+
+export interface TenantHealth {
+  platform?: { version: string; migrations: { name: string; batch: number }[] }
+  tenant?: {
+    status: TenantStatus
+    suspended_at: string | null
+    grace_period_ends_at: string | null
+    grace_period_expired_at: string | null
+    provisioning: { state: ProvisioningState }
+  }
+  jobs?: TenantJobs
+  platform_incident?: { action: string; occurred_at: string }
+  modules?: {
+    contracted: number
+    dependency_inconsistencies: { module_code: string; missing_dependencies: string[] }[]
+  }
+}
+
+/** `api.md §2.10.2`. Nunca trae el `payload` ni la traza (`RN-BO-84`). */
+export interface FailedJob {
+  uuid: string
+  job_class: string | null
+  queue: string
+  connection: string
+  failed_at: string
+  exception_class: string | null
+  exception_message: string | null
+}
+
+/** `api.md §2.10.4`: altas, bajas y eliminaciones son series separadas y nunca se suman (`RN-BO-92`). */
+export interface PlatformMetrics {
+  tenants_by_status: Record<TenantStatus, number>
+  period: { from: string; to: string }
+  created: number
+  closed: number
+  deleted: number
+}
+
+/** `api.md §2.10.5`. Sin `contracted_tenants` en los esenciales (`RN-BO-93`). */
+export interface ModuleAdoption {
+  of_tenants: number
+  data: {
+    module_code: string
+    phase: number
+    essential: boolean
+    retired: boolean
+    contracted_tenants?: number
+  }[]
+}

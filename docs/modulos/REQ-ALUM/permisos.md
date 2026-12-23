@@ -72,7 +72,7 @@ Reglas que no son permiso y se comprueban además: curso cerrado (`RN-ALUM-23`, 
 
 ## 4. Asignación en roles predefinidos (`OPEN-ALUM-18`, recomendación)
 
-**Por entrega**: `1.15-a` siembra solo `alumno.*` con `todos` (`administrador_centro`, `secretaria`, `direccion`, `administrativo`) y `alumno.leer` con `unidad_familiar` (`tutor_legal`) (`CA-ALUM-014a`); `1.15-b` siembra `matricula.*` y las concesiones de ámbito `grupo` de `docente` y `tutor_grupo`, cuando el resolutor existe (`CA-ALUM-014b`). El comando `alum:grant-permissions` es idempotente y se vuelve a ejecutar tras `1.15-b`.
+**Por entrega**: `1.15-a` siembra solo `alumno.*` con `todos` (`administrador_centro`, `secretaria`, `direccion`, `administrativo`) y `alumno.leer` con `unidad_familiar` (`tutor_legal`) (`CA-ALUM-014a`); `1.15-b` siembra `matricula.*` y las concesiones de ámbito `grupo` de `docente` y `tutor_grupo`, cuando el resolutor existe (`CA-ALUM-014b`). El comando `alum:grant-permissions` es idempotente y se vuelve a ejecutar tras `1.15-b`. Una concesión revocada por el centro (borrado lógico) no se repone (issue #980).
 
 Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `alum:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (issue #387). Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
 

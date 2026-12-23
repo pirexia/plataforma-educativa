@@ -145,7 +145,8 @@
     "tenants": "Établissements",
     "tenantNew": "Nouvel établissement",
     "signOut": "Se déconnecter",
-    "dualAuthorizations": "Autorisations"
+    "dualAuthorizations": "Autorisations",
+    "metrics": "Indicateurs"
   },
   "roles": {
     "soporte": "Assistance",
@@ -217,7 +218,8 @@
       "slug": "Identifiant",
       "status": "Statut",
       "provisioning": "Provisionnement",
-      "createdAt": "Créé le"
+      "createdAt": "Créé le",
+      "select": "Sélection"
     },
     "filters": {
       "status": "Statut",
@@ -235,7 +237,11 @@
       "en_curso": "En cours",
       "fallido": "Échec",
       "completado": "Terminé"
-    }
+    },
+    "selectNamed": "Sélectionner {name}",
+    "selected": "Aucun établissement sélectionné | Un établissement sélectionné | {count} établissements sélectionnés",
+    "bulk": "Opération groupée sur les modules",
+    "clearSelection": "Effacer la sélection"
   },
   "tenantNew": {
     "title": "Nouvel établissement",
@@ -314,7 +320,9 @@
       "suspendedAt": "Suspendu depuis",
       "graceEndsAt": "Fin du délai de grâce",
       "graceExpiredAt": "Délai de grâce expiré le"
-    }
+    },
+    "modules": "Modules de l’établissement",
+    "health": "État de l'établissement"
   },
   "tenantEdit": {
     "title": "Modifier les données",
@@ -479,6 +487,168 @@
       "modulo": {
         "descontratar_masivo": "Résilier un module dans plusieurs établissements"
       }
+    }
+  },
+  "modules": {
+    "core": "Noyau de la plateforme",
+    "auth": "Authentification et sessions",
+    "curso": "Année scolaire",
+    "acad": "Gestion académique",
+    "fam_unit": "Unité familiale",
+    "prl": "Porte et remise des mineurs",
+    "alum": "Élèves et inscription",
+    "asistencia": "Assiduité",
+    "calif": "Notes et évaluation",
+    "inf": "Petite enfance (0-3)"
+  },
+  "bo": {
+    "module": {
+      "essential": "Le module « {module_code} » est essentiel : il ne peut être ni souscrit ni résilié.",
+      "retired": "Le module « {module_code} » n’existe plus dans le catalogue : il ne peut pas être souscrit."
+    }
+  },
+  "modulePreview": {
+    "title": "Aperçu",
+    "loading": "Calcul de l’aperçu…",
+    "toContract": "Seraient souscrits",
+    "toDecontract": "Seraient résiliés",
+    "cascaded": "Par répercussion des dépendances",
+    "usersAffected": "Utilisateurs concernés",
+    "screensRemoved": "Écrans supprimés",
+    "integrationsDisabled": "Intégrations désactivées",
+    "none": "Aucune",
+    "nothing": "Il n’y a rien à modifier."
+  },
+  "tenantModules": {
+    "title": "Modules de l’établissement",
+    "heading": "Modules de « {name} »",
+    "caption": "Modules de l’établissement {name}",
+    "toTenant": "Retour à la fiche de l’établissement",
+    "empty": "Aucun module.",
+    "notWritable": "Dans son état actuel, cet établissement n’admet pas de changement de modules.",
+    "columns": {
+      "module": "Module",
+      "state": "État",
+      "dependencies": "Dépendances",
+      "reason": "Motif",
+      "actions": "Actions"
+    },
+    "state": {
+      "esencial": "Essentiel",
+      "contratado": "Souscrit",
+      "no_contratado": "Non souscrit"
+    },
+    "retired": "Retiré du catalogue",
+    "locked": "Verrouillé : souscription et résiliation impossibles",
+    "incoherent": "Incohérence : dépendances manquantes {modules}",
+    "missing": "Nécessite de souscrire : {modules}",
+    "dependents": "Requis par : {modules}",
+    "contract": "Souscrire",
+    "decontract": "Résilier",
+    "contractNamed": "Souscrire {module}",
+    "decontractNamed": "Résilier {module}",
+    "confirmContract": "Souscrire « {module} »",
+    "confirmDecontract": "Résilier « {module} »",
+    "decontractNotice": "Les personnes de l’établissement n’auront plus accès au module. Il vous sera demandé de confirmer votre identité.",
+    "cascadeContract": "Souscrire aussi les dépendances",
+    "cascadeDecontract": "Résilier aussi les modules dépendants",
+    "applied": "Modification appliquée :",
+    "appliedContract": "{module} : souscrit",
+    "appliedDecontract": "{module} : résilié",
+    "byCascade": "(par répercussion)",
+    "unchanged": "Sans changement : {modules}",
+    "cacheNotInvalidated": "La modification est enregistrée, mais le cache n’a pas pu être invalidé : son effet peut être différé. Prévenez l’exploitation."
+  },
+  "moduleRollout": {
+    "title": "Opération groupée sur les modules",
+    "noSelection": "Aucun établissement sélectionné. Sélectionnez-les dans l’inventaire des établissements.",
+    "selected": "Établissements sélectionnés ({count})",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {name}",
+    "module": "Module",
+    "moduleRequired": "Choisissez un module.",
+    "direction": "Opération (une par lot)",
+    "preview": "Afficher l’aperçu",
+    "previewRequired": "Pour envoyer, demandez d’abord l’aperçu.",
+    "affected": "Établissements concernés : {affected} sur {total}.",
+    "skipped": "Tous les établissements sélectionnés ne seraient pas modifiés : les autres sont déjà dans cet état ou leur statut n’admet pas de changement de modules ; ils seront ignorés.",
+    "decontractNotice": "Une résiliation groupée n’est appliquée qu’après approbation par un second administrateur.",
+    "submit": "Envoyer l’opération",
+    "queued": "Opération mise en file pour {count} établissements. Les modifications sont appliquées en arrière-plan.",
+    "pending": "En attente d’un second administrateur : aucun établissement ne change avant l’approbation."
+  },
+  "tenantHealth": {
+    "title": "État de l'établissement",
+    "heading": "État de {name}",
+    "blocks": {
+      "tenant": "Établissement",
+      "jobs": "Tâches de l'établissement",
+      "platform_incident": "Incident de plateforme",
+      "modules": "Modules",
+      "platform": "Plateforme"
+    },
+    "jobs": {
+      "queued": "En file d’attente",
+      "failed": "En échec",
+      "failedRecent": "En échec au cours des {hours} dernières heures",
+      "lastFailedAt": "Dernier échec"
+    },
+    "incident": {
+      "action": "Incident"
+    },
+    "modules": {
+      "contracted": "Modules souscrits",
+      "consistent": "Aucune incohérence de dépendances.",
+      "inconsistent": "{module} : il reste à souscrire {modules}"
+    },
+    "platform": {
+      "version": "Version",
+      "migrations": "Dernières migrations",
+      "migration": "{name} (lot {batch})"
+    }
+  },
+  "failedJobs": {
+    "title": "Tâches en échec",
+    "empty": "Aucune tâche en échec.",
+    "retry": "Relancer",
+    "retryNamed": "Relancer {job}",
+    "confirm": "Relancer {job}",
+    "retried": "La tâche a été remise en file d’attente.",
+    "gone": "Cette tâche ne figure plus dans la liste des échecs.",
+    "columns": {
+      "failedAt": "Date de l’échec",
+      "jobClass": "Type de tâche",
+      "queue": "File",
+      "exception": "Exception",
+      "actions": "Actions"
+    },
+    "filters": {
+      "failedAt": "Date de l’échec",
+      "apply": "Filtrer"
+    }
+  },
+  "metrics": {
+    "title": "Indicateurs",
+    "apply": "Appliquer la période",
+    "periodHeading": "Du {from} au {to}",
+    "byStatus": "Établissements par statut",
+    "series": {
+      "created": "Créations",
+      "closed": "Résiliations",
+      "deleted": "Suppressions"
+    },
+    "adoption": {
+      "title": "Adoption par module",
+      "ofTenants": "Établissements pris en compte : {total}",
+      "phase": "Phase",
+      "kind": "Type",
+      "contracted": "Établissements qui l’ont souscrit",
+      "share": "{count} sur {total}",
+      "essential": "Essentiel",
+      "optional": "Optionnel",
+      "retired": "Retiré",
+      "notApplicable": "Sans objet : toujours inclus",
+      "empty": "Aucun module."
     }
   }
 }

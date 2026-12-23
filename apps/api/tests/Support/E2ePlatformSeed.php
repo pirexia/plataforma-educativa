@@ -37,6 +37,9 @@ final class E2ePlatformSeed
     /** Loopback y redes privadas: el origen que ve la API en desarrollo (host, red de compose o Podman). */
     public const DEFAULT_CIDRS = ['127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
 
+    /** Cola que ningún worker consume: el reintento deja el trabajo en `jobs` y no vuelve a fallar (E2E determinista). */
+    public const FAILED_JOB_QUEUE = 'e2e-bo-sin-worker';
+
     /** clave => [correo, rol, con segundo factor, con contraseña] */
     public const ACCOUNTS = [
         'superadmin' => ['e2e-bo-superadmin@example.com', PlatformRole::Superadministrador, true, true],
@@ -196,6 +199,46 @@ final class E2ePlatformSeed
     }
 
     /**
+     * `CA-BOUI-035`: trabajo fallido sintético de un centro dado de alta por los E2E (no hay vía por API). Solo admite slugs
+     * `e2e-bo-…`. `payload.tenant_id` es el identificador interno (`ADR-033 §8`). Devuelve su `uuid`.
+     */
+    public static function insertFailedJob(string $slug): string
+    {
+        self::guard();
+
+        if (! str_starts_with($slug, 'e2e-bo-')) {
+            throw new RuntimeException("Semilla de plataforma rechazada: «{$slug}» no es un centro de los E2E.");
+        }
+
+        $tenantId = DB::connection('pgsql_platform')->table('tenants')->where('slug', $slug)->whereNull('deleted_at')->value('id');
+
+        if ($tenantId === null) {
+            throw new RuntimeException("Semilla de plataforma: no existe el centro «{$slug}».");
+        }
+
+        $uuid = (string) Str::uuid();
+        $name = 'App\\E2e\\TrabajoSintetico';
+
+        DB::connection('pgsql_platform')->table('failed_jobs')->insert([
+            'uuid' => $uuid,
+            'connection' => 'database',
+            'queue' => self::FAILED_JOB_QUEUE,
+            'payload' => json_encode([
+                'uuid' => $uuid,
+                'displayName' => $name,
+                'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+                'maxTries' => 1,
+                'data' => ['commandName' => $name, 'command' => 'sintetico'],
+                'tenant_id' => (int) $tenantId,
+            ], JSON_THROW_ON_ERROR),
+            'exception' => "RuntimeException: Fallo sintético de E2E in /dev/null:1\nStack trace:\n#0 {main}",
+            'failed_at' => now(),
+        ]);
+
+        return $uuid;
+    }
+
+    /**
      * Borrado lógico de las cuentas (`admin_action_logs` las referencia y es de solo anexar) y retirada de la lista blanca propia.
      */
     public static function teardown(): void
@@ -212,6 +255,10 @@ final class E2ePlatformSeed
             DB::connection('pgsql_platform')->table('tenants')->where('slug', 'like', 'e2e-bo-%')->whereNull('deleted_at')
                 ->update(['deleted_at' => now()]);
             PlatformIpAllowlistEntry::query()->where('description', self::ALLOWLIST_DESCRIPTION)->delete();
+
+            foreach (['jobs', 'failed_jobs'] as $table) {
+                DB::connection('pgsql_platform')->table($table)->where('queue', self::FAILED_JOB_QUEUE)->delete();
+            }
         });
     }
 }

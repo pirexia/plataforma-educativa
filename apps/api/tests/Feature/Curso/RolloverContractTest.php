@@ -256,7 +256,7 @@ test('CA-CURSO-148 permisos.md §4: sync-registry crea los tres permisos de aper
 
     // Un centro «anterior al despliegue» que además retiró a propósito otro permiso del módulo.
     R::inTenant(['tenant' => $tenant], function (): void {
-        PermissionRole::query()->whereIn('permission_code', ['apertura_curso_academico.leer', 'apertura_curso_academico.crear', 'apertura_curso_academico.eliminar', 'reapertura_curso_academico.actualizar'])->get()->each->delete();
+        PermissionRole::query()->whereIn('permission_code', ['apertura_curso_academico.leer', 'apertura_curso_academico.crear', 'apertura_curso_academico.eliminar', 'reapertura_curso_academico.actualizar'])->get()->each->forceDelete();
     });
     $custom = AcadApiHelpers::userWith($tenant, $admin, 'rcseed', ['usuario.leer']);
 
@@ -274,7 +274,7 @@ test('CA-CURSO-148 permisos.md §4: sync-registry crea los tres permisos de aper
 
 test('CA-CURSO-148: curso:grant-rollover-permissions se niega si el registro no está sincronizado o si algún permiso está retirado, y no concede nada', function (): void {
     [$tenant] = provisionCoreTenant('rc-seed2');
-    R::inTenant(['tenant' => $tenant], fn () => PermissionRole::query()->where('permission_code', 'like', 'apertura_curso_academico.%')->get()->each->delete());
+    R::inTenant(['tenant' => $tenant], fn () => PermissionRole::query()->where('permission_code', 'like', 'apertura_curso_academico.%')->get()->each->forceDelete());
 
     $unsynced = new class extends GrantRolloverPermissionsCommand
     {

@@ -52,6 +52,8 @@ Todas las rutas son relativas a `/api/platform/v1`. «Cap.» es la capacidad de 
 > **Estado de la implementación (`1.6f-a`)**, sin cambiar lo aprobado: en **P-10** los filtros `autonomous_community` y `provisioning` no se ofrecen (issue [#933](https://github.com/pirexia/plataforma-educativa/issues/933)).
 
 > **Estado de la implementación (`1.6f-b`, implementada)**: P-12 a P-16 y P-20 entregadas. En **P-20** el filtro `requested_by` solo se ofrece con `admin.leer` (busca en `GET /admins`), y solicitante y aprobador se muestran por identificador público (o «Usted»).
+>
+> **Estado de la implementación (`1.6f-c`, implementada)**: P-30 a P-32 y P-40 a P-42 entregadas. P-40 y P-41 comparten la ruta `/centros/:id/salud`; la fecha final de los filtros se envía con `T23:59:59` para que el día elegido quede incluido; las métricas están en `/metricas`.
 
 ### 1.2 Fuera de alcance
 
