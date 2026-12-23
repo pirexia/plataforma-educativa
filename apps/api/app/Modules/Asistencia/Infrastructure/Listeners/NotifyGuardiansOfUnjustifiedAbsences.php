@@ -11,6 +11,8 @@ use App\Modules\FamUnit\Domain\GuardianOfStudent;
 use App\Support\Modules\ModuleAvailability;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use RuntimeException;
+use Throwable;
 
 /**
  * REQ-ACAD-003 punto 3, `asistencia.md §8.4`: avisa a los **tutores legales con vínculo activo** del alumno (`RN-FAM-UNIT-35`:
@@ -77,12 +79,18 @@ class NotifyGuardiansOfUnjustifiedAbsences implements ShouldQueue
             return;
         }
 
-        $this->notifier->notify(
-            self::TYPE,
-            $userIds,
-            ['alumno' => $name, 'faltas' => $event->absenceCount],
-            originKey: $event->alertPublicId,
-            idempotencyKey: $event->alertPublicId,
-        );
+        try {
+            $this->notifier->notify(
+                self::TYPE,
+                $userIds,
+                ['alumno' => $name, 'faltas' => $event->absenceCount],
+                originKey: $event->alertPublicId,
+                idempotencyKey: $event->alertPublicId,
+            );
+        } catch (Throwable $e) {
+            // #1040: el mensaje de una `QueryException` lleva los parámetros (el nombre del menor) y acabaría en
+            // `failed_jobs` y en el registro. Se relanza sin la excepción original.
+            throw new RuntimeException(sprintf('Aviso de faltas de la alerta %s: %s.', $event->alertPublicId, $e::class));
+        }
     }
 }

@@ -8,6 +8,7 @@ use App\Modules\Core\Application\NotificationTextComposer;
 use App\Modules\Core\Domain\Models\Notification as AppNotification;
 use App\Modules\Core\Domain\Models\NotificationDelivery;
 use App\Modules\Core\Domain\NotificationTypeCatalog;
+use App\Modules\Core\Domain\Notifier;
 use App\Modules\FamUnit\Domain\Models\GuardianStudentLink;
 use Illuminate\Events\CallQueuedListener;
 use Illuminate\Support\Facades\DB;
@@ -358,4 +359,31 @@ test('REQ-ACAD-003 §8.4 RN-FAM-UNIT-35: un tutor sin representación legal o co
 
     expect(alertCounts($s, 0))->toBe([1, 2])
         ->and(alertNotifications($s))->toBe([]);
+});
+
+test('#1040 INV-008: si falla la emisión, la excepción del trabajo no arrastra el nombre del menor', function (): void {
+    $s = alertWorld('alr-1040');
+    alertLegalGuardian($s, true);
+    alertThreshold($s, 1)->assertOk();
+    Queue::fake();
+    alertRoll($s, '2026-11-02', [0 => 'falta'])->assertCreated();
+    $alert = Att::inTenant($s, fn () => AttendanceAlert::query()->firstOrFail());
+
+    $notifier = Mockery::mock(Notifier::class);
+    $notifier->shouldReceive('notify')->andThrow(new RuntimeException('insert into notifications (Alumno)'));
+    app()->instance(Notifier::class, $notifier);
+    $event = new UnjustifiedAbsenceThresholdReached($alert->public_id, (int) $alert->enrollment_id, (int) $alert->group_id, (int) $alert->academic_year_id, 1);
+
+    $error = Att::inTenant($s, function () use ($event): ?Throwable {
+        try {
+            app(NotifyGuardiansOfUnjustifiedAbsences::class)->handle($event);
+        } catch (Throwable $e) {
+            return $e;
+        }
+
+        return null;
+    });
+
+    expect($error?->getMessage())->toContain($alert->public_id)->not->toContain('Alumno')
+        ->and($error?->getPrevious())->toBeNull();
 });
