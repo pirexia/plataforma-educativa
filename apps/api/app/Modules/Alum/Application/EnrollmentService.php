@@ -690,6 +690,22 @@ final class EnrollmentService
     }
 
     /**
+     * REQ-INF (1.18-a1): sostiene `EnrollmentRoster::occupancyOfGroup()`. Matrículas vivas del grupo que ocupan plaza
+     * en `$day`: `activa`, o `baja` con `withdrawn_on` posterior. Sin ámbito de actor.
+     *
+     * @return Collection<int, Enrollment>
+     */
+    public function occupyingGroup(int $groupId, string $day): Collection
+    {
+        return Enrollment::query()
+            ->where('group_id', $groupId)
+            ->where(static fn ($query) => $query
+                ->where('status', 'activa')
+                ->orWhere(static fn ($withdrawn) => $withdrawn->where('status', 'baja')->whereDate('withdrawn_on', '>', $day)))
+            ->get();
+    }
+
+    /**
      * REQ-ACAD/asistencia.md §8.2 (1.13-a2, ampliación aprobada 2026-12-15): sostiene `EnrollmentRoster::entriesByIds()` y
      * `entriesByPublicIds()`. Matrículas vivas del centro de esos ids o `public_id`, de cualquier estado. Sin ámbito de actor.
      *

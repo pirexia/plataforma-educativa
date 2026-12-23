@@ -434,6 +434,19 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     ];
 
     /**
+     * REQ-INF/permisos.md §4 (1.18-a1, `OPEN-INF-23`): concesiones de `ciclo_infantil.*`, todas de ámbito `todos`.
+     * `ciclo_infantil.aprobar` es de `1.18-a2`: se añade con su permiso. `docente` y `tutor_grupo` no reciben ninguno
+     * (`ADR-063 §5.4`). La lee también `GrantInfPermissionsCommand`.
+     *
+     * @var array<string, list<string>>
+     */
+    public const INF_PERMISSION_GRANTS = [
+        'administrador_centro' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar'],
+        'direccion' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar'],
+        'secretaria' => ['ciclo_infantil.leer'],
+    ];
+
+    /**
      * ADR-048 §4.5: columnas "operativas" de `tenant_settings` que
      * `provisionFromTemplate()` copia del origen. Nunca identidad fiscal
      * ni marca (funcional.md §5.6.2): esta lista vive aquí porque
@@ -672,6 +685,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
             self::ALUM_PERMISSION_GRANTS,
             self::ASISTENCIA_PERMISSION_GRANTS,
             self::CALIF_PERMISSION_GRANTS,
+            self::INF_PERMISSION_GRANTS,
         );
 
         foreach ($grants as $roleCode => $permissionCodes) {

@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) está aprobada (2026-11-14) y sin construir; sus precisiones (§3.1) están **en PROPUESTA** (2026-12-23). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16; OpenAPI no se ha vuelto a contar).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3) está aprobada (2026-11-14) y sin construir; sus precisiones (§3.1) están **aprobadas** (2026-12-23). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16; OpenAPI no se ha vuelto a contar).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -91,7 +91,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 
 `closure`, `reopening` y `publication` no llevan `Idempotency-Key`: el reintento choca con `409` o es inocuo (criterio de `ADR-038 §8.1`, precedente `RN-ALUM-27`).
 
-### 3.1 Precisiones de vigencia (**PROPUESTA**, 2026-12-23; `funcional.md §14`)
+### 3.1 Precisiones de vigencia (**APROBADO**, 2026-12-23; `funcional.md §14`)
 
 - **Orden de comprobación** en toda escritura: permiso → ámbito de la **ruta** (`404`) → validación del cuerpo → bloqueos → estado → reglas de negocio.
 - **`GET …/components`**: `{scale, components: [{public_id, name, weight, position}], rows: [{enrollment, student, grades: [{component, value}], calculated_value}]}`. Filas: las matrículas activas hoy más las que tienen notas de elemento, como la rejilla. Sin paginar.

@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` a `-d` y `1.17` están sin construir (`funcional.md`); el despliegue previsto de `1.16-b` es §10, **en PROPUESTA** (2026-12-23). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (propuesta) y de su propio paso (`OPEN-CALIF-20`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` a `-d` y `1.17` están sin construir (`funcional.md`); el despliegue previsto de `1.16-b` es §10, **APROBADO** (2026-12-23). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (propuesta) y de su propio paso (`OPEN-CALIF-20`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
@@ -107,7 +107,7 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 
 **Reversión**: desplegar la imagen anterior. No ejecutar `migrate:rollback` sin revisarlo antes: los `down()` de las migraciones de `calif` hacen `DROP TABLE` y borrarían las calificaciones. Si un centro ya tiene calificaciones, las tablas se quedan.
 
-## 10. Despliegue de `1.16-b` (**PROPUESTA**, 2026-12-23; `funcional.md §14`)
+## 10. Despliegue de `1.16-b` (**APROBADO**, 2026-12-23; `funcional.md §14`)
 
 1. `php artisan migrate --database=pgsql_owner`: tres tablas nuevas y vacías (`grading_components`, `component_grades`, `group_evaluation_transitions`). Ninguna tabla existente cambia, así que la versión anterior sigue funcionando.
 2. `php artisan platform:sync-registry` (declara `evaluacion.aprobar` y `evaluacion.publicar`).

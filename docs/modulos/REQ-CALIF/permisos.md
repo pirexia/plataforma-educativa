@@ -81,7 +81,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 **El trabajo en cola no hereda permisos de una petición**: fija el centro, y genera exactamente los boletines creados por la petición ya autorizada; no vuelve a resolver ámbitos ni lee nada fuera de esos identificadores (`CA-CALIF-057`).
 
-### 3.2 Precisiones de `1.16-b` (**PROPUESTA**, 2026-12-23; `funcional.md §14`)
+### 3.2 Precisiones de `1.16-b` (**APROBADO**, 2026-12-23; `funcional.md §14`)
 
 - **Resolutores**: `CalifGrupoScopeResolver` y `CalifClaseScopeResolver` devuelven hoy conjunto vacío para `GradingComponent` y `ComponentGrade`; se amplían (`component_grades` hereda el alcance de su elemento). `CalifUnidadFamiliarScopeResolver` no se toca: ya exige `cerrada` y publicada y deniega los elementos.
 - **Mapa de `AR-10`**: `evaluacion` añade el modelo `GroupEvaluationTransition`, el servicio de transiciones y la validación de cierre del curso (recuento del centro entero, sin actor); `calificacion` añade `GradingComponent` y `ComponentGrade`, el servicio de elementos y el del historial. Todo servicio con actor usa `ScopedQuery` y lleva su `arch()`.

@@ -20,7 +20,8 @@ final class EnrollmentVetoes
 
     /**
      * `409 alum.conflict.has_dependents` con `params.dependents` (claves técnicas, sin repetir) en `errors.dependents[0]`
-     * si algún veto del caso se cumple. Llamar dentro de la transacción de la operación.
+     * si algún veto del caso se cumple. Si un veto trae error propio (`EnrollmentVetoFailure::$errorCode`), manda el primero
+     * que lo traiga: `409` con ese código y sus parámetros en `errors.group[0]`. Llamar dentro de la transacción de la operación.
      */
     public function assertAllowed(EnrollmentVetoContext $context): void
     {
@@ -32,6 +33,14 @@ final class EnrollmentVetoes
             }
 
             $failure = $veto->check($context);
+
+            if ($failure !== null && $failure->errorCode !== null) {
+                $code = $failure->errorCode;
+
+                throw ApiException::conflict($code, $failure->errorParams, [
+                    'group' => [['code' => $code, 'message' => __($code, $failure->errorParams), 'params' => $failure->errorParams]],
+                ]);
+            }
 
             if ($failure !== null && ! in_array($failure->dependent, $dependents, true)) {
                 $dependents[] = $failure->dependent;

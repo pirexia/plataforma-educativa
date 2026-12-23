@@ -423,7 +423,10 @@
         "group_tutor": "Tutoría de grupo",
         "timetable_frame": "Marco horario",
         "time_slot": "Franja horaria",
-        "facility_booking": "Reserva de espacio"
+        "facility_booking": "Reserva de espacio",
+        "infant_cycle_level": "Primer ciclo de Infantil",
+        "infant_group": "Grupo de Infantil",
+        "infant_ratio_rule": "Ratio máxima de Infantil"
       },
       "module": {
         "core": "Centro y usuarios",
@@ -434,7 +437,8 @@
         "calif": "Calificaciones",
         "curso": "Curso académico",
         "fam_unit": "Familias",
-        "prl": "Seguridad y movimientos"
+        "prl": "Seguridad y movimientos",
+        "inf": "Infantil 0-3"
       },
       "changes": {
         "title": "Cambios del registro",

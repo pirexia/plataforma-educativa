@@ -7,7 +7,7 @@
 | Fase | 1 · pasos **1.16** (calificaciones) y **1.17** (boletines en PDF) del plan, bloque E |
 | Depende de | Documento (3.2.30): `ACAD`. Real: `CURSO` (toda tabla lleva `academic_year_id`), `ACAD` (períodos lectivos, escalas, asignaturas, asignación docente) y `ALUM` (la matrícula es el eje, `§16.3` regla 4). **Decidido** (`OPEN-CALIF-01` = A, 2026-11-14): `depends_on: ['curso', 'acad', 'alum']` |
 | Esencial | Decidido: `essential: false` (un esencial no puede depender de `acad` ni de `alum`, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `OPEN-CALIF-01` a `-09`, `-12`, `-20` a `-24` y `-26` decididas con la opción A, y las no bloqueantes con su recomendación. **`1.16-a` implementada** (2026-12-22; su código está en `develop`): API y datos, sin pantallas; `1.16-b` a `-d` y `1.17` no se han empezado. **`1.16-b` tiene una revisión de vigencia en PROPUESTA (§14, 2026-12-23)**, con `OPEN-CALIF-31` abierta. `1.17` necesita el servicio `pdf` (paso `P`). `OPEN-CALIF-27` (base legal de las calificaciones) queda como condición antes de datos reales |
+| Estado | **APROBADO** (2026-11-14, el usuario): `OPEN-CALIF-01` a `-09`, `-12`, `-20` a `-24` y `-26` decididas con la opción A, y las no bloqueantes con su recomendación. **`1.16-a` implementada** (2026-12-22; su código está en `develop`): API y datos, sin pantallas; `1.16-b` a `-d` y `1.17` no se han empezado. **Revisión de vigencia de `1.16-b` aprobada (§14, 2026-12-23)**, con `OPEN-CALIF-31` = A. `1.17` necesita el servicio `pdf` (paso `P`). `OPEN-CALIF-27` (base legal de las calificaciones) queda como condición antes de datos reales |
 | Clasificación del paso: crítico | Todas las entregas (`1.16-a` a `-d`, `1.17-a`, `-b`). Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-012`, `ADR-013`, `ADR-016`, `ADR-020`, `ADR-021`, `ADR-029`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-056`, `ADR-057`/`ADR-058`, `ADR-059`, `ADR-062`, `ADR-063 §5.2`-`§5.4`, `ADR-069 §4.2`, `ADR-071`, `ADR-076`; contratos aprobados de `REQ-ACAD/funcional.md §4.8`, `§4.9`, `§7.2`, `§18.7` (`RN-ACAD-63`, `-77`, `-98`), `REQ-ALUM/funcional.md §7.2` y `REQ-CURSO/funcional.md §1.2` (`RN-CURSO-30`). **En propuesta, no vinculantes todavía**: `ADR-078` (motor de PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -432,7 +432,7 @@ Cada criterio tiene un test que cita su ID (`INV-015`). Entre paréntesis, la en
 
 ### 11.3 Elementos, transiciones, publicación e historial (`1.16-b`)
 
-> Precisiones y criterios nuevos `CA-CALIF-045` a `-049` en §14.4 (PROPUESTA, 2026-12-23).
+> Precisiones y criterios nuevos `CA-CALIF-045` a `-049` en §14.4 (aprobados, 2026-12-23).
 
 - **`CA-CALIF-030`** *Dado* elementos con pesos 40, 40 y 20 y notas 6, 7 y 9 en una escala 0-10 con un decimal, *cuando* se lee la clase, *entonces* `calculated_value` es `"7.0"`; si falta una nota de elemento, es `null`.
 - **`CA-CALIF-031`** *Dado* pesos que no suman 100, o una clase con escala `cualitativa`, *cuando* se guardan los elementos, *entonces* `422` (`RN-CALIF-41`, `-40`).
@@ -498,7 +498,7 @@ No se resuelve ninguna aquí. «Decide»: U = usuario, N = negocio, L = legal, T
 
 ### 12.2 Bloquean `1.16-b`
 
-> Decididas las tres. Queda abierta `OPEN-CALIF-31` (§14.6), que bloquea solo el tramo T3.
+> Decididas las tres. `OPEN-CALIF-31` (§14.6): decidida el 2026-12-23 (opción A).
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Decide |
 |----|----------|----------|-------------------------|--------|
@@ -566,9 +566,9 @@ No los aplica esta especificación (`docs/proceso/ola1-arquitectura-2026-11.md �
 
 ---
 
-## 14. Revisión de vigencia de `1.16-b` (2026-12-23) — **PROPUESTA**, sin aprobar
+## 14. Revisión de vigencia de `1.16-b` (2026-12-23) — **APROBADA** (2026-12-23, el usuario, con `OPEN-CALIF-31` = A)
 
-Contraste de lo aprobado el 2026-11-14 con el código tras `1.13` y `1.16-a`. **No reabre** `OPEN-CALIF-07`, `-08`, `-09` ni `-30`. Es lectura estática del código: no se ha ejecutado nada. Donde este apartado precisa §4 a §11, `datos.md`, `api.md` o `permisos.md`, prevalece este apartado una vez aprobado. Fuera de alcance: el bloque de calificaciones de `REQ-SEED` (diferido hasta después de `1.15b`), pantallas (`1.16-d`) y boletines (`1.17`).
+Contraste de lo aprobado el 2026-11-14 con el código tras `1.13` y `1.16-a`. **No reabre** `OPEN-CALIF-07`, `-08`, `-09` ni `-30`. Es lectura estática del código: no se ha ejecutado nada. Donde este apartado precisa §4 a §11, `datos.md`, `api.md` o `permisos.md`, prevalece este apartado. Fuera de alcance: el bloque de calificaciones de `REQ-SEED` (diferido hasta después de `1.15b`), pantallas (`1.16-d`) y boletines (`1.17`).
 
 **Clasificación del paso: crítico** (`ADR-069 §4.2`): crea tres tablas con RLS, declara dos permisos, amplía resolutores de ámbito y lee y escribe datos de menores.
 
@@ -662,10 +662,10 @@ No los cubre el E2E: la simultaneidad (`CA-CALIF-036`, grupo `Concurrency`) ni e
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Decide |
 |----|----------|----------|-------------------------|--------|
-| `OPEN-CALIF-31` | Para mostrar el historial de notas de un alumno hay que localizarlo por el identificador de su ficha, y el módulo de alumnado todavía no ofrece esa consulta a los demás. Añadirla es ampliar otro módulo, y eso necesita tu aprobación (`ADR-048`; no estaba entre las de `OPEN-CALIF-06`) | **A** añadir al módulo de alumnado una consulta de solo lectura: «dado el identificador de la ficha, ¿qué persona es?». Solo responde para alumnos vivos del propio centro; en cualquier otro caso, nada (método nuevo en `StudentDirectory`). **B** no tocar ese módulo y pedir el historial a partir de una matrícula, cambiando la dirección ya aprobada (`/enrollments/{id}/…`) | **A**: es una consulta pequeña, no cambia nada existente y mantiene la dirección aprobada. Con B, quien quiera ver el historial tendría que elegir antes una matrícula, aunque el historial abarque todas. Bloquea solo T3; T1 y T2 pueden empezar | U |
+| `OPEN-CALIF-31` | Para mostrar el historial de notas de un alumno hay que localizarlo por el identificador de su ficha, y el módulo de alumnado todavía no ofrece esa consulta a los demás. Añadirla es ampliar otro módulo, y eso necesita tu aprobación (`ADR-048`; no estaba entre las de `OPEN-CALIF-06`) | **A** añadir al módulo de alumnado una consulta de solo lectura: «dado el identificador de la ficha, ¿qué persona es?». Solo responde para alumnos vivos del propio centro; en cualquier otro caso, nada (método nuevo en `StudentDirectory`). **B** no tocar ese módulo y pedir el historial a partir de una matrícula, cambiando la dirección ya aprobada (`/enrollments/{id}/…`) | **A**: es una consulta pequeña, no cambia nada existente y mantiene la dirección aprobada. Con B, quien quiera ver el historial tendría que elegir antes una matrícula, aunque el historial abarque todas. **DECIDIDA: A (usuario, 2026-12-23)** | U |
 
 No se ha encontrado ninguna otra decisión de usuario: lo demás son las precisiones de §14.2.
 
 ---
 
-¿Se aprueba la revisión de vigencia de `1.16-b` (§14), con `OPEN-CALIF-31` = A, antes de pasar a implementación? El resto de la especificación está aprobado desde el 2026-11-14.
+La revisión de vigencia de `1.16-b` (§14) está aprobada (2026-12-23); el resto de la especificación, desde el 2026-11-14.

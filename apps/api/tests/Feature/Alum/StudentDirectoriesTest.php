@@ -145,3 +145,29 @@ test('ADR-094 D2 T4 REQ-PRL-004: studentPersonIds() devuelve solo facetas vivas 
 
     expect(En::as($s['tenant'], $s['admin'], fn (): array => [app(StudentDirectory::class)->livingStudentPersonIds(), app(StudentStageReader::class)->studentPersonIds()]))->toBe([[], []]);
 });
+
+test('REQ-INF-001 OPEN-INF-28 INV-001: EducationLevelDirectory resuelve public_id, da código y nombres y bloquea solo etapas vivas del centro, dentro de una transacción', function (): void {
+    $a = directoryScenario('dir-etapa-a');
+    $b = directoryScenario('dir-etapa-b');
+    $row = app(TenantContext::class)->runFor($a['tenant']->id, fn (): object => DB::table('education_levels')->where('public_id', $a['api']['level'])->first());
+
+    $read = En::as($a['tenant'], $a['admin'], function () use ($a): array {
+        $directory = app(EducationLevelDirectory::class);
+        $found = $directory->findByPublicId($a['api']['level']);
+
+        return [$found, $directory->findManyById([$found->id])[$found->id], DB::transaction(fn () => $directory->lockAliveForShare($found->id))];
+    });
+
+    foreach ($read as $level) {
+        expect([$level->id, $level->publicId, $level->code])->toBe([(int) $row->id, $row->public_id, $row->code])
+            ->and($level->nameTranslations)->toBe(json_decode($row->name_translations, true))
+            ->and($level->nameTranslations)->not->toBeEmpty();
+    }
+
+    $foreign = En::as($b['tenant'], $b['admin'], fn (): array => [
+        app(EducationLevelDirectory::class)->findByPublicId($a['api']['level']),
+        DB::transaction(fn () => app(EducationLevelDirectory::class)->lockAliveForShare((int) $row->id)),
+    ]);
+
+    expect($foreign)->toBe([null, null]);
+});

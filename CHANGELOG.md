@@ -6,11 +6,22 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
-## 2026-12-23 · `docs(calif)`: revisión de vigencia de `1.16-b` (PROPUESTA)
+## 2026-12-23 · `docs(calif)`: revisión de vigencia de `1.16-b` (aprobada)
 
-- `REQ-CALIF/funcional.md §14`: contraste de `1.16-b` con el código tras `1.13` y `1.16-a`, tres tramos, precisiones P1-P12, criterios `CA-CALIF-045` a `-049` y E2E. Pendiente de aprobación y de `OPEN-CALIF-31`.
+- `REQ-CALIF/funcional.md §14`: contraste de `1.16-b` con el código tras `1.13` y `1.16-a`, tres tramos, precisiones P1-P12, criterios `CA-CALIF-045` a `-049` y E2E. Aprobada por el usuario el 2026-12-23, con `OPEN-CALIF-31` = A. Sin código.
 
 ---
+
+## 2026-12-23 · `docs(inf)`: revisión de vigencia de `1.18-a2` [REQ-INF-001]
+
+- `REQ-INF/funcional.md §13.2` aprobada (`OPEN-INF-33` a `-35`, opción A): sin recuperar días perdidos del registro de ratio, columna de plazas de excepción y estado `no_iniciada` de la autorización. Sin código.
+
+## 2026-12-22 · `feat(inf)`: ciclo, grupos y control de ratio de Infantil 0-3, `1.18-a1` [REQ-INF-001]
+
+- Módulo nuevo `inf` (solo API): etapas de primer ciclo, tramo de cada grupo, máximos por tramo con referencia normativa y estado de ratio. Permisos según `REQ-INF/permisos.md §4`: `ciclo_infantil.leer` y `.actualizar` para administración del centro y dirección; solo `.leer` para secretaría.
+- La matrícula, la asignación y el cambio de grupo se rechazan con `409 inf.conflict.ratio_exceeded` al alcanzar el máximo, también con dos altas simultáneas.
+- `acad` impide borrar una etapa o un grupo que `inf` usa; `alum` permite a un veto devolver su propio código de error.
+- Tres tablas nuevas (*expand*). Despliegue: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`.
 
 ## 2026-12-23 · `test(e2e)`: E2E real de los arreglos del PR #929 (#927)
 

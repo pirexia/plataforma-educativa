@@ -19,11 +19,13 @@
 
 ## Trabajo en curso
 
+**Vigencia de `1.18-a2` (2026-12-23, rama `claude/project-thread-bt5l5m`, sobre la de #944).** `REQ-INF/funcional.md §13.2` **aprobada** por Andres (A en `OPEN-INF-33` a `-35`). #944 mezclado; PR de documentación a `develop`. La implementación la lleva el hilo «Implementar Infantil 1.18-a2».
+**`1.18-a1` (REQ-INF) implementada, PR a `develop` desde `claude/project-thread-nilcyi` (2026-12-22).** Módulo `inf` (solo API), veto de ratio, E2E `test:e2e:real:inf`. Verificado: suite completa 2738 + 25 omitidos y concurrencia 87 + 1 antes del cambio de bajas futuras; después, ficheros afectados 993/993 (Inf, Alum, Acad, Calif, Asistencia, Architecture) y E2E `inf` 5/5 (rojo con el recuento roto). `:alum`, `:prl` y principal solo en el CI. Decidido el 2026-12-23: una baja fechada a futuro ocupa plaza hasta esa fecha (`CA-INF-018`). Al desplegar: `migrate`, `platform:sync-registry`, `inf:grant-permissions`. #940 (Bajos). Siguiente: `1.18-a2`.
 **#927, E2E real de los arreglos del PR #929 (2026-12-23, rama `claude/project-thread-d76ifp`)**: `CA-E2ECI-62`, 7 tests nuevos (`core` 26→32, `fam-unit` 6→7), detalle en `docs/proceso/e2e-real-ci.md §9.14`. En local (nube, imagen PHP propia): `core` 31/32 y `fam-unit` 6/7; los dos fallos (`CA-E2ECI-40`) eran del proxy del contenedor y pasan al excluir `.plataforma.test`. No ejecutados: las demás suites, `:prl` y `:alum` (los corre el CI). Codex no disponible: security y doc en Sonnet, sin Críticos ni Altos. Abierto: #945 (Baja, texto del `429` de exportación).
 
 **Auditoría de instrucciones de Claude (2026-12-22)**: PR #941 mezclado (`b8022ce`): `ADR-097` y datos caducados. Segundo PR desde `chore/espera-ci-test-writer-contexto`: #942 (`espera-ci`), #939 (`test-writer` sin *worktree*) y `CLAUDE.md §2` sin duplicar las dos skills importadas (fuente única: las skills). `ADR-077` y `ADR-081` (`PROPUESTA`) piden traducción humana: se resuelve al decidirlos.
 
-**`1.16-b` (2026-12-23)**: revisión de vigencia en `REQ-CALIF/funcional.md §14`, **PROPUESTA**; falta que el usuario apruebe §14 y decida `OPEN-CALIF-31`. Sin código. `1.16-a` tiene 15 operaciones, no 16.
+**`1.16-b` (2026-12-23)**: revisión de vigencia en `REQ-CALIF/funcional.md §14`, **APROBADA** por el usuario el 2026-12-23 (`OPEN-CALIF-31` = A). Sin código: siguiente, implementar `1.16-b` (tres tramos, `§14.3`). `1.16-a` tiene 15 operaciones, no 16.
 
 **`0.10g-b` (2026-12-22, rama `claude/project-thread-kdxlc1`)**: imágenes por digest y acciones por SHA, con `comprobar-fijado.sh` en el job requerido de Trivy. Verificado: `comprobar-fijado` (109 referencias) y `test-fijado` en `b34ce57`; Pest y E2E en el CI del PR #921. Falta en el VPS (ventana): primer despliegue con digests (`podman inspect`) y reversión de `redis`; y ver en el *Dependency Dashboard* que Renovate detecta todo.
 
