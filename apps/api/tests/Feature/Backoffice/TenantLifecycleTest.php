@@ -171,7 +171,7 @@ test('CA-BO-108: un aprovisionamiento fallido deja el tenant en en_alta con una 
     $entry = AdminActionLog::query()->where('action', 'tenant.aprovisionamiento_fallido')->where('affected_tenant_id', $tenant->id)->first();
     expect($entry)->not->toBeNull();
     expect($entry->actor_type->value)->toBe('system');
-    expect($entry->context['error'])->toBe('fallo simulado de aprovisionamiento');
+    expect($entry->context['error'])->toBe('provisioning_failed');
 
     expect(TenantLifecycleEvent::query()->where('affected_tenant_id', $tenant->id)->exists())->toBeFalse();
 });

@@ -8,15 +8,8 @@ export function listAdminActionLogs(
   signal?: AbortSignal,
 ): Promise<DataTableCursorResponse<AdminActionLogEntry>> {
   const params = new URLSearchParams()
-  const values: Record<string, string | undefined> = { ...query.filters }
-
-  // La API compara con un instante: una fecha sola como final dejaría fuera ese mismo día.
-  if (values.occurred_at_to !== undefined) {
-    values.occurred_at_to = `${values.occurred_at_to}T23:59:59`
-  }
-
   for (const [key, value] of Object.entries({
-    ...values,
+    ...query.filters,
     cursor: query.cursor,
     limit: query.per_page?.toString(),
   })) {

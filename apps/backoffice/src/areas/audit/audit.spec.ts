@@ -81,7 +81,7 @@ describe('registro de acciones (REQ-BO-007)', () => {
     const query = new URL(`http://x${fake.of('GET /admin-action-logs')[0]!.path}`).searchParams
     expect(query.get('action')).toBe('admin.creado')
     expect(query.get('occurred_at_from')).toBe('2026-12-01')
-    expect(query.get('occurred_at_to')).toBe('2026-12-22T23:59:59')
+    expect(query.get('occurred_at_to')).toBe('2026-12-22')
     expect(query.get('actor_platform_admin_id')).toBe('01ADMINADMINADMINADMINADMI')
     expect(query.get('affected_tenant_id')).toBe('01TENANTTENANTTENANTTENANT')
   })

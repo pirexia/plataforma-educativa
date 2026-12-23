@@ -1,8 +1,10 @@
 <?php
 
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AcadApiHelpers as Api;
@@ -95,12 +97,48 @@ test('CA-CALIF-007 CA-CALIF-023 INV-001: las FK compuestas impiden un padre de o
 test('CA-CALIF-022 RN-CALIF-01 ADR-057: en un curso cerrado el motor rechaza altas, cambios y borrados de las cuatro tablas', function (): void {
     $s = Calif::world('calif-schema-closed');
     Calif::grades($s);
+    Calif::component($s, 'A', 'mat', $s['enrollments'][0]);
     En::closeYear($s, $s['year']);
 
-    foreach (['evaluation_periods', 'grading_scale_assignments', 'group_evaluations', 'grades'] as $table) {
+    foreach (['evaluation_periods', 'grading_scale_assignments', 'group_evaluations', 'grades', 'grading_components', 'component_grades'] as $table) {
         expect(califSqlState($s, fn () => DB::table($table)->update(['updated_at' => now()])))->toBe('YC001', $table)
             ->and(califSqlState($s, fn () => DB::table($table)->delete()))->toBe('YC001', $table);
     }
+
+    // Solo anexar: el alta la frena el disparador del curso; el cambio y el borrado, la falta de privilegio.
+    expect(califSqlState($s, fn () => GroupEvaluationTransition::create(Calif::transitionBody($s, 'publicacion'))))->toBe('YC001');
+});
+
+test('datos.md §1.7 RN-CALIF-25 ADR-034 §3: transiciones coherentes por tipo y de solo anexar', function (): void {
+    $s = Calif::world('calif-schema-transition');
+    $make = fn (string $kind, array $overrides = []): Closure => fn () => GroupEvaluationTransition::create(Calif::transitionBody($s, $kind, $overrides));
+
+    expect(califSqlState($s, $make('anulacion')))->toBe('23514')
+        ->and(califSqlState($s, $make('cierre')))->toBe('23514')
+        ->and(califSqlState($s, $make('cierre', ['missing_grades' => -1])))->toBe('23514')
+        ->and(califSqlState($s, $make('publicacion', ['missing_grades' => 0])))->toBe('23514')
+        ->and(califSqlState($s, $make('reapertura')))->toBe('23514')
+        ->and(califSqlState($s, $make('publicacion', ['reason' => 'Motivo de prueba'])))->toBe('23514')
+        ->and(califSqlState($s, $make('reapertura', ['reason' => str_repeat('a', 501)])))->toBe('23514')
+        ->and(califSqlState($s, $make('cierre', ['missing_grades' => 0])))->toBeNull()
+        ->and(califSqlState($s, $make('reapertura', ['reason' => 'Motivo reservado de prueba'])))->toBeNull()
+        ->and(califSqlState($s, fn () => DB::table('group_evaluation_transitions')->update(['missing_grades' => 1])))->toBe('42501')
+        ->and(califSqlState($s, fn () => DB::table('group_evaluation_transitions')->delete()))->toBe('42501')
+        ->and(json_encode(Alum::audit($s['tenant'], 'group_evaluation_transition', 'created')))->toContain('reapertura')->not->toContain('Motivo reservado');
+});
+
+test('datos.md §1.5 §1.6 RN-CALIF-40: peso, nombre y posición en rango; una nota de elemento viva por matrícula', function (): void {
+    $s = Calif::world('calif-schema-component');
+    $component = Calif::component($s, 'A', 'mat', $s['enrollments'][0]);
+    $update = fn (array $values): Closure => fn () => DB::table('grading_components')->where('id', $component->id)->update($values);
+
+    expect(califSqlState($s, $update(['weight' => 0])))->toBe('23514')
+        ->and(califSqlState($s, $update(['weight' => 101])))->toBe('23514')
+        ->and(califSqlState($s, $update(['name' => ''])))->toBe('23514')
+        ->and(califSqlState($s, $update(['position' => 0])))->toBe('23514')
+        ->and(califSqlState($s, fn () => ComponentGrade::create([
+            'academic_year_id' => $s['year']->id, 'grading_component_id' => $component->id, 'enrollment_id' => $s['enrollments'][0], 'numeric_value' => '5.00',
+        ])))->toBe('23505');
 });
 
 test('RN-CALIF-07 CA-CALIF-011 INV-003: la auditoría de una calificación registra el valor y no el comentario', function (): void {

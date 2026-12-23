@@ -308,6 +308,14 @@ final class StudentService
         return $id === null ? null : (int) $id;
     }
 
+    /** `OPEN-CALIF-31`: id de persona de una ficha viva del centro por su `public_id`; `null` si no la hay. */
+    public function personIdByPublicId(string $publicId): ?int
+    {
+        $id = Student::query()->where('public_id', $publicId)->value('person_id');
+
+        return $id === null ? null : (int) $id;
+    }
+
     /**
      * Alumnos (incluidos los dados de baja: una matrícula vive aunque el alumno se dé de baja después de anularla) por
      * id interno, indexados por id.

@@ -76,6 +76,11 @@
             "@php artisan config:clear --ansi",
             "@php -d memory_limit=-1 vendor/bin/pest --testsuite=StorageConformance @no_additional_args"
         ],
+        "test:pdf-conformance": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan config:clear --ansi",
+            "@php -d memory_limit=-1 vendor/bin/pest --testsuite=PdfConformance @no_additional_args"
+        ],
         "test:serie": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan config:clear --ansi",

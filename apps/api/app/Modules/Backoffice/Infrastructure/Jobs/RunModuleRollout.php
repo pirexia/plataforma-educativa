@@ -5,6 +5,7 @@ namespace App\Modules\Backoffice\Infrastructure\Jobs;
 use App\Modules\Backoffice\Application\AdminActionLogRecorder;
 use App\Modules\Backoffice\Application\ModuleSubscriptionsService;
 use App\Modules\Backoffice\Domain\AdminActionLogAction;
+use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Core\Domain\ModuleChange;
 use App\Support\Api\ApiException;
@@ -122,7 +123,7 @@ class RunModuleRollout implements ShouldQueue
                 $omitted[] = ['tenant_public_id' => $tenant->public_id, 'reason_code' => $e->detailKey ?? $e->type];
             } catch (Throwable $e) {
                 report($e);
-                $failed[] = ['tenant_public_id' => $tenant->public_id, 'error' => $e->getMessage()];
+                $failed[] = ['tenant_public_id' => $tenant->public_id, 'error' => AdminActionLog::ROLLOUT_FAILED, 'exception' => $e::class];
             }
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Backoffice\Http\Controllers;
 
+use App\Modules\Backoffice\Application\PeriodUpperBound;
 use App\Modules\Backoffice\Application\PlatformCursorCodec;
 use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
@@ -82,7 +83,7 @@ class AdminActionLogsController extends Controller
             $query->where('occurred_at', '>=', $filters['occurred_at_from']);
         }
         if (isset($filters['occurred_at_to'])) {
-            $query->where('occurred_at', '<=', $filters['occurred_at_to']);
+            $query->where('occurred_at', ...PeriodUpperBound::for($filters['occurred_at_to']));
         }
 
         $fingerprint = $this->cursorCodec->fingerprint($filters);

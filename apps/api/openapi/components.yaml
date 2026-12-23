@@ -3511,6 +3511,32 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
+    CalifClosure:
+      type: object
+      description: 'REQ-CALIF/api.md §3 (1.16-b).'
+      properties:
+        confirm_missing: { type: boolean, description: 'Confirma el cierre con calificaciones pendientes.' }
+    CalifReopening:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    CalifPeriodPublication:
+      type: object
+      required: [published, already_published, still_open]
+      properties:
+        published: { type: integer }
+        already_published: { type: integer }
+        still_open: { type: integer }
+    CalifTransition:
+      type: object
+      required: [kind, occurred_at, missing_grades]
+      properties:
+        kind: { type: string, enum: [cierre, reapertura, publicacion, retirada_publicacion] }
+        occurred_at: { type: string, format: date-time }
+        missing_grades: { type: [integer, 'null'] }
+        reason: { type: [string, 'null'], description: 'Solo para quien puede reabrir la evaluación.' }
+        actor: { type: string, description: 'Nombre; solo para quien puede reabrir la evaluación.' }
     CalifGroupEvaluationsOpen:
       type: object
       description: 'Exactamente uno: `groups` o `all: true`.'
@@ -3573,6 +3599,7 @@ components:
         status: { type: string, enum: [provisional, definitiva] }
         subject: { $ref: '#/components/schemas/PublicId' }
         enrollment: { $ref: '#/components/schemas/PublicId' }
+        calculated_value: { type: [string, 'null'], description: 'Media propuesta de los elementos (RN-CALIF-43). Solo en la rejilla y el detalle de ámbitos de personal; la familia no recibe el campo.' }
 
     CalifGradeEvaluationKeys:
       type: object
@@ -3648,6 +3675,140 @@ components:
             grading_scale: { $ref: '#/components/schemas/PublicId' }
             created_at: { type: string, format: date-time }
             updated_at: { type: string, format: date-time }
+
+    CalifAcademicRecord:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [student, academic_years]
+          properties:
+            student: { $ref: '#/components/schemas/PublicId' }
+            academic_years:
+              type: array
+              items:
+                type: object
+                required: [academic_year, enrollments]
+                properties:
+                  academic_year: { $ref: '#/components/schemas/PublicId' }
+                  enrollments:
+                    type: array
+                    items:
+                      type: object
+                      required: [enrollment, evaluations]
+                      properties:
+                        enrollment: { $ref: '#/components/schemas/PublicId' }
+                        evaluations:
+                          type: array
+                          items:
+                            type: object
+                            required: [group_evaluation, evaluation_period, group, grades]
+                            properties:
+                              group_evaluation: { $ref: '#/components/schemas/PublicId' }
+                              evaluation_period: { $ref: '#/components/schemas/PublicId' }
+                              group: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+                              published_at: { type: [string, 'null'], format: date-time, description: 'No se envía a la familia.' }
+                              grades: { type: array, items: { $ref: '#/components/schemas/CalifGradeCell' } }
+
+    CalifComponent:
+      type: object
+      required: [public_id, name, weight, position]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        name: { type: string }
+        weight: { type: integer, minimum: 1, maximum: 100 }
+        position: { type: integer, minimum: 1 }
+
+    CalifComponentRow:
+      type: object
+      required: [enrollment, student, grades, calculated_value]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        student: { type: string, description: 'Nombre del alumno.' }
+        grades:
+          type: array
+          items:
+            type: object
+            required: [component, value]
+            properties:
+              component: { $ref: '#/components/schemas/PublicId' }
+              value: { type: [string, 'null'] }
+        calculated_value: { type: [string, 'null'] }
+
+    CalifComponentsView:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - { $ref: '#/components/schemas/CalifGradeEvaluationKeys' }
+            - type: object
+              required: [subject, scale, components, rows]
+              properties:
+                subject: { $ref: '#/components/schemas/PublicId' }
+                scale: { oneOf: [{ $ref: '#/components/schemas/CalifGradingScaleResolved' }, { type: 'null' }] }
+                components: { type: array, items: { $ref: '#/components/schemas/CalifComponent' } }
+                rows: { type: array, items: { $ref: '#/components/schemas/CalifComponentRow' } }
+
+    CalifComponentsPut:
+      type: object
+      required: [components]
+      properties:
+        components:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required: [name, weight]
+            properties:
+              public_id: { $ref: '#/components/schemas/PublicId' }
+              name: { type: string, minLength: 1, maxLength: 120 }
+              weight: { type: integer, minimum: 1, maximum: 100 }
+
+    CalifComponentsPutResult:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - { $ref: '#/components/schemas/CalifGradeEvaluationKeys' }
+            - type: object
+              required: [subject, components]
+              properties:
+                subject: { $ref: '#/components/schemas/PublicId' }
+                components: { type: array, items: { $ref: '#/components/schemas/CalifComponent' } }
+
+    CalifComponentGradesPut:
+      type: object
+      required: [grades]
+      properties:
+        grades:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [component, enrollment]
+            properties:
+              component: { $ref: '#/components/schemas/PublicId' }
+              enrollment: { $ref: '#/components/schemas/PublicId' }
+              value: { type: [string, number, 'null'], description: 'Nulo borra la nota.' }
+
+    CalifComponentGradesPutResult:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - { $ref: '#/components/schemas/CalifGradeEvaluationKeys' }
+            - type: object
+              required: [subject, rows]
+              properties:
+                subject: { $ref: '#/components/schemas/PublicId' }
+                rows:
+                  type: array
+                  description: Una fila por matrícula enviada; `grades` trae solo las celdas enviadas y `calculated_value` sale de todos los elementos.
+                  items: { $ref: '#/components/schemas/CalifComponentRow' }
 
     PublicId:
       type: string

@@ -16,10 +16,16 @@ use App\Modules\Asistencia\Application\AttendanceRollService;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
+use App\Modules\Calif\Application\AcademicRecordService;
+use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
+use App\Modules\Calif\Application\GroupEvaluationTransitionService;
+use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
+use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
 use App\Modules\Core\Infrastructure\EloquentExportRequestService;
 use App\Modules\Core\Infrastructure\Jobs\GenerateAuditLogExport;
@@ -188,16 +194,20 @@ function scopedResourceMap(): array
         // Sancionados: el servicio de ámbito que consultan los resolutores y los vetos (cuentan filas del centro entero,
         // sin ámbito de actor). Los servicios de T3 y los elementos de `1.16-b` se añaden aquí con su `arch()`.
         'evaluacion' => [
-            'models' => [GroupEvaluation::class],
+            'models' => [GroupEvaluation::class, GroupEvaluationTransition::class],
             'files' => [
                 'Modules/Calif/Application/CalifScopeService.php',
                 'Modules/Calif/Infrastructure/GroupEvaluationStructureDeletionVeto.php',
                 // 1.16-a T3a: apertura de evaluaciones de grupo (y el recuento del borrado de su período, `RN-CALIF-13`).
                 'Modules/Calif/Application/GroupEvaluationService.php',
+                // 1.16-b T2 (ampliación del mapa aprobada, funcional.md §14.3): transiciones y validación de cierre del curso
+                // (esta cuenta el centro entero, sin actor, como un veto).
+                'Modules/Calif/Application/GroupEvaluationTransitionService.php',
+                'Modules/Calif/Infrastructure/UnpublishedEvaluationsClosureCheck.php',
             ],
         ],
         'calificacion' => [
-            'models' => [Grade::class],
+            'models' => [Grade::class, GradingComponent::class, ComponentGrade::class],
             'files' => [
                 'Modules/Calif/Infrastructure/GradeEnrollmentVeto.php',
                 'Modules/Calif/Infrastructure/GradeGradingScaleVeto.php',
@@ -206,6 +216,10 @@ function scopedResourceMap(): array
                 'Modules/Calif/Application/AssignmentGradeUsage.php',
                 // 1.16-a T3b: rejilla, escritura por conjunto y detalle.
                 'Modules/Calif/Application/GradeService.php',
+                // 1.16-b T1 (ampliación del mapa aprobada, funcional.md §14.3): elementos ponderados y sus notas.
+                'Modules/Calif/Application/ComponentService.php',
+                // 1.16-b T3: historial académico.
+                'Modules/Calif/Application/AcademicRecordService.php',
             ],
         ],
     ];
@@ -347,8 +361,20 @@ arch('AR-10 CA-056-11 RN-CALIF-20: el servicio de evaluaciones de grupo usa Scop
     ->expect(GroupEvaluationService::class)
     ->toUse(ScopedQuery::class);
 
+arch('AR-10 CA-056-11 CA-CALIF-044: el servicio de transiciones de evaluaciones usa ScopedQuery')
+    ->expect(GroupEvaluationTransitionService::class)
+    ->toUse(ScopedQuery::class);
+
 arch('AR-10 CA-056-11 RN-CALIF-35: el servicio de calificaciones usa ScopedQuery')
     ->expect(GradeService::class)
+    ->toUse(ScopedQuery::class);
+
+arch('AR-10 CA-056-11 CA-CALIF-047: el servicio de elementos ponderados usa ScopedQuery')
+    ->expect(ComponentService::class)
+    ->toUse(ScopedQuery::class);
+
+arch('AR-10 CA-056-11 CA-CALIF-043: el servicio del historial académico usa ScopedQuery')
+    ->expect(AcademicRecordService::class)
     ->toUse(ScopedQuery::class);
 
 test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los ficheros del mapa', function (): void {
@@ -365,7 +391,10 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and($toPath(AttendanceReportService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
         ->and($toPath(AttendanceAlertService::class))->toBeIn(scopedResourceMap()['asistencia']['files'])
         ->and($toPath(GroupEvaluationService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
-        ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
+        ->and($toPath(GroupEvaluationTransitionService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
+        ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
+        ->and($toPath(ComponentService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
+        ->and($toPath(AcademicRecordService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
 });
 
 test('AR-10 CA-056-14 control negativo: la función detecta consulta no sancionada y no detecta ::class, escrituras ni comentarios', function (): void {

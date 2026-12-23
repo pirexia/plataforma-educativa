@@ -10,16 +10,24 @@ use App\Support\Api\ApiException;
  */
 final class CalifErrors
 {
-    /** `422` con un único código en `$field`. */
-    public static function invalid(string $field, string $code): ApiException
+    /**
+     * `422` con un único código en `$field`.
+     *
+     * @param  array<string, int|string>  $params
+     */
+    public static function invalid(string $field, string $code, array $params = []): ApiException
     {
-        return ApiException::validation([$field => [['code' => $code, 'message' => __($code), 'params' => []]]]);
+        return ApiException::validation([$field => [['code' => $code, 'message' => __($code, $params), 'params' => $params]]]);
     }
 
-    /** `409` con un código `calif.conflict.*`. */
-    public static function conflict(string $code): ApiException
+    /**
+     * `409` con un código `calif.conflict.*`.
+     *
+     * @param  array<string, int|string>  $params  recuentos; nunca datos de personas (`ADR-035 §5`)
+     */
+    public static function conflict(string $code, array $params = []): ApiException
     {
-        return ApiException::conflict($code, [], ['conflict' => [['code' => $code, 'message' => __($code), 'params' => []]]]);
+        return ApiException::conflict($code, $params, ['conflict' => [['code' => $code, 'message' => __($code, $params), 'params' => $params]]]);
     }
 
     /**

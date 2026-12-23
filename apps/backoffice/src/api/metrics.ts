@@ -11,7 +11,7 @@ export function getPlatformMetrics(from: string, to: string): Promise<PlatformMe
   }
 
   if (to !== '') {
-    params.set('occurred_at_to', `${to}T23:59:59`)
+    params.set('occurred_at_to', to)
   }
 
   const suffix = params.toString()

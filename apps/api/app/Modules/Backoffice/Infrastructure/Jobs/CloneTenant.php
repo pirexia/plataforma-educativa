@@ -7,6 +7,7 @@ use App\Modules\Backoffice\Application\ActivateProvisionedTenant;
 use App\Modules\Backoffice\Application\AdminActionLogRecorder;
 use App\Modules\Backoffice\Domain\AdminActionLogAction;
 use App\Modules\Backoffice\Domain\AdminActionLogActorType;
+use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Core\Domain\TenantAdministrator;
 use App\Modules\Core\Domain\TenantProvisioner;
 use App\Support\Audit\AuditActor;
@@ -158,7 +159,7 @@ class CloneTenant implements ShouldQueue
             subjectId: $target->id,
             subjectPublicId: $target->public_id,
             affectedTenantId: $target->id,
-            context: ['error' => $exception?->getMessage()],
+            context: ['error' => AdminActionLog::PROVISIONING_FAILED, 'exception' => $exception === null ? null : $exception::class],
             actorType: AdminActionLogActorType::System,
         );
     }

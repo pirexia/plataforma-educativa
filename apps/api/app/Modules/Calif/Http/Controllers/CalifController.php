@@ -3,6 +3,9 @@
 namespace App\Modules\Calif\Http\Controllers;
 
 use App\Models\User;
+use App\Modules\Acad\Domain\GroupDirectory;
+use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Support\Authorization\PermissionDecision;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -35,5 +38,16 @@ abstract class CalifController extends Controller
         }
 
         return $decision;
+    }
+
+    /** @return array{group_evaluation: string, academic_year: string|null, group: string|null, evaluation_status: string} */
+    protected function evaluationKeys(GroupEvaluation $evaluation): array
+    {
+        return [
+            'group_evaluation' => (string) $evaluation->public_id,
+            'academic_year' => app(AcademicYearDirectory::class)->findById((int) $evaluation->academic_year_id)?->publicId,
+            'group' => app(GroupDirectory::class)->findById((int) $evaluation->group_id)?->publicId,
+            'evaluation_status' => (string) $evaluation->status,
+        ];
     }
 }

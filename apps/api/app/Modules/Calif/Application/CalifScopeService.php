@@ -8,6 +8,8 @@ use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\FamUnit\Domain\FamilyMembership;
+use App\Support\Authorization\PermissionDecision;
+use App\Support\Authorization\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -80,6 +82,29 @@ final class CalifScopeService
     }
 
     /**
+     * ¿Alcanza el sujeto las calificaciones de ese par (grupo, asignatura) por un ámbito de personal (`todos`, `grupo`,
+     * `clase`)? Si no, solo puede llegar a ellas como familia.
+     */
+    public function reachesAsStaff(User $subject, PermissionDecision $decision, int $groupId, int $subjectId): bool
+    {
+        return $decision->isUnrestricted()
+            || ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->groupIdsOf($subject), true))
+            || ($decision->hasScope(Scope::Clase) && in_array(
+                ['group_id' => $groupId, 'subject_id' => $subjectId],
+                $this->classPairsOf($subject),
+                false,
+            ));
+    }
+
+    /** ¿Alcanza la persona del sujeto a ese alumno por un vínculo **activo**? Sin memoización (`RN-CALIF-35`). */
+    public function familyReaches(User $subject, int $studentPersonId): bool
+    {
+        $personId = $this->people->personIdForUser((int) $subject->id);
+
+        return $personId !== null && in_array($studentPersonId, $this->family->studentPersonIdsReachedBy($personId), true);
+    }
+
+    /**
      * Matrículas de los alumnos que la persona del sujeto alcanza por un vínculo **activo** (`RN-CALIF-35`). Sin persona,
      * sin faceta de tutor, sin vínculos activos o con `fam_unit` descontratado ⇒ nada. Sin memoización.
      *
@@ -130,6 +155,16 @@ final class CalifScopeService
     public function evaluationIdsOfPeriods(Builder $periodIds): Builder
     {
         return GroupEvaluation::query()->whereIn('evaluation_period_id', $periodIds)->select('id');
+    }
+
+    /**
+     * Subconsulta (`SELECT id`) de las evaluaciones de grupo vivas y `cerrada`, publicadas o no (historial, §14.2 P12).
+     *
+     * @return Builder<GroupEvaluation>
+     */
+    public function closedEvaluationIds(): Builder
+    {
+        return GroupEvaluation::query()->where('status', 'cerrada')->select('id');
     }
 
     /**

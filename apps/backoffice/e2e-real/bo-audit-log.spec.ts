@@ -64,7 +64,7 @@ test('CA-BOUI-046 (REQ-BO-007): cursor, filtros por acción y rango, y sin expor
   const next = requests.at(-1)!
   expect(next.searchParams.get('cursor')).toBeTruthy()
   expect(next.searchParams.has('page')).toBe(false)
-  expect(next.searchParams.get('occurred_at_to')).toBe(`${today}T23:59:59`)
+  expect(next.searchParams.get('occurred_at_to')).toBe(today)
   expect(next.searchParams.get('actor_platform_admin_id')).toBe(me.public_id)
 
   // Un periodo anterior a la plataforma no tiene nada: el rango se aplica en el servidor.
