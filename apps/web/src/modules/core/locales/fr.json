@@ -366,6 +366,8 @@
         "user_import": "Importation d’utilisateurs",
         "data_export": "Exportation de données",
         "permission_role": "Permission d’un rôle",
+        "notification_preference": "Préférence de notification",
+        "notification_tenant_default": "Réglage de notification de l’établissement",
         "user_known_device": "Appareil connu",
         "pickup_authorization": "Autorisation de récupération",
         "terms_version": "Version des conditions",

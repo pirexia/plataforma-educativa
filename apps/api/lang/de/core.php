@@ -110,6 +110,8 @@ return [
             'auditoria' => 'Audit',
             'rol_datos_especiales' => 'Besondere Datenkategorien einer Rolle',
             'permiso_efectivo' => 'Wirksame Berechtigungen',
+            'configuracion_avisos' => 'Benachrichtigungseinstellungen',
+            'entrega_aviso' => 'Zustellungen von Benachrichtigungen',
         ],
     ],
 

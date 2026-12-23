@@ -110,6 +110,8 @@ return [
             'auditoria' => 'Audit',
             'rol_datos_especiales' => 'Données de catégorie spéciale d\'un rôle',
             'permiso_efectivo' => 'Permissions effectives',
+            'configuracion_avisos' => 'Paramètres des notifications',
+            'entrega_aviso' => 'Envois de notifications',
         ],
     ],
 

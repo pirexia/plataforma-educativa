@@ -110,6 +110,8 @@ return [
             'auditoria' => 'Audit',
             'rol_datos_especiales' => 'Special-category data of a role',
             'permiso_efectivo' => 'Effective permissions',
+            'configuracion_avisos' => 'Notification settings',
+            'entrega_aviso' => 'Notification deliveries',
         ],
     ],
 

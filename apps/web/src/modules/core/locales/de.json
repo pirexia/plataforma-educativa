@@ -366,6 +366,8 @@
         "user_import": "Benutzerimport",
         "data_export": "Datenexport",
         "permission_role": "Berechtigung einer Rolle",
+        "notification_preference": "Benachrichtigungseinstellung",
+        "notification_tenant_default": "Benachrichtigungsvorgabe der Schule",
         "user_known_device": "Bekanntes Gerät",
         "pickup_authorization": "Abholberechtigung",
         "terms_version": "Fassung der Nutzungsbedingungen",

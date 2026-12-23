@@ -36,7 +36,7 @@ Los valores de tope por centro (`RN-COM-13`) **no** son variables de entorno: va
 
 - `platform:sync-registry` materializa: el módulo `com` (`phase 1`, `depends_on: []`, `essential: false`), los permisos de `permisos.md §1.1` y los tipos de aviso declarados por cada descriptor (si el catálogo de tipos se persiste; propuesta: **no se persiste**, vive en código y lo expone `core` en memoria, como el catálogo de módulos; `OPEN-COM-30`).
 - Aborta si un ámbito de `applicable_scopes` no pertenece al vocabulario cerrado o si `depends_on` no se cumple. Qué hacer: corregir el descriptor y volver a desplegar; no hay estado a medias, el comando es transaccional (**sin verificar** que lo sea; el implementador lo comprueba en `ADR-034 §5`).
-- Siembra de `permisos.md §3` para centros existentes: comando de concesión idempotente de `core`, ejecutado una vez tras el despliegue.
+- Siembra de `permisos.md §3` para centros existentes: comando de concesión idempotente de `core`, ejecutado una vez tras el despliegue: `php artisan platform:sync-registry` y después `php artisan core:grant-notification-permissions` (no repone concesiones revocadas).
 
 ## 4. Colas, tareas programadas y trabajos
 

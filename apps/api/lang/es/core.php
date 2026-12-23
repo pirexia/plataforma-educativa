@@ -120,6 +120,8 @@ return [
             'auditoria' => 'Auditoría',
             'rol_datos_especiales' => 'Datos de categoría especial de un rol',
             'permiso_efectivo' => 'Permisos efectivos',
+            'configuracion_avisos' => 'Configuración de avisos',
+            'entrega_aviso' => 'Entregas de avisos',
         ],
     ],
 

@@ -58,6 +58,8 @@ Restricción **obligatoria**: `UNIQUE (notification_id, channel)` (idempotencia,
 
 Sin `public_id`: no se exponen por fila; la API trabaja con el conjunto del usuario o del centro. `CHECK` que impide guardar `enabled = false` para `seguridad_cuenta` y `urgente` (defensa en profundidad de `RN-COM-06`). Sin fila = valor por defecto del producto (`ADR-079 §4.7`).
 
+**Implementado en `1.19a-2`** (migraciones `2026_12_23_100300` a `_100600`): las dos tablas con `CHECK` que impide `enabled = false` en `seguridad_cuenta`, `urgente` y `obligacion_contractual_legal` (`RN-COM-17`). El nombre visible del remitente y la dirección de contacto (`OPEN-COM-35` A) son las columnas opcionales `tenant_settings.notification_sender_name` y `notification_reply_to`; vacías, se usa el nombre del centro y el correo pide no responder. Índice `notification_deliveries (tenant_id, status, created_at)` para la traza.
+
 ### 1.4 [`1.19b`] Mensajería (`com`)
 
 **`conversations`**

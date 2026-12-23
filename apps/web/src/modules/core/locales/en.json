@@ -366,6 +366,8 @@
         "user_import": "User import",
         "data_export": "Data export",
         "permission_role": "Role permission",
+        "notification_preference": "Notification preference",
+        "notification_tenant_default": "School notification default",
         "user_known_device": "Known device",
         "pickup_authorization": "Pickup authorization",
         "terms_version": "Terms version",
