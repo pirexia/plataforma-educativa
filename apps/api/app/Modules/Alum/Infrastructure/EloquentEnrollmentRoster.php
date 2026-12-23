@@ -22,6 +22,22 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
         private readonly StudentService $students,
     ) {}
 
+    public function occupancyOfGroup(int $groupId, CarbonImmutable $today): int
+    {
+        if (! $this->modules->isEnabled('alum')) {
+            return 0;
+        }
+
+        $studentIds = array_values($this->enrollments->occupyingGroup($groupId, $today->toDateString())
+            ->map(static fn (Enrollment $e): int => (int) $e->student_id)->unique()->all());
+
+        if ($studentIds === []) {
+            return 0;
+        }
+
+        return count(array_filter($this->students->byIds($studentIds), static fn ($student): bool => ! $student->trashed()));
+    }
+
     public function activeEnrollmentsOfGroup(int $groupId, CarbonImmutable $date): array
     {
         if (! $this->modules->isEnabled('alum')) {

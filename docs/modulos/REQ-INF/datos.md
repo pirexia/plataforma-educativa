@@ -38,7 +38,7 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 | `academic_year_id` | `bigint` | No | |
 | `age_band` | `text` | No | Mismo `CHECK` |
 | `max_students_per_group` | `integer` | No | `CHECK (>= 1)` |
-| `legal_reference` | `text` | No | Norma de la que sale la cifra; `CHECK` no vacío |
+| `legal_reference` | `text` | No | Norma de la que sale la cifra; `CHECK` no vacío y `char_length <= 500` (decisión de la sesión, 2026-12-22, `1.18-a1`; la validación responde `inf.validation.text_too_long`) |
 
 Única: `(tenant_id, academic_year_id, age_band)` entre filas vivas.
 
@@ -232,7 +232,7 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 
 | Modelo | Alias | Política | Se registra el valor de | Sin valor |
 |--------|-------|----------|-------------------------|-----------|
-| `InfantCycleLevel`, `InfantGroup`, `InfantRatioRule` | `inf.cycle_level`, `inf.group`, `inf.ratio_rule` | `Full` | Todo (configuración, sin datos personales) | — |
+| `InfantCycleLevel`, `InfantGroup`, `InfantRatioRule` | `infant_cycle_level`, `infant_group`, `infant_ratio_rule` | `Full` | Todo (configuración, sin datos personales) | — |
 | `InfantRatioException` | `inf.ratio_exception` | `Selective` | `kind`, grupo | `justification` (texto libre), matrícula |
 | `InfantRatioRecord` | `inf.ratio_record` | `Selective` | Recuentos | — |
 | `InfantCycleAuthorization` | `inf.cycle_authorization` | `Full` | Todo salvo `notes` | `notes` |
