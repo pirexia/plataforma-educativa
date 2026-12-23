@@ -1,13 +1,13 @@
 # PRIVACY.md
 
-> **Versión 0.3.12** · 2026-11-02
+> **Versión 0.3.13** · 2026-12-23
 > Documento vivo: se actualiza en cada fase (`CLAUDE.md` §6). Base del Registro de Actividades de Tratamiento (RAT) exigido por el RGPD — hoy es un **esqueleto**, no un RAT completo: varias secciones dependen de decisiones que todavía no se han tomado (`OPEN-07`, entidad jurídica y contrato de encargado de tratamiento). No se rellenan con suposiciones (`CLAUDE.md` §0/§11).
 
 ---
 
 ## 1. Estado actual: sin tratamiento real de datos personales
 
-El desarrollo ocurre en un equipo personal bajo WSL2 y, por decisión explícita (`ADR-030`), **nunca aloja datos reales de alumnos, familias o personal**. Todos los datos usados en desarrollo y pruebas son sintéticos, generados por `REQ-SEED` con la convención de `REQ-SEED-005`: dominios `@example.com`, documentos de identidad con dígito de control inválido, centros con nombre explícitamente ficticio, nunca fotografías de personas reales.
+El desarrollo ocurre en un equipo personal bajo WSL2 y, por decisión explícita (`ADR-030`), **nunca aloja datos reales de alumnos, familias o personal**. Todos los datos usados en desarrollo y pruebas son sintéticos, generados por `REQ-SEED` con la convención de `REQ-SEED-005`: dominios `@example.com`, documentos de identidad ficticios (pasaporte, y unos pocos DNI/NIE con dígito de control inválido), centros con nombre explícitamente ficticio, nunca fotografías de personas reales.
 
 Este documento describe el **marco de diseño ya decidido** para cuando exista tratamiento real, no un tratamiento que esté ocurriendo hoy.
 
@@ -190,7 +190,7 @@ Mismo mecanismo que §2.3, protocolo distinto: cada centro cataloga su propio pr
 
 ### 2.12 Herramienta de desarrollo con tercero: Codex (OpenAI) recibe código, nunca datos personales (`ADR-049`, `ADR-050`, `ADR-069`)
 
-La revisión de código se apoya en Codex, servicio de **OpenAI**, que recibe el código del proyecto (y puede leer el árbol de trabajo). Es un tercero que actúa en el entorno de desarrollo, **no** un encargado de tratamiento de datos de alumnos, familias o personal, porque en desarrollo no hay datos reales (`ADR-030`, `REQ-SEED-005`: `@example.com`, documentos con dígito de control inválido, sin fotografías de personas reales). Si apareciera un dato personal real en la máquina o el repositorio, Codex se retira en el acto (`ADR-050 §5.3` punto 2). Condiciones previas: **`OPEN-069-01` confirmada por el usuario el 2026-11-02** (entrenamiento con los datos de la cuenta desactivado; declaración del usuario) y, antes de H0, decisión propia sobre su continuidad (`OPEN-069-06`). Si en el futuro se tratara como encargado, entraría en el RAT de la sección 3 y en el contrato de encargo (`OPEN-07`).
+La revisión de código se apoya en Codex, servicio de **OpenAI**, que recibe el código del proyecto (y puede leer el árbol de trabajo). Es un tercero que actúa en el entorno de desarrollo, **no** un encargado de tratamiento de datos de alumnos, familias o personal, porque en desarrollo no hay datos reales (`ADR-030`, `REQ-SEED-005`: `@example.com`, pasaportes ficticios y algunos DNI/NIE con dígito de control inválido, sin fotografías de personas reales). Si apareciera un dato personal real en la máquina o el repositorio, Codex se retira en el acto (`ADR-050 §5.3` punto 2). Condiciones previas: **`OPEN-069-01` confirmada por el usuario el 2026-11-02** (entrenamiento con los datos de la cuenta desactivado; declaración del usuario) y, antes de H0, decisión propia sobre su continuidad (`OPEN-069-06`). Si en el futuro se tratara como encargado, entraría en el RAT de la sección 3 y en el contrato de encargo (`OPEN-07`).
 
 ### 2.13 Puerta y entrega de menores: movimientos y alertas (`REQ-PRL-004`, paso 1.14b-b)
 

@@ -1,6 +1,8 @@
 # REQ-COM · API
 
-> **Estado: PROPUESTO** (2026-11-13). Prefijo `/api/v1`. Todo según `ADR-038`: envoltura `{ data, meta }`, paginación por cursor o por página según `§4`, filtros y orden de `§5`, errores RFC 9457 con `type` como URN y código propio del módulo, enumerados extensibles (`§7.3`). Rutas de `com` con la cadena `RequireAuthenticatedUser` → `module-enabled:com` → `permission:<código>`; rutas de `core` sin `module-enabled` (esencial). Las rutas de autoservicio por identidad (`[]`) dependen de `OPEN-COM-04`. **Nombres de ruta orientativos** (el prefijo `/me/` para autoservicio está **sin verificar** contra las rutas existentes; se imita la convención vigente).
+> **Estado: APROBADO lo de `1.19a-1` y `1.19a-2`** (2026-12-23, `funcional.md §12.9`); el resto, PROPUESTO (2026-11-13). Prefijo `/api/v1`. Todo según `ADR-038`: envoltura `{ data, meta }`, paginación por cursor o por página según `§4`, filtros y orden de `§5`, errores RFC 9457 con `type` como URN y código propio del módulo, enumerados extensibles (`§7.3`). Rutas de `com` con la cadena `RequireAuthenticatedUser` → `module-enabled:com` → `permission:<código>`; rutas de `core` sin `module-enabled` (esencial). Las rutas de autoservicio por identidad (`[]`) dependen de `OPEN-COM-04`. **Nombres de ruta orientativos** (el prefijo `/me/` para autoservicio está **sin verificar** contra las rutas existentes; se imita la convención vigente).
+
+> **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: el prefijo `/me/` está confirmado; `GET /me/notifications/unread-count` no refresca la sesión (`RN-COM-18`); el contrato `Notifier` incluye la consulta de estado por el emisor (`RN-COM-19`).
 
 ## 1. Endpoints
 
