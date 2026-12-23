@@ -211,7 +211,7 @@ services:
       - artisan
       - queue:work
       - database
-      - --queue=auth-mail,core-mail,bo-mail,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports
+      - --queue=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk
       - --tries=3
       - --backoff=30
       - --timeout=120
@@ -224,7 +224,7 @@ services:
       - postgres
       - redis
     healthcheck:
-      test: ["CMD", "php", "artisan", "core:queue-health", "--queues=auth-mail,core-mail,bo-mail,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports"]
+      test: ["CMD", "php", "artisan", "core:queue-health", "--queues=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk"]
       interval: 60s
       timeout: 20s
       retries: 3

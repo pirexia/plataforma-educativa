@@ -91,7 +91,12 @@ test('CA-BOUI-022, CA-BOUI-023 y CA-BOUI-024 (REQ-BO-001, REQ-BO-007): eliminar 
   const approve = page.getByTestId('resolution-form').getByRole('button', { name: 'Aprobar' })
 
   await expect(payload).toBeVisible()
-  expect(JSON.parse(await payload.innerText())).toEqual({ tenant_public_id: id })
+  expect(JSON.parse(await payload.innerText())).toEqual({
+    tenant_public_id: id,
+    closing_event: expect.any(String),
+  })
+  // Issue #974: quien aprueba ve qué centro es, no solo su identificador.
+  await expect(page.getByTestId('authorization-tenant')).toHaveText(`${name} (${slug})`)
   expect((await payload.boundingBox())!.y).toBeLessThan((await approve.boundingBox())!.y)
 
   // CA-BOUI-023: el solicitante no puede aprobar.
@@ -106,7 +111,8 @@ test('CA-BOUI-022, CA-BOUI-023 y CA-BOUI-024 (REQ-BO-001, REQ-BO-007): eliminar 
   // Issue #971 (RN-BO-112): una cuenta que el solicitante dio de alta tampoco puede aprobarla.
   const derived = account('derivado')
   const related = page.getByRole('alert').filter({
-    hasText: 'Quien creó o restableció una cuenta, y esa cuenta, no pueden aprobarse solicitudes entre sí.',
+    hasText:
+      'Quien creó o restableció una cuenta, y esa cuenta, no pueden aprobarse solicitudes entre sí.',
   })
 
   await signOut(page)

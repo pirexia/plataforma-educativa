@@ -37,6 +37,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     // Claves de `e2e_playwright`: las del guion de la API (E2E_ONLY), `prl` y las dos invocaciones de `alum`.
     const claves = [
       'core',
+      'core-notificaciones',
       'acad-structure',
       'acad-periods',
       'acad-scales',
@@ -245,10 +246,10 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     expect(grupos[1][4]).toBe('core')
     expect(grupos[2][2]).toBe('test:e2e:real test:e2e:real:prl test:e2e:real:inf')
     expect(grupos[2][3]).toBe(
-      'acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
+      'core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
     )
     expect(grupos[2][4]).toBe(
-      'acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http',
+      'core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http',
     )
     expect(grupos[3].slice(2, 5)).toEqual(['test:e2e:real', '', 'backoffice'])
     const claves = grupos.slice(0, 3).flatMap((g) => g[4].split(' '))

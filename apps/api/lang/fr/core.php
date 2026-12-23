@@ -4,6 +4,12 @@
 
 return [
     'mail' => [
+        'notification' => [
+            'greeting' => 'Bonjour, :name.',
+            'cta' => 'Ouvrir dans la plateforme',
+            'footer' => 'Message automatique de :tenant. Veuillez ne pas répondre à cet e-mail.',
+        ],
+
         'invitation' => [
             'subject' => 'Activez votre compte sur :tenant',
             'greeting' => 'Bonjour :name.',
@@ -14,10 +20,12 @@ return [
     ],
 
     'errors' => [
+        'notification_unread_rate_limited' => 'Vous avez demandé le nombre de notifications trop souvent. Veuillez réessayer dans un instant.',
         'export_rate_limited' => 'Vous avez atteint la limite de demandes d’exportation. Réessayez dans environ :minutes minutes.',
     ],
 
     'validation' => [
+        'filter_unknown' => 'Ce filtre n’existe pas.',
         'locale_not_active' => 'La langue « :locale » n\'est pas active pour cet établissement.',
         'default_locale_not_active' => 'La langue par défaut doit faire partie des langues actives.',
         'active_locales_empty' => 'Il doit y avoir au moins une langue active.',
