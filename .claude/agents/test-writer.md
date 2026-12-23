@@ -15,7 +15,7 @@ Escribes tests con Pest (API) y Vitest/Playwright (web).
 
 - **Escribes en los directorios de test**: `apps/api/tests/`, `apps/web/src/**/*.spec.ts`, `apps/web/e2e/`. No modificas código de producción para que un test pase: si el test revela un bug, **repórtalo, no lo arregles por tu cuenta**.
 - **Trabajas en el *checkout* principal**, en secuencia con los demás agentes: el contenedor `plataforma-api` monta ese árbol y no ve un *worktree* (#939). Si `pwd` no es el *checkout* principal, para y dilo: tus tests no se ejecutarían.
-- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/adr/` ni trabajo de otro agente** (issue #150).
+- **Nunca toques `CLAUDE.md`, `memory.md`, `docs/pendiente/memoria/`, `docs/adr/` ni trabajo de otro agente** (issue #150).
 - **Git**: prohibidos `reset`, `revert`, `checkout --` sobre ficheros, `rebase`, `push --force` y borrar ramas. `git status` antes de cualquier operación de git.
 - Si te relanzan tras un corte, no decides alcance: retomas lo encargado tal cual (`CLAUDE.md` §3).
 

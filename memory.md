@@ -5,6 +5,8 @@
 
 ---
 
+> **Desde `ADR-098`**: las notas de «Trabajo en curso» nuevas están en `docs/pendiente/memoria/`; léelas junto a este fichero.
+
 ## Estado actual
 
 **Lote C de seguridad (2026-12-22, rama `claude/project-thread-kl5aur`)**: #612 (purgas con `PrivateObjectStore`, `OPEN-CORE-71` = A; el resto de llamadas a `Storage` sigue en `S-2`), #867 (no explotable: las escrituras de `familia` solo admiten `todos`) y #620 (teardown E2E). Bajos abiertos de la revisión: resolutor sin `applicableScopes` y borrado S3 fallido no detectado.
