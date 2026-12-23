@@ -181,6 +181,24 @@ describe('CA-CORE-294 (RN-CORE-84, RN-CORE-64, REQ-AUTH-005, WCAG 2.4.6): migrac
     )
   })
 
+  it('#333: con dos revocaciones en curso, terminar la segunda no reactiva la primera', async () => {
+    listSessions.mockResolvedValue(page([session('s-uno'), session('s-dos')]))
+    let finishFirst!: () => void
+    revokeSession.mockImplementationOnce(() => new Promise<void>((r) => (finishFirst = r)))
+    await mountView()
+
+    await click(rowButtons()[0]!)
+    await click(confirmButton())
+    await click(rowButtons()[1]!)
+    await click(confirmButton())
+
+    expect((rowButtons()[0] as HTMLButtonElement).disabled).toBe(true)
+
+    finishFirst()
+    await flushPromises()
+    expect((rowButtons()[0] as HTMLButtonElement).disabled).toBe(false)
+  })
+
   it('204 sobre la fila current navega a login sin recargar', async () => {
     await mountView()
 

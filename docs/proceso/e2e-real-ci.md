@@ -39,7 +39,7 @@
 
 ### 1.2 Los guiones de E2E real
 
-- **V** `apps/web/scripts/e2e-real-api.sh` (suites `core`, `acad-structure`, `acad-periods`, `acad-scales`, `acad-timetable`, `curso-rollover`, `fam-unit`; `E2E_ONLY=<suite>` con lista cerrada y salida 2 ante un valor no válido), `e2e-real-prl.sh` (dos centros, modo `door`, `prl-door-api` + `prl-door-real`), `e2e-real-alum.sh` (dos centros, modo `alum`, tres *specs* HTTP y tres de navegador, dos invocaciones por el límite de 10 accesos por minuto y centro), `e2e-vite-api-url.sh` (fija `VITE_API_URL=http://<slug>.plataforma.test:8000/api/v1`), `lib/e2e-garage.sh` (`ensure_garage`) y `lib/e2e-purge.sh` (`purge_tenant_rows`; los guiones de PRL y alumnado llevan su propia copia de la función: **V**, duplicación ya existente).
+- **V** `apps/web/scripts/e2e-real-api.sh` (suites `core`, `acad-structure`, `acad-periods`, `acad-scales`, `acad-timetable`, `curso-rollover`, `fam-unit`; `E2E_ONLY=<suite>` con lista cerrada y salida 2 ante un valor no válido), `e2e-real-prl.sh` (dos centros, modo `door`, `prl-door-api` + `prl-door-real`), `e2e-real-alum.sh` (dos centros, modo `alum`, tres *specs* HTTP y tres de navegador, dos invocaciones por el límite de 10 accesos por minuto y centro), `e2e-vite-api-url.sh` (fija `VITE_API_URL=http://<slug>.plataforma.test:8000/api/v1`), `lib/e2e-garage.sh` (`ensure_garage`) y `lib/e2e-purge.sh` (`purge_tenant_rows`; los guiones de PRL, alumnado e infantil usan esa misma función desde el #753, antes llevaban copia propia).
 - **V** Acoplamiento a la pila de desarrollo: `podman exec` al contenedor `plataforma-api` (`tests/Support/e2e-real-tenant.php setup|teardown`) y a `plataforma-postgres` (purga con el superusuario y `session_replication_role = replica`); `podman compose --profile full up -d garage` y recreación de `api`/`worker` con `FILESYSTEM_DISK=s3`; guarda `APP_ENV` `local|testing` en `ensure_garage`. `ADR-080 §5.1` cita además `e2e/curso-rollover.spec.ts` como fichero que invoca `podman` (ejecuta la cola `long` dentro del contenedor de la API, según el comentario de `e2e-real-api.sh`).
 - **V** `compose.yaml`: red externa `plataforma-net`, `api` construida desde `infra/containers/api` (`target: dev`) montando `./apps/api`, `env_file: apps/api/.env` y `.env` raíz con `POSTGRES_*`, `TENANCY_*` y `GARAGE_*` obligatorias; `CORS_ALLOWED_ORIGINS: http://demo.plataforma.test:5173`; `TENANCY_BASE_DOMAIN: plataforma.test`.
 - **V** `e2e/fixtures/realSession.ts`: `E2E_API_URL` (por defecto `http://127.0.0.1:8000/api/v1`), `E2E_BASE_DOMAIN` (por defecto `plataforma.test`) y cabecera `Host` con `:8000` **escrito a mano**. `e2e/core-scroll-real.spec.ts` ya acepta `E2E_BASE_URL`.
@@ -936,7 +936,7 @@ Pasos en orden (con `OPEN-E2ECI-02` = A y `-03` = A):
 
 `lib/e2e-garage.sh` e `infra/garage/init.sh` usan hoy `CONTAINER_CLI` y `ADR-080` define `CONTAINER_RUNTIME`: se unificó en `CONTAINER_RUNTIME` dentro de `0.10e-b` (2026-11-17; alcance de `ADR-080 §5.1`, que incluye también `landing-shots.sh` e `init.sh`), con `CONTAINER_CLI` como alias de respaldo por decisión del usuario; su retirada la sigue #755.
 
-La duplicación de `purge_tenant_rows` en `e2e-real-prl.sh` y `e2e-real-alum.sh` frente a `lib/e2e-purge.sh` existe hoy; unificarla no entra salvo que el cambio de *runtime* obligue a tocar las tres copias (en ese caso, se dice en el informe; no se refactoriza en silencio).
+La duplicación de `purge_tenant_rows` en los guiones de PRL, alumnado e infantil frente a `lib/e2e-purge.sh` se retiró en el #753.
 
 ### 12.3. Variables de entorno
 

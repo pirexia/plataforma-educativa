@@ -77,18 +77,18 @@ class AuditLogsController extends Controller
 
         // 1.9d, S7: `actor_type` y `module` admiten varios valores (array en
         // el cuerpo, paridad con `GET`, ADR-054 §8.2). Un valor escalar —la
-        // forma anterior— sigue aceptándose y equivale a una lista de uno
-        // (aditivo, ADR-038 §7).
+        // forma anterior— sigue aceptándose y, como en `GET`, admite varios
+        // separados por comas (aditivo, ADR-038 §7; #319).
         foreach (['actor_type', 'module'] as $key) {
             if (is_string($request->input($key))) {
-                $request->merge([$key => [$request->input($key)]]);
+                $request->merge([$key => explode(',', $request->input($key))]);
             }
         }
 
         $validated = $request->validate([
             ...IndexAuditLogsRequest::filterRules(),
             'actor_type' => ['sometimes', 'array'],
-            'actor_type.*' => ['string', Rule::in(AuditCatalog::ACTOR_TYPES)],
+            'actor_type.*' => ['required', 'string', Rule::in(AuditCatalog::ACTOR_TYPES)],
             'module' => ['sometimes', 'array'],
             'module.*' => ['string'],
             'format' => ['required', 'in:csv,pdf'],
