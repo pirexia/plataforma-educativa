@@ -73,18 +73,18 @@ final class TenantMigration
             } finally {
                 self::clearCreationState($table);
             }
-        });
 
-        // hasColumn, no hasTable: hasta 0.8.4 existe un `users` heredado del
-        // starter kit de Laravel sin tenant_id ni UNIQUE (tenant_id, id) —
-        // un FK compuesto contra esa tabla fallaría igual que contra una
-        // tabla inexistente. hasColumn distingue ese `users` provisional
-        // del `users` de tenant que crea 0.8.4. Cuando $table es el propio
-        // `users`, la comprobación ya ve la columna (la acabamos de crear
-        // arriba) y añade el FK autorreferenciado sin caso especial.
-        if (Schema::connection('pgsql_owner')->hasColumn('users', 'tenant_id')) {
-            self::addAuthorshipForeignKeys($table);
-        }
+            // hasColumn, no hasTable: hasta 0.8.4 existe un `users` heredado del
+            // starter kit de Laravel sin tenant_id ni UNIQUE (tenant_id, id) —
+            // un FK compuesto contra esa tabla fallaría igual que contra una
+            // tabla inexistente. hasColumn distingue ese `users` provisional
+            // del `users` de tenant que crea 0.8.4. Cuando $table es el propio
+            // `users`, la comprobación ya ve la columna (la acabamos de crear
+            // arriba) y añade el FK autorreferenciado sin caso especial.
+            if (Schema::connection('pgsql_owner')->hasColumn('users', 'tenant_id')) {
+                self::addAuthorshipForeignKeys($table);
+            }
+        });
     }
 
     /**
