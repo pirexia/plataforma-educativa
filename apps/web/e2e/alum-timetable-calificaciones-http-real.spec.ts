@@ -148,6 +148,16 @@ test.describe('CA-CALIF-001..024 (REQ-CALIF-001): configurar, abrir, calificar y
         'calif.validation.value_out_of_range',
       )
 
+      // #978, RN-CALIF-33: una clave mal escrita es `422` y no borra la nota.
+      const typo = await docente.send('PUT', putPath, {
+        grades: [{ enrollment: enrolmentOne, valor: '8' }],
+      })
+
+      expect(typo.status()).toBe(422)
+      expect((await typo.json()).errors['grades.0.valor'][0].code).toBe(
+        'calif.validation.unknown_field',
+      )
+
       // CA-CALIF-014: rejilla y detalle.
       const grid = await docente.json('GET', `group-evaluations/${evaluation}/grades`, 200)
 
@@ -176,6 +186,20 @@ test.describe('CA-CALIF-001..024 (REQ-CALIF-001): configurar, abrir, calificar y
       expect((await docente.send('GET', `group-evaluations/${foreign}/grades`)).status()).toBe(404)
       expect((await tutor.send('GET', `grades/${gradeId}`)).status()).toBe(404)
       expect((await tutor.send('PUT', putPath, body)).status()).toBe(403)
+
+      // #979, RN-ALUM-05: con una baja fechada a futuro el alumno sigue ocupando plaza y no se puede borrar.
+      const later = new Date(Math.max(Date.now(), Date.parse(year.startsOn)) + 30 * 86_400_000)
+
+      await admin.json('POST', `enrollments/${enrolmentTwo}/withdrawal`, 200, {
+        withdrawn_on: later.toISOString().slice(0, 10),
+        withdrawal_reason: 'traslado',
+      })
+      const refused = await admin.send('DELETE', `students/${two.id}`)
+
+      expect(refused.status()).toBe(409)
+      expect((await refused.json()).errors.student[0].code).toBe(
+        'alum.conflict.has_active_enrollments',
+      )
 
       // CA-CALIF-024: las lecturas servidas dejan rastro sin valores.
       for (const type of ['group_evaluation', 'grade']) {
