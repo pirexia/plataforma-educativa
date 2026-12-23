@@ -3317,6 +3317,44 @@ components:
         state: { type: string, enum: [sin_control, con_plazas, completo, excedido] }
         authorization_state: { type: 'null' }
 
+    InfAuthorizationState:
+      type: string
+      enum: [no_iniciada, vigente, proxima_a_caducar, caducada]
+
+    InfCycleAuthorization:
+      type: object
+      description: 'REQ-INF/api.md §1.7 (1.18-a2). `state` se calcula en cada respuesta.'
+      required: [public_id, reference, issuing_body, valid_from, valid_until, notes, state, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        reference: { type: string, maxLength: 500 }
+        issuing_body: { type: string, maxLength: 500 }
+        valid_from: { type: string, format: date }
+        valid_until: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+        state: { $ref: '#/components/schemas/InfAuthorizationState' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    InfCycleAuthorizationCreate:
+      type: object
+      required: [reference, issuing_body, valid_from]
+      properties:
+        reference: { type: string, minLength: 1, maxLength: 500 }
+        issuing_body: { type: string, minLength: 1, maxLength: 500 }
+        valid_from: { type: string, format: date }
+        valid_until: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+
+    InfCycleAuthorizationPatch:
+      type: object
+      properties:
+        reference: { type: string, minLength: 1, maxLength: 500 }
+        issuing_body: { type: string, minLength: 1, maxLength: 500 }
+        valid_from: { type: string, format: date }
+        valid_until: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+
     CalifEvaluationPeriod:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). Período de evaluación de una etapa.'

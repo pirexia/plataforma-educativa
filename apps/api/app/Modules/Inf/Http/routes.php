@@ -10,6 +10,7 @@
 // ordena antes de `resolve-tenant` (500 real).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\Inf\Http\Controllers\InfantCycleAuthorizationsController;
 use App\Modules\Inf\Http\Controllers\InfantCycleLevelsController;
 use App\Modules\Inf\Http\Controllers\InfantGroupsController;
 use App\Modules\Inf\Http\Controllers\InfantRatioRulesController;
@@ -32,4 +33,11 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::patch('/infant-ratio-rules/{publicId}', [InfantRatioRulesController::class, 'update'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.ratio-rules.update');
     Route::delete('/infant-ratio-rules/{publicId}', [InfantRatioRulesController::class, 'destroy'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.ratio-rules.destroy');
     Route::get('/infant-ratio-status', InfantRatioStatusController::class)->middleware('permission:ciclo_infantil.leer')->name('inf.ratio-status.show');
+
+    // REQ-INF/api.md §1.7 (1.18-a2): autorización administrativa. Sin curso académico.
+    Route::get('/infant-cycle-authorizations', [InfantCycleAuthorizationsController::class, 'index'])->middleware('permission:ciclo_infantil.leer')->name('inf.cycle-authorizations.index');
+    Route::post('/infant-cycle-authorizations', [InfantCycleAuthorizationsController::class, 'store'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.cycle-authorizations.store');
+    Route::get('/infant-cycle-authorizations/{publicId}', [InfantCycleAuthorizationsController::class, 'show'])->middleware('permission:ciclo_infantil.leer')->name('inf.cycle-authorizations.show');
+    Route::patch('/infant-cycle-authorizations/{publicId}', [InfantCycleAuthorizationsController::class, 'update'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.cycle-authorizations.update');
+    Route::delete('/infant-cycle-authorizations/{publicId}', [InfantCycleAuthorizationsController::class, 'destroy'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.cycle-authorizations.destroy');
 });

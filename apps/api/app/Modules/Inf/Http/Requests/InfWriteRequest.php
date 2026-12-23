@@ -14,6 +14,9 @@ abstract class InfWriteRequest extends ApiFormRequest
 {
     private const CONTROL_CHARACTERS = '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/';
 
+    /** La misma longitud que los `CHECK` de `infant_cycle_authorizations.reference` e `issuing_body` (datos.md §1.6). */
+    private const AUTHORIZATION_TEXT_MAX = 500;
+
     /** La misma longitud que el `CHECK` de `infant_ratio_rules.legal_reference` (datos.md §1.3). */
     private const LEGAL_REFERENCE_MAX = 500;
 
@@ -100,5 +103,61 @@ abstract class InfWriteRequest extends ApiFormRequest
         }
 
         return $text;
+    }
+
+    /** `reference` e `issuing_body`: obligatorios, recortados, sin caracteres de control, máximo 500. */
+    protected function requiredText(mixed $value, string $field, ValidationErrorBag $errors): string
+    {
+        $text = is_string($value) ? trim($value) : '';
+
+        if ($text === '') {
+            $errors->add($field, "inf.validation.{$field}_required", "inf.validation.{$field}_required");
+
+            return '';
+        }
+
+        $this->checkText($text, $field, self::AUTHORIZATION_TEXT_MAX, $errors);
+
+        return $text;
+    }
+
+    /** Texto libre opcional (`notes`): recortado; vacío equivale a nulo. */
+    protected function optionalText(mixed $value, string $field, int $max, ValidationErrorBag $errors): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (! is_string($value)) {
+            $errors->add($field, 'inf.validation.text_invalid', 'inf.validation.text_invalid');
+
+            return null;
+        }
+
+        $text = trim($value);
+        $this->checkText($text, $field, $max, $errors);
+
+        return $text === '' ? null : $text;
+    }
+
+    /** Fecha civil `AAAA-MM-DD` de una autorización. */
+    protected function civilDate(mixed $value, string $field, string $code, ValidationErrorBag $errors): string
+    {
+        if (! is_string($value) || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1 || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            $errors->add($field, $code, $code);
+
+            return '';
+        }
+
+        return $value;
+    }
+
+    private function checkText(string $text, string $field, int $max, ValidationErrorBag $errors): void
+    {
+        if (! mb_check_encoding($text, 'UTF-8') || preg_match(self::CONTROL_CHARACTERS, $text) === 1) {
+            $errors->add($field, 'inf.validation.text_invalid', 'inf.validation.text_invalid');
+        } elseif (mb_strlen($text) > $max) {
+            $errors->add($field, 'inf.validation.text_too_long', 'inf.validation.text_too_long');
+        }
     }
 }

@@ -12,7 +12,7 @@ afterEach(function (): void {
     DB::connection('pgsql_platform')->table('tenants')->delete();
 });
 
-const INF_CODES = ['ciclo_infantil.actualizar', 'ciclo_infantil.leer'];
+const INF_CODES = ['ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'ciclo_infantil.leer'];
 
 /** @return list<string> `código:ámbito` de `inf` de un rol del centro en curso */
 function infGrantsOf(string $roleCode): array
@@ -23,13 +23,13 @@ function infGrantsOf(string $roleCode): array
         ->map(static fn (PermissionRole $p): string => "{$p->permission_code}:{$p->scope}")->sort()->values()->all();
 }
 
-/** La siembra exacta de `permisos.md §4` para `1.18-a1`: `docente` y `tutor_grupo`, nada (CA-INF-073). */
+/** La siembra exacta de `permisos.md §4` para `1.18-a1` y `-a2`: `docente` y `tutor_grupo`, nada (CA-INF-073). */
 function expectInfSeed(): void
 {
-    $both = ['ciclo_infantil.actualizar:todos', 'ciclo_infantil.leer:todos'];
+    $all = ['ciclo_infantil.actualizar:todos', 'ciclo_infantil.aprobar:todos', 'ciclo_infantil.leer:todos'];
 
-    expect(infGrantsOf('administrador_centro'))->toBe($both)
-        ->and(infGrantsOf('direccion'))->toBe($both)
+    expect(infGrantsOf('administrador_centro'))->toBe($all)
+        ->and(infGrantsOf('direccion'))->toBe($all)
         ->and(infGrantsOf('secretaria'))->toBe(['ciclo_infantil.leer:todos']);
 
     foreach (Role::where('is_system', true)->whereNotIn('code', ['administrador_centro', 'direccion', 'secretaria'])->pluck('code') as $code) {
@@ -44,7 +44,7 @@ test('CA-INF-001: tras platform:sync-registry existen el módulo inf y sus permi
 
     expect(DB::table('modules')->where('code', 'inf')->exists())->toBeTrue()
         ->and($rows->pluck('code')->all())->toBe(INF_CODES)
-        ->and($rows->pluck('applicable_scopes')->all())->toBe([['todos'], ['todos']])
+        ->and($rows->pluck('applicable_scopes')->all())->toBe([['todos'], ['todos'], ['todos']])
         ->and($rows->contains(fn (Permission $p): bool => $p->is_special_category))->toBeFalse();
 });
 

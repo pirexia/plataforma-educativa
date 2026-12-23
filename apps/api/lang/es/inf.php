@@ -30,5 +30,11 @@ return [
         'text_invalid' => 'El texto contiene caracteres no admitidos.',
         'text_too_long' => 'El texto es demasiado largo.',
         'date_in_future' => 'La fecha no puede ser futura.',
+        'reference_required' => 'La autorización necesita una referencia o número de expediente.',
+        'issuing_body_required' => 'Indica el organismo que concede la autorización.',
+        'valid_from_required' => 'Indica una fecha de inicio válida.',
+        'valid_until_invalid' => 'La fecha de fin no es válida.',
+        'validity_range_invalid' => 'La fecha de fin no puede ser anterior a la de inicio.',
+        'state_invalid' => 'El estado no es válido.',
     ],
 ];

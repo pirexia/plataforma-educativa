@@ -30,5 +30,11 @@ return [
         'text_invalid' => 'The text contains characters that are not allowed.',
         'text_too_long' => 'The text is too long.',
         'date_in_future' => 'The date cannot be in the future.',
+        'reference_required' => 'The authorisation needs a reference or file number.',
+        'issuing_body_required' => 'Enter the body that grants the authorisation.',
+        'valid_from_required' => 'Enter a valid start date.',
+        'valid_until_invalid' => 'The end date is not valid.',
+        'validity_range_invalid' => 'The end date cannot be earlier than the start date.',
+        'state_invalid' => 'The status is not valid.',
     ],
 ];

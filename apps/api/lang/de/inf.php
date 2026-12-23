@@ -30,5 +30,11 @@ return [
         'text_invalid' => 'Der Text enthält nicht zulässige Zeichen.',
         'text_too_long' => 'Der Text ist zu lang.',
         'date_in_future' => 'Das Datum darf nicht in der Zukunft liegen.',
+        'reference_required' => 'Die Genehmigung benötigt ein Aktenzeichen.',
+        'issuing_body_required' => 'Geben Sie die Stelle an, die die Genehmigung erteilt.',
+        'valid_from_required' => 'Geben Sie ein gültiges Anfangsdatum an.',
+        'valid_until_invalid' => 'Das Enddatum ist ungültig.',
+        'validity_range_invalid' => 'Das Enddatum darf nicht vor dem Anfangsdatum liegen.',
+        'state_invalid' => 'Der Status ist ungültig.',
     ],
 ];

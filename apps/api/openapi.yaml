@@ -579,3 +579,7 @@ paths:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-rules~1{publicId}"
   /api/v1/infant-ratio-status:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-ratio-status"
+  /api/v1/infant-cycle-authorizations:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-authorizations"
+  /api/v1/infant-cycle-authorizations/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-authorizations~1{publicId}"

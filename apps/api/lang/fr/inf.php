@@ -30,5 +30,11 @@ return [
         'text_invalid' => 'Le texte contient des caractères non autorisés.',
         'text_too_long' => 'Le texte est trop long.',
         'date_in_future' => 'La date ne peut pas être dans le futur.',
+        'reference_required' => 'L’autorisation doit comporter une référence ou un numéro de dossier.',
+        'issuing_body_required' => 'Indiquez l’organisme qui délivre l’autorisation.',
+        'valid_from_required' => 'Indiquez une date de début valide.',
+        'valid_until_invalid' => 'La date de fin n’est pas valide.',
+        'validity_range_invalid' => 'La date de fin ne peut pas être antérieure à la date de début.',
+        'state_invalid' => 'L’état n’est pas valide.',
     ],
 ];

@@ -5,8 +5,11 @@ namespace App\Modules\Inf\Infrastructure;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
+use App\Modules\Inf\Domain\Models\InfantCycleAuthorization;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
+use App\Modules\Inf\Domain\Models\InfantRatioException;
+use App\Modules\Inf\Domain\Models\InfantRatioRecord;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
@@ -16,7 +19,7 @@ use Illuminate\Support\ServiceProvider;
 /**
  * ADR-056 §3.5 (generado por `php artisan make:module`): descubierto por ModuleServiceProviderDiscovery, sin registro a
  * mano. REQ-INF/funcional.md §8 (`OPEN-INF-02`): no esencial; depende de `curso`, `acad`, `alum` y `fam_unit`. Permisos de
- * `permisos.md §2`, entrega `1.18-a1` (`ciclo_infantil.aprobar` es de `-a2`).
+ * `permisos.md §2`, entregas `1.18-a1` y `-a2` (`ciclo_infantil.aprobar`).
  */
 class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegistry
 {
@@ -34,6 +37,9 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
             'infant_cycle_level' => InfantCycleLevel::class,
             'infant_group' => InfantGroup::class,
             'infant_ratio_rule' => InfantRatioRule::class,
+            'infant_ratio_exception' => InfantRatioException::class,
+            'infant_ratio_record' => InfantRatioRecord::class,
+            'infant_cycle_authorization' => InfantCycleAuthorization::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.
@@ -70,6 +76,6 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
             'is_special_category' => false,
             'resource_label_key' => 'inf.permissions.resources.ciclo_infantil',
             'applicable_scopes' => ['todos'],
-        ], ['leer', 'actualizar']);
+        ], ['leer', 'actualizar', 'aprobar']);
     }
 }
