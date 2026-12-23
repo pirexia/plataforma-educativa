@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1, CA-INF-085 a -089) contra la API real: `inf-ratio-http-real.spec.ts` (HTTP real
+# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1 y -a2, CA-INF-085 a -095) contra la API real: `inf-ratio-http-real.spec.ts` (HTTP real
 # con cookie de sesión y CSRF, sin navegador). Prepara DOS centros sintéticos con `inf`, `alum` y `fam_unit` contratados y personal
 # con los roles predefinidos (apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf), lanza Playwright con sus credenciales y
 # los retira al terminar, también si falla (mismo método y garantías que `e2e-real-alum.sh`: solo contenedores de desarrollo, solo

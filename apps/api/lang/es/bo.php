@@ -23,6 +23,8 @@ return [
         'clone_source_invalid' => 'No se puede clonar un centro en este estado.',
     ],
     'dual_auth' => [
+        'related_actor' => 'Quien creó o restableció una cuenta, y esa cuenta, no pueden aprobarse solicitudes entre sí.',
+        'approver_too_new' => 'Esta cuenta se ha creado hace poco y todavía no puede aprobar solicitudes.',
         'same_actor' => 'Quien aprueba una solicitud no puede ser quien la solicitó.',
         'expired' => 'Esta solicitud de doble autorización ha caducado.',
         'already_resolved' => 'Esta solicitud de doble autorización ya está resuelta.',

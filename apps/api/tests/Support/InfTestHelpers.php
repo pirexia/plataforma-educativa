@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadTimetableHelpers as Tt;
 
@@ -80,5 +81,14 @@ final class InfTestHelpers
         $student = AlumTestHelpers::student($s['tenant'], $s['admin'], ['given_name' => 'Alumno', 'family_name_1' => $name, 'birth_date' => '2025-03-01']);
 
         return self::post($s, '/enrollments', ['student' => $student['public_id'], 'academic_year' => $s['year']->public_id, 'course' => $s['course'], 'group' => $group, 'enrolled_on' => $on]);
+    }
+
+    /** `POST /infant-ratio-exceptions` con una `Idempotency-Key` nueva (o la dada). */
+    public static function grant(array $s, string $group, ?User $user = null, ?string $key = null, ?string $justification = 'Justificacion ficticia'): TestResponse
+    {
+        return AlumTestHelpers::call($s['tenant'], $user ?? $s['admin'], 'post', '/infant-ratio-exceptions', array_filter(
+            ['group' => $group, 'justification' => $justification],
+            static fn ($value): bool => $value !== null,
+        ), ['Idempotency-Key' => $key ?? (string) Str::ulid()]);
     }
 }

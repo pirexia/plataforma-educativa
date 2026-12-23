@@ -435,14 +435,14 @@ final class ProvisionTenantDefaults implements TenantProvisioner
 
     /**
      * REQ-INF/permisos.md §4 (1.18-a1, `OPEN-INF-23`): concesiones de `ciclo_infantil.*`, todas de ámbito `todos`.
-     * `ciclo_infantil.aprobar` es de `1.18-a2`: se añade con su permiso. `docente` y `tutor_grupo` no reciben ninguno
+     * `ciclo_infantil.aprobar` (1.18-a2), solo `administrador_centro` y `direccion`. `docente` y `tutor_grupo` no reciben ninguno
      * (`ADR-063 §5.4`). La lee también `GrantInfPermissionsCommand`.
      *
      * @var array<string, list<string>>
      */
     public const INF_PERMISSION_GRANTS = [
-        'administrador_centro' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar'],
-        'direccion' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar'],
+        'administrador_centro' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar'],
+        'direccion' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar'],
         'secretaria' => ['ciclo_infantil.leer'],
     ];
 

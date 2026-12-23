@@ -65,5 +65,6 @@ return [
     'dependents' => [
         'grades' => 'grades',
         'attendance_marks' => 'attendance marks',
+        'infant_ratio_exception' => 'infant ratio exception',
     ],
 ];

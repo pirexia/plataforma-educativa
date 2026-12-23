@@ -21,6 +21,8 @@ return [
         'clone_source_invalid' => 'A school in this state cannot be cloned.',
     ],
     'dual_auth' => [
+        'related_actor' => 'An account and whoever created or reset it cannot approve each other’s requests.',
+        'approver_too_new' => 'This account was created recently and cannot approve requests yet.',
         'same_actor' => 'Whoever approves a request cannot be the one who requested it.',
         'expired' => 'This dual-authorization request has expired.',
         'already_resolved' => 'This dual-authorization request has already been resolved.',

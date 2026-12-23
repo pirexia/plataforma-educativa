@@ -426,7 +426,10 @@
         "facility_booking": "Facility booking",
         "infant_cycle_level": "Early years first cycle",
         "infant_group": "Early years group",
-        "infant_ratio_rule": "Early years maximum ratio"
+        "infant_ratio_rule": "Early years maximum ratio",
+        "infant_ratio_exception": "Early years ratio exception",
+        "infant_ratio_record": "Early years daily ratio record",
+        "infant_cycle_authorization": "Early years cycle authorisation"
       },
       "module": {
         "core": "School and users",

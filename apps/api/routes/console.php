@@ -95,3 +95,8 @@ Schedule::command('bo:purge-idempotency-keys')->daily();
 // sobre el mismo tenant vencido no repita la marca ni la entrada de
 // auditoría.
 Schedule::command('bo:check-grace-periods')->daily();
+
+// REQ-INF 1.18-a2, operacion.md §4 (`RN-INF-09`): registro diario de ratio. A las 03:00 UTC es madrugada en la península y en
+// Canarias, así que la fecha del centro es la del día que empieza. Depende del planificador (#453): hasta entonces no corre
+// sola y un día perdido no se recupera (`OPEN-INF-33`).
+Schedule::command('inf:record-daily-ratios')->dailyAt('03:00')->timezone('UTC');

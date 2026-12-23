@@ -9,6 +9,7 @@ use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\RosterEntry;
 use App\Support\Modules\ModuleAvailability;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -48,22 +49,16 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
 
         $enrollments = $this->enrollments->activeInGroupOn($groupId, $date->toDateString());
 
-        if ($enrollments->isEmpty()) {
+        return $this->entriesOf($enrollments);
+    }
+
+    public function occupyingEnrollmentsOfGroup(int $groupId, CarbonImmutable $date, bool $startedOnly = false): array
+    {
+        if (! $this->modules->isEnabled('alum')) {
             return [];
         }
 
-        $students = $this->students->byIds(array_values($enrollments->map(static fn (Enrollment $e): int => (int) $e->student_id)->unique()->all()));
-        $entries = [];
-
-        foreach ($enrollments as $enrollment) {
-            $student = $students[(int) $enrollment->student_id] ?? null;
-
-            if ($student !== null && ! $student->trashed()) {
-                $entries[] = new RosterEntry((int) $enrollment->id, (string) $enrollment->public_id, (int) $student->person_id);
-            }
-        }
-
-        return $entries;
+        return $this->entriesOf($this->enrollments->occupyingGroup($groupId, $date->toDateString(), $startedOnly));
     }
 
     public function entriesByIds(array $ids): array
@@ -112,6 +107,15 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
 
         $enrollments = $this->enrollments->aliveByKeys($ids, $publicIds);
 
+        return $this->entriesOf($enrollments);
+    }
+
+    /**
+     * @param  Collection<int, Enrollment>  $enrollments
+     * @return list<RosterEntry> sin las de alumnos borrados
+     */
+    private function entriesOf(Collection $enrollments): array
+    {
         if ($enrollments->isEmpty()) {
             return [];
         }

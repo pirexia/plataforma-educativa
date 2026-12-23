@@ -426,7 +426,10 @@
         "facility_booking": "Raumbuchung",
         "infant_cycle_level": "Erster Zyklus der frühkindlichen Bildung",
         "infant_group": "Gruppe der frühkindlichen Bildung",
-        "infant_ratio_rule": "Höchstbetreuungsschlüssel"
+        "infant_ratio_rule": "Höchstbetreuungsschlüssel",
+        "infant_ratio_exception": "Ausnahme vom Betreuungsschlüssel",
+        "infant_ratio_record": "Täglicher Eintrag zum Betreuungsschlüssel",
+        "infant_cycle_authorization": "Genehmigung der frühkindlichen Bildung"
       },
       "module": {
         "core": "Schule und Benutzer",

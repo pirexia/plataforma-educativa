@@ -1892,7 +1892,10 @@ paths:
         la acción autorizada (permisos.md §5.2) — quien aprueba
         `tenant.eliminar` necesita `tenant.eliminar`. `RN-BO-19`: el
         aprobador no puede ser el solicitante, garantizado por el motor
-        (`CHECK dual_authorizations_distinct_approver`). Si la operación
+        (`CHECK dual_authorizations_distinct_approver`). Además, quien
+        creó o restableció una cuenta no puede aprobar sus solicitudes ni al
+        revés (`RN-BO-112`), y una cuenta dada de alta por otro
+        administrador espera antes de aprobar (`RN-BO-113`). Si la operación
         congelada ha dejado de ser válida (RN-BO-20), la solicitud queda
         `fallida` y responde `409`.
       tags: [Plataforma]
@@ -1917,7 +1920,7 @@ paths:
         '403': { $ref: '../components.yaml#/components/responses/PlatformReauthenticationRequired' }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '409':
-          description: "Caducada (bo.dual_auth.expired), ya resuelta (bo.dual_auth.already_resolved), aprobador=solicitante (bo.dual_auth.same_actor), o parámetros ya no válidos (bo.dual_auth.payload_mismatch, RN-BO-20)."
+          description: "Caducada (bo.dual_auth.expired), ya resuelta (bo.dual_auth.already_resolved), aprobador=solicitante (bo.dual_auth.same_actor), cuentas vinculadas (bo.dual_auth.related_actor, RN-BO-112), aprobador recién dado de alta (bo.dual_auth.approver_too_new, RN-BO-113), o parámetros ya no válidos (bo.dual_auth.payload_mismatch, RN-BO-20)."
           content:
             application/problem+json:
               schema: { $ref: '../components.yaml#/components/schemas/Problem' }
