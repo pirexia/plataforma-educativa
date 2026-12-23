@@ -32,7 +32,7 @@ Genera centros de demostración o amplía una ejecución con bloques nuevos.
 | `--resume` | No | `public_id` de una ejecución `pendiente`, `en_curso` o `fallida` | *(ajuste de diseño en 1.15b-a T2)* Reejecuta solo los lotes no hechos (`RN-SEED-38`); salida para una ejecución colgada |
 | `--abandon` | No | `public_id` de una ejecución `pendiente` o `en_curso` | *(ajuste de diseño en 1.15b-a T2)* La marca `fallida` y libera el cerrojo, sin borrar nada; sus lotes encolados ya no escriben |
 
-`--run`, `--resume` y `--abandon` son excluyentes entre sí y con `--profiles`, `--seed`, `--volume` y `--academic-year`.
+`--run`, `--resume` y `--abandon` son excluyentes entre sí y con `--profiles`, `--seed`, `--volume` y `--academic-year`. `--blocks` se combina con `--run`, pero es incompatible con `--resume` y `--abandon`. `--resume` exige la misma `generator_version` que la ejecución; `--abandon`, no. `--resume` y `--run` se rechazan (código `2`) si otro proceso está escribiendo la ejecución.
 
 *(ajuste de diseño en 1.15b-a T2)* `--academic-year` es el año de inicio (`2025`); por defecto, el año natural anterior al actual (último curso cuyo primer trimestre ha terminado, `funcional.md §17`, `OPEN-SEED-21`).
 
@@ -43,7 +43,7 @@ Salida: identificador de la ejecución, semilla, perfiles y número de alumnos p
 | Código de salida | Significado |
 |---|---|
 | `0` | Ejecución creada y encolada (o completada, con `--sync`) |
-| `1` | Fallo durante la ejecución síncrona, o el verificador no pasa |
+| `1` | Fallo durante la ejecución síncrona, o el verificador no pasa. También sin `--sync` si falla el bloque `centros`, que se ejecuta en el propio comando |
 | `2` | Rechazo previo sin escrituras: guarda, validación de entrada, slug ocupado, ejecución simultánea, contraseña ausente o no conforme |
 
 El código `2` reutiliza la convención del precedente (`e2e-real-tenant.php`: «aborta» = `2`).
@@ -61,7 +61,7 @@ Solo lectura. Muestra lo descrito en `funcional.md §3.2`. Pasa las guardas de e
 
 *(ajuste de diseño en 1.15b-a T2)* Forma de `--json`: `run` (`public_id`, `status`, `seed`, `volume`, `reference_academic_year`, `generator_version`, `environment`, `fingerprint`, `verifier_passed`, `error_summary`, `started_at`, `finished_at`) y `tenants[]` (`slug`, `profile`, `students`, `status`, `blocks[]` con `code`, `status`, `batches_done`, `batches_total`, `row_counts`, `duration_seconds`, `last_error`).
 
-## 4. `demo:purge` (`1.15b-c`, pendiente de `OPEN-SEED-04`)
+## 4. `demo:purge` (`1.15b-d`; todavía no existe)
 
 | Parámetro | Obligatorio | Descripción |
 |---|---|---|

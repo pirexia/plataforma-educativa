@@ -122,6 +122,7 @@ No es un flujo del generador: es el uso del conjunto generado para las medicione
 - **RN-SEED-17** Un curso académico cerrado no se escribe (`ADR-057`). Si un bloque futuro necesita histórico de cursos cerrados, crea los datos con el curso activo y lo cierra después por el flujo de `REQ-CURSO`; nunca siembra como propietario. En `1.15b` solo se genera el curso activo (`OPEN-SEED-17`).
 - **RN-SEED-18** El generador vive fuera de `app/Modules` y no añade ninguna excepción a las listas cerradas de los tests de arquitectura. Si un tramo necesitara ampliarlas, para y lo reporta.
 - **RN-SEED-44** (ampliación de `REQ-BO`, aprobada con esta especificación; revisión `C3-06`) La fila de `tenants` de un centro sintético la inserta el bloque `centros` por la conexión de plataforma, con `is_synthetic = true` en el propio `INSERT`, `status` de alta y slug de la lista cerrada de `RN-SEED-26`; a continuación llama a `TenantProvisioner::provision` (`ADR-048`). No usa `Backoffice\TenantLifecycleService` ni ningún código de `Backoffice` (`INV-007`; el generador no tiene `PlatformAdmin` que figure como actor). Consecuencias que se aceptan: el alta de un centro sintético no deja transición en `tenant_lifecycle_events` ni fila en `admin_action_log`; su rastro es `seed_runs`/`seed_run_tenants` (`RN-SEED-16`). El alta del backoffice **no cambia**: sigue insertando sin la columna, que toma su valor por defecto `false`. Que el `status` inicial y las comprobaciones de slug reservado del backoffice se repliquen o se invoquen por una interfaz pública lo fija el *briefing* de `explorer` del tramo T2 de `1.15b-a`; si exigiera tocar `Backoffice`, el tramo para y lo reporta.
+  - *(1.15b-a)* Los slugs reservados del backoffice **no** se comprueban al generar: los slugs salen de la lista cerrada `demo-*` de los perfiles.
 
 ### 4.3 Convención de datos sintéticos (`REQ-SEED-005`)
 
@@ -516,7 +517,7 @@ Contraste con el código de `develop` en el *worktree* de esta rama, solo por le
 | `S-2` | Especificada; `TenantObjectStore` no está en `app/Support/Files/` | Sigue siendo condición previa de la entrega de purga |
 | `permisos.md §6`, §14 (`CHANGELOG.md`, `memory.md`) | Solución 1 de `datos.md §1.5` ya elegida; `ADR-098` mueve notas y changelog | Corregido, o léase `docs/pendiente/` |
 | §15 puntos 1, 2, 3 y 5 | Resueltos: `ADR-080` aceptada; `ADR-077` leída; imagen comprobada; régimen por etapa existe | Los demás puntos siguen pendientes |
-| Cola | `database_long`, cola `long`, 900 s: igual que lo escrito. El CI de E2E **no** levanta `worker-long` | El E2E genera en modo síncrono (`OPEN-SEED-15`) |
+| Cola | Los lotes van a la conexión `database`, cola `default`, que consume `worker` (`retry_after` 180 s); `RN-SEED-35` (cola `long`) queda sustituido. Decidido por el coordinador de sesión, sin aprobación expresa del usuario; reversible | El E2E genera en modo síncrono (`OPEN-SEED-15`) |
 
 ### 16.3 Bloques nuevos (`OPEN-SEED-20`)
 
