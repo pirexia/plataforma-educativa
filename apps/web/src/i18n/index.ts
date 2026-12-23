@@ -27,6 +27,10 @@ import asistenciaEs from '@/modules/asistencia/locales/es.json'
 import asistenciaEn from '@/modules/asistencia/locales/en.json'
 import asistenciaDe from '@/modules/asistencia/locales/de.json'
 import asistenciaFr from '@/modules/asistencia/locales/fr.json'
+import califEs from '@/modules/calif/locales/es.json'
+import califEn from '@/modules/calif/locales/en.json'
+import califDe from '@/modules/calif/locales/de.json'
+import califFr from '@/modules/calif/locales/fr.json'
 import alumEs from '@/modules/alum/locales/es.json'
 import alumEn from '@/modules/alum/locales/en.json'
 import alumDe from '@/modules/alum/locales/de.json'
@@ -133,6 +137,7 @@ export const i18n = createI18n({
       ...alumEs,
       ...prlEs,
       ...asistenciaEs,
+      ...califEs,
     },
     en: {
       ...en,
@@ -144,6 +149,7 @@ export const i18n = createI18n({
       ...alumEn,
       ...prlEn,
       ...asistenciaEn,
+      ...califEn,
     },
     de: {
       ...de,
@@ -155,6 +161,7 @@ export const i18n = createI18n({
       ...alumDe,
       ...prlDe,
       ...asistenciaDe,
+      ...califDe,
     },
     fr: {
       ...fr,
@@ -166,6 +173,7 @@ export const i18n = createI18n({
       ...alumFr,
       ...prlFr,
       ...asistenciaFr,
+      ...califFr,
     },
   },
 })

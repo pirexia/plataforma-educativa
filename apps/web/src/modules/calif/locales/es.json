@@ -1,0 +1,199 @@
+{
+  "calif": {
+    "nav": {
+      "evaluations": "Evaluaciones",
+      "config": "Configuración de evaluación"
+    },
+    "errors": {
+      "unexpected": "No se ha podido completar la acción.",
+      "retryAfter": "Espera {seconds} segundos antes de volver a intentarlo."
+    },
+    "readOnly": "Este curso académico es de solo lectura: no se puede cambiar nada de su evaluación.",
+    "unavailableName": "Nombre no disponible",
+    "kind": {
+      "parcial": "Parcial",
+      "final": "Final",
+      "extraordinaria": "Extraordinaria"
+    },
+    "form": {
+      "close": "Cerrar el diálogo",
+      "cancel": "Cancelar",
+      "create": "Crear",
+      "save": "Guardar",
+      "defaultLocaleRequired": "El nombre en el idioma principal del centro es obligatorio."
+    },
+    "config": {
+      "title": "Configuración de evaluación",
+      "missingPermission": "Para dar de alta hace falta el permiso «{permission}»."
+    },
+    "periods": {
+      "title": "Períodos de evaluación",
+      "caption": "Períodos de evaluación del curso académico",
+      "empty": "Aún no hay períodos de evaluación en este curso",
+      "new": "Nuevo período",
+      "columns": {
+        "name": "Período",
+        "level": "Etapa",
+        "kind": "Tipo",
+        "academicPeriod": "Período lectivo",
+        "position": "Posición",
+        "actions": "Acciones"
+      },
+      "edit": "Editar",
+      "editFor": "Editar el período {name}",
+      "delete": "Borrar",
+      "deleteFor": "Borrar el período {name}",
+      "open": "Abrir evaluaciones",
+      "openFor": "Abrir evaluaciones de {name}",
+      "publish": "Publicar en bloque",
+      "publishFor": "Publicar las evaluaciones de {name}",
+      "confirmDelete": {
+        "title": "Borrar el período {name}",
+        "description": "El período de evaluación se borrará.",
+        "confirm": "Borrar {name}"
+      },
+      "confirmPublish": {
+        "title": "Publicar las evaluaciones de {name}",
+        "description": "Las familias podrán ver estas calificaciones.",
+        "confirm": "Publicar {name}"
+      },
+      "flash": {
+        "created": "Período creado.",
+        "updated": "Período actualizado.",
+        "deleted": "Período borrado.",
+        "published": "Publicadas: {published}. Ya publicadas: {already}. Sin cerrar: {open}."
+      }
+    },
+    "periodForm": {
+      "createTitle": "Nuevo período de evaluación",
+      "editTitle": "Editar período de evaluación",
+      "description": "Los campos de nombre admiten un valor por idioma.",
+      "level": "Etapa",
+      "kind": "Tipo",
+      "academicPeriod": "Período lectivo",
+      "name": "Nombre",
+      "position": "Posición (opcional)",
+      "select": "Elige una opción"
+    },
+    "scales": {
+      "title": "Escalas por etapa",
+      "none": "Ninguna etapa tiene escala asignada",
+      "levelNone": "Sin escala no se pueden abrir evaluaciones",
+      "levelScale": "Escala de la etapa: {scale}",
+      "exception": "{subject}: {scale}",
+      "assign": "Asignar escala",
+      "assignFor": "Asignar escala a {name}",
+      "change": "Cambiar escala",
+      "changeFor": "Cambiar la escala de {name}",
+      "remove": "Quitar",
+      "removeFor": "Quitar la escala de {name}",
+      "addException": "Añadir excepción",
+      "addExceptionFor": "Añadir excepción de asignatura en {name}",
+      "confirmRemove": {
+        "title": "Quitar la escala de {name}",
+        "description": "La asignación de escala se borrará.",
+        "confirm": "Quitar la de {name}"
+      },
+      "flash": {
+        "saved": "Escala guardada.",
+        "removed": "Escala quitada."
+      }
+    },
+    "assignmentForm": {
+      "assignTitle": "Escala de {name}",
+      "exceptionTitle": "Excepción por asignatura en {name}",
+      "description": "Elige la escala de calificación.",
+      "subject": "Asignatura",
+      "scale": "Escala de calificación"
+    },
+    "open": {
+      "title": "Abrir evaluaciones de {name}",
+      "warning": "Una evaluación abierta no se puede borrar: si te equivocas, tendrás que cerrarla y publicarla para poder cerrar el curso.",
+      "scope": "Grupos",
+      "all": "Todos los grupos de la etapa",
+      "some": "Elegir grupos",
+      "submit": "Abrir",
+      "created": "Evaluaciones abiertas: {count} nuevas.",
+      "goToScales": "Asignar una escala"
+    },
+    "evaluations": {
+      "title": "Evaluaciones",
+      "caption": "Evaluaciones de grupo",
+      "empty": "No hay evaluaciones abiertas en los grupos que puedes ver",
+      "goToConfig": "Ir a la configuración",
+      "columns": {
+        "evaluation": "Evaluación",
+        "group": "Grupo",
+        "status": "Estado",
+        "publication": "Publicación",
+        "actions": "Acciones"
+      },
+      "name": "{name} ({kind})",
+      "status": {
+        "abierta": "Abierta",
+        "cerrada": "Cerrada"
+      },
+      "publishedOn": "Publicada el {date}",
+      "unpublished": "Sin publicar",
+      "filters": {
+        "status": "Estado",
+        "published": "Publicada",
+        "group": "Grupo",
+        "period": "Período"
+      },
+      "action": {
+        "close": "Cerrar",
+        "reopen": "Reabrir",
+        "publish": "Publicar",
+        "log": "Registro",
+        "closeFor": "Cerrar {name} de {group}",
+        "reopenFor": "Reabrir {name} de {group}",
+        "publishFor": "Publicar {name} de {group}",
+        "logFor": "Ver el registro de {name} de {group}"
+      },
+      "close": {
+        "title": "Cerrar {name} de {group}",
+        "description": "Las calificaciones quedarán como definitivas y no se podrán cambiar sin reabrir.",
+        "confirm": "Cerrar {name} de {group}"
+      },
+      "missing": {
+        "title": "Cerrar {name} de {group} con ausencias",
+        "description": "Faltan {count} calificaciones. ¿Cerrar igualmente?",
+        "confirm": "Cerrar igualmente {name} de {group}"
+      },
+      "publish": {
+        "title": "Publicar {name} de {group}",
+        "description": "Las familias podrán ver las calificaciones.",
+        "confirm": "Publicar {name} de {group}"
+      },
+      "reopen": {
+        "title": "Reabrir {name} de {group}",
+        "description": "Indica el motivo de la reapertura.",
+        "published": "Se retirará la publicación: las familias dejarán de verla.",
+        "reason": "Motivo",
+        "required": "El motivo es obligatorio y admite hasta 500 caracteres.",
+        "submit": "Reabrir"
+      },
+      "log": {
+        "title": "Registro de {name} de {group}",
+        "description": "Cierres, reaperturas y publicaciones.",
+        "empty": "Todavía no hay movimientos.",
+        "kind": {
+          "cierre": "Cierre",
+          "reapertura": "Reapertura",
+          "publicacion": "Publicación",
+          "retirada_publicacion": "Publicación retirada"
+        },
+        "missing": "Calificaciones ausentes: {count}",
+        "reason": "Motivo: {reason}",
+        "actor": "Por {actor}"
+      },
+      "flash": {
+        "closed": "Evaluación cerrada.",
+        "reopened": "Evaluación reabierta.",
+        "published": "Evaluación publicada."
+      }
+    },
+    "noYear": "No hay un curso académico activo."
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "calif": {
+    "nav": {
+      "evaluations": "Assessments",
+      "config": "Assessment settings"
+    },
+    "errors": {
+      "unexpected": "The action could not be completed.",
+      "retryAfter": "Wait {seconds} seconds before trying again."
+    },
+    "readOnly": "This academic year is read-only: nothing in its assessment can be changed.",
+    "unavailableName": "Name not available",
+    "kind": {
+      "parcial": "Interim",
+      "final": "Final assessment",
+      "extraordinaria": "Extraordinary"
+    },
+    "form": {
+      "close": "Close dialog",
+      "cancel": "Cancel",
+      "create": "Create",
+      "save": "Save",
+      "defaultLocaleRequired": "The name in the centre's main language is required."
+    },
+    "config": {
+      "title": "Assessment settings",
+      "missingPermission": "Creating requires the «{permission}» permission."
+    },
+    "periods": {
+      "title": "Assessment periods",
+      "caption": "Assessment periods of the academic year",
+      "empty": "There are no assessment periods in this academic year yet",
+      "new": "New period",
+      "columns": {
+        "name": "Period",
+        "level": "Education level",
+        "kind": "Type",
+        "academicPeriod": "Teaching period",
+        "position": "Position",
+        "actions": "Actions"
+      },
+      "edit": "Edit",
+      "editFor": "Edit period {name}",
+      "delete": "Delete",
+      "deleteFor": "Delete period {name}",
+      "open": "Open assessments",
+      "openFor": "Open assessments for {name}",
+      "publish": "Publish all",
+      "publishFor": "Publish the assessments of {name}",
+      "confirmDelete": {
+        "title": "Delete period {name}",
+        "description": "The assessment period will be deleted.",
+        "confirm": "Delete {name}"
+      },
+      "confirmPublish": {
+        "title": "Publish the assessments of {name}",
+        "description": "Families will be able to see these grades.",
+        "confirm": "Publish {name}"
+      },
+      "flash": {
+        "created": "Period created.",
+        "updated": "Period updated.",
+        "deleted": "Period deleted.",
+        "published": "Published: {published}. Already published: {already}. Still open: {open}."
+      }
+    },
+    "periodForm": {
+      "createTitle": "New assessment period",
+      "editTitle": "Edit assessment period",
+      "description": "The name accepts one value per language.",
+      "level": "Education level",
+      "kind": "Type",
+      "academicPeriod": "Teaching period",
+      "name": "Name",
+      "position": "Position (optional)",
+      "select": "Choose an option"
+    },
+    "scales": {
+      "title": "Scales by education level",
+      "none": "No education level has a scale assigned",
+      "levelNone": "Assessments cannot be opened without a scale",
+      "levelScale": "Scale of the level: {scale}",
+      "exception": "{subject}: {scale}",
+      "assign": "Assign scale",
+      "assignFor": "Assign a scale to {name}",
+      "change": "Change scale",
+      "changeFor": "Change the scale of {name}",
+      "remove": "Remove",
+      "removeFor": "Remove the scale of {name}",
+      "addException": "Add exception",
+      "addExceptionFor": "Add a subject exception in {name}",
+      "confirmRemove": {
+        "title": "Remove the scale of {name}",
+        "description": "The scale assignment will be deleted.",
+        "confirm": "Remove for {name}"
+      },
+      "flash": {
+        "saved": "Scale saved.",
+        "removed": "Scale removed."
+      }
+    },
+    "assignmentForm": {
+      "assignTitle": "Scale for {name}",
+      "exceptionTitle": "Subject exception in {name}",
+      "description": "Choose the grading scale.",
+      "subject": "Subject",
+      "scale": "Grading scale"
+    },
+    "open": {
+      "title": "Open assessments for {name}",
+      "warning": "An open assessment cannot be deleted: if you make a mistake, you will have to close and publish it in order to close the academic year.",
+      "scope": "Groups",
+      "all": "All groups of the level",
+      "some": "Choose groups",
+      "submit": "Open",
+      "created": "Assessments opened: {count} new.",
+      "goToScales": "Assign a scale"
+    },
+    "evaluations": {
+      "title": "Assessments",
+      "caption": "Group assessments",
+      "empty": "There are no assessments in the groups you can see",
+      "goToConfig": "Go to settings",
+      "columns": {
+        "evaluation": "Assessment",
+        "group": "Group",
+        "status": "Status",
+        "publication": "Publication",
+        "actions": "Actions"
+      },
+      "name": "{name} ({kind})",
+      "status": {
+        "abierta": "Open",
+        "cerrada": "Closed"
+      },
+      "publishedOn": "Published on {date}",
+      "unpublished": "Not published",
+      "filters": {
+        "status": "Status",
+        "published": "Published",
+        "group": "Group",
+        "period": "Period"
+      },
+      "action": {
+        "close": "Close",
+        "reopen": "Reopen",
+        "publish": "Publish",
+        "log": "History",
+        "closeFor": "Close {name} for {group}",
+        "reopenFor": "Reopen {name} for {group}",
+        "publishFor": "Publish {name} for {group}",
+        "logFor": "View the history of {name} for {group}"
+      },
+      "close": {
+        "title": "Close {name} for {group}",
+        "description": "Grades will become final and cannot be changed without reopening.",
+        "confirm": "Close {name} for {group}"
+      },
+      "missing": {
+        "title": "Close {name} for {group} with missing grades",
+        "description": "{count} grades are missing. Close anyway?",
+        "confirm": "Close {name} for {group} anyway"
+      },
+      "publish": {
+        "title": "Publish {name} for {group}",
+        "description": "Families will be able to see the grades.",
+        "confirm": "Publish {name} for {group}"
+      },
+      "reopen": {
+        "title": "Reopen {name} for {group}",
+        "description": "Give the reason for reopening.",
+        "published": "The publication will be withdrawn: families will no longer see it.",
+        "reason": "Reason",
+        "required": "The reason is required and can have up to 500 characters.",
+        "submit": "Reopen"
+      },
+      "log": {
+        "title": "History of {name} for {group}",
+        "description": "Closings, reopenings and publications.",
+        "empty": "There are no entries yet.",
+        "kind": {
+          "cierre": "Closing",
+          "reapertura": "Reopening",
+          "publicacion": "Publication",
+          "retirada_publicacion": "Publication withdrawn"
+        },
+        "missing": "Missing grades: {count}",
+        "reason": "Reason: {reason}",
+        "actor": "By {actor}"
+      },
+      "flash": {
+        "closed": "Assessment closed.",
+        "reopened": "Assessment reopened.",
+        "published": "Assessment published."
+      }
+    },
+    "noYear": "There is no active academic year."
+  }
+}

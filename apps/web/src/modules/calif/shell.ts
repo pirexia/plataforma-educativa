@@ -1,0 +1,57 @@
+/**
+ * `docs/adr/ADR-053-registro-de-navegacion-y-bloques-del-panel.md` §1-§2 y
+ * `docs/modulos/REQ-CALIF/interfaz-1.16-d.md §1` (`REQ-CALIF-001`, `1.16-d1`). Superficie pública de `calif` en la SPA,
+ * junto a `api/index.ts`, `types/index.ts` y `locales/`.
+ *
+ * Cada ruta declara **exactamente** el permiso del *endpoint* que pinta su contenido (`ADR-053 §3`), nunca un rol; las
+ * acciones se gobiernan dentro por su permiso, por `can_approve` y por el curso. Las dos van con `academicYearScoped`.
+ * La rejilla (`calif-grading`) y el historial (`calif-academic-record`) llegan en `1.16-d2`. Sin `dashboardBlocks`.
+ */
+import { ClipboardList, Ruler } from '@lucide/vue'
+import type { ModuleShell } from '@/navigation/types'
+
+export const shell: ModuleShell = {
+  routes: [
+    {
+      path: '/evaluacion/configuracion',
+      name: 'calif-config',
+      component: () => import('./views/ConfigView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['configuracion_evaluacion.leer'],
+        titleKey: 'calif.config.title',
+        academicYearScoped: true,
+      },
+    },
+    {
+      path: '/evaluacion/grupos',
+      name: 'calif-group-evaluations',
+      component: () => import('./views/GroupEvaluationsView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['evaluacion.leer'],
+        titleKey: 'calif.evaluations.title',
+        academicYearScoped: true,
+      },
+    },
+  ],
+  navigation: [
+    {
+      id: 'calif.evaluations',
+      route: 'calif-group-evaluations',
+      labelKey: 'calif.nav.evaluations',
+      icon: ClipboardList,
+      section: 'inicio',
+      shortcut: true,
+    },
+    {
+      id: 'calif.config',
+      route: 'calif-config',
+      labelKey: 'calif.nav.config',
+      icon: Ruler,
+      section: 'administracion',
+      shortcut: false,
+    },
+  ],
+  dashboardBlocks: [],
+}

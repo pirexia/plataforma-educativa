@@ -1,0 +1,140 @@
+/**
+ * `interfaz-1.16-d.md §5`: cerrar, reabrir y publicar una evaluación de grupo. Las usan el listado y (desde `1.16-d2`) la
+ * cabecera de la rejilla. `confirm_missing` **nunca** viaja en el primer intento de cierre (`CA-CALIF-086`); un
+ * `409 already_closed`/`not_closed` (otra persona se adelantó) muestra el mensaje y recarga esa evaluación.
+ */
+import { ref } from 'vue'
+import { useConfirm } from '@/components/useConfirm'
+import { useT } from '@/i18n'
+import {
+  closeGroupEvaluation,
+  getGroupEvaluation,
+  publishGroupEvaluation,
+  reopenGroupEvaluation,
+} from '../api'
+import type { GroupEvaluation } from '../types'
+import { actionErrorText, conflictCode, missingGrades } from './problem'
+
+export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) => void) {
+  const t = useT()
+  const confirmation = useConfirm()
+  const busy = ref(false)
+  const message = ref('')
+  const error = ref('')
+
+  function describe(evaluation: GroupEvaluation): { name: string; group: string } {
+    return { name: evaluation.evaluation_period_name, group: evaluation.group_name ?? '' }
+  }
+
+  async function fail(err: unknown, evaluation: GroupEvaluation): Promise<void> {
+    error.value = actionErrorText(err, t)
+
+    const code = conflictCode(err)
+
+    if (code === 'calif.conflict.already_closed' || code === 'calif.conflict.not_closed') {
+      try {
+        onUpdated(await getGroupEvaluation(evaluation.public_id))
+      } catch {
+        /* se conserva el mensaje del conflicto */
+      }
+    }
+  }
+
+  async function run(
+    evaluation: GroupEvaluation,
+    action: () => Promise<GroupEvaluation>,
+    success: string,
+  ): Promise<void> {
+    busy.value = true
+
+    try {
+      onUpdated(await action())
+      message.value = t(success)
+    } catch (err) {
+      await fail(err, evaluation)
+    } finally {
+      busy.value = false
+    }
+  }
+
+  function start(): void {
+    message.value = ''
+    error.value = ''
+  }
+
+  async function close(evaluation: GroupEvaluation): Promise<void> {
+    start()
+
+    const confirmed = await confirmation.ask({
+      title: t('calif.evaluations.close.title', describe(evaluation)),
+      description: t('calif.evaluations.close.description'),
+      confirmLabel: t('calif.evaluations.close.confirm', describe(evaluation)),
+    })
+
+    if (!confirmed) return
+
+    busy.value = true
+
+    let missing: number | null = null
+
+    try {
+      onUpdated(await closeGroupEvaluation(evaluation.public_id))
+      message.value = t('calif.evaluations.flash.closed')
+    } catch (err) {
+      if (conflictCode(err) === 'calif.conflict.missing_grades') {
+        missing = missingGrades(err) ?? 0
+      } else {
+        await fail(err, evaluation)
+      }
+    } finally {
+      busy.value = false
+    }
+
+    if (missing === null) return
+
+    const anyway = await confirmation.ask({
+      title: t('calif.evaluations.missing.title', describe(evaluation)),
+      description: t('calif.evaluations.missing.description', { count: missing }),
+      confirmLabel: t('calif.evaluations.missing.confirm', describe(evaluation)),
+      destructive: true,
+    })
+
+    if (!anyway) return
+
+    await run(
+      evaluation,
+      () => closeGroupEvaluation(evaluation.public_id, true),
+      'calif.evaluations.flash.closed',
+    )
+  }
+
+  async function publish(evaluation: GroupEvaluation): Promise<void> {
+    start()
+
+    const confirmed = await confirmation.ask({
+      title: t('calif.evaluations.publish.title', describe(evaluation)),
+      description: t('calif.evaluations.publish.description'),
+      confirmLabel: t('calif.evaluations.publish.confirm', describe(evaluation)),
+    })
+
+    if (confirmed) {
+      await run(
+        evaluation,
+        () => publishGroupEvaluation(evaluation.public_id),
+        'calif.evaluations.flash.published',
+      )
+    }
+  }
+
+  /** El motivo lo pide el diálogo de reapertura; `false` = dejarlo abierto con el error. */
+  async function reopen(evaluation: GroupEvaluation, reason: string): Promise<void> {
+    start()
+    await run(
+      evaluation,
+      () => reopenGroupEvaluation(evaluation.public_id, reason),
+      'calif.evaluations.flash.reopened',
+    )
+  }
+
+  return { confirmation, busy, message, error, start, close, publish, reopen }
+}
