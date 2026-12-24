@@ -1,6 +1,6 @@
 # REQ-CALIF · Interfaz de competencias LOMLOE (`1.16-e`)
 
-> **Estado: PROPUESTA** (2026-12-24). Es la entrega propia que `competencias-1.16-c.md §12` deja para las pantallas. No reabre nada aprobado. Se parte en `1.16-e1` (catálogo) y `1.16-e2` (rejilla).
+> **Estado: APROBADA** (2026-12-24, el usuario), con `OPEN-CALIF-60` = **B** (botón para rellenar las casillas vacías de una competencia). Es la entrega propia que `competencias-1.16-c.md §12` deja para las pantallas. No reabre nada aprobado. Se parte en `1.16-e1` (catálogo) y `1.16-e2` (rejilla).
 >
 > **Clasificación del paso: crítico** (`ADR-069 §4.2`). `1.16-e2` pinta y escribe valoraciones de menores y añade una ruta con `meta.permissions`; `1.16-e1` no toca datos personales, pero añade una ruta con permisos: en la duda, crítico.
 >
@@ -126,7 +126,8 @@ Quien solo tiene `.leer` (docentes y secretaría, según la siembra actual) ve e
 5. **Guardado**: como `interfaz-1.16-d.md §6.4` (explícito, pie fijo con recuento, guardas de salida, errores por celda, nada escrito se pierde), con dos diferencias: `PUT …/competency-results` lleva **solo las celdas cambiadas** (`scale_value: null` borra, con confirmación y recuento) y el lote es de 1.000.
 6. **`409 evaluation_closed`**: pasa a lectura y lo no guardado sigue visible, marcado «No guardado».
 7. **Cerrada**: aparecen solo las competencias con algún resultado (`RN-CALIF-97`), según las envía el servidor.
-8. **Vacíos**: sin configurar, «Esta etapa no tiene competencias con escala», con enlace al catálogo si hay permiso; sin alumnado, el texto de la rejilla de notas.
+8. **Rellenar la clase** (`OPEN-CALIF-60` = B): en modo editable, cada competencia ofrece «Poner un valor a quien falta». El usuario elige el valor de la escala; solo cambia las celdas **sin valorar** de matrículas activas, las deja como cambios sin guardar (nada viaja hasta «Guardar») y anuncia cuántas ha rellenado.
+9. **Vacíos**: sin configurar, «Esta etapa no tiene competencias con escala», con enlace al catálogo si hay permiso; sin alumnado, el texto de la rejilla de notas.
 
 **Accesibilidad y móvil**: rige `interfaz-1.16-d.md §6.6`. Cada desplegable se llama «alumno, código y nombre de la competencia». En escritorio la tabla se desplaza dentro de su marco, con la columna de alumno fija y sin tapar el foco (2.4.11). Por debajo de `md`, **una competencia cada vez** con selector (`activeColumn`). `Esc` restaura la celda; las flechas conservan su función en el desplegable.
 
@@ -156,6 +157,7 @@ Numeración desde `140`: `competencias-1.16-c.md` e `interfaz-1.16-d.md` **usan 
 - **CA-CALIF-155** — *Dada* una etapa sin catálogo o sin escala, *entonces* no hay enlace, y la URL directa explica qué falta.
 - **CA-CALIF-156** — *Dada* una baja con valoraciones, *entonces* se ve en texto y nunca viaja en el `PUT`.
 - **CA-CALIF-157** — *Dados* cambios sin guardar, *cuando* sale, *entonces* se pide confirmación; tras usar la pantalla, ni el almacenamiento del navegador, ni la URL, ni el título contienen nombres o valoraciones.
+- **CA-CALIF-159** — *Dada* una competencia con casillas vacías y otras ya valoradas, *cuando* rellena la clase, *entonces* solo cambian las vacías, no sale ninguna petición hasta «Guardar» y se anuncia el recuento.
 - **CA-CALIF-158** — *Dado* solo el teclado y 320 px, *entonces* se valora y guarda una clase, una competencia cada vez.
 
 ## 8. E2E real
@@ -177,6 +179,7 @@ Numeración desde `140`: `competencias-1.16-c.md` e `interfaz-1.16-d.md` **usan 
 | R3 **[-c2]** | Cierre final con competencias pendientes | 152 | No reconocer `missing_competencies` |
 | R4 **[-c2]** | Cierre por API mientras se edita | 153 | Vaciar la rejilla al recibir el `409` |
 | R5 **[-c2]** | Docente y tutor legal sin acceso | 154 | Declarar la ruta con `evaluacion_competencias.leer` |
+| R7 **[-c2]** | Rellenar la clase con una celda ya valorada, guardar | 159 | Sobrescribir las celdas valoradas |
 | R6 **[-c2]** | Teclado y 320 px | 158 | Quitar el selector de competencia |
 
 Cada rotura se ejecuta, se comprueba el fallo y se revierte. Los demás criterios, en Vitest. C1 a C4, en Pest dentro de `-c2`.
@@ -189,13 +192,13 @@ Cada rotura se ejecuta, se comprueba el fallo y se revierte. Los demás criterio
 | | T2 | Importación y su resultado; K1 a K6 con sus roturas; manuales de administración, dirección, secretaría y docente |
 | Dentro de **`1.16-c2`** | T2 y T3 | C1 a C4 (API) y los cambios de cierre y publicación de §5, con R3 |
 | **`1.16-e2`** Rejilla (tras `-c2`) | T1 | Rejilla, guía, guardado, móvil y enlaces |
-| | T2 | R1, R2 y R4 a R6 con sus roturas; manuales de tutoría y dirección |
+| | T2 | R1, R2 y R4 a R7 con sus roturas; manuales de tutoría y dirección |
 
 La pasada final del E2E la lanza la sesión. Más de 15 claves nuevas por entrega: las traduce `traductor`. El briefing de `e1` T1 confirma si `TranslatableField` admite texto de varias líneas (los descriptores llegan a 1.000 caracteres). **Al implementar** se actualizan `funcional.md §10`, `api.md` y `permisos.md`.
 
 ## 10. Preguntas y avisos
 
-### `OPEN-CALIF-60` · ¿Ponemos un botón para dar la misma valoración a toda la clase?
+### `OPEN-CALIF-60` (resuelta: **B**) · ¿Ponemos un botón para dar la misma valoración a toda la clase?
 
 Con 25 alumnos y 8 competencias son 200 desplegables por evaluación. **Solo afecta a `1.16-e2`; no bloquea el catálogo.**
 
@@ -209,8 +212,5 @@ Con 25 alumnos y 8 competencias son 200 desplegables por evaluación. **Solo afe
 ### Para la sesión (fuera del ámbito de este documento)
 
 - **Identificadores repetidos**: `CA-CALIF-100` a `-105` significan cosas distintas en `competencias-1.16-c.md §11` y en `interfaz-1.16-d.md §8`, y hay tests que ya los citan. Hay que decidir cómo se distinguen (`INV-015`).
-- Que `OPEN-CALIF-60`, `CA-CALIF-140` a `-158` y el nombre `1.16-e` están libres se ha comprobado leyendo `funcional.md`, `api.md`, `permisos.md`, `competencias-1.16-c.md`, `interfaz-1.16-d.md` y `boletines-1.17.md`, no el resto del repositorio: confirmarlo con `grep`.
+- Que `OPEN-CALIF-60`, `CA-CALIF-140` a `-159` y el nombre `1.16-e` están libres se ha comprobado leyendo `funcional.md`, `api.md`, `permisos.md`, `competencias-1.16-c.md`, `interfaz-1.16-d.md` y `boletines-1.17.md`, no el resto del repositorio: confirmarlo con `grep`.
 
----
-
-**¿Se aprueba esta especificación, con la respuesta a `OPEN-CALIF-60`, antes de pasar a implementación?**
