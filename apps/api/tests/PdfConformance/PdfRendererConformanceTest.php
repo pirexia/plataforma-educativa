@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\Pdf\PdfReference;
 use Tests\Support\Pdf\PdfSamples;
+use Tests\Support\Pdf\ReportCardSample;
 
 /*
  * ADR-078 §4, regla 4, y REQ-CORE/servicio-pdf.md §5 (CA-PDF-003 a -005, -007, -010, -011; REQ-CALIF-002): los mismos
@@ -308,3 +309,39 @@ test('CA-PDF-002 (REQ-CALIF-002): control negativo, veraPDF rechaza un PDF que n
 
     expect($report)->toContain('FAIL')->and($code)->not->toBe(0);
 })->with(array_keys($profiles));
+
+/*
+ * CA-CALIF-062 (REQ-CALIF-002, 1.17-a): la plantilla real del boletín en los cuatro idiomas, con logotipo en SVG, PNG,
+ * WebP (convertido) y sin logotipo (`boletines-1.17.md` B9), contra el motor real y veraPDF.
+ */
+test('CA-CALIF-062 (REQ-CALIF-002): el boletín sale etiquetado, PDF/A-3a, con fuentes incrustadas y el aviso', function (string $locale, ?string $logo): void {
+    $document = ReportCardSample::document($locale, $logo);
+    $pdf = (new HttpPdfRenderer)->render($document);
+
+    expect($pdf->bytes)->toStartWith('%PDF-')->and($pdf->profile)->toBe(PdfProfile::Archival)
+        ->and($document->assets)->toHaveCount($logo === null ? 0 : 1);
+
+    [$code, $report] = veraPdf($pdf->bytes, '3a');
+    expect($report)->toStartWith('PASS', $report)->and($code)->toBe(0);
+
+    [$code, $text] = pdfTool(['pdftotext', '-raw', '-enc', 'UTF-8', '-', '-'], $pdf->bytes);
+    expect($code)->toBe(0, "pdftotext: {$text}");
+
+    $language = $locale === 'es-ES' ? 'es' : $locale;
+    $normalized = (string) preg_replace('/\s+/u', ' ', $text);
+    expect($normalized)->toContain(__('calif.report_card.title', [], $language))
+        ->toContain(implode(' ', array_slice(explode(' ', __('calif.report_card.unofficial_notice', [], $language)), 0, 3)));
+
+    $file = tempnam(sys_get_temp_dir(), 'pdf');
+    file_put_contents($file, $pdf->bytes);
+
+    try {
+        [$code, $output] = pdfTool(['pdffonts', $file], '');
+    } finally {
+        unlink($file);
+    }
+
+    expect($code)->toBe(0, "pdffonts: {$output}");
+    preg_match_all('/^(\S+)\s.*\s(yes|no)\s+(yes|no)\s+(yes|no)\s+\d+\s+\d+\s*$/m', $output, $fonts);
+    expect($fonts[1])->not->toBeEmpty()->and(array_unique($fonts[2]))->toBe(['yes'], "fuentes sin incrustar:\n{$output}");
+})->with(array_keys($footers))->with(['svg' => ['svg'], 'png' => ['png'], 'webp' => ['webp'], 'sin logotipo' => [null]]);

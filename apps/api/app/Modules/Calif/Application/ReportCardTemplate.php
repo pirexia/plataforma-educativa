@@ -3,6 +3,7 @@
 namespace App\Modules\Calif\Application;
 
 use App\Http\Middleware\ResolveApiLocale;
+use App\Modules\Core\Domain\CentreLogo;
 use App\Support\Pdf\PdfAsset;
 use App\Support\Pdf\PdfDocument;
 use App\Support\Pdf\PdfProfile;
@@ -15,13 +16,17 @@ use App\Support\Pdf\PdfProfile;
  */
 final class ReportCardTemplate
 {
+    /** Tope de píxeles del servicio: se comprueban las dimensiones antes de decodificar. */
+    private const MAX_LOGO_PIXELS = 12_000_000;
+
     private const LOGO_NAMES = ['image/svg+xml' => 'logo.svg', 'image/png' => 'logo.png'];
 
     /**
      * @param  array{centre: string, student: string, course: string, group: string, evaluation: string, rows: list<array{subject: string, value: string, comment: string}>, tutors: list<string>, footer: string}  $data
      */
-    public function document(string $locale, array $data, ?PdfAsset $logo = null): PdfDocument
+    public function document(string $locale, array $data, ?CentreLogo $logo = null): PdfDocument
     {
+        $logo = $logo === null ? null : $this->asset($logo);
         $previous = app()->getLocale();
         app()->setLocale(ResolveApiLocale::TO_LARAVEL_LOCALE[$locale] ?? 'es');
 
@@ -39,5 +44,33 @@ final class ReportCardTemplate
         } finally {
             app()->setLocale($previous);
         }
+    }
+
+    /** El motor no admite WebP: se convierte a PNG con `gd`. `null` si no se puede usar: el boletín sale con el nombre. */
+    private function asset(CentreLogo $logo): ?PdfAsset
+    {
+        if ($logo->mimeType !== 'image/webp') {
+            return new PdfAsset($logo->mimeType, $logo->contents);
+        }
+
+        $size = @getimagesizefromstring($logo->contents);
+
+        if ($size === false || $size[0] * $size[1] > self::MAX_LOGO_PIXELS) {
+            return null;
+        }
+
+        $image = @imagecreatefromstring($logo->contents);
+
+        if ($image === false) {
+            return null;
+        }
+
+        imagepalettetotruecolor($image);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        ob_start();
+        imagepng($image);
+
+        return new PdfAsset('image/png', (string) ob_get_clean());
     }
 }

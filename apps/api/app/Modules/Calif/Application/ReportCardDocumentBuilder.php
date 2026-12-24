@@ -17,7 +17,6 @@ use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Core\Domain\UserDirectory;
 use App\Support\I18n\TranslationResolver;
-use App\Support\Pdf\PdfAsset;
 use App\Support\Pdf\PdfDocument;
 
 /**
@@ -27,8 +26,6 @@ use App\Support\Pdf\PdfDocument;
  */
 final class ReportCardDocumentBuilder
 {
-    private const MAX_LOGO_PIXELS = 12_000_000;
-
     public function __construct(
         private readonly EnrollmentRoster $roster,
         private readonly PersonDirectory $people,
@@ -92,7 +89,7 @@ final class ReportCardDocumentBuilder
             'rows' => $rows,
             'tutors' => $this->tutorNames((int) $evaluation->group_id),
             'footer' => $text($this->reportSettings->find()->footer_translations ?? []),
-        ], $withLogo ? $this->logo() : null);
+        ], $withLogo ? $this->centre->logo() : null);
     }
 
     /** @return list<string> en el orden de asignación; un usuario borrado no tiene nombre y no sale */
@@ -102,40 +99,5 @@ final class ReportCardDocumentBuilder
         $names = $this->users->displayNamesByIds($ids);
 
         return array_values(array_filter(array_map(static fn (int $id): string => $names[$id] ?? '', $ids)));
-    }
-
-    /** El motor no admite WebP: se convierte a PNG con `gd`. Sin logotipo utilizable, el boletín sale con el nombre. */
-    private function logo(): ?PdfAsset
-    {
-        $logo = $this->centre->logo();
-
-        if ($logo === null) {
-            return null;
-        }
-
-        if ($logo->mimeType !== 'image/webp') {
-            return new PdfAsset($logo->mimeType, $logo->contents);
-        }
-
-        // Dimensiones antes de decodificar: el mismo tope de píxeles que aplica el servicio.
-        $size = @getimagesizefromstring($logo->contents);
-
-        if ($size === false || $size[0] * $size[1] > self::MAX_LOGO_PIXELS) {
-            return null;
-        }
-
-        $image = @imagecreatefromstring($logo->contents);
-
-        if ($image === false) {
-            return null;
-        }
-
-        imagepalettetotruecolor($image);
-        imagealphablending($image, false);
-        imagesavealpha($image, true);
-        ob_start();
-        imagepng($image);
-
-        return new PdfAsset('image/png', (string) ob_get_clean());
     }
 }
