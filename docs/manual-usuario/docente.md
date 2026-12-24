@@ -54,7 +54,7 @@ La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (
 
 ## Evaluaciones de calificación
 
-Con el módulo de calificaciones contratado, en **Evaluaciones** (`/evaluacion/grupos`) ves el estado y la publicación de las evaluaciones de los grupos que te corresponden, y el registro de cada una. **Configuración de evaluación** la consultas sin poder cambiarla. Si eres tutor o tutora de un grupo, puedes **cerrar** su evaluación (si faltan calificaciones, se te pide una segunda confirmación con el número) y **reabrirla** indicando un motivo; si estaba publicada, se retira la publicación. 
+Con el módulo de calificaciones contratado, en **Evaluaciones** (`/evaluacion/grupos`) ves el estado y la publicación de las evaluaciones de los grupos que te corresponden, y el registro de cada una. **Configuración de evaluación** la consultas sin poder cambiarla, incluido el catálogo de **Competencias** de cada etapa (**Abrir**), con sus descriptores. Si eres tutor o tutora de un grupo, puedes **cerrar** su evaluación (si faltan calificaciones, se te pide una segunda confirmación con el número) y **reabrirla** indicando un motivo; si estaba publicada, se retira la publicación. 
 
 ### Poner calificaciones
 

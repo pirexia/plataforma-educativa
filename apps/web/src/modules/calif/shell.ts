@@ -4,7 +4,8 @@
  * junto a `api/index.ts`, `types/index.ts` y `locales/`.
  *
  * Cada ruta declara **exactamente** el permiso del *endpoint* que pinta su contenido (`ADR-053 §3`), nunca un rol; las
- * acciones se gobiernan dentro por su permiso, por `can_approve` y por el curso. Las dos van con `academicYearScoped`.
+ * acciones se gobiernan dentro por su permiso, por `can_approve` y por el curso. El catálogo de competencias (`1.16-e1`) tampoco
+ * tiene menú. Todas van con `academicYearScoped`.
  * La rejilla (`calif-grading`) y el historial (`calif-academic-record`) no tienen entrada de menú: se llega desde el
  * listado y desde la ficha del alumno (`alum`, por nombre de ruta). Ambas exigen `evaluacion.leer` (`OPEN-CALIF-52` = A).
  * Sin `dashboardBlocks`.
@@ -22,6 +23,18 @@ export const shell: ModuleShell = {
         layout: 'app',
         permissions: ['configuracion_evaluacion.leer'],
         titleKey: 'calif.config.title',
+        academicYearScoped: true,
+      },
+    },
+    {
+      path: '/evaluacion/configuracion/competencias/:id',
+      name: 'calif-competency-catalog',
+      component: () => import('./views/CompetencyCatalogView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['configuracion_evaluacion.leer'],
+        titleKey: 'calif.competencies.catalog.title',
+        breadcrumbParent: 'calif-config',
         academicYearScoped: true,
       },
     },

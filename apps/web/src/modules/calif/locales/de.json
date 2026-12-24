@@ -315,6 +315,104 @@
         "provisional": "Vorläufig",
         "definitiva": "Endgültig"
       }
+    },
+    "competencies": {
+      "title": "Kompetenzen",
+      "none": "Kein Kompetenzkatalog. Er ist optional",
+      "noScale": "Ohne Skala: Kompetenzen können noch nicht bewertet werden",
+      "create": "Katalog anlegen",
+      "createFor": "Katalog für {name} anlegen",
+      "open": "Öffnen",
+      "openFor": "Katalog von {name} öffnen",
+      "add": "Kompetenz hinzufügen",
+      "edit": "Bearbeiten",
+      "editFor": "{code} bearbeiten",
+      "delete": "Löschen",
+      "deleteFor": "{code} löschen",
+      "fromTemplate": "Aus der Vorlage, Version {version}",
+      "fromCentre": "Von der Schule angelegt",
+      "templateDeleteWarning": "Dies stammt aus der Vorlage: Ein erneuter Import stellt es nicht wieder her; Sie müssten es von Hand anlegen.",
+      "flash": {
+        "saved": "Änderungen gespeichert.",
+        "deleted": "Kompetenz gelöscht."
+      },
+      "confirmDelete": {
+        "title": "Kompetenz {code} löschen",
+        "description": "Die Kompetenz und ihre Deskriptoren werden gelöscht.",
+        "confirm": "{code} löschen"
+      },
+      "scaleDialog": {
+        "createTitle": "Katalog für {name} anlegen",
+        "changeTitle": "Skala von {name} ändern",
+        "description": "Die Skala ist optional und kann nur qualitativ sein.",
+        "scale": "Bewertungsskala",
+        "none": "Ohne Skala",
+        "noQualitative": "In diesem Schuljahr gibt es keine qualitativen Skalen. Sie können ohne Skala fortfahren."
+      },
+      "catalog": {
+        "title": "Kompetenzkatalog",
+        "changeScale": "Skala ändern",
+        "importTemplate": "Vorlage importieren",
+        "delete": "Katalog löschen",
+        "empty": "Dieser Katalog enthält keine Kompetenzen",
+        "missingPermission": "Für diese Aktion ist die Berechtigung „{permission}“ erforderlich.",
+        "confirmDelete": {
+          "title": "Katalog von {name} löschen",
+          "description": "{count} Kompetenzen mit ihren Deskriptoren gehen verloren.",
+          "confirm": "Katalog von {name} löschen"
+        }
+      },
+      "form": {
+        "createTitle": "Neue Kompetenz",
+        "editTitle": "Kompetenz {code} bearbeiten",
+        "createNotice": "Die Kompetenz wird als „Von der Schule angelegt“ gekennzeichnet.",
+        "editNotice": "Die Änderung erscheint auch in bereits veröffentlichten Bewertungen dieses Schuljahres.",
+        "code": "Kürzel",
+        "name": "Name",
+        "position": "Position"
+      },
+      "descriptors": {
+        "title": "Deskriptoren von {code}",
+        "edit": "Deskriptoren",
+        "editFor": "Deskriptoren von {code} bearbeiten",
+        "empty": "Keine Deskriptoren",
+        "code": "Kürzel des Deskriptors {position}",
+        "text": "Text des Deskriptors {position}",
+        "add": "Deskriptor hinzufügen",
+        "up": "Nach oben",
+        "upFor": "Deskriptor {position} nach oben verschieben",
+        "down": "Nach unten",
+        "downFor": "Deskriptor {position} nach unten verschieben",
+        "remove": "Entfernen",
+        "removeFor": "Deskriptor {position} entfernen",
+        "moved": "{code} steht jetzt an Position {position} von {total}.",
+        "confirmRemove": {
+          "title": "{count} gespeicherte Deskriptoren entfernen",
+          "description": "Sie werden nicht mehr im Katalog stehen.",
+          "confirm": "{count} entfernen und speichern"
+        },
+        "leave": {
+          "title": "Nicht gespeicherte Änderungen",
+          "description": "Wenn Sie die Ansicht verlassen, geht Ihre Eingabe verloren.",
+          "confirm": "Änderungen verwerfen",
+          "cancel": "Weiter bearbeiten"
+        }
+      },
+      "template": {
+        "title": "Vorlage importieren",
+        "description": "Kompetenzen der Rechtsvorschrift für diese Stufe.",
+        "none": "Für diese Stufe gibt es noch keine Vorlage. Sie können die Kompetenzen von Hand anlegen.",
+        "version": "Version {version} vom {date}",
+        "link": "Text der Rechtsvorschrift ansehen",
+        "competencies": "Kompetenzen der Vorlage: {count}",
+        "onlyMissing": "Es wird nur Fehlendes ergänzt. Von Ihnen Bearbeitetes bleibt unverändert.",
+        "import": "Importieren",
+        "done": "Schließen",
+        "counts": "Hinzugefügte Elemente: {added}. Unverändert: {unchanged}.",
+        "skippedDeleted": "Nicht erneut hinzugefügt, weil Sie sie gelöscht haben: {codes}",
+        "codeConflicts": "Ihr Element mit demselben Kürzel bleibt erhalten: {codes}",
+        "changed": "In der neuen Version geändert; bitte prüfen Sie sie von Hand: {codes}"
+      }
     }
   }
 }

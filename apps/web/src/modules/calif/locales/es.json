@@ -315,6 +315,104 @@
         "provisional": "Provisional",
         "definitiva": "Definitiva"
       }
+    },
+    "competencies": {
+      "title": "Competencias",
+      "none": "Sin catálogo de competencias. Es opcional",
+      "noScale": "Sin escala: todavía no se pueden valorar competencias",
+      "create": "Crear catálogo",
+      "createFor": "Crear catálogo de {name}",
+      "open": "Abrir",
+      "openFor": "Abrir el catálogo de {name}",
+      "add": "Añadir competencia",
+      "edit": "Editar",
+      "editFor": "Editar {code}",
+      "delete": "Borrar",
+      "deleteFor": "Borrar {code}",
+      "fromTemplate": "De la plantilla, versión {version}",
+      "fromCentre": "Creada por el centro",
+      "templateDeleteWarning": "Vino de la plantilla: volver a importar no lo recuperará; tendrías que crearlo a mano.",
+      "flash": {
+        "saved": "Cambios guardados.",
+        "deleted": "Competencia borrada."
+      },
+      "confirmDelete": {
+        "title": "Borrar la competencia {code}",
+        "description": "Se borrarán la competencia y sus descriptores.",
+        "confirm": "Borrar {code}"
+      },
+      "scaleDialog": {
+        "createTitle": "Crear el catálogo de {name}",
+        "changeTitle": "Cambiar la escala de {name}",
+        "description": "La escala es opcional y solo puede ser cualitativa.",
+        "scale": "Escala de calificación",
+        "none": "Sin escala",
+        "noQualitative": "No hay escalas cualitativas en este curso. Puedes continuar sin escala."
+      },
+      "catalog": {
+        "title": "Catálogo de competencias",
+        "changeScale": "Cambiar escala",
+        "importTemplate": "Importar plantilla",
+        "delete": "Borrar catálogo",
+        "empty": "Este catálogo no tiene competencias",
+        "missingPermission": "Para esta acción hace falta el permiso «{permission}».",
+        "confirmDelete": {
+          "title": "Borrar el catálogo de {name}",
+          "description": "Se perderán {count} competencias con sus descriptores.",
+          "confirm": "Borrar el catálogo de {name}"
+        }
+      },
+      "form": {
+        "createTitle": "Nueva competencia",
+        "editTitle": "Editar la competencia {code}",
+        "createNotice": "La competencia tendrá el origen «Creada por el centro».",
+        "editNotice": "El cambio también se verá en las evaluaciones ya publicadas de este curso.",
+        "code": "Código",
+        "name": "Nombre",
+        "position": "Posición"
+      },
+      "descriptors": {
+        "title": "Descriptores de {code}",
+        "edit": "Descriptores",
+        "editFor": "Editar los descriptores de {code}",
+        "empty": "Sin descriptores",
+        "code": "Código del descriptor {position}",
+        "text": "Texto del descriptor {position}",
+        "add": "Añadir descriptor",
+        "up": "Subir",
+        "upFor": "Subir el descriptor {position}",
+        "down": "Bajar",
+        "downFor": "Bajar el descriptor {position}",
+        "remove": "Quitar",
+        "removeFor": "Quitar el descriptor {position}",
+        "moved": "{code} pasa a la posición {position} de {total}.",
+        "confirmRemove": {
+          "title": "Quitar {count} descriptores guardados",
+          "description": "Dejarán de estar en el catálogo.",
+          "confirm": "Quitar {count} y guardar"
+        },
+        "leave": {
+          "title": "Cambios sin guardar",
+          "description": "Si sales, se perderá lo que has escrito.",
+          "confirm": "Descartar cambios",
+          "cancel": "Seguir editando"
+        }
+      },
+      "template": {
+        "title": "Importar plantilla",
+        "description": "Competencias de la norma para esta etapa.",
+        "none": "Todavía no hay plantilla para esta etapa. Puedes crear las competencias a mano.",
+        "version": "Versión {version}, de {date}",
+        "link": "Ver el texto de la norma",
+        "competencies": "Competencias de la plantilla: {count}",
+        "onlyMissing": "Solo se añade lo que falta. No cambia lo que ya hayas editado.",
+        "import": "Importar",
+        "done": "Cerrar",
+        "counts": "Elementos añadidos: {added}. Sin cambios: {unchanged}.",
+        "skippedDeleted": "No se han vuelto a añadir porque los borraste: {codes}",
+        "codeConflicts": "Se mantiene el tuyo, con el mismo código: {codes}",
+        "changed": "Cambian en la versión nueva; revísalos a mano: {codes}"
+      }
     }
   }
 }

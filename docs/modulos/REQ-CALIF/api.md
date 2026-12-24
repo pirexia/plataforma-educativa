@@ -119,7 +119,7 @@ Contrato aprobado: `competencias-1.16-c.md §6.1, §6.2 y §7`; esquema completo
 
 | Verbo y ruta | Permiso | Notas |
 |---|---|---|
-| `GET /competency-templates` | `.leer` | Filtro `stage`. Hoy no hay ninguna plantilla publicada: los textos del BOE son de `-c1` T3 |
+| `GET /competency-templates` | `.leer` | Filtro `stage`. Publicadas (`-c1` T3): Primaria, ESO y Bachillerato, versión 1 |
 | `GET`, `POST /competency-catalogs` | `.leer`, `.crear` | Uno vivo por etapa (`422 catalog_exists`) |
 | `GET`, `PATCH`, `DELETE /competency-catalogs/{publicId}` | `.leer`, `.actualizar`, `.eliminar` | `PATCH`: solo `grading_scale` (cualitativa y del mismo curso) |
 | `POST /competency-catalogs/{publicId}/template-import` | `.crear` | Solo añade. `200` con `added`, `unchanged`, `skipped_deleted`, `code_conflicts`, `changed_in_template`; `409 template_not_available`, `template_locale_missing` |
@@ -130,6 +130,8 @@ Contrato aprobado: `competencias-1.16-c.md §6.1, §6.2 y §7`; esquema completo
 `GET /competency-catalogs`: paginado por página, filtros `academic_year` y `education_level`, orden `created_at`. `GET /competency-templates`: sin paginar.
 
 Errores propios: alta, `422 catalog_exists`, `scale_not_qualitative`, `parent_not_found`; competencias y descriptores, `422 code_taken`, `too_many_items` (30 y 30), `required`, `unknown_field` (descriptores); importación, además, `422 too_many_items`. Escrituras: límite de tasa de `§2.1`.
+
+Las pantallas del catálogo de competencias (`1.16-e1`) usan los *endpoints* de `competencias-1.16-c.md §7` sin cambios.
 
 ### 3.4 Campos añadidos para las pantallas (`1.16-d1`, `interfaz-1.16-d.md §3`, `OPEN-CALIF-51` = A)
 

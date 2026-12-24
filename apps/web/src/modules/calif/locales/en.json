@@ -315,6 +315,104 @@
         "provisional": "Provisional",
         "definitiva": "Final"
       }
+    },
+    "competencies": {
+      "title": "Competences",
+      "none": "No competence catalogue. It is optional",
+      "noScale": "No scale: competences cannot be assessed yet",
+      "create": "Create catalogue",
+      "createFor": "Create the catalogue of {name}",
+      "open": "Open",
+      "openFor": "Open the catalogue of {name}",
+      "add": "Add competence",
+      "edit": "Edit",
+      "editFor": "Edit {code}",
+      "delete": "Delete",
+      "deleteFor": "Delete {code}",
+      "fromTemplate": "From the template, version {version}",
+      "fromCentre": "Created by the centre",
+      "templateDeleteWarning": "It came from the template: importing again will not restore it; you would have to create it by hand.",
+      "flash": {
+        "saved": "Changes saved.",
+        "deleted": "Competence deleted."
+      },
+      "confirmDelete": {
+        "title": "Delete the competence {code}",
+        "description": "The competence and its descriptors will be deleted.",
+        "confirm": "Delete {code}"
+      },
+      "scaleDialog": {
+        "createTitle": "Create the catalogue of {name}",
+        "changeTitle": "Change the scale of {name}",
+        "description": "The scale is optional and can only be qualitative.",
+        "scale": "Grading scale",
+        "none": "No scale",
+        "noQualitative": "There are no qualitative scales in this year. You can continue without a scale."
+      },
+      "catalog": {
+        "title": "Competence catalogue",
+        "changeScale": "Change scale",
+        "importTemplate": "Import template",
+        "delete": "Delete catalogue",
+        "empty": "This catalogue has no competences",
+        "missingPermission": "This action requires the permission “{permission}”.",
+        "confirmDelete": {
+          "title": "Delete the catalogue of {name}",
+          "description": "{count} competences and their descriptors will be lost.",
+          "confirm": "Delete the catalogue of {name}"
+        }
+      },
+      "form": {
+        "createTitle": "New competence",
+        "editTitle": "Edit the competence {code}",
+        "createNotice": "The competence will be marked “Created by the centre”.",
+        "editNotice": "The change will also appear in evaluations already published this year.",
+        "code": "Code",
+        "name": "Name",
+        "position": "Position"
+      },
+      "descriptors": {
+        "title": "Descriptors of {code}",
+        "edit": "Descriptors",
+        "editFor": "Edit the descriptors of {code}",
+        "empty": "No descriptors",
+        "code": "Code of descriptor {position}",
+        "text": "Text of descriptor {position}",
+        "add": "Add descriptor",
+        "up": "Move up",
+        "upFor": "Move descriptor {position} up",
+        "down": "Move down",
+        "downFor": "Move descriptor {position} down",
+        "remove": "Remove",
+        "removeFor": "Remove descriptor {position}",
+        "moved": "{code} moves to position {position} of {total}.",
+        "confirmRemove": {
+          "title": "Remove {count} saved descriptors",
+          "description": "They will no longer be in the catalogue.",
+          "confirm": "Remove {count} and save"
+        },
+        "leave": {
+          "title": "Unsaved changes",
+          "description": "If you leave, what you have typed will be lost.",
+          "confirm": "Discard changes",
+          "cancel": "Keep editing"
+        }
+      },
+      "template": {
+        "title": "Import template",
+        "description": "Competences of the regulation for this stage.",
+        "none": "There is no template for this stage yet. You can create the competences by hand.",
+        "version": "Version {version}, dated {date}",
+        "link": "View the text of the regulation",
+        "competencies": "Competences in the template: {count}",
+        "onlyMissing": "Only what is missing is added. What you have edited does not change.",
+        "import": "Import",
+        "done": "Close",
+        "counts": "Items added: {added}. Unchanged: {unchanged}.",
+        "skippedDeleted": "Not added again because you deleted them: {codes}",
+        "codeConflicts": "Yours is kept, with the same code: {codes}",
+        "changed": "Changed in the new version; review them by hand: {codes}"
+      }
     }
   }
 }

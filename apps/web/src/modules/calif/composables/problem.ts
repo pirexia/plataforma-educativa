@@ -62,6 +62,11 @@ export function fieldErrors(err: unknown): Record<string, string[]> {
   return result
 }
 
+/** Código de la primera entrada de `errors.<campo>`. */
+export function fieldErrorCode(err: unknown, field: string): string | null {
+  return body(err)?.errors?.[field]?.[0]?.code ?? null
+}
+
 export function retryAfterSeconds(err: unknown): number | null {
   if (!(err instanceof ApiError)) return null
 
