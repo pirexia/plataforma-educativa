@@ -385,6 +385,7 @@ Módulo web `apps/web/src/modules/calif/` (las siete piezas y los dos registros 
 | `calif-competency-catalog` | `/evaluacion/configuracion/competencias/:id` | `['configuracion_evaluacion.leer']` | No (se llega desde `calif-config`) | Catálogo de competencias de una etapa: escala, plantilla, competencias y descriptores | `1.16-e1` |
 | `calif-group-evaluations` | `/evaluacion/grupos` | `['evaluacion.leer']` | Sí | Tabla de evaluaciones de grupo (`src/data-table`) con estado y publicación; cerrar, reabrir, publicar (abrir y publicar en bloque se hacen en `calif-config`) | `1.16-d` |
 | `calif-grading` | `/evaluacion/grupos/:id` | `['calificacion.leer']` | No | Rejilla de calificación de una clase: matrículas × (elementos, propuesta, nota, comentario) | `1.16-d` |
+| `calif-competency-results` | `/evaluacion/grupos/:id/competencias` | `['evaluacion.leer']` | No (se llega desde el listado o desde la rejilla) | Rejilla de valoración por competencia: matrículas × competencias, guardado explícito de lo cambiado y «poner un valor a quien falta» (`OPEN-CALIF-60` = B) | `1.16-e2` |
 | `calif-academic-record` | `/evaluacion/alumnos/:id` | `['calificacion.leer']` | No (se llega desde la ficha del alumno) | Historial académico | `1.16-d` |
 | `calif-report-cards` | `/evaluacion/boletines` | `['boletin.leer']` | Sí | Emisiones con progreso, boletines, descarga, validación | `1.17-b` |
 | `calif-report-settings` | `/evaluacion/boletines/ajustes` | `['configuracion_evaluacion.leer']` | No | Pie y opciones del boletín | `1.17-b` |
@@ -399,7 +400,9 @@ Sección de navegación y bloques del panel de inicio: «Evaluaciones» va en `i
 >
 > **`1.16-d2` implementada** (2026-12-24): `calif-grading` (rejilla y elementos ponderados), `calif-academic-record` y el enlace «Historial académico» en la ficha del alumno (por nombre de ruta, visible con `evaluacion.leer`). E2E E1 a E10; los dos cursos de `CA-CALIF-100` se prueban en Vitest, porque la API solo crea períodos de evaluación en el curso activo.
 >
-> **`1.16-e1` implementada** (2026-12-24, `interfaz-competencias-1.16.md`): bloque «Competencias» en `calif-config` y pantalla `calif-competency-catalog`, sin cambios de API. E2E K1 a K6. `1.16-e2` (rejilla) pendiente de `1.16-c2`.
+> **`1.16-e1` implementada** (2026-12-24, `interfaz-competencias-1.16.md`): bloque «Competencias» en `calif-config` y pantalla `calif-competency-catalog`, sin cambios de API. E2E K1 a K6.
+>
+> **`1.16-e2` implementada** (2026-12-24, `interfaz-competencias-1.16.md §5-§6`): pantalla `calif-competency-results`, enlace «Competencias» en el listado y la rejilla (con `competencies_available` y `evaluacion_competencias.leer`). El aviso de valoraciones pendientes al cerrar llegó con `1.16-c2`. E2E R1 a R7.
 
 La rejilla de calificación **no es una tabla de datos**: es una rejilla de edición, y `RN-CORE-53` mantiene una lista cerrada de ellas (precedente `RolePermissionMatrix.vue`, `OPEN-PERM-08`). Añadirla exige aprobación expresa. Las reglas y criterios de interfaz (teclado, guardado, estados vacíos, móvil, WCAG 2.2 AA, `docs/design-system.md §22`) se escriben como ampliación de este fichero **antes** de `1.16-d`, como se hizo en `REQ-PERM §20` y `REQ-FAM-UNIT §23`; no se inventan aquí. Requisitos que esa ampliación debe cumplir: `RNF-UX-006` (≤3 clics desde el panel para calificar), `RUX-RESP-004`, `INV-009`.
 

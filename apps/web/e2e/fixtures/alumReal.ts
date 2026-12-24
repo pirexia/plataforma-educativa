@@ -33,9 +33,25 @@ export const tag = (): string => String(Date.now()).slice(-6)
 
 export async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/entrar')
-  await page.getByLabel(/correo/i).fill(email)
-  await page.getByLabel(/contraseña/i).fill(password)
-  await page.getByRole('button', { name: /entrar|acceder/i }).click()
+
+  // La API limita los accesos (429 con `Retry-After`: 10 por minuto y centro): se espera lo que pide el servidor (#1076).
+  for (let attempt = 0; ; attempt++) {
+    await page.getByLabel(/correo/i).fill(email)
+    await page.getByLabel(/contraseña/i).fill(password)
+    const reply = page.waitForResponse(
+      (r) => r.request().method() === 'POST' && r.url().endsWith('/auth/session'),
+    )
+
+    await page.getByRole('button', { name: /entrar|acceder/i }).click()
+    const response = await reply
+
+    if (response.status() !== 429 || attempt >= 2) break
+
+    const wait = Number(response.headers()['retry-after'] ?? '60')
+
+    await page.waitForTimeout((Number.isFinite(wait) ? wait : 60) * 1000 + 500)
+  }
+
   await expect(page).not.toHaveURL(/\/entrar/)
 }
 

@@ -315,7 +315,7 @@ En **Administración → Escalas de calificación** (`/academico/escalas`) defin
 
 ## Evaluaciones de calificación
 
-Con el módulo de calificaciones contratado hay cuatro pantallas: las dos de abajo, la **rejilla de calificación** (se abre pulsando el nombre de una evaluación; una asignatura cada vez, con guardado explícito) y el **historial académico** de cada alumno (en su ficha, **Historial académico**; solo lectura). Las familias no tienen todavía pantalla de calificaciones.
+Con el módulo de calificaciones contratado hay cuatro pantallas: las dos de abajo, la **rejilla de calificación** (se abre pulsando el nombre de una evaluación; una asignatura cada vez, con guardado explícito; si la etapa tiene competencias con escala, el botón **Competencias** abre su rejilla, donde puedes valorar cualquier grupo y usar «Poner un valor a quien falta») y el **historial académico** de cada alumno (en su ficha, **Historial académico**; solo lectura). Las familias no tienen todavía pantalla de calificaciones.
 
 **Configuración de evaluación** (menú lateral, sección de administración; `/evaluacion/configuracion`), del curso académico que elijas en el selector:
 

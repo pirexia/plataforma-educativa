@@ -149,7 +149,9 @@
         "closeFor": "Close {name} for {group}",
         "reopenFor": "Reopen {name} for {group}",
         "publishFor": "Publish {name} for {group}",
-        "logFor": "View the history of {name} for {group}"
+        "logFor": "View the history of {name} for {group}",
+        "competencies": "Competences",
+        "competenciesFor": "Competences of {name} of {group}"
       },
       "close": {
         "title": "Close {name} for {group}",
@@ -414,6 +416,31 @@
         "skippedDeleted": "Not added again because you deleted them: {codes}",
         "codeConflicts": "Yours is kept, with the same code: {codes}",
         "changed": "Changed in the new version; review them by hand: {codes}"
+      }
+    },
+    "competencyResults": {
+      "title": "Competences",
+      "heading": "Competences: {name} · {group}",
+      "guide": "Competence guide",
+      "caption": "Ratings by competence",
+      "shown": "Competence",
+      "a11y": "{student}, {code} {name}",
+      "unrated": "Not rated",
+      "consult": "You can only view the competences of this group.",
+      "fill": "Set a value for those missing",
+      "fillFor": "Set a value for those missing in {code}",
+      "fillValue": "Value for {code}",
+      "fillChoose": "Choose a value",
+      "filled": "Empty cells filled: {count}.",
+      "notConfigured": "This stage has no competences with a scale.",
+      "goToConfig": "Go to settings",
+      "closedEmpty": "This evaluation has no competence ratings.",
+      "saved": "Saved: {count}.",
+      "errorFor": "{student}, {code}: {message}",
+      "delete": {
+        "title": "Delete ratings",
+        "description": "{count} ratings will be deleted.",
+        "confirm": "Delete and save"
       }
     }
   }

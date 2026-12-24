@@ -296,6 +296,20 @@ const canConfigure = computed(() => can('evaluacion.crear') && canSeeConfig.valu
             {{ t('calif.evaluations.action.publish') }}
           </Button>
           <Button
+            v-if="current(row).competencies_available && can('evaluacion_competencias.leer')"
+            as-child
+            variant="ghost"
+            size="sm"
+            class="[@media(any-pointer:coarse)]:min-h-11"
+          >
+            <RouterLink
+              :to="{ name: 'calif-competency-results', params: { id: row.public_id } }"
+              :aria-label="actionName('competencies', current(row))"
+            >
+              {{ t('calif.evaluations.action.competencies') }}
+            </RouterLink>
+          </Button>
+          <Button
             type="button"
             variant="ghost"
             size="sm"

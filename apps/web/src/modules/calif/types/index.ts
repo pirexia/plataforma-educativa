@@ -266,6 +266,46 @@ export interface CompetencyTemplate {
   }[]
 }
 
+/** `GET …/competency-results` (`competencias-1.16-c.md §7`, C1; `1.16-e2`). */
+export interface CompetencyResultsGrid {
+  writable: boolean
+  grading_scale: GradingScaleInfo
+  competencies: {
+    public_id: PublicId
+    code: string
+    name: string
+    name_locale: TranslationLocale | null
+    descriptors: {
+      code: string
+      description: string
+      description_locale: TranslationLocale | null
+    }[]
+  }[]
+  enrollments: {
+    enrollment: PublicId
+    student_name: string
+    enrollment_active: boolean
+    results: CompetencyResultCell[]
+  }[]
+}
+
+export interface CompetencyResultCell {
+  competency: PublicId
+  scale_value: PublicId | null
+  label: string | null
+}
+
+/** `scale_value: null` borra; lo que no viaja no se toca. */
+export interface CompetencyResultWrite {
+  enrollment: PublicId
+  competency: PublicId
+  scale_value: PublicId | null
+}
+
+export interface SavedCompetencyResults {
+  results: (CompetencyResultCell & { enrollment: PublicId })[]
+}
+
 export interface TemplateImportResult {
   added: number
   unchanged: number

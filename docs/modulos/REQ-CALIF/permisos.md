@@ -122,6 +122,8 @@ Desde `1.16-d2` (`OPEN-CALIF-52` = A), las rutas de la SPA `calif-grading` y `ca
 
 Desde `1.16-e1`, sin siembra ni permisos nuevos: la ruta de la SPA `calif-competency-catalog` exige `configuracion_evaluacion.leer`, y cada acción de la pantalla el permiso de su *endpoint*.
 
+Desde `1.16-e2`, sin siembra ni permisos nuevos: la ruta `calif-competency-results` exige `evaluacion.leer` (así `tutor_legal`, que tiene `evaluacion_competencias.leer`, no entra); los datos se piden solo con `evaluacion_competencias.leer`, y se edita con `.actualizar` cuando el `GET` devuelve `writable`, la evaluación está abierta y el curso admite escritura.
+
 ## 5. Datos de categoría especial
 
 **Ninguno declarado.** Las calificaciones son datos personales de menores, no categoría especial del art. 9 RGPD (afirmación de trabajo, **pendiente de validación jurídica**). Aun así se aplica auditoría de lectura por consulta (`RN-CALIF-08`), por ser menores. Dos puntos que sí rozan la categoría especial y quedan fuera: la escala adaptada (`REQ-NEAE-003`, fase 2, con permiso propio fuera de todo rol por defecto) y el comentario libre del docente, donde nada impide técnicamente escribir un dato de salud (`OPEN-CALIF-27`).

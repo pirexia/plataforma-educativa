@@ -56,6 +56,10 @@ La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (
 
 Con el módulo de calificaciones contratado, en **Evaluaciones** (`/evaluacion/grupos`) ves el estado y la publicación de las evaluaciones de los grupos que te corresponden, y el registro de cada una. **Configuración de evaluación** la consultas sin poder cambiarla, incluido el catálogo de **Competencias** de cada etapa (**Abrir**), con sus descriptores. Si eres tutor o tutora de un grupo, puedes **cerrar** su evaluación (si faltan calificaciones o valoraciones de competencias, se te pide una segunda confirmación con los números) y **reabrirla** indicando un motivo; si estaba publicada, se retira la publicación. 
 
+### Valorar competencias
+
+Si la etapa tiene un catálogo de competencias con escala, verás **Competencias** junto a la evaluación (en el listado y en la rejilla de notas). Las pone el tutor o la tutora del grupo mientras la evaluación está abierta; en un grupo que no tutorizas solo puedes consultarlas, si tienes permiso. Elige el valor de cada casilla y pulsa **Guardar**: nada se guarda solo. **Poner un valor a quien falta** rellena las casillas vacías de una competencia sin tocar las ya valoradas, y tampoco guarda hasta que pulses **Guardar**. En el móvil se ve una competencia cada vez (selector **Competencia**). Si otra persona cierra la evaluación mientras editas, pasa a solo lectura y lo que no se guardó sigue a la vista.
+
 ### Poner calificaciones
 
 En **Evaluaciones**, pulsa el nombre de la evaluación de tu grupo. Si impartes varias asignaturas en él, elígela en **Asignatura**.
