@@ -71,6 +71,11 @@ final class JsonCompetencyTemplateSource implements CompetencyTemplateSource
             }
         }
 
+        // La SPA la pinta como enlace y Vue no filtra esquemas (issue #1071).
+        if (is_string($data['url'] ?? null) && ! str_starts_with($data['url'], 'https://')) {
+            $problems[] = 'url no es https';
+        }
+
         $version = $data['version'] ?? null;
         $stage = is_string($data['stage'] ?? null) ? $data['stage'] : '';
 

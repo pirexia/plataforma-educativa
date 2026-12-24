@@ -484,11 +484,13 @@ final class GradeService
             $errors->add($field, $code, $code);
         };
 
+        $unknownReported = 0;
+
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
 
             // Issue #978: omitir `value`, `scale_value` y `comment` borra la nota; una clave mal escrita no puede pasar por omisión.
-            foreach (array_diff(array_keys($item), ['enrollment', 'value', 'scale_value', 'comment']) as $unknown) {
+            foreach (CalifErrors::unknownKeys($item, ['enrollment', 'value', 'scale_value', 'comment'], $unknownReported) as $unknown) {
                 $add("grades.{$n}.{$unknown}", 'calif.validation.unknown_field');
             }
 

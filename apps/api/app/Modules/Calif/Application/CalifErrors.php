@@ -10,6 +10,36 @@ use App\Support\Api\ApiException;
  */
 final class CalifErrors
 {
+    /** Tope de errores `unknown_field` por petición y longitud de la clave ecoada: es entrada arbitraria (issue #1047). */
+    public const MAX_UNKNOWN_FIELD_ERRORS = 5;
+
+    private const MAX_ECHOED_KEY_LENGTH = 40;
+
+    /**
+     * Claves de `$item` que no están en `$known`, acotadas en número (acumulado en `$reported`) y en longitud.
+     *
+     * @param  array<array-key, mixed>  $item
+     * @param  list<string>  $known
+     * @return list<string>
+     */
+    public static function unknownKeys(array $item, array $known, int &$reported): array
+    {
+        $echoed = [];
+
+        foreach (array_keys($item) as $key) {
+            if ($reported >= self::MAX_UNKNOWN_FIELD_ERRORS) {
+                break;
+            }
+
+            if (! in_array((string) $key, $known, true)) {
+                $echoed[] = mb_substr((string) $key, 0, self::MAX_ECHOED_KEY_LENGTH);
+                $reported++;
+            }
+        }
+
+        return $echoed;
+    }
+
     /**
      * `422` con un único código en `$field`.
      *

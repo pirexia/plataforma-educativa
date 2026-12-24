@@ -424,11 +424,13 @@ final class ComponentService
             $errors->add($field, $code, $code);
         };
 
+        $unknownReported = 0;
+
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
 
             // Como `PUT grades` (issue #978): una clave mal escrita no puede pasar por omisión.
-            foreach (array_diff(array_keys($item), ['public_id', 'name', 'weight']) as $unknown) {
+            foreach (CalifErrors::unknownKeys($item, ['public_id', 'name', 'weight'], $unknownReported) as $unknown) {
                 $add("components.{$n}.{$unknown}", 'calif.validation.unknown_field');
             }
 
@@ -495,11 +497,13 @@ final class ComponentService
             $errors->add($field, $code, $code);
         };
 
+        $unknownReported = 0;
+
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
 
             // Issue #978: omitir `value` borra la nota; una clave mal escrita no puede pasar por omisión.
-            foreach (array_diff(array_keys($item), ['component', 'enrollment', 'value']) as $unknown) {
+            foreach (CalifErrors::unknownKeys($item, ['component', 'enrollment', 'value'], $unknownReported) as $unknown) {
                 $add("grades.{$n}.{$unknown}", 'calif.validation.unknown_field');
             }
 

@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\RosterEntry;
 use App\Modules\Asistencia\Application\AttendanceRollService;
-use App\Modules\Asistencia\Application\AttendanceScopeService;
 use App\Modules\Asistencia\Application\AttendanceSettingsService;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\PermissionResolver;
@@ -74,10 +73,6 @@ final class AsistenciaBlock implements DatedSeedBlock
 
     public function generate(BlockContext $context, int $batch, Randomizer $random): array
     {
-        // En modo síncrono los tres centros comparten proceso, y este servicio memoriza los cursos con pases sin distinguir
-        // centro (el trabajador de cola ya lo olvida entre trabajos).
-        app()->forgetInstance(AttendanceScopeService::class);
-
         if ($batch === 0) {
             app(AttendanceSettingsService::class)->put(self::THRESHOLD);
 

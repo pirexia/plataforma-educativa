@@ -110,6 +110,12 @@ test('RN-CALIF-72 RN-CALIF-74: competencias y descriptores se crean, editan y bo
     $put([['code' => 'K', 'description_translations' => $text('k'), 'template_key' => 'x']])->assertStatus(422);
     expect(Scales::errorCode($put(array_map(fn (int $i): array => ['code' => "D{$i}", 'description_translations' => $text('d')], range(1, 31)))->assertStatus(422), 'descriptors'))->toBe('calif.validation.too_many_items');
 
+    // Issue #1047: el tope va antes que las reglas de cada elemento, y las claves desconocidas se acotan.
+    expect($put(array_fill(0, 31, ['nada' => 1]))->assertStatus(422)->json('errors'))->toHaveKeys(['descriptors'])->toHaveCount(1);
+    $noise = array_fill_keys(array_map(fn (int $i): string => str_repeat('k', 100).$i, range(1, 50)), 1);
+    $errors = $put([['code' => 'N', 'description_translations' => $text('n')] + $noise])->assertStatus(422)->json('errors');
+    expect($errors)->toHaveCount(1)->toHaveKey('descriptors.0.'.str_repeat('k', 40));
+
     $put([['public_id' => $saved[1]['public_id'], 'code' => 'A', 'description_translations' => $text('b')]])->assertOk()->assertJsonCount(1, 'descriptors');
     Calif::send($s, 'DELETE', "/competencies/{$first}")->assertNoContent();
 

@@ -61,11 +61,12 @@ export class RealSession {
         data: { email, password },
       })
 
-      if (response.status() === 429 && attempt < 2) {
+      if (response.status() === 429 && attempt < 4) {
         const wait = Number(response.headers()['retry-after'] ?? '60')
 
+        // En el borde de la ventana el servidor puede pedir 0 s y seguir limitando: nunca menos de 2 s (issue #1076).
         await new Promise((resolve) =>
-          setTimeout(resolve, (Number.isFinite(wait) ? wait : 60) * 1000 + 500),
+          setTimeout(resolve, (Number.isFinite(wait) ? Math.max(wait, 1) : 60) * 1000 + 1000),
         )
 
         continue

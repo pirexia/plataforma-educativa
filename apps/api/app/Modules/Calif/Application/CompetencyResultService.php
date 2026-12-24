@@ -386,11 +386,13 @@ final class CompetencyResultService
             $errors->add($field, $code, $code);
         };
 
+        $unknownReported = 0;
+
         foreach ($items as $n => $item) {
             $item = is_array($item) ? $item : [];
 
             // Issue #978: una clave mal escrita no puede pasar por omisión (y menos aquí, donde `null` borra).
-            foreach (array_diff(array_keys($item), ['enrollment', 'competency', 'scale_value']) as $unknown) {
+            foreach (CalifErrors::unknownKeys($item, ['enrollment', 'competency', 'scale_value'], $unknownReported) as $unknown) {
                 $add("results.{$n}.{$unknown}", 'calif.validation.unknown_field');
             }
 
