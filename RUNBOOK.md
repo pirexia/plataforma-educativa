@@ -138,11 +138,11 @@ podman stop plataforma-pg17-reversion
 
 **Producción (Quadlet)**: hoy no aplica (sin producción ni datos reales, `§4`); la primera instalación nacerá en 18 con `postgres-cluster` vacío. Para un host con un clúster 17 con datos, **condición previa**: ensayar entero, reversión incluida, en `compose.prodlike.yaml` con datos sintéticos (`ADR-030`) y anotar el resultado en `SYSADMIN.md`.
 
-1. Ventana de mantenimiento: `systemctl stop api@1.service web.service traefik.service worker.service worker-long.service`.
+1. Ventana de mantenimiento: `systemctl stop api@1.service web.service traefik.service worker.service worker-long.service scheduler.service`.
 2. Inventario y volcados con el cliente de 18, como en los pasos 0 y 2 de arriba. El volcado contiene datos personales reales: se trata como copia de seguridad (cifrado, fuera del host de aplicación cuando `REQ-BKP`/`OPEN-10` lo permitan, borrado al cerrar la ventana de reversión) y nunca se lleva a desarrollo (`ADR-030`).
 3. `systemctl stop postgres.service`; `./infra/install.sh <tag con 18>`; `systemctl daemon-reload`; `systemctl start postgres.service` (inicialización sobre `postgres-cluster` con los *scripts* de `/opt/plataforma/postgres-init`).
 4. `dropdb` + `pg_restore --create --exit-on-error` + inventario + `diff` + comprobaciones, como en los pasos 5 y 6.
-5. Decidir continuar o volver **antes** de reabrir el tráfico. Continuar: `systemctl start api@1.service web.service traefik.service worker.service worker-long.service` y prueba de humo. Volver: `systemctl stop postgres.service`, `./infra/install.sh <tag anterior>`, `systemctl daemon-reload`, `systemctl start postgres.service` (17 sobre el volumen antiguo, intacto), `systemctl start api@1.service web.service traefik.service worker.service worker-long.service`. **Después de reabrir el tráfico**, volver a 17 pierde lo escrito en 18.
+5. Decidir continuar o volver **antes** de reabrir el tráfico. Continuar: `systemctl start api@1.service web.service traefik.service worker.service worker-long.service scheduler.service` y prueba de humo. Volver: `systemctl stop postgres.service`, `./infra/install.sh <tag anterior>`, `systemctl daemon-reload`, `systemctl start postgres.service` (17 sobre el volumen antiguo, intacto), `systemctl start api@1.service web.service traefik.service worker.service worker-long.service scheduler.service`. **Después de reabrir el tráfico**, volver a 17 pierde lo escrito en 18.
 
 ---
 
@@ -257,7 +257,7 @@ No hay salida por la aplicación: es intervención directa sobre la base de dato
 ./infra/install.sh <tag> --user       # WSL2, systemd de usuario
 ```
 
-`<tag>` es siempre una versión exacta (`X.Y.Z` en producción, `sha-<7>` en *staging*; la etiqueta móvil `develop` deja de usarse para desplegar en *staging*, `ADR-080 §4.5`) — nunca `latest` (`ADR-037 §5.2`). El script sustituye el *tag* en las unidades y recarga systemd; no arranca nada por sí solo. Después: `systemctl --user daemon-reload`; `systemctl --user restart plataforma-migrate.service` y comprobar `systemctl --user show plataforma-migrate.service -p Result --value` = `success` antes de reiniciar API y *workers*; el resto de unidades generadas, con `start` (no `enable --now`, #695); al redesplegar, las que ya corren se reinician con `restart`, **incluida `backoffice.service`** (la SPA del backoffice, `1.6f-a`). Es `restart` y no `start` porque `plataforma-migrate` es `oneshot` con `RemainAfterExit`: ya activa, `start` no ejecuta el contenedor y las migraciones del tag nuevo no correrían (#698). En sistema, sin `--user`.
+`<tag>` es siempre una versión exacta (`X.Y.Z` en producción, `sha-<7>` en *staging*; la etiqueta móvil `develop` deja de usarse para desplegar en *staging*, `ADR-080 §4.5`) — nunca `latest` (`ADR-037 §5.2`). El script sustituye el *tag* en las unidades y recarga systemd; no arranca nada por sí solo. Después: `systemctl --user daemon-reload`; `systemctl --user restart plataforma-migrate.service` y comprobar `systemctl --user show plataforma-migrate.service -p Result --value` = `success` antes de reiniciar API, *workers* y `scheduler.service`; el resto de unidades generadas, con `start` (no `enable --now`, #695); al redesplegar, las que ya corren se reinician con `restart`, **incluida `backoffice.service`** (la SPA del backoffice, `1.6f-a`). Es `restart` y no `start` porque `plataforma-migrate` es `oneshot` con `RemainAfterExit`: ya activa, `start` no ejecuta el contenedor y las migraciones del tag nuevo no correrían (#698). En sistema, sin `--user`.
 
 **Escrito, no ejecutado de extremo a extremo en este host** (`SYSADMIN.md §6.2`): `install.sh --user` requiere escribir en `~/.config/containers/systemd/`, bloqueado por el propietario incorrecto del directorio. La lógica que sí se ha ejercido — sustitución de `__TAG__`, generación de unidades systemd válidas a partir de estos ficheros — está verificada por separado (`SYSADMIN.md §6.1`); lo que falta es la instalación automática en este directorio concreto, no el contenido de las unidades.
 
@@ -276,7 +276,7 @@ Mismo mecanismo que el despliegue: bajar el *tag* a la versión anterior y reini
 ```bash
 ./infra/install.sh <tag-anterior> --user
 systemctl --user daemon-reload
-systemctl --user restart api@1.service web.service backoffice.service traefik.service worker.service worker-long.service
+systemctl --user restart api@1.service web.service backoffice.service traefik.service worker.service worker-long.service scheduler.service
 ```
 
 `backoffice.service` es la SPA del backoffice (`1.6f-a`): sin reiniciarla sigue sirviendo la imagen anterior.
@@ -288,7 +288,7 @@ systemctl --user stop backoffice.service
 ./infra/install.sh <tag-anterior> --user
 rm ~/.config/containers/systemd/backoffice.container   # modo sistema: /etc/containers/systemd/backoffice.container
 systemctl --user daemon-reload
-systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service
+systemctl --user restart api@1.service web.service traefik.service worker.service worker-long.service scheduler.service
 ```
 
 **Servicio de PDF (`pdf`, paso `P`)**: al volver atrás, `systemctl --user restart pdf.service` junto con el resto. **Si la etiqueta anterior no tiene imagen `plataforma-pdf`**, `pdf.service` no arranca y `install.sh` no borra unidades: `systemctl --user stop pdf.service`, retirar `pdf.container` (`~/.config/containers/systemd/`, o `/etc/containers/systemd/` en modo sistema) tras `install.sh` y antes del `daemon-reload`. La red `plataforma-pdf` **se queda**. Sin migraciones que deshacer. **No ensayado.**
@@ -301,14 +301,14 @@ systemctl --user restart api@1.service web.service traefik.service worker.servic
 
 **Períodos lectivos y validación del cambio de fechas (`1.11d-a`, `acad` + `curso`)**: la reversión es **conjunta** (un solo cambio de imagen) y también es «imagen anterior, migraciones sin revertir» (`REQ-ACAD/operacion.md §11.6`, `REQ-CURSO/operacion.md §9.2`):
 
-1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service backoffice.service traefik.service worker.service worker-long.service`, como en el resto de pasos.
+1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service backoffice.service traefik.service worker.service worker-long.service scheduler.service`, como en el resto de pasos.
 2. **No se ejecuta `migrate:rollback`**: la tabla `academic_periods` es aditiva y la versión anterior no la usa; su `down()` (`DROP TABLE`) borraría períodos configurados por los centros.
 3. Efectos de volver atrás: el `PATCH` de fechas de un curso deja de validar los períodos (los cambios hechos así pueden dejar períodos fuera de las fechas del curso, hay que revisarlos al volver a la versión nueva), `acad` deja de exigir `configuracion_academica` y `sync-registry` de la versión anterior marca sus cuatro códigos con `retired_at` (concesiones inertes); `acad:grant-structure-permissions` vuelve a sembrar solo los cuatro de `estructura_academica`. Una etapa con períodos podría borrarse (lógicamente) sin la regla `RN-ACAD-61`: sin daño de integridad, los períodos quedan huérfanos y la versión nueva los lee igualmente (la relación con la etapa usa `withTrashed()`).
 4. Al **volver a la versión nueva**: ejecutar `php artisan migrate --database=pgsql_owner --force` (las migraciones de este proyecto se aplican con la conexión propietaria; sin ella `TenantMigration` aborta con «debe ejecutarse dentro de una transacción de pgsql_owner» sin crear la tabla: repetir con `--database=pgsql_owner`; si una versión anterior a #914 la dejó a medias y está vacía, `DROP TABLE academic_periods` y repetir) y `php artisan acad:grant-structure-permissions` para recuperar las ocho concesiones.
 
 **Horarios y asignación docente (`1.12-a`, `acad`)**: también «imagen anterior, migraciones sin revertir» (`REQ-ACAD/operacion.md §12.5`).
 
-1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service backoffice.service traefik.service worker.service worker-long.service`.
+1. `./infra/install.sh <tag-anterior> --user` y reiniciar `api@1.service web.service backoffice.service traefik.service worker.service worker-long.service scheduler.service`.
 2. **No se ejecuta `migrate:rollback`**: las siete tablas nuevas (`facilities`, `timetables`, `teaching_assignments`, `group_tutors`, `timetable_frames`, `time_slots`, `timetable_sessions`) y los dos únicos de `group_subjects` y `subgroups` son aditivos; la versión anterior no los usa y su `down()` borraría el horario de los centros.
 3. Efectos de volver atrás: `sync-registry` de la versión anterior marca los permisos de `asignacion_docente`, `espacios` y `horarios` con `retired_at` (concesiones inertes); `RN-ACAD-96` deja de aplicarse, así que se podría borrar (lógicamente) un grupo, un subgrupo, una asignatura o una etapa con tutores, asignaciones o marcos vivos: huérfanos lógicos sin daño de integridad (FK `NO ACTION`, borrado lógico), que la versión nueva lee igualmente (las relaciones usan `withTrashed()`).
 4. Al **volver a la versión nueva**: `php artisan migrate --database=pgsql_owner --force`, `php artisan platform:sync-registry` y `php artisan acad:grant-structure-permissions` para recuperar las concesiones.
@@ -352,6 +352,7 @@ Es una operación de segundos porque cada versión es una imagen inmutable en GH
 ### 3b.4 Notas operativas de las unidades Quadlet
 
 - **`worker-long.container`** (`1.12b`): una sola instancia del *worker* de la cola `long` (`queue:work database_long`, copia y reversión del rollover), mismo entorno y endurecimiento que `worker.container`; `StopTimeout=620` deja acabar la copia en curso. Al cambiar de versión se cambia su *tag* junto con el de `worker` y `api@N`. Antes de **revertir** la entrega de `1.12b`, esperar a que no haya copias ni reversiones en vuelo (`pendiente`, `en_curso`, `revirtiendo`): un *worker* de la versión anterior no conoce sus trabajos y los mandaría a `failed_jobs` (`REQ-CURSO/operacion.md §9.3`).
+- **`scheduler.container`** (#453): `php artisan schedule:work`, una sola instancia, mismo entorno que `worker.container`; sin puerto ni *healthcheck*. Al cambiar de versión se cambia su *tag* junto con el de `worker` y `api@N`.
 - **`worker.container`** (issue #128): una sola instancia del *worker* de colas, misma imagen que la API, con su propio fichero de entorno `plataforma-worker.env` (plantilla `infra/quadlet/plataforma-worker.env.example`) y `NoNewPrivileges`/`DropCapability=ALL`. `systemctl --user restart worker.service` para reiniciarlo; al pararlo espera hasta 130 s a que acabe el trabajo en curso (`StopTimeout`). Al cambiar de versión (despliegue o reversión) se cambia el *tag* de `worker` junto con el de `api@N`. Diagnóstico: §2.8.
 - **Nunca `systemctl stop plataforma.network`** salvo desmantelamiento completo: es la misma regla que `podman compose down` en desarrollo (`ADR-028 §2`), aplicada a la unidad de red de Quadlet.
 - La segunda réplica de la API (`api@2`) existe como plantilla ya escrita pero **no se activa** hasta que haya tráfico real (`ADR-037 §6.4`): `systemctl --user start api@2.service` cuando corresponda (`enable` falla con unidades generadas, #695), sin cambios de fichero.
@@ -389,7 +390,7 @@ Síntoma: `php artisan migrate` falla en `2026_10_02_100200_normalize_people_doc
 
 ### 3b.7 Barrido de fotografías de recogida huérfanas (`REQ-FAM-UNIT-005`, `1.14b-a`)
 
-La lanza a diario el servicio `scheduler` (`schedule:work`, una sola instancia; `systemctl status scheduler.service`, o `podman compose --profile worker up -d scheduler` en desarrollo). Para lanzarlo a mano, desde el contenedor `api`:
+La tarea `fam_unit:purge-orphan-photos` la lanza a diario el servicio `scheduler` (`schedule:work`, una sola instancia; `systemctl status scheduler.service` (con `--user` en ese modo), o `podman compose --profile worker up -d scheduler` en desarrollo). Para lanzarlo a mano, desde el contenedor `api`:
 
 ```bash
 podman exec plataforma-api php artisan fam_unit:purge-orphan-photos
@@ -405,7 +406,7 @@ Despacha un trabajo por centro activo a la cola `default` (necesita el *worker*,
 
 ### 3b.9 Staging en el VPS: qué está probado y reversión (`ADR-080`, `0.10e-c`; estado a 2026-11-16)
 
-**Tras reiniciar el host** (#707): con `linger`, la pila arranca sola, `api@1` incluida (`DefaultInstance=1` en `api@.container`). Comprobar con `podman ps` (8 contenedores con Mailpit, 7 sin él) y `systemctl --user is-active api@1`. Antes de este cambio `api@1` no arrancaba tras un reinicio (la web servía y `/api/…` caía a la SPA con 200). **No verificado tras el despliegue**: pendiente de desplegar y de repetir `CS-04`.
+**Tras reiniciar el host** (#707): con `linger`, la pila arranca sola, `api@1` incluida (`DefaultInstance=1` en `api@.container`). Comprobar con `podman ps` (9 contenedores con Mailpit, 8 sin él) y `systemctl --user is-active api@1`. Antes de este cambio `api@1` no arrancaba tras un reinicio (la web servía y `/api/…` caía a la SPA con 200). **No verificado tras el despliegue**: pendiente de desplegar y de repetir `CS-04`.
 
 Staging se instala sin privilegios con `./infra/install.sh <tag> --user` (`SYSADMIN.md §4c`). **Probado a mano el 2026-11-16** (no con una prueba automatizada), con la imagen `sha-a1f27d2`: los siete contenedores en `healthy`; las 130 migraciones con `--database=pgsql_owner`; el almacenamiento S3 real del proveedor (bucket de staging); la lista blanca del *backoffice* (200 con una IP permitida, 403 con otra); `CS-01` verificado por el usuario desde su terminal (el *push* forzado y el borrado de `staging` se rechazan con `GH013`). El corte medido del conjunto API + web + Traefik al redesplegar fue de unos 26 s. Los certificados son de **pruebas** (ACME de staging de la autoridad), por lo que un navegador los marcará como no fiables.
 
@@ -416,7 +417,7 @@ Staging se instala sin privilegios con `./infra/install.sh <tag> --user` (`SYSAD
 ```bash
 ./infra/install.sh <tag-anterior> --user
 systemctl --user daemon-reload
-systemctl --user restart api@1.service web.service backoffice.service traefik.service worker.service worker-long.service   # la reversión NO migra: las migraciones no se revierten
+systemctl --user restart api@1.service web.service backoffice.service traefik.service worker.service worker-long.service scheduler.service   # la reversión NO migra: las migraciones no se revierten
 ```
 
 Sin `migrate:rollback` (las migraciones son aditivas, `CLAUDE.md §9`).

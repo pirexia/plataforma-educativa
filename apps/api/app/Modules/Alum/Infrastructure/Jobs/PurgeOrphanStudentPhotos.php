@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use LogicException;
 
 /**
@@ -36,6 +37,9 @@ class PurgeOrphanStudentPhotos implements ShouldQueue
             throw new LogicException('El contexto de centro del trabajo no coincide con el centro que debía barrer.');
         }
 
-        $photos->purgeOrphanObjects(max(1, (int) config('alum.photo.orphan_grace_days', 7)));
+        $deleted = $photos->purgeOrphanObjects(max(1, (int) config('alum.photo.orphan_grace_days', 7)));
+
+        // Solo el recuento: las claves de objeto no van al registro.
+        Log::info('alum.photo.orphans_purged', ['tenant_id' => $this->tenantId, 'deleted' => $deleted]);
     }
 }

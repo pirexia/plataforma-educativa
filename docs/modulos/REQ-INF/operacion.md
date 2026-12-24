@@ -26,7 +26,7 @@ Sin ficheros, sin S3 y sin correo en `1.18-a` a `-e2`.
 |----------|----------|----------------|
 | PostgreSQL | Todo | Caída del módulo, como el resto |
 | *Worker* de colas (`worker`, conexión `database`) | Tarea diaria de ratio (§4) | La tarea se retrasa; nada de la API depende de ella (el estado de ratio se calcula en directo) |
-| Planificador de Laravel (`schedule:run`) | Lanzar la tarea diaria | Servicio `scheduler` (#453): ver §4 |
+| Planificador de Laravel (`schedule:work`) | Lanzar la tarea diaria | Servicio `scheduler` (#453): ver §4 |
 | Interfaces de otros módulos (`curso`, `acad`, `alum`, `fam_unit`, `Core`) | Ámbitos, matrículas, nombres, escalas | Están en el mismo proceso: no hay degradación posible, fallan con la petición (fallo en cerrado) |
 
 No hay llamadas a servicios externos al despliegue: ni cortacircuitos ni tiempos de espera propios (`RARQ-ARC-005` no aplica hasta `1.18-f`/`-g`/`-j`).
@@ -60,7 +60,7 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
 | Comando `inf:record-daily-ratios` [nombre DERIVADA] | — | Recorre los centros activos **con `inf` contratado** y encola un *job* por centro con la fecha de hoy en su zona. Programado en `routes/console.php` una vez al día a las **03:00 UTC** (madrugada en la península y en Canarias) [DERIVADA]. Solo anota el día de hoy: un día perdido no se recupera (`OPEN-INF-33`). Si un centro falla, se anota y sigue con los demás (el comando termina en error) |
 | *Job* `RecordDailyRatios` (por centro) | `default` (conexión `database`) | Con contexto de tenant (`ADR-033`, skill `aislamiento-tenant`); `tries = 3`; idempotente por el único `(tenant_id, group_id, record_date)` (`RN-INF-09`, `CA-INF-012`): un reintento o una segunda ejecución no duplican (el conflicto se absorbe fila a fila, sin `UPDATE` y sin saltarse la auditoría: la tabla es de solo anexar; `funcional.md §13.2.2`, punto 7). Cuenta matrículas por la interfaz de `alum`. `default` y no `long`: decenas de grupos por centro |
 
-La lanza el servicio `scheduler` (#453; en un servidor, tras arrancar `scheduler.service`, sin probar todavía). Además se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy). La opción C (temporizador de systemd que ejecute el comando en el contenedor) es compatible con «el host solo ejecuta contenedores» (`CLAUDE.md §9`), pero adelanta una decisión de #453 y no se toma aquí.
+La lanza el servicio `scheduler` (#453; en un servidor, tras arrancar `scheduler.service`, sin probar todavía). Además se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy).
 
 Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de parte o informe) esperan a `1.18-j` y al motor de `ADR-079`.
 
