@@ -120,7 +120,7 @@ final class StudentPhotoService
             try {
                 $this->objects->delete($key);
             } catch (Throwable) {
-                // No enmascarar la excepción original; el objeto huérfano queda a la espera del barrido (#606, aún sin implementar).
+                // No enmascarar la excepción original; el objeto huérfano queda a la espera del barrido (`purgeOrphanObjects()`).
             }
 
             throw $e;
@@ -172,8 +172,29 @@ final class StudentPhotoService
         $key = (string) $photo->object_key;
         $photo->forceDelete();
 
-        // El objeto huérfano queda a la espera del barrido (#606, aún sin implementar); la baja del alumno no depende del almacenamiento.
+        // El objeto huérfano queda a la espera del barrido (`purgeOrphanObjects()`); la baja del alumno no depende del almacenamiento.
         $this->deleteObjectAfterCommit($key);
+    }
+
+    /**
+     * Borra los objetos del centro en curso sin fotografía viva y con más de `$graceDays` días (#606). Devuelve cuántos.
+     */
+    public function purgeOrphanObjects(int $graceDays): int
+    {
+        // Primero el listado y después las filas vivas: una subida confirmada entre ambas lecturas no se toma por huérfana.
+        $keys = $this->objects->keysIn(self::AREA);
+        $live = array_flip(StudentPhoto::query()->pluck('object_key')->all());
+        $cutoff = now()->subDays($graceDays)->getTimestamp();
+        $deleted = 0;
+
+        foreach ($keys as $key) {
+            if (! isset($live[$key]) && $this->objects->lastModified($key) < $cutoff) {
+                $this->objects->delete($key);
+                $deleted++;
+            }
+        }
+
+        return $deleted;
     }
 
     /**

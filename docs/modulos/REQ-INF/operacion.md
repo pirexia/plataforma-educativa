@@ -26,7 +26,7 @@ Sin ficheros, sin S3 y sin correo en `1.18-a` a `-e2`.
 |----------|----------|----------------|
 | PostgreSQL | Todo | Caída del módulo, como el resto |
 | *Worker* de colas (`worker`, conexión `database`) | Tarea diaria de ratio (§4) | La tarea se retrasa; nada de la API depende de ella (el estado de ratio se calcula en directo) |
-| Planificador de Laravel (`schedule:run`) | Lanzar la tarea diaria | **No desplegado** (#453): ver §4 y `OPEN-INF-26` |
+| Planificador de Laravel (`schedule:run`) | Lanzar la tarea diaria | Servicio `scheduler` (#453): ver §4 |
 | Interfaces de otros módulos (`curso`, `acad`, `alum`, `fam_unit`, `Core`) | Ámbitos, matrículas, nombres, escalas | Están en el mismo proceso: no hay degradación posible, fallan con la petición (fallo en cerrado) |
 
 No hay llamadas a servicios externos al despliegue: ni cortacircuitos ni tiempos de espera propios (`RARQ-ARC-005` no aplica hasta `1.18-f`/`-g`/`-j`).
@@ -60,7 +60,7 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
 | Comando `inf:record-daily-ratios` [nombre DERIVADA] | — | Recorre los centros activos **con `inf` contratado** y encola un *job* por centro con la fecha de hoy en su zona. Programado en `routes/console.php` una vez al día a las **03:00 UTC** (madrugada en la península y en Canarias) [DERIVADA]. Solo anota el día de hoy: un día perdido no se recupera (`OPEN-INF-33`). Si un centro falla, se anota y sigue con los demás (el comando termina en error) |
 | *Job* `RecordDailyRatios` (por centro) | `default` (conexión `database`) | Con contexto de tenant (`ADR-033`, skill `aislamiento-tenant`); `tries = 3`; idempotente por el único `(tenant_id, group_id, record_date)` (`RN-INF-09`, `CA-INF-012`): un reintento o una segunda ejecución no duplican (el conflicto se absorbe fila a fila, sin `UPDATE` y sin saltarse la auditoría: la tabla es de solo anexar; `funcional.md §13.2.2`, punto 7). Cuenta matrículas por la interfaz de `alum`. `default` y no `long`: decenas de grupos por centro |
 
-**Planificador no desplegado** (#453): hasta que exista, la tarea no corre sola en ningún servidor (`OPEN-INF-26`, recomendación A). Mientras tanto se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy). La opción C (temporizador de systemd que ejecute el comando en el contenedor) es compatible con «el host solo ejecuta contenedores» (`CLAUDE.md §9`), pero adelanta una decisión de #453 y no se toma aquí.
+La lanza el servicio `scheduler` (#453; en un servidor, tras arrancar `scheduler.service`, sin probar todavía). Además se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy). La opción C (temporizador de systemd que ejecute el comando en el contenedor) es compatible con «el host solo ejecuta contenedores» (`CLAUDE.md §9`), pero adelanta una decisión de #453 y no se toma aquí.
 
 Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de parte o informe) esperan a `1.18-j` y al motor de `ADR-079`.
 
@@ -82,7 +82,7 @@ Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de 
 | `500` en una lectura de parte con la base de datos sana | Falla la escritura de la fila `read` (`RN-INF-30`): por diseño no sale ningún dato | Revisar `audit_logs` (permisos, particiones) |
 | `409 acad.conflict.has_dependents` al borrar un grupo, etapa o período | Datos de `inf` lo usan (`CA-INF-015`, `-054`) | Esperado |
 | `422 scale_not_configured` al crear un informe | El ciclo no tiene escala elegida para el curso | `PATCH /infant-cycle-levels/{id}` con `development_scale` |
-| Faltan días en `infant_ratio_records` | Planificador no desplegado (#453) o *worker* parado | Lanzar `inf:record-daily-ratios` cuanto antes; los días perdidos quedan como hueco (`OPEN-INF-33`) |
+| Faltan días en `infant_ratio_records` | `scheduler` parado (#453) o *worker* parado | Lanzar `inf:record-daily-ratios` cuanto antes; los días perdidos quedan como hueco (`OPEN-INF-33`) |
 | `platform:sync-registry` aborta al desplegar `inf` | `depends_on` con un código inexistente | `OPEN-INF-02`; comprobar que `alum` y `fam_unit` están desplegados |
 
 ## 7. Impacto en copias de seguridad y restauración
