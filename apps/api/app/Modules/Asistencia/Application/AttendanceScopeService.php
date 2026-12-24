@@ -12,6 +12,7 @@ use App\Modules\Curso\Domain\AcademicYearContext;
 use App\Modules\FamUnit\Domain\FamilyMembership;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\Scope;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -30,18 +31,19 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class AttendanceScopeService
 {
-    /** @var array<int, list<int>> */
+    /** @var array<string, list<int>> */
     private array $groupIdsMemo = [];
 
-    /** @var array<int, list<array{group_id: int, subject_id: int}>> */
+    /** @var array<string, list<array{group_id: int, subject_id: int}>> */
     private array $classPairsMemo = [];
 
-    /** @var list<int>|null */
-    private ?array $yearIdsMemo = null;
+    /** @var array<int, list<int>> por centro: la instancia puede sobrevivir a un cambio con `runFor` (issue #1068) */
+    private array $yearIdsMemo = [];
 
     public function __construct(
         private readonly TeachingMembership $membership,
         private readonly FamilyMembership $family,
+        private readonly TenantContext $tenant,
         private readonly PersonDirectory $people,
         private readonly PersonEnrollmentDirectory $personEnrollments,
         private readonly AcademicYearContext $yearContext,
@@ -147,7 +149,7 @@ final class AttendanceScopeService
      */
     public function groupIdsOf(User $subject): array
     {
-        return $this->groupIdsMemo[(int) $subject->id] ??= $this->computeGroupIds((int) $subject->id);
+        return $this->groupIdsMemo[$this->tenant->tenantId().':'.(int) $subject->id] ??= $this->computeGroupIds((int) $subject->id);
     }
 
     /**
@@ -157,7 +159,7 @@ final class AttendanceScopeService
      */
     public function classPairsOf(User $subject): array
     {
-        return $this->classPairsMemo[(int) $subject->id] ??= $this->computeClassPairs((int) $subject->id);
+        return $this->classPairsMemo[$this->tenant->tenantId().':'.(int) $subject->id] ??= $this->computeClassPairs((int) $subject->id);
     }
 
     /**
@@ -236,7 +238,7 @@ final class AttendanceScopeService
      */
     public function yearIds(): array
     {
-        return $this->yearIdsMemo ??= array_values(array_unique(array_map('intval', array_merge(
+        return $this->yearIdsMemo[$this->tenant->tenantId()] ??= array_values(array_unique(array_map('intval', array_merge(
             AttendanceRoll::query()->distinct()->pluck('academic_year_id')->all(),
             AttendanceAlert::query()->distinct()->pluck('academic_year_id')->all(),
         ))));

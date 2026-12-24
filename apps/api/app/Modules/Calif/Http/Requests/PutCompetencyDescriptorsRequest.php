@@ -27,6 +27,9 @@ class PutCompetencyDescriptorsRequest extends CalifWriteRequest
      */
     public function rules(): array
     {
+        // El tope va antes que las reglas con comodines, que recorrerían la lista entera (issue #1047).
+        $this->items();
+
         return [
             'descriptors' => ['present', 'array', 'list'],
             'descriptors.*' => ['array'],
@@ -39,10 +42,10 @@ class PutCompetencyDescriptorsRequest extends CalifWriteRequest
     {
         $items = $this->body()['descriptors'] ?? [];
 
-        if (count($items) > CompetencyLimits::MAX_DESCRIPTORS) {
+        if (is_array($items) && count($items) > CompetencyLimits::MAX_DESCRIPTORS) {
             throw CalifErrors::invalid('descriptors', 'calif.validation.too_many_items', ['max' => CompetencyLimits::MAX_DESCRIPTORS]);
         }
 
-        return array_values($items);
+        return is_array($items) ? array_values($items) : [];
     }
 }

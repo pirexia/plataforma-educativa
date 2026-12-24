@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Asistencia\Application\AttendanceScopeService;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Asistencia\Infrastructure\AsistenciaClaseScopeResolver;
 use App\Modules\Asistencia\Infrastructure\AsistenciaGrupoScopeResolver;
@@ -8,6 +9,7 @@ use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\Scope;
 use App\Support\Authorization\ScopedQuery;
 use App\Support\Authorization\ScopeResolverRegistry;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AcadApiHelpers as Api;
@@ -177,4 +179,14 @@ test('CA-ACAD-175 INV-001: con dos centros equivalentes, ningún ámbito alcanza
 
     // El docente P de B no alcanza nada de A aunque comparta código de asignatura.
     expect(Att::visibleRolls($b, $b['users']['p']))->toBe(scopeIds($b, 'mat'));
+});
+
+test('INV-001 INV-002: la misma instancia no arrastra los cursos con pases de otro centro (issue #1068)', function (): void {
+    $a = scopeWorld('asist-memo-a');
+    $b = scopeWorld('asist-memo-b');
+    $service = app(AttendanceScopeService::class);
+    $years = fn (array $s): array => app(TenantContext::class)->runFor($s['tenant']->id, fn (): array => $service->yearIds());
+
+    expect($years($a))->toBe([(int) $a['year']->id])
+        ->and($years($b))->toBe([(int) $b['year']->id]);
 });

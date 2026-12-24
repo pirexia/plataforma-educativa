@@ -94,6 +94,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'resolve-platform-locale' => ResolvePlatformLocale::class,
         ]);
 
+        // Issue #1075: `SortedMiddleware` adelanta `StartSession` (con prioridad) a `ResolveTenant` en `api`; si el
+        // centro no existe o no está activo, guardar la sesión resolvía el usuario sin centro y respondía `500`.
+        $middleware->prependToPriorityList(
+            before: EncryptCookies::class,
+            prepend: ResolveTenant::class,
+        );
+
         // ADR-046 §4.5, RN-BO-48, RN-BO-06. `Illuminate\Routing\SortedMiddleware`
         // reordena la pila final según `$middlewarePriority`, no según el
         // orden declarado en `routes/api.php` — verificado en ejecución

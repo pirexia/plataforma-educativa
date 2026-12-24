@@ -164,7 +164,13 @@ export function registerShellTransversalTests(
 
         for (const locale of ['en', 'de', 'fr'] as const) {
           await page.getByRole('button', { name: MENU_TRIGGER[current] }).click()
+          // Navegar antes de que responda el guardado lo cancelaría (issue #1064).
+          const saved = page.waitForResponse(
+            (response) =>
+              response.request().method() === 'PATCH' && response.url().endsWith('/api/v1/me'),
+          )
           await page.getByRole('menuitemradio', { name: LOCALE_ITEM[locale], exact: true }).click()
+          expect((await saved).status()).toBe(200)
           await page.keyboard.press('Escape')
           current = locale
 

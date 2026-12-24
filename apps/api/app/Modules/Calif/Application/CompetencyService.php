@@ -215,9 +215,11 @@ final class CompetencyService
         $codes = [];
         $plan = [];
 
+        $unknownReported = 0;
+
         foreach ($items as $n => $item) {
             // Una clave mal escrita no puede pasar por omisión (issue #978); el origen de plantilla es inmutable.
-            foreach (array_diff(array_keys($item), ['public_id', 'code', 'description_translations']) as $unknown) {
+            foreach (CalifErrors::unknownKeys($item, ['public_id', 'code', 'description_translations'], $unknownReported) as $unknown) {
                 $errors->add("descriptors.{$n}.{$unknown}", 'calif.validation.unknown_field', 'calif.validation.unknown_field');
             }
 

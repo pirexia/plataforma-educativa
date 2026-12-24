@@ -5,7 +5,6 @@ namespace Tests\Support\Seed\Blocks;
 use App\Models\User;
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\RosterEntry;
-use App\Modules\Calif\Application\CalifScopeService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GradingScaleAssignmentService;
@@ -75,8 +74,6 @@ final class CalifBlock implements SeedBlock
 
     public function generate(BlockContext $context, int $batch, Randomizer $random): array
     {
-        // En modo síncrono los tres centros comparten proceso y este servicio memoriza grupos y cursos sin distinguir centro.
-        app()->forgetInstance(CalifScopeService::class);
         $admin = User::query()->where('email', $context->profile()->adminEmail())->firstOrFail();
 
         return FrozenClock::at($this->gradingDay($context), fn (): array => $batch === 0

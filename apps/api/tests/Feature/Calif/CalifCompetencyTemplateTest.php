@@ -206,6 +206,11 @@ test('CA-CALIF-108: cada fichero publicado está completo, verificado y en los c
         ->and(JsonCompetencyTemplateSource::problems(array_diff_key($good, ['verified_on' => 1]), 'eso.v1.json'))->toContain('falta verified_on')
         ->and(JsonCompetencyTemplateSource::problems($good, 'eso.v2.json'))->not->toBe([]);
 
+    // La SPA pinta la URL de la norma como enlace: solo `https` (issue #1071).
+    foreach (['javascript:alert(1)', 'http://www.boe.es/x', 'HTTPS://www.boe.es/x'] as $url) {
+        expect(JsonCompetencyTemplateSource::problems(['url' => $url] + $good, 'eso.v1.json'))->toContain('url no es https');
+    }
+
     $repeated = $good;
     $repeated['competencies'][1]['key'] = $repeated['competencies'][0]['key'];
     $repeated['competencies'][1]['code'] = $repeated['competencies'][0]['code'];

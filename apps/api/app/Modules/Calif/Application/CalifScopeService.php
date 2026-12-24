@@ -10,6 +10,7 @@ use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\FamUnit\Domain\FamilyMembership;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\Scope;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -25,18 +26,19 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class CalifScopeService
 {
-    /** @var array<int, list<int>> */
+    /** @var array<string, list<int>> */
     private array $groupIdsMemo = [];
 
-    /** @var array<int, list<array{group_id: int, subject_id: int}>> */
+    /** @var array<string, list<array{group_id: int, subject_id: int}>> */
     private array $classPairsMemo = [];
 
-    /** @var list<int>|null */
-    private ?array $yearIdsMemo = null;
+    /** @var array<int, list<int>> por centro: la instancia puede sobrevivir a un cambio con `runFor` (issue #1068) */
+    private array $yearIdsMemo = [];
 
     public function __construct(
         private readonly TeachingMembership $membership,
         private readonly FamilyMembership $family,
+        private readonly TenantContext $tenant,
         private readonly PersonDirectory $people,
         private readonly PersonEnrollmentDirectory $personEnrollments,
     ) {}
@@ -45,8 +47,9 @@ final class CalifScopeService
     public function groupIdsOf(User $subject): array
     {
         $userId = (int) $subject->id;
+        $key = $this->tenant->tenantId().':'.$userId;
 
-        if (! isset($this->groupIdsMemo[$userId])) {
+        if (! isset($this->groupIdsMemo[$key])) {
             $ids = [];
 
             foreach ($this->yearIds() as $yearId) {
@@ -55,18 +58,19 @@ final class CalifScopeService
                 }
             }
 
-            $this->groupIdsMemo[$userId] = array_values($ids);
+            $this->groupIdsMemo[$key] = array_values($ids);
         }
 
-        return $this->groupIdsMemo[$userId];
+        return $this->groupIdsMemo[$key];
     }
 
     /** @return list<array{group_id: int, subject_id: int}> pares de `classPairsFor` */
     public function classPairsOf(User $subject): array
     {
         $userId = (int) $subject->id;
+        $key = $this->tenant->tenantId().':'.$userId;
 
-        if (! isset($this->classPairsMemo[$userId])) {
+        if (! isset($this->classPairsMemo[$key])) {
             $pairs = [];
 
             foreach ($this->yearIds() as $yearId) {
@@ -75,10 +79,10 @@ final class CalifScopeService
                 }
             }
 
-            $this->classPairsMemo[$userId] = array_values($pairs);
+            $this->classPairsMemo[$key] = array_values($pairs);
         }
 
-        return $this->classPairsMemo[$userId];
+        return $this->classPairsMemo[$key];
     }
 
     /**
@@ -198,6 +202,6 @@ final class CalifScopeService
     /** @return list<int> cursos académicos con alguna evaluación de grupo viva del centro en curso */
     private function yearIds(): array
     {
-        return $this->yearIdsMemo ??= array_values(array_map('intval', GroupEvaluation::query()->distinct()->pluck('academic_year_id')->all()));
+        return $this->yearIdsMemo[$this->tenant->tenantId()] ??= array_values(array_map('intval', GroupEvaluation::query()->distinct()->pluck('academic_year_id')->all()));
     }
 }
