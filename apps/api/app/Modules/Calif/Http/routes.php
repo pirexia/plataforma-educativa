@@ -16,6 +16,7 @@ use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
 use App\Modules\Calif\Http\Controllers\GradesController;
 use App\Modules\Calif\Http\Controllers\GradingScaleAssignmentsController;
 use App\Modules\Calif\Http\Controllers\GroupEvaluationsController;
+use App\Modules\Calif\Http\Controllers\ReportCardSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->group(function (): void {
@@ -47,4 +48,7 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::get('/group-evaluations/{publicId}/transitions', [GroupEvaluationsController::class, 'transitions'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.transitions');
     // api.md §3 (1.16-b T3): historial académico; `publicId` es el de la ficha del alumno (`OPEN-CALIF-31`).
     Route::get('/students/{publicId}/academic-record', [AcademicRecordController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.academic-record.show');
+    // api.md §4 (1.17-a): ajustes del boletín. Sin `Idempotency-Key`: el `PATCH` por fusión es idempotente.
+    Route::get('/report-card-settings', [ReportCardSettingsController::class, 'show'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.report-card-settings.show');
+    Route::patch('/report-card-settings', [ReportCardSettingsController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.report-card-settings.update');
 });

@@ -3545,6 +3545,21 @@ components:
         name_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
         position: { type: integer, minimum: 1, maximum: 100000 }
 
+    CalifReportCardSettings:
+      type: object
+      description: 'REQ-CALIF/api.md §4 (1.17-a). Ajustes del boletín del centro. Sin pie guardado: `footer` nulo y `footer_translations` vacío.'
+      required: [footer, footer_translations, updated_at]
+      properties:
+        footer: { type: [string, 'null'], readOnly: true }
+        footer_translations: { type: object, additionalProperties: { type: string, maxLength: 500 }, description: 'Claves de idioma (`es-ES`, `en`, `de`, `fr`). Texto plano.' }
+        updated_at: { type: [string, 'null'], format: date-time }
+
+    CalifReportCardSettingsPatch:
+      type: object
+      description: 'Fusión por idioma: una cadena cambia ese idioma, `null` lo quita. El idioma por defecto del centro no se puede quitar (ADR-062 §5.2).'
+      properties:
+        footer_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
+
     CalifGradingScaleAssignment:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). `subject` nulo: escala por defecto de la etapa (RN-CALIF-15).'

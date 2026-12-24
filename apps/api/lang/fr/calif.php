@@ -8,6 +8,7 @@ return [
         'resources' => [
             'configuracion_evaluacion' => 'Paramètres de l\'évaluation',
             'evaluacion' => 'Évaluations de groupe',
+            'boletin' => 'Bulletins scolaires',
             'calificacion' => 'Notes',
         ],
     ],

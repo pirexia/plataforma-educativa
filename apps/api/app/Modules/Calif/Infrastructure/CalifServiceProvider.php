@@ -15,6 +15,9 @@ use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
+use App\Modules\Calif\Domain\Models\ReportCard;
+use App\Modules\Calif\Domain\Models\ReportCardRun;
+use App\Modules\Calif\Domain\Models\ReportCardSettings;
 use App\Modules\Curso\Domain\AcademicYearClosureRegistry;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -48,6 +51,9 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'grading_component' => GradingComponent::class,
             'component_grade' => ComponentGrade::class,
             'group_evaluation_transition' => GroupEvaluationTransition::class,
+            'report_card_settings' => ReportCardSettings::class,
+            'report_card_run' => ReportCardRun::class,
+            'report_card' => ReportCard::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.
@@ -60,6 +66,9 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         $resolvers->register(new CalifClaseScopeResolver('evaluacion'));
         $resolvers->register(new CalifClaseScopeResolver('calificacion'));
         $resolvers->register(new CalifUnidadFamiliarScopeResolver);
+        // `1.17-a`: `boletin` (emisiones y boletines).
+        $resolvers->register(new CalifGrupoScopeResolver('boletin'));
+        $resolvers->register(new CalifBoletinUnidadFamiliarScopeResolver);
 
         // RN-CALIF-14, -17 y -29: vetos sobre la estructura de `acad`.
         $this->app->make(AcademicPeriodVetoRegistry::class)->register(new EvaluationPeriodAcademicPeriodVeto);
@@ -94,7 +103,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
 
     public function declaredPermissions(): array
     {
-        // permisos.md §2, entregas `1.16-a` y `1.16-b` (`evaluacion.aprobar` y `.publicar`). Ámbitos explícitos
+        // permisos.md §2, entregas `1.16-a`, `1.16-b` (`evaluacion.aprobar` y `.publicar`) y `1.17-a` (`boletin`). Ámbitos explícitos
         // (`ADR-044 §4.1`); ninguno es de categoría especial.
         $catalog = [
             'configuracion_evaluacion' => [
@@ -112,6 +121,10 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'calificacion' => [
                 'leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
                 'actualizar' => ['todos', 'clase'],
+            ],
+            'boletin' => [
+                'leer' => ['todos', 'grupo', 'unidad_familiar'],
+                'crear' => ['todos', 'grupo'],
             ],
         ];
 

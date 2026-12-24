@@ -599,3 +599,42 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/report-card-settings:
+    get:
+      operationId: getReportCardSettings
+      summary: Ajustes del boletín
+      description: >
+        Permiso `configuracion_evaluacion.leer`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Los ajustes
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+    patch:
+      operationId: updateReportCardSettings
+      summary: Cambia el pie del boletín
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`. RN-CALIF-54. Máximo 500 caracteres por idioma.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardSettingsPatch' }
+      responses:
+        '200':
+          description: Los ajustes resultantes
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }

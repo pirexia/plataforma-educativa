@@ -8,6 +8,7 @@ return [
         'resources' => [
             'configuracion_evaluacion' => 'Configuración de la evaluación',
             'evaluacion' => 'Evaluaciones de grupo',
+            'boletin' => 'Boletines',
             'calificacion' => 'Calificaciones',
         ],
     ],

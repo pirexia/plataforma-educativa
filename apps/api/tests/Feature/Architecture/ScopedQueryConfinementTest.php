@@ -26,6 +26,8 @@ use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
+use App\Modules\Calif\Domain\Models\ReportCard;
+use App\Modules\Calif\Domain\Models\ReportCardRun;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
 use App\Modules\Core\Infrastructure\EloquentExportRequestService;
 use App\Modules\Core\Infrastructure\Jobs\GenerateAuditLogExport;
@@ -222,6 +224,12 @@ function scopedResourceMap(): array
                 'Modules/Calif/Application/AcademicRecordService.php',
             ],
         ],
+        // 1.17-a (REQ-CALIF/permisos.md §3.1, `OPEN-CALIF-05`): boletines y emisiones. El servicio y el trabajo de
+        // generación (T2) se añaden aquí con su `arch()`; hasta entonces nadie consulta estos modelos.
+        'boletin' => [
+            'models' => [ReportCard::class, ReportCardRun::class],
+            'files' => [],
+        ],
     ];
 }
 
@@ -293,7 +301,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion', 'boletin']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {

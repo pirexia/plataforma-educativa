@@ -39,6 +39,8 @@ use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Calif\Domain\Models\ReportCardRun;
+use App\Modules\Calif\Domain\Models\ReportCardSettings;
 use App\Modules\Core\Domain\Models\DataExport;
 use App\Modules\Core\Domain\Models\NotificationPreference;
 use App\Modules\Core\Domain\Models\NotificationTenantDefault;
@@ -139,6 +141,8 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         EvaluationPeriod::class, GradingScaleAssignment::class, GroupEvaluation::class,
         // 1.16-b (REQ-CALIF/datos.md §4): `GroupEvaluationTransition` es Selective (no se registra el motivo).
         GradingComponent::class, ComponentGrade::class,
+        // 1.17-a (REQ-CALIF/datos.md §4): `ReportCard` es Selective (no se registra `object_key`).
+        ReportCardSettings::class, ReportCardRun::class,
         // 1.18-a1 (REQ-INF/datos.md §5): configuración del primer ciclo, sin datos personales.
         InfantCycleLevel::class, InfantGroup::class, InfantRatioRule::class,
         // REQ-INF/datos.md §5 (1.18-a2): Full salvo `notes`.

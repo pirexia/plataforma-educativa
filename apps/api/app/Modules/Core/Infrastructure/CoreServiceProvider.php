@@ -8,6 +8,7 @@ use App\Modules\Core\Application\ProvisionTenantDefaults;
 use App\Modules\Core\Domain\AuditoriaPropiosScopeResolver;
 use App\Modules\Core\Domain\AuditQuery;
 use App\Modules\Core\Domain\BulkUserImporter;
+use App\Modules\Core\Domain\CentreIdentityReader;
 use App\Modules\Core\Domain\ExportJobLifecycle;
 use App\Modules\Core\Domain\ExportRequestService;
 use App\Modules\Core\Domain\FeatureFlagAdministration;
@@ -65,6 +66,7 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
     {
         $this->app->singleton(TenantSettingsCache::class);
         $this->app->bind(TenantSettingsReader::class, EloquentTenantSettingsReader::class);
+        $this->app->bind(CentreIdentityReader::class, EloquentCentreIdentityReader::class);
         // INV-007, ADR-056 AR-02: SyncModuleRegistry (App\Support) invalida la caché por esta interfaz.
         $this->app->bind(FeatureFlagCatalogInvalidator::class, FeatureFlagCatalogCache::class);
         $this->app->bind(AuditQuery::class, EloquentAuditQuery::class);

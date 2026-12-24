@@ -8,6 +8,7 @@ return [
         'resources' => [
             'configuracion_evaluacion' => 'Bewertungseinstellungen',
             'evaluacion' => 'Gruppenbewertungen',
+            'boletin' => 'Zeugnisse',
             'calificacion' => 'Noten',
         ],
     ],
