@@ -259,3 +259,21 @@ describe('CA-CALIF-101 y -102 (REQ-CALIF-001)', () => {
     expect(buttons('Ver el registro')).toHaveLength(2)
   })
 })
+
+describe('CA-CALIF-154 CA-CALIF-155 (REQ-CALIF-001): enlace «Competencias»', () => {
+  const link = () => document.querySelector('a[href="/evaluacion/grupos/E1/competencias"]')
+
+  it.each([
+    [true, true, true],
+    [true, false, false],
+    [false, true, false],
+  ])('disponibles %s y con permiso %s: enlace %s', async (available, permitted, shown) => {
+    vi.mocked(api.listGroupEvaluations).mockResolvedValue(
+      page([evaluation({ competencies_available: available })]) as never,
+    )
+    session.__setPermissions(permitted ? [...TUTOR, 'evaluacion_competencias.leer'] : TUTOR)
+    await open()
+
+    expect(link() !== null).toBe(shown)
+  })
+})

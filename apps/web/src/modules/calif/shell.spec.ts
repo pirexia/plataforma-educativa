@@ -18,6 +18,7 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
     ['calif-group-evaluations', '/evaluacion/grupos', 'evaluacion.leer'],
     ['calif-grading', '/evaluacion/grupos/:id', 'evaluacion.leer'],
     ['calif-academic-record', '/evaluacion/alumnos/:id', 'evaluacion.leer'],
+    ['calif-competency-results', '/evaluacion/grupos/:id/competencias', 'evaluacion.leer'],
   ])('%s existe con su permiso y curso académico', (name, path, permission) => {
     const route = router.getRoutes().find((candidate) => candidate.name === name)!
 
@@ -38,8 +39,8 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
     expect(ids([])).toEqual([])
   })
 
-  it.each(['calif-grading', 'calif-academic-record'])(
-    'CA-CALIF-103: %s exige `evaluacion.leer` (que un tutor legal no tiene) y no está en el menú',
+  it.each(['calif-grading', 'calif-academic-record', 'calif-competency-results'])(
+    'CA-CALIF-103 CA-CALIF-154: %s exige `evaluacion.leer` (que un tutor legal no tiene) y no está en el menú',
     (name) => {
       const route = router.getRoutes().find((candidate) => candidate.name === name)!
 

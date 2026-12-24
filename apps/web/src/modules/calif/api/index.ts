@@ -3,6 +3,7 @@
  * de `@/api/client` con rutas escritas a mano.
  */
 export * from './competencies'
+export * from './competencyResults'
 export * from './config'
 export * from './evaluations'
 export * from './grades'

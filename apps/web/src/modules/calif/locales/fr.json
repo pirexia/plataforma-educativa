@@ -149,7 +149,9 @@
         "closeFor": "Clôturer {name} pour {group}",
         "reopenFor": "Rouvrir {name} pour {group}",
         "publishFor": "Publier {name} pour {group}",
-        "logFor": "Voir l'historique de {name} pour {group}"
+        "logFor": "Voir l'historique de {name} pour {group}",
+        "competencies": "Compétences",
+        "competenciesFor": "Compétences de {name} de {group}"
       },
       "close": {
         "title": "Clôturer {name} pour {group}",
@@ -414,6 +416,31 @@
         "skippedDeleted": "Non rétablis parce que vous les aviez supprimés : {codes}",
         "codeConflicts": "Le vôtre est conservé, avec le même code : {codes}",
         "changed": "Modifiés dans la nouvelle version ; vérifiez-les à la main : {codes}"
+      }
+    },
+    "competencyResults": {
+      "title": "Compétences",
+      "heading": "Compétences : {name} · {group}",
+      "guide": "Guide des compétences",
+      "caption": "Évaluations par compétence",
+      "shown": "Compétence",
+      "a11y": "{student}, {code} {name}",
+      "unrated": "Non évaluée",
+      "consult": "Vous pouvez seulement consulter les compétences de ce groupe.",
+      "fill": "Attribuer une valeur à ceux qui manquent",
+      "fillFor": "Attribuer une valeur à ceux qui manquent dans {code}",
+      "fillValue": "Valeur pour {code}",
+      "fillChoose": "Choisissez une valeur",
+      "filled": "Cases vides remplies : {count}.",
+      "notConfigured": "Ce cycle n'a pas de compétences avec une échelle.",
+      "goToConfig": "Aller à la configuration",
+      "closedEmpty": "Cette évaluation n'a aucune évaluation de compétences.",
+      "saved": "Enregistrées : {count}.",
+      "errorFor": "{student}, {code} : {message}",
+      "delete": {
+        "title": "Supprimer des évaluations",
+        "description": "{count} évaluations seront supprimées.",
+        "confirm": "Supprimer et enregistrer"
       }
     }
   }

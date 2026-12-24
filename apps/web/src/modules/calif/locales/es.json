@@ -149,7 +149,9 @@
         "closeFor": "Cerrar {name} de {group}",
         "reopenFor": "Reabrir {name} de {group}",
         "publishFor": "Publicar {name} de {group}",
-        "logFor": "Ver el registro de {name} de {group}"
+        "logFor": "Ver el registro de {name} de {group}",
+        "competencies": "Competencias",
+        "competenciesFor": "Competencias de {name} de {group}"
       },
       "close": {
         "title": "Cerrar {name} de {group}",
@@ -414,6 +416,31 @@
         "skippedDeleted": "No se han vuelto a añadir porque los borraste: {codes}",
         "codeConflicts": "Se mantiene el tuyo, con el mismo código: {codes}",
         "changed": "Cambian en la versión nueva; revísalos a mano: {codes}"
+      }
+    },
+    "competencyResults": {
+      "title": "Competencias",
+      "heading": "Competencias: {name} · {group}",
+      "guide": "Guía de competencias",
+      "caption": "Valoraciones por competencia",
+      "shown": "Competencia",
+      "a11y": "{student}, {code} {name}",
+      "unrated": "Sin valorar",
+      "consult": "Solo puedes consultar las competencias de este grupo.",
+      "fill": "Poner un valor a quien falta",
+      "fillFor": "Poner un valor a quien falta en {code}",
+      "fillValue": "Valor para {code}",
+      "fillChoose": "Elige un valor",
+      "filled": "Casillas vacías rellenadas: {count}.",
+      "notConfigured": "Esta etapa no tiene competencias con escala.",
+      "goToConfig": "Ir a la configuración",
+      "closedEmpty": "Esta evaluación no tiene valoraciones de competencias.",
+      "saved": "Guardadas: {count}.",
+      "errorFor": "{student}, {code}: {message}",
+      "delete": {
+        "title": "Borrar valoraciones",
+        "description": "Se borrarán {count} valoraciones.",
+        "confirm": "Borrar y guardar"
       }
     }
   }

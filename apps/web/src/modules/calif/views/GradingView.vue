@@ -574,6 +574,19 @@ const touch = '[@media(any-pointer:coarse)]:min-h-11'
           >
             {{ t('calif.evaluations.action.publish') }}
           </Button>
+          <Button
+            v-if="evaluation.competencies_available && can('evaluacion_competencias.leer')"
+            as-child
+            variant="ghost"
+            size="sm"
+            :class="touch"
+          >
+            <RouterLink
+              :to="{ name: 'calif-competency-results', params: { id: evaluation.public_id } }"
+            >
+              {{ t('calif.evaluations.action.competencies') }}
+            </RouterLink>
+          </Button>
           <Button type="button" variant="ghost" size="sm" :class="touch" @click="logOpen = true">
             {{ t('calif.evaluations.action.log') }}
           </Button>

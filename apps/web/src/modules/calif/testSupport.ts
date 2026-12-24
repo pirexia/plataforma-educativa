@@ -88,6 +88,7 @@ export async function mountView(
     ['calif-config', '/evaluacion/configuracion'],
     ['calif-group-evaluations', '/evaluacion/grupos'],
     ['calif-grading', '/evaluacion/grupos/:id'],
+    ['calif-competency-results', '/evaluacion/grupos/:id/competencias'],
     ['calif-competency-catalog', '/evaluacion/configuracion/competencias/:id'],
   ].map(([routeName, path]) => ({
     path: path!,

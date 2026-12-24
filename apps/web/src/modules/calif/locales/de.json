@@ -149,7 +149,9 @@
         "closeFor": "{name} für {group} abschließen",
         "reopenFor": "{name} für {group} wieder öffnen",
         "publishFor": "{name} für {group} veröffentlichen",
-        "logFor": "Verlauf von {name} für {group} ansehen"
+        "logFor": "Verlauf von {name} für {group} ansehen",
+        "competencies": "Kompetenzen",
+        "competenciesFor": "Kompetenzen von {name} von {group}"
       },
       "close": {
         "title": "{name} für {group} abschließen",
@@ -414,6 +416,31 @@
         "skippedDeleted": "Nicht erneut hinzugefügt, weil Sie sie gelöscht haben: {codes}",
         "codeConflicts": "Ihr Element mit demselben Kürzel bleibt erhalten: {codes}",
         "changed": "In der neuen Version geändert; bitte prüfen Sie sie von Hand: {codes}"
+      }
+    },
+    "competencyResults": {
+      "title": "Kompetenzen",
+      "heading": "Kompetenzen: {name} · {group}",
+      "guide": "Leitfaden zu den Kompetenzen",
+      "caption": "Bewertungen nach Kompetenz",
+      "shown": "Kompetenz",
+      "a11y": "{student}, {code} {name}",
+      "unrated": "Nicht bewertet",
+      "consult": "Sie können die Kompetenzen dieser Gruppe nur ansehen.",
+      "fill": "Fehlenden einen Wert zuweisen",
+      "fillFor": "Fehlenden in {code} einen Wert zuweisen",
+      "fillValue": "Wert für {code}",
+      "fillChoose": "Wert wählen",
+      "filled": "Ausgefüllte leere Felder: {count}.",
+      "notConfigured": "Diese Schulstufe hat keine Kompetenzen mit Skala.",
+      "goToConfig": "Zur Konfiguration",
+      "closedEmpty": "Diese Bewertung enthält keine Kompetenzbewertungen.",
+      "saved": "Gespeichert: {count}.",
+      "errorFor": "{student}, {code}: {message}",
+      "delete": {
+        "title": "Bewertungen löschen",
+        "description": "Es werden {count} Bewertungen gelöscht.",
+        "confirm": "Löschen und speichern"
       }
     }
   }
