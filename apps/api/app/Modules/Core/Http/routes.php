@@ -17,7 +17,10 @@ use App\Modules\Core\Http\Controllers\FeatureFlagsController;
 use App\Modules\Core\Http\Controllers\InvitationsController;
 use App\Modules\Core\Http\Controllers\MeController;
 use App\Modules\Core\Http\Controllers\ModulesController;
+use App\Modules\Core\Http\Controllers\MyNotificationPreferencesController;
 use App\Modules\Core\Http\Controllers\MyNotificationsController;
+use App\Modules\Core\Http\Controllers\NotificationDeliveriesController;
+use App\Modules\Core\Http\Controllers\NotificationSettingsController;
 use App\Modules\Core\Http\Controllers\PermissionsController;
 use App\Modules\Core\Http\Controllers\PlatformActionsController;
 use App\Modules\Core\Http\Controllers\RolesController;
@@ -72,7 +75,27 @@ Route::middleware(RequireAuthenticatedUser::class)->group(function (): void {
     Route::get('/me/notifications/unread-count', [MyNotificationsController::class, 'unreadCount'])->name('core.me.notifications.unread-count');
     Route::post('/me/notifications/read-all', [MyNotificationsController::class, 'readAll'])->name('core.me.notifications.read-all');
     Route::post('/me/notifications/{publicId}/read', [MyNotificationsController::class, 'read'])->name('core.me.notifications.read');
+    Route::get('/me/notification-preferences', [MyNotificationPreferencesController::class, 'show'])->name('core.me.notification-preferences.show');
+    Route::put('/me/notification-preferences', [MyNotificationPreferencesController::class, 'update'])->name('core.me.notification-preferences.update');
 });
+
+// REQ-CORE-007 (1.19a-2), REQ-COM api.md §1.1, permisos.md §1.1: ajustes de
+// avisos del centro y traza de entregas.
+Route::get('/notification-settings', [NotificationSettingsController::class, 'show'])
+    ->middleware('permission:configuracion_avisos.leer')
+    ->name('core.notification-settings.show');
+
+Route::put('/notification-settings', [NotificationSettingsController::class, 'update'])
+    ->middleware('permission:configuracion_avisos.actualizar')
+    ->name('core.notification-settings.update');
+
+Route::get('/notification-deliveries', [NotificationDeliveriesController::class, 'index'])
+    ->middleware('permission:entrega_aviso.leer')
+    ->name('core.notification-deliveries.index');
+
+Route::get('/notification-deliveries/{publicId}', [NotificationDeliveriesController::class, 'show'])
+    ->middleware('permission:entrega_aviso.leer')
+    ->name('core.notification-deliveries.show');
 
 // api.md §2.14 (REQ-BO-005, sub-paso 1.6e): el dato es de REQ-BO —
 // funcional.md §5.11 — pero la ruta vive aquí, mismo criterio que

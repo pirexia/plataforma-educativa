@@ -13,6 +13,8 @@ use App\Modules\Core\Domain\ExportRequestService;
 use App\Modules\Core\Domain\FeatureFlagAdministration;
 use App\Modules\Core\Domain\InvitationRedeemer;
 use App\Modules\Core\Domain\Models\DataExport;
+use App\Modules\Core\Domain\Models\NotificationPreference;
+use App\Modules\Core\Domain\Models\NotificationTenantDefault;
 use App\Modules\Core\Domain\Models\TenantSetting;
 use App\Modules\Core\Domain\Models\UserImport;
 use App\Modules\Core\Domain\Models\UserInvitation;
@@ -31,6 +33,7 @@ use App\Modules\Core\Infrastructure\Console\GrantAsistenciaPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantCalifPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantFamUnitPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantInfPermissionsCommand;
+use App\Modules\Core\Infrastructure\Console\GrantNotificationPermissionsCommand;
 use App\Modules\Core\Infrastructure\Console\GrantReopenPermissionCommand;
 use App\Modules\Core\Infrastructure\Console\GrantRoleAdministrationCommand;
 use App\Modules\Core\Infrastructure\Console\GrantRolloverPermissionsCommand;
@@ -132,6 +135,9 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
             // a Auditable — sin alias estable, AuditRecorder lanzaría
             // RuntimeException en la primera concesión.
             'permission_role' => PermissionRole::class,
+            // REQ-CORE-007 (1.19a-2), CA-COM-014.
+            'notification_preference' => NotificationPreference::class,
+            'notification_tenant_default' => NotificationTenantDefault::class,
         ];
         Relation::enforceMorphMap($morphMap);
         $this->app->make(AuditTypeRegistry::class)->register('core', array_keys($morphMap));
@@ -164,6 +170,7 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
                 GrantAsistenciaPermissionsCommand::class,
                 GrantCalifPermissionsCommand::class,
                 GrantInfPermissionsCommand::class,
+                GrantNotificationPermissionsCommand::class,
             ]);
         }
     }
@@ -214,6 +221,9 @@ class CoreServiceProvider extends ServiceProvider implements DeclaresModuleRegis
             'configuracion' => ['leer', 'actualizar'],
             'modulo' => ['leer', 'actualizar'],
             'auditoria' => ['leer', 'exportar'],
+            // REQ-CORE-007 (1.19a-2), REQ-COM permisos.md §1.1.
+            'configuracion_avisos' => ['leer', 'actualizar'],
+            'entrega_aviso' => ['leer'],
         ];
 
         $permissions = [];

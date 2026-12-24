@@ -191,7 +191,9 @@ suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-
 # REQ-CORE-007 (1.19a-1), E2E-19a1-1 a -4 (core-notifications-real, `REQ-COM` funcional.md §12.7): motor de avisos por HTTP
 # real, con el `worker` real (mailer `log`) y el emisor de prueba `tests/Support/e2e-real-notify.php`. Centro propio: activa el
 # alemán y crea un usuario.
-suite core-notificaciones - e2e/core-notifications-real.spec.ts --workers=1 "$@"
+# REQ-CORE-007 (1.19a-2), E2E-19a2-1 a -5 (core-notifications-ui-real): campana, preferencias, ajustes del centro y traza por la
+# interfaz, con el mismo centro, `worker` y emisor. Corre detrás (nombre) y crea su propio usuario.
+suite core-notificaciones - e2e/core-notifications-real.spec.ts e2e/core-notifications-ui-real.spec.ts --workers=1 "$@"
 # REQ-ACAD (1.11-b), CA-ACAD-053: centro propio, con `acad` contratado por el setup.
 suite acad-structure - e2e/acad-facilities-real.spec.ts e2e/acad-selector-real.spec.ts e2e/acad-structure.spec.ts -g "CA-ACAD-053|CA-E2ECI-37|CA-E2ECI-42c" --workers=1 "$@"
 # REQ-ACAD (1.11d-a), CA-ACAD-101: períodos lectivos de la ficha de etapa. El test crea su propio curso y su etapa

@@ -64,3 +64,9 @@ function notifCounts(Tenant $tenant): array
         'deliveries' => NotificationDelivery::count(),
     ]);
 }
+
+/** El administrador del centro que crea `notifTenant()`. */
+function notifAdmin(Tenant $tenant): User
+{
+    return notifInTenant($tenant, static fn (): User => User::query()->where('email', 'admin@example.com')->sole());
+}

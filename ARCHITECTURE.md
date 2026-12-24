@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |-------|-------|
-| Versión | 2.5.14 |
-| Fecha | 2026-11-16 |
-| Estado | Propuesta cerrada, pendiente de ratificación |
+| Versión | 2.5.15 |
+| Fecha | 2026-12-23 |
+| Estado | Vigente, en construcción. Las decisiones canónicas son los ADR (`docs/adr/` y §18 de los requisitos) |
 | Documento de requisitos | `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md` |
 
 ---
@@ -58,9 +58,10 @@ Monorepo con separación real de despliegue (`A3`).
 ├── apps/
 │   ├── api/                    # Laravel
 │   │   ├── app/Modules/        # un directorio por bounded context
-│   │   │   ├── Core/ Auth/ Academico/ Calificaciones/ ...
+│   │   │   ├── Acad/ Alum/ Asistencia/ Auth/ Backoffice/ Calif/ Core/ Curso/ FamUnit/ Inf/ Prl/
 │   │   │   └── <Modulo>/{Domain,Application,Infrastructure,Http,Database}
 │   │   └── tests/
+│   ├── backoffice/             # Vue 3 + TS, SPA de plataforma (`ADR-046`, `ADR-096`)
 │   ├── landing/                # sitio estático público (`ADR-072`), sin JS necesario (un único script propio de mejora, `ADR-075`); se despliega aparte de la plataforma
 │   └── web/                    # Vue 3 + TS
 │       ├── src/components/ui/  # shadcn-vue (código propio)
@@ -233,6 +234,8 @@ Los detectores de llamadas y literales comparten **un único escáner de tokens*
   └──────────┘ └──────────┘   └───────────┘   └──────────┘ └──────────┘
 ```
 
+**Servicio de PDF (`ADR-078`)**: WeasyPrint en su propio contenedor, en la red interna `plataforma-pdf` (sin salida ni puertos publicados, sin secretos ni volúmenes), que solo comparte con `worker`: ni `api` ni el resto lo alcanzan, porque ningún PDF se genera en la petición (`INV-012`). El `worker` está además en la red de la plataforma. La aplicación solo conoce la interfaz `PdfRenderer` (`App\Support\Pdf`); las plantillas parten del *layout* base de `apps/api/resources/views/pdf/`. Detalle: `docs/modulos/REQ-CORE/servicio-pdf.md`.
+
 **Almacenamiento S3 (`ADR-076`)**: la aplicación solo habla la API S3 (Flysystem S3, SigV4); toda URL firmada y todo fichero privado nuevo pasan por `PrivateObjectStore`, y las llamadas directas heredadas al disco (escrituras, lecturas y borrados de jobs) se migran en `S-2`; en producción lo sirve el proveedor que decida `OPEN-STO-01`. **Garage** (un nodo, imagen fijada por digest, `infra/garage/`) es el S3 de desarrollo, CI y E2E, con datos sintéticos, y **nunca se despliega en un servidor**. Las URL se firman con un *endpoint* propio (`AWS_URL_SIGNING_ENDPOINT`, el que alcanza el navegador) distinto del de operación, con caducidad topada por `FILES_SIGNED_URL_MAX_TTL_MINUTES`. El test de conformidad (`composer test:conformance`) prueba el contrato contra un S3 real; en CI lo ejecuta el job `Conformidad del almacén (Garage)`.
 
 ### 4.1b Entornos (`ADR-080`, `ADR-087`, `ADR-088`)
@@ -339,7 +342,7 @@ Las mediciones de rendimiento aquí son **orientativas, no concluyentes**: las c
 |-----------|------|-----|-------|
 | Host con todos los servicios en Podman | 4 | 16 GB | 160 GB NVMe |
 
-Reparto orientativo en reposo: PostgreSQL ~2 GB, PHP-FPM ~1,5 GB, workers ~750 MB, servicio PDF ~1 GB en picos, Redis ~512 MB, sistema y Podman ~1,1 GB. El almacén de objetos S3 **no ocupa RAM del host**: en servidores es el del proveedor (`ADR-076 §2.2`; Garage es solo de desarrollo, CI y E2E). Las imágenes se construyen en CI, **nunca en el host**.
+Reparto orientativo en reposo: PostgreSQL ~2 GB, PHP-FPM ~1,5 GB, workers ~750 MB, servicio PDF hasta 512 MB (límite del contenedor), Redis ~512 MB, sistema y Podman ~1,1 GB. El almacén de objetos S3 **no ocupa RAM del host**: en servidores es el del proveedor (`ADR-076 §2.2`; Garage es solo de desarrollo, CI y E2E). Las imágenes se construyen en CI, **nunca en el host**.
 
 **T1 ampliado — dos hosts**
 

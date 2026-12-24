@@ -10,6 +10,8 @@ use App\Support\Pdf\PdfRendererUnavailable;
 use App\Support\Pdf\PdfRenderingFailed;
 use App\Support\Pdf\PdfResourceMissing;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
+use Tests\Support\Pdf\PdfReference;
 use Tests\Support\Pdf\PdfSamples;
 
 /*
@@ -19,6 +21,10 @@ use Tests\Support\Pdf\PdfSamples;
  *
  * Se salta (no falla) sin `PDF_CONFORMANCE_ENABLED=1`; con él usa `PDF_RENDERER_URL`. `PDF_CONFORMANCE_CANARY_HOST`
  * (dirección por la que el contenedor alcanza a este proceso) activa la comprobación de que no sale ninguna petición.
+ *
+ * CA-PDF-001 y -002 necesitan además `pdftotext` y `pdffonts` (paquete `poppler-utils`) y veraPDF: `VERAPDF_IMAGE` (imagen
+ * fijada por digest, la del job `pdf-conformance`) y `CONTAINER_RUNTIME` (`podman` por defecto, ADR-080 §5). Si faltan, los
+ * casos FALLAN: no se saltan.
  */
 
 beforeEach(function (): void {
@@ -218,3 +224,87 @@ test('CA-PDF-007 (REQ-CALIF-002): un documento de más de 60 s falla y el servic
 
     expect(pdfOutcome(new HttpPdfRenderer, PdfSamples::document()))->toBe('ok');
 });
+
+/** Ejecuta una herramienta con el PDF en la entrada estándar y devuelve [código, salida]. */
+function pdfTool(array $command, string $pdf): array
+{
+    $result = Process::timeout(120)->input($pdf)->run($command);
+
+    return [$result->exitCode(), $result->output().$result->errorOutput()];
+}
+
+/** Informe de veraPDF contra un nivel (`ua1` o `3a`). El PDF entra por la entrada estándar: sin volúmenes ni red. */
+function veraPdf(string $pdf, string $flavour): array
+{
+    $image = (string) env('VERAPDF_IMAGE');
+    expect($image)->not->toBe('', 'falta VERAPDF_IMAGE: sin veraPDF no se puede demostrar CA-PDF-002');
+
+    return pdfTool([
+        (string) env('CONTAINER_RUNTIME', 'podman'), 'run', '--rm', '-i', '--network', 'none', '--entrypoint', 'sh', $image,
+        '-c', "cat > /tmp/document.pdf && /opt/verapdf/verapdf --flavour {$flavour} --format text --verbose /tmp/document.pdf",
+    ], $pdf);
+}
+
+/** Textos fijos de la hoja base y de la plantilla que deben poder extraerse del PDF. */
+$footers = [
+    'es-ES' => 'Página 1 de %d',
+    'en' => 'Page 1 of %d',
+    'de' => 'Seite 1 von %d',
+    'fr' => 'Page 1 sur %d',
+];
+$profiles = ['accessible' => [PdfProfile::Accessible, 'ua1'], 'archival' => [PdfProfile::Archival, '3a']];
+
+test('CA-PDF-001 (REQ-CALIF-002): la plantilla de referencia sale con su texto extraíble y las fuentes incrustadas', function (string $locale, string $profile) use ($footers, $profiles): void {
+    $pdf = (new HttpPdfRenderer)->render(PdfReference::document($locale, $profiles[$profile][0]));
+
+    expect($pdf->bytes)->toStartWith('%PDF-')->and($pdf->pages)->toBeGreaterThanOrEqual(2);
+
+    // `-raw`: orden del flujo de contenido; el modo por defecto se come los espacios entre caracteres sueltos.
+    [$code, $text] = pdfTool(['pdftotext', '-raw', '-enc', 'UTF-8', '-', '-'], $pdf->bytes);
+    expect($code)->toBe(0, "pdftotext: {$text}");
+
+    $expected = PdfReference::TEXTS[$locale];
+    foreach ([
+        $expected['title'], $expected['intro'], PdfReference::CHARACTERS, $expected['column_note'],
+        $expected['item'].' 60', $expected['second'], sprintf($footers[$locale], $pdf->pages),
+    ] as $fragment) {
+        expect($text)->toContain($fragment);
+    }
+
+    // La entrada estándar de pdffonts no admite «-» en todas las versiones: va por fichero temporal.
+    $file = tempnam(sys_get_temp_dir(), 'pdf');
+    file_put_contents($file, $pdf->bytes);
+
+    try {
+        [$code, $output] = pdfTool(['pdffonts', $file], '');
+    } finally {
+        unlink($file);
+    }
+
+    expect($code)->toBe(0, "pdffonts: {$output}");
+
+    // Columnas finales: emb, sub, uni y el identificador del objeto.
+    preg_match_all('/^(\S+)\s.*\s(yes|no)\s+(yes|no)\s+(yes|no)\s+\d+\s+\d+\s*$/m', $output, $fonts);
+
+    expect($fonts[1])->not->toBeEmpty()
+        ->and(array_unique($fonts[2]))->toBe(['yes'], "fuentes sin incrustar:\n{$output}")
+        ->and(implode(' ', $fonts[1]))->toContain('Noto-Sans');
+})->with(array_keys($footers))->with(array_keys($profiles));
+
+test('CA-PDF-002 (REQ-CALIF-002): cada perfil cumple su nivel según veraPDF', function (string $locale, string $profile) use ($profiles): void {
+    [$pdfProfile, $flavour] = $profiles[$profile];
+    $pdf = (new HttpPdfRenderer)->render(PdfReference::document($locale, $pdfProfile));
+
+    [$code, $report] = veraPdf($pdf->bytes, $flavour);
+
+    expect($report)->toStartWith('PASS', $report)->and($code)->toBe(0);
+})->with(array_keys($footers))->with(array_keys($profiles));
+
+test('CA-PDF-002 (REQ-CALIF-002): control negativo, veraPDF rechaza un PDF que no cumple', function (string $profile) use ($profiles): void {
+    // El PDF mínimo del doble no lleva etiquetas, título ni metadatos.
+    $pdf = (new FakePdfRenderer)->render(PdfSamples::document(profile: $profiles[$profile][0]));
+
+    [$code, $report] = veraPdf($pdf->bytes, $profiles[$profile][1]);
+
+    expect($report)->toContain('FAIL')->and($code)->not->toBe(0);
+})->with(array_keys($profiles));

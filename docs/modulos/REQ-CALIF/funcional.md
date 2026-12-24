@@ -66,7 +66,7 @@ Ninguno es una contradicción irresoluble entre requisitos; cada uno queda con s
 | `Core\Domain`: `PersonDirectory::localesByPersonIds()` | **No existe**: `PersonDirectory` no expone `people.locale` (comprobado en `apps/api/app/Modules/Core/Domain/PersonDirectory.php`; la columna sí está en `App\Models\Person`) | Cambio aditivo propuesto (§7.3, `OPEN-CALIF-06`); se construye en `1.17-a` con la emisión (`RN-CALIF-52`) |
 | `Alum\Domain`: `EnrollmentRoster`, operación «matrículas por persona» y registro único de vetos de `alum` | Los **construye `1.13`** (`1.13-a` y `1.13-b`, tabla de dueños en `docs/modulos/REQ-ACAD/asistencia.md §8.2.1`, que es la fuente; criterio único de la revisión de coherencia H5, 2026-11-13). Un solo registro de vetos en `alum` para todos los casos (anulación de matrícula, alta, cambio de grupo) | `1.16-a` **solo los consume** y registra su veto en ese registro; no construye nada en `alum`. Sin `1.13-b` mezclada, `1.16-a` queda bloqueada |
 | `REQ-SEED` (bloque `calificaciones`) | Sin implementar | El bloque de siembra de este módulo va **en el propio paso `1.16`** (criterio de `REQ-SEED §14`, revisión de coherencia H4); `1.15b` no se amplía |
-| Servicio `pdf` y contrato `PdfRenderer` (`ADR-078`) | No existen; `ADR-078` `ACEPTADA` el 2026-11-14 (el usuario aceptó WeasyPrint: `OPEN-PDF-01`, `-02`) | **Bloquea `1.17-a`** (`OPEN-CALIF-20`). Esta especificación **no decide el motor**: solo consume `PdfRenderer` |
+| Servicio `pdf` y contrato `PdfRenderer` (`ADR-078`) | Implementados en el paso `P` (2026-12-23, `REQ-CORE/servicio-pdf.md`); `ADR-078` `ACEPTADA` | Desbloquea `1.17-a` (`OPEN-CALIF-20`). Esta especificación **no decide el motor**: solo consume `PdfRenderer` |
 | Motor de notificaciones en `Core` (`ADR-079`) y `REQ-COM` (`1.19`) | No existen; `ADR-079` `ACEPTADA` el 2026-11-14 | Bloquea el aviso a familias de `1.17-b` |
 | Firma N1 y reautenticación (`ADR-082`, `REQ-DOC`) | No existen; `ADR-082` `ACEPTADA` el 2026-11-14 | Bloquea la validación del tutor de grupo de `1.17-b` |
 | `REQ-SEED` (`1.15b`) | Sin implementar | La medición de volumen (`ADR-078 §5.4`) y el E2E usan sus datos; `REQ-SEED-004` pide «calificaciones de una evaluación completa», que aporta el bloque de `REQ-SEED` de `1.16` (fila anterior) |
@@ -81,7 +81,7 @@ Ninguno es una contradicción irresoluble entre requisitos; cada uno queda con s
 |---------|-----------|------------------|---------------|
 | **`1.16-a`** | Módulo `calif`; interfaces y vetos en `acad`; registro del veto de `calif` en el registro único de `alum` (construido por `1.13`); períodos de evaluación; asignación de escalas; evaluaciones de grupo (apertura); calificaciones con comentario; resolutores `clase`, `grupo` y `unidad_familiar`; auditoría de lectura. Solo API | T1 `acad` (interfaces, vetos) y consumo de `alum` · T2 migraciones, permisos y siembra · T3 servicios y *endpoints* | `OPEN-CALIF-01` a `-06`; `1.13-b` mezclada |
 | **`1.16-b`** | Elementos ponderados y media calculada; cierre, reapertura y publicación con su registro; visibilidad para familias; validación de cierre del curso (`RN-CURSO-30`); historial académico (lectura) | T1 datos y elementos · T2 transiciones (con `tutoredGroupIdsFor` en `acad`, `RN-CALIF-09`), publicación y validación de cierre · T3 historial y concurrencia. **Tramos vigentes: §14.3** | `OPEN-CALIF-07` a `-09` (decididas); `OPEN-CALIF-31` solo para T3 |
-| **`1.16-c`** | Competencias LOMLOE con descriptores. Detalle en `competencias-1.16-c.md` (PROPUESTA, 2026-12-23) | `1.16-c1` y `-c2`, tres cada una (propuesta) | `OPEN-CALIF-36` a `-39`, `-41`, `-42` y `-45` |
+| **`1.16-c`** | Competencias LOMLOE con descriptores. Detalle en `competencias-1.16-c.md` (**APROBADO**, 2026-12-23) | `1.16-c1` y `-c2`, tres cada una | Nada: `OPEN-CALIF-36` a `-45` decididas (A) |
 | **`1.16-d`** | Pantallas de personal (§10) y E2E contra la API real | T1 configuración y evaluaciones · T2 rejilla de calificación · T3 E2E | Detalle de interfaz (§10.2) |
 | **`1.17-a`** | Ajustes del boletín, emisión en cola, plantilla en cuatro idiomas, almacén, descarga auditada, historial de boletines. Sin firma ni aviso | T1 medición del motor con la plantilla (`ADR-078 §5.4`) y datos · T2 trabajos, servicios y *endpoints* · T3 conformidad e idiomas | `ADR-078` aceptada **e implementada**; `OPEN-CALIF-20` a `-24` |
 | **`1.17-b`** | Validación del tutor de grupo (N1), aviso a tutores legales con enlace autenticado, pantallas y E2E | T1 validación · T2 aviso · T3 pantallas y E2E | `ADR-079` y `ADR-082` aceptadas e implementadas; `OPEN-CALIF-26` (`OPEN-CALIF-25` cerrada por `OPEN-079-03`) |
@@ -316,7 +316,7 @@ Toda interfaz vive en `Domain` (nunca `Domain\Models`); ningún módulo lee tabl
 | `Core` | `PersonDirectory::localesByPersonIds()` (idioma de cada tutor legal, `RN-CALIF-52`) | **No existe**: cambio aditivo de §7.3, `1.17-a` |
 | `Core` | `PersonDirectory` (nombre del alumno y del tutor de grupo), `UserDirectory`, `TenantSettingsReader`, marca del centro, `AuditRecorder::recordRead` | Existen; comprobar en implementación que la lectura de la marca tiene interfaz en `Core\Domain` y, si no, pedir su ampliación antes de escribirla |
 | núcleo | `TenantModel`, `Auditable`, `ScopedQuery`, `App\Support\I18n`, `App\Support\Files` (`PrivateObjectStore`, o `TenantObjectStore` si `S-2` está cerrada) | Existen |
-| `App\Support\Pdf` | `PdfRenderer`, `PdfDocument`, `PdfProfile`, `FakePdfRenderer` (`ADR-078 §4`) | **No existen** (`OPEN-CALIF-20`) |
+| `App\Support\Pdf` | `PdfRenderer`, `PdfDocument`, `PdfProfile`, `FakePdfRenderer` (`ADR-078 §4`) | **Existen** desde el paso `P` (`OPEN-CALIF-20`) |
 | `Core` (`ADR-079`) | Motor de notificaciones | **No existe** |
 
 ### 7.2 Interfaces públicas que expone (`Calif\Domain`) [DERIVADA]
@@ -508,7 +508,7 @@ No se resuelve ninguna aquí. «Decide»: U = usuario, N = negocio, L = legal, T
 
 ### 12.3 Bloquean `1.16-c`
 
-> Precisión de `OPEN-CALIF-12` = A (usuario, 2026-12-23: plantilla del BOE importable, no obligatoria) y preguntas `OPEN-CALIF-36` a `-45`: `competencias-1.16-c.md`.
+> Precisión de `OPEN-CALIF-12` = A (usuario, 2026-12-23: plantilla del BOE importable, no obligatoria) y `OPEN-CALIF-36` a `-45`, decididas el 2026-12-23 con la opción A: `competencias-1.16-c.md` (**APROBADO**).
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Decide |
 |----|----------|----------|-------------------------|--------|

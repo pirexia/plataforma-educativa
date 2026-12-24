@@ -6,6 +6,244 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-23 · Especificaciones de los próximos pasos (`1.15b`, `1.19a`, `P`, `1.17-a`)
+
+- **`REQ-SEED` (`1.15b`)**: revisión de vigencia; pasa a cuatro entregas.
+- **`REQ-COM` (`1.19a-1` y `-2`)**: revisión de vigencia.
+- **Servicio de PDF (paso `P`)**: especificación nueva (`REQ-CORE/servicio-pdf.md`).
+- **Boletines (`1.17-a`)**: revisión de vigencia (`REQ-CALIF/boletines-1.17.md`).
+
+- **Aprobadas por el usuario el 2026-12-23** las cuatro especificaciones, con todas las recomendaciones. `REQ-SEED-005` (`REQUISITOS` 3.2.47) y `CLAUDE.md §11` (2.29.1) cambian la convención de documentos de identidad ficticios.
+
+---
+
+## 2026-12-23 · Detalle de `1.16-c` aprobado (competencias LOMLOE)
+
+- `docs/modulos/REQ-CALIF/competencias-1.16-c.md` (**APROBADO** el 2026-12-23, sin código): catálogo por curso y etapa, plantilla importable extraída del BOE (precisión de `OPEN-CALIF-12` = A), evaluación por matrícula y competencia, partición en `1.16-c1` y `-c2`, y preguntas `OPEN-CALIF-36` a `-45`.
+- Estructura de las plantillas comprobada en el BOE (34, 34 y 38 descriptores); los textos aún no se han extraído ni comparado.
+
+---
+
+## 2026-12-23 · Servicio de PDF, tramo 3: plantillas base y conformidad (paso `P`, `REQ-CALIF-002`)
+
+- Hoja y *layout* base de PDF en `apps/api/resources/views/pdf/` (A4, Noto Sans, paginación traducida en es, en, de y fr con `lang/*/pdf.php`).
+- El job `Conformidad del servicio de PDF` valida además una plantilla de referencia en los cuatro idiomas: texto extraíble y fuentes incrustadas (`poppler-utils`) y PDF/UA-1 y PDF/A-3a con veraPDF 1.30.4 (imagen fijada por digest, solo en el CI, vigilada por Renovate).
+- Test de arquitectura: las plantillas de PDF no admiten `{!!`, `<script`, `http:`, `https:` ni `file:`, tampoco PHP sin escapar, e incluyen solo vistas `pdf.*` (#1021).
+- Documentación del servicio actualizada (`SYSADMIN.md`, `RUNBOOK.md`, `ARCHITECTURE.md`).
+
+---
+
+## 2026-12-23 · `feat(pdf)`: contrato `PdfRenderer` y conformidad, tramo 2 (paso `P`)
+
+- `App\Support\Pdf`: interfaz `PdfRenderer`, adaptador `HttpPdfRenderer` (sin reintentos ni contenido en registros), doble `FakePdfRenderer` con las mismas reglas de recursos que el servicio y `config/pdf.php`.
+- `composer test:pdf-conformance` (job `pdf-conformance`): los mismos casos contra el doble y el servicio real.
+- `pdf-pila-real` (`npm run test:e2e:real:pdf`, grupo `resto`): trabajo de prueba en el `worker`, Garage, registros y red. Ningún endpoint, cola ni pantalla nuevos.
+
+---
+
+## 2026-12-23 · `feat(pdf)`: servicio de renderizado PDF, tramo 1 (paso `P`)
+
+- Imagen `plataforma-pdf` (WeasyPrint 70.0 y Gunicorn 27.0.1, Noto Sans, sin Ghostscript) con envoltorio HTTP `POST /render` y `GET /healthz`; recursos solo declarados en la petición.
+- Red interna `plataforma-pdf` (solo `worker` y `pdf`), servicio en `compose.yaml` y unidades Quadlet; construcción, pruebas, Trivy y Renovate en el CI.
+- Medición de `§6` cumplida (1.200 documentos en 3,6 min, pico 181 MiB). Todavía no lo llama nadie: el adaptador llega en T2.
+
+---
+
+## 2026-12-23 · Lote F de issues pequeños (#269, #486, #254, #277, #675, #757, #854)
+
+- Una exportación con un `kind` sin generador se rechaza antes de crear la fila, en vez de quedar `pendiente` (#269).
+- `REQ-AUTH/api.md §C.1.1`: el `403 mfa-enrollment-required` no lleva miembros de extensión (#486).
+- El *favicon* del centro solo se aplica si su URL es `http:` o `https:` (#254); el enlace de descarga de exportaciones lleva `noreferrer` (#277).
+- La ilustración de acceso pasa a `src/modules/auth/assets` y se publica con hash en el nombre (#675).
+- «Asignar profesorado» anuncia la carga (`aria-busy`) y queda deshabilitado si las asignaturas no cargan (#757).
+- E2E `acad-structure`: espera a los cursos antes de abrir el desplegable (#854).
+- Backoffice (tras `1.6f-b`): el fallo de ejecución de una doble autorización guarda y devuelve el código `execution_failed`, nunca el mensaje de la excepción (#953); el desafío MFA y el paso TOTP se consumen con `UPDATE` condicional (#954); el intento de contraseña se cuenta antes de verificarla (#961).
+
+---
+
+## 2026-12-23 · `fix`: lote de issues (#319, #333, #753; cerrados sin cambios #348 y #785)
+
+- La exportación de auditoría admite `actor_type` y `module` escalares con comas, como el listado (#319).
+- «Mis sesiones»: con dos revocaciones seguidas, el botón de la primera no se reactiva antes de tiempo (#333).
+- Los guiones de E2E `prl`, `alum` e `inf` usan la purga compartida con sus salvaguardas (#753).
+- #348 y #785 ya estaban resueltos (`RN-PERM-47`, `CA-CORE-015`); se comprobaron sus tests y se cerraron.
+
+---
+
+## 2026-12-23 · `fix`: lote de issues (#950, #960, #817, #305, #304, #945, #758, #818)
+
+- El acceso espera a la cookie CSRF antes de enviar: se acaba el `419` al pulsar «Entrar» muy pronto (#817).
+- Un `403` de `GET /me` ya no encadena recargas de `/me` (#305); perder la sesión al reintentar o desde un muro lleva a `/entrar` sin pasar por «Sin acceso» (#304).
+- Al agotar el límite de exportaciones, la pantalla muestra el motivo y la espera que envía la API (#945).
+- `infra/garage/init.sh` ya no vuelve a aplicar un *layout* existente, causa del fallo intermitente «Invalid new layout version» (#758, #818).
+- El E2E del backoffice `CA-BOUI-007` deja de ser intermitente (#950, #960).
+
+---
+
+## 2026-12-23 · `fix`: lote de issues pequeños (#935, #914, #592, #919, #913, #852, #782, #581)
+
+- Una respuesta `5xx` ya no se guarda como resultado idempotente: la clave se libera y el reintento se ejecuta (#935).
+- Las tablas de tenant se crean en una transacción: si un paso falla, no quedan a medias (#914).
+- La subida de una imagen de marca responde `503` si el almacenamiento no la guarda, en vez de `200` (#592).
+- `migrate:fresh` funciona sobre una base ya migrada (#852).
+- Los avisos de borrado vetado de `acad` nombran matrículas, evaluaciones de grupo y calificaciones en los cuatro idiomas (#913).
+- Test de la guarda `endpoint_no_seguro` de OIDC (#919), `timeout-minutes` en el agregador del E2E real (#782) y WCAG 2.2 en los requisitos (#581).
+
+---
+
+## 2026-12-23 · Backoffice: errores sin mensaje de excepción, sesiones al retirar roles, huella y filtro «hasta» (#968, #984, #1010, #1011)
+
+- Los trabajos en cola guardan en `admin_action_logs.context` un código estable y la clase de la excepción; el mensaje de las filas antiguas se devuelve como `redacted` (#968).
+- Retirar un rol a un administrador de plataforma cierra sus sesiones; cada sesión revocada (roles, suspensión, borrado, restablecimiento de MFA) deja `sesion.cerrada` (#984).
+- Antes de ejecutar una doble autorización se recalcula la huella de sus parámetros (`RN-BO-20`, #1011).
+- Un «hasta» con fecha sin hora incluye el día entero en el registro de acciones, los trabajos fallidos y las métricas; la SPA ya no añade `T23:59:59` (#1010).
+
+---
+
+## 2026-12-23 · Notas, plazas y permisos que no se pierden sin querer (#977, #978, #979, #980)
+
+- Crear una asignación de escala bloquea la asignatura para que no se borre a la vez.
+- Una clave mal escrita al guardar notas es un `422` y no borra la nota.
+- No se puede borrar un alumno con una baja de matrícula fechada a futuro.
+- Los comandos `*:grant-permissions` no reponen concesiones que el centro revocó.
+
+---
+
+## 2026-12-23 · La aprobación de una eliminación dice qué centro es y caduca si el centro se rescata (#974)
+
+- El detalle de la solicitud muestra el nombre y el identificador web del centro.
+- La solicitud queda atada a la baja que la motivó: tras un rescate y otra baja, aprobarla falla.
+
+---
+
+## 2026-12-23 · Notas sin carreras con anulaciones y cambios del backoffice atómicos con su auditoría (#973, #975, #976, #987)
+
+- Guardar notas bloquea el grupo y las matrículas: anular la matrícula o retirar la asignatura a la vez espera y queda vetado.
+- Editar un administrador y dar de alta o baja una IP permitida, también por consola, se deshacen si falla el registro de auditoría.
+
+---
+
+## 2026-12-23 · La doble autorización exige dos cuentas que no controle la misma persona (#971)
+
+- Quien crea una cuenta de plataforma o restablece su segundo factor no puede aprobar sus solicitudes, ni al revés, tampoco a través de cadenas (`RN-BO-112`).
+- Una cuenta dada de alta por otro administrador espera 72 horas antes de aprobar (`BO_DUAL_AUTH_NEW_APPROVER_WAIT_HOURS`, `RN-BO-113`).
+
+---
+
+## 2026-12-23 · Backoffice: suspender o restablecer el MFA expulsa al momento, y se puede actuar sobre otro superadministrador (#969, #970, #972)
+
+- Cerrar una sesión de plataforma destruye también la sesión HTTP; un administrador suspendido recibe `401` en su siguiente petición y no puede completar el segundo factor.
+- La guarda del último superadministrador ya no falla con `500` (`FOR UPDATE` con `count`); guarda, cambio y auditoría de suspender y eliminar van en una transacción.
+- El acceso previo al alta del factor queda registrado y auditado, y la sesión cambia de identificador al confirmarlo (#972).
+
+---
+
+## 2026-12-23 · `ci`: menos esperas en el CI y menos conflictos entre PR (#955, `ADR-098`)
+
+- Changelog, memoria y métricas van en ficheros por PR en `docs/pendiente/`; `infra/tools/consolidar-pendientes.sh` los consolida al cerrar fase.
+- Los PR solo de documentación o `.claude/` saltan Pest, web e imágenes.
+- Un push nuevo cancela las ejecuciones antiguas de API, web, imágenes y dependencias del mismo PR.
+- El E2E real construye la imagen de la API desde la caché de capas.
+
+---
+
+## 2026-12-23 · E2E real de los arreglos de #978 y #979 (#1006)
+
+- La suite `alum` comprueba por HTTP real que una clave mal escrita en el `PUT` de notas es `422` y que un alumno con baja fechada a futuro no se puede borrar (`409`).
+
+---
+
+## 2026-12-23 · E2E reales de arreglos recientes (#969, #970, #972, #319, #333, #277)
+
+- Backoffice: `bo-admin-revocation.spec.ts` cubre que suspender o restablecer el MFA de un administrador cierra su sesión viva, que un superadministrador puede suspender, degradar y eliminar a otro, y que la sesión del primer alta de MFA rota y es revocable (`REQ-BO-007`). La suite pasa de 22 a 26 pruebas.
+- Web (suite `core`): exportación de auditoría con módulos y tipos de actor separados por comas (#319), dos cierres de sesión solapados (#333) y `rel` del enlace de descarga (#277).
+
+---
+
+## 2026-12-23 · `feat(backoffice)`: flags, administradores, lista blanca de IP y registro de acciones en la interfaz `1.6f-d` [REQ-BO-005] [REQ-BO-007]
+
+- Catálogo de *flags*, editor de reglas con vista previa, interruptor de emergencia, flags de un centro y centro piloto (`/flags`, `/centros/:id/flags`; `CA-BOUI-040` a `-042`).
+- Administradores de plataforma (`/administradores`), lista blanca de IP con aviso de autobloqueo (`/lista-blanca`) y registro de acciones por cursor y sin exportación (`/registro`; `CA-BOUI-043` a `-046`).
+- API: `GET /admin-action-logs` filtra actor y centro por `public_id` (antes `500`); un filtro, correo repetido, CIDR o regla de *flag* inválidos responden `422` en vez de `500`.
+- Las acciones del registro siguen mostrando quién actuó y sobre qué centro tras una baja (#1028).
+
+---
+
+## 2026-12-23 · `feat(backoffice)`: módulos de centro y operación masiva en la interfaz `1.6f-c` (tramo 1) [REQ-BO-002]
+
+- Matriz de módulos de un centro (`/centros/:id/modulos`) con esenciales bloqueados e incoherencias señaladas; contratar y descontratar con vista previa obligatoria y arrastre desmarcado (`CA-BOUI-030` a `-032`).
+- Selección de centros en el inventario y operación masiva (`/modulos/operacion-masiva`), que distingue el lote encolado de la solicitud de doble autorización (`CA-BOUI-033`).
+
+## 2026-12-23 · `feat(backoffice)`: salud, trabajos fallidos y métricas en la interfaz `1.6f-c` (tramo 2) [REQ-BO-004] [REQ-BO-006]
+
+- Ficha de salud del centro (`/centros/:id/salud`) que no pinta lo no medido, y trabajos fallidos con filtros y reintento reautenticado (`CA-BOUI-034`, `-035`).
+- Métricas de plataforma y adopción por módulo (`/metricas`), con altas, bajas y eliminaciones por separado (`CA-BOUI-036`).
+- Semilla de plataforma del E2E (solo desarrollo/test): modo `failed-job <slug>` para centros `e2e-bo-…`, en una cola sin worker que el `teardown` vacía.
+
+---
+
+## 2026-12-23 · `feat(backoffice)`: ciclo de vida de centros y doble autorización en la interfaz `1.6f-b` [REQ-BO-001] [REQ-BO-007]
+
+- Ficha del centro (`/centros/:id`): edición, cambio de identificador, clonado, historiales y transiciones de estado según la capacidad (`CA-BOUI-020`, `-021`, `-025`, `-026`).
+- Doble autorización (`/autorizaciones`): bandeja con filtros, detalle con el `payload` congelado completo, aprobar y rechazar (`CA-BOUI-022` a `-024`).
+- Códigos de respaldo en el acceso y en la reautenticación (#931).
+- Límite de 10 fallos por administrador en 15 minutos en el segundo factor (#952) y en `POST /auth/reauthenticate`.
+
+---
+
+## 2026-12-23 · 1.19a-2: preferencias de aviso, límites, remitente del centro y traza (API e interfaz)
+
+- Preferencias por categoría y canal (`GET`/`PUT /me/notification-preferences`) y valores por defecto del centro, aplicados en el motor: usuario, centro y producto; la entrega desactivada queda `omitido` por `preferencia` (`REQ-CORE-007`).
+- Ajustes de avisos del centro (`GET`/`PUT /notification-settings`): nombre visible del remitente y dirección de respuesta; sin ella, el correo pide no responder.
+- Topes del envío masivo por centro: 2.000 destinatarios por envío y 20 envíos al día; se rechaza antes de crear o encolar nada.
+- Traza de entregas (`GET /notification-deliveries`), con destino enmascarado y sin cuerpo.
+- OpenAPI: rutas de avisos, incluidas las de la campana que faltaban por enlazar.
+- Interfaz: campana de avisos en la cabecera (contador, sondeo cada minuto con la pestaña visible), `/avisos`, preferencias en `/cuenta/avisos`, ajustes del centro en `/administracion/avisos` y traza en `/administracion/avisos/entregas`. La traza filtra por fecha, estado, canal y destinatario; los filtros por tipo y origen de la API no tienen control en pantalla.
+
+---
+
+## 2026-12-23 · `feat(core)`: motor de avisos y API de la campana, `1.19a-1` [REQ-CORE-007]
+
+- Contrato `Notifier` en `core`: los módulos declaran sus tipos de aviso y emiten a usuarios ya resueltos; idempotente, con consulta del estado de las entregas por el propio emisor.
+- Aviso en la aplicación y correo (HTML y texto, sin adjuntos), con reintentos, cortacircuitos y colas `notify-urgent`, `notify` y `notify-bulk` en el `worker`.
+- API `/me/notifications` (listado, recuento, marcar leído y todos). El recuento no refresca la sesión.
+- Purga diaria `core:purge-notifications` a 12 meses, también en centros suspendidos o de baja (no corre sola hasta desplegar el planificador, #453).
+- Sin preferencias, traza por API ni interfaz: llegan con `1.19a-2`. Sin proveedor de correo, no se entrega correo real.
+- Al desplegar: `migrate --database=pgsql_owner` y reiniciar el `worker`.
+
+---
+
+## 2026-12-23 · `feat(inf)`: excepciones de ratio, registro diario y autorización del primer ciclo, `1.18-a2` [REQ-INF-001]
+
+- Excepciones de ratio de solo anexar (`/infant-ratio-exceptions`, con `Idempotency-Key` y permiso nuevo `ciclo_infantil.aprobar`): la matrícula que la usa la consume; una matrícula que consumió una no se puede anular (`409`, `infant_ratio_exception`). El aforo (máximo más concesiones vigentes y consumidas por matrículas que ocupan plaza) se calcula en una sola clase.
+- Registro diario de ratio: comando `inf:record-daily-ratios`, programado a las 03:00 UTC (no corre solo hasta desplegar el planificador, #453), y `GET /infant-ratio-records`.
+- Autorización administrativa del centro (`/infant-cycle-authorizations`) con su estado calculado; no bloquea ninguna operación.
+- `alum` gana una contribución posterior a guardar la matrícula y un método de lectura en `EnrollmentRoster`.
+- Al desplegar: `migrate --database=pgsql_owner`, `platform:sync-registry` e `inf:grant-permissions`.
+
+---
+
+## 2026-12-23 · `feat(calif)`: elementos ponderados, cierre, publicación e historial `1.16-b` [REQ-CALIF-001] [REQ-CALIF-003]
+
+- Elementos ponderados y sus notas por clase, con media propuesta calculada en el servidor (`GET`/`PUT components`, `PUT component-grades`, `calculated_value`).
+- Cierre, reapertura con motivo y publicación (una o todo un período), con registro de solo anexar y permisos `evaluacion.aprobar` y `.publicar`.
+- Un curso académico con evaluaciones de grupo abiertas o sin publicar ya no se puede cerrar.
+- Historial académico (`GET /students/{public_id}/academic-record`); las familias ven solo lo publicado de sus hijos.
+- Solo API: las pantallas son de `1.16-d`. Despliegue: `calif:grant-permissions` en los centros existentes (`docs/modulos/REQ-CALIF/operacion.md §10`).
+
+---
+
+## 2026-12-23 · `feat(seed)`: generador de datos sintéticos, cimientos `1.15b-a` [REQ-SEED-001] [REQ-SEED-005] [REQ-SEED-006]
+
+- Comandos `demo:seed` y `demo:status` (solo `local`/`testing`, fuera de la imagen de producción): tres centros ficticios con bloques `centros`, `curso` y `personal`, semilla reproducible, huella y verificador de la convención sintética.
+- Marca `tenants.is_synthetic` y tablas `seed_*`; el generador se niega si hay algún centro sin marca.
+- Cuentas activas con contraseña de `DEMO_SEED_PASSWORD` o generada (mostrada una vez); exención temporal de MFA solo en desarrollo.
+- Los lotes en cola van a la cola `default` de `worker`, no a `long` (pendiente de confirmación). No se generan teléfonos.
+- E2E real nuevo: `npm run test:e2e:real:demo` (grupo `resto` del CI).
+- Al desplegar: `migrate --database=pgsql_owner`.
+
+---
+
 ## 2026-12-23 · `docs(calif)`: revisión de vigencia de `1.16-b` (aprobada)
 
 - `REQ-CALIF/funcional.md §14`: contraste de `1.16-b` con el código tras `1.13` y `1.16-a`, tres tramos, precisiones P1-P12, criterios `CA-CALIF-045` a `-049` y E2E. Aprobada por el usuario el 2026-12-23, con `OPEN-CALIF-31` = A. Sin código.

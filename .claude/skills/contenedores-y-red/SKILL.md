@@ -37,6 +37,8 @@ networks:
     external: true
 ```
 
+Segunda red externa, del servicio de PDF (`ADR-080 §3.7`): `podman network create --internal --subnet 10.89.11.0/24 plataforma-pdf`. Sin salida al exterior; solo la usan `worker` y `pdf`. Como `worker` queda en dos redes, en `compose.yaml` hay que declarar también `default` o pierde la base de datos.
+
 **Prohibido en el servidor:**
 
 ```bash

@@ -22,6 +22,8 @@ description: Reglas de colas, jobs y workers (INV-012). Úsala al escribir o cam
 - **Toda cola con `->onQueue()` debe estar en un worker.** Lo comprueba `apps/api/tests/Feature/Core/QueueWorkerTest.php`; una cola nueva exige tocar `worker.container` **y** `compose.yaml`.
 - En desarrollo los workers están en el perfil `worker` (`podman compose --profile worker up -d worker`); no arrancan con el perfil reducido. Si un correo «no sale» en local, comprueba primero que el worker corre.
 
+**PDF** (`REQ-CORE/servicio-pdf.md §3.1`, §4.2): solo `worker` alcanza el servicio `pdf` (`worker-long` y `api` no), con `Wants=` + `After=` hacia `pdf.service`. Tiempos en cadena: Gunicorn 60 s < cliente HTTP 75 s < `worker` 120 s < `retry_after` 180 s. `PdfRendererUnavailable` es reintentable; el resto de errores de PDF, no.
+
 ## Reglas para escribir un job
 
 1. **El tenant va en el payload** (`public readonly int $tenantId`) y se aplica al empezar `handle()`: `$tenantContext->applyToConnection(...)`. Sin petición no hay centro en curso. Si el job usa `pgsql_owner`, la RLS con `FORCE` también le aplica: sin propagar el tenant a esa conexión, el `DELETE` corre sin error y sin borrar nada (`Auth/Infrastructure/Jobs/PurgeLoginAttempts.php`). Skill `aislamiento-tenant`.

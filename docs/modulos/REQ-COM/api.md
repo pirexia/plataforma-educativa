@@ -23,6 +23,41 @@
 
 **El contrato `Notifier` no es un *endpoint***: lo llaman los módulos en proceso. Firma conceptual (no es código): `notify(typeCode, recipientUserIds, params, link?, originKey?, idempotencyKey?, expiresAt?, simulate=false) → NotificationBatchResult`, más las consultas `deliveryStatesByOrigin(moduleCode, originKey)` y `deliveryStatesFor(moduleCode, notificationPublicIds)` (`RN-COM-19`), con ids creados, ids descartados y motivo (`RN-COM-04`).
 
+### 1.1.1 [`1.19a-2`] Formas implementadas
+
+Todas las respuestas van en `{ "data": … }` (la traza paginada añade `meta`). Esquemas en OpenAPI.
+
+**`GET` / `PUT /me/notification-preferences`**. `data` es una lista de 12 celdas (6 categorías × `email`, `push`):
+
+```json
+{ "category": "servicio_educativo", "channel": "email", "enabled": true, "optional": true, "source": "producto" }
+```
+
+- `optional: true` solo en `servicio_educativo` y `administracion_plataforma`. `seguridad_cuenta`, `urgente` y `obligacion_contractual_legal` van siempre activadas. `informativa_comercial` va desactivada y **no se puede activar** mientras no exista registro de consentimiento (`ADR-079 §4.7` regla 3); no hay tipos de esa categoría.
+- Cuerpo de `PUT`: `{ "preferences": [ { "category", "channel", "enabled" } ] }`. **Sustituye el conjunto guardado** (`ADR-038 §9.3`): lo que no viene vuelve a heredar; `[]` restablece todo. El cliente envía sus preferencias propias (`source: "usuario"`) más los cambios; enviar una celda heredada la fija como propia. Una celda fija con su propio valor se ignora; con el contrario, `422 category_not_optional`.
+
+**`GET` / `PUT /notification-settings`**
+
+```json
+{ "sender_name": null, "reply_to": null, "default_sender_name": "Colegio Ficticio",
+  "defaults": [ { "category": "servicio_educativo", "channel": "email", "enabled": true, "source": "producto" } ] }
+```
+
+- `defaults`: 4 celdas (las dos categorías desactivables × `email`, `push`), `source` `centro` o `producto`.
+- Cuerpo de `PUT` (las tres claves opcionales): clave ausente no se toca; `sender_name`/`reply_to` a `null` (o `""`, que la API convierte en `null`) se vacían; `defaults`, si viene, sustituye al conjunto entero. Los espacios y saltos de los extremos se recortan antes de validar.
+
+**`GET /notification-deliveries`** (`page`, `per_page` 1-100, por defecto 25; `status` y `channel` admiten varios separados por comas; `recipient` es el `public_id` de usuario; `origin` exacto; `from`/`to` sobre la creación, una fecha sin hora en `to` incluye el día) y **`GET /notification-deliveries/{publicId}`**:
+
+```json
+{ "public_id": "01J…", "type": "modulo.aviso", "channel": "email", "status": "pendiente", "skip_reason": null,
+  "failure_reason": null, "attempts": 0, "recipient": { "public_id": "01J…", "display_name": "Nombre visible" },
+  "destination_hint": "a***@e***.com", "created_at": "…", "queued_at": "…", "sent_at": null, "delivered_at": null, "failed_at": null }
+```
+
+`display_name` vacío si el usuario está borrado. Los errores `core.notification.*` llegan en `errors.<campo>[0].code` (`422`), p. ej. `errors["preferences.0.category"]`, `errors["defaults.0.channel"]`, `errors.sender_name`.
+
+**Topes del envío masivo (`RN-COM-13`)**. *Envío masivo* = una llamada a `Notifier::notify()` con un tipo de prioridad `masiva` (salvo categorías `urgente` y `seguridad_cuenta`): la audiencia se pasa entera en una sola llamada. Máximo 2.000 destinatarios activos por envío y 20 envíos por centro y día natural UTC (`config/core.php`, `notification_limits`). Superarlo lanza `NotificationLimitExceededException` antes de crear o encolar nada. Repetir una emisión con la misma clave de idempotencia no cuenta. El contador vive en la caché. Ningún endpoint de `1.19a` emite envíos masivos: la traducción a error HTTP es de `1.19c`.
+
 ### 1.2 [`1.19b`] Mensajería (`com`)
 
 | Verbo y ruta | Permiso · ámbito | Respuesta | Errores propios | Idempotencia |
