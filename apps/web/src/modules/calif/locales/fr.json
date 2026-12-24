@@ -315,6 +315,104 @@
         "provisional": "Provisoire",
         "definitiva": "Définitive"
       }
+    },
+    "competencies": {
+      "title": "Compétences",
+      "none": "Aucun référentiel de compétences. Il est facultatif",
+      "noScale": "Sans échelle : les compétences ne peuvent pas encore être évaluées",
+      "create": "Créer le référentiel",
+      "createFor": "Créer le référentiel de {name}",
+      "open": "Ouvrir",
+      "openFor": "Ouvrir le référentiel de {name}",
+      "add": "Ajouter une compétence",
+      "edit": "Modifier",
+      "editFor": "Modifier {code}",
+      "delete": "Supprimer",
+      "deleteFor": "Supprimer {code}",
+      "fromTemplate": "Issue du modèle, version {version}",
+      "fromCentre": "Créée par l’établissement",
+      "templateDeleteWarning": "Cet élément vient du modèle : une nouvelle importation ne le rétablira pas ; vous devriez le créer à la main.",
+      "flash": {
+        "saved": "Modifications enregistrées.",
+        "deleted": "Compétence supprimée."
+      },
+      "confirmDelete": {
+        "title": "Supprimer la compétence {code}",
+        "description": "La compétence et ses descripteurs seront supprimés.",
+        "confirm": "Supprimer {code}"
+      },
+      "scaleDialog": {
+        "createTitle": "Créer le référentiel de {name}",
+        "changeTitle": "Changer l’échelle de {name}",
+        "description": "L’échelle est facultative et ne peut être que qualitative.",
+        "scale": "Échelle de notation",
+        "none": "Sans échelle",
+        "noQualitative": "Il n’y a aucune échelle qualitative pour cette année. Vous pouvez continuer sans échelle."
+      },
+      "catalog": {
+        "title": "Référentiel de compétences",
+        "changeScale": "Changer l’échelle",
+        "importTemplate": "Importer un modèle",
+        "delete": "Supprimer le référentiel",
+        "empty": "Ce référentiel ne contient aucune compétence",
+        "missingPermission": "Cette action nécessite l’autorisation « {permission} ».",
+        "confirmDelete": {
+          "title": "Supprimer le référentiel de {name}",
+          "description": "{count} compétences et leurs descripteurs seront perdus.",
+          "confirm": "Supprimer le référentiel de {name}"
+        }
+      },
+      "form": {
+        "createTitle": "Nouvelle compétence",
+        "editTitle": "Modifier la compétence {code}",
+        "createNotice": "La compétence sera marquée « Créée par l’établissement ».",
+        "editNotice": "La modification apparaîtra aussi dans les évaluations déjà publiées de cette année.",
+        "code": "Code",
+        "name": "Intitulé",
+        "position": "Ordre"
+      },
+      "descriptors": {
+        "title": "Descripteurs de {code}",
+        "edit": "Descripteurs",
+        "editFor": "Modifier les descripteurs de {code}",
+        "empty": "Aucun descripteur",
+        "code": "Code du descripteur {position}",
+        "text": "Texte du descripteur {position}",
+        "add": "Ajouter un descripteur",
+        "up": "Monter",
+        "upFor": "Monter le descripteur {position}",
+        "down": "Descendre",
+        "downFor": "Descendre le descripteur {position}",
+        "remove": "Retirer",
+        "removeFor": "Retirer le descripteur {position}",
+        "moved": "{code} passe à la position {position} sur {total}.",
+        "confirmRemove": {
+          "title": "Retirer {count} descripteurs enregistrés",
+          "description": "Ils ne figureront plus dans le référentiel.",
+          "confirm": "Retirer {count} et enregistrer"
+        },
+        "leave": {
+          "title": "Modifications non enregistrées",
+          "description": "Si vous quittez, votre saisie sera perdue.",
+          "confirm": "Abandonner les modifications",
+          "cancel": "Continuer la saisie"
+        }
+      },
+      "template": {
+        "title": "Importer un modèle",
+        "description": "Compétences du texte officiel pour ce cycle.",
+        "none": "Il n’existe pas encore de modèle pour ce cycle. Vous pouvez créer les compétences à la main.",
+        "version": "Version {version}, du {date}",
+        "link": "Consulter le texte officiel",
+        "competencies": "Compétences du modèle : {count}",
+        "onlyMissing": "Seul ce qui manque est ajouté. Ce que vous avez modifié ne change pas.",
+        "import": "Importer",
+        "done": "Fermer",
+        "counts": "Éléments ajoutés : {added}. Inchangés : {unchanged}.",
+        "skippedDeleted": "Non rétablis parce que vous les aviez supprimés : {codes}",
+        "codeConflicts": "Le vôtre est conservé, avec le même code : {codes}",
+        "changed": "Modifiés dans la nouvelle version ; vérifiez-les à la main : {codes}"
+      }
     }
   }
 }

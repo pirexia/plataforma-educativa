@@ -132,6 +132,10 @@ Cada consulta de faltas y retrasos queda registrada en la auditoría del centro:
 
 **Alertas** (`/asistencia/alertas`). Cuando un alumno acumula el número de faltas sin justificar que fija el umbral del centro (y cada múltiplo), aparece una alerta «Abierta» con el recuento. Con permiso de edición de asistencia, **Atender** la marca como «Atendida» (queda quién y cuándo); no se reabre ni se borra. Justificar después no borra la alerta. Al crearse cada alerta, los tutores legales con vínculo activo reciben un aviso en la aplicación y por correo (el correo pueden desactivarlo ellos o el centro); corregir o justificar después no lo retira. El tutor de grupo no recibe aviso.
 
+## Catálogo de competencias
+
+Con el módulo de calificaciones contratado, en **Configuración de evaluación** (`/evaluacion/configuracion`), bloque **Competencias**, puede abrir el catálogo de cada etapa y consultar sus competencias y descriptores. No puede cambiarlos.
+
 ## Avisos
 
 La **campana** de la cabecera muestra sus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) elige por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar. La notificación push todavía no se envía.
