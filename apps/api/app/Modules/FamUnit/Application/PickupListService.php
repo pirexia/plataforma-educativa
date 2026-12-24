@@ -45,6 +45,18 @@ final class PickupListService
         )
         SQL;
 
+    /**
+     * El alumno `%1$s` tiene algún tutor con vínculo vivo `activo` (`ADR-099`, #879). Sin él nadie puede revocar una
+     * autorización de tercero, así que se conserva pero no vale.
+     */
+    private const GUARDED_SQL = <<<'SQL'
+        EXISTS (
+            SELECT 1 FROM guardian_student_links al
+            JOIN guardians ag ON ag.tenant_id = al.tenant_id AND ag.id = al.guardian_id AND ag.deleted_at IS NULL
+            WHERE al.tenant_id = ? AND al.student_person_id = %1$s AND al.status = 'activo' AND al.deleted_at IS NULL
+        )
+        SQL;
+
     /** Fotografía viva de la persona `%1$s` (`RN-FAM-UNIT-84`). */
     private const PHOTO_SQL = <<<'SQL'
         EXISTS (
@@ -86,11 +98,12 @@ final class PickupListService
         $today = $this->today();
         $revoked = sprintf(self::REVOKED_SQL, 'b.person_id', '?');
         $photo = sprintf(self::PHOTO_SQL, 'a.person_id');
+        $guarded = sprintf(self::GUARDED_SQL, 'a.student_person_id');
         $bindings = [
             // (a) tutores
             $tenantId, $studentPersonId,
             // (b) y (c) autorizaciones: alumno, hoy tres veces, y la fotografía
-            $tenantId, $studentPersonId, $today, $today, $today, $tenantId,
+            $tenantId, $studentPersonId, $today, $today, $today, $tenantId, $tenantId,
             // exclusión por revocación
             $tenantId, $studentPersonId,
         ];
@@ -116,6 +129,7 @@ final class PickupListService
                   AND ((a.kind = 'permanente' AND a.valid_from <= CAST(? AS date) AND (a.valid_until IS NULL OR a.valid_until >= CAST(? AS date)))
                     OR (a.kind = 'puntual' AND a.valid_from = CAST(? AS date)))
                   AND {$photo}
+                  AND {$guarded}
             )
             SELECT b.person_id, b.basis, b.reference, b.reference_id, b.relationship, b.valid_from, b.valid_until
             FROM bases b
@@ -139,9 +153,10 @@ final class PickupListService
      * `fam_unit` de las que depende que la persona figure en la lista del alumno, es decir, las que lee `compose()` (tutor,
      * autorización, fotografía y exclusión por revocación), en este orden fijo y por id ascendente dentro de cada tabla:
      *
-     * 1. `guardians` de la persona (la faceta de tutor: si se da de baja, deja de ser tutora y deja de aplicar su revocación);
-     * 2. `guardian_student_links` entre esa faceta y el alumno, **en cualquier estado** (`activo` la hace figurar como tutor;
-     *    `revocado` la excluye de toda base; su baja o cambio de estado cambia el resultado);
+     * 1. `guardians` de la persona y de los tutores del alumno (si la faceta de la persona se da de baja, deja de ser tutora;
+     *    un tercero necesita además algún tutor activo, `ADR-099`);
+     * 2. `guardian_student_links` **vivos del alumno**, en cualquier estado (`activo` hace figurar como tutor y sostiene las
+     *    autorizaciones de terceros; `revocado` excluye de toda base);
      * 3. `pickup_authorizations` vivas de la persona para el alumno, retiradas o no (retirar o dar de baja la saca);
      * 4. `pickup_photos` vivas de la persona (sin fotografía, ni terceros ni puntuales figuran).
      *
@@ -154,14 +169,15 @@ final class PickupListService
     {
         $tenantId = $this->tenant->tenantId();
 
-        DB::select('SELECT g.id FROM guardians g WHERE g.tenant_id = ? AND g.person_id = ? AND g.deleted_at IS NULL ORDER BY g.id FOR SHARE', [$tenantId, $personId]);
-
+        // La faceta de la persona y las de los tutores del alumno (`ADR-099`: un tercero depende de que quede alguno activo).
         DB::select(<<<'SQL'
-            SELECT l.id FROM guardian_student_links l
-            WHERE l.tenant_id = ? AND l.student_person_id = ? AND l.deleted_at IS NULL
-              AND l.guardian_id IN (SELECT g.id FROM guardians g WHERE g.tenant_id = ? AND g.person_id = ? AND g.deleted_at IS NULL)
-            ORDER BY l.id FOR SHARE
-            SQL, [$tenantId, $studentPersonId, $tenantId, $personId]);
+            SELECT g.id FROM guardians g
+            WHERE g.tenant_id = ? AND g.deleted_at IS NULL
+              AND (g.person_id = ? OR g.id IN (SELECT l.guardian_id FROM guardian_student_links l WHERE l.tenant_id = ? AND l.student_person_id = ? AND l.deleted_at IS NULL))
+            ORDER BY g.id FOR SHARE
+            SQL, [$tenantId, $personId, $tenantId, $studentPersonId]);
+
+        DB::select('SELECT l.id FROM guardian_student_links l WHERE l.tenant_id = ? AND l.student_person_id = ? AND l.deleted_at IS NULL ORDER BY l.id FOR SHARE', [$tenantId, $studentPersonId]);
 
         DB::select('SELECT a.id FROM pickup_authorizations a WHERE a.tenant_id = ? AND a.student_person_id = ? AND a.person_id = ? AND a.deleted_at IS NULL ORDER BY a.id FOR SHARE', [$tenantId, $studentPersonId, $personId]);
 
@@ -222,19 +238,20 @@ final class PickupListService
         $today = $this->today();
         $photo = sprintf(self::PHOTO_SQL, 'pickup_authorizations.person_id');
         $revoked = sprintf(self::REVOKED_SQL, 'pickup_authorizations.person_id', 'pickup_authorizations.student_person_id');
+        $guarded = sprintf(self::GUARDED_SQL, 'pickup_authorizations.student_person_id');
 
         return [
             "(pickup_authorizations.withdrawn_at IS NULL AND pickup_authorizations.deleted_at IS NULL
               AND ((pickup_authorizations.kind = 'permanente' AND pickup_authorizations.valid_from <= CAST(? AS date) AND (pickup_authorizations.valid_until IS NULL OR pickup_authorizations.valid_until >= CAST(? AS date)))
                 OR (pickup_authorizations.kind = 'puntual' AND pickup_authorizations.valid_from = CAST(? AS date)))
-              AND {$photo} AND NOT {$revoked})",
-            [$today, $today, $today, $tenantId, $tenantId],
+              AND {$photo} AND NOT {$revoked} AND {$guarded})",
+            [$today, $today, $today, $tenantId, $tenantId, $tenantId],
         ];
     }
 
     /**
      * Si cada autorización es vigente ahora y, si no, por qué (`api.md §8.1`: `retirada`, `fuera_de_vigencia`, `sin_foto`,
-     * `persona_excluida`; en ese orden de precedencia). Dos consultas para todas.
+     * `persona_excluida`, `sin_tutor`; en ese orden de precedencia). Tres consultas para todas.
      *
      * @param  iterable<PickupAuthorization>  $authorizations
      * @return array<int, array{effective: bool, reason: ?string}> por id interno de autorización
@@ -267,6 +284,16 @@ final class PickupListService
             $excluded[(int) $pair->person_id.':'.(int) $pair->student_person_id] = true;
         }
 
+        $guarded = array_flip(array_map(
+            static fn (object $row): int => (int) $row->student_person_id,
+            DB::select(<<<'SQL'
+                SELECT DISTINCT al.student_person_id
+                FROM guardian_student_links al
+                JOIN guardians ag ON ag.tenant_id = al.tenant_id AND ag.id = al.guardian_id AND ag.deleted_at IS NULL
+                WHERE al.tenant_id = ? AND al.status = 'activo' AND al.deleted_at IS NULL AND al.student_person_id = ANY(?::bigint[])
+                SQL, [$this->tenant->tenantId(), self::pgArray($studentIds)]),
+        ));
+
         $today = $this->today();
         $result = [];
 
@@ -282,6 +309,7 @@ final class PickupListService
                 ! $inWindow => 'fuera_de_vigencia',
                 ! isset($withPhoto[(int) $a->person_id]) => 'sin_foto',
                 isset($excluded[(int) $a->person_id.':'.(int) $a->student_person_id]) => 'persona_excluida',
+                ! isset($guarded[(int) $a->student_person_id]) => 'sin_tutor',
                 default => null,
             };
 

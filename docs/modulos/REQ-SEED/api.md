@@ -61,14 +61,21 @@ Solo lectura. Muestra lo descrito en `funcional.md §3.2`. Pasa las guardas de e
 
 *(ajuste de diseño en 1.15b-a T2)* Forma de `--json`: `run` (`public_id`, `status`, `seed`, `volume`, `reference_academic_year`, `generator_version`, `environment`, `fingerprint`, `verifier_passed`, `error_summary`, `started_at`, `finished_at`) y `tenants[]` (`slug`, `profile`, `students`, `status`, `blocks[]` con `code`, `status`, `batches_done`, `batches_total`, `row_counts`, `duration_seconds`, `last_error`).
 
-## 4. `demo:purge` (`1.15b-d`; todavía no existe)
+## 3 bis. `demo:measure` (`1.15b-d`)
+
+Mide el centro generado con más alumnos (o `--tenant=<slug>`): las cuatro consultas de `STATE_SQL` con su plan y, si `DEMO_SEED_PASSWORD` está definida, `GET /me`, `/users`, `/image-consents` y `/student-movements` por HTTP (`funcional.md §10`). `--runs` (30) y `--api` (`http://127.0.0.1:8000`). No modifica datos de negocio: hace `ANALYZE` y, con contraseña, el acceso HTTP deja sesión y registro `login` en la auditoría. `--api` solo admite `127.0.0.1` o `localhost`. Sale con `2` si no pasa la guarda o no hay centro, y con `1` si el acceso o un *endpoint* fallan. Resultados en `operacion.md §5.1`.
+
+## 4. `demo:purge` (`1.15b-d`)
+
+Se usa siempre por su guion, desde la máquina de desarrollo: `bash infra/tools/demo-purge.sh <slug> --confirm <slug>`.
 
 | Parámetro | Obligatorio | Descripción |
 |---|---|---|
 | `tenant` | Sí | Slug del centro a purgar |
-| `--confirm` | Sí | Debe repetir exactamente el slug (`RN-SEED-41`). No es una opción de salto: sin ella no se purga nada, y con ella se siguen aplicando todas las guardas |
+| `--confirm` | Sí | Debe repetir exactamente el slug (`RN-SEED-41`) |
+| `--finish`, `--report` | No | Segunda fase, la que usa el guion: retira la fila del centro y su caché y anota los recuentos |
 
-Códigos de salida como en §2. Rechazos: los de `RN-SEED-40` a `-42`, ejecución en curso sobre ese centro, entorno no permitido.
+Primera fase: guardas, las tres marcas de `RN-SEED-40`, ninguna ejecución en curso, ningún rastro del backoffice sobre el centro (si lo hay no se puede purgar: recrear la base), y borrado de los objetos del centro. El guion borra las filas con el superusuario del contenedor de desarrollo (`lib/e2e-purge.sh`), comprueba que no queda ninguna y llama a `--finish`, que se niega si quedan objetos o filas en las tablas que lee la aplicación. El rastro `seed_*` se conserva (`RN-SEED-47`); la ejecución pasa a `purgada` cuando lo están todos sus centros. Códigos de salida: `2` rechazo previo sin escrituras; `1` cualquier fallo posterior (puede haber objetos ya borrados: se repite la purga).
 
 ## 5. Paginación, filtrado y ordenación
 

@@ -10,6 +10,8 @@ return [
     'command' => [
         'seed' => 'Erzeugt Demonstrationsschulen mit synthetischen Daten.',
         'status' => 'Zeigt den Fortschritt eines Generatorlaufs.',
+        'purge' => 'Entfernt eine generierte Schule (mit infra/tools/demo-purge.sh verwenden).',
+        'measure' => 'Misst Abfragen und Listen an einer generierten Schule.',
     ],
     'option' => [
         'profiles' => 'Profile, durch Kommas getrennt (Standard: alle drei).',
@@ -23,6 +25,14 @@ return [
         'sync' => 'Führt die Stapel direkt aus, ohne Warteschlangenprozess.',
     ],
     'error' => [
+        'purge_backoffice_trace' => '„:tenant“ hat Aktivität aus dem Backoffice: Es kann nicht entfernt werden (Datenbank neu anlegen). Nichts wurde gelöscht.',
+        'purge_confirm' => 'Die Bestätigung muss den Slug „:tenant“ genau wiederholen.',
+        'purge_not_generated' => '„:tenant“ wurde nicht vom Generator erstellt: Es wird nichts gelöscht.',
+        'purge_run_active' => 'Ein Generatorlauf ist aktiv: Es wird nichts entfernt.',
+        'purge_rows_left' => 'Es verbleiben Zeilen von „:tenant“: Die Schule wird nicht gelöscht.',
+        'measure_host' => '--api akzeptiert nur 127.0.0.1 oder localhost.',
+        'nothing_to_measure' => 'Es gibt keine fertig generierte Schule zum Messen.',
+        'measure_login' => 'Die Anmeldung der Verwaltung ist fehlgeschlagen (HTTP :status).',
         'password_missing' => 'Die Umgebungsvariable :variable fehlt: Außerhalb von local und testing ist sie erforderlich.',
         'password_policy' => 'Das Passwort in :variable entspricht nicht der Richtlinie: :rules',
         'volume' => 'Der Umfang „:volume“ wird nicht unterstützt. Werte: :allowed.',
@@ -45,6 +55,9 @@ return [
         'no_runs' => 'Es gibt noch keine Läufe.',
     ],
     'output' => [
+        'purged' => 'Schule „:tenant“ entfernt.',
+        'measuring' => 'Messung von :tenant (:students Schüler, :runs Wiederholungen).',
+        'measure_no_password' => 'DEMO_SEED_PASSWORD fehlt: Die HTTP-Messungen entfallen.',
         'run' => 'Lauf: :run',
         'seed' => 'Startwert: :seed · Referenzschuljahr: :year · Umfang: :volume',
         'tenant' => 'Schule :slug: :students Schüler vorgesehen.',
@@ -63,5 +76,10 @@ return [
         'counts' => 'Anzahl',
         'duration' => 'Sekunden',
         'error' => 'Letzter Fehler',
+        'entity' => 'Entität',
+        'rows' => 'Zeilen',
+        'case' => 'Fall',
+        'median' => 'Median (ms)',
+        'p95' => 'P95 (ms)',
     ],
 ];

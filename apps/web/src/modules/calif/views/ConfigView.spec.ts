@@ -107,6 +107,10 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue(page([period()]) as never)
   vi.mocked(api.openGroupEvaluations).mockReset()
+  vi.mocked(api.listCompetencyCatalogs)
+    .mockReset()
+    .mockResolvedValue(page([]) as never)
+  vi.mocked(api.createCompetencyCatalog).mockReset()
   session.__setPermissions(ADMIN)
 })
 
@@ -188,5 +192,44 @@ describe('CA-CALIF-102 (REQ-CALIF-001): curso cerrado', () => {
     for (const text of ['Nuevo período', 'Editar', 'Borrar', 'Abrir evaluaciones', 'Asignar']) {
       expect(buttons(text), text).toHaveLength(0)
     }
+  })
+})
+
+describe('CA-CALIF-140 (REQ-CALIF-001): catálogo de competencias por etapa', () => {
+  it('solo ofrece escalas cualitativas o ninguna y llega al catálogo creado', async () => {
+    vi.mocked(api.createCompetencyCatalog).mockResolvedValue({ public_id: 'K1' } as never)
+    const wrapper = await open()
+
+    expect(wrapper.text()).toContain('Sin catálogo de competencias. Es opcional')
+    await click(buttons('Crear catálogo de')[0])
+    expect(document.body.textContent).toContain('No hay escalas cualitativas')
+    await submit('calif-catalog-form')
+
+    expect(api.createCompetencyCatalog).toHaveBeenCalledWith({
+      education_level: 'L1',
+      grading_scale: null,
+    })
+    expect(wrapper.vm.$router.currentRoute.value.path).toBe(
+      '/evaluacion/configuracion/competencias/K1',
+    )
+  })
+
+  it('catalog_exists: enseña el mensaje y recarga el bloque', async () => {
+    vi.mocked(api.createCompetencyCatalog).mockRejectedValue(
+      new ApiError('422', 422, {
+        errors: {
+          education_level: [
+            { code: 'calif.validation.catalog_exists', message: 'La etapa ya tiene catálogo.' },
+          ],
+        },
+      }),
+    )
+    const wrapper = await open()
+
+    await click(buttons('Crear catálogo de')[0])
+    await submit('calif-catalog-form')
+
+    expect(wrapper.text()).toContain('La etapa ya tiene catálogo.')
+    expect(api.listCompetencyCatalogs).toHaveBeenCalledTimes(2)
   })
 })

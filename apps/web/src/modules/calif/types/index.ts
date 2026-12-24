@@ -205,3 +205,71 @@ export interface AcademicRecord {
     enrollments: { enrollment: PublicId; evaluations: AcademicRecordEvaluation[] }[]
   }[]
 }
+
+/** `competencias-1.16-c.md §7` (`1.16-e1`). `name_locale`/`description_locale` = idioma del que sale el texto. */
+export interface CompetencyDescriptor {
+  public_id: PublicId
+  code: string
+  description: string
+  description_locale: TranslationLocale | null
+  description_translations: Translations
+  position: number
+  template_key: string | null
+  template_version: number | null
+}
+
+export interface Competency {
+  public_id: PublicId
+  code: string
+  name: string
+  name_locale: TranslationLocale | null
+  name_translations: Translations
+  position: number
+  template_key: string | null
+  template_version: number | null
+  descriptors: CompetencyDescriptor[]
+}
+
+export interface CompetencyCatalog {
+  public_id: PublicId
+  academic_year: PublicId
+  education_level: PublicId | null
+  grading_scale: PublicId | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CompetencyCatalogDetail extends CompetencyCatalog {
+  competencies: Competency[]
+}
+
+export interface CompetencyTemplate {
+  stage: string
+  version: number
+  norm: string
+  annex: string
+  url: string
+  consulted_on: string
+  version_date: string
+  notices: string[]
+  competencies: {
+    key: string
+    code: string
+    name: string
+    name_locale: TranslationLocale | null
+    descriptors: {
+      key: string
+      code: string
+      description: string
+      description_locale: TranslationLocale | null
+    }[]
+  }[]
+}
+
+export interface TemplateImportResult {
+  added: number
+  unchanged: number
+  skipped_deleted: string[]
+  code_conflicts: string[]
+  changed_in_template: string[]
+}

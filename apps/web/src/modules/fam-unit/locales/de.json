@@ -379,6 +379,7 @@
         "fuera_de_vigencia": "außerhalb des Zeitraums",
         "retirada": "widerrufen",
         "persona_excluida": "Person ausgeschlossen",
+        "sin_tutor": "kein verknüpfter Erziehungsberechtigter",
         "no_vigente": "nicht gültig"
       },
       "table": {

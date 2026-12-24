@@ -58,7 +58,10 @@ test('CA-SEED-052 CA-SEED-053 RN-SEED-22 RN-SEED-23 RN-SEED-45 INV-001 INV-002 I
         }
 
         expect($of('group_evaluations')->count())->toBe($of('groups')->count())
-            ->and($of('group_evaluations')->where('status', '<>', 'abierta')->orWhere(fn ($q) => $q->where('tenant_id', $tenant->id)->whereNotNull('published_at'))->count())->toBe(0)
+            // `1.16-b`: un grupo abierto, otro cerrado sin publicar y el resto publicados, con su rastro de cierre.
+            ->and($of('group_evaluations')->where('status', 'abierta')->count())->toBe(1)
+            ->and($of('group_evaluations')->where('status', 'cerrada')->whereNull('published_at')->count())->toBe(1)
+            ->and($of('group_evaluations')->whereNotNull('published_at')->count())->toBe($of('groups')->count() - 2)
             ->and($of('grades')->whereNotNull('numeric_value')->exists() || $of('grades')->whereNotNull('scale_value_id')->exists())->toBeTrue()
             // `INV-003`: cada nota queda auditada con actor de consola.
             ->and($of('audit_logs')->where('auditable_type', 'grade')->where('event', 'created')->where('actor_type', 'console')->count())

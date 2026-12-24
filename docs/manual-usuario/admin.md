@@ -588,6 +588,16 @@ El texto se muestra a las familias como texto plano (sin formato ni enlaces). Un
 
 **Qué ve la familia.** Ver el manual de familias (`docs/manual-usuario/familia.md`).
 
+### Catálogo de competencias
+
+En **Configuración de evaluación**, bloque **Competencias**, cada etapa puede tener un catálogo (es opcional). **Crear catálogo** pide una escala, que solo puede ser cualitativa y puede dejarse para después; sin escala todavía no se podrán valorar competencias. **Abrir** lleva al catálogo.
+
+- **Importar plantilla** muestra la norma, su versión y los avisos antes de importar. Solo añade lo que falta: lo que hayas editado no cambia y **lo que hayas borrado no vuelve** (el resultado lo enumera). Si la etapa no tiene plantilla, crea las competencias a mano.
+- **Añadir competencia** y **Editar**: código, nombre en cada idioma del centro y posición. **El cambio se ve también en las evaluaciones ya publicadas del curso.**
+- **Descriptores**: se editan todos los de una competencia a la vez, con **Subir**, **Bajar** y **Quitar**, y no se guarda nada hasta pulsar **Guardar**. Si dos personas editan a la vez los de una misma competencia, lo que la primera haya añadido **se pierde** al guardar la segunda.
+- **Borrar catálogo** elimina sus competencias y descriptores.
+- Con el curso de solo lectura no se puede cambiar nada.
+
 ## Familias: revocar y levantar el acceso de un tutor
 
 En la ficha de una unidad familiar (**Familias**, `/familias`), el Administrador de Centro es el único rol que trae por defecto los permisos de **revocar** y **levantar la revocación** de un vínculo tutor ↔ alumno (`REQ-FAM-UNIT-002`), porque tienen consecuencias legales; puede delegarlos en un rol propio. **«Revocar»** pide confirmación, registra el motivo **«Resolución judicial»** (no se guarda el detalle de la resolución) y retira al tutor el acceso a ese alumno de inmediato, sin tocar el resto de la unidad. **Si ese tutor había firmado una autorización de salida autónoma del alumno, también queda retirada en ese momento, y levantar la revocación después no la devuelve:** hay que registrar una autorización nueva (lo mismo ocurre si se le quita la representación legal o se da de baja el vínculo). La fila revocada se distingue por el texto **«Revocado»**, no solo por un color. El resto del trabajo con familias (altas, vínculos, consentimientos de imagen) lo describe el manual de la Secretaría (`docs/manual-usuario/secretaria.md`).

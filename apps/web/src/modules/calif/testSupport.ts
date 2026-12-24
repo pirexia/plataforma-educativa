@@ -80,7 +80,7 @@ export function stubMatchMedia(): void {
 }
 
 export async function mountView(
-  name: 'calif-config' | 'calif-group-evaluations',
+  name: 'calif-config' | 'calif-group-evaluations' | 'calif-competency-catalog',
   component: Component,
   url: string,
 ): Promise<{ wrapper: VueWrapper; router: Router }> {
@@ -88,6 +88,7 @@ export async function mountView(
     ['calif-config', '/evaluacion/configuracion'],
     ['calif-group-evaluations', '/evaluacion/grupos'],
     ['calif-grading', '/evaluacion/grupos/:id'],
+    ['calif-competency-catalog', '/evaluacion/configuracion/competencias/:id'],
   ].map(([routeName, path]) => ({
     path: path!,
     name: routeName!,

@@ -190,21 +190,34 @@ test('ADR-094 T2 REQ-PRL-004 RN-PRL-30: un alumno sin unidad ni vínculo aparece
     Prl::call($f['tenant'], $f['conserje'], 'post', '/pickup-alerts', ['student_person' => $loose->public_id, 'presenter_description' => 'Dice ser un familiar'])->assertCreated();
 });
 
-test('ADR-094 D3 REQ-PRL-004 RN-PRL-30 #879: una autorización de tercero dada válidamente sigue vigente tras quitar al alumno de la unidad y borrar los vínculos — sale sin código de unidad, el tercero figura y la salida es 201', function (): void {
+test('ADR-099 REQ-PRL-004 RN-PRL-30 #879: sin ningún tutor vinculado activo la autorización de tercero se conserva pero no vale — el tercero no figura, la salida es 422 y vuelve a valer al vincular un tutor', function (): void {
     $f = Prl::doorFamily('prl-tercero-previo');
     $membership = app(TenantContext::class)->runFor($f['tenant']->id, fn (): string => (string) DB::table('family_unit_students')
         ->where('student_person_id', $f['student']->id)->value('public_id'));
+    $listed = fn (): array => array_column(Prl::call($f['tenant'], $f['conserje'], 'get', "/door/students/{$f['student']->public_id}/pickup-list")->assertOk()->json('data'), 'person');
 
+    // Quitar de la unidad no basta: mientras quede un tutor vinculado, el tercero sigue.
     Fam::call($f['tenant'], $f['admin'], 'delete', "/family-units/{$f['unit']}/students/{$membership}")->assertOk();
     Fam::call($f['tenant'], $f['admin'], 'delete', "/guardian-links/{$f['lp']}")->assertNoContent();
+    expect($listed())->toContain($f['abuelo']['person']);
+
     Fam::call($f['tenant'], $f['admin'], 'delete', "/guardian-links/{$f['lo']}")->assertNoContent();
+    expect($listed())->toBe([]);
+    Prl::exit($f)->assertStatus(422);
+    expect(Prl::count($f['tenant'], 'student_movements'))->toBe(0);
 
-    $found = collect(Prl::call($f['tenant'], $f['conserje'], 'get', '/door/students?q=Alumno')->assertOk()->json('data'))
-        ->firstWhere('student_person', $f['student']->public_id);
-    expect($found)->not->toBeNull()->and($found['family_unit_code'])->toBeNull();
+    // La autorización no se borra ni se retira: se ve como no vigente por falta de tutor.
+    $uri = "/pickup-authorizations?student_person={$f['student']->public_id}";
+    $rows = Fam::call($f['tenant'], $f['admin'], 'get', $uri)->assertOk()->json('data');
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['is_effective'])->toBeFalse()
+        ->and($rows[0]['ineffective_reason'])->toBe('sin_tutor')
+        ->and($rows[0]['withdrawn_at'])->toBeNull()
+        ->and(Fam::call($f['tenant'], $f['admin'], 'get', "{$uri}&effective=true")->assertOk()->json('data'))->toBe([])
+        ->and(Fam::call($f['tenant'], $f['admin'], 'get', "{$uri}&effective=false")->assertOk()->json('data'))->toHaveCount(1);
 
-    $list = Prl::call($f['tenant'], $f['conserje'], 'get', "/door/students/{$f['student']->public_id}/pickup-list")->assertOk()->json('data');
-    expect(array_column($list, 'person'))->toBe([$f['abuelo']['person']]);
-
-    Prl::exit($f)->assertCreated();
+    // Con un tutor activo de nuevo, vuelve a valer sin tocarla.
+    app(TenantContext::class)->runFor($f['tenant']->id, fn () => DB::table('guardian_student_links')->where('public_id', $f['lo'])->update(['deleted_at' => null]));
+    expect($listed())->toContain($f['abuelo']['person'])
+        ->and(Fam::call($f['tenant'], $f['admin'], 'get', "{$uri}&effective=true")->assertOk()->json('data'))->toHaveCount(1);
 });

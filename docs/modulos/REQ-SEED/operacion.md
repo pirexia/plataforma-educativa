@@ -68,18 +68,35 @@ Sin alertas: no es un servicio. Lo que se registra por ejecución está en `seed
 
 ### 5.1 Resultados de medición (`funcional.md §10`)
 
-Se rellena al cerrar `1.15b-d`. Hasta entonces, **nada de esto está medido**.
+Medido el 2026-12-24 (`1.15b-d`) con `demo:measure --runs=30`: los tres centros generados a la vez en volumen `full`, semilla **12**, versión del generador **2**, curso 2026. El centro medido es `demo-privado`, con **1.196 alumnos** (cerca del máximo del requisito, `OPEN-SEED-10`). Equipo: contenedor de desarrollo en la nube (4 CPU, 15 GB, `php artisan serve`, PostgreSQL 18).
 
-| Medición | Fecha | Semilla | Versión | Filas relevantes | Mediana | p95 | Plan (resumen) | Cumple |
-|---|---|---|---|---|---|---|---|---|
-| `STATE_SQL` · listado, primera página | | | | | | | | |
-| `STATE_SQL` · listado, última página | | | | | | | | |
-| `STATE_SQL` · informe completo | | | | | | | | |
-| `STATE_SQL` · `authorizedAmong` con todos los alumnos | | | | | | | | |
-| `GET /users` | | | | | | | | |
-| `GET /me` | | | | | | | | |
+Filas del centro: 2.054 usuarios, 2.138 vínculos tutor-alumno, 2.864 decisiones de imagen, 1.635 salidas, 37.736 registros de auditoría.
 
-Las cifras del equipo de desarrollo son orientativas (`ADR-030`).
+| Medición | Mediana (ms) | p95 (ms) | Cumple (`RNF-PERF-001`, p95 < 200 ms) |
+|---|---|---|---|
+| `STATE_SQL` · listado, primera página (cuatro ordenaciones) | 9,5-10,5 | 12,7-13,2 | Sí |
+| `STATE_SQL` · listado, `state=pendiente` | 8,4 | 11,9 | Sí |
+| `STATE_SQL` · listado, última página (96) | 11,2 | 14,4 | Sí |
+| `STATE_SQL` · informe completo (`exportRows`) | 34,7 | 42,6 | Sin umbral (va en cola) |
+| `STATE_SQL` · `authorizedAmong` con todos los alumnos | 6,0 | 8,7 | Sí |
+| `STATE_SQL` · `statesOf` con todos los alumnos | 16,4 | 22,6 | Sí |
+| `GET /image-consents` (HTTP) | 105,0 | 122,2 | Sí |
+| `GET /image-consents?state=pendiente` (HTTP) | 100,4 | 112,5 | Sí |
+| `GET /users` (HTTP) | 93,5 | 108,7 | Sí |
+| `GET /users?q=` (HTTP) | 89,8 | 106,6 | Sí |
+| `GET /me` (HTTP) | 95,6 | 107,6 | Sí |
+| `GET /student-movements` (HTTP) | 103,7 | 118,3 | Sí |
+
+**Plan de `STATE_SQL`**: recorrido secuencial de `family_unit_students`, `guardian_student_links` e `image_consent_decisions` (unos pocos miles de filas en total), entre 5 y 15 ms de ejecución. Con estos tamaños es el plan correcto y no se abre ningún issue. Una primera tanda con 641 alumnos (semilla 4242) dio cifras algo menores, también dentro del umbral.
+
+Límites de validez:
+
+- Las cifras HTTP son casi todo arranque del framework en el servidor de desarrollo; son orientativas (`ADR-030`), no un dimensionado.
+- El bloque `familias` genera **una** decisión por tutor, alumno y nivel, no las una a cuatro sucesivas ni los vínculos sin verificar que propone `funcional.md §10.1`, punto 2: el `DISTINCT ON` no está estresado con historial.
+- `GET /users` sin índice de texto no muestra problema con 2.000 usuarios (`REQ-CORE/datos.md §A.7`).
+- No se mide concurrencia (`funcional.md §10.3`).
+
+Para repetirlo: `demo:seed --seed=12 --volume=full --sync` y después `demo:measure` con `DEMO_SEED_PASSWORD` igual a la de la generación.
 
 ## 6. Problemas conocidos y diagnóstico
 
@@ -88,7 +105,7 @@ Las cifras del equipo de desarrollo son orientativas (`ADR-030`).
 | «Hay centros no sintéticos» en desarrollo | Un centro creado antes de `1.15b` (E2E antiguo, `demo` de escaparate) o a mano desde el backoffice | Retirarlo con su propio `teardown` o recrear la base. No hay forma de marcarlo después (`RN-SEED-09`), a propósito |
 | La ejecución no avanza de `pendiente` | No hay `worker` en marcha (perfil reducido de `ADR-030`) | Levantar el perfil `worker` o usar `--sync` |
 | Un lote queda `fallido` tras 3 intentos (`timeout` de 60 s) | Error en el bloque o lote demasiado lento | Ver `demo:status` (`last_error`), corregir y lanzar `demo:seed --resume=<ejecución>` |
-| «Slug ocupado» | Ejecución anterior sin purgar | Recrear la base (`demo:purge` no existe todavía: llega en `1.15b-d`) |
+| «Slug ocupado» | Ejecución anterior sin purgar | `bash infra/tools/demo-purge.sh <slug> --confirm <slug>` (`api.md §4`) |
 | Huella distinta con la misma semilla | Distinta versión del generador, distinto curso de referencia, o un bloque usa azar fuera de la semilla | Comparar `seed_runs`; si los parámetros coinciden, es un defecto (issue, Media: rompe `REQ-SEED-006`) |
 | Una persona generada no se puede editar (`422` en el documento) | Es del grupo con `dni`/`nie` de dígito inválido (`OPEN-SEED-03`) | Es el comportamiento esperado; corregir el documento en la edición |
 | El navegador no abre un centro `demo-…` | Origen no permitido o SPA apuntando a otro subdominio | `§1` |

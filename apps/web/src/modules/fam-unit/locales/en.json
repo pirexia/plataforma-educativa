@@ -379,6 +379,7 @@
         "fuera_de_vigencia": "outside its dates",
         "retirada": "withdrawn",
         "persona_excluida": "person excluded",
+        "sin_tutor": "no linked guardian",
         "no_vigente": "not in force"
       },
       "table": {

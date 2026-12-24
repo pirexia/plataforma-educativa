@@ -2,6 +2,7 @@
 
 **Estado**: **ACEPTADA** (2026-12-14, el usuario: acepta el ADR con `OPEN-094-01` A y `OPEN-094-02` A). La decisión de fondo (que `GET /door/students` devuelva también el alumnado sin unidad familiar ni vínculo) la tomó el usuario el 2026-12-12, en la confirmación jurídica 2 de `1.14c`.
 **Fecha**: 2026-12-14
+**Sustituido en parte por `ADR-099`** (2026-12-24): el matiz de `D3` sobre el issue #879.
 **Paso**: `1.14d-b · REQ-PRL-004 + REQ-FAM-UNIT-005` (`PLAN-IMPLEMENTACION.md`, paso `1.14d`).
 **Sustituye en parte a `ADR-068`** (solo el universo de `OPEN-068-06`, en `§5.5` y en su tabla de preguntas) **y a `ADR-092`** (solo su decisión (a), en lo que conserva de la intersección con ese universo). El resto de los dos sigue vigente.
 **Afecta a**: `RN-PRL-30` (`REQ-PRL/funcional.md`), `REQ-PRL/api.md §8.4`, `REQ-FAM-UNIT/funcional.md §21.8` y la fila de `OPEN-068-06` de `§21.13`, `INV-001`, `INV-002`, `INV-007`.

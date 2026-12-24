@@ -76,6 +76,8 @@ export E2E_DEMO_ENV_CREATED
 cleanup
 
 artisan_seed "$API_CONTAINER" php artisan demo:seed --seed=4242 --sync
+# Guion de medición (funcional.md §10): una repetición basta para comprobar que mide; sale con error si un endpoint no responde 200.
+artisan_seed "$API_CONTAINER" php artisan demo:measure --runs=1 >/dev/null
 e2e_tiempo_emitir demo setup "$inicio"
 export E2E_REAL_API=1
 
