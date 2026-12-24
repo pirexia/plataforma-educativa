@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) no. `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -112,6 +112,20 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 - `published_at` se envía (puede ser `null`) si el sujeto alcanza como personal alguna celda de esa evaluación; a la familia no se le envía el campo.
 - La fila `read` usa la referencia del alumno como persona (`person`, id y `public_id` de la persona; precedente: la lista de recogida), con `purpose`, `purposes` si es mixta y `entries`.
 - Sin límite de tasa: es una lectura. `view_too_large` va en `academic_year`.
+
+### 3.3 Catálogo de competencias (`1.16-c1`)
+
+Contrato aprobado: `competencias-1.16-c.md §6.1, §6.2 y §7`; esquema completo en OpenAPI. Permisos `configuracion_evaluacion.*`, con ámbito `todos`.
+
+| Verbo y ruta | Permiso | Notas |
+|---|---|---|
+| `GET /competency-templates` | `.leer` | Filtro `stage`. Hoy no hay ninguna plantilla publicada: los textos del BOE son de `-c1` T3 |
+| `GET`, `POST /competency-catalogs` | `.leer`, `.crear` | Uno vivo por etapa (`422 catalog_exists`) |
+| `GET`, `PATCH`, `DELETE /competency-catalogs/{publicId}` | `.leer`, `.actualizar`, `.eliminar` | `PATCH`: solo `grading_scale` (cualitativa y del mismo curso) |
+| `POST /competency-catalogs/{publicId}/template-import` | `.crear` | Solo añade. `200` con `added`, `unchanged`, `skipped_deleted`, `code_conflicts`, `changed_in_template`; `409 template_not_available`, `template_locale_missing` |
+| `POST /competency-catalogs/{publicId}/competencies` | `.crear` | `201` |
+| `PATCH`, `DELETE /competencies/{publicId}` | `.actualizar`, `.eliminar` | `code`, `name_translations`, `position` |
+| `PUT /competencies/{publicId}/descriptors` | `.actualizar` | Conjunto completo, en el cuerpo JSON |
 
 ## 4. Endpoints de `1.17-a`
 

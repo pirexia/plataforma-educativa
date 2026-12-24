@@ -1,10 +1,10 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c`, `-d` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada salvo sus textos del BOE (T3); su despliegue no necesita más que las migraciones y la imagen; `1.16-c2`, `-d` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
-Ninguna nueva en `1.16`. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). En `1.16-a` el único parámetro de `apps/api/config/calif.php` es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
+Ninguna nueva en `1.16`. `calif.competency_templates.path` y `.test_path` (`config/calif.php`, sin variable de entorno) fijan de dónde se leen las plantillas; `test_path` solo se mira en `local` y `testing`, para el E2E. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). En `1.16-a` el único parámetro de `apps/api/config/calif.php` es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
 
 | Clave | Propuesta | Uso |
 |-------|-----------|-----|
