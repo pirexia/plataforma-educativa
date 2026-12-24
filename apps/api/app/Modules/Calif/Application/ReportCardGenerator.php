@@ -48,6 +48,12 @@ final class ReportCardGenerator
             return;
         }
 
+        if (! $this->isWritable((int) $card->academic_year_id)) {
+            Log::warning('calif.report_card.year_read_only', ['report_card_id' => $card->getKey()]);
+
+            return;
+        }
+
         $this->runs->markStarted((int) $card->report_card_run_id);
 
         try {
@@ -69,7 +75,7 @@ final class ReportCardGenerator
         $runId = DB::transaction(function () use ($cardId, $code): ?int {
             $card = ReportCard::query()->whereKey($cardId)->lockForUpdate()->first();
 
-            if ($card === null) {
+            if ($card === null || ! $this->isWritable((int) $card->academic_year_id)) {
                 return null;
             }
 
@@ -83,6 +89,13 @@ final class ReportCardGenerator
         if ($runId !== null) {
             $this->runs->refresh($runId);
         }
+    }
+
+    private function isWritable(int $academicYearId): bool
+    {
+        $year = DB::transaction(fn () => $this->sharedLock->lockForShareById($academicYearId));
+
+        return $year !== null && ! $year->isReadOnly();
     }
 
     private function produce(ReportCard $card): void

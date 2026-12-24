@@ -46,6 +46,8 @@ return new class extends Migration
 
             // Historial de boletines de un alumno y ámbito `unidad_familiar`.
             $table->index(['tenant_id', 'enrollment_id'], 'report_cards_tenant_enrollment_idx');
+            // datos.md §3: progreso y recuentos de la emisión.
+            $table->index(['tenant_id', 'report_card_run_id', 'status'], 'report_cards_tenant_run_status_idx');
         });
 
         $owner = DB::connection('pgsql_owner');

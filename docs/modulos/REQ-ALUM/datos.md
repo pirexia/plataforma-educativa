@@ -79,7 +79,7 @@ Misma forma que `pickup_photos` de `fam_unit` (`REQ-FAM-UNIT/datos.md §8`, `ADR
 
 Restricciones: `UNIQUE (tenant_id, student_id) WHERE deleted_at IS NULL` (`RN-ALUM-50`). Sin `academic_year_id`.
 
-**Implementado (`1.15-c` T2b)**: área del *bucket* `alum/student-photos` (`tenants/<centro>/alum/student-photos/<ULID>.<ext>`); `StudentPhotoService` es el único que consulta la tabla (`AR-10`). La baja del alumno purga la foto viva (fila y objeto, `forceDelete`); sustituir o `DELETE` dan de baja la fila (soft-delete, se conserva) y borran su objeto del *bucket* al confirmar la transacción (`DB::afterCommit`; un fallo del borrado se registra sin la clave y no falla la petición). **Retención de objetos**: solo la foto viva tiene objeto; las filas históricas (soft-deleted) no lo tienen. Los objetos que no se pudieron borrar quedarán a la espera del barrido de huérfanos (#606, aún sin implementar) (`operacion.md`).
+**Implementado (`1.15-c` T2b)**: área del *bucket* `alum/student-photos` (`tenants/<centro>/alum/student-photos/<ULID>.<ext>`); `StudentPhotoService` es el único que consulta la tabla (`AR-10`). La baja del alumno purga la foto viva (fila y objeto, `forceDelete`); sustituir o `DELETE` dan de baja la fila (soft-delete, se conserva) y borran su objeto del *bucket* al confirmar la transacción (`DB::afterCommit`; un fallo del borrado se registra sin la clave y no falla la petición). **Retención de objetos**: solo la foto viva tiene objeto; las filas históricas (soft-deleted) no lo tienen. Los objetos que no se pudieron borrar los borra el barrido diario de huérfanos `alum:purge-orphan-photos` (#606; `operacion.md`).
 
 ---
 
@@ -164,4 +164,4 @@ Los datos personales del alumno los audita `Core` en la persona. Lectura: fila `
 - **Solicitudes de cambio de grupo**: siguen a la matrícula.
 - **Baja lógica** (`INV-004`): las cuatro tablas.
 - **Antiguo alumno** (`ADR-071`, `OPEN-071-02`): no es un estado ni una columna; se deriva (sin matrícula `activa` y con alguna en `baja` o en un curso `cerrado`/`archivado`). Un uso futuro que dependa de ello (p. ej., bonificación a hermanos) exige que el plazo de conservación de `1.23b` (`OPEN-13`) no borre el hecho de haber sido alumno; el contacto de antiguos alumnos requiere consentimiento propio (`REQ-CRM-004`).
-- **Respuesta de idempotencia del alta** (pendiente, #558): `idempotency_keys.response_body` guarda 24 h la respuesta `201` de `POST /students`, que incluye datos de un menor (nombre, fecha de nacimiento, documento enmascarado). Deuda conocida de la tabla de `Core`, no de `alum`; se trata en el issue #558.
+- **Respuesta de idempotencia del alta** (#558): `idempotency_keys.response_body` guarda 24 h la respuesta `201` de `POST /students`, que incluye datos de un menor (nombre, fecha de nacimiento, documento enmascarado). La clave se acota por usuario (`endpoint#u<id>`): otro usuario del centro con la misma clave no recibe la respuesta.

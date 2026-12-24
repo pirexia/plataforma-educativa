@@ -35,6 +35,8 @@ tags:
   - name: Asistencia / Pase de lista
   - name: Asistencia / Justificación e informes
   - name: Asistencia / Ajustes y alertas
+  - name: Calif / Boletines
+    description: Boletines de calificaciones (REQ-CALIF-002).
   - name: Calif / Evaluación
   - name: Inf / Ciclo
   - name: FamUnit / Unidades familiares

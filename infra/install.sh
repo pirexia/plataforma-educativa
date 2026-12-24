@@ -115,6 +115,8 @@ echo "  $SYSTEMCTL start api@1.service web.service backoffice.service traefik.se
 echo "  $SYSTEMCTL restart pdf.service"
 echo "  $SYSTEMCTL restart worker.service   # restart: entra en la red plataforma-pdf"
 echo "  $SYSTEMCTL start worker-long.service"
+# Planificador (#453): una sola instancia; sin él no corre ninguna tarea programada (purgas, registro diario de ratio).
+echo "  $SYSTEMCTL restart scheduler.service   # restart: toma la imagen nueva"
 if [[ "$WITH_MAILPIT" == "1" ]]; then
     echo "  $SYSTEMCTL start mailpit.service   # solo staging; UI en 127.0.0.1:8025 por túnel SSH"
 fi

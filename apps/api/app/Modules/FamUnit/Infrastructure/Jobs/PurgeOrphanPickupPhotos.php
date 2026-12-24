@@ -28,8 +28,8 @@ use LogicException;
  *
  * Todo el acceso a las tablas va por `PickupListService` (`AR-10`). El contexto del centro lo fija antes de `handle()` el listener
  * de `TenancyServiceProvider` a partir del payload (el centro en curso al despachar); `$tenantId` es el centro previsto y `handle()`
- * **comprueba que coincide** con el contexto, de modo que un trabajo nunca barre otro centro (`INV-001`). Hoy se lanza a mano con `php artisan fam_unit:purge-orphan-photos`
- * (el planificador aún no tiene servicio desplegado, issue #453; `RUNBOOK.md`).
+ * **comprueba que coincide** con el contexto, de modo que un trabajo nunca barre otro centro (`INV-001`). Lo lanza a diario el planificador; a mano:
+ * `php artisan fam_unit:purge-orphan-photos` (`RUNBOOK.md`).
  */
 class PurgeOrphanPickupPhotos implements ShouldQueue
 {

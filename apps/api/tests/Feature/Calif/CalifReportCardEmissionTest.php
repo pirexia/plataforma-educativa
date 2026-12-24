@@ -600,3 +600,35 @@ test('CA-CALIF-061 ADR-078 §6.2: un logotipo que el motor rechaza o que no se p
             ->and($document->html)->toContain('Centro Ficticio de Prueba')->not->toContain('<img');
     }
 });
+
+test('RN-CURSO: con el curso cerrado, el trabajo pendiente termina sin escribir ni fallar', function (): void {
+    $s = emissionWorld('calif-em-ro');
+    Bus::fake();
+    emit($s)->assertStatus(202);
+    $card = emissionCards($s)[0];
+    Calif::as($s, fn (): int => DB::table('academic_years')->where('id', $s['year']->id)->update(['status' => 'cerrado']));
+
+    runReportCardJob($s, (int) $card->id);
+    Calif::as($s, fn () => app(ReportCardGenerator::class)->fail((int) $card->id, 'unexpected'));
+
+    expect($this->renderer->documents)->toBe([])
+        ->and(emissionCards($s)[0]->status)->toBe('pendiente')
+        ->and(emissionRun($s)->status)->toBe('pendiente');
+});
+
+test('CA-CALIF-056 INV-001: desde otro centro no se ve ni se emite nada del primero', function (): void {
+    $a = emissionWorld('calif-em-iso-a');
+    Bus::fake();
+    $run = emit($a)->assertStatus(202)->json('data.0.public_id');
+    $card = emissionCards($a)[0]->public_id;
+    $b = emissionWorld('calif-em-iso-b');
+
+    Calif::send($b, 'GET', '/report-card-runs')->assertOk()->assertJsonCount(0, 'data');
+    Calif::send($b, 'GET', '/report-card-runs/'.$run)->assertNotFound();
+    Calif::send($b, 'GET', '/report-cards')->assertOk()->assertJsonCount(0, 'data');
+    Calif::send($b, 'GET', '/report-cards/'.$card)->assertNotFound();
+    Calif::send($b, 'GET', '/report-cards/'.$card.'/download')->assertNotFound();
+    Calif::send($b, 'POST', '/report-card-runs', ['group_evaluation' => $a['evaluations']['A']->public_id])->assertStatus(422);
+
+    expect(Calif::as($a, fn (): int => DB::table('report_card_runs')->count()))->toBe(1);
+});

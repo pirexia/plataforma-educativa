@@ -236,6 +236,10 @@ final class ReportCardRunService
     public function markStarted(int $runId): void
     {
         DB::transaction(function () use ($runId): void {
+            if (! $this->isRunWritable($runId)) {
+                return;
+            }
+
             $run = ReportCardRun::query()->whereKey($runId)->lockForUpdate()->first();
 
             if ($run !== null && $run->status === 'pendiente') {
@@ -250,6 +254,10 @@ final class ReportCardRunService
     public function refresh(int $runId): void
     {
         DB::transaction(function () use ($runId): void {
+            if (! $this->isRunWritable($runId)) {
+                return;
+            }
+
             $run = ReportCardRun::query()->whereKey($runId)->lockForUpdate()->first();
 
             if ($run === null || ! in_array($run->status, self::OPEN_STATUSES, true)) {
@@ -271,6 +279,15 @@ final class ReportCardRunService
                 $run->save();
             }
         });
+    }
+
+    /** Un curso de solo lectura rechaza toda escritura (`YC001`): la emisión queda como esté. Dentro de una transacción. */
+    private function isRunWritable(int $runId): bool
+    {
+        $yearId = ReportCardRun::query()->whereKey($runId)->value('academic_year_id');
+        $year = $yearId === null ? null : $this->sharedLock->lockForShareById((int) $yearId);
+
+        return $year !== null && ! $year->isReadOnly();
     }
 
     private function recount(ReportCardRun $run): void

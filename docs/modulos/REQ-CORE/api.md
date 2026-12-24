@@ -531,7 +531,7 @@ email;given_name;family_name_1;family_name_2;document_type;document_number;birth
 - **Permiso**: `usuario` · `importar` · `todos`
 - **Cabecera obligatoria**: `Idempotency-Key`, ULID generado por el cliente (`INV-011`, `ADR-038 §8`)
 - **Respuesta 202**: el recurso con `status: "ejecutando"`
-- **Repetición con la misma clave y el mismo cuerpo**: se devuelve la respuesta original (`202`, mismo cuerpo) con la cabecera `Idempotency-Replayed: true`. No es un error (`ADR-038 §8.2`). Excepción, en todos los *endpoints* idempotentes del centro: una respuesta `5xx` no se guarda, así que el reintento con la misma clave vuelve a ejecutar la operación (#935).
+- **Repetición con la misma clave y el mismo cuerpo**: se devuelve la respuesta original (`202`, mismo cuerpo) con la cabecera `Idempotency-Replayed: true`. No es un error (`ADR-038 §8.2`). Excepción, en todos los *endpoints* idempotentes del centro: una respuesta `5xx` no se guarda, así que el reintento con la misma clave vuelve a ejecutar la operación (#935). La clave se acota por usuario (`datos.md §A.5`, #558).
 - **Errores**
   - `400` — `Idempotency-Key` ausente o con formato distinto de ULID (`urn:pge:error:malformed`)
   - `409` — el estado no es `validado` (`fallido`, `ejecutando`, `completado`); o la misma clave llega con un cuerpo distinto; o la misma clave llega mientras la primera ejecución todavía está en curso
