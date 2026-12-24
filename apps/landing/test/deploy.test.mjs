@@ -80,7 +80,12 @@ test('wrangler.jsonc: Worker de solo activos, solo el ápice como dominio person
 // ---- deploy.sh ----
 
 const DEPLOY = join(PROJECT, 'scripts', 'deploy.sh')
-const ENV_OK = { CLOUDFLARE_API_TOKEN: 'token-de-prueba', CLOUDFLARE_ACCOUNT_ID: 'cuenta-de-prueba' }
+// DEPLOY_REDIRECT_URLS vacía: las pruebas no salen a la red salvo las que la fijan a un servidor local.
+const ENV_OK = {
+  CLOUDFLARE_API_TOKEN: 'token-de-prueba',
+  CLOUDFLARE_ACCOUNT_ID: 'cuenta-de-prueba',
+  DEPLOY_REDIRECT_URLS: '',
+}
 
 // Proyecto temporal con `npm` y `npx` falsos en el PATH: registran lo invocado y no usan red.
 function fakeProject({ publishFails = false } = {}) {
@@ -263,6 +268,33 @@ test('deploy.sh: el smoke test falla si /js/carousel.js falta, no es 200, o su M
       assert.match(r.out, /smoke test FALLA, \/js\/carousel\.js/)
     } finally {
       srv.close()
+    }
+  }
+})
+
+test('deploy.sh: las redirecciones de dominio deben responder 301 a https://adagiox.com (#583)', async () => {
+  const cases = [
+    { status: 301, location: 'https://adagiox.com/', ok: true },
+    { status: 302, location: 'https://adagiox.com/', ok: false },
+    { status: 301, location: 'https://adagiox.com.ejemplo.test/', ok: false },
+    { status: 200, location: null, ok: false },
+  ]
+  for (const c of cases) {
+    const redirect = createServer((req, res) => {
+      res.writeHead(c.status, c.location ? { Location: c.location } : {})
+      res.end()
+    })
+    await new Promise((r) => redirect.listen(0, '127.0.0.1', r))
+    const srv = await serve(SECURITY_HEADERS)
+    const { root } = fakeProject()
+    try {
+      const env = { ...ENV_OK, DEPLOY_REDIRECT_URLS: `http://127.0.0.1:${redirect.address().port}` }
+      const r = await runDeploy(root, ['--url', `http://127.0.0.1:${srv.address().port}`], env)
+      assert.equal(r.code === 0, c.ok, `${c.status} ${c.location}: ${r.out}`)
+      if (!c.ok) assert.match(r.out, /no redirige con 301/)
+    } finally {
+      srv.close()
+      redirect.close()
     }
   }
 })
