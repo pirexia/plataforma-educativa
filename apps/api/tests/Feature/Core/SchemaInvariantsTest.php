@@ -68,6 +68,8 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         'group_evaluations_tenant_year_id_unique',
         // 1.16-b (REQ-CALIF/datos.md §1.5): destino de la FK compuesta de component_grades.
         'grading_components_tenant_year_id_unique',
+        // 1.17-a (REQ-CALIF/datos.md §1.10): destino de la FK compuesta de report_cards.
+        'report_card_runs_tenant_year_id_unique',
         // 1.16-c1 (REQ-CALIF/competencias-1.16-c.md §5): destinos de las FK compuestas de competencies y competency_descriptors.
         'competency_catalogs_tenant_year_id_unique',
         'competencies_tenant_year_id_unique',

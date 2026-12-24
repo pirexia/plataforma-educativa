@@ -35,6 +35,8 @@ tags:
   - name: Asistencia / Pase de lista
   - name: Asistencia / Justificación e informes
   - name: Asistencia / Ajustes y alertas
+  - name: Calif / Boletines
+    description: Boletines de calificaciones (REQ-CALIF-002).
   - name: Calif / Evaluación
   - name: Inf / Ciclo
   - name: FamUnit / Unidades familiares
@@ -597,6 +599,18 @@ paths:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1grades~1{publicId}"
   /api/v1/students/{publicId}/academic-record:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1students~1{publicId}~1academic-record"
+  /api/v1/report-card-runs:
+    $ref: 'openapi/paths/calif.yaml#/paths/~1api~1v1~1report-card-runs'
+  /api/v1/report-card-runs/{publicId}:
+    $ref: 'openapi/paths/calif.yaml#/paths/~1api~1v1~1report-card-runs~1{publicId}'
+  /api/v1/report-cards:
+    $ref: 'openapi/paths/calif.yaml#/paths/~1api~1v1~1report-cards'
+  /api/v1/report-cards/{publicId}:
+    $ref: 'openapi/paths/calif.yaml#/paths/~1api~1v1~1report-cards~1{publicId}'
+  /api/v1/report-cards/{publicId}/download:
+    $ref: 'openapi/paths/calif.yaml#/paths/~1api~1v1~1report-cards~1{publicId}~1download'
+  /api/v1/report-card-settings:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1report-card-settings"
   /api/v1/competency-templates:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competency-templates"
   /api/v1/competency-catalogs:

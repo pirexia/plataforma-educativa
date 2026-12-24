@@ -177,6 +177,24 @@ final class CalifScopeService
         return GroupEvaluation::query()->where('status', 'cerrada')->whereNotNull('published_at')->select('id');
     }
 
+    /**
+     * `OPEN-CALIF-34` = A (1.17-a): condición correlacionada con un boletín. Su evaluación de grupo está `cerrada` y
+     * publicada **y** se emitió después del último cierre; el anterior a una corrección no lo ve la familia hasta reemitir.
+     *
+     * @param  string  $cardEvaluationColumn  columna cualificada `group_evaluation_id` del boletín
+     * @param  string  $cardGeneratedColumn  columna cualificada `generated_at` del boletín
+     * @return Builder<GroupEvaluation>
+     */
+    public function currentPublishedEvaluationFor(string $cardEvaluationColumn, string $cardGeneratedColumn): Builder
+    {
+        return GroupEvaluation::query()
+            ->selectRaw('1')
+            ->whereColumn('group_evaluations.id', $cardEvaluationColumn)
+            ->where('group_evaluations.status', 'cerrada')
+            ->whereNotNull('group_evaluations.published_at')
+            ->whereColumn($cardGeneratedColumn, '>=', 'group_evaluations.closed_at');
+    }
+
     /** @return list<int> cursos académicos con alguna evaluación de grupo viva del centro en curso */
     private function yearIds(): array
     {

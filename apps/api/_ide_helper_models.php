@@ -4562,6 +4562,140 @@ namespace App\Modules\Calif\Domain\Models{
 
 namespace App\Modules\Calif\Domain\Models{
 /**
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $report_card_run_id
+ * @property int $group_evaluation_id
+ * @property int $enrollment_id
+ * @property string $locale
+ * @property string $status
+ * @property string|null $object_key
+ * @property string|null $sha256
+ * @property int|null $size_bytes
+ * @property int|null $page_count
+ * @property \Illuminate\Support\Carbon|null $generated_at
+ * @property string|null $failure_code
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereFailureCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereGeneratedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereGroupEvaluationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereLocale($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereObjectKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard wherePageCount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereReportCardRunId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereSha256($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereSizeBytes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCard withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperReportCard {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $group_evaluation_id
+ * @property string $status
+ * @property int $total
+ * @property int $generated
+ * @property int $failed
+ * @property string|null $batch_id
+ * @property int $requested_by
+ * @property \Illuminate\Support\Carbon|null $finished_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereBatchId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereFailed($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereFinishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereGenerated($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereGroupEvaluationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereRequestedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardRun withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperReportCardRun {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property array<array-key, mixed> $footer_translations
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereFooterTranslations($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardSettings withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperReportCardSettings {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
  * REQ-CALIF/datos.md §1.7, §4 (1.16-b, `REQ-CALIF-001`, `RN-CALIF-07`, `-25`). Registro de solo anexar de una transición
  * de una evaluación de grupo. ADR-035: `Selective`; el motivo (`reason`, texto libre) **no** llega a `audit_logs`
  * (funcional.md §14.2 P10). Recurso `evaluacion` de AR-10. Lo escribe el servicio de transiciones (1.16-b T2).
