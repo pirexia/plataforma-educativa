@@ -47,10 +47,13 @@ test('CA-SEED-010 RN-SEED-22 RN-SEED-29: el plan de alumnado es determinista y t
     }
 });
 
+/** Hasta `alumnado`: `familias` tiene su propio fichero y alargaría esta generación. */
+const SEED_STUDENT_BLOCKS = 'centros,curso,personal,estructura,inf,alumnado';
+
 test('CA-SEED-011 CA-SEED-012 CA-SEED-014 CA-SEED-019 CA-SEED-049 INV-001 INV-003: la generación completa deja el alumnado matriculado y el ratio 0-3 cumplido', function (): void {
     Mail::fake();
     $started = microtime(true);
-    [$code, $output] = seedCommand(['--seed' => '4242', '--academic-year' => '2025', '--volume' => 'reduced', '--sync' => true]);
+    [$code, $output] = seedCommand(['--seed' => '4242', '--academic-year' => '2025', '--volume' => 'reduced', '--blocks' => SEED_STUDENT_BLOCKS, '--sync' => true]);
     fwrite(STDERR, sprintf("\n[seed] generación completa de los tres centros: %.1f s\n", microtime(true) - $started));
 
     // El verificador (`CA-SEED-012`) corre dentro del comando: código 0 significa que no hay incumplimientos.
@@ -146,6 +149,6 @@ test('CA-SEED-011 CA-SEED-012 CA-SEED-014 CA-SEED-019 CA-SEED-049 INV-001 INV-00
     $first = $fingerprints();
     seedReset(0);
 
-    expect(seedCommand(['--seed' => '4242', '--academic-year' => '2025', '--profiles' => 'demo-concertado', '--sync' => true])[0])->toBe(0)
+    expect(seedCommand(['--seed' => '4242', '--academic-year' => '2025', '--profiles' => 'demo-concertado', '--blocks' => SEED_STUDENT_BLOCKS, '--sync' => true])[0])->toBe(0)
         ->and($fingerprints())->toBe($first)->and($first)->toHaveCount(2);
 });

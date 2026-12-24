@@ -236,6 +236,8 @@ Bloques de `1.15b` (redacción de 2026-11-12):
 | `familias` | `FamUnit` | Unidades, tutores (parte con cuenta y rol `tutor_legal`), vínculos, custodia compartida, revocación por restricción judicial, textos legales de demostración, decisiones de consentimiento en los tres estados, autorizados de recogida con documento ficticio | `alumnado` | `-b` |
 | `puerta` | `Prl` | Movimientos de salida de un periodo (`OPEN-SEED-13`) | `familias` | `-b` |
 
+*(implementado en 1.15b-b)* Existen `estructura`, `inf`, `alumnado` y `familias`, en ese orden de dependencias (`datos.md §6` dice qué siembra cada uno, los máximos por grupo y lo que el esquema no modela: repetidores y custodia compartida). `puerta`, `asistencia` y `calif` son de `-c`. Los tutores usan el correo `tutor{n}.{perfil}@example.com`. E2E de la entrega (`CA-SEED-015`, `-016`, `-017`, `-049`): `apps/web/e2e/demo-seed-http-real.spec.ts`.
+
 Bloques futuros (no se especifican aquí; cada uno entra en la especificación de su módulo, en una sección «Bloque de `REQ-SEED`», y en su definición de terminado):
 
 | Bloque | Paso | Requisito de `REQ-SEED` que cubre |
