@@ -41,7 +41,7 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 | Generación de un boletín (`1.17-a`) | `calif-pdf`, en el proceso `worker` existente, **al final** de su lista de prioridad (`ADR-078 §5.3`, opción Q1) | `POST /report-card-runs`, agrupados con `Bus::batch` | Uno por boletín; carga = identificadores; fija centro e idioma; idempotente; cabe en `--timeout=120`. Pasar a un proceso dedicado solo con la medición en la mano (`OPEN-PDF-09`). Alta de la cola: ver la lista de abajo |
 | Cierre de la emisión | Retrollamada del lote | Fin del lote | Fija `completada`, `completada_con_errores` o `fallida` y los recuentos |
 | Aviso a tutores legales (`1.17-b`) | La que defina `ADR-079` | Evento `GroupEvaluationPublished` | Un aviso por destinatario y alumno |
-| Tareas programadas | — | — | **Ninguna.** No hay cierre ni publicación automáticos por fecha [DERIVADA: ningún requisito lo pide] |
+| Emisiones huérfanas y PDF sin fila (`1.17-a`, P4 y P7) | `default`, un trabajo por centro | `calif:cancel-stale-report-card-runs` (cada hora; 120 min sin progreso) y `calif:purge-orphan-report-cards` (diario; más de 24 h) | Dependen del planificador (#453): hasta entonces, a mano. No hay cierre ni publicación automáticos por fecha |
 
 **Alta de la cola `calif-pdf`, en la misma entrega (`1.17-a`) que crea el trabajo** (como las colas `notify-*` de `REQ-COM`). Comprobado el 2026-11-13 contra el código de `develop`:
 

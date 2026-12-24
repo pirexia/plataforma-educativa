@@ -119,7 +119,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 |--------------|---------|-------|
 | `GET /report-card-settings` | `configuracion_evaluacion.leer` | |
 | `PATCH /report-card-settings` | `configuracion_evaluacion.actualizar` | `footer_translations` (fusión; texto plano); `tutor_validation_required` (`1.17-b`) |
-| `POST /report-card-runs` | `boletin.crear` · `todos`, `grupo` | Cuerpo: `group_evaluation` **o** `evaluation_period` (este solo con `todos`). **`202`** con la emisión o emisiones en `pendiente`. No genera nada en la petición (`INV-012`). `409 not_closed`, `run_in_progress`; `503 calif.unavailable.pdf_renderer` solo si el contrato no está configurado, nunca por carga. Con solo `grupo`, la evaluación de grupo debe ser de un grupo de `tutoredGroupIdsFor`; si no, `404` (`RN-CALIF-09`) |
+| `POST /report-card-runs` | `boletin.crear` · `todos`, `grupo` | Cuerpo: `group_evaluation` **o** `evaluation_period` (este solo con `todos`). **`202`** con la emisión o emisiones en `pendiente`. No genera nada en la petición (`INV-012`). Respuesta `{data: [emisiones]}`. Por período emite las evaluaciones `cerrada` que tengan matrículas activas. `409 not_closed`, `run_in_progress`, `no_enrollments` (ninguna matrícula activa: no se crea emisión). No hay `503`: `api` no alcanza el servicio de PDF y la emisión sigue respondiendo `202` (`boletines-1.17.md` B12). Con `group_evaluation` inexistente: `422 parent_not_found` con `todos`, `404` con solo `grupo`. Con solo `grupo`, la evaluación de grupo debe ser de un grupo de `tutoredGroupIdsFor`; si no, `404` (`RN-CALIF-09`) |
 | `GET /report-card-runs` · `GET /report-card-runs/{public_id}` | `boletin.leer` · `todos`, `grupo` | Estado y recuentos para el progreso; la SPA consulta periódicamente |
 | `GET /report-cards` | `boletin.leer` · `todos`, `grupo`, `unidad_familiar` | Filtros `academic_year`, `group_evaluation`, `student`, `status`, `locale`. Es el «historial de boletines por alumno y curso» de `REQ-CALIF-002`. Para `unidad_familiar`: solo `generado` de evaluaciones publicadas |
 | `GET /report-cards/{public_id}` | Ídem | Metadatos: evaluación, alumno, idioma, estado, páginas, tamaño, fecha. **Nunca** `object_key` |
@@ -149,11 +149,11 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` o `1.16-b` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` o `1.16-b` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress`, `no_enrollments` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
 
 | Estado | Códigos |
 |--------|---------|
-| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`) |
+| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `no_enrollments`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`) |
 | `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid` |
 
 Ningún `params` lleva nombres, documentos ni valores de calificaciones (`ADR-035 §5`).

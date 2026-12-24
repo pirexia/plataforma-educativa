@@ -170,7 +170,7 @@ test('RN-CALIF-26 RN-CALIF-57 REQ-FAM-UNIT-002: la familia alcanza solo boletine
     $guardian = Fam::guardian($s['tenant'], $s['admin'], $tutor, $unit)->assertCreated()->json('public_id');
     $link = Fam::link($s['tenant'], $s['admin'], $guardian, $person)->assertCreated()->json('public_id');
     $close = fn (bool $published): bool => Calif::as($s, fn (): bool => $s['evaluations']['A']->fill([
-        'status' => 'cerrada', 'closed_at' => now(), 'closed_by' => $s['admin']->id,
+        'status' => 'cerrada', 'closed_at' => now()->subMinute(), 'closed_by' => $s['admin']->id,
         'published_at' => $published ? now() : null, 'published_by' => $published ? $s['admin']->id : null,
     ])->save());
 

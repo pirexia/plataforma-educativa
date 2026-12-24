@@ -21,6 +21,9 @@ use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
 use App\Modules\Calif\Application\GroupEvaluationTransitionService;
+use App\Modules\Calif\Application\ReportCardGenerator;
+use App\Modules\Calif\Application\ReportCardRunService;
+use App\Modules\Calif\Application\ReportCardService;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
@@ -224,11 +227,15 @@ function scopedResourceMap(): array
                 'Modules/Calif/Application/AcademicRecordService.php',
             ],
         ],
-        // 1.17-a (REQ-CALIF/permisos.md §3.1, `OPEN-CALIF-05`): boletines y emisiones. El servicio y el trabajo de
-        // generación (T2) se añaden aquí con su `arch()`; hasta entonces nadie consulta estos modelos.
+        // 1.17-a (REQ-CALIF/permisos.md §3.1, `OPEN-CALIF-05`): boletines y emisiones. La emisión, la lectura y la
+        // generación (trabajo en cola, a través de `ReportCardGenerator`).
         'boletin' => [
             'models' => [ReportCard::class, ReportCardRun::class],
-            'files' => [],
+            'files' => [
+                'Modules/Calif/Application/ReportCardRunService.php',
+                'Modules/Calif/Application/ReportCardService.php',
+                'Modules/Calif/Application/ReportCardGenerator.php',
+            ],
         ],
     ];
 }
@@ -402,7 +409,8 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and($toPath(GroupEvaluationTransitionService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
         ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
         ->and($toPath(ComponentService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
-        ->and($toPath(AcademicRecordService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
+        ->and($toPath(AcademicRecordService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
+        ->and(array_map($toPath, [ReportCardRunService::class, ReportCardService::class, ReportCardGenerator::class]))->toBe(scopedResourceMap()['boletin']['files']);
 });
 
 test('AR-10 CA-056-14 control negativo: la función detecta consulta no sancionada y no detecta ::class, escrituras ni comentarios', function (): void {
