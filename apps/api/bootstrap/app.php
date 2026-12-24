@@ -8,6 +8,7 @@ use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\RequireSessionWalls;
 use App\Http\Middleware\ResolveApiLocale;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\VerifySessionTenant;
 use App\Modules\Backoffice\Http\Middleware\ConfigurePlatformSession;
 use App\Modules\Backoffice\Http\Middleware\EnforcePlatformIpAllowlist;
@@ -46,6 +47,9 @@ return Application::configure(basePath: dirname(__DIR__))
             at: TrustedProxyList::parse(env('TRUSTED_PROXIES'), (string) env('APP_ENV', 'production')),
             headers: Request::HEADER_X_FORWARDED_FOR,
         );
+
+        // Issue #704: en toda respuesta, también las de error y las rutas sin grupo.
+        $middleware->append(SecurityHeaders::class);
 
         // INV-013: antes que nada, en los dos grupos — a diferencia de
         // ResolveTenant, request_id no depende de tenant y tiene que
