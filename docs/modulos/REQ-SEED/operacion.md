@@ -110,3 +110,5 @@ Las cifras del equipo de desarrollo son orientativas (`ADR-030`).
 En producción no hay nada que revertir salvo las migraciones, que no tienen efecto funcional.
 
 *(1.15b-c T1)* Bloque `asistencia`: un umbral (3) por centro y, por grupo, 15 días lectivos del primer trimestre (de lunes a viernes; no hay calendario de festivos), por sesión en ESO, Bachillerato y 4.º-6.º de Primaria y en pase diario en el resto. Exige que el primer trimestre del curso haya terminado (después del 22 de diciembre); el curso por defecto es el último que lo cumple. Medido en la base de pruebas: unos 2-4 s por lote de 4 grupos, también en volumen `full` (un centro: 795 pases en 26 s).
+
+*(1.15b-c T2)* Bloques `calif` y `puerta`. `calif` califica con el reloj fijado en el último día del primer trimestre (`calif` solo admite matrículas activas «hoy»), y `puerta` registra cada salida con el reloj en su instante (`StudentMovementService` fija `occurred_at = now()`). Las filas y **su auditoría** llevan por tanto fechas del curso de referencia, no la de generación. Ambos se escriben por los servicios de su módulo. `puerta` exige el trimestre terminado (`RN-SEED-46`); `calif` no.

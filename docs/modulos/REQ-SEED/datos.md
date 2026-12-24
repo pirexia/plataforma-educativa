@@ -154,7 +154,7 @@ Ninguno sobre `tenants.is_synthetic`: la guarda de `RN-SEED-03` recorre una tabl
 - **Auditoría generada**: `audit_logs` de cada centro sintético crece con cada generación (una fila por alta). La purga del centro la retira; es la única vía, porque es de solo anexar.
 - **Copias de seguridad**: `operacion.md §8`.
 
-## 6. Datos de negocio que siembra `1.15b-b`
+## 6. Datos de negocio que siembran `1.15b-b` y `1.15b-c`
 
 Sin esquema nuevo: todo va a tablas existentes, por los servicios o modelos de cada módulo (`RN-SEED-14`). Código en `apps/api/tests/Support/Seed/Blocks/`.
 
@@ -164,6 +164,9 @@ Sin esquema nuevo: todo va a tablas existentes, por los servicios o modelos de c
 | `inf` | Solo `demo-concertado`: primer ciclo, tramo por grupo y una regla de ratio por tramo, rotulada como ficticia |
 | `alumnado` | Alumnos y matrículas del curso de referencia, repetidores, altas y bajas a mitad de curso |
 | `familias` | Textos de demostración (imagen en web, en redes y recogida), unidades familiares (`DEMO-UF-nnnnn`), tutores, vínculos, restricción judicial, decisiones de imagen y autorizados de recogida |
+| `asistencia` (`1.15b-c`) | Umbral de ausencias, pases del primer trimestre (diario y por sesión), faltas, retrasos, justificadas y alertas |
+| `calif` (`1.15b-c`) | Tres períodos de evaluación parciales por etapa, escala por defecto de cada etapa (cualitativa en Infantil y Primaria, numérica en ESO y Bachillerato), evaluaciones de grupo de la primera, **abiertas**, y una nota por matrícula activa al final del primer trimestre y materia. Sin cierre, publicación, elementos ponderados ni competencias |
+| `puerta` (`1.15b-c`, solo con `prl`) | Salidas del primer trimestre, una por semana, de los alumnos con autorizado de recogida. **Recoge un tutor con vínculo activo**, verificado por documento: el tercero autorizado no figura en la lista sin fotografía (`RN-FAM-UNIT-84`) y el generador no escribe ninguna |
 
 **Máximos ficticios por grupo**: 25 en segundo ciclo de Infantil y Primaria, 30 en ESO y 35 en Bachillerato; 8, 12 y 16 en 0-1, 1-2 y 2-3 años. `demo-concertado` tiene los dos ciclos de Infantil (0-3 privado y 3-6 concertado).
 

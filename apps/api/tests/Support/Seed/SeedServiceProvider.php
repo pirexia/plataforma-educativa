@@ -8,12 +8,14 @@ use Illuminate\Support\ServiceProvider;
 use Tests\Support\Seed\Blocks\AlumnadoBlock;
 use Tests\Support\Seed\Blocks\AsistenciaBlock;
 use Tests\Support\Seed\Blocks\BlockRegistry;
+use Tests\Support\Seed\Blocks\CalifBlock;
 use Tests\Support\Seed\Blocks\CentrosBlock;
 use Tests\Support\Seed\Blocks\CursoBlock;
 use Tests\Support\Seed\Blocks\EstructuraBlock;
 use Tests\Support\Seed\Blocks\FamiliasBlock;
 use Tests\Support\Seed\Blocks\InfBlock;
 use Tests\Support\Seed\Blocks\PersonalBlock;
+use Tests\Support\Seed\Blocks\PuertaBlock;
 use Tests\Support\Seed\Console\DemoSeedCommand;
 use Tests\Support\Seed\Console\DemoStatusCommand;
 
@@ -38,6 +40,7 @@ final class SeedServiceProvider extends ServiceProvider
                 $app->make(CentrosBlock::class), $app->make(CursoBlock::class), $app->make(PersonalBlock::class),
                 $app->make(EstructuraBlock::class), $app->make(InfBlock::class), $app->make(AlumnadoBlock::class),
                 $app->make(FamiliasBlock::class), $app->make(AsistenciaBlock::class),
+                $app->make(CalifBlock::class), $app->make(PuertaBlock::class),
             ],
         ));
     }

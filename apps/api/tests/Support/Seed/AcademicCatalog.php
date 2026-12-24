@@ -83,6 +83,13 @@ final class AcademicCatalog
         ['name' => ['es-ES' => 'Tercer trimestre', 'en' => 'Third term', 'de' => 'Drittes Trimester', 'fr' => 'Troisième trimestre'], 'from' => [1, '04-07'], 'to' => [1, '06-22']],
     ];
 
+    /** Períodos de evaluación parciales (`calif`), uno por período lectivo y en su orden. */
+    public const EVALUATION_PERIODS = [
+        ['es-ES' => 'Primera evaluación', 'en' => 'First assessment', 'de' => 'Erste Bewertung', 'fr' => 'Première évaluation'],
+        ['es-ES' => 'Segunda evaluación', 'en' => 'Second assessment', 'de' => 'Zweite Bewertung', 'fr' => 'Deuxième évaluation'],
+        ['es-ES' => 'Tercera evaluación', 'en' => 'Third assessment', 'de' => 'Dritte Bewertung', 'fr' => 'Troisième évaluation'],
+    ];
+
     /**
      * `RN-SEED-46`, `OPEN-SEED-21`: el primer trimestre del curso ha terminado si hoy es posterior a su último día.
      */
