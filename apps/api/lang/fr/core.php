@@ -101,7 +101,7 @@ return [
         'inerte_permiso_retirado' => 'Cette permission n\'est plus déclarée par aucun module.',
         'inerte_modulo' => 'Le module de cette permission n\'est pas activé pour cet établissement.',
         'inerte_datos_especiales' => 'L\'attribution provient d\'un rôle sans accès aux données de catégorie spéciale.',
-        'inerte_sin_resolutor' => 'Le périmètre de cette attribution n\'a pas encore de résolveur.',
+        'inerte_sin_resolutor' => 'Le périmètre de cette attribution ne s\'applique pas à cette autorisation.',
     ],
 
     // REQ-PERM/api.md §14.3 (1.5b, S-PERM-2) : nom de chaque ressource des

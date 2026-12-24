@@ -642,6 +642,8 @@ test('api.md §2.11.1, INV-010: una regla sin la columna de su eje, o con la de 
     'rol sin role_code' => [['scope_type' => 'role']],
     'global con percentage' => [['scope_type' => 'global', 'percentage' => 10]],
     'global con role_code' => [['scope_type' => 'global', 'role_code' => 'docente']],
+    'global con tenant_public_id (#1029)' => [['scope_type' => 'global', 'tenant_public_id' => '01J00000000000000000000000']],
+    'tenant sin tenant_public_id (#1029)' => [['scope_type' => 'tenant']],
 ]);
 
 test('api.md §2.11: escribir rollout_unit en el cuerpo de PUT .../rules es 422', function (): void {

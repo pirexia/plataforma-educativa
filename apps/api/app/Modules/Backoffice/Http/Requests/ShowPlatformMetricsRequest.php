@@ -27,8 +27,8 @@ class ShowPlatformMetricsRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'occurred_at_from' => ['sometimes', 'date'],
-            'occurred_at_to' => ['sometimes', 'date'],
+            'occurred_at_from' => ['sometimes', 'date', 'after_or_equal:1970-01-01'],
+            'occurred_at_to' => ['sometimes', 'date', 'after_or_equal:1970-01-01'],
         ];
     }
 }
