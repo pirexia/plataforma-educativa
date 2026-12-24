@@ -714,7 +714,7 @@ paths:
           schema: { $ref: '../components.yaml#/components/schemas/PublicId' }
         - name: occurred_at_from
           in: query
-          description: Inclusivo. `AAAA-MM-DD` o ISO 8601.
+          description: Inclusivo. `AAAA-MM-DD` o ISO 8601, no anterior a 1970-01-01 (422).
           schema: { type: string }
         - name: occurred_at_to
           in: query
@@ -1765,7 +1765,7 @@ paths:
       parameters:
         - name: occurred_at_from
           in: query
-          description: Inclusivo. Por omisión, 30 días atrás.
+          description: Inclusivo. Por omisión, 30 días atrás. No anterior a 1970-01-01 (422).
           schema: { type: string, format: date-time }
         - name: occurred_at_to
           in: query

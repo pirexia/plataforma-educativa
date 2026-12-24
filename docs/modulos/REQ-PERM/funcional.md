@@ -559,7 +559,7 @@ Numeradas y verificables. Las que ya existen en otros módulos se citan, no se r
 | `RN-PERM-02` | Toda fila de `permission_role` tiene `scope` no nulo y dentro del vocabulario, garantizado por `CHECK` en el motor y no solo por código |
 | `RN-PERM-03` | Conceder un ámbito no incluido en los `applicable_scopes` del permiso ⇒ `422` |
 | `RN-PERM-04` | Conceder un ámbito distinto de `todos` sin resolutor registrado para `(ámbito, recurso)` ⇒ `422` |
-| `RN-PERM-05` | Una fila con ámbito sin resolutor, si existiera, **deniega** al resolver. Nunca se ignora en silencio |
+| `RN-PERM-05` | Una fila con ámbito sin resolutor, o que el permiso no declara en `applicable_scopes` (#911), si existiera, **deniega** al resolver. Nunca se ignora en silencio |
 | `RN-PERM-06` | Una sola fila `deny` para un código, en cualquier rol y con cualquier ámbito, vacía el conjunto de ese código |
 | `RN-PERM-07` | Los filtros de inercia se aplican solo a las concesiones `allow`. Un `deny` nunca se hace inerte |
 | `RN-PERM-08` | Conjunto de ámbitos vacío ⇒ denegado (`RPERM-011`) |
