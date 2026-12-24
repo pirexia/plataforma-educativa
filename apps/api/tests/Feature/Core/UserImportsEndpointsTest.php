@@ -223,6 +223,26 @@ test('un lote no ejecutado se puede descartar; uno ejecutado no', function (): v
         ->assertStatus(409);
 });
 
+test('RN-CORE-21: si el almacén no borra el fichero, descartar el lote falla y la fila se conserva (issue #912)', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('import-destroy-fail');
+
+    $file = UploadedFile::fake()->createWithContent('personal.csv', coreImportCsv());
+    $importId = test()->actingAs($admin)
+        ->call('POST', coreApiUrl($tenant->slug, '/user-imports'), [], [], ['file' => $file])
+        ->assertStatus(202)
+        ->json('public_id');
+
+    $disk = Mockery::mock(Storage::disk(config('filesystems.default')))->makePartial();
+    $disk->shouldReceive('delete')->andReturn(false);
+    Storage::set(config('filesystems.default'), $disk);
+
+    test()->actingAs($admin)
+        ->deleteJson(coreApiUrl($tenant->slug, "/user-imports/{$importId}"))
+        ->assertStatus(500);
+
+    expect(app(TenantContext::class)->runFor($tenant->id, fn () => UserImport::where('public_id', $importId)->exists()))->toBeTrue();
+});
+
 // Issue #53 (hallazgo de security-reviewer, CA-CORE-073/INV-001): un
 // administrador del tenant A, autenticado en su propio host, que pide
 // por public_id un lote de importación del tenant B recibe 404 (nunca

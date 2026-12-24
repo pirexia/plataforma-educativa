@@ -13,11 +13,13 @@ use App\Support\Files\ImageRejectedException;
 use App\Support\Files\ImageRejection;
 use App\Support\Files\ImageSanitizer;
 use App\Support\Files\ImageUploadPolicy;
+use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -186,12 +188,22 @@ final class StudentPhotoService
         $live = array_flip(StudentPhoto::query()->pluck('object_key')->all());
         $cutoff = now()->subDays($graceDays)->getTimestamp();
         $deleted = 0;
+        $failed = 0;
 
         foreach ($keys as $key) {
             if (! isset($live[$key]) && $this->objects->lastModified($key) < $cutoff) {
-                $this->objects->delete($key);
-                $deleted++;
+                // Un objeto que no se deja borrar no detiene el barrido del resto (#912).
+                try {
+                    $this->objects->delete($key);
+                    $deleted++;
+                } catch (ObjectDeletionFailedException) {
+                    $failed++;
+                }
             }
+        }
+
+        if ($failed > 0) {
+            throw new RuntimeException("Barrido de fotografías: {$failed} objeto(s) sin borrar.");
         }
 
         return $deleted;

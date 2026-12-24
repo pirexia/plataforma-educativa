@@ -2,6 +2,7 @@
 
 use App\Modules\Auth\Infrastructure\Jobs\PurgeLoginAttempts;
 use App\Modules\Auth\Infrastructure\Jobs\PurgeSamlAuthRequests;
+use App\Modules\Auth\Infrastructure\Jobs\PurgeSamlConsumedAssertions;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Cache;
@@ -49,19 +50,52 @@ test('#457: PurgeLoginAttempts borra por pgsql_purge solo lo vencido y solo de s
         ->and($left)->not->toContain($old)->toContain($recent)->toContain($oldOfB);
 });
 
-test('#457: las purgas SAML corren con el rol de la aplicación', function (): void {
-    $tenant = Tenant::factory()->create();
-    DB::flushQueryLog();
-    DB::enableQueryLog();
+test('#457 INV-001: las purgas SAML borran con el rol de la aplicación solo lo vencido de su centro', function (): void {
+    $seed = function (string $slug): array {
+        [$tenant] = provisionSamlTenantWithActiveUser($slug);
 
-    app(TenantContext::class)->runFor($tenant->id, function () use ($tenant): void {
-        PurgeSamlAuthRequests::dispatch($tenant->id);
+        return [$tenant, app(TenantContext::class)->runFor($tenant->id, function (): array {
+            $provider = DB::table('identity_providers')->value('id');
+            $ids = [];
+
+            foreach (['old' => now()->subDays(30), 'live' => now()->addHour()] as $name => $until) {
+                $ids["request_{$name}"] = DB::table('saml_auth_requests')->insertGetId([
+                    'identity_provider_id' => $provider, 'request_id' => "_{$name}", 'intent' => 'login', 'expires_at' => $until,
+                    'created_at' => now()->subDays(31),
+                ]);
+                $ids["assertion_{$name}"] = DB::table('saml_consumed_assertions')->insertGetId([
+                    'identity_provider_id' => $provider, 'assertion_id' => "_{$name}", 'not_on_or_after' => $until,
+                ]);
+            }
+
+            return $ids;
+        })];
+    };
+    [$a, $idsA] = $seed('purga-saml-a');
+    [$b, $idsB] = $seed('purga-saml-b');
+
+    app(TenantContext::class)->runFor($a->id, function () use ($a): void {
+        PurgeSamlAuthRequests::dispatch($a->id);
+        PurgeSamlConsumedAssertions::dispatch($a->id);
     });
 
-    $deletes = array_filter(DB::connection('pgsql')->getQueryLog(), fn (array $q) => str_starts_with($q['query'], 'delete from "saml_auth_requests"'));
-    DB::disableQueryLog();
+    $left = fn (int $tenantId, string $table): array => app(TenantContext::class)->runFor($tenantId, fn () => DB::table($table)->pluck('id')->all());
 
-    expect($deletes)->not->toBeEmpty();
+    expect($left($a->id, 'saml_auth_requests'))->toBe([$idsA['request_live']])
+        ->and($left($a->id, 'saml_consumed_assertions'))->toBe([$idsA['assertion_live']])
+        ->and($left($b->id, 'saml_auth_requests'))->toHaveCount(2)
+        ->and($left($b->id, 'saml_consumed_assertions'))->toHaveCount(2);
+});
+
+test('#457 INV-001: la RLS impide a plataforma_purge borrar filas de otro centro aunque las pida por id', function (): void {
+    $a = Tenant::factory()->create();
+    $b = Tenant::factory()->create();
+    $oldOfB = insertAttempt($b->id, now()->subDays(400));
+    app(TenantContext::class)->runFor($a->id, function (): void {
+        app(TenantContext::class)->applyToConnection('pgsql_purge');
+    });
+
+    expect(DB::connection('pgsql_purge')->table('login_attempts')->where('id', $oldOfB)->delete())->toBe(0);
 });
 
 test('#457: plataforma_purge no tiene BYPASSRLS ni más privilegios que SELECT y DELETE sobre login_attempts', function (): void {

@@ -5,6 +5,7 @@ namespace App\Modules\FamUnit\Infrastructure\Jobs;
 use App\Modules\FamUnit\Application\PickupListService;
 use App\Modules\FamUnit\Application\PickupPhotoService;
 use App\Support\Audit\AuditActor;
+use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Bus\Queueable;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use LogicException;
+use RuntimeException;
 
 /**
  * REQ-FAM-UNIT/datos.md §8.8, operacion.md §12.3 (1.14b-a, `ADR-068 §5.3`, `OPEN-FAM-UNIT-37`): barrido de las fotografías de
@@ -60,10 +62,20 @@ class PurgeOrphanPickupPhotos implements ShouldQueue
             $live = array_flip($list->liveObjectKeys());
             $cutoff = now()->subDays($grace)->getTimestamp();
 
+            $failed = 0;
+
             foreach ($objects->keysIn(PickupPhotoService::AREA) as $key) {
                 if (! isset($live[$key]) && $objects->lastModified($key) < $cutoff) {
-                    $objects->delete($key);
+                    try {
+                        $objects->delete($key);
+                    } catch (ObjectDeletionFailedException) {
+                        $failed++;
+                    }
                 }
+            }
+
+            if ($failed > 0) {
+                throw new RuntimeException("Barrido de fotografías de recogida: {$failed} objeto(s) sin borrar.");
             }
         });
     }

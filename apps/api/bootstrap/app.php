@@ -49,7 +49,8 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // Issue #704: en toda respuesta, también las de error y las rutas sin grupo.
-        $middleware->append(SecurityHeaders::class);
+        // `prepend`: la capa más externa, para cubrir también lo que corta el framework (preflight, mantenimiento, 413).
+        $middleware->prepend(SecurityHeaders::class);
 
         // INV-013: antes que nada, en los dos grupos — a diferencia de
         // ResolveTenant, request_id no depende de tenant y tiene que

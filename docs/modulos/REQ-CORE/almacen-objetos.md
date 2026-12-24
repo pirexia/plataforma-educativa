@@ -126,6 +126,7 @@ Escribir con un nombre que ya existe **sobrescribe** (es lo que hoy ocurre al re
 | Área, nombre, extensión o nombre de descarga no válidos | Error de argumento; no se toca el disco |
 | Disco `local` en `production` o `staging` | Error de ejecución (ya es así) |
 | El disco rechaza la escritura | Error de ejecución (ya es así) |
+| El disco no borra el objeto | `ObjectDeletionFailedException` (#912): quien purga conserva la fila, sigue con el resto y falla al final |
 
 Ninguno de estos errores incluye la clave ni la URL en su mensaje ni en el registro.
 
