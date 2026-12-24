@@ -43,8 +43,12 @@ class SendInvitationEmail implements ShouldBeEncrypted, ShouldQueue
         public readonly int $expiresInDays,
     ) {
         $this->onQueue('core-mail');
-        // Issue #189: se despacha dentro de la transacción del alta; si se revierte, el token no existe.
-        $this->afterCommit();
+        // Issue #189: se despacha dentro de la transacción del alta. Con la cola `database` (misma conexión), el
+        // INSERT en `jobs` se confirma o revierte junto con el token, y diferirlo abriría una ventana en la que
+        // se pierde el correo. Con otro driver (`sync`, Redis) saldría antes del COMMIT, así que se difiere.
+        if (config('queue.connections.'.config('queue.default').'.driver') !== 'database') {
+            $this->afterCommit();
+        }
     }
 
     /**

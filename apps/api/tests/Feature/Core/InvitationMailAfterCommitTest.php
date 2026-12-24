@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Issue #189 (REQ-CORE, RN-CORE-19): el correo de invitación no sale hasta que la
  * transacción que persiste su token se confirma. Con la cola `sync` de los tests,
- * un despacho sin `afterCommit` envía el correo en el acto.
+ * un despacho sin `afterCommit` envía el correo en el acto. Con la cola `database`,
+ * el trabajo forma parte de la transacción y no se difiere.
  */
 beforeEach(function (): void {
     Mail::fake();
@@ -61,6 +62,22 @@ test('issue #189: al confirmarse el aprovisionamiento, la invitación se envía 
     });
 
     Mail::assertSent(InvitationMail::class, 1);
+});
+
+// Con la cola `database` el trabajo se inserta en la propia transacción: diferirlo lo dejaría fuera.
+test('issue #189: con la cola database, la invitación se encola dentro de la transacción del alta', function (): void {
+    config(['queue.default' => 'database']);
+    $queued = fn (): int => DB::table('jobs')->where('queue', 'core-mail')->count();
+
+    DB::transaction(function () use ($queued): void {
+        app(TenantProvisioner::class)->provision(
+            $this->tenant,
+            TenantInitialSettings::defaults(),
+            new TenantAdministrator('admin@example.com', 'Ana', 'Perez'),
+        );
+
+        expect($queued())->toBe(1);
+    });
 });
 
 test('issue #189: si el alta de un administrador de plataforma se revierte, no se envía la invitación', function (): void {
