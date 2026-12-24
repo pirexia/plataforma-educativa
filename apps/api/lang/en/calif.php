@@ -21,6 +21,18 @@ return [
         'has_dependents' => 'It cannot be deleted: the assessment period has group assessments.',
         'scale_not_assigned' => 'The stage has no grading scale assigned.',
         'scale_in_use' => 'It cannot be changed or deleted: grades have already been given with this scale.',
+        'run_in_progress' => 'A report card run is already in progress for this assessment.',
+        'report_card_not_ready' => 'The report card is not available yet.',
+        'no_enrollments' => 'There are no active enrolments to issue report cards for.',
+    ],
+    'report_card' => [
+        'title' => 'Report card',
+        'student' => 'Student',
+        'group' => 'Group',
+        'evaluation' => 'Assessment',
+        'subject' => 'Subject',
+        'grade' => 'Grade',
+        'comment' => 'Comment',
     ],
     'validation' => [
         'reason_required' => 'Enter the reason for reopening.',

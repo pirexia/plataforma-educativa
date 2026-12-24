@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * REQ-CALIF/permisos.md §3.1 (1.17-a, `RN-CALIF-26`, `-57`, `REQ-FAM-UNIT-002`): `unidad_familiar` sobre `boletin`.
  * Boletines `generado` de matrículas de los alumnos alcanzados por un vínculo **activo** y de evaluaciones de grupo
- * `cerrada` y publicadas: se evalúa aquí dentro para que listado, detalle y descarga no puedan divergir.
+ * `cerrada` y publicadas, emitidos después de su último cierre (`OPEN-CALIF-34` = A): se evalúa aquí dentro para que
+ * listado, detalle y descarga no puedan divergir.
  *
  * Falla en cerrado: cualquier otro modelo (las emisiones incluidas) ⇒ ninguna fila. No consulta los modelos (`AR-10`).
  */
@@ -49,6 +50,6 @@ final class CalifBoletinUnidadFamiliarScopeResolver implements ScopeResolver
             ? $query->whereRaw('1 = 0')
             : $query->where($model->qualifyColumn('status'), 'generado')
                 ->whereIn($model->qualifyColumn('enrollment_id'), $enrollmentIds)
-                ->whereIn($model->qualifyColumn('group_evaluation_id'), $service->publishedEvaluationIds());
+                ->whereExists($service->currentPublishedEvaluationFor($model->qualifyColumn('group_evaluation_id'), $model->qualifyColumn('generated_at')));
     }
 }

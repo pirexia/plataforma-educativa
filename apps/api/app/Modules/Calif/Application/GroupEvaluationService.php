@@ -135,6 +135,48 @@ final class GroupEvaluationService
         return GroupEvaluation::query()->whereKey($id)->sharedLock()->firstOrFail();
     }
 
+    /**
+     * Emisión de boletines (`1.17-a`, `REQ-CALIF-002`): la evaluación citada en el cuerpo, **sin** ámbito de `evaluacion`
+     * (el alcance de la emisión lo comprueba `ReportCardRunService` con `boletin.crear`). `null` si no existe.
+     */
+    public function findForEmission(string $publicId): ?GroupEvaluation
+    {
+        return GroupEvaluation::query()->where('public_id', $publicId)->first();
+    }
+
+    public function periodForEmission(string $publicId): ?EvaluationPeriod
+    {
+        return EvaluationPeriod::query()->where('public_id', $publicId)->first();
+    }
+
+    /**
+     * `FOR UPDATE` y por id, como las transiciones: serializa dos emisiones y la reapertura.
+     *
+     * @param  list<int>  $ids
+     * @return list<GroupEvaluation>
+     */
+    public function lockForEmission(array $ids): array
+    {
+        return array_values(GroupEvaluation::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->all());
+    }
+
+    /** @return list<int> */
+    public function idsOfPeriod(int $evaluationPeriodId): array
+    {
+        return GroupEvaluation::query()->where('evaluation_period_id', $evaluationPeriodId)->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    /**
+     * Los `public_id` por id interno (representación de emisiones y boletines ya autorizados).
+     *
+     * @param  list<int>  $ids
+     * @return array<int, string>
+     */
+    public function publicIdsById(array $ids): array
+    {
+        return GroupEvaluation::query()->whereKey($ids)->pluck('public_id', 'id')->all();
+    }
+
     /** Etapa de la evaluación de grupo (la de su período de evaluación). */
     public function educationLevelOf(GroupEvaluation $evaluation): int
     {
@@ -148,6 +190,12 @@ final class GroupEvaluationService
     public function periodPublicIds(array $ids): array
     {
         return EvaluationPeriod::query()->whereKey($ids)->pluck('public_id', 'id')->all();
+    }
+
+    /** @return array<string, string> nombre traducible del período de evaluación */
+    public function periodNameTranslations(int $evaluationPeriodId): array
+    {
+        return (array) EvaluationPeriod::query()->whereKey($evaluationPeriodId)->firstOrFail()->name_translations;
     }
 
     /** `RN-CALIF-13`: evaluaciones de grupo vivas del período, en todo el centro (sin ámbito de actor, como un veto). */

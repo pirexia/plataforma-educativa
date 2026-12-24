@@ -21,6 +21,18 @@ return [
         'has_dependents' => 'No se puede borrar: el período de evaluación tiene evaluaciones de grupo.',
         'scale_not_assigned' => 'La etapa no tiene una escala de calificación asignada.',
         'scale_in_use' => 'No se puede cambiar ni borrar: ya hay calificaciones puestas con esta escala.',
+        'run_in_progress' => 'Ya hay una emisión de boletines en curso para esta evaluación.',
+        'report_card_not_ready' => 'El boletín todavía no está disponible.',
+        'no_enrollments' => 'No hay matrículas activas para las que emitir boletines.',
+    ],
+    'report_card' => [
+        'title' => 'Boletín de calificaciones',
+        'student' => 'Alumno',
+        'group' => 'Grupo',
+        'evaluation' => 'Evaluación',
+        'subject' => 'Asignatura',
+        'grade' => 'Calificación',
+        'comment' => 'Comentario',
     ],
     'validation' => [
         'reason_required' => 'Indica el motivo de la reapertura.',

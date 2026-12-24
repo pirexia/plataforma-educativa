@@ -104,3 +104,8 @@ Schedule::command('bo:check-grace-periods')->daily();
 // Canarias, así que la fecha del centro es la del día que empieza. Depende del planificador (#453): hasta entonces no corre
 // sola y un día perdido no se recupera (`OPEN-INF-33`).
 Schedule::command('inf:record-daily-ratios')->dailyAt('03:00')->timezone('UTC');
+
+// REQ-CALIF 1.17-a, operacion.md §4 (P4, P7): emisiones de boletines huérfanas (bloquean el grupo, `RN-CALIF-50`) y PDF sin
+// fila. Dependen del planificador (issue #453): mientras no tenga servicio desplegado, comando manual.
+Schedule::command('calif:cancel-stale-report-card-runs')->hourly();
+Schedule::command('calif:purge-orphan-report-cards')->daily();

@@ -21,6 +21,18 @@ return [
         'has_dependents' => 'Suppression impossible : la période d’évaluation comporte des évaluations de groupe.',
         'scale_not_assigned' => 'Aucun barème de notation n’est attribué au cycle.',
         'scale_in_use' => 'Modification ou suppression impossible : des notes ont déjà été attribuées avec ce barème.',
+        'run_in_progress' => 'Une émission de bulletins est déjà en cours pour cette évaluation.',
+        'report_card_not_ready' => 'Le bulletin n’est pas encore disponible.',
+        'no_enrollments' => 'Aucune inscription active pour laquelle émettre des bulletins.',
+    ],
+    'report_card' => [
+        'title' => 'Bulletin scolaire',
+        'student' => 'Élève',
+        'group' => 'Groupe',
+        'evaluation' => 'Évaluation',
+        'subject' => 'Matière',
+        'grade' => 'Note',
+        'comment' => 'Commentaire',
     ],
     'validation' => [
         'reason_required' => 'Indiquez le motif de la réouverture.',

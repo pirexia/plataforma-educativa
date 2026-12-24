@@ -18,6 +18,8 @@ use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use App\Modules\Calif\Domain\Models\ReportCard;
 use App\Modules\Calif\Domain\Models\ReportCardRun;
 use App\Modules\Calif\Domain\Models\ReportCardSettings;
+use App\Modules\Calif\Infrastructure\Console\CancelStaleReportCardRunsCommand;
+use App\Modules\Calif\Infrastructure\Console\PurgeOrphanReportCardsCommand;
 use App\Modules\Curso\Domain\AcademicYearClosureRegistry;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -41,6 +43,10 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
     public function boot(): void
     {
         $this->loadMigrationsFrom(app_path('Modules/Calif/Database/migrations'));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CancelStaleReportCardRunsCommand::class, PurgeOrphanReportCardsCommand::class]);
+        }
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN (datos.md §4).
         $morphMap = [

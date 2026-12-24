@@ -21,6 +21,18 @@ return [
         'has_dependents' => 'Löschen nicht möglich: Der Bewertungszeitraum hat Gruppenbewertungen.',
         'scale_not_assigned' => 'Der Bildungsstufe ist keine Notenskala zugeordnet.',
         'scale_in_use' => 'Ändern oder Löschen nicht möglich: Mit dieser Skala wurden bereits Noten vergeben.',
+        'run_in_progress' => 'Für diese Bewertung läuft bereits eine Zeugniserstellung.',
+        'report_card_not_ready' => 'Das Zeugnis ist noch nicht verfügbar.',
+        'no_enrollments' => 'Es gibt keine aktiven Einschreibungen, für die Zeugnisse erstellt werden können.',
+    ],
+    'report_card' => [
+        'title' => 'Zeugnis',
+        'student' => 'Schüler',
+        'group' => 'Klasse',
+        'evaluation' => 'Bewertung',
+        'subject' => 'Fach',
+        'grade' => 'Note',
+        'comment' => 'Kommentar',
     ],
     'validation' => [
         'reason_required' => 'Geben Sie den Grund für die Wiedereröffnung an.',
