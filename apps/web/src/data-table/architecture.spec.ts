@@ -390,13 +390,21 @@ interface EditGridEntry {
  * expresamente por el usuario que nombre la rejilla; ninguna sesión de
  * implementación la amplía.**
  */
-const APPROVED_EDIT_GRIDS = ['modules/core/components/roles/RolePermissionMatrix.vue'] as const
+const APPROVED_EDIT_GRIDS = [
+  'modules/core/components/roles/RolePermissionMatrix.vue',
+  'modules/calif/components/GradingGrid.vue',
+] as const
 
 const EDIT_GRIDS: readonly EditGridEntry[] = [
   {
     path: 'modules/core/components/roles/RolePermissionMatrix.vue',
     spec: 'REQ-PERM/funcional.md §20.8 (matriz de concesiones recurso × acción de un rol)',
     approval: 'OPEN-PERM-08 = A, aprobada expresamente por el usuario el 2026-10-05',
+  },
+  {
+    path: 'modules/calif/components/GradingGrid.vue',
+    spec: 'REQ-CALIF/interfaz-1.16-d.md §6 (rejilla de calificación y notas por elemento)',
+    approval: 'OPEN-CALIF-50 = A, aprobada expresamente por el usuario el 2026-12-23',
   },
 ]
 
@@ -609,12 +617,13 @@ describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): casos fijos de la lista 
   it('una entrada de la lista que ya no importa @/components/ui/table hace fallar la comprobación', () => {
     const problems = checkEditGridList(EDIT_GRIDS, APPROVED_EDIT_GRIDS, () => false)
 
-    expect(problems).toHaveLength(1)
+    expect(problems).toHaveLength(2)
     expect(problems[0]).toContain('RolePermissionMatrix.vue')
+    expect(problems[1]).toContain('GradingGrid.vue')
   })
 
   it('una entrada aprobada que desaparece de la lista también hace fallar la comprobación', () => {
-    expect(checkEditGridList([], APPROVED_EDIT_GRIDS, () => true)).toHaveLength(1)
+    expect(checkEditGridList([], APPROVED_EDIT_GRIDS, () => true)).toHaveLength(2)
   })
 
   it('una rejilla listada no puede importar TanStack ni contener un <table crudo', () => {
@@ -635,7 +644,7 @@ describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): casos fijos de la lista 
     expect(
       checkEditGridList(
         [{ path: APPROVED_EDIT_GRIDS[0], spec: '', approval: '' }],
-        APPROVED_EDIT_GRIDS,
+        [APPROVED_EDIT_GRIDS[0]],
         () => true,
       ),
     ).toHaveLength(1)
@@ -645,9 +654,12 @@ describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): casos fijos de la lista 
 describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): barrido de src/', () => {
   const fileByPath = new Map(FILES.map((file) => [file.path, file] as const))
 
-  it('la lista de rejillas de edición es exactamente la constante aprobada: RolePermissionMatrix.vue', () => {
+  it('CA-CALIF-105: la lista de rejillas de edición es exactamente la constante aprobada', () => {
     expect(EDIT_GRIDS.map((entry) => entry.path)).toEqual([...APPROVED_EDIT_GRIDS])
-    expect(APPROVED_EDIT_GRIDS).toEqual(['modules/core/components/roles/RolePermissionMatrix.vue'])
+    expect(APPROVED_EDIT_GRIDS).toEqual([
+      'modules/core/components/roles/RolePermissionMatrix.vue',
+      'modules/calif/components/GradingGrid.vue',
+    ])
   })
 
   it('la lista de excepciones de tablas de datos sigue vacía y es independiente de la de rejillas', () => {

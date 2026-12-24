@@ -114,7 +114,8 @@
         "title": "Dar de baja a {name}",
         "description": "La baja es lógica: no borra a la persona ni su pertenencia a la unidad familiar, y puede restaurarse. Con una matrícula activa no se permite.",
         "confirm": "Dar de baja a {name}"
-      }
+      },
+      "academicRecord": "Historial académico"
     },
     "form": {
       "close": "Cerrar",
