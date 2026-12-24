@@ -5,6 +5,7 @@ import {
   BASE_URL,
   centreA,
   createStructure,
+  createStudent,
   ensureActiveYear,
   closeAll,
   loginState,
@@ -41,6 +42,7 @@ test.describe('CA-ALUM-072 CA-ALUM-071 (REQ-ALUM-003): pantallas de alumnado en 
   let year: YearInfo
   let structure: Structure
   let unitCode = ''
+  let pendingStudent = ''
 
   const states = {} as Record<
     'secretaria' | 'docente' | 'docente2',
@@ -66,6 +68,16 @@ test.describe('CA-ALUM-072 CA-ALUM-071 (REQ-ALUM-003): pantallas de alumnado en 
       teacher: centreA.docenteUser,
       group: structure.groupFrom,
       subject: structure.subject,
+    })
+    // Matrícula sin grupo para asignárselo desde la pantalla (issue #621).
+    const pending = await createStudent(admin, given, `SinGrupo${label}`)
+
+    pendingStudent = pending.id
+    await admin.json('POST', 'enrollments', 201, {
+      student: pending.id,
+      academic_year: year.id,
+      course: structure.course,
+      enrolled_on: year.startsOn,
     })
     await admin.dispose()
 
@@ -173,6 +185,27 @@ test.describe('CA-ALUM-072 CA-ALUM-071 (REQ-ALUM-003): pantallas de alumnado en 
     await expect(page.getByRole('heading', { level: 1, name: 'Alumnado' })).toBeVisible()
     await expect(page.getByText('No hay alumnos que mostrar')).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(family) })).toHaveCount(0)
+  })
+
+  test('CA-ALUM-072 RN-ALUM-28: secretaría asigna el primer grupo a una matrícula sin grupo', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.secretaria)
+    await page.goto(`/alumnado/${pendingStudent}?academic_year=${year.id}`)
+
+    await page.getByRole('button', { name: /Asignar grupo/ }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Asignar grupo a la matrícula' })
+
+    await dialog.getByRole('combobox', { name: 'Grupo' }).click()
+    await page.getByRole('option', { name: structure.groupFromName }).click()
+    await dialog.getByRole('button', { name: 'Asignar', exact: true }).click()
+
+    await expect(page.getByText('El grupo se ha asignado.')).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Matrículas' }).getByText(structure.groupFromName).first(),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: /Asignar grupo/ })).toHaveCount(0)
   })
 
   test('CA-ALUM-071: el diálogo de alta mueve el foco al abrir y lo devuelve al botón al cerrar', async ({

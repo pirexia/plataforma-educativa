@@ -526,3 +526,30 @@ describe('RN-ALUM-40 / RN-ALUM-41: solicitar cambio de grupo desde la ficha', ()
     expect(dialog('alum-group-change-form')!.textContent).toContain('La matrícula ha cambiado.')
   })
 })
+
+describe('RN-ALUM-28 (issue #621): primer grupo de una matrícula sin grupo', () => {
+  it('solo sin grupo se ofrece; envía el grupo del curso y recarga', async () => {
+    vi.mocked(alumApi.getStudent).mockResolvedValue(
+      student({ enrollments: [active({ group: null })] }) as never,
+    )
+    vi.mocked(alumApi.updateEnrollment).mockResolvedValue(active() as never)
+
+    await open()
+
+    expect(buttonByText('Solicitar cambio de grupo')).toBeUndefined()
+    await buttonByText('Asignar grupo')!.click()
+    await flushPromises()
+    await chooseOption('#alum-assign-group', '1º ESO B')
+    await submitForm('alum-enrollment-group')
+
+    expect(acadApi.listGroups).toHaveBeenCalledWith({ academic_year: 'Y2', per_page: 100 })
+    expect(alumApi.updateEnrollment).toHaveBeenCalledWith('E1', { group: 'G2' })
+    expect(alumApi.getStudent).toHaveBeenCalledTimes(2)
+  })
+
+  it('con grupo ya asignado no se ofrece', async () => {
+    await open()
+
+    expect(buttonByText('Asignar grupo')).toBeUndefined()
+  })
+})

@@ -214,7 +214,12 @@
         "title": "Annuler l'inscription en {course}",
         "description": "L'annulation supprime l'inscription comme si elle n'avait jamais existé (par exemple, si elle a été créée par erreur). Pour un transfert ou un retrait, utilisez « Retirer l'inscription ».",
         "confirm": "Annuler l'inscription en {course}"
-      }
+      },
+      "assignGroup": "Affecter un groupe",
+      "assignGroupTitle": "Affecter un groupe à l’inscription",
+      "assignGroupDescription": "Choisissez le groupe de l’inscription en {course}. Pour le modifier ensuite, une demande de changement de groupe sera nécessaire.",
+      "assignGroupConfirm": "Affecter",
+      "groupAssigned": "Le groupe a été affecté."
     },
     "groupChange": {
       "request": "Demander un changement de groupe",
