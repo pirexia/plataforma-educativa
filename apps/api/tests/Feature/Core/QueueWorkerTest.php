@@ -279,15 +279,16 @@ test('CA-CURSO-155 revisión de seguridad M2: worker-long tiene su propio entorn
     $template = (string) file_get_contents($root.'infra/quadlet/plataforma-worker-long.env.example');
     $values = preg_replace('/^#.*$/m', '', $template);
 
-    expect($values)->not->toContain('DB_OWNER_')->not->toContain('DB_PLATFORM_')->toContain('DB_USERNAME=plataforma_app');
+    expect($values)->not->toContain('DB_OWNER_')->not->toContain('DB_PLATFORM_')->not->toContain('DB_PURGE_')->toContain('DB_USERNAME=plataforma_app');
 
-    // La plantilla del worker general sí los lleva (desviación declarada de #128): el contraste fija la diferencia.
-    expect((string) file_get_contents($root.'infra/quadlet/plataforma-worker.env.example'))->toContain('DB_OWNER_USERNAME=');
+    // #457 (ADR-100): el worker general tampoco lleva las del propietario; purga con plataforma_purge.
+    $worker = preg_replace('/^#.*$/m', '', (string) file_get_contents($root.'infra/quadlet/plataforma-worker.env.example'));
+    expect($worker)->not->toContain('DB_OWNER_')->toContain('DB_PURGE_USERNAME=plataforma_purge');
 
     $compose = (string) file_get_contents($root.'compose.yaml');
     $block = substr($compose, (int) strpos($compose, "  worker-long:\n"));
 
-    foreach (['DB_OWNER_USERNAME', 'DB_OWNER_PASSWORD', 'DB_PLATFORM_USERNAME', 'DB_PLATFORM_PASSWORD'] as $var) {
+    foreach (['DB_OWNER_USERNAME', 'DB_OWNER_PASSWORD', 'DB_PLATFORM_USERNAME', 'DB_PLATFORM_PASSWORD', 'DB_PURGE_USERNAME', 'DB_PURGE_PASSWORD'] as $var) {
         expect($block)->toContain("{$var}: \"\"");
     }
 })->skip(fn () => ! is_file(base_path('../../compose.yaml')), 'La raíz del repositorio no está montada (contenedor de desarrollo solo con apps/api); CI sí la tiene.');

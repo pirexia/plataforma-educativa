@@ -13,16 +13,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * operacion.md §4, §4.1, datos.md §A.9: retención de
  * `AUTH_LOGIN_ATTEMPT_RETENTION_DAYS` (90 por defecto). Borrado **físico**
- * con el rol propietario: `tenantTableAppendOnly()` revoca `DELETE` a
- * `plataforma_app` y a `plataforma_platform` (misma mecánica que la purga
- * de `audit_logs` de `REQ-PRIV-006`).
+ * con el rol `plataforma_purge` (ADR-100, #457): `tenantTableAppendOnly()`
+ * revoca `DELETE` a `plataforma_app` y a `plataforma_platform`.
  *
- * `RunsPerTenant`/el worker de colas ya fija el `tenant_id` en la conexión
- * por defecto (`pgsql`) al procesar el job, pero **no** en `pgsql_owner`:
- * la RLS de esta tabla tiene `FORCE`, así que también se aplica al
- * propietario. Sin propagar el GUC a esa conexión, el `DELETE` correría
- * sin error y sin borrar nada — exactamente el síntoma que
- * `operacion.md §9` documenta.
+ * El worker de colas fija el `tenant_id` en la conexión por defecto
+ * (`pgsql`) al procesar el job, pero **no** en `pgsql_purge`: la RLS de esta
+ * tabla también se aplica a ese rol. Sin propagar el GUC, el `DELETE`
+ * correría sin error y sin borrar nada (`operacion.md §9`).
  */
 class PurgeLoginAttempts implements ShouldQueue
 {
@@ -39,11 +36,11 @@ class PurgeLoginAttempts implements ShouldQueue
 
     public function handle(TenantContext $tenantContext): void
     {
-        $tenantContext->applyToConnection('pgsql_owner');
+        $tenantContext->applyToConnection('pgsql_purge');
 
         $retentionDays = (int) config('auth-local.login_attempt_retention_days');
 
-        DB::connection('pgsql_owner')->table('login_attempts')
+        DB::connection('pgsql_purge')->table('login_attempts')
             ->where('tenant_id', $this->tenantId)
             ->where('attempted_at', '<', now()->subDays($retentionDays))
             ->delete();

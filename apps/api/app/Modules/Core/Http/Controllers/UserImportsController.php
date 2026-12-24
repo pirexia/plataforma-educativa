@@ -9,12 +9,12 @@ use App\Modules\Core\Http\Resources\UserImportResource;
 use App\Modules\Core\Infrastructure\Jobs\ExecuteUserImport;
 use App\Support\Api\ApiException;
 use App\Support\Api\PagePaginatedResponse;
+use App\Support\Files\PrivateObjectStore;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * api.md §7 (`REQ-CORE-003`). Dos fases (funcional.md §4.4): esta clase
@@ -78,7 +78,7 @@ class UserImportsController extends Controller
         return response()->json((new UserImportResource($import))->resolve(), 202);
     }
 
-    public function destroy(string $publicId): JsonResponse
+    public function destroy(string $publicId, PrivateObjectStore $objects): JsonResponse
     {
         $import = $this->findOrFail($publicId);
 
@@ -86,11 +86,10 @@ class UserImportsController extends Controller
             throw ApiException::conflict('core.validation.import_already_executed');
         }
 
-        $disk = Storage::disk(config('filesystems.default'));
-
+        // Si el almacén no borra, lanza y la fila se conserva: tiene datos personales (#912).
         foreach ([$import->source_object_key, $import->report_object_key] as $objectKey) {
             if ($objectKey !== null) {
-                $disk->delete($objectKey);
+                $objects->delete($objectKey);
             }
         }
 

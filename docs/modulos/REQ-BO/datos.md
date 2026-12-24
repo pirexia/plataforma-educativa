@@ -1062,7 +1062,7 @@ Punto de checklist de esta tabla, y por tanto de cada una de sus filas (`ADR-047
 |---|---|---|---|---|
 | Versión desplegada | — | — | — | `config('app.version')`, que **ya existe** (`env('APP_VERSION', '0.1.0')`). No es un dato de base de datos |
 | Últimas migraciones | `migrations` | Framework (`shared_tables.framework`) | `pgsql_platform` | De plataforma, no del centro (`RN-BO-97`) |
-| Trabajos en cola del centro | `jobs` | Framework | `pgsql_platform` | Filtrado por `payload::jsonb ->> 'tenant_id'` (§14.2) |
+| Trabajos en cola del centro | `jobs` | Framework | `pgsql_platform` | Filtrado por `(QueuePayload::JSONB) ->> 'tenant_id'` (§14.2) |
 | Trabajos fallidos del centro | `failed_jobs` | **Plataforma** (`shared_tables.platform`) | `pgsql_platform` **obligatoriamente** (`RN-BO-86`, §14.3) | Ídem |
 | Última incidencia de plataforma | `admin_action_logs` | Plataforma con visibilidad por tenant afectado | `pgsql_platform` | Por `affected_tenant_id`, que es justo lo que al *payload* le falta (`funcional.md §5.9.3`) |
 | Estado y ciclo de vida | `tenants` | Raíz | `pgsql_platform` | Columnas de §6, ya existentes |
@@ -1074,11 +1074,11 @@ Punto de checklist de esta tabla, y por tanto de cada una de sus filas (`ADR-047
 
 `failed_jobs` y `jobs` **no tienen columna `tenant_id`**, y no deben tenerla: son tablas del *driver* de colas y su forma la fija el framework, exactamente como `platform_sessions` (§2.6.3). El tenant lo estampa `ADR-033 §8` **dentro** del `payload`, que es `longText`.
 
-Filtrar por él es, por tanto, `payload::jsonb ->> 'tenant_id'`. Tres precisiones:
+Filtrar por él es, por tanto, `(QueuePayload::JSONB) ->> 'tenant_id'`. Tres precisiones:
 
-1. **La expresión es inmutable** —el `cast` a `jsonb` y el operador `->>` lo son—, así que un índice de expresión **sería posible**. **No se crea en `1.6d`** y el motivo es el de siempre: `failed_jobs` tiene decenas de filas y una retención de 24 horas (`funcional.md §5.9.6`), y un índice sin una consulta que lo necesite es deuda (§2.1). **Disparador de revisión escrito**: si `failed_jobs` pasa de unos miles de filas sostenidas —lo que significaría que la purga no corre o que algo falla en masa—, el índice entra antes que cualquier otra optimización.
+1. **La expresión es inmutable**, y desde `2026_12_24_100000` (#231) tiene índice. `QueuePayload::JSONB` es `replace(payload, '\u0000', '\ufffd')::jsonb`: un *payload* con `\u0000` rompería el `cast` directo e impediría guardar el trabajo fallido (#1085). El mismo cambio indexa `tenant_lifecycle_events (occurred_at)` (#230).
 2. **`payload` es `longText`, no `jsonb`, y no se cambia.** Convertir la columna reescribiría una tabla del framework y rompería el *driver*. El `cast` en la consulta es el precio, y es barato.
-3. **Un `payload` que no sea JSON válido haría fallar el `cast`.** No puede ocurrir —lo escribe el propio framework— pero la consulta se escribe de forma que un fallo ahí sea un error ruidoso y no una lista vacía: **una ficha de salud que enseña «cero fallos» porque su propia consulta falló es la peor respuesta posible** de este *endpoint*.
+3. **Un `payload` que no sea JSON válido haría fallar el `cast`.** El caso conocido (`\u0000`) lo cubre `QueuePayload::JSONB`; para cualquier otro, la consulta se escribe de forma que un fallo ahí sea un error ruidoso y no una lista vacía: **una ficha de salud que enseña «cero fallos» porque su propia consulta falló es la peor respuesta posible** de este *endpoint*.
 
 ### 14.3 Privilegios: el `REVOKE` de `0.7` decide por dónde corre todo
 

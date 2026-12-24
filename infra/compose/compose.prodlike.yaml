@@ -35,6 +35,7 @@ services:
       TENANCY_OWNER_PASSWORD: prodlike-owner
       TENANCY_APP_PASSWORD: prodlike-app
       TENANCY_PLATFORM_PASSWORD: prodlike-platform
+      TENANCY_PURGE_PASSWORD: prodlike-purge
     volumes:
       - prodlike-postgres-cluster:/var/lib/postgresql:Z
       - ../containers/postgres/init:/docker-entrypoint-initdb.d:Z,ro
@@ -70,6 +71,8 @@ services:
       DB_OWNER_PASSWORD: prodlike-owner
       DB_PLATFORM_USERNAME: plataforma_platform
       DB_PLATFORM_PASSWORD: prodlike-platform
+      DB_PURGE_USERNAME: plataforma_purge
+      DB_PURGE_PASSWORD: prodlike-purge
       REDIS_HOST: redis
       # Issue #236: mismo fijado que compose.yaml/plataforma.env.example.
       CACHE_STORE: redis

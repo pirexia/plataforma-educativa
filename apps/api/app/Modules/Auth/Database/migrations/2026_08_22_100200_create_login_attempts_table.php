@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * intento). Sin `public_id`: en 1.2 no se expone por ninguna API.
  *
  * Retención de 90 días (`AUTH_LOGIN_ATTEMPT_RETENTION_DAYS`, datos.md §A.9),
- * purgada físicamente con el rol propietario (`PurgeLoginAttempts`,
+ * purgada físicamente con el rol `plataforma_purge` (ADR-100) (`PurgeLoginAttempts`,
  * operacion.md §4) — tenantTableAppendOnly() revoca DELETE a los roles de
  * aplicación.
  */

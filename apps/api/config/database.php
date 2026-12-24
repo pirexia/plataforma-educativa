@@ -122,6 +122,23 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Purgas por retención de tablas de solo anexar (ADR-100, #457). Rol
+        // plataforma_purge: sin BYPASSRLS, con SELECT y DELETE solo sobre las
+        // tablas que sus migraciones le conceden. Lo usa el worker.
+        'pgsql_purge' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('DB_PURGE_USERNAME', 'plataforma_purge'),
+            'password' => env('DB_PURGE_PASSWORD', ''),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public,pg_temp',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
         // Backoffice y mantenimiento entre tenants (ADR-033 §5). Rol
         // plataforma_platform, BYPASSRLS: nunca usar para servir peticiones
         // de un tenant. TenantContext::runAsPlatform() es la única puerta.

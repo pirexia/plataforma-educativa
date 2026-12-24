@@ -86,7 +86,7 @@ Reglas de los trabajos, heredadas de `ADR-033 §8` y de lo aprendido en 1.1:
 - **`SendPasswordResetEmail` y `SendAccountLockedEmail` implementan `ShouldBeEncrypted`** (issue [#73](https://github.com/pirexia/plataforma-educativa/issues/73)): el token en claro que llevan en su *payload* viaja y se almacena cifrado con `APP_KEY`, tanto en la cola normal como si el trabajo agota sus 5 reintentos y cae en `failed_jobs`. `SendInvitationEmail` de 1.1 comparte el mismo patrón de "token en el *payload*" pero **no** implementa `ShouldBeEncrypted` todavía — revisar si corresponde ampliarlo ahí también. La segunda capa —no conservar el *payload* fallido más de un día, ni siquiera cifrado— **es de `REQ-BO`, no de este módulo** (`bo:purge-failed-jobs`, `docs/modulos/REQ-BO/operacion.md §6.2`): `failed_jobs` es tabla de plataforma, y el comando del framework (`queue:prune-failed`) llevaba desde `0.7` sin poder borrar nada, por apuntar a la conexión sin privilegio de `DELETE` (`REQ-BO-004`, sub-paso `1.6d`, issue [#73](https://github.com/pirexia/plataforma-educativa/issues/73) corregido de verdad el 2026-09-21).
 - `SendPasswordChangedEmail` **no** lleva token: es un aviso, sin enlace accionable. Es la única defensa que tiene un usuario contra un cambio de contraseña que no hizo él.
 - Los tres trabajos de purga se ejecutan **por tenant** con `RunsPerTenant`, no en una pasada global sin contexto.
-- `PurgeLoginAttempts` **se ejecuta con el rol propietario**: `tenantTableAppendOnly()` revoca `DELETE` a `plataforma_app` y a `plataforma_platform` (`datos.md §A.9`). Es la misma mecánica que la purga de `audit_logs` de `REQ-PRIV-006`, y si se implementa con el rol de aplicación **fallará en silencio con cero filas borradas**, que es exactamente el síntoma de §9.
+- `PurgeLoginAttempts` **se ejecuta con el rol `plataforma_purge`** (`ADR-100`, #457): `tenantTableAppendOnly()` revoca `DELETE` a `plataforma_app` y a `plataforma_platform` (`datos.md §A.9`). Es la misma mecánica que la purga de `audit_logs` de `REQ-PRIV-006`, y si se implementa con el rol de aplicación **fallará en silencio con cero filas borradas**, que es exactamente el síntoma de §9.
 - El *scheduler* corre en su propio contenedor, no en el de la API (`ADR-037`): servicio `scheduler` (`compose.yaml` e `infra/quadlet/scheduler.container`, `schedule:work`, una sola instancia; #453).
 
 ### 4.1 Qué borra cada purga
@@ -188,7 +188,7 @@ Todas las claves llevan **prefijo de tenant** (`ADR-033 §9`). Una clave de cach
 | **Nadie recibe correos de recuperación** | *Worker* de `auth-mail` caído, Redis no disponible, o `0.10c` sin resolver. Comprobar en este orden. **Los tokens siguen emitidos y vivos**: el problema es de entrega, no de emisión |
 | **Un usuario dice que no puede entrar y no está bloqueado** | Su `status` es `pendiente` (no canjeó la invitación) o `inactivo` (baja). La respuesta al usuario es un `401` genérico a propósito (`funcional.md §4.7`), así que **esto solo se diagnostica desde dentro**, mirando `GET /users` o `login_attempts.outcome = 'estado_no_activo'` |
 | **Enlace de activación o de recuperación devuelve `404`** | El host del enlace no resuelve tenant: `TENANCY_BASE_DOMAIN` mal configurado o DNS sin comodín (`OPEN-08`, paso 0.10b) |
-| **`PurgeLoginAttempts` corre sin errores y no borra nada** | Se está ejecutando con `plataforma_app`, que tiene `DELETE` revocado sobre la tabla append-only. Debe usar el rol propietario (§4) |
+| **`PurgeLoginAttempts` corre sin errores y no borra nada** | Se está ejecutando con `plataforma_app`, que tiene `DELETE` revocado sobre la tabla append-only. Debe usar `plataforma_purge` (§4, `ADR-100`) |
 | **Un token válido devuelve `410`** | Se está presentando en el host equivocado: un token del tenant A en el host del tenant B **es** `410`, y es el comportamiento correcto (`CA-AUTH-033`, `CA-AUTH-042`) |
 | **El login tarda ~300 ms** | Es bcrypt con coste 12 haciendo su trabajo. No es una regresión (§8) |
 | **Un administrador con `mfa_required = true` entra solo con contraseña** | **Esperado en 1.2**: el atributo está sembrado desde 1.1 y nada lo comprueba hasta 1.3 (`permisos.md §5.4`) |
@@ -283,7 +283,7 @@ Reglas de estos cuatro, además de las de §4 que siguen aplicando:
 - **`SendNewDeviceLoginEmail` no lleva enlace accionable** (`RN-AUTH-50`), como `SendPasswordChangedEmail`. Es un aviso.
 - **Si la fila de la sesión ya no existe cuando el trabajo se ejecuta** —el usuario la revocó en los segundos siguientes—, el correo **se envía igualmente** con la información que quede del dispositivo. Avisar de un acceso que ya se cerró sigue siendo información útil; no avisar porque el propio usuario reaccionó rápido sería perder el aviso justo en el caso en que hubo reacción.
 - Los tres trabajos de mantenimiento se ejecutan **por tenant** con `RunsPerTenant`, como los de §4.
-- **Ninguno necesita el rol propietario.** `user_sessions` y `user_known_devices` son tablas de tenant ordinarias, sin el `REVOKE DELETE` de `tenantTableAppendOnly()`. Es la diferencia con `PurgeLoginAttempts`, cuyo modo de fallo característico —«corre sin errores y no borra nada»— **no puede darse aquí** (§9).
+- **Ninguno necesita un rol distinto del de la aplicación.** `user_sessions` y `user_known_devices` son tablas de tenant ordinarias, sin el `REVOKE DELETE` de `tenantTableAppendOnly()`. Es la diferencia con `PurgeLoginAttempts`, cuyo modo de fallo característico —«corre sin errores y no borra nada»— **no puede darse aquí** (§9).
 - El *scheduler* corre en su propio contenedor, no en el de la API (`ADR-037`): servicio `scheduler` (`compose.yaml` e `infra/quadlet/scheduler.container`, `schedule:work`, una sola instancia; #453).
 
 ### B.3.1 Qué hace cada tarea de mantenimiento
@@ -508,7 +508,7 @@ Reglas heredadas que siguen aplicando sin excepción: contexto de tenant por el 
 
 **Ninguna toca `audit_logs`** (retención de `REQ-PRIV-006`) **ni `mfa_resets`** (traza permanente, *append-only*).
 
-**Ninguna necesita el rol propietario**, a diferencia de `PurgeLoginAttempts` (§4): las cinco tablas ordinarias no son *append-only*. **`mfa_resets` sí lo es**, y por eso **no tiene purga**: su única salida es el flujo de supresión de la persona, que corre con el rol propietario (`datos.md §C.11`).
+**Ninguna necesita un rol distinto del de la aplicación**, a diferencia de `PurgeLoginAttempts` (§4): las cinco tablas ordinarias no son *append-only*. **`mfa_resets` sí lo es**, y por eso **no tiene purga**: su única salida es el flujo de supresión de la persona, que corre con el rol propietario (`datos.md §C.11`).
 
 ---
 

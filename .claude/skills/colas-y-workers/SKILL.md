@@ -33,7 +33,7 @@ description: Reglas de colas, jobs y workers (INV-012). Úsala al escribir o cam
 5. **Define `failed()`** cuando el estado de negocio queda a medias, para llevarlo a un estado terminal visible.
 6. **Secretos en el payload**: `ShouldBeEncrypted`. Un token de activación en `jobs` o `failed_jobs` queda en claro (issues #73 y #75; `SendInvitationEmail`, `tests/Feature/Core/QueuedMailEncryptionTest.php`).
 7. **Exportaciones**: permiso, auditoría con detalle, cola `core-exports` y enlace caducable (`ExportJobLifecycle`, `FamUnit/Infrastructure/Jobs/GenerateImageConsentsExport.php`). Skills `permisos-y-roles`, `auditoria`.
-8. **Entorno mínimo**: `worker-long` no recibe `DB_OWNER_*` ni `DB_PLATFORM_*` porque ningún trabajo `long` los usa; un job nuevo que los necesite va a `worker`, o se justifica el cambio de entorno con revisión de seguridad.
+8. **Entorno mínimo**: ningún worker recibe `DB_OWNER_*` (`ADR-100`) y `worker-long` tampoco `DB_PLATFORM_*`; un job nuevo que los necesite va a `worker`, o se justifica el cambio de entorno con revisión de seguridad.
 
 ## Despliegue (CLAUDE.md §9)
 

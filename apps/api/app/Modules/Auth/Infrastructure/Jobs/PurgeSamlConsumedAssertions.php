@@ -2,7 +2,6 @@
 
 namespace App\Modules\Auth\Infrastructure\Jobs;
 
-use App\Support\Tenancy\TenantContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -37,15 +36,13 @@ class PurgeSamlConsumedAssertions implements ShouldQueue
         $this->onQueue('auth-maintenance');
     }
 
-    public function handle(TenantContext $tenantContext): void
+    public function handle(): void
     {
-        $tenantContext->applyToConnection('pgsql_owner');
-
         $clockSkewSeconds = (int) config('auth-local.sso.clock_skew_seconds');
         $cutoff = now()->subSeconds($clockSkewSeconds);
 
         do {
-            $deleted = DB::connection('pgsql_owner')->table('saml_consumed_assertions')
+            $deleted = DB::table('saml_consumed_assertions')
                 ->where('tenant_id', $this->tenantId)
                 ->where('not_on_or_after', '<', $cutoff)
                 ->limit(self::BATCH_SIZE)

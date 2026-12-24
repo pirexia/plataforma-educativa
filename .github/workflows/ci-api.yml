@@ -109,6 +109,8 @@ jobs:
       DB_OWNER_PASSWORD: ci-tenancy-owner
       DB_PLATFORM_USERNAME: plataforma_platform
       DB_PLATFORM_PASSWORD: ci-tenancy-platform
+      DB_PURGE_USERNAME: plataforma_purge
+      DB_PURGE_PASSWORD: ci-tenancy-purge
       REDIS_HOST: 127.0.0.1
       # .env.example trae el valor de partida del starter kit (120), inferior
       # al mínimo que exige RN-AUTH-30 (issue #62, pendiente en el propio
@@ -156,6 +158,7 @@ jobs:
             -v owner_password=ci-tenancy-owner \
             -v app_password=ci-tenancy-app \
             -v platform_password=ci-tenancy-platform \
+            -v purge_password=ci-tenancy-purge \
             -v dbname=plataforma_test \
             -f infra/containers/postgres/init/01-tenancy.sql.tpl
 
@@ -400,6 +403,8 @@ jobs:
       DB_OWNER_PASSWORD: ci-tenancy-owner
       DB_PLATFORM_USERNAME: plataforma_platform
       DB_PLATFORM_PASSWORD: ci-tenancy-platform
+      DB_PURGE_USERNAME: plataforma_purge
+      DB_PURGE_PASSWORD: ci-tenancy-purge
       REDIS_HOST: 127.0.0.1
       SESSION_LIFETIME: "480"  # ver job "test" (issue #132)
       # Misma versión y digest que compose.yaml (lista de manifiestos). Renovate
@@ -436,6 +441,7 @@ jobs:
             -v owner_password=ci-tenancy-owner \
             -v app_password=ci-tenancy-app \
             -v platform_password=ci-tenancy-platform \
+            -v purge_password=ci-tenancy-purge \
             -v dbname=plataforma_test \
             -f infra/containers/postgres/init/01-tenancy.sql.tpl
 
@@ -654,6 +660,8 @@ jobs:
       DB_OWNER_PASSWORD: ci-tenancy-owner
       DB_PLATFORM_USERNAME: plataforma_platform
       DB_PLATFORM_PASSWORD: ci-tenancy-platform
+      DB_PURGE_USERNAME: plataforma_purge
+      DB_PURGE_PASSWORD: ci-tenancy-purge
       REDIS_HOST: 127.0.0.1
       SESSION_LIFETIME: "480"
     steps:
@@ -688,6 +696,7 @@ jobs:
             -v owner_password=ci-tenancy-owner \
             -v app_password=ci-tenancy-app \
             -v platform_password=ci-tenancy-platform \
+            -v purge_password=ci-tenancy-purge \
             -v dbname=plataforma_test \
             -f infra/containers/postgres/init/01-tenancy.sql.tpl
 

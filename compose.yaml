@@ -33,6 +33,7 @@ services:
       TENANCY_OWNER_PASSWORD: ${TENANCY_OWNER_PASSWORD:?falta TENANCY_OWNER_PASSWORD en .env}
       TENANCY_APP_PASSWORD: ${TENANCY_APP_PASSWORD:?falta TENANCY_APP_PASSWORD en .env}
       TENANCY_PLATFORM_PASSWORD: ${TENANCY_PLATFORM_PASSWORD:?falta TENANCY_PLATFORM_PASSWORD en .env}
+      TENANCY_PURGE_PASSWORD: ${TENANCY_PURGE_PASSWORD:?falta TENANCY_PURGE_PASSWORD en .env}
     volumes:
       - postgres-cluster:/var/lib/postgresql:Z
       - ./infra/containers/postgres/init:/docker-entrypoint-initdb.d:Z,ro
@@ -177,10 +178,13 @@ services:
     stop_grace_period: 130s
     # Discrepancia declarada con producción (revisión M-1): en desarrollo el
     # worker comparte apps/api/.env con la API (un único fichero de desarrollo,
-    # sin secretos reales), así que ve DB_OWNER_*; en producción usa
+    # sin secretos reales) y vacía abajo DB_OWNER_*; en producción usa
     # plataforma-worker.env, que no lleva BACKOFFICE_*.
     env_file: apps/api/.env
     environment:
+      # #457: sin las credenciales del propietario, igual que plataforma-worker.env; la purga usa DB_PURGE_*.
+      DB_OWNER_USERNAME: ""
+      DB_OWNER_PASSWORD: ""
       DB_HOST: postgres
       REDIS_HOST: redis
       CACHE_STORE: redis
@@ -258,6 +262,8 @@ services:
       DB_OWNER_PASSWORD: ""
       DB_PLATFORM_USERNAME: ""
       DB_PLATFORM_PASSWORD: ""
+      DB_PURGE_USERNAME: ""
+      DB_PURGE_PASSWORD: ""
       DB_HOST: postgres
       REDIS_HOST: redis
       CACHE_STORE: redis
@@ -301,6 +307,9 @@ services:
       - no-new-privileges:true
     env_file: apps/api/.env
     environment:
+      # #457: sin las credenciales del propietario, igual que plataforma-worker.env; la purga usa DB_PURGE_*.
+      DB_OWNER_USERNAME: ""
+      DB_OWNER_PASSWORD: ""
       DB_HOST: postgres
       REDIS_HOST: redis
       CACHE_STORE: redis

@@ -123,6 +123,14 @@ fi
 if [[ ! -f "$(dirname "$ENV_FILE")/plataforma-worker.env" ]]; then
     echo "AVISO: falta $(dirname "$ENV_FILE")/plataforma-worker.env (plantilla: infra/quadlet/plataforma-worker.env.example); worker.service no arrancará sin él." >&2
 fi
+# #457 (ADR-100): en una instalación que ya existía, el fichero del worker puede no estar al día.
+WORKER_ENV="$(dirname "$ENV_FILE")/plataforma-worker.env"
+if [[ -f "$WORKER_ENV" ]] && ! grep -q '^DB_PURGE_PASSWORD=.' "$WORKER_ENV"; then
+    echo "AVISO: $WORKER_ENV sin DB_PURGE_PASSWORD; la purga de login_attempts fallará (SYSADMIN.md, «Rol de purga»)." >&2
+fi
+if [[ -f "$WORKER_ENV" ]] && grep -q '^DB_OWNER_' "$WORKER_ENV"; then
+    echo "AVISO: $WORKER_ENV aún lleva DB_OWNER_*; quítalas (#457)." >&2
+fi
 # worker-long.service lee su propio fichero, sin DB_OWNER_* ni DB_PLATFORM_* (REQ-CURSO 1.12b, revisión M2).
 if [[ ! -f "$(dirname "$ENV_FILE")/plataforma-worker-long.env" ]]; then
     echo "AVISO: falta $(dirname "$ENV_FILE")/plataforma-worker-long.env (plantilla: infra/quadlet/plataforma-worker-long.env.example); worker-long.service no arrancará sin él." >&2
