@@ -208,7 +208,7 @@ En **Administración → Cursos académicos** (`/administracion/cursos`, requier
 
 **Activar el curso.** En la ficha de un curso en planificación, **«Activar curso»** (permiso propio de cambiar el estado de los cursos, que solo tiene por defecto el Administrador de Centro). Pide confirmación. **Solo puede haber un curso activo: si ya hay otro, hay que cerrarlo antes**; la aplicación te lo dice y te enlaza con el curso activo. Si la fecha de fin del curso ya ha pasado, el diálogo te lo advierte, pero te deja continuar. El curso no se activa solo por calendario.
 
-**Cerrar el curso.** En la ficha del curso activo, **«Cerrar curso»**. El diálogo te advierte de que, a partir de ahí, todos los datos del curso quedan en solo lectura y de que el cierre **solo se puede deshacer mientras no actives otro curso**, por quien tenga el permiso de reabrir cursos y dejando constancia del motivo (véase «Reabrir un curso cerrado por error»); hay que confirmarlo explícitamente, y cancelar no hace nada. Tras cerrar un curso el centro se queda **sin curso activo** hasta que actives el siguiente: es un estado normal. Si algún módulo tiene una comprobación de cierre pendiente de cumplir, la aplicación lista cuáles y el curso sigue activo. Con el módulo de calificaciones, las evaluaciones abiertas o sin publicar impiden el cierre; todavía no hay pantalla para cerrarlas y publicarlas (solo la API).
+**Cerrar el curso.** En la ficha del curso activo, **«Cerrar curso»**. El diálogo te advierte de que, a partir de ahí, todos los datos del curso quedan en solo lectura y de que el cierre **solo se puede deshacer mientras no actives otro curso**, por quien tenga el permiso de reabrir cursos y dejando constancia del motivo (véase «Reabrir un curso cerrado por error»); hay que confirmarlo explícitamente, y cancelar no hace nada. Tras cerrar un curso el centro se queda **sin curso activo** hasta que actives el siguiente: es un estado normal. Si algún módulo tiene una comprobación de cierre pendiente de cumplir, la aplicación lista cuáles y el curso sigue activo. Con el módulo de calificaciones, las evaluaciones abiertas o sin publicar impiden el cierre; se cierran y publican en **Evaluaciones** (véase «Evaluaciones de calificación»).
 
 **Reabrir un curso cerrado por error.** En la ficha de un curso cerrado, **«Reabrir curso»** (permiso propio de reabrir cursos, distinto del de cerrarlos; por defecto solo lo tiene el Administrador de Centro). Sirve para deshacer un **cierre hecho antes de tiempo**, y solo es posible en esta ventana:
 
@@ -312,6 +312,26 @@ En **Administración → Escalas de calificación** (`/academico/escalas`) defin
 - **Nombre y etiquetas:** el idioma por defecto del centro es obligatorio; ni el código ni las etiquetas admiten caracteres de control, y el código tampoco saltos de línea.
 
 **Si algo no cuadra.** Si ves la estructura pero no «Escalas de calificación» (o la API responde «sin permiso»), te falta el permiso de la configuración académica, no el de estructura: pídeselo a quien administra el centro.
+
+## Evaluaciones de calificación
+
+Con el módulo de calificaciones contratado hay dos pantallas. La rejilla donde se ponen las notas y el historial del alumno todavía no existen en la aplicación (llegan en la siguiente entrega; hoy solo por la API).
+
+**Configuración de evaluación** (menú lateral, sección de administración; `/evaluacion/configuracion`), del curso académico que elijas en el selector:
+
+- **Períodos de evaluación.** «Nuevo período» pide etapa, tipo (parcial, final o extraordinaria), período lectivo (solo si es parcial), nombre por idioma y, si quieres, la posición. Al editarlo solo cambian el nombre y la posición.
+- **Escalas por etapa.** A cada etapa se le asigna una escala; puedes añadir excepciones por asignatura. **Sin escala en la etapa no se pueden abrir evaluaciones.** Una escala con calificaciones puestas no se puede cambiar ni quitar.
+- **Abrir evaluaciones** (en cada período): para todos los grupos de la etapa o para los que marques. Al terminar se indica cuántas son nuevas; repetirlo no duplica nada. **Una evaluación abierta no se puede borrar**: si te equivocas, tendrás que cerrarla y publicarla para poder cerrar el curso.
+- **Publicar en bloque**: publica las evaluaciones cerradas del período e indica cuántas se han publicado, cuántas ya lo estaban y cuántas siguen abiertas. Al publicar, las familias pueden ver las calificaciones.
+
+**Evaluaciones** (menú lateral y acceso directo; `/evaluacion/grupos`): la lista de evaluaciones de grupo, con filtros por estado, publicación, grupo y período. En cada una puedes:
+
+- **Cerrar.** Si faltan calificaciones, la pantalla dice cuántas y pide una segunda confirmación.
+- **Reabrir**, con un motivo obligatorio (hasta 500 caracteres). Si estaba publicada, se retira la publicación. **No escribas datos personales en el motivo.**
+- **Publicar** una evaluación cerrada.
+- **Registro**: cierres, reaperturas y publicaciones.
+
+En un curso cerrado o archivado las dos pantallas son de solo consulta. Para dar de alta períodos o asignar escalas hacen falta además los permisos de leer la estructura y la configuración académicas; la pantalla indica cuál falta.
 
 ## Horarios y profesorado
 
