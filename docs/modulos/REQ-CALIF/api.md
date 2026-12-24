@@ -131,6 +131,8 @@ Contrato aprobado: `competencias-1.16-c.md §6.1, §6.2 y §7`; esquema completo
 
 Errores propios: alta, `422 catalog_exists`, `scale_not_qualitative`, `parent_not_found`; competencias y descriptores, `422 code_taken`, `too_many_items` (30 y 30), `required`, `unknown_field` (descriptores); importación, además, `422 too_many_items`. Escrituras: límite de tasa de `§2.1`.
 
+Las pantallas del catálogo de competencias (`1.16-e1`) usan los *endpoints* de `competencias-1.16-c.md §7` sin cambios.
+
 ### 3.4 Campos añadidos para las pantallas (`1.16-d1`, `interfaz-1.16-d.md §3`, `OPEN-CALIF-51` = A)
 
 Todos de solo lectura y aditivos: ningún campo anterior cambia, sin permisos ni *endpoints* nuevos. Nombres en el idioma resuelto.
