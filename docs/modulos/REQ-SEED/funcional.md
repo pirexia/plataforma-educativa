@@ -41,7 +41,7 @@ Precedentes que sustituye o absorbe:
 | `REQ-SEED-001` | Tres perfiles de centro (concertado con 0-3 privado, público, privado), cada uno con subdominio, color de marca, curso y calendario, y módulos contratados distintos | `-a` |
 | `REQ-SEED-002` | 300-1.200 alumnos por centro, distinto en cada uno; reparto por etapa, curso y líneas; edades coherentes y repetidores; altas y bajas a mitad de curso; unidades familiares variadas, custodia compartida y restricción judicial; consentimiento de imagen en los tres estados; idioma preferido entre los cuatro | `-b` |
 | `REQ-SEED-003` | Personal **con cuenta**: equipo directivo, docentes (tutores y especialistas), administración y conserjería, con los roles predefinidos existentes | `-a` |
-| `REQ-SEED-004` | Horarios y asignación docente (`Acad`). Movimientos de puerta, si se aprueba (`OPEN-SEED-13`) | `-a`, `-b` |
+| `REQ-SEED-004` | Horarios y asignación docente (`Acad`), pases de lista, notas de la primera evaluación y movimientos de puerta (§16.3) | `-a`, `-b`, `-c` |
 | `REQ-SEED-005` | Convención de datos sintéticos completa, con verificación automática (§4.3) | `-a`, `-b` |
 | `REQ-SEED-006` | Comando con parámetros, semilla reproducible, bloqueo en producción, ejecución por lotes en cola con progreso, purga, base de las mediciones | `-a`, `-b`, `-c` |
 
@@ -51,7 +51,7 @@ Precedentes que sustituye o absorbe:
 |---|---|---|
 | Jornadas, contratos, personal subcontratado, puestos sin cuenta (cocina, limpieza, mantenimiento, monitores, enfermería) | Exige `REQ-RRHH` | Bloque `rrhh` |
 | NEAE en tabla separada | No existe la tabla ni el mecanismo de categoría especial (`ADR-044 §4.4`) | Bloque `neae` |
-| Cierre y publicación de una evaluación | `1.16-b` sin implementar (asistencia y notas de `1.16-a` **sí entran**, §16.3) | Ampliación del bloque `calif` |
+| Cierre y publicación de una evaluación | `1.15b-c` no siembra el cierre ni la publicación de `1.16-b`, ni lo añadido por `1.18-a2`; pendiente de una entrega posterior (asistencia y notas **sí entran**, §16.3) | Ampliación del bloque `calif` |
 | Convivencia, comunicaciones | Sin implementar | Bloques `conv`, `com` |
 | Transporte, cuotas 0-3, becas, facturación, IBAN de prueba | `REQ-TRAN`, `REQ-FIN`, `REQ-BEC` en fase 2 | Bloques propios |
 | Cualquier *endpoint* HTTP, pantalla o permiso | El requisito pide un comando de consola. Lanzar el generador desde el backoffice no está en el documento | No previsto |
