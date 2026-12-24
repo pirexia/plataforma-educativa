@@ -379,7 +379,7 @@ Módulo web `apps/web/src/modules/calif/` (las siete piezas y los dos registros 
 
 | Nombre | Ruta | `meta.permissions` (anyOf) | Menú | Contenido | Entrega |
 |--------|------|----------------------------|------|-----------|---------|
-| `calif-config` | `/evaluacion/configuracion` | `['configuracion_evaluacion.leer']` | Sí | Períodos de evaluación por etapa y asignación de escalas | `1.16-d` |
+| `calif-config` | `/evaluacion/configuracion` | `['configuracion_evaluacion.leer']` | Sí | Períodos de evaluación por etapa, asignación de escalas y catálogos de competencias | `1.16-d`, `1.16-e1` |
 | `calif-competency-catalog` | `/evaluacion/configuracion/competencias/:id` | `['configuracion_evaluacion.leer']` | No (se llega desde `calif-config`) | Catálogo de competencias de una etapa: escala, plantilla, competencias y descriptores | `1.16-e1` |
 | `calif-group-evaluations` | `/evaluacion/grupos` | `['evaluacion.leer']` | Sí | Tabla de evaluaciones de grupo (`src/data-table`) con estado y publicación; cerrar, reabrir, publicar (abrir y publicar en bloque se hacen en `calif-config`) | `1.16-d` |
 | `calif-grading` | `/evaluacion/grupos/:id` | `['calificacion.leer']` | No | Rejilla de calificación de una clase: matrículas × (elementos, propuesta, nota, comentario) | `1.16-d` |

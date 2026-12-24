@@ -4,7 +4,7 @@
 >
 > **Clasificación del paso: crítico** (`ADR-069 §4.2`). `1.16-e2` pinta y escribe valoraciones de menores y añade una ruta con `meta.permissions`; `1.16-e1` no toca datos personales, pero añade una ruta con permisos: en la duda, crítico.
 >
-> **Dependencias**: `1.16-e1`, solo de lo que ya está en `develop` (`1.16-c1` T1 y T2). **No depende de los textos del BOE** (`-c1` T3, sin mezclar). `1.16-e2` depende de `1.16-c2`, **sin implementar**: lo marcado **[-c2]** se diseña contra `competencias-1.16-c.md §6.3` y `§7` y se contrasta al empezar.
+> **Dependencias**: `1.16-e1`, solo de lo que ya está en `develop` (`1.16-c1` T1 y T2). **No depende de los textos del BOE** (`-c1` T3, mezclados después, PR 1053). `1.16-e2` depende de `1.16-c2`, **sin implementar**: lo marcado **[-c2]** se diseña contra `competencias-1.16-c.md §6.3` y `§7` y se contrasta al empezar.
 >
 > **Método**: lectura estática; no se ha ejecutado nada. **[DERIVADA]** = decisión de este documento, revisable.
 
@@ -97,7 +97,7 @@ Quien solo tiene `.leer` (docentes y secretaría, según la siembra actual) ve e
 «Importar plantilla» consulta la plantilla de la etapa y abre un diálogo.
 
 - **Hay plantilla**: norma y anexo, fecha de la versión, enlace al texto, los avisos del servidor (contenido autonómico, traducción no oficial), la lista de competencias desplegable y «Solo se añade lo que falta. No cambia lo que ya hayas editado». Se confirma con «Importar».
-- **No hay plantilla** (hoy, **todas** las etapas en producción; siempre en FP y universidad): «Todavía no hay plantilla para esta etapa. Puedes crear las competencias a mano», con el botón de añadir. **No es un error y nada más se bloquea.**
+- **No hay plantilla** (FP y universidad; Primaria, ESO y Bachillerato tienen plantilla del BOE desde `-c1` T3): «Todavía no hay plantilla para esta etapa. Puedes crear las competencias a mano», con el botón de añadir. **No es un error y nada más se bloquea.**
 - **Sin `estructura_academica.leer`** no se conoce la etapa: el botón queda deshabilitado con el permiso que falta.
 
 **Resultado**, visible hasta cerrarlo: elementos añadidos y sin cambios y, si los hay, los códigos de «No se han vuelto a añadir porque los borraste» (`skipped_deleted`), «Se mantiene el tuyo, con el mismo código» (`code_conflicts`) y «Cambian en la versión nueva; revísalos a mano» (`changed_in_template`). `409 template_not_available` y `template_locale_missing`: mensaje del servidor, y nada cambia.
