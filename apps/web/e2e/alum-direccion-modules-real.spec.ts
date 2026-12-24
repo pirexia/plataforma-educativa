@@ -24,6 +24,8 @@ test.describe('CA-E2ECI-42b (REQ-CORE): módulos contratados en solo lectura par
   test('CA-E2ECI-42b (C-12): dirección ve los módulos contratados sin acciones de configuración y el servidor rechaza escribirlos', async ({
     browser,
   }) => {
+    // El acceso puede tener que esperar el límite de 10 por minuto y centro (`RealSession.login`, hasta 60 s): sin esto caduca (#1063).
+    test.setTimeout(120_000)
     const direccion = await RealSession.login(
       centreA.slug,
       centreA.direccionEmail,

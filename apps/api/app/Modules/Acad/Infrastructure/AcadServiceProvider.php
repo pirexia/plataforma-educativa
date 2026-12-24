@@ -10,6 +10,7 @@ use App\Modules\Acad\Domain\EducationLevelDirectory;
 use App\Modules\Acad\Domain\GradingScaleDirectory;
 use App\Modules\Acad\Domain\GradingScaleVetoRegistry;
 use App\Modules\Acad\Domain\GroupDirectory;
+use App\Modules\Acad\Domain\GroupTutorDirectory;
 use App\Modules\Acad\Domain\Models\AcademicPeriod;
 use App\Modules\Acad\Domain\Models\Course;
 use App\Modules\Acad\Domain\Models\EducationLevel;
@@ -85,6 +86,7 @@ class AcadServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         $this->app->scoped(EloquentEducationLevelDirectory::class);
         $this->app->bind(EducationLevelDirectory::class, static fn ($app): EducationLevelDirectory => $app->make(EloquentEducationLevelDirectory::class));
         $this->app->scoped(EloquentTeachingMembership::class);
+        $this->app->bind(GroupTutorDirectory::class, EloquentGroupTutorDirectory::class);
         $this->app->bind(TeachingMembership::class, static fn ($app): TeachingMembership => $app->make(EloquentTeachingMembership::class));
         // 1.13-a1 (`REQ-ACAD-003`, asistencia.md §8.2): lectura del horario para otros módulos.
         $this->app->scoped(EloquentTimetableSessionDirectory::class);

@@ -31,6 +31,7 @@ return [
         'profile' => 'Profil inconnu : :profiles. Profils : :allowed.',
         'block' => 'Bloc inconnu : :blocks. Blocs : :allowed.',
         'dependency' => 'Le bloc « :block » nécessite : :missing.',
+        'term_not_finished' => 'Les blocs « :blocks » contiennent des faits datés et le premier trimestre de l’année scolaire :year ne sera terminé qu’après le :date. Rien n’a été écrit : indiquez une année antérieure avec --academic-year.',
         'slug_taken' => 'Un établissement portant l’identifiant :slugs existe déjà ; il n’est pas réutilisé. Si le générateur l’a créé, purgez-le d’abord.',
         'already_running' => 'Une exécution est déjà active (:run). Patientez, reprenez-la avec --resume ou abandonnez-la avec --abandon.',
         'unknown_run' => 'L’exécution :run n’existe pas.',

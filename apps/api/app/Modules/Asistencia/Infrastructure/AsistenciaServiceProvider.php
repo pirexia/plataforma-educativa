@@ -5,16 +5,19 @@ namespace App\Modules\Asistencia\Infrastructure;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Asistencia\Application\AttendanceScopeService;
+use App\Modules\Asistencia\Domain\Events\UnjustifiedAbsenceThresholdReached;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
 use App\Modules\Asistencia\Domain\Models\AttendanceSetting;
 use App\Modules\Asistencia\Http\AttendanceJustificationIdempotencyReplayer;
 use App\Modules\Asistencia\Http\AttendanceRollIdempotencyReplayer;
+use App\Modules\Asistencia\Infrastructure\Listeners\NotifyGuardiansOfUnjustifiedAbsences;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -57,6 +60,8 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
         // RN-ACAD-182 (1.13-b): `unidad_familiar`, solo `asistencia.leer`, solo marcas.
         $resolvers->register(new AsistenciaUnidadFamiliarScopeResolver);
 
+        Event::listen(UnjustifiedAbsenceThresholdReached::class, NotifyGuardiansOfUnjustifiedAbsences::class);
+
         // RN-ACAD-175: veto de anulación de matrícula con marcas vivas, en el registro único de `alum` (§8.2.1).
         $this->app->make(EnrollmentVetoRegistry::class)->register(new AttendanceMarkEnrollmentVeto);
         // RN-ACAD-176: un grupo con pases vivos no se borra (`StructureDeletionVetoRegistry` de `acad`).
@@ -71,6 +76,16 @@ class AsistenciaServiceProvider extends ServiceProvider implements DeclaresModul
             'phase' => '1',
             'depends_on' => ['curso', 'acad', 'alum', 'fam_unit'],
             'essential' => false,
+            // `REQ-ACAD-003` punto 3 (§8.4, `OPEN-COM-34`): desactivable por el usuario y el centro (`RN-COM-06`). Sin enlace:
+            // la vista de familia llega con `1.22`. Del menor, solo el nombre de pila y nunca en el asunto (`RN-COM-08`).
+            'notification_types' => [[
+                'code' => 'asistencia.faltas_sin_justificar',
+                'category' => 'servicio_educativo',
+                'priority' => 'normal',
+                'channels' => ['email'],
+                'link' => false,
+                'params' => [['name' => 'alumno', 'student' => true], ['name' => 'faltas']],
+            ]],
         ];
     }
 

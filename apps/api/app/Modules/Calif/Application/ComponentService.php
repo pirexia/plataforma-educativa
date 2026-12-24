@@ -82,6 +82,8 @@ final class ComponentService
             $entries[$entry->enrollmentId] = $entry;
         }
 
+        $active = $entries;
+
         // Como la rejilla: quien ya no está activo conserva y muestra sus notas de elemento.
         $gone = $grades->pluck('enrollment_id')->map(fn ($id): int => (int) $id)->unique()->reject(fn (int $id): bool => isset($entries[$id]))->values()->all();
         $entries += $gone === [] ? [] : $this->roster->entriesByIds($gone);
@@ -90,7 +92,7 @@ final class ComponentService
         $scales = $this->scalesOf([...array_values($scaleIds), ...$components->pluck('grading_scale_id')->all()]);
         $scale = $scales[(int) ($scaleIds[$subject->id] ?? 0)] ?? null;
 
-        $rows = $this->rows(array_values($entries), $components, $grades, $scale, $scales);
+        $rows = $this->rows(array_values($entries), $components, $grades, $scale, $scales, $active);
         usort($rows, static fn (array $a, array $b): int => [mb_strtolower($a['student']), $a['enrollment']] <=> [mb_strtolower($b['student']), $b['enrollment']]);
 
         $this->audit->recordRead('group_evaluation', (int) $evaluation->id, (string) $evaluation->public_id, [
@@ -220,7 +222,7 @@ final class ComponentService
                 }
             }
 
-            $rows = $this->rows(array_values($entries), $components, $this->gradesOf($components, $actor, $decision), $scale, [$scale->id => $scale]);
+            $rows = $this->rows(array_values($entries), $components, $this->gradesOf($components, $actor, $decision), $scale, [$scale->id => $scale], $entries);
 
             // #996: el `PUT` no deja fila `read` (P8), así que solo devuelve las celdas enviadas. `calculated_value` sale de todas.
             $sent = [];
@@ -325,9 +327,10 @@ final class ComponentService
      * @param  Collection<int, GradingComponent>  $components
      * @param  Collection<int, ComponentGrade>  $grades
      * @param  array<int, GradingScaleSummary>  $scales
-     * @return list<array{enrollment: string, student: string, grades: list<array{component: string, value: string|null}>, calculated_value: string|null}>
+     * @param  array<int, RosterEntry>  $active  matrículas activas en el grupo, por id (H5)
+     * @return list<array{enrollment: string, enrollment_active: bool, student: string, grades: list<array{component: string, value: string|null}>, calculated_value: string|null}>
      */
-    private function rows(array $entries, Collection $components, Collection $grades, ?GradingScaleSummary $scale, array $scales): array
+    private function rows(array $entries, Collection $components, Collection $grades, ?GradingScaleSummary $scale, array $scales, array $active): array
     {
         $names = $this->people->refsByIds(array_map(static fn (RosterEntry $e): int => $e->studentPersonId, $entries));
         $values = $this->byEnrollment($grades);
@@ -348,6 +351,7 @@ final class ComponentService
 
             $rows[] = [
                 'enrollment' => $entry->publicId,
+                'enrollment_active' => isset($active[$entry->enrollmentId]),
                 'student' => $names[$entry->studentPersonId]->displayName ?? '',
                 'grades' => $cells,
                 'calculated_value' => $this->mean($components->all(), $own, $scale),

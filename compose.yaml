@@ -211,7 +211,7 @@ services:
       - artisan
       - queue:work
       - database
-      - --queue=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk
+      - --queue=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk,calif-pdf
       - --tries=3
       - --backoff=30
       - --timeout=120
@@ -224,7 +224,7 @@ services:
       - postgres
       - redis
     healthcheck:
-      test: ["CMD", "php", "artisan", "core:queue-health", "--queues=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk"]
+      test: ["CMD", "php", "artisan", "core:queue-health", "--queues=notify-urgent,auth-mail,core-mail,bo-mail,notify,default,auth-maintenance,core-maintenance,backoffice-maintenance,core-exports,core-imports,notify-bulk,calif-pdf"]
       interval: 60s
       timeout: 20s
       retries: 3
@@ -284,6 +284,37 @@ services:
       timeout: 20s
       retries: 3
       start_period: 30s
+    profiles: ["worker", "full"]
+
+  # Planificador (#453, ADR-037): `schedule:work` lanza cada minuto las tareas de `routes/console.php`; las pesadas las
+  # encola y las consume `worker`. Una sola instancia. Mismo perfil, imagen y entorno que `worker`; sin puertos.
+  scheduler:
+    build:
+      context: infra/containers/api
+      dockerfile: Containerfile
+      target: dev
+    container_name: plataforma-scheduler
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    env_file: apps/api/.env
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: database
+      TENANCY_BASE_DOMAIN: plataforma.test
+    command:
+      - php
+      - artisan
+      - schedule:work
+    volumes:
+      - ./apps/api:/var/www/html:Z
+    depends_on:
+      - postgres
+      - redis
     profiles: ["worker", "full"]
 
   # Motor de PDF (ADR-078 §3.2; REQ-CORE/servicio-pdf.md §4). Sin puertos, volúmenes, secretos ni variables de entorno;

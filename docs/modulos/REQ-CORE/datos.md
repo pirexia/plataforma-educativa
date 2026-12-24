@@ -271,6 +271,8 @@ Introducida aquí por ser 1.1 el primer módulo que necesita idempotencia (`POST
 
 Restricciones e índices: `UNIQUE (tenant_id, endpoint, idempotency_key)` — hace de cerrojo natural contra dos peticiones concurrentes con la misma clave, sin mecanismo adicional; `(tenant_id, expires_at)` para la purga diaria.
 
+**La clave se acota por usuario** (#558, `INV-008`): en una petición autenticada, `endpoint` se guarda como `<endpoint>#u<id de usuario>`, así que otro usuario del mismo centro con la misma clave no recibe la respuesta guardada. Un registro sin sufijo, anterior al cambio, solo se reproduce a quien lo creó (`created_by`).
+
 **Por qué en PostgreSQL y no en Redis** (`ADR-038 §8.3`): Redis es la caché del sistema (`CLAUDE.md §1`) y un `FLUSHALL`, un reinicio sin persistencia o un desalojo por memoria borrarían la clave — el modo de fallo sería exactamente lo que `INV-011` existe para impedir (un cobro o un envío duplicado). Una clave de idempotencia que no sobrevive a un reinicio no es idempotencia.
 
 **Política de auditoría**: no auditable. No es una entidad de negocio, es un registro técnico de deduplicación sin datos personales.

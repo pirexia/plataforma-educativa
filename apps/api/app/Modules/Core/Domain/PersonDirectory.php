@@ -79,6 +79,15 @@ interface PersonDirectory
     public function contactDetailsByIds(array $personIds): array;
 
     /**
+     * `REQ-COM` `RN-COM-08`: solo el nombre de pila de esas personas vivas del centro, para el cuerpo de un aviso. Las que
+     * no existen, están borradas o son de otro centro no aparecen. Una consulta.
+     *
+     * @param  list<int>  $personIds
+     * @return array<int, string> por id interno de persona
+     */
+    public function givenNamesByIds(array $personIds): array;
+
+    /**
      * `REQ-PRL/funcional.md RN-PRL-14` (`1.14b-d1`, `OPEN-PRL-02` A, ampliación aditiva aprobada por el usuario el 2026-11-04): las
      * personas **vivas** del centro con esos `public_id`, dejando sus filas bloqueadas con `FOR SHARE` hasta el final de la
      * transacción en curso, en orden de id ascendente y en **una** consulta. Un escritor concurrente (borrado lógico, cambio de
@@ -101,4 +110,14 @@ interface PersonDirectory
      * @return array<int, PersonBirth>
      */
     public function birthDatesByIds(array $personIds): array;
+
+    /**
+     * REQ-CALIF/funcional.md §7.3 (`RN-CALIF-52`, `OPEN-CALIF-06`, ampliación aditiva, 1.17-a): el `locale` de esas
+     * personas **vivas**, por id interno, en una consulta. Las personas que no existen, están borradas o son de otro
+     * centro no aparecen; una viva sin idioma informado aparece con `null`.
+     *
+     * @param  list<int>  $personIds
+     * @return array<int, ?string>
+     */
+    public function localesByPersonIds(array $personIds): array;
 }

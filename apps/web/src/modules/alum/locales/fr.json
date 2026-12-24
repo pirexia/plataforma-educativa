@@ -114,7 +114,8 @@
         "title": "Désinscrire {name}",
         "description": "La désinscription est logique : elle ne supprime ni la personne ni son appartenance à l'unité familiale, et elle peut être annulée par une restauration. Elle n'est pas autorisée si une inscription est active.",
         "confirm": "Désinscrire {name}"
-      }
+      },
+      "academicRecord": "Dossier scolaire"
     },
     "form": {
       "close": "Fermer",

@@ -5,6 +5,7 @@ namespace App\Modules\Asistencia\Application;
 use App\Models\User;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Alum\Domain\EnrollmentRoster;
+use App\Modules\Asistencia\Domain\Events\UnjustifiedAbsenceThresholdReached;
 use App\Modules\Asistencia\Domain\Models\AttendanceAlert;
 use App\Modules\Asistencia\Domain\Models\AttendanceMark;
 use App\Modules\Asistencia\Domain\Models\AttendanceRoll;
@@ -30,8 +31,9 @@ use Illuminate\Support\Facades\DB;
  * pasa a ser múltiplo exacto del umbral por incremento, se crea una alerta con ese recuento; como mucho una por (matrícula,
  * recuento). Cada evaluación toma, **después** de escribir las marcas y en orden de id de matrícula, un bloqueo consultivo por
  * (centro, matrícula): dos pases de fechas distintas con faltas de la misma matrícula no se serializan por el bloqueo de
- * (grupo, fecha), y sin él ambos podrían contar el mismo recuento (dos alertas ⇒ `500` por el único) o saltarse el múltiplo. No
- * se encola ni se emite nada: el evento `UnjustifiedAbsenceThresholdReached` es contrato escrito, no emitido (`§8.4`, `1.19`).
+ * (grupo, fecha), y sin él ambos podrían contar el mismo recuento (dos alertas ⇒ `500` por el único) o saltarse el múltiplo. Cada
+ * alerta nueva emite `UnjustifiedAbsenceThresholdReached` tras confirmarse la transacción (`§8.4`); el aviso a las familias lo
+ * hace su *listener*, en cola.
  */
 final class AttendanceAlertService
 {
@@ -83,7 +85,7 @@ final class AttendanceAlertService
                 continue;
             }
 
-            AttendanceAlert::create([
+            $alert = AttendanceAlert::create([
                 'academic_year_id' => $roll->academic_year_id,
                 'enrollment_id' => $enrollmentId,
                 'group_id' => $roll->group_id,
@@ -91,6 +93,15 @@ final class AttendanceAlertService
                 'threshold' => $threshold,
                 'status' => 'abierta',
             ]);
+
+            // §8.4: el evento sale solo si la transacción del pase se confirma (`ShouldDispatchAfterCommit`).
+            UnjustifiedAbsenceThresholdReached::dispatch(
+                (string) $alert->public_id,
+                (int) $enrollmentId,
+                (int) $roll->group_id,
+                (int) $roll->academic_year_id,
+                $count,
+            );
         }
     }
 

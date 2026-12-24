@@ -18,6 +18,14 @@
 
 **Qué no puedes hacer.** Crear, editar o borrar elementos de la estructura (no hay botones) ni asignar asignaturas a un grupo: lo hace la administración del centro. Si crees que te falta algún permiso, díselo a quien administra el centro.
 
+## Evaluaciones de calificación
+
+Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). En la rejilla de una evaluación (pulsa su nombre) consultas las notas sin poder cambiarlas. El historial de cada alumno se abre desde su ficha, en **Historial académico**.
+
+### Historial académico de un alumno
+
+En **Alumnado**, abre la ficha del alumno y pulsa **Historial académico**. Verás todos los cursos, del más reciente al más antiguo, y en cada evaluación cerrada la asignatura, la calificación, el resultado, el comentario y si es definitiva. Es de solo lectura, sin impresión ni exportación. Los cursos cerrados solo aparecen si tienes permiso para consultarlos (la pantalla lo avisa). Si hay demasiadas calificaciones para verlas juntas, se te pide elegir un curso.
+
 ## Horarios del centro
 
 En **Administración → Horarios** (`/academico/horarios`) consultas la rejilla semanal por grupo, profesor, aula o asignatura, y en la ficha de cada grupo, **«Profesorado»**, quién imparte cada asignatura y quiénes son los tutores. Por defecto la Secretaría solo puede consultar (leer horarios, espacios y asignación docente): no hay botones para añadir, editar ni quitar. Cada sesión muestra como texto la asignatura, el grupo, el profesor y el aula. Las jornadas especiales (jornada intensiva) aparecen en la ficha de la etapa con su vigencia y, en el horario, las sesiones de una jornada especial llevan en texto su nombre y sus fechas; en **Administración → Reservas** (`/academico/reservas`) consultas las reservas de aulas y recursos por fecha y espacio. Por defecto la Secretaría solo consulta las reservas: no hay botón para reservar ni cancelar. Un curso cerrado se ve solo con el permiso de leer el histórico. Si una persona del profesorado ya no existe en el centro (se ha dado de baja), en las asignaciones, tutorías, sesiones y reservas aparece como **«Usuario eliminado»**: el historial se conserva, pero su nombre ya no se muestra.
@@ -122,7 +130,7 @@ Cada consulta de faltas y retrasos queda registrada en la auditoría del centro:
 
 **Justificar.** En la ficha, indica el intervalo (**máximo 31 días**, fechas ordenadas) y pulsa **Justificar intervalo**: se justifican de una vez todas las faltas y retrasos sin justificar de ese alumno en esas fechas, y se avisa de cuántas marcas se han justificado; repetirlo no cambia nada. No se guarda motivo ni justificante. Para deshacer una, pulsa **Retirar justificación** en su fila: la marca vuelve a contar como sin justificar. Si el curso es de solo lectura, el servidor rechaza el cambio.
 
-**Alertas** (`/asistencia/alertas`). Cuando un alumno acumula el número de faltas sin justificar que fija el umbral del centro (y cada múltiplo), aparece una alerta «Abierta» con el recuento. Con permiso de edición de asistencia, **Atender** la marca como «Atendida» (queda quién y cuándo); no se reabre ni se borra. Justificar después no borra la alerta. Esta pantalla no envía avisos a las familias.
+**Alertas** (`/asistencia/alertas`). Cuando un alumno acumula el número de faltas sin justificar que fija el umbral del centro (y cada múltiplo), aparece una alerta «Abierta» con el recuento. Con permiso de edición de asistencia, **Atender** la marca como «Atendida» (queda quién y cuándo); no se reabre ni se borra. Justificar después no borra la alerta. Al crearse cada alerta, los tutores legales con vínculo activo reciben un aviso en la aplicación y por correo (el correo pueden desactivarlo ellos o el centro); corregir o justificar después no lo retira. El tutor de grupo no recibe aviso.
 
 ## Avisos
 

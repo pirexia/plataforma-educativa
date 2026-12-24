@@ -5,11 +5,15 @@ con 2 CPU y 512 MB (lo que tiene staging), más un listado de 1.200 filas y la e
 Uso: CONTAINER_RUNTIME=docker python3 infra/containers/pdf/herramientas/medir.py IMAGEN [--documentos 1200]
 Sale con código distinto de 0 si no se cumplen los umbrales. Datos inventados: ningún dato real (ADR-030).
 
+Con `--plantilla FICHERO` (CA-CALIF-063, REQ-CALIF-002) no usa su boletín de imitación sino los cuerpos del boletín real
+que escribe `apps/api/tests/Support/Pdf/report-card-payloads.php` (uno por idioma, en rotación).
+
 Simulación de colas (§6): un único consumidor atiende dos colas por prioridad. Cada `--cada` segundos llega un aviso a la
 cola urgente; se atiende antes que el siguiente boletín, así que su espera es lo que tarda el documento en curso.
 """
 
 import argparse
+import json
 import statistics
 import sys
 import time
@@ -110,7 +114,12 @@ def main():
     parser.add_argument('imagen')
     parser.add_argument('--documentos', type=int, default=1200)
     parser.add_argument('--cada', type=float, default=10.0, help='segundos entre avisos urgentes simulados')
+    parser.add_argument('--plantilla', help='JSON con cuerpos de POST /render del boletín real')
     args = parser.parse_args()
+    templates = None
+    if args.plantilla:
+        with open(args.plantilla, encoding='utf-8') as handle:
+            templates = json.load(handle)
 
     with Service(args.imagen, extra=('--cpus', '2')) as service:
         time.sleep(2)
@@ -122,7 +131,10 @@ def main():
             while next_urgent <= time.monotonic():
                 urgent_waits.append(time.monotonic() - next_urgent)
                 next_urgent += args.cada
-            document = report_card(number, list(TEXTS)[number % len(TEXTS)])
+            if templates:
+                document = templates[number % len(templates)]
+            else:
+                document = report_card(number, list(TEXTS)[number % len(TEXTS)])
             began = time.monotonic()
             try:
                 status, headers, body = service.render(document)

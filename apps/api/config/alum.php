@@ -23,6 +23,8 @@ return [
         'max_dimension' => 1024,
         'max_input_pixels' => 12_000_000,
         'signed_url_ttl_minutes' => 5,
+        // Plazo antes de borrar un objeto sin fila viva (`alum:purge-orphan-photos`, #606).
+        'orphan_grace_days' => 7,
         'read_rate_limit' => ['attempts' => 300, 'decay_seconds' => 3600],
     ],
 ];

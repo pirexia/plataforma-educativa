@@ -34,7 +34,7 @@ Genera centros de demostración o amplía una ejecución con bloques nuevos.
 
 `--run`, `--resume` y `--abandon` son excluyentes entre sí y con `--profiles`, `--seed`, `--volume` y `--academic-year`. `--blocks` se combina con `--run`, pero es incompatible con `--resume` y `--abandon`. `--resume` exige la misma `generator_version` que la ejecución; `--abandon`, no. `--resume` y `--run` se rechazan (código `2`) si otro proceso está escribiendo la ejecución.
 
-*(ajuste de diseño en 1.15b-a T2)* `--academic-year` es el año de inicio (`2025`); por defecto, el año natural anterior al actual (último curso cuyo primer trimestre ha terminado, `funcional.md §17`, `OPEN-SEED-21`).
+*(ajuste de diseño en 1.15b-a T2)* `--academic-year` es el año de inicio (`2025`); por defecto, el último curso cuyo primer trimestre ha terminado: el año actual si hoy (Europe/Madrid) es posterior al 22 de diciembre y el anterior en caso contrario (`funcional.md §17`, `OPEN-SEED-21`). *(1.15b-c)* Con los bloques `asistencia` o `puerta`, un curso cuyo primer trimestre no ha terminado se rechaza con código `2` (`seed.error.term_not_finished`, `RN-SEED-46`, `CA-SEED-051`), también al ampliar con `--run`.
 
 **No existe** `--force`, `--env`, `--yes` ni ninguna opción que afecte a las guardas (`RN-SEED-02`, `CA-SEED-003`).
 

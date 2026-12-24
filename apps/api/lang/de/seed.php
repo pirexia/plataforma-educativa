@@ -31,6 +31,7 @@ return [
         'profile' => 'Unbekanntes Profil: :profiles. Profile: :allowed.',
         'block' => 'Unbekannter Block: :blocks. Blöcke: :allowed.',
         'dependency' => 'Der Block „:block“ benötigt: :missing.',
+        'term_not_finished' => 'Die Blöcke „:blocks“ enthalten datierte Einträge, und das erste Trimester des Schuljahres :year ist erst nach dem :date beendet. Es wurde nichts geschrieben: Wählen Sie mit --academic-year ein früheres Schuljahr.',
         'slug_taken' => 'Es besteht bereits eine Schule mit dem Kürzel :slugs; sie wird nicht wiederverwendet. Falls der Generator sie angelegt hat, entfernen Sie sie zuerst.',
         'already_running' => 'Es ist bereits ein Lauf aktiv (:run). Warten Sie, setzen Sie ihn mit --resume fort oder verwerfen Sie ihn mit --abandon.',
         'unknown_run' => 'Der Lauf :run ist nicht vorhanden.',

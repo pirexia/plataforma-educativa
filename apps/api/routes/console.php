@@ -12,18 +12,21 @@ Artisan::command('inspire', function () {
 // REQ-CORE 1.1, operacion.md §4. `core:purge-maintenance` despacha las
 // cuatro purgas por tenant a la cola `core-maintenance`; la purga de
 // claves de idempotencia no es por tenant (ver la clase) y se programa
-// directamente. El *scheduler* corre en su propio contenedor
-// (`ADR-037`), nunca en el de la API.
+// directamente. El *scheduler* es el servicio `scheduler` (`compose.yaml`,
+// `infra/quadlet/scheduler.container`), en su propio contenedor (`ADR-037`), nunca en el de la API.
 Schedule::command('core:purge-maintenance')->daily();
 
 // REQ-CORE-007 (1.19a-1), operacion.md §4 de REQ-COM: retención de 12 meses de avisos y entregas (OPEN-079-09),
-// por centro, a la cola `core-maintenance`. Mismo aviso que arriba: sin planificador desplegado (#453), manual.
+// por centro, a la cola `core-maintenance`.
 Schedule::command('core:purge-notifications')->daily();
 
 // REQ-FAM-UNIT 1.14b-a, operacion.md §12.3. Barrido diario de fotografías de recogida huérfanas, por centro, a la cola
-// `default`. Depende del planificador (issue #453): mientras no tenga servicio desplegado, comando manual (`RUNBOOK.md`).
+// `default`.
 Schedule::command('fam_unit:purge-orphan-photos')->daily();
 Schedule::job(new PurgeExpiredIdempotencyKeys)->daily();
+
+// REQ-ALUM-001 (#606): barrido diario de fotografías de alumno huérfanas, por centro, a la cola `default`.
+Schedule::command('alum:purge-orphan-photos')->daily();
 
 // REQ-AUTH 1.2, operacion.md §4. `auth:close-expired-lockouts` no es
 // diaria como el resto: RN-AUTH-38 la quiere frecuente porque un bloqueo
@@ -101,6 +104,10 @@ Schedule::command('bo:purge-idempotency-keys')->daily();
 Schedule::command('bo:check-grace-periods')->daily();
 
 // REQ-INF 1.18-a2, operacion.md §4 (`RN-INF-09`): registro diario de ratio. A las 03:00 UTC es madrugada en la península y en
-// Canarias, así que la fecha del centro es la del día que empieza. Depende del planificador (#453): hasta entonces no corre
-// sola y un día perdido no se recupera (`OPEN-INF-33`).
+// Canarias, así que la fecha del centro es la del día que empieza. Un día sin planificador no se recupera (`OPEN-INF-33`).
 Schedule::command('inf:record-daily-ratios')->dailyAt('03:00')->timezone('UTC');
+
+// REQ-CALIF 1.17-a, operacion.md §4 (P4, P7): emisiones de boletines huérfanas (bloquean el grupo, `RN-CALIF-50`) y PDF sin
+// fila. Dependen del planificador (issue #453): mientras no tenga servicio desplegado, comando manual.
+Schedule::command('calif:cancel-stale-report-card-runs')->hourly();
+Schedule::command('calif:purge-orphan-report-cards')->daily();

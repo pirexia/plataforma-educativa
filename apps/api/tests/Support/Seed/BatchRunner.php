@@ -4,6 +4,7 @@ namespace Tests\Support\Seed;
 
 use App\Support\Audit\AuditActor;
 use App\Support\Tenancy\TenantContext;
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ final class BatchRunner
                 AuditActor::actingAs('console', function () use ($block, $context, $batch): void {
                     // Antes de la transacción del lote: lo que vaya a otra conexión queda confirmado antes de anotarlo.
                     $block->prepare($context);
-                    $this->commit($block, $context, $batch);
+                    $this->discardingQueuedJobs(fn () => $this->commit($block, $context, $batch));
                 });
 
                 $block->afterBatch($context);
@@ -54,6 +55,22 @@ final class BatchRunner
             $this->markFailed($context, $exception);
 
             throw $exception;
+        }
+    }
+
+    /**
+     * `RN-SEED-10`, `CA-SEED-014`: lo que los módulos encolen por la conexión por defecto al escribir un lote (p. ej. el
+     * aviso a las familias por faltas sin justificar, que sale tras confirmar la transacción) se descarta.
+     */
+    private function discardingQueuedJobs(Closure $callback): void
+    {
+        $default = config('queue.default');
+        config(['queue.connections.seed_discard' => ['driver' => 'null'], 'queue.default' => 'seed_discard']);
+
+        try {
+            $callback();
+        } finally {
+            config(['queue.default' => $default]);
         }
     }
 

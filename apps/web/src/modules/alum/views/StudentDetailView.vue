@@ -29,6 +29,7 @@ import {
   type DataTableColumn,
   type DataTableLocalFetcher,
 } from '@/data-table'
+import { hasAnyPermission } from '@/navigation/registry'
 import { useAcademicYear } from '@/academic-year'
 import ErrorState from '@/layouts/components/ErrorState.vue'
 import LoadingState from '@/layouts/components/LoadingState.vue'
@@ -61,12 +62,26 @@ const PER_PAGE = 100
 const t = useT()
 const route = useRoute()
 const router = useRouter()
-const { can } = usePermissions()
+const { can, granted } = usePermissions()
 const { formatDate } = useDataTableFormatters()
 const year = useAcademicYear()
 const actions = useActions()
 
 const publicId = computed(() => String(route.params.publicId))
+
+/**
+ * `interfaz-1.16-d.md §7` (`CA-CALIF-100`, `-103`): enlace al historial de `calif` **por nombre de ruta**, sin importar su
+ * código (`INV-007`). Visible solo con los permisos que declara la ruta destino; con `calif` sin contratar sus permisos son
+ * inertes y no llegan en `/me.permissions`.
+ */
+const RECORD_ROUTE = 'calif-academic-record'
+const recordLink = computed(() => {
+  if (!router.hasRoute(RECORD_ROUTE)) return null
+
+  const target = { name: RECORD_ROUTE, params: { id: publicId.value } }
+
+  return hasAnyPermission(router.resolve(target).meta.permissions, granted.value) ? target : null
+})
 
 /**
  * `RN-ACAD-42`: con un curso de solo lectura no hay acciones de escritura. Se usa `year.writable` (no `!readOnly`): con
@@ -462,6 +477,14 @@ watch(publicId, () => {
             </Button>
           </div>
         </div>
+        <p v-if="recordLink" class="text-sm">
+          <RouterLink
+            :to="recordLink"
+            class="text-primary-on-background focus-visible:ring-ring/50 inline-flex items-center rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3 [@media(any-pointer:coarse)]:min-h-11"
+          >
+            {{ t('alum.detail.academicRecord') }}
+          </RouterLink>
+        </p>
         <p v-if="year.readOnly.value" role="status" class="text-muted-foreground text-sm">
           {{ t('alum.detail.readOnlyYear') }}
         </p>

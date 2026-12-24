@@ -41,6 +41,21 @@ final class EloquentPersonDirectory implements PersonDirectory
         return $refs;
     }
 
+    public function givenNamesByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $names = [];
+
+        foreach (Person::query()->whereIn('id', array_values(array_unique($ids)))->get(['id', 'given_name']) as $person) {
+            $names[(int) $person->id] = (string) $person->given_name;
+        }
+
+        return $names;
+    }
+
     public function personIdForUser(int $userId): ?int
     {
         $personId = User::query()->whereKey($userId)->value('person_id');
@@ -161,6 +176,21 @@ final class EloquentPersonDirectory implements PersonDirectory
         }
 
         return $births;
+    }
+
+    public function localesByPersonIds(array $personIds): array
+    {
+        if ($personIds === []) {
+            return [];
+        }
+
+        $locales = [];
+
+        foreach (Person::query()->whereIn('id', array_values(array_unique($personIds)))->get(['id', 'locale']) as $person) {
+            $locales[(int) $person->id] = $person->locale;
+        }
+
+        return $locales;
     }
 
     public function lockLiveByPublicIds(array $publicIds): array

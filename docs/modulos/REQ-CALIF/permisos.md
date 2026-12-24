@@ -67,7 +67,7 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | (`clase`, `calificacion`) | Pares (`group_id` de la evaluación de grupo, `subject_id`) ∈ `TeachingMembership::classPairsFor(u, academic_year_id)`. **Primer uso del ámbito `clase` en el producto** |
 | (`unidad_familiar`, `calificacion`) | `enrollment_id IN` matrículas de los alumnos alcanzados por la persona del sujeto (`FamilyMembership`, solo vínculos **activos**; matrículas por `Alum\Domain`), **y** evaluación de grupo `cerrada` y publicada (`RN-CALIF-26`). Sobre elementos y notas de elemento: conjunto vacío |
 | (`grupo`, `boletin`) | `report_cards.group_evaluation_id` en evaluaciones de grupo de `groupIdsFor`; igual para `report_card_runs` |
-| (`unidad_familiar`, `boletin`) | Como (`unidad_familiar`, `calificacion`), y `status = 'generado'`. Sobre `report_card_runs`: conjunto vacío |
+| (`unidad_familiar`, `boletin`) | Como (`unidad_familiar`, `calificacion`), `status = 'generado'` y emitido después del último cierre de la evaluación (`OPEN-CALIF-34` = A). Sobre `report_card_runs`: conjunto vacío |
 
 Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ conjunto vacío (deniega); unión entre ámbitos de roles distintos; `deny` gana y es ciego al ámbito (`RPERM-007`, `ADR-044`); sin caché entre peticiones (`ADR-044 §4.7`); en el **historial**, el curso académico de cada matrícula se resuelve por separado (la pertenencia docente es por curso, `ADR-063 §5.4`).
 
@@ -91,7 +91,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 ## 4. Asignación en roles predefinidos (recomendación de `OPEN-CALIF-05`)
 
-La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a` y `1.16-b`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
+La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a`, `1.16-b` y `1.17-a`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
 
 | Rol (`code`) | Permisos | Ámbito | Motivo (`§11.1`) |
 |--------------|----------|--------|------------------|
@@ -106,6 +106,8 @@ La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran l
 Consecuencia que el usuario debe conocer (`OPEN-CALIF-30`): un usuario con los roles `docente` y `tutor_grupo` lee con `grupo` todas las asignaturas de **todos** los grupos donde tutoriza o imparte (`RN-ACAD-98` une ambos conjuntos). Escribir calificaciones sigue acotado a sus clases, y cerrar, reabrir, emitir y validar, a los grupos que tutoriza (`RN-CALIF-09`).
 
 Desde `1.16-c1`, sin siembra nueva: el catálogo de competencias se gobierna con `configuracion_evaluacion`, con la siembra que ese recurso ya tenía. `evaluacion_competencias` llega con `1.16-c2` (`competencias-1.16-c.md §8`).
+
+Desde `1.16-d2` (`OPEN-CALIF-52` = A), las rutas de la SPA `calif-grading` y `calif-academic-record` exigen `evaluacion.leer`, y los datos se piden solo con `calificacion.leer`. El enlace de la ficha usa el permiso de la ruta, de modo que `tutor_legal` no entra.
 
 ## 5. Datos de categoría especial
 

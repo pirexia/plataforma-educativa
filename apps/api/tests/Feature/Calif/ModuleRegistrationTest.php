@@ -19,7 +19,7 @@ test('ADR-034 §5 ADR-056: el descriptor de Calif declara su código, la clave d
         ->and($descriptor['depends_on'])->toBe(['curso', 'acad', 'alum']);
 });
 
-test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-a y 1.16-b con sus ámbitos, sin categoría especial y con su etiqueta traducida', function (): void {
+test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-a, 1.16-b y 1.17-a con sus ámbitos, sin categoría especial y con su etiqueta traducida', function (): void {
     $permissions = (new CalifServiceProvider(app()))->declaredPermissions();
 
     expect(array_column($permissions, 'applicable_scopes', 'code'))->toBe([
@@ -33,6 +33,8 @@ test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-
         'evaluacion.publicar' => ['todos'],
         'calificacion.leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
         'calificacion.actualizar' => ['todos', 'clase'],
+        'boletin.leer' => ['todos', 'grupo', 'unidad_familiar'],
+        'boletin.crear' => ['todos', 'grupo'],
     ]);
 
     foreach ($permissions as $permission) {

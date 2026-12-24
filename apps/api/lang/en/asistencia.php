@@ -47,4 +47,11 @@ return [
     'staff' => [
         'removed' => 'Deactivated user',
     ],
+    'notifications' => [
+        'faltas_sin_justificar' => [
+            'subject' => 'Unexcused absences',
+            'title' => 'Unexcused absences for :alumno',
+            'body' => ':alumno has accumulated :faltas unexcused absences this school year. If any of them is excused or you think there is a mistake, please contact the school.',
+        ],
+    ],
 ];

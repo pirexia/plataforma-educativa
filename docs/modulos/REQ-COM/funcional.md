@@ -478,7 +478,7 @@ Alcance: `1.19a-1` y `1.19a-2`. Contraste **por lectura** del código de `develo
 |---|---|---|---|
 | `1.14b-d3` (persona no autorizada en la puerta) | Prioridad urgente, todos los canales a la vez, estado consultable | El motor en `1.19a-1`; el *listener*, en `prl`, en la propia `d3` | Sin hacer: no visto en `PrlServiceProvider`. `1.19a-1` la desbloquea |
 | `1.14b-d4` (alumno no recogido) | Lo mismo, más planificador y presencia | `1.19a` + #453 + `AttendancePresence` (lo construye `d4`) | `1.13` ya está; #453, no |
-| **`REQ-ACAD-003` punto 3** (`asistencia.md §8.4`, `CA-ACAD-188`) | Avisar a la familia al superar el umbral de faltas injustificadas; «`1.19` lo activa» | **Ninguna entrega de `1.19` lo recogía.** Por `ADR-079 §4.1`, el *listener* es de `asistencia`, no de `com` | **Huérfana**: `OPEN-COM-34` |
+| **`REQ-ACAD-003` punto 3** (`asistencia.md §8.4`, `CA-ACAD-188`) | Avisar a la familia al superar el umbral de faltas injustificadas; «`1.19` lo activa» | **Ninguna entrega de `1.19` lo recogía.** Por `ADR-079 §4.1`, el *listener* es de `asistencia`, no de `com` | **Hecha** en la entrega corta (`OPEN-COM-34`, `REQ-ACAD` `RN-ACAD-197`) |
 | `OPEN-059-05` (reapertura de curso) | Decidir si se avisa; «se decide en `1.19`» | Sin entrega | **Huérfana**: `OPEN-COM-37` |
 | `1.17-b` (boletín), `1.18-j` (Infantil) | Aviso con enlace | *Listener* de cada módulo, en su entrega | Desbloqueadas por `1.19a-1` |
 | `ModuleContracted`; #261 | Aviso de módulo contratado; bloque del panel | `1.19d`; `1.19b` | Sin cambios |

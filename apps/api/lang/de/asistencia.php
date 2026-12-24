@@ -47,4 +47,11 @@ return [
     'staff' => [
         'removed' => 'Deaktivierter Benutzer',
     ],
+    'notifications' => [
+        'faltas_sin_justificar' => [
+            'subject' => 'Unentschuldigte Fehlzeiten',
+            'title' => 'Unentschuldigte Fehlzeiten von :alumno',
+            'body' => 'Für :alumno liegen in diesem Schuljahr :faltas unentschuldigte Fehlzeiten vor. Falls eine davon entschuldigt ist oder Sie einen Fehler vermuten, wenden Sie sich bitte an die Schule.',
+        ],
+    ],
 ];
