@@ -26,6 +26,7 @@ interface Centre {
   adminEmail: string
   adminPassword: string
   tutorEmail: string
+  secretariaEmail: string
   tutorUser: string
   staffPassword: string
 }
@@ -38,6 +39,7 @@ function centre(prefix: 'A' | 'B'): Centre {
     adminEmail: env('ADMIN_EMAIL'),
     adminPassword: env('ADMIN_PASSWORD'),
     tutorEmail: env('TUTOR_EMAIL'),
+    secretariaEmail: env('SECRETARIA_EMAIL'),
     tutorUser: env('TUTOR_USER'),
     staffPassword: env('STAFF_PASSWORD'),
   }
@@ -196,6 +198,13 @@ test.describe('REQ-ALUM-001 (1.15-a): alumnado contra la API real', () => {
     const replay = await admin.send('POST', 'students', { data: body, headers: key })
     expect(replay.status(), await replay.text()).toBe(201)
     expect((await replay.json()).public_id).toBe(created.public_id)
+
+    // #558 (INV-008): otro usuario del centro con la misma clave no recibe la ficha guardada; hace su propio intento.
+    const secretaria = await Session.login(a.slug, a.secretariaEmail, a.staffPassword)
+    const other = await secretaria.send('POST', 'students', { data: body, headers: key })
+    expect(other.status(), await other.text()).toBe(422)
+    expect(other.headers()['idempotency-replayed']).toBeUndefined()
+    await secretaria.dispose()
 
     // CA-ALUM-009: el mismo documento con otra clave → 422 person_exists.
     const dup = await admin.send('POST', 'students', {

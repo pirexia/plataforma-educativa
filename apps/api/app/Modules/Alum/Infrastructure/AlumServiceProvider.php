@@ -15,6 +15,7 @@ use App\Modules\Alum\Domain\Models\StudentPhoto;
 use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
 use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Alum\Domain\StudentEnrollmentDirectory;
+use App\Modules\Alum\Infrastructure\Console\PurgeOrphanStudentPhotosCommand;
 use App\Modules\FamUnit\Domain\StudentStageReader;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -52,6 +53,10 @@ class AlumServiceProvider extends ServiceProvider implements DeclaresModuleRegis
     public function boot(): void
     {
         $this->loadMigrationsFrom(app_path('Modules/Alum/Database/migrations'));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PurgeOrphanStudentPhotosCommand::class]);
+        }
 
         // ADR-034 §3: `audit_logs` guarda el alias, nunca el FQCN.
         $morphMap = [

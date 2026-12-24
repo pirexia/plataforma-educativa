@@ -37,7 +37,7 @@ Aborta el despliegue si un ámbito declarado no pertenece al vocabulario cerrado
 |---------|------|--------|-------|
 | Generación del informe de consentimientos | `default` (conexión `database`, *worker* `worker`) | Bajo demanda (`POST /image-consents/exports`) | Trabajo propio `FamUnit\Infrastructure\Jobs\GenerateImageConsentsExport`, que recorre la solicitud `data_exports` de `kind = image_consents` por `Core\Domain\ExportJobLifecycle` (no existe un trabajo genérico en `Core`). Por lotes. Volumen esperado: dos filas por alumno, miles como mucho: no necesita la cola `long` |
 
-**Ninguna tarea programada** en `1.14`. Si `OPEN-FAM-UNIT-11` decide un informe periódico programado, lo añade `COM` con su planificador (issue #453: el planificador todavía no tiene servicio desplegado).
+**Ninguna tarea programada** en `1.14`. Si `OPEN-FAM-UNIT-11` decide un informe periódico programado, lo añade `COM` con su planificador (servicio `scheduler`, #453).
 
 Compatibilidad de *workers* (`RARQ-DEP-006`): el trabajo de exportación es `GenerateImageConsentsExport` de `FamUnit`; el `kind` nuevo y `ExportJobLifecycle` no cambian el contrato de los trabajos existentes de `Core`.
 
@@ -181,7 +181,7 @@ El texto del protocolo ante persona no autorizada es **configuración del centro
 | Trabajo | Cola | Cuándo | Notas |
 |---------|------|--------|-------|
 | Reprocesado de la fotografía | — (síncrono) | En la subida | Una imagen de 5 MB como máximo; la respuesta debe llevar la foto ya limpia y la autorización depende de ella (`RN-FAM-UNIT-84`). Medido en `1.14b-a`: **0,38 s** para 12 MP con EXIF 6 (`funcional.md §22` D-70), dentro del objetivo, así que **se mantiene síncrono**; si una medición futura lo supera, pasaría a la cola `default` con estado «procesando» (decisión de implementación con `db-reviewer`) |
-| Barrido de fotografías huérfanas | `default` | Diario | Patrón `PurgeOrphanBrandingAssets`: `PurgeOrphanPickupPhotos`, despachado por centro con `php artisan fam_unit:purge-orphan-photos` (programado `daily()` en `routes/console.php`; criterios en `funcional.md §22` D-58). **Depende del planificador**, que no tiene servicio desplegado (issue #453); mientras no lo tenga, comando manual documentado en `RUNBOOK.md` |
+| Barrido de fotografías huérfanas | `default` | Diario | Patrón `PurgeOrphanBrandingAssets`: `PurgeOrphanPickupPhotos`, despachado por centro con `php artisan fam_unit:purge-orphan-photos` (programado `daily()` en `routes/console.php`; criterios en `funcional.md §22` D-58). Lo lanza a diario el servicio `scheduler` (#453); a mano, `RUNBOOK.md §3b.7` |
 
 La caducidad de las autorizaciones puntuales **no** necesita tarea: es una condición de fecha en la consulta (`RN-FAM-UNIT-82`).
 

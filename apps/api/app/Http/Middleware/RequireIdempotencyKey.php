@@ -43,16 +43,24 @@ class RequireIdempotencyKey
         $replayer = app()->bound("idempotency.replayer.{$endpoint}") ? app("idempotency.replayer.{$endpoint}") : null;
         $replayer = $replayer instanceof IdempotencyReplayer ? $replayer : null;
 
-        // Solo los endpoints con `IdempotencyReplayer` (respuestas con datos de terceros) acotan la clave por usuario: otro usuario
-        // con la misma clave y cuerpo hace su propio intento. Los demás conservan la clave `endpoint` y el cuerpo guardado tal cual,
-        // para que los registros ya persistidos (24 h) sigan encontrándose tras un despliegue (CLAUDE.md §9).
+        // #558: la clave se acota siempre por usuario. El cuerpo guardado puede llevar datos personales de menores, así que otro
+        // usuario del mismo centro con la misma clave hace su propio intento en vez de recibir la réplica.
         $userId = $request->user()?->getAuthIdentifier();
-        $scoped = $replayer === null || $userId === null ? $endpoint : "{$endpoint}#u{$userId}";
+        $scoped = $userId === null ? $endpoint : "{$endpoint}#u{$userId}";
 
         $existing = IdempotencyKey::query()
             ->where('endpoint', $scoped)
             ->where('idempotency_key', $key)
             ->first();
+
+        // Registros sin acotar escritos antes del despliegue (24 h, CLAUDE.md §9): solo valen para quien los creó.
+        if ($existing === null && $userId !== null) {
+            $existing = IdempotencyKey::query()
+                ->where('endpoint', $endpoint)
+                ->where('idempotency_key', $key)
+                ->where('created_by', $userId)
+                ->first();
+        }
 
         if ($existing !== null) {
             return $this->replay($request, $existing, $bodyHash, $replayer);

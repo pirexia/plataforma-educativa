@@ -48,7 +48,7 @@ Los valores de tope por centro (`RN-COM-13`) **no** son variables de entorno: va
 | Alta de colas | `1.19a` | En `infra/quadlet/worker.container` **y** en el perfil `worker` de `compose.yaml` en la misma entrega (`QueueWorkerTest`), y en `core:queue-health`. Que estos acepten las colas sin más cambio que la lista está **sin verificar** (`ADR-079 §11.2`) |
 | `DeliverNotification` (un trabajo por entrega y canal) | `1.19a` | `tenantId` e idioma en el *payload*; `ShouldBeEncrypted` si lleva cualquier secreto; `timeout` muy por debajo del `retry_after` de la conexión `database` (valor **sin verificar** en `config/queue.php`); 3 intentos con espera creciente |
 | `DispatchCircular` (reparto en lotes) | `1.19c` | Cola `notify-bulk`; crea avisos y entregas por lote y se reprograma con retraso para el siguiente; idempotente por circular y lote |
-| `com:dispatch-scheduled-circulars` | `1.19d` | Cada minuto en el planificador; recorre circulares vencidas de todos los centros, fija el centro de cada una y la envía con bloqueo de fila (`RN-COM-51`). Depende de issue #453 (planificador desplegado, **estado sin verificar**) |
+| `com:dispatch-scheduled-circulars` | `1.19d` | Cada minuto en el planificador; recorre circulares vencidas de todos los centros, fija el centro de cada una y la envía con bloqueo de fila (`RN-COM-51`). Lo lanzará el servicio `scheduler` (#453; sin probar en servidor) |
 | Exportación del informe de acuses | `1.19d` | Infraestructura de exportación existente de `core` |
 | `com:purge-orphan-attachments` | `1.19b` | Diario; adjuntos sin mensaje con más de 24 h: borra objeto y fila |
 | `core:purge-notifications` | `1.19a` | Diario; retención de `OPEN-079-09`, por lotes (o `DROP` de partición si se particiona) |

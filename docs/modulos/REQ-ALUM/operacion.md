@@ -31,7 +31,7 @@ Ninguna nueva en `.env`. Configuración del módulo en `config/alum.php`, que co
 |----------|------|-------|
 | Exportación `alum_enrollments` (`Alum\Infrastructure\Jobs\GenerateEnrollmentsExport`, `1.15-b` T2c) | `default` (conexión `database`) | `INV-012`; con contexto de tenant (`ADR-033`); CSV por `App\Support\Csv`; `tries = 3`; permiso y módulo se recomprueban al ejecutar. `default` y no `long`: conjuntos acotados por centro (≤ ~3.000 personas, `ADR-005`), segundos de trabajo |
 
-Sin tareas programadas (el planificador #453 sigue sin desplegar; nada en `1.15` lo necesita).
+Una tarea programada: `alum:purge-orphan-photos` (diaria, cola `default`, #606; `RUNBOOK.md §3b.7`).
 
 ## 5. Métricas y alertas
 
@@ -53,7 +53,7 @@ Sin métricas propias. Cifra de `CA-ALUM-060` (`#382`, `1.15-b` T1b; sobrecoste 
 | `429` al pedir la foto de alumnos | Límite de lecturas por centro y usuario (`config/alum.php`, `photo.read_rate_limit`: 300 por hora) | Esperar el `Retry-After`; ajustar solo si el uso legítimo lo exige |
 | Foto no visible | S3 caído o credenciales | §2; la ficha sigue funcionando |
 | Borrado de un grupo o de un curso de etapa sin `409` con `alum` deshabilitado en el centro | El veto de `alum` no se ejecuta con el módulo deshabilitado (`Acad/Application/StructureVetoes.php`, coherente con `RN-CURSO-60`); al reactivarlo pueden quedar matrículas huérfanas (#597) | Sin acción operativa hasta la decisión (propuesta pendiente, ADR); seguimiento en #597 |
-| Datos de un menor en `idempotency_keys.response_body` durante 24 h tras el alta | Respuesta `201` de `POST /students` guardada por la idempotencia de `Core` | Conocido, sin acción operativa; seguimiento en #558 |
+| Datos de un menor en `idempotency_keys.response_body` durante 24 h tras el alta | Respuesta `201` de `POST /students` guardada por la idempotencia de `Core` | Conocido, sin acción operativa; la réplica solo llega al usuario que creó la clave (#558) |
 
 ## 7. Impacto en copias de seguridad y restauración
 
