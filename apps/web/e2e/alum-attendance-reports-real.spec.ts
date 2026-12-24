@@ -201,6 +201,8 @@ test.describe
   test('CA-ACAD-190: un docente sin configuracion_asistencia.leer no ve los ajustes y el servidor responde 403', async ({
     browser,
   }) => {
+    // El acceso puede tener que esperar el límite de 10 por minuto y centro (`RealSession.login`, hasta 60 s): sin esto caduca (#1063).
+    test.setTimeout(120_000)
     const page = await pageAs(browser, states.docente)
 
     await page.goto('/asistencia/ajustes')
