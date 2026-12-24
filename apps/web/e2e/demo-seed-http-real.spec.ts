@@ -12,7 +12,7 @@ import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
  *
  * Solo con `E2E_REAL_API=1`: `npm run test:e2e:real:demo` (apps/web/scripts/e2e-real-demo.sh), que genera los centros.
  */
-test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-SEED): centros de demostración por HTTP real', () => {
+test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-SEED, con CALIF 1.16-b e INF 1.18-a2): centros de demostración por HTTP real', () => {
   test.skip(
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y los centros generados: ejecútalo con `npm run test:e2e:real:demo` (apps/web/scripts/e2e-real-demo.sh).',
@@ -368,6 +368,26 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
       `group-evaluations/${evaluationOf(foreign.group)}/grades`,
     )
     expect(denied.status(), await denied.text()).toBe(404)
+  })
+
+  test('REQ-SEED (REQ-CALIF 1.16-b): hay evaluaciones abiertas, cerradas y publicadas', async () => {
+    const year = await activeYear(adminA)
+    const evaluations = await all(adminA, `group-evaluations?academic_year=${year}`)
+
+    expect(evaluations.filter((e) => e.status === 'abierta').length).toBe(1)
+    expect(evaluations.filter((e) => e.status === 'cerrada' && e.published_at === null).length).toBe(1)
+    expect(evaluations.filter((e) => e.published_at !== null).length).toBe(evaluations.length - 2)
+  })
+
+  test('REQ-SEED (REQ-INF 1.18-a2): autorización del 0-3 y una excepción de ratio anulada', async () => {
+    const year = await activeYear(adminA)
+
+    expect((await all(adminA, 'infant-cycle-authorizations')).map((a) => a.reference)).toEqual([
+      'DEMO-AUT-0-3',
+    ])
+    expect(
+      (await all(adminA, `infant-ratio-exceptions?academic_year=${year}`)).map((e) => e.state),
+    ).toEqual(['anulada'])
   })
 
   test('REQ-SEED puerta: conserjería ve las salidas generadas y un docente no', async () => {

@@ -10,6 +10,8 @@ use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GradingScaleAssignmentService;
 use App\Modules\Calif\Application\GroupEvaluationService;
+use App\Modules\Calif\Application\GroupEvaluationTransitionService;
+use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Support\Authorization\PermissionResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -21,9 +23,10 @@ use Tests\Support\Seed\FrozenClock;
 
 /**
  * REQ-SEED bloque `calif` (`funcional.md §16.3`, `CA-SEED-052`): los tres períodos de evaluación parciales de cada etapa,
- * su escala (cualitativa en Infantil y Primaria, numérica en ESO y Bachillerato), las evaluaciones de grupo de la primera,
- * **abiertas** (sin cerrar ni publicar) y sus notas, por los servicios de `calif` (`RN-SEED-14`). Configura y abre el
- * administrador del centro; cada clase la califica su docente (ámbito `clase`).
+ * su escala (cualitativa en Infantil y Primaria, numérica en ESO y Bachillerato), las evaluaciones de grupo de la primera y
+ * sus notas, por los servicios de `calif` (`RN-SEED-14`). Configura, abre, cierra y publica el administrador del centro; cada
+ * clase la califica su docente (ámbito `clase`). Cierre y publicación (`1.16-b`): el primer grupo por código queda
+ * `abierta`, el segundo `cerrada` sin publicar y el resto publicados, para que la demo enseñe los tres estados.
  *
  * `calif` solo admite notas de las matrículas activas «hoy»: se califica con el reloj en el último día del primer trimestre,
  * así que la huella no depende de cuándo se genere. El lote 0 crea lo común; los siguientes, `GROUPS_PER_BATCH` grupos.
@@ -78,7 +81,7 @@ final class CalifBlock implements SeedBlock
 
         return FrozenClock::at($this->gradingDay($context), fn (): array => $batch === 0
             ? $this->configure($context, $admin)
-            : $this->grade($context, $batch - 1, $random));
+            : $this->grade($context, $batch - 1, $random, $admin));
     }
 
     public function afterBatch(BlockContext $context): void {}
@@ -163,8 +166,13 @@ final class CalifBlock implements SeedBlock
             $found[] = 'calif.group_without_evaluation';
         }
 
-        if ($evaluations->contains(fn (object $e): bool => $e->status !== 'abierta' || $e->published_at !== null)) {
-            $found[] = 'calif.evaluation_not_open';
+        // Un grupo abierto, otro cerrado sin publicar y el resto publicados.
+        $open = $evaluations->where('status', 'abierta')->count();
+        $unpublished = $evaluations->where('status', 'cerrada')->whereNull('published_at')->count();
+        $published = $evaluations->where('status', 'cerrada')->whereNotNull('published_at')->count();
+
+        if ($open !== 1 || $unpublished !== 1 || $published !== $groupIds->count() - 2) {
+            $found[] = 'calif.evaluation_states';
         }
 
         // Una nota por matrícula activa al final del primer trimestre y materia del grupo.
@@ -223,7 +231,7 @@ final class CalifBlock implements SeedBlock
     /**
      * @return array<string, int>
      */
-    private function grade(BlockContext $context, int $chunk, Randomizer $random): array
+    private function grade(BlockContext $context, int $chunk, Randomizer $random, User $admin): array
     {
         $service = app(GradeService::class);
         $day = $this->gradingDay($context);
@@ -235,7 +243,9 @@ final class CalifBlock implements SeedBlock
             ->orderBy('groups.code')->get(['groups.id', 'l.stage'])
             ->slice($chunk * self::GROUPS_PER_BATCH, self::GROUPS_PER_BATCH);
         $teachers = [];
-        $counts = ['grades' => 0];
+        $counts = ['grades' => 0, 'closed' => 0, 'published' => 0];
+        $transitions = app(GroupEvaluationTransitionService::class);
+        $ordinal = $chunk * self::GROUPS_PER_BATCH;
 
         foreach ($groups as $group) {
             $evaluation = (string) $this->of($context, 'group_evaluations')->where('group_id', $group->id)->value('public_id');
@@ -262,6 +272,18 @@ final class CalifBlock implements SeedBlock
                 $target = $service->writableClass($evaluation, $class->subject, $teachers[$id], $decision);
                 $counts['grades'] += count($service->write($target, $items, $teachers[$id], $decision)['grades']);
             }
+
+            if ($ordinal > 0) {
+                $found = $transitions->close(GroupEvaluation::query()->where('public_id', $evaluation)->firstOrFail(), false, $admin);
+                $counts['closed']++;
+
+                if ($ordinal > 1) {
+                    $transitions->publish($found, $admin);
+                    $counts['published']++;
+                }
+            }
+
+            $ordinal++;
         }
 
         return $counts;

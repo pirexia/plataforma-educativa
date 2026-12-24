@@ -8,5 +8,5 @@ namespace Tests\Support\Seed;
  */
 final class GeneratorVersion
 {
-    public const CURRENT = '1';
+    public const CURRENT = '2';
 }

@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Génère des établissements de démonstration avec des données synthétiques.',
         'status' => 'Affiche la progression d’une exécution du générateur.',
+        'measure' => 'Mesure les requêtes et les listes sur un établissement généré.',
     ],
     'option' => [
         'profiles' => 'Profils séparés par des virgules (par défaut, les trois).',
@@ -23,6 +24,8 @@ return [
         'sync' => 'Exécute les lots directement, sans processus de file d’attente.',
     ],
     'error' => [
+        'nothing_to_measure' => 'Aucun établissement généré terminé à mesurer.',
+        'measure_login' => 'La connexion de l’administrateur a échoué (HTTP :status).',
         'password_missing' => 'La variable d’environnement :variable est absente : elle est obligatoire hors de local et testing.',
         'password_policy' => 'Le mot de passe de :variable ne respecte pas la politique : :rules',
         'volume' => 'Le volume « :volume » n’est pas admis. Valeurs : :allowed.',
@@ -45,6 +48,8 @@ return [
         'no_runs' => 'Il n’y a pas encore d’exécution.',
     ],
     'output' => [
+        'measuring' => 'Mesure de :tenant (:students élèves, :runs répétitions).',
+        'measure_no_password' => 'DEMO_SEED_PASSWORD absent : les mesures HTTP sont ignorées.',
         'run' => 'Exécution : :run',
         'seed' => 'Graine : :seed · année de référence : :year · volume : :volume',
         'tenant' => 'Établissement :slug : :students élèves prévus.',
@@ -63,5 +68,10 @@ return [
         'counts' => 'Décomptes',
         'duration' => 'Secondes',
         'error' => 'Dernière erreur',
+        'entity' => 'Entité',
+        'rows' => 'Lignes',
+        'case' => 'Cas',
+        'median' => 'Médiane (ms)',
+        'p95' => 'P95 (ms)',
     ],
 ];

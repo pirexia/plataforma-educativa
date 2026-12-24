@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Erzeugt Demonstrationsschulen mit synthetischen Daten.',
         'status' => 'Zeigt den Fortschritt eines Generatorlaufs.',
+        'measure' => 'Misst Abfragen und Listen an einer generierten Schule.',
     ],
     'option' => [
         'profiles' => 'Profile, durch Kommas getrennt (Standard: alle drei).',
@@ -23,6 +24,8 @@ return [
         'sync' => 'Führt die Stapel direkt aus, ohne Warteschlangenprozess.',
     ],
     'error' => [
+        'nothing_to_measure' => 'Es gibt keine fertig generierte Schule zum Messen.',
+        'measure_login' => 'Die Anmeldung der Verwaltung ist fehlgeschlagen (HTTP :status).',
         'password_missing' => 'Die Umgebungsvariable :variable fehlt: Außerhalb von local und testing ist sie erforderlich.',
         'password_policy' => 'Das Passwort in :variable entspricht nicht der Richtlinie: :rules',
         'volume' => 'Der Umfang „:volume“ wird nicht unterstützt. Werte: :allowed.',
@@ -45,6 +48,8 @@ return [
         'no_runs' => 'Es gibt noch keine Läufe.',
     ],
     'output' => [
+        'measuring' => 'Messung von :tenant (:students Schüler, :runs Wiederholungen).',
+        'measure_no_password' => 'DEMO_SEED_PASSWORD fehlt: Die HTTP-Messungen entfallen.',
         'run' => 'Lauf: :run',
         'seed' => 'Startwert: :seed · Referenzschuljahr: :year · Umfang: :volume',
         'tenant' => 'Schule :slug: :students Schüler vorgesehen.',
@@ -63,5 +68,10 @@ return [
         'counts' => 'Anzahl',
         'duration' => 'Sekunden',
         'error' => 'Letzter Fehler',
+        'entity' => 'Entität',
+        'rows' => 'Zeilen',
+        'case' => 'Fall',
+        'median' => 'Median (ms)',
+        'p95' => 'P95 (ms)',
     ],
 ];

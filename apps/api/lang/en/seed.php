@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Generates demonstration schools with synthetic data.',
         'status' => 'Shows the progress of a generator run.',
+        'measure' => 'Measures queries and listings on a generated school.',
     ],
     'option' => [
         'profiles' => 'Comma-separated profiles (default: all three).',
@@ -23,6 +24,8 @@ return [
         'sync' => 'Runs the batches inline, without a queue worker.',
     ],
     'error' => [
+        'nothing_to_measure' => 'There is no completed generated school to measure.',
+        'measure_login' => 'The administrator sign-in failed (HTTP :status).',
         'password_missing' => 'The environment variable :variable is missing: outside local and testing it is mandatory.',
         'password_policy' => 'The password in :variable does not comply with the policy: :rules',
         'volume' => 'Volume ":volume" is not supported. Values: :allowed.',
@@ -45,6 +48,8 @@ return [
         'no_runs' => 'There are no runs yet.',
     ],
     'output' => [
+        'measuring' => 'Measuring :tenant (:students students, :runs runs).',
+        'measure_no_password' => 'DEMO_SEED_PASSWORD not set: HTTP measurements are skipped.',
         'run' => 'Run: :run',
         'seed' => 'Seed: :seed · reference academic year: :year · volume: :volume',
         'tenant' => 'School :slug: :students students planned.',
@@ -63,5 +68,10 @@ return [
         'counts' => 'Counts',
         'duration' => 'Seconds',
         'error' => 'Last error',
+        'entity' => 'Entity',
+        'rows' => 'Rows',
+        'case' => 'Case',
+        'median' => 'Median (ms)',
+        'p95' => 'P95 (ms)',
     ],
 ];

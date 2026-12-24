@@ -61,6 +61,10 @@ Solo lectura. Muestra lo descrito en `funcional.md §3.2`. Pasa las guardas de e
 
 *(ajuste de diseño en 1.15b-a T2)* Forma de `--json`: `run` (`public_id`, `status`, `seed`, `volume`, `reference_academic_year`, `generator_version`, `environment`, `fingerprint`, `verifier_passed`, `error_summary`, `started_at`, `finished_at`) y `tenants[]` (`slug`, `profile`, `students`, `status`, `blocks[]` con `code`, `status`, `batches_done`, `batches_total`, `row_counts`, `duration_seconds`, `last_error`).
 
+## 3 bis. `demo:measure` (`1.15b-d`)
+
+Mide el centro generado con más alumnos (o `--tenant=<slug>`): las cuatro consultas de `STATE_SQL` con su plan y, si `DEMO_SEED_PASSWORD` está definida, `GET /me`, `/users`, `/image-consents` y `/student-movements` por HTTP (`funcional.md §10`). `--runs` (30) y `--api` (`http://127.0.0.1:8000`). No escribe datos (solo `ANALYZE`). Sale con `2` si no pasa la guarda o no hay centro, y con `1` si el acceso o un *endpoint* fallan. Resultados en `operacion.md §5.1`.
+
 ## 4. `demo:purge` (`1.15b-d`; todavía no existe)
 
 | Parámetro | Obligatorio | Descripción |

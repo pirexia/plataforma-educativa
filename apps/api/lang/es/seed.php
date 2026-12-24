@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Genera centros de demostración con datos sintéticos.',
         'status' => 'Muestra el progreso de una ejecución del generador.',
+        'measure' => 'Mide las consultas y los listados sobre un centro generado.',
     ],
     'option' => [
         'profiles' => 'Perfiles separados por comas (por defecto, los tres).',
@@ -23,6 +24,8 @@ return [
         'sync' => 'Ejecuta los lotes en línea, sin trabajador de cola.',
     ],
     'error' => [
+        'nothing_to_measure' => 'No hay ningún centro generado completado que medir.',
+        'measure_login' => 'El acceso del administrador ha fallado (HTTP :status).',
         'password_missing' => 'Falta la variable de entorno :variable: fuera de local y testing es obligatoria.',
         'password_policy' => 'La contraseña de :variable no cumple la política: :rules',
         'volume' => 'Volumen «:volume» no admitido. Valores: :allowed.',
@@ -45,6 +48,8 @@ return [
         'no_runs' => 'Todavía no hay ninguna ejecución.',
     ],
     'output' => [
+        'measuring' => 'Midiendo :tenant (:students alumnos, :runs repeticiones).',
+        'measure_no_password' => 'Sin DEMO_SEED_PASSWORD: se omiten las mediciones HTTP.',
         'run' => 'Ejecución: :run',
         'seed' => 'Semilla: :seed · curso de referencia: :year · volumen: :volume',
         'tenant' => 'Centro :slug: :students alumnos previstos.',
@@ -63,5 +68,10 @@ return [
         'counts' => 'Recuentos',
         'duration' => 'Segundos',
         'error' => 'Último error',
+        'entity' => 'Entidad',
+        'rows' => 'Filas',
+        'case' => 'Caso',
+        'median' => 'Mediana (ms)',
+        'p95' => 'P95 (ms)',
     ],
 ];
