@@ -618,6 +618,7 @@ paths:
               schema: { type: object, required: [data], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifCompetencyTemplate' } } } }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
 
   /api/v1/competency-catalogs:
     get:

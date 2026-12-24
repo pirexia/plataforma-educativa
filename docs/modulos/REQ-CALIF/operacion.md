@@ -122,3 +122,14 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 **Reversión**: desplegar la imagen anterior y dejar las tablas. Los `down()` borran elementos, notas de elemento y el registro de cierres: no se ejecutan si un centro ya los usa. Con la versión anterior, lo cerrado sigue sin admitir escritura y lo publicado sigue visible para las familias, pero **no hay forma de reabrir ni de retirar una publicación** hasta volver a desplegar.
 
 **E2E**: `funcional.md §14.5`.
+
+## 11. Despliegue de `1.16-c1` (catálogo de competencias, sin pantallas)
+
+1. `php artisan migrate --database=pgsql_owner`: tres migraciones, `2026_12_23_100300` a `_100500`, con tablas nuevas y vacías. Ninguna tabla existente cambia.
+2. `php artisan platform:sync-registry`. No hay permisos nuevos: no hace falta `calif:grant-permissions`.
+
+**Variables de entorno, colas y tareas programadas**: ninguna nueva. Sin plantillas publicadas hasta `-c1` T3: `GET /competency-templates` devuelve una lista vacía y la importación, `409 template_not_available`.
+
+**Reversión**: desplegar la imagen anterior y dejar las tablas (los `down()` borrarían los catálogos). Con la imagen anterior no se ejecutan los vetos sobre el catálogo: una etapa o una escala usada por un catálogo se podría borrar desde `acad`; revisarlo antes de volver a desplegar.
+
+**E2E**: `alum-timetable-competencias-http-real.spec.ts` (suite `alum`) copia una plantilla de prueba en `storage/app/competency-templates-test/` y la retira al terminar; si se interrumpe y queda ahí, en `local` y `testing` **sustituye** a las publicadas hasta borrar el directorio.
