@@ -402,7 +402,7 @@ Sección de navegación y bloques del panel de inicio: «Evaluaciones» va en `i
 >
 > **`1.16-e1` implementada** (2026-12-24, `interfaz-competencias-1.16.md`): bloque «Competencias» en `calif-config` y pantalla `calif-competency-catalog`, sin cambios de API. E2E K1 a K6.
 >
-> **`1.16-e2` implementada** (2026-12-24, `interfaz-competencias-1.16.md §5-§6`): pantalla `calif-competency-results`, enlace «Competencias» en el listado y la rejilla (con `competencies_available` y `evaluacion_competencias.leer`) y aviso de valoraciones pendientes al cerrar. E2E R1 a R7.
+> **`1.16-e2` implementada** (2026-12-24, `interfaz-competencias-1.16.md §5-§6`): pantalla `calif-competency-results`, enlace «Competencias» en el listado y la rejilla (con `competencies_available` y `evaluacion_competencias.leer`). El aviso de valoraciones pendientes al cerrar llegó con `1.16-c2`. E2E R1 a R7.
 
 La rejilla de calificación **no es una tabla de datos**: es una rejilla de edición, y `RN-CORE-53` mantiene una lista cerrada de ellas (precedente `RolePermissionMatrix.vue`, `OPEN-PERM-08`). Añadirla exige aprobación expresa. Las reglas y criterios de interfaz (teclado, guardado, estados vacíos, móvil, WCAG 2.2 AA, `docs/design-system.md §22`) se escriben como ampliación de este fichero **antes** de `1.16-d`, como se hizo en `REQ-PERM §20` y `REQ-FAM-UNIT §23`; no se inventan aquí. Requisitos que esa ampliación debe cumplir: `RNF-UX-006` (≤3 clics desde el panel para calificar), `RUX-RESP-004`, `INV-009`.
 

@@ -4,7 +4,7 @@
 >
 > **Clasificación del paso: crítico** (`ADR-069 §4.2`). `1.16-e2` pinta y escribe valoraciones de menores y añade una ruta con `meta.permissions`; `1.16-e1` no toca datos personales, pero añade una ruta con permisos: en la duda, crítico.
 >
-> **Dependencias**: `1.16-e1`, solo de lo que ya está en `develop` (`1.16-c1` T1 y T2). **No depende de los textos del BOE** (`-c1` T3, mezclados después, PR 1053). `1.16-e2` depende de `1.16-c2`, **sin implementar**: lo marcado **[-c2]** se diseña contra `competencias-1.16-c.md §6.3` y `§7` y se contrasta al empezar.
+> **Dependencias**: `1.16-e1`, solo de lo que ya está en `develop` (`1.16-c1` T1 y T2). **No depende de los textos del BOE** (`-c1` T3, mezclados después, PR 1053). `1.16-e2` depende de `1.16-c2` (mezclada en el PR 1078): lo marcado **[-c2]** se diseña contra `competencias-1.16-c.md §6.3` y `§7` y se contrasta al empezar.
 >
 > **Método**: lectura estática; no se ha ejecutado nada. **[DERIVADA]** = decisión de este documento, revisable.
 
