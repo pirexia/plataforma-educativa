@@ -64,9 +64,16 @@ export class RealSession {
       if (response.status() === 429 && attempt < 2) {
         const wait = Number(response.headers()['retry-after'] ?? '60')
 
-        await new Promise((resolve) =>
-          setTimeout(resolve, (Number.isFinite(wait) ? wait : 60) * 1000 + 500),
-        )
+        const pause = (Number.isFinite(wait) ? wait : 60) * 1000 + 500
+        // La espera que pide el servidor no puede contar contra el tiempo del test o del `hook`: con el tiempo por defecto (30 s)
+        // un `Retry-After` de 30 s lo caducaba. `timeout` 0 significa sin límite.
+        const info = test.info()
+
+        if (info.timeout > 0) {
+          info.setTimeout(info.timeout + pause)
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, pause))
 
         continue
       }
