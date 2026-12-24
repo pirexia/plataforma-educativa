@@ -178,6 +178,21 @@ final class EloquentPersonDirectory implements PersonDirectory
         return $births;
     }
 
+    public function localesByPersonIds(array $personIds): array
+    {
+        if ($personIds === []) {
+            return [];
+        }
+
+        $locales = [];
+
+        foreach (Person::query()->whereIn('id', array_values(array_unique($personIds)))->get(['id', 'locale']) as $person) {
+            $locales[(int) $person->id] = $person->locale;
+        }
+
+        return $locales;
+    }
+
     public function lockLiveByPublicIds(array $publicIds): array
     {
         if (DB::transactionLevel() < 1) {

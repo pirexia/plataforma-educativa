@@ -1,18 +1,20 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada salvo sus textos del BOE (T3); su despliegue no necesita más que las migraciones y la imagen; `1.16-d1` está implementada (§12); `1.16-d2` está implementada (§13); `1.16-c2` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada salvo sus textos del BOE (T3); su despliegue no necesita más que las migraciones y la imagen; `1.16-d1` está implementada (§12); `1.16-d2` está implementada (§13); `1.16-c2` y `1.17-b` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade. `1.17-a` (emisión de boletines, API) está implementada (2026-12-24) y su despliegue es §14.
 
 ## 1. Variables de entorno
 
-Ninguna nueva en `1.16`. `calif.competency_templates.path` y `.test_path` (`config/calif.php`, sin variable de entorno) fijan de dónde se leen las plantillas; `test_path` solo se mira en `local` y `testing`, para el E2E. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). En `1.16-a` el único parámetro de `apps/api/config/calif.php` es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
+Ninguna nueva en `1.16`. `calif.competency_templates.path` y `.test_path` (`config/calif.php`, sin variable de entorno) fijan de dónde se leen las plantillas; `test_path` solo se mira en `local` y `testing`, para el E2E. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). Desde `1.17-a`, `apps/api/config/calif.php` añade `report_cards` (`signed_url_ttl_minutes` 5, `stale_run_minutes` 120, `orphan_grace_hours` 24). El otro parámetro es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
 
 | Clave | Propuesta | Uso |
 |-------|-----------|-----|
 | `calif.grades.max_items` | 100 | Tope de `RN-CALIF-33` |
 | `calif.grades.max_cells` | 2.000 | Tope de la rejilla (`api.md §2`) |
-| `calif.report_cards.queue` | `calif-pdf` | Cola de generación (si el trabajo la lee de aquí en vez del literal, ver `§4` punto 4) |
-| `calif.report_cards.tries` / `backoff` | A fijar con la medición de `ADR-078 §5.4` | Reintentos ante `PdfRendererUnavailable` |
-| `calif.report_cards.url_ttl` | La caducidad corta ya usada por `App\Support\Files` | URL firmada de descarga |
+| `calif.report_cards.signed_url_ttl_minutes` | 5 (implementado) | Caducidad de la URL firmada de descarga |
+| `calif.report_cards.stale_run_minutes` | 120 (implementado) | Emisión sin progreso que se da por huérfana |
+| `calif.report_cards.orphan_grace_hours` | 24 (implementado) | Edad mínima de un PDF sin fila para borrarlo |
+
+La cola (`calif-pdf`), los intentos (5) y las esperas (30, 60, 120, 300 y 300 s) son constantes de `GenerateReportCard`, no configuración.
 
 ## 2. Servicios externos de los que depende
 
@@ -41,11 +43,11 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 | Generación de un boletín (`1.17-a`) | `calif-pdf`, en el proceso `worker` existente, **al final** de su lista de prioridad (`ADR-078 §5.3`, opción Q1) | `POST /report-card-runs`, agrupados con `Bus::batch` | Uno por boletín; carga = identificadores; fija centro e idioma; idempotente; cabe en `--timeout=120`. Pasar a un proceso dedicado solo con la medición en la mano (`OPEN-PDF-09`). Alta de la cola: ver la lista de abajo |
 | Cierre de la emisión | Retrollamada del lote | Fin del lote | Fija `completada`, `completada_con_errores` o `fallida` y los recuentos |
 | Aviso a tutores legales (`1.17-b`) | La que defina `ADR-079` | Evento `GroupEvaluationPublished` | Un aviso por destinatario y alumno |
-| Tareas programadas | — | — | **Ninguna.** No hay cierre ni publicación automáticos por fecha [DERIVADA: ningún requisito lo pide] |
+| Emisiones huérfanas y PDF sin fila (`1.17-a`, P4 y P7) | `default`, un trabajo por centro | `calif:cancel-stale-report-card-runs` (cada hora; 120 min sin progreso) y `calif:purge-orphan-report-cards` (diario; más de 24 h) | Programados en `routes/console.php`; los ejecuta el planificador (#453). No hay cierre ni publicación automáticos por fecha |
 
 **Alta de la cola `calif-pdf`, en la misma entrega (`1.17-a`) que crea el trabajo** (como las colas `notify-*` de `REQ-COM`). Comprobado el 2026-11-13 contra el código de `develop`:
 
-1. `compose.yaml`, servicio `worker` (perfiles `worker` y `full`): añadir `calif-pdf` **al final** de `--queue=…` (hoy termina en `core-exports,core-imports`) y al final de `--queues=…` de su `healthcheck` (`core:queue-health`). **Orden único de colas del `worker`** (criterio de la revisión de coherencia H3, 2026-11-13; el mismo en `ADR-078 §5.3`, `ADR-079 §4.8` y `REQ-COM/operacion.md §4`): `…, notify, notify-bulk, calif-pdf`, lo más urgente primero y los lotes después; `calif-pdf` es el **único** último puesto. Si `1.17-a` llega antes que las colas `notify` y `notify-bulk` de `REQ-COM`, `calif-pdf` va al final y la entrega de `REQ-COM` inserta las suyas **delante** de `calif-pdf`. El mismo orden se propone para `SYSADMIN.md`, la skill `colas-y-workers` y `QueueWorkerTest` (ficheros compartidos, los aplica la orquestadora).
+1. `compose.yaml`, servicio `worker` (perfiles `worker` y `full`): añadir `calif-pdf` **al final** de `--queue=…` (termina en `…,notify-bulk,calif-pdf`) y al final de `--queues=…` de su `healthcheck` (`core:queue-health`). **Orden único de colas del `worker`** (criterio de la revisión de coherencia H3, 2026-11-13; el mismo en `ADR-078 §5.3`, `ADR-079 §4.8` y `REQ-COM/operacion.md §4`): `…, notify, notify-bulk, calif-pdf`, lo más urgente primero y los lotes después; `calif-pdf` es el **único** último puesto. Si `1.17-a` llega antes que las colas `notify` y `notify-bulk` de `REQ-COM`, `calif-pdf` va al final y la entrega de `REQ-COM` inserta las suyas **delante** de `calif-pdf`. El mismo orden se propone para `SYSADMIN.md`, la skill `colas-y-workers` y `QueueWorkerTest` (ficheros compartidos, los aplica la orquestadora).
 2. `infra/quadlet/worker.container`: lo mismo en `Exec=` (`--queue=`) y en `HealthCmd=` (`core:queue-health --queues=`).
 3. `core:queue-health` no necesita código nuevo: recibe las colas por `--queues`; basta el punto 1 y el 2.
 4. `apps/api/tests/Feature/Core/QueueWorkerTest.php` ya lo vigila sin cambios si el trabajo usa la forma literal `->onQueue('calif-pdf')`: su detector busca `onQueue('…')` en `app/` y exige que la cola esté en el `worker` de `compose.yaml` y en las unidades Quadlet, y otro test exige que `--queues` del `HealthCmd`/`healthcheck` coincida **exactamente** con `--queue` del proceso. Si el trabajo fijara la cola de otra forma (propiedad `$queue`, constante o el valor de `calif.report_cards.queue`), el detector no la vería: o se usa el literal o la entrega amplía el test para cubrirla. Lo decide la implementación; omitirlo deja trabajos sin consumidor (issue #128).
@@ -53,7 +55,7 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 
 **Compatibilidad entre versiones** (`CLAUDE.md §9`): un trabajo encolado por la versión anterior se resuelve con la plantilla vigente porque su carga son identificadores. Un cambio de plantilla **no** altera boletines ya emitidos.
 
-**Emisión huérfana** [DERIVADA, lección de `RN-CURSO-85`]: si el `worker` muere, una emisión puede quedar `en_curso` y bloquear nuevas emisiones del grupo (`RN-CALIF-50`). Se especifica en `1.17-a` un comando `calif:cancel-stale-report-card-runs` que marca `fallida` la que lleve más de un umbral sin progreso; el umbral se fija con la medición.
+**Emisión huérfana** [DERIVADA, lección de `RN-CURSO-85`]: si el `worker` muere, una emisión puede quedar `en_curso` y bloquear nuevas emisiones del grupo (`RN-CALIF-50`). El comando `calif:cancel-stale-report-card-runs` marca `fallida` la que lleve más de `stale_run_minutes` sin progreso.
 
 ## 5. Métricas y alertas
 
@@ -76,7 +78,8 @@ Picos previsibles (`RNF-PERF-008`): la publicación de notas concentra lecturas 
 | No se puede cerrar el curso | Evaluaciones abiertas o sin publicar (`RN-CALIF-28`) | El `409` de `curso` trae los recuentos |
 | No se puede borrar una escala, un grupo o una asignatura | Vetos de `calif` (`RN-CALIF-14`, `-17`, `-29`) | `params.dependents` del `409` |
 | Boletines en `pendiente` indefinidamente | `worker` sin la cola `calif-pdf`, o servicio `pdf` caído | `core:queue-health`; estado del contenedor `pdf` |
-| Boletín `fallido` con `PdfRenderingFailed` | La plantilla o un dato rompe el maquetado | `failure_code`; reproducir con `FakePdfRenderer` desactivado en local |
+| Boletín `fallido` con `render_failed` o `resource_missing` | La plantilla o un dato rompe el maquetado (un logotipo rechazado **no** llega aquí: el boletín sale sin él) | `failure_code`; reproducir contra el servicio `pdf` real |
+| El boletín sale sin el logotipo del centro | El motor o la conversión de WebP rechazaron el fichero | Registro `calif.report_card.logo_rejected` del `worker` (solo el id); volver a subir el logotipo y reemitir |
 | Códigos de error con prefijo `core.` | Issue #60 | Comprobar en implementación |
 
 Límite conocido heredado (#597): con `calif` descontratado en un centro, sus vetos no se ejecutan (`funcional.md §9`).
@@ -141,3 +144,12 @@ Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las 
 ## 13. Despliegue de `1.16-d2` (rejilla de calificación e historial)
 
 Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las imágenes de `web` y de `api` (los campos de `api.md §3.4` ya van desde `1.16-d1`). **Reversión**: imagen anterior de `web`; la API no cambia. Cada consulta de la rejilla y del historial deja una fila `read` en la auditoría. **E2E**: `interfaz-1.16-d.md §9.1` (E2 a E7, E9 y E10).
+
+## 14. Despliegue de `1.17-a` (emisión de boletines, API sin pantallas)
+
+- **Migraciones** *expand*, tres tablas nuevas y vacías (`report_card_settings`, `report_card_runs`, `report_cards`): `php artisan migrate --database=pgsql_owner`, `php artisan platform:sync-registry` y, en los centros existentes, `php artisan calif:grant-permissions`.
+- **Servicio `pdf`** (paso `P`) levantado y el `worker` en la red `plataforma-pdf`, con `PDF_RENDERER_URL`.
+- **Cola `calif-pdf`** en `compose.yaml` y `infra/quadlet/worker.container` (§4). Reiniciar el `worker` tras desplegar.
+- **Tareas programadas** (§4): las ejecuta el planificador (#453, desplegable desde #1054; `SYSADMIN.md`).
+- **Reversión**: imagen anterior sin `migrate:rollback`. Los trabajos `calif-pdf` pendientes quedan sin consumidor y la emisión sin terminar: vaciar la cola `calif-pdf` o esperar (`calif:cancel-stale-report-card-runs` solo anula las de más de `stale_run_minutes` sin progreso).
+- **Antes de datos reales**: validación jurídica del aviso de documento no oficial (`OPEN-CALIF-33`) y medición del boletín real (`CA-CALIF-063`, `infra/containers/pdf/herramientas/medir.py --plantilla`).

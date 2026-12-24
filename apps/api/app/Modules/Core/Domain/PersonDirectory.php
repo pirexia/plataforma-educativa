@@ -110,4 +110,14 @@ interface PersonDirectory
      * @return array<int, PersonBirth>
      */
     public function birthDatesByIds(array $personIds): array;
+
+    /**
+     * REQ-CALIF/funcional.md §7.3 (`RN-CALIF-52`, `OPEN-CALIF-06`, ampliación aditiva, 1.17-a): el `locale` de esas
+     * personas **vivas**, por id interno, en una consulta. Las personas que no existen, están borradas o son de otro
+     * centro no aparecen; una viva sin idioma informado aparece con `null`.
+     *
+     * @param  list<int>  $personIds
+     * @return array<int, ?string>
+     */
+    public function localesByPersonIds(array $personIds): array;
 }

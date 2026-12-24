@@ -852,3 +852,183 @@ paths:
         '409': { $ref: '../components.yaml#/components/responses/Conflict' }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
         '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/report-card-settings:
+    get:
+      operationId: getReportCardSettings
+      summary: Ajustes del boletín
+      description: >
+        Permiso `configuracion_evaluacion.leer`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200':
+          description: Los ajustes
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+    patch:
+      operationId: updateReportCardSettings
+      summary: Cambia el pie del boletín
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`. RN-CALIF-54. Máximo 500 caracteres por idioma.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardSettingsPatch' }
+      responses:
+        '200':
+          description: Los ajustes resultantes
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardSettings' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/report-card-runs:
+    get:
+      operationId: listReportCardRuns
+      summary: Emisiones de boletines
+      description: >
+        Permiso `boletin.leer` (`todos`, `grupo`). REQ-CALIF-002.
+      tags: ['Calif / Boletines']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: group_evaluation, in: query, description: '`public_id` separados por comas.', schema: { type: string } }
+        - { name: status, in: query, description: 'Estados separados por comas.', schema: { type: string } }
+        - { name: sort, in: query, description: '`created_at` o `-created_at`.', schema: { type: string } }
+        - { name: academic_year, in: query, description: 'Curso académico; por defecto el activo.', schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardRunPage' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createReportCardRun
+      summary: Emite boletines
+      description: >
+        Permiso `boletin.crear` (`todos`, `grupo`). `group_evaluation` o `evaluation_period` (este solo con `todos`; emite las
+        evaluaciones cerradas del período). Solo encola (INV-012). Con `grupo`, solo en los grupos tutorizados; si no, `404`
+        (RN-CALIF-09). RN-CALIF-50.
+      tags: ['Calif / Boletines']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardRunCreate' }
+      responses:
+        '202':
+          description: Emisiones en `pendiente`
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardRunList' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { description: '`not_closed`, `run_in_progress`, `no_enrollments` o curso de solo lectura.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/report-card-runs/{publicId}:
+    get:
+      operationId: showReportCardRun
+      summary: Estado de una emisión
+      description: >
+        Permiso `boletin.leer` (`todos`, `grupo`). Para consultar el progreso.
+      tags: ['Calif / Boletines']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardRun' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/report-cards:
+    get:
+      operationId: listReportCards
+      summary: Boletines
+      description: >
+        Permiso `boletin.leer` (`todos`, `grupo`, `unidad_familiar`). Con `unidad_familiar`, solo `generado` de evaluaciones publicadas y emitidos después de su último cierre.
+      tags: ['Calif / Boletines']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: group_evaluation, in: query, description: '`public_id` separados por comas.', schema: { type: string } }
+        - { name: student, in: query, description: '`public_id` de la ficha del alumno.', schema: { type: string } }
+        - { name: status, in: query, description: 'Estados separados por comas.', schema: { type: string } }
+        - { name: locale, in: query, description: 'Idiomas separados por comas.', schema: { type: string } }
+        - { name: sort, in: query, description: '`created_at`, `generated_at` o con `-`.', schema: { type: string } }
+        - { name: academic_year, in: query, description: 'Curso académico; por defecto el activo.', schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardPage' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/report-cards/{publicId}:
+    get:
+      operationId: showReportCard
+      summary: Metadatos de un boletín
+      description: >
+        Permiso `boletin.leer`. Nunca devuelve la clave del objeto.
+      tags: ['Calif / Boletines']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCard' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  /api/v1/report-cards/{publicId}/download:
+    get:
+      operationId: downloadReportCard
+      summary: URL firmada del PDF
+      description: >
+        Permiso `boletin.leer`. URL de caducidad corta; deja una fila de auditoría de lectura. RN-CALIF-57.
+      tags: ['Calif / Boletines']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifReportCardDownload' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { description: '`report_card_not_ready`.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }

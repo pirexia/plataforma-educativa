@@ -1,6 +1,6 @@
 # REQ-CALIF · Revisión de vigencia de `1.17-a` (emisión de boletines)
 
-> **APROBADO** · 2026-12-23 (el usuario). `OPEN-CALIF-32`: A (dos consultas de solo lectura). `OPEN-CALIF-34`: A (el boletín anterior a una corrección se oculta hasta reemitir). `OPEN-CALIF-33`: A (borrador aprobado **para desarrollar**; validación jurídica antes de datos reales). `OPEN-CALIF-35`: el aviso va en todos los boletines. `OPEN-PDF-10`: conservar todos. Estas decisiones prevalecen sobre §7. Se implementa tras mezclar `1.16-b` y el paso `P`.
+> **APROBADO** · 2026-12-23 (el usuario). `OPEN-CALIF-32`: A (dos consultas de solo lectura). `OPEN-CALIF-34`: A (el boletín anterior a una corrección se oculta hasta reemitir). `OPEN-CALIF-33`: A (borrador aprobado **para desarrollar**; validación jurídica antes de datos reales). `OPEN-CALIF-35`: el aviso va en todos los boletines. `OPEN-PDF-10`: conservar todos. Estas decisiones prevalecen sobre §7. Se implementa tras mezclar `1.16-b` y el paso `P`. **Implementada** el 2026-12-24: el §1 es la foto previa a la implementación (requisitos ya cumplidos).
 > Contrasta lo aprobado el 2026-11-14 (`funcional.md §4.7`, `§5.6`, `§7`, `§11.4`; `datos.md §1.8`-``funcional.md §1.1`0`; `api.md §4`; `operacion.md §4`) con el código de hoy. **No reabre** `OPEN-CALIF-01` a `-09`, `-12`, `-20` a `-24`, `-26` ni lo aprobado de `1.16-b` (`§14`). Donde precisa esos textos, prevalece este fichero.
 > Es lectura estática: no se ha ejecutado nada. `1.17-b` queda fuera.
 
