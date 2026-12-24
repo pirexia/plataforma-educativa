@@ -20,7 +20,7 @@
 
 ## Evaluaciones de calificación
 
-Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). No entra en la rejilla de notas para escribir; el historial de cada alumno se consulta así.
+Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). En la rejilla de una evaluación (pulsa su nombre) consultas las notas sin poder cambiarlas. El historial de cada alumno se abre desde su ficha, en **Historial académico**.
 
 ### Historial académico de un alumno
 
