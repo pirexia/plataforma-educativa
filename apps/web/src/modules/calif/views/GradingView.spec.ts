@@ -473,4 +473,203 @@ describe('rejilla de calificación (interfaz-1.16-d.md §6)', () => {
 
     expect(vi.mocked(api.putGrades).mock.calls.map((call) => call[2].length)).toEqual([100, 1])
   }, 20_000)
+
+  const conflict = (code: string) =>
+    new ApiError('409', 409, { errors: { conflict: [{ code, message: 'Conflicto' }] } })
+
+  function deferred<T>() {
+    let resolve!: (value: T) => void
+    let reject!: (reason: unknown) => void
+    const promise = new Promise<T>((ok, ko) => {
+      resolve = ok
+      reject = ko
+    })
+
+    return { promise, resolve, reject }
+  }
+
+  it.each(['respuesta', '422'])(
+    'CA-CALIF-092 (#1056): la %s de un guardado en vuelo no toca la rejilla de otra asignatura',
+    async (outcome) => {
+      const pending = deferred<never>()
+      vi.mocked(api.getGroupEvaluation).mockResolvedValue(detail([subject('A'), subject('B')]))
+      vi.mocked(api.putGrades).mockReturnValue(pending.promise)
+      const { router } = await open()
+      const select = () => document.getElementById('calif-subject') as HTMLSelectElement
+
+      await type(input(1), '9')
+      await click(saveButton())
+      expect(select().disabled).toBe(true)
+
+      // El historial del navegador cambia la asignatura aunque el selector esté deshabilitado.
+      void router.push({ query: { subject: 'B' } })
+      await flushPromises()
+      await click(confirmButton())
+
+      if (outcome === '422') pending.reject(invalid({ 'grades.0.value': 'Fuera de rango' }))
+      else pending.resolve(saved([{ enrollment: 'M1', value: '9', comment: null }]))
+      await flushPromises()
+
+      expect(input(1).value).toBe('')
+      expect(input(1).getAttribute('aria-invalid')).toBeNull()
+      expect(text()).not.toContain('Guardadas: 1.')
+      expect(text()).not.toContain('Fuera de rango')
+      expect(select().disabled).toBe(false)
+    },
+  )
+
+  it('CA-CALIF-092 (#1057): cancelar el cierre, o que falle, conserva lo no guardado', async () => {
+    vi.mocked(api.closeGroupEvaluation)
+      .mockReset()
+      .mockRejectedValueOnce(new ApiError('500', 500, {}))
+      .mockResolvedValue(evaluation({ status: 'cerrada' }) as never)
+    session.__setPermissions([...TEACHER, 'evaluacion.aprobar'])
+    await open()
+    await type(input(1), '7')
+
+    const close = () => buttons('Cerrar').find((b) => b.textContent?.trim() === 'Cerrar')!
+    const cancel = () => click(buttons('Cancelar')[0])
+
+    await click(close())
+    await click(confirmButton()) // Descartar cambios
+    await cancel()
+    expect(input(1).value).toBe('7')
+
+    await click(close())
+    await click(confirmButton())
+    await click(confirmButton()) // Cerrar: falla
+    expect(input(1).value).toBe('7')
+
+    await click(close())
+    await click(confirmButton())
+    await click(confirmButton())
+    expect(document.querySelector('[data-column="value"] input')).toBeNull()
+    expect(text()).not.toContain('No guardado')
+    expect(
+      document.querySelector('[data-row="M1"] [data-column="value"]')?.textContent,
+    ).not.toContain('7')
+  })
+
+  it('CA-CALIF-093 (#1057): tras el 409, cancelar el diálogo de reapertura conserva lo no guardado', async () => {
+    vi.mocked(api.putGrades).mockRejectedValue(conflict('calif.conflict.evaluation_closed'))
+    session.__setPermissions([...TEACHER, 'evaluacion.aprobar'])
+    await open()
+    await type(input(1), '7')
+    await click(saveButton())
+    await click(buttons('Reabrir')[0])
+    await click(confirmButton()) // Descartar cambios
+    await click(buttons('Cancelar')[0])
+
+    expect(document.querySelector('[data-row="M1"] [data-column="value"]')?.textContent).toContain(
+      '7',
+    )
+    expect(text()).toContain('No guardado')
+  })
+
+  const note = (n: number, component: string) =>
+    document.querySelector<HTMLInputElement>(
+      `input[data-grid-row="M${n}"][data-grid-column="${component}"]`,
+    )!
+
+  async function openComponents(value: string | null = null): Promise<void> {
+    const view = structuredClone(COMPONENTS) as unknown as {
+      rows: { grades: { value: string | null }[] }[]
+    }
+
+    view.rows[0]!.grades[0]!.value = value
+    vi.mocked(api.getComponents).mockResolvedValue(view as never)
+    await open()
+    await click(buttons('Elementos ponderados')[0])
+  }
+
+  const notesResponse = {
+    rows: [
+      {
+        ...COMPONENTS.rows[0],
+        grades: [
+          { component: 'C1', value: '8.0' },
+          { component: 'C2', value: null },
+        ],
+      },
+    ],
+  } as never
+
+  it('CA-CALIF-095 (#1058): lo tecleado mientras se guardan las notas no se borra', async () => {
+    const pending = deferred<never>()
+    vi.mocked(api.putComponentGrades).mockReturnValue(pending.promise)
+    await openComponents()
+    await type(note(1, 'C1'), '8')
+    await click(buttons('Guardar notas')[0])
+    await type(note(1, 'C1'), '7')
+    await type(note(1, 'C2'), '6')
+    pending.resolve(notesResponse)
+    await flushPromises()
+
+    expect(note(1, 'C1').value).toBe('7')
+    expect(note(1, 'C2').value).toBe('6')
+    expect(buttons('Guardar notas')[0]!.disabled).toBe(false)
+  })
+
+  it('CA-CALIF-093 (#1058): tras el 409 las notas de elemento sin guardar siguen visibles', async () => {
+    vi.mocked(api.putComponentGrades).mockRejectedValue(
+      conflict('calif.conflict.evaluation_closed'),
+    )
+    await openComponents()
+    await type(note(1, 'C1'), '8,5')
+    await click(buttons('Guardar notas')[0])
+
+    const cellText = document.querySelector('[data-row="M1"] [data-column="C1"]')?.textContent
+
+    expect(note(1, 'C1')).toBeNull()
+    expect(cellText).toContain('8,5')
+    expect(cellText).toContain('No guardado')
+  })
+
+  it('CA-CALIF-094 (#1058): vaciar una nota de elemento pide confirmar con el recuento', async () => {
+    vi.mocked(api.putComponentGrades).mockResolvedValue(notesResponse)
+    await openComponents('8.0')
+    await type(note(1, 'C1'), '')
+    await click(buttons('Guardar notas')[0])
+
+    expect(text()).toContain('Se borrarán 1 notas.')
+    await click(buttons('Cancelar')[0])
+    expect(api.putComponentGrades).not.toHaveBeenCalled()
+    expect(note(1, 'C1').value).toBe('')
+
+    await click(buttons('Guardar notas')[0])
+    await click(confirmButton())
+    expect(api.putComponentGrades).toHaveBeenCalledWith('E1', 'A', [
+      { component: 'C1', enrollment: 'M1', value: null },
+    ])
+  })
+
+  it('CA-CALIF-098 (#1059): Esc restaura el valor guardado en el selector cualitativo', async () => {
+    const scale = {
+      ...SCALE,
+      scale_type: 'cualitativa',
+      values: [
+        { public_id: 'V1', label: 'Bien' },
+        { public_id: 'V2', label: 'Notable' },
+      ],
+    }
+    vi.mocked(api.getGroupEvaluation).mockResolvedValue(
+      detail([subject('A', { grading_scale: scale })]),
+    )
+    vi.mocked(api.getGradeGrid).mockResolvedValue({
+      subjects: [{ public_id: 'A', name: 'Asignatura A', grading_scale: scale }],
+      enrollments: [row(1, { public_id: 'G1', scale_value: 'V1' })],
+    } as never)
+    await open()
+
+    const select = document.getElementById('calif-g-M1-value') as HTMLSelectElement
+
+    select.value = 'V2'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(saveButton().disabled).toBe(false)
+
+    await press(select, 'Escape')
+    expect(select.value).toBe('V1')
+    expect(saveButton().disabled).toBe(true)
+  })
 })

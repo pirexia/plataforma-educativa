@@ -254,6 +254,10 @@ const isEmptyWrite = (write: GradeWrite): boolean =>
 
 async function save(): Promise<void> {
   const id = subjectId.value
+  const group = evaluationId.value
+  // Si la rejilla se recarga (otra asignatura o evaluación), la respuesta ya no es de las filas en pantalla (#1056).
+  const gridAtStart = gridSequence
+  const stale = (): boolean => gridAtStart !== gridSequence
   const sent = dirtyRows.value.map(writeOf)
 
   if (!id || sent.length === 0 || saving.value) return
@@ -270,7 +274,7 @@ async function save(): Promise<void> {
       destructive: true,
     })
 
-    if (!confirmed) return
+    if (!confirmed || stale()) return
   }
 
   saving.value = true
@@ -284,7 +288,10 @@ async function save(): Promise<void> {
     const batch = sent.slice(start, start + MAX_BATCH)
 
     try {
-      const result = await putGrades(evaluationId.value, id, batch)
+      const result = await putGrades(group, id, batch)
+
+      // Lo que quedaba por enviar se descartó al cambiar de rejilla.
+      if (stale()) break
 
       for (const item of result.grades) {
         const row = rowById.value.get(item.enrollment)
@@ -302,6 +309,8 @@ async function save(): Promise<void> {
 
       saved += batch.length
     } catch (err) {
+      if (stale()) break
+
       await handleSaveError(err, batch)
 
       if (saved > 0) {
@@ -314,7 +323,7 @@ async function save(): Promise<void> {
     }
   }
 
-  message.value = t('calif.grading.saved', { count: saved })
+  if (!stale()) message.value = t('calif.grading.saved', { count: saved })
   saving.value = false
 }
 
@@ -383,7 +392,11 @@ function focusControl(id: string): void {
 function restore(enrollment: string): void {
   const row = rowById.value.get(enrollment)
 
-  if (row) edit(row, { value: fromCell(cellOf(row)).value })
+  if (!row) return
+
+  const { value, scaleValue } = fromCell(cellOf(row))
+
+  edit(row, { value, scaleValue })
 }
 
 // --- Propuesta (§6.5) --------------------------------------------------------
@@ -455,13 +468,30 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
 
 // --- Acciones de la evaluación (§5) -------------------------------------------
 
-/** Antes de cerrar o reabrir se descarta lo pendiente, tras confirmarlo. */
-async function withoutPending(action: () => void | Promise<void>): Promise<void> {
-  if (!(await confirmDiscard())) return
-
+/**
+ * Cerrar y reabrir avisan de lo pendiente, pero solo se descarta si la acción sale bien: cancelar o fallar lo conserva
+ * (#1057).
+ */
+function discardPending(): void {
   resetDrafts()
   components.value?.discard()
-  await action()
+}
+
+async function closeEvaluation(): Promise<void> {
+  if (!(await confirmDiscard())) return
+
+  if (await actions.close(evaluation.value!)) discardPending()
+}
+
+async function openReopen(): Promise<void> {
+  if (!(await confirmDiscard())) return
+
+  actions.start()
+  reopenOpen.value = true
+}
+
+async function reopen(why: string): Promise<void> {
+  if (evaluation.value && (await actions.reopen(evaluation.value, why))) discardPending()
 }
 
 const canApprove = computed(
@@ -518,7 +548,7 @@ const touch = '[@media(any-pointer:coarse)]:min-h-11'
             size="sm"
             :class="touch"
             :disabled="actions.busy.value"
-            @click="withoutPending(() => actions.close(evaluation!))"
+            @click="closeEvaluation"
           >
             {{ t('calif.evaluations.action.close') }}
           </Button>
@@ -529,12 +559,7 @@ const touch = '[@media(any-pointer:coarse)]:min-h-11'
             size="sm"
             :class="touch"
             :disabled="actions.busy.value"
-            @click="
-              withoutPending(() => {
-                actions.start()
-                reopenOpen = true
-              })
-            "
+            @click="openReopen"
           >
             {{ t('calif.evaluations.action.reopen') }}
           </Button>
@@ -574,6 +599,7 @@ const touch = '[@media(any-pointer:coarse)]:min-h-11'
               id="calif-subject"
               :value="subjectId"
               :class="selectClass"
+              :disabled="saving"
               @change="selectSubject"
             >
               <option v-for="item in readable" :key="item.public_id" :value="item.public_id">
@@ -898,11 +924,7 @@ const touch = '[@media(any-pointer:coarse)]:min-h-11'
       :comment="commentRow ? draftOf(commentRow).comment : ''"
       @accept="(comment) => commentRow && edit(commentRow, { comment })"
     />
-    <ReopenDialog
-      v-model:open="reopenOpen"
-      :evaluation="evaluation"
-      @confirm="(why) => evaluation && actions.reopen(evaluation, why)"
-    />
+    <ReopenDialog v-model:open="reopenOpen" :evaluation="evaluation" @confirm="reopen" />
     <TransitionsPanel v-model:open="logOpen" :evaluation="evaluation" />
     <ConfirmDialog
       :open="actions.confirmation.open.value"

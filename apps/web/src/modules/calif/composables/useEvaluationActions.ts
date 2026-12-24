@@ -44,14 +44,18 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
     evaluation: GroupEvaluation,
     action: () => Promise<GroupEvaluation>,
     success: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     busy.value = true
 
     try {
       onUpdated(await action())
       message.value = t(success)
+
+      return true
     } catch (err) {
       await fail(err, evaluation)
+
+      return false
     } finally {
       busy.value = false
     }
@@ -62,7 +66,8 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
     error.value = ''
   }
 
-  async function close(evaluation: GroupEvaluation): Promise<void> {
+  /** `true` solo si la evaluación ha quedado cerrada por esta acción. */
+  async function close(evaluation: GroupEvaluation): Promise<boolean> {
     start()
 
     const confirmed = await confirmation.ask({
@@ -71,7 +76,7 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
       confirmLabel: t('calif.evaluations.close.confirm', describe(evaluation)),
     })
 
-    if (!confirmed) return
+    if (!confirmed) return false
 
     busy.value = true
 
@@ -80,6 +85,8 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
     try {
       onUpdated(await closeGroupEvaluation(evaluation.public_id))
       message.value = t('calif.evaluations.flash.closed')
+
+      return true
     } catch (err) {
       if (conflictCode(err) === 'calif.conflict.missing_grades') {
         missing = missingGrades(err) ?? 0
@@ -90,7 +97,7 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
       busy.value = false
     }
 
-    if (missing === null) return
+    if (missing === null) return false
 
     const anyway = await confirmation.ask({
       title: t('calif.evaluations.missing.title', describe(evaluation)),
@@ -99,9 +106,9 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
       destructive: true,
     })
 
-    if (!anyway) return
+    if (!anyway) return false
 
-    await run(
+    return run(
       evaluation,
       () => closeGroupEvaluation(evaluation.public_id, true),
       'calif.evaluations.flash.closed',
@@ -127,9 +134,10 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
   }
 
   /** El motivo lo pide el diálogo de reapertura; `false` = dejarlo abierto con el error. */
-  async function reopen(evaluation: GroupEvaluation, reason: string): Promise<void> {
+  async function reopen(evaluation: GroupEvaluation, reason: string): Promise<boolean> {
     start()
-    await run(
+
+    return run(
       evaluation,
       () => reopenGroupEvaluation(evaluation.public_id, reason),
       'calif.evaluations.flash.reopened',

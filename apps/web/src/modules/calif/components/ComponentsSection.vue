@@ -234,6 +234,18 @@ async function saveNotes(): Promise<void> {
     enrollment: row.enrollment,
     value: canonical(draftOf(row.enrollment, component.public_id)),
   }))
+  const deletions = sent.filter((note) => !note.value).length
+
+  if (deletions > 0) {
+    const confirmed = await props.confirm({
+      title: t('calif.grading.components.deleteTitle'),
+      description: t('calif.grading.components.deleteDescription', { count: deletions }),
+      confirmLabel: t('calif.grading.delete.confirm'),
+      destructive: true,
+    })
+
+    if (!confirmed) return
+  }
 
   busy.value = true
   error.value = ''
@@ -250,8 +262,23 @@ async function saveNotes(): Promise<void> {
         const row = rowOf(saved.enrollment)
 
         for (const grade of saved.grades) {
+          const cell = key(saved.enrollment, grade.component)
+          const draft = notes.value[cell]
+          const written = batch.find(
+            (note) => note.enrollment === saved.enrollment && note.component === grade.component,
+          )
+
+          // Lo tecleado mientras el envío estaba en vuelo se conserva (#1058).
+          if (
+            draft !== undefined &&
+            (written
+              ? canonical(draft) === written.value
+              : sameValue(draft, savedValue(row, grade.component)))
+          ) {
+            delete notes.value[cell]
+          }
+
           row.grades = [...row.grades.filter((entry) => entry.component !== grade.component), grade]
-          delete notes.value[key(saved.enrollment, grade.component)]
         }
 
         row.calculated_value = saved.calculated_value
@@ -282,6 +309,11 @@ async function saveNotes(): Promise<void> {
 
   busy.value = false
 }
+
+const isDirtyNote = (enrollment: string, component: string): boolean =>
+  dirtyNotes.value.some(
+    (note) => note.row.enrollment === enrollment && note.component.public_id === component,
+  )
 
 function restore(row: string, column: string): void {
   delete notes.value[key(row, column)]
@@ -446,7 +478,16 @@ const inputClass = 'w-24 [@media(any-pointer:coarse)]:min-h-11'
           >
             <template #cell="{ row, column }">
               <span v-if="!editable || definitionDirty || !rowOf(row.id).enrollment_active">
-                {{ localized(savedValue(rowOf(row.id), column.id), locale) || '—' }}
+                <!-- Lo no guardado sigue visible y marcado, para poder copiarlo (§6.4). -->
+                <template v-if="isDirtyNote(row.id, column.id)">
+                  {{ draftOf(row.id, column.id) || '—' }}
+                  <span class="text-muted-foreground block text-xs">
+                    {{ t(`calif.grading.state.${editable ? 'unsaved' : 'notSaved'}`) }}
+                  </span>
+                </template>
+                <template v-else>
+                  {{ localized(savedValue(rowOf(row.id), column.id), locale) || '—' }}
+                </template>
                 <span v-if="!rowOf(row.id).enrollment_active" class="text-muted-foreground block">
                   {{ t('calif.grading.inactive') }}
                 </span>

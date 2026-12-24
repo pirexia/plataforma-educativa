@@ -289,7 +289,9 @@
         "valueFor": "{column} for {student}",
         "saveFirst": "Save the components before changing their marks.",
         "saveNotes": "Save marks",
-        "notesSaved": "Marks saved."
+        "notesSaved": "Marks saved.",
+        "deleteTitle": "Delete marks",
+        "deleteDescription": "{count} marks will be deleted."
       }
     },
     "record": {

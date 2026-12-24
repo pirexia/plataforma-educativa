@@ -289,7 +289,9 @@
         "valueFor": "{column} pour {student}",
         "saveFirst": "Enregistrez les éléments avant de modifier leurs notes.",
         "saveNotes": "Enregistrer les notes",
-        "notesSaved": "Notes enregistrées."
+        "notesSaved": "Notes enregistrées.",
+        "deleteTitle": "Supprimer des notes",
+        "deleteDescription": "{count} notes seront supprimées."
       }
     },
     "record": {

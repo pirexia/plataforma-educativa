@@ -289,7 +289,9 @@
         "valueFor": "{column} von {student}",
         "saveFirst": "Speichern Sie die Bestandteile, bevor Sie deren Noten ändern.",
         "saveNotes": "Noten speichern",
-        "notesSaved": "Noten gespeichert."
+        "notesSaved": "Noten gespeichert.",
+        "deleteTitle": "Noten löschen",
+        "deleteDescription": "{count} Noten werden gelöscht."
       }
     },
     "record": {
