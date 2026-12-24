@@ -7,6 +7,8 @@
 #              ni hace smoke test (no hay URL desplegada).
 #   --url      URL a comprobar en el smoke test. Por defecto, la que imprime `wrangler deploy`.
 #   DEPLOY_SMOKE_ATTEMPTS / DEPLOY_SMOKE_DELAY  Reintentos (10) y segundos entre ellos (6) de la primera petición del smoke test.
+#   DEPLOY_REDIRECT_URLS  URL que deben responder 301 hacia https://adagiox.com (separadas por espacios).
+#                         Por defecto, www y los dominios secundarios; vacía, no se comprueban.
 # Entorno: CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID (obligatorios, también en --dry-run).
 #
 # Puerta de publicación (#582): `npm run check:publish` falla mientras haya marcadores del titular,
@@ -118,6 +120,24 @@ if ! printf '%s\n' "$JS_HEADERS" | grep -Eiq '^x-content-type-options: *nosniff[
 fi
 if [ "$JS_OK" != true ]; then
   echo "deploy: el despliegue ya está publicado pero el script del carrusel no se sirve bien; revertir ya: npx wrangler rollback (README, «Desplegar y revertir»)" >&2
+  exit 1
+fi
+
+# Smoke test de las redirecciones de dominio (#583). Son reglas de zona de Cloudflare, no salen de este
+# despliegue: si fallan, `wrangler rollback` no las arregla.
+REDIRECTS="${DEPLOY_REDIRECT_URLS-https://www.adagiox.com https://adagiox.es https://www.adagiox.es https://adagiox.eu https://www.adagiox.eu https://adagiox.org https://www.adagiox.org}"
+REDIRECT_OK=true
+for from in $REDIRECTS; do
+  got="$(curl --silent --show-error --max-time 30 --retry 2 --output /dev/null --write-out '%{http_code} %{redirect_url}' "$from/" || true)"
+  case "$got" in
+    "301 https://adagiox.com/"*) ;;
+    *)
+      echo "deploy: smoke test FALLA, $from/ no redirige con 301 a https://adagiox.com (respuesta: ${got:-ninguna})" >&2
+      REDIRECT_OK=false ;;
+  esac
+done
+if [ "$REDIRECT_OK" != true ]; then
+  echo "deploy: el despliegue está publicado; revisar las reglas de redirección de la zona en Cloudflare (README, «Desplegar y revertir»)" >&2
   exit 1
 fi
 echo "deploy: correcto"
