@@ -379,6 +379,7 @@
         "fuera_de_vigencia": "fuera de las fechas",
         "retirada": "retirada",
         "persona_excluida": "persona excluida",
+        "sin_tutor": "sin ningún tutor vinculado",
         "no_vigente": "no vigente"
       },
       "table": {

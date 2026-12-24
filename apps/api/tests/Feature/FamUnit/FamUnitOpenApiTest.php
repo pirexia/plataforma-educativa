@@ -321,7 +321,7 @@ test('REQ-FAM-UNIT-005 api.md §8.1 a §8.3: los esquemas de 1.14b-a describen e
         ->and($schemas['PickupAuthorizationKind']['enum'])->toBe(['permanente', 'puntual'])
         ->and($schemas['PickupChannel']['enum'])->toBe(['presencial', 'telefono'])
         ->and($schemas['PickupBasisKind']['enum'])->toBe(['tutor', 'tercero', 'puntual'])
-        ->and($schemas['PickupIneffectiveReason']['enum'])->toBe(['retirada', 'fuera_de_vigencia', 'sin_foto', 'persona_excluida', 'no_vigente'])
+        ->and($schemas['PickupIneffectiveReason']['enum'])->toBe(['retirada', 'fuera_de_vigencia', 'sin_foto', 'persona_excluida', 'sin_tutor', 'no_vigente'])
         ->and($components['parameters']['PickupAuthorizationSortParam']['schema']['enum'])->toBe(['valid_from', '-valid_from', 'created_at', '-created_at']);
 
     foreach (['PickupRelationship', 'PickupAuthorizationKind', 'PickupChannel', 'PickupBasisKind', 'PickupIneffectiveReason'] as $enum) {
