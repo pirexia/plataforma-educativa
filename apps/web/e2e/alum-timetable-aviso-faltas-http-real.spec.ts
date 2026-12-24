@@ -18,7 +18,9 @@ import { mailLogMark, waitForMails } from './fixtures/mailLog'
  * tutor legal recibe el aviso en la aplicación y por correo. HTTP real con cookie de sesión y CSRF, sin navegador (la campana la
  * cubre `core-notifications-ui-real`), con el `worker` real (colas `notify`, mailer `log`).
  *
- * **Orden**: la `z` lo deja el último de `alum-http`, porque vincula un alumno más al tutor compartido; el vínculo se borra al acabar.
+ * **Orden**: en `alum-http`, después de `alum-enrollments-real` (que da de alta al tutor compartido) y lejos del final: sus dos
+ * inicios de sesión al final del grupo agotaban el límite (10 por minuto y centro) y los primeros specs de navegador caducaban. Vincula
+ * un alumno más al tutor y borra el vínculo al acabar.
  */
 test.describe('REQ-ACAD-003: aviso a la familia por faltas injustificadas', () => {
   test.skip(
