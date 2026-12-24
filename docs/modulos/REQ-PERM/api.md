@@ -375,7 +375,7 @@ Dos endpoints, **un solo controlador y un solo cálculo**. La diferencia está e
 | `inerte_permiso_retirado` | El permiso ya no lo declara ningún módulo (`retired_at`) |
 | `inerte_modulo` | El módulo del permiso no es utilizable por este tenant (`RMOD-009`) |
 | `inerte_datos_especiales` | Concesión de categoría especial desde un rol sin `special_data_access` (`RPERM-012`) |
-| `inerte_sin_resolutor` | Ámbito distinto de `todos` sin resolutor registrado |
+| `inerte_sin_resolutor` | Ámbito distinto de `todos` que el permiso no declara en `applicable_scopes` (#911) o sin resolutor registrado |
 
 Es un enumerado de respuesta y por tanto **extensible** (`ADR-038 §7.3`): el cliente está obligado a tener rama por defecto.
 

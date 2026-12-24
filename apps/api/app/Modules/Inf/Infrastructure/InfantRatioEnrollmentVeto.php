@@ -9,6 +9,7 @@ use App\Modules\Alum\Domain\EnrollmentVetoContext;
 use App\Modules\Alum\Domain\EnrollmentVetoFailure;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\Inf\Application\InfantRatioCapacity;
+use LogicException;
 
 /**
  * REQ-INF/funcional.md §5.1 (`RN-INF-05`, `-06`), §7.5, §13.1.2 (1.18-a1, `REQ-INF-001`, `OPEN-INF-06` A): veto de ratio en
@@ -53,9 +54,9 @@ final class InfantRatioEnrollmentVeto implements EnrollmentVeto
         $year = app(AcademicYearDirectory::class)->findById($context->academicYearId);
         $group = app(GroupDirectory::class)->findById($groupId);
 
-        // El llamador ya comprobó y bloqueó curso y grupo: aquí no pueden faltar.
+        // El llamador ya comprobó y bloqueó curso y grupo: si faltan, se falla en cerrado (no se admite el alta sin control).
         if ($year === null || $group === null) {
-            return null;
+            throw new LogicException("Ratio de infantil: curso {$context->academicYearId} o grupo {$groupId} no encontrado.");
         }
 
         $ratio->lockGroup($groupId);

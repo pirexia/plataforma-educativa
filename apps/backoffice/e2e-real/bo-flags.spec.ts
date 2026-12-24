@@ -47,6 +47,12 @@ test('CA-BOUI-040, CA-BOUI-041 y CA-BOUI-042 (REQ-BO-005): reglas completas, int
   const slug = uniqueSlug()
 
   await signIn(page, creator)
+
+  // #1029: cada regla solo admite la columna de su eje.
+  const misaligned = await api(page, 'POST', `/feature-flags/${FLAG}/rules/preview`, {
+    rules: [{ scope_type: 'global', tenant_public_id: '01J00000000000000000000000' }],
+  })
+  expect(misaligned.status).toBe(422)
   const id = await createActiveTenant(page, creator, { name: `Centro Ficticio ${slug}`, slug })
 
   // Sesión nueva, sin reautenticación reciente.

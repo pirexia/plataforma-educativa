@@ -599,3 +599,256 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/competency-templates:
+    get:
+      operationId: listCompetencyTemplates
+      summary: Plantillas de competencias publicadas
+      description: >
+        Permiso `configuracion_evaluacion.leer`. La última versión de cada etapa, con norma y avisos (`RN-CALIF-87`). Sin plantillas publicadas, lista vacía.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: stage, in: query, description: 'Códigos de etapa, separados por comas.', schema: { type: string } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifCompetencyTemplate' } } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/competency-catalogs:
+    get:
+      operationId: listCompetencyCatalogs
+      summary: Lista los catálogos de competencias
+      description: >
+        Permiso `configuracion_evaluacion.leer`. Sin curso activo, `404 curso.no_active_year`; curso cerrado sin `curso_historico.leer`, `404`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: academic_year, in: query, description: '`public_id` del curso académico; omitido, el activo.', schema: { type: string } }
+        - { name: education_level, in: query, description: '`public_id` de etapas, separados por comas.', schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, '-created_at'] } }
+        - { $ref: '../components.yaml#/components/parameters/PageParam' }
+        - { $ref: '../components.yaml#/components/parameters/PerPageParam' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { type: object, required: [data, meta], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCatalog' } }, meta: { $ref: '../components.yaml#/components/schemas/PageMeta' } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    post:
+      operationId: createCompetencyCatalog
+      summary: Crea el catálogo de una etapa
+      description: >
+        Permiso `configuracion_evaluacion.crear`. Uno vivo por etapa (`422 calif.validation.catalog_exists`); la escala, cualitativa y del curso (`422 calif.validation.scale_not_qualitative`).
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCatalogCreate' }
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCatalogDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/competency-catalogs/{publicId}:
+    get:
+      operationId: getCompetencyCatalog
+      summary: Detalle del catálogo con competencias y descriptores
+      description: >
+        Permiso `configuracion_evaluacion.leer`.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCatalogDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+    patch:
+      operationId: updateCompetencyCatalog
+      summary: Cambia o quita la escala del catálogo
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`. Solo `grading_scale`; `null` la quita.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCatalogPatch' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCatalogDetail' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+    delete:
+      operationId: deleteCompetencyCatalog
+      summary: Borra el catálogo con sus competencias y descriptores
+      description: >
+        Permiso `configuracion_evaluacion.eliminar`. Borrado lógico (`RN-CALIF-73`).
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '204': { description: Borrado }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/competency-catalogs/{publicId}/template-import:
+    post:
+      operationId: importCompetencyTemplate
+      summary: Importa la plantilla de la etapa
+      description: >
+        Permiso `configuracion_evaluacion.crear`. Solo añade (`RN-CALIF-81` a `-86`): repetirlo no escribe. `409 calif.conflict.template_not_available` o `template_locale_missing`; `422 calif.validation.too_many_items` si pasara de 30 competencias o descriptores.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyImport' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/competency-catalogs/{publicId}/competencies:
+    post:
+      operationId: createCompetency
+      summary: Añade una competencia
+      description: >
+        Permiso `configuracion_evaluacion.crear`. `422 calif.validation.code_taken` o `too_many_items` (30).
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyCreate' }
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetency' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/competencies/{publicId}:
+    patch:
+      operationId: updateCompetency
+      summary: Edita código, nombre o posición
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`. El origen de plantilla es inmutable.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyPatch' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetency' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+    delete:
+      operationId: deleteCompetency
+      summary: Borra la competencia y sus descriptores
+      description: >
+        Permiso `configuracion_evaluacion.eliminar`. Borrado lógico.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '204': { description: Borrado }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
+  /api/v1/competencies/{publicId}/descriptors:
+    put:
+      operationId: putCompetencyDescriptors
+      summary: Sincroniza los descriptores
+      description: >
+        Permiso `configuracion_evaluacion.actualizar`. Conjunto completo por `public_id`; la posición es el orden enviado y lo omitido se borra. Máximo 30.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyDescriptorsPut' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetency' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }

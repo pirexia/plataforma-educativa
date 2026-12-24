@@ -5,8 +5,11 @@ namespace App\Modules\Backoffice\Http\Controllers;
 use App\Models\ModuleSubscription;
 use App\Modules\Backoffice\Application\PlatformReauthenticationCheck;
 use App\Modules\Backoffice\Application\TenantLifecycleService;
+use App\Modules\Backoffice\Domain\AdminActionLogAction;
+use App\Modules\Backoffice\Domain\Models\AdminActionLog;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Domain\Models\TenantLifecycleEvent;
+use App\Modules\Backoffice\Http\Requests\IndexTenantsRequest;
 use App\Modules\Backoffice\Http\Requests\StoreTenantCloneRequest;
 use App\Modules\Backoffice\Http\Requests\StoreTenantRequest;
 use App\Modules\Backoffice\Http\Requests\StoreTenantSlugRequest;
@@ -44,7 +47,7 @@ class TenantsController extends Controller
         private readonly TenantContext $tenantContext,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexTenantsRequest $request): JsonResponse
     {
         // withTrashed(): el inventario del backoffice ve el centro
         // entero, incluidos los `eliminado` (borrado lógico, RN-BO-18) —
@@ -61,14 +64,24 @@ class TenantsController extends Controller
             $query->where(fn ($w) => $w->where('name', 'ilike', $q)->orWhere('slug', 'ilike', $q));
         }
 
-        if ($request->boolean('grace_expired', false) || $request->input('grace_expired') === 'true') {
-            $query->whereNotNull('grace_period_expired_at');
-        } elseif ($request->input('grace_expired') === 'false') {
-            $query->whereNull('grace_period_expired_at');
+        if ($request->filled('grace_expired')) {
+            $request->boolean('grace_expired')
+                ? $query->whereNotNull('grace_period_expired_at')
+                : $query->whereNull('grace_period_expired_at');
         }
 
         if ($request->filled('provisioning')) {
+            // Mismo criterio que `TenantProvisioningState`: en `en_alta`, fallido si consta el fallo en el registro.
+            $failed = AdminActionLog::query()
+                ->where('action', AdminActionLogAction::TenantAprovisionamientoFallido)
+                ->whereNotNull('affected_tenant_id')
+                ->distinct()
+                ->pluck('affected_tenant_id');
+
             $query->where('status', TenantStatus::EnAlta);
+            $request->input('provisioning') === 'fallido'
+                ? $query->whereIn('id', $failed)
+                : $query->whereNotIn('id', $failed);
         }
 
         if ($request->filled('module_code')) {
@@ -98,15 +111,11 @@ class TenantsController extends Controller
         // error (`ADR-038 §5.2`: "parámetro desconocido ignorado").
 
         $sort = (string) $request->input('sort', '-created_at');
-        $column = ltrim($sort, '-');
         $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
 
-        if (! in_array($column, ['name', 'created_at', 'status'], true)) {
-            $column = 'created_at';
-            $direction = 'desc';
-        }
-
-        $paginator = $query->orderBy($column, $direction)->paginate($request->integer('per_page', 20));
+        $paginator = $query->orderBy(ltrim($sort, '-'), $direction)
+            ->orderBy('id', $direction)
+            ->paginate($request->integer('per_page', 25));
 
         return PagePaginatedResponse::make($paginator, TenantResource::class);
     }

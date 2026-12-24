@@ -8,6 +8,9 @@ use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Acad\Domain\StructureEntity;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Calif\Application\CalifScopeService;
+use App\Modules\Calif\Domain\Models\Competency;
+use App\Modules\Calif\Domain\Models\CompetencyCatalog;
+use App\Modules\Calif\Domain\Models\CompetencyDescriptor;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\Grade;
@@ -15,6 +18,8 @@ use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
+use App\Modules\Calif\Infrastructure\CompetencyTemplates\CompetencyTemplateSource;
+use App\Modules\Calif\Infrastructure\CompetencyTemplates\JsonCompetencyTemplateSource;
 use App\Modules\Curso\Domain\AcademicYearClosureRegistry;
 use App\Support\Audit\AuditTypeRegistry;
 use App\Support\Authorization\ScopeResolverRegistry;
@@ -33,6 +38,8 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
     {
         // Memoiza por petición (`ADR-044 §4.7`: nunca entre peticiones; el contenedor olvida lo `scoped()`).
         $this->app->scoped(CalifScopeService::class);
+        // competencias-1.16-c.md §4: las plantillas se leen solo por su interfaz; memoizadas por petición.
+        $this->app->scoped(CompetencyTemplateSource::class, JsonCompetencyTemplateSource::class);
     }
 
     public function boot(): void
@@ -48,6 +55,9 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'grading_component' => GradingComponent::class,
             'component_grade' => ComponentGrade::class,
             'group_evaluation_transition' => GroupEvaluationTransition::class,
+            'competency_catalog' => CompetencyCatalog::class,
+            'competency' => Competency::class,
+            'competency_descriptor' => CompetencyDescriptor::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.
@@ -66,6 +76,8 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         $scaleVetoes = $this->app->make(GradingScaleVetoRegistry::class);
         $scaleVetoes->register(new ScaleAssignmentGradingScaleVeto);
         $scaleVetoes->register(new GradeGradingScaleVeto);
+        // RN-CALIF-75 (1.16-c1): el catálogo de competencias referencia la etapa y la escala.
+        $scaleVetoes->register(new CompetencyCatalogGradingScaleVeto);
         $structureVetoes = $this->app->make(StructureDeletionVetoRegistry::class);
         $structureVetoes->register(new GroupEvaluationStructureDeletionVeto);
         $structureVetoes->register(new GradeSubjectStructureDeletionVeto);
@@ -73,6 +85,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         $structureVetoes->register(new EvaluationPeriodStructureDeletionVeto);
         $structureVetoes->register(new ScaleAssignmentStructureDeletionVeto(StructureEntity::EducationLevel));
         $structureVetoes->register(new ScaleAssignmentStructureDeletionVeto(StructureEntity::Subject));
+        $structureVetoes->register(new CompetencyCatalogStructureDeletionVeto);
 
         // RN-CALIF-29: veto de anulación de matrícula con calificaciones vivas, en el registro único de `alum`.
         $this->app->make(EnrollmentVetoRegistry::class)->register(new GradeEnrollmentVeto);

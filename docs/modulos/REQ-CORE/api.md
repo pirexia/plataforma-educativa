@@ -557,7 +557,7 @@ Descarta un lote no ejecutado y borra su fichero fuente y su informe del bucket.
 
 | Parámetro | Nota |
 |-----------|------|
-| `occurred_at_from`, `occurred_at_to` | Rango sobre `occurred_at`, ISO 8601 con zona, ambos inclusivos. Máximo configurable de ventana. Sufijo `_from`/`_to` de `ADR-038 §5.2` (issue [#266](https://github.com/pirexia/plataforma-educativa/issues/266)); los nombres anteriores `from`/`to` **ya no existen** y, por `ADR-038 §5.2`, se ignoran sin error |
+| `occurred_at_from`, `occurred_at_to` | Rango sobre `occurred_at`, ISO 8601 con zona, ambos inclusivos; anterior a `1970-01-01` es `422` (#1029). Máximo configurable de ventana. Sufijo `_from`/`_to` de `ADR-038 §5.2` (issue [#266](https://github.com/pirexia/plataforma-educativa/issues/266)); los nombres anteriores `from`/`to` **ya no existen** y, por `ADR-038 §5.2`, se ignoran sin error |
 | `actor_id` | ULID de usuario |
 | `actor_type` | `user\|system\|console\|import\|platform\|anonymous` |
 | `event` | `created\|updated\|deleted\|restored\|read\|exported`, repetible |
