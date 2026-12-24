@@ -3,6 +3,7 @@
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\AcadScaleHelpers as Scales;
 use Tests\Support\CalifTestHelpers as Calif;
 
 /**
@@ -296,4 +297,50 @@ test('CA-CALIF-100 RN-CALIF-70: dos altas simultáneas de catálogo en la misma 
         ['outcome' => 'api_error', 'status' => 422, 'code' => 'calif.validation.catalog_exists'],
         ['outcome' => 'ok'],
     ])->and(app(TenantContext::class)->runFor($s['tenant']->id, fn (): int => DB::table('competency_catalogs')->whereNull('deleted_at')->count()))->toBe(1);
+});
+
+test('CA-CALIF-123 RN-CALIF-93: dos PUT simultáneos de la misma celda dejan una valoración; un cierre simultáneo espera al PUT', function (): void {
+    $s = Calif::world('calif-conc-results');
+    $scale = Calif::send($s, 'POST', '/grading-scales', Scales::qualitative($s['year']->public_id))->assertCreated();
+    $catalog = Calif::send($s, 'POST', '/competency-catalogs', ['education_level' => $s['api']['level'], 'grading_scale' => $scale->json('public_id')])->assertCreated()->json('public_id');
+    $competency = Calif::send($s, 'POST', "/competency-catalogs/{$catalog}/competencies", ['code' => 'UNO', 'name_translations' => ['es-ES' => 'Uno']])->assertCreated()->json('public_id');
+    $enrollment = Calif::as($s, fn (): string => app(EnrollmentRoster::class)->entriesByIds($s['enrollments'])[$s['enrollments'][0]]->publicId);
+    $evaluation = $s['evaluations']['A']->public_id;
+    $value = fn (int $i): string => $scale->json('values')[$i]['public_id'];
+    $live = fn (): int => app(TenantContext::class)->runFor($s['tenant']->id, fn (): int => DB::table('competency_results')->whereNull('deleted_at')->count());
+    $hold = function (): PDO {
+        $holder = califPdo();
+        $holder->beginTransaction();
+        $holder->exec('lock table competency_results in share row exclusive mode');
+
+        return $holder;
+    };
+
+    $holder = $hold();
+    $a = califSpawn($s, 'put-competencies', $evaluation, $enrollment, $competency, $value(0));
+    $b = califSpawn($s, 'put-competencies', $evaluation, $enrollment, $competency, $value(1));
+
+    try {
+        califWaitBlocked(2, [$a, $b]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(califCollect($a))->toBe(['outcome' => 'ok'])
+        ->and(califCollect($b))->toBe(['outcome' => 'ok'])
+        ->and($live())->toBe(1);
+
+    $holder = $hold();
+    $put = califSpawn($s, 'put-competencies', $evaluation, $enrollment, $competency, $value(2));
+
+    try {
+        califWaitBlocked(1, [$put]);
+        $close = califSpawn($s, 'close', $evaluation);
+        califWaitBlocked(2, [$put, $close]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(califCollect($put))->toBe(['outcome' => 'ok'])
+        ->and(califCollect($close))->toBe(['outcome' => 'ok']);
 });

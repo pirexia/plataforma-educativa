@@ -22,7 +22,7 @@ class GroupEvaluationResource extends JsonResource
      * @param  array{public_id: string, position: int, kind: string, name_translations: array<string, string>}  $period
      * @param  list<array<string, mixed>>|null  $subjects  solo en el detalle
      */
-    public function __construct(GroupEvaluation $resource, private readonly array $period, private readonly bool $canApprove, private readonly ?array $subjects = null)
+    public function __construct(GroupEvaluation $resource, private readonly array $period, private readonly bool $canApprove, private readonly bool $competenciesAvailable, private readonly ?array $subjects = null)
     {
         parent::__construct($resource);
     }
@@ -43,6 +43,7 @@ class GroupEvaluationResource extends JsonResource
             'group' => $group?->publicId,
             'group_name' => $group?->name,
             'can_approve' => $this->canApprove,
+            'competencies_available' => $this->competenciesAvailable,
             'status' => $this->status,
             'closed_at' => $this->closed_at,
             'published_at' => $this->published_at,

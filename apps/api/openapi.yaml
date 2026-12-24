@@ -625,6 +625,8 @@ paths:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competencies~1{publicId}"
   /api/v1/competencies/{publicId}/descriptors:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competencies~1{publicId}~1descriptors"
+  /api/v1/group-evaluations/{publicId}/competency-results:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1group-evaluations~1{publicId}~1competency-results"
   # REQ-INF (paso 1.18-a1). apps/api/openapi/paths/inf.yaml
   /api/v1/infant-cycle-levels:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-levels"

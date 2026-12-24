@@ -430,6 +430,7 @@
         "competency_catalog": "Catalogue de compétences",
         "competency": "Compétence",
         "competency_descriptor": "Descripteur de compétence",
+        "competency_result": "Évaluation de compétence",
         "grading_scale": "Barème de notation",
         "grading_scale_value": "Valeur du barème",
         "timetable": "Emploi du temps",

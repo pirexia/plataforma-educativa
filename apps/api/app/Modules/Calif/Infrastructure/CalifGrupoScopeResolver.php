@@ -4,6 +4,7 @@ namespace App\Modules\Calif\Infrastructure;
 
 use App\Models\User;
 use App\Modules\Calif\Application\CalifScopeService;
+use App\Modules\Calif\Domain\Models\CompetencyResult;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class CalifGrupoScopeResolver implements ScopeResolver
 {
-    /** @param  'evaluacion'|'calificacion'|'boletin'  $resourceName */
+    /** @param  'evaluacion'|'calificacion'|'boletin'|'evaluacion_competencias'  $resourceName */
     public function __construct(private readonly string $resourceName) {}
 
     public function scope(): Scope
@@ -50,6 +51,7 @@ final class CalifGrupoScopeResolver implements ScopeResolver
             'evaluacion' => [GroupEvaluation::class],
             'calificacion' => [Grade::class, GradingComponent::class, ComponentGrade::class],
             'boletin' => [ReportCard::class, ReportCardRun::class],
+            'evaluacion_competencias' => [CompetencyResult::class],
         };
 
         if (! in_array($model::class, $expected, true)) {

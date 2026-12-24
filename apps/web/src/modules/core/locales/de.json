@@ -430,6 +430,7 @@
         "competency_catalog": "Kompetenzkatalog",
         "competency": "Kompetenz",
         "competency_descriptor": "Kompetenzdeskriptor",
+        "competency_result": "Kompetenzbewertung",
         "grading_scale": "Notenskala",
         "grading_scale_value": "Skalenwert",
         "timetable": "Stundenplan",

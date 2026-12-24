@@ -11,6 +11,7 @@ use App\Modules\Calif\Application\CalifScopeService;
 use App\Modules\Calif\Domain\Models\Competency;
 use App\Modules\Calif\Domain\Models\CompetencyCatalog;
 use App\Modules\Calif\Domain\Models\CompetencyDescriptor;
+use App\Modules\Calif\Domain\Models\CompetencyResult;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\Grade;
@@ -70,6 +71,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'competency_catalog' => CompetencyCatalog::class,
             'competency' => Competency::class,
             'competency_descriptor' => CompetencyDescriptor::class,
+            'competency_result' => CompetencyResult::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.
@@ -85,6 +87,9 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
         // `1.17-a`: `boletin` (emisiones y boletines).
         $resolvers->register(new CalifGrupoScopeResolver('boletin'));
         $resolvers->register(new CalifBoletinUnidadFamiliarScopeResolver);
+        // `1.16-c2`: valoraciones por competencia.
+        $resolvers->register(new CalifGrupoScopeResolver('evaluacion_competencias'));
+        $resolvers->register(new CalifUnidadFamiliarScopeResolver('evaluacion_competencias', CompetencyResult::class));
 
         // RN-CALIF-14, -17 y -29: vetos sobre la estructura de `acad`.
         $this->app->make(AcademicPeriodVetoRegistry::class)->register(new EvaluationPeriodAcademicPeriodVeto);
@@ -104,6 +109,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
 
         // RN-CALIF-29: veto de anulación de matrícula con calificaciones vivas, en el registro único de `alum`.
         $this->app->make(EnrollmentVetoRegistry::class)->register(new GradeEnrollmentVeto);
+        $this->app->make(EnrollmentVetoRegistry::class)->register(new CompetencyResultEnrollmentVeto);
 
         // RN-CALIF-28: no se cierra un curso académico con evaluaciones de grupo sin publicar.
         $this->app->make(AcademicYearClosureRegistry::class)->register(new UnpublishedEvaluationsClosureCheck);
@@ -140,6 +146,10 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'calificacion' => [
                 'leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
                 'actualizar' => ['todos', 'clase'],
+            ],
+            'evaluacion_competencias' => [
+                'leer' => ['todos', 'grupo', 'unidad_familiar'],
+                'actualizar' => ['todos', 'grupo'],
             ],
             'boletin' => [
                 'leer' => ['todos', 'grupo', 'unidad_familiar'],

@@ -24,6 +24,7 @@ final class CompetencyService
         private readonly CompetencyCatalogService $catalogs,
         private readonly CalifYears $years,
         private readonly TranslationsValidator $translations,
+        private readonly CompetencyResultUsage $usage,
     ) {}
 
     /**
@@ -99,6 +100,11 @@ final class CompetencyService
         DB::transaction(function () use ($found, $catalogFound): void {
             $this->catalogs->lockForWrite($catalogFound);
             $competency = Competency::query()->whereKey($found->getKey())->firstOrFail();
+
+            // `RN-CALIF-73`.
+            if ($this->usage->existsFor([(int) $competency->id])) {
+                throw CalifErrors::conflict('calif.conflict.has_results');
+            }
 
             foreach (CompetencyDescriptor::query()->where('competency_id', $competency->id)->get() as $descriptor) {
                 $descriptor->delete();

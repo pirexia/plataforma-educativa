@@ -412,15 +412,15 @@ final class ProvisionTenantDefaults implements TenantProvisioner
      * @var array<string, list<string>>
      */
     public const CALIF_PERMISSION_GRANTS = [
-        'administrador_centro' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'evaluacion.aprobar', 'evaluacion.publicar', 'calificacion.leer', 'calificacion.actualizar', 'boletin.leer', 'boletin.crear'],
-        'direccion' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'evaluacion.aprobar', 'evaluacion.publicar', 'calificacion.leer', 'boletin.leer', 'boletin.crear'],
-        'secretaria' => ['configuracion_evaluacion.leer', 'evaluacion.leer', 'calificacion.leer', 'boletin.leer'],
+        'administrador_centro' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'evaluacion.aprobar', 'evaluacion.publicar', 'calificacion.leer', 'calificacion.actualizar', 'boletin.leer', 'boletin.crear', 'evaluacion_competencias.leer', 'evaluacion_competencias.actualizar'],
+        'direccion' => ['configuracion_evaluacion.leer', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.eliminar', 'evaluacion.leer', 'evaluacion.crear', 'evaluacion.aprobar', 'evaluacion.publicar', 'calificacion.leer', 'boletin.leer', 'boletin.crear', 'evaluacion_competencias.leer'],
+        'secretaria' => ['configuracion_evaluacion.leer', 'evaluacion.leer', 'calificacion.leer', 'boletin.leer', 'evaluacion_competencias.leer'],
         'docente' => ['configuracion_evaluacion.leer'],
     ];
 
     /** permisos.md §4: `tutor_grupo` lee las evaluaciones y calificaciones de sus grupos, y cierra, reabre y emite boletines de los que tutoriza (`RN-CALIF-09`). @var array<string, list<string>> */
     public const CALIF_PERMISSION_GRUPO_GRANTS = [
-        'tutor_grupo' => ['evaluacion.leer', 'evaluacion.aprobar', 'calificacion.leer', 'boletin.leer', 'boletin.crear'],
+        'tutor_grupo' => ['evaluacion.leer', 'evaluacion.aprobar', 'calificacion.leer', 'boletin.leer', 'boletin.crear', 'evaluacion_competencias.leer', 'evaluacion_competencias.actualizar'],
     ];
 
     /** permisos.md §4: `docente` ve las evaluaciones de grupo de sus clases, y las lee y califica. @var array<string, list<string>> */
@@ -430,7 +430,7 @@ final class ProvisionTenantDefaults implements TenantProvisioner
 
     /** permisos.md §4, `RN-CALIF-26`: `tutor_legal` lee lo publicado de sus alumnos. @var array<string, list<string>> */
     public const CALIF_PERMISSION_UNIDAD_FAMILIAR_GRANTS = [
-        'tutor_legal' => ['calificacion.leer', 'boletin.leer'],
+        'tutor_legal' => ['calificacion.leer', 'boletin.leer', 'evaluacion_competencias.leer'],
     ];
 
     /**

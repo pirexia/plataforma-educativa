@@ -430,6 +430,7 @@
         "competency_catalog": "Catálogo de competencias",
         "competency": "Competencia",
         "competency_descriptor": "Descriptor de competencia",
+        "competency_result": "Valoración de competencia",
         "grading_scale": "Escala de calificación",
         "grading_scale_value": "Valor de escala",
         "timetable": "Horario",

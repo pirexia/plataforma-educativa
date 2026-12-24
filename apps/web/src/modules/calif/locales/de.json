@@ -159,11 +159,13 @@
       "missing": {
         "title": "{name} für {group} mit fehlenden Noten abschließen",
         "description": "Es fehlen {count} Noten. Trotzdem abschließen?",
+        "competencies": "Es fehlen {count} Kompetenzbewertungen. Trotzdem abschließen?",
+        "both": "Es fehlen {count} Noten und {competencies} Kompetenzbewertungen. Trotzdem abschließen?",
         "confirm": "{name} für {group} trotzdem abschließen"
       },
       "publish": {
         "title": "{name} für {group} veröffentlichen",
-        "description": "Die Familien können die Noten sehen.",
+        "description": "Die Familien können dann die Noten und die bewerteten Kompetenzen sehen.",
         "confirm": "{name} für {group} veröffentlichen"
       },
       "reopen": {

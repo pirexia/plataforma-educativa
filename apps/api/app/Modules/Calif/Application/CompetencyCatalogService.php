@@ -29,6 +29,7 @@ final class CompetencyCatalogService
         private readonly EducationLevelDirectory $levels,
         private readonly GradingScaleDirectory $scales,
         private readonly AcademicYearSharedLock $sharedLock,
+        private readonly CompetencyResultUsage $usage,
     ) {}
 
     public function find(string $publicId, User $actor): CompetencyCatalog
@@ -102,6 +103,11 @@ final class CompetencyCatalogService
             $scaleId = $input['grading_scale'] === null ? null : $this->lockedScale($input['grading_scale'], (int) $catalog->academic_year_id)->id;
 
             if ($scaleId !== ($catalog->grading_scale_id === null ? null : (int) $catalog->grading_scale_id)) {
+                // `RN-CALIF-71`: con valoraciones puestas, la escala no se cambia ni se quita.
+                if ($this->usage->existsFor($this->competencyIds($catalog))) {
+                    throw CalifErrors::conflict('calif.conflict.scale_in_use');
+                }
+
                 $catalog->fill(['grading_scale_id' => $scaleId])->save();
             }
 
@@ -118,6 +124,10 @@ final class CompetencyCatalogService
             $catalog = $this->lockForWrite($found);
             $competencies = Competency::query()->where('competency_catalog_id', $catalog->id)->get();
 
+            if ($this->usage->existsFor($this->competencyIds($catalog))) {
+                throw CalifErrors::conflict('calif.conflict.has_results');
+            }
+
             foreach (CompetencyDescriptor::query()->whereIn('competency_id', $competencies->modelKeys())->get() as $descriptor) {
                 $descriptor->delete();
             }
@@ -128,6 +138,12 @@ final class CompetencyCatalogService
 
             $catalog->delete();
         });
+    }
+
+    /** @return list<int> */
+    private function competencyIds(CompetencyCatalog $catalog): array
+    {
+        return array_values(Competency::query()->where('competency_catalog_id', $catalog->id)->pluck('id')->map(fn ($id): int => (int) $id)->all());
     }
 
     private function exists(): ApiException

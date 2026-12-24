@@ -46,6 +46,7 @@ final class AcademicRecordService
         private readonly PersonDirectory $people,
         private readonly ScopedQuery $scopedQuery,
         private readonly AuditRecorder $audit,
+        private readonly CompetencyResultService $competencies,
     ) {}
 
     /**
@@ -82,10 +83,16 @@ final class AcademicRecordService
             ->get()
             ->toBase();
 
+        // `1.16-c2` (`RN-CALIF-95`): también las evaluaciones publicadas en las que solo tiene competencias.
+        $evaluated = array_values(array_filter(
+            $this->competencies->publishedEvaluationsOf(array_keys($enrollments), $actor),
+            static fn (array $row): bool => $year === null || $row['academic_year_id'] === $year->id,
+        ));
+
         // Un curso cerrado que el actor no puede leer simplemente no aparece (`CA-CALIF-042`).
         $readable = [];
 
-        foreach ($grades->pluck('academic_year_id')->unique() as $yearId) {
+        foreach ($grades->pluck('academic_year_id')->concat(array_column($evaluated, 'academic_year_id'))->unique() as $yearId) {
             if ($this->years->isReadable((int) $yearId, $actor)) {
                 $readable[(int) $yearId] = true;
             }
@@ -93,11 +100,13 @@ final class AcademicRecordService
 
         $grades = $grades->filter(static fn (Grade $g): bool => isset($readable[(int) $g->academic_year_id]))->values();
 
+        $evaluated = array_values(array_filter($evaluated, static fn (array $row): bool => isset($readable[$row['academic_year_id']])));
+
         if ($grades->count() > GradeService::MAX_CELLS) {
             throw CalifErrors::invalid('academic_year', 'calif.validation.view_too_large');
         }
 
-        [$tree, $staffCount] = $this->tree($grades, $enrollments, array_keys($readable), $actor, $decision);
+        [$tree, $staffCount] = $this->tree($grades, $evaluated, $enrollments, array_keys($readable), $actor, $decision);
         $this->recordRead($personId, $grades->count(), $staffCount, $decision);
 
         return [
@@ -108,14 +117,18 @@ final class AcademicRecordService
 
     /**
      * @param  Collection<int, Grade>  $grades
+     * @param  list<array{academic_year_id: int, enrollment_id: int, group_evaluation_id: int}>  $evaluated  con competencias
      * @param  array<int, RosterEntry>  $enrollments
      * @param  list<int>  $yearIds
      * @return array{0: list<array{academic_year: string, academic_year_code: string, enrollments: list<array{enrollment: string, evaluations: list<array{evaluation: GroupEvaluation, evaluation_period: array{public_id: string, position: int, kind: string, name_translations: array<string, string>}, group: string|null, group_name: string|null, staff: bool, grades: list<array{subject: SubjectSummary, grade: Grade}>}>}>}>, 1: int} el árbol y las celdas alcanzadas como personal
      */
-    private function tree(Collection $grades, array $enrollments, array $yearIds, User $actor, PermissionDecision $decision): array
+    private function tree(Collection $grades, array $evaluated, array $enrollments, array $yearIds, User $actor, PermissionDecision $decision): array
     {
         $years = $this->academicYears->findManyById($yearIds);
-        $evaluations = $this->evaluations->findManyById(array_values($grades->map(static fn (Grade $g): int => (int) $g->group_evaluation_id)->unique()->all()));
+        $evaluations = $this->evaluations->findManyById(array_values(array_unique([
+            ...$grades->map(static fn (Grade $g): int => (int) $g->group_evaluation_id)->all(),
+            ...array_column($evaluated, 'group_evaluation_id'),
+        ])));
         $periods = $this->evaluations->periodsById(array_values(array_unique(array_map(static fn (GroupEvaluation $e): int => (int) $e->evaluation_period_id, $evaluations))));
         $groups = $this->groups->findManyById(array_values(array_unique(array_map(static fn (GroupEvaluation $e): int => (int) $e->group_id, $evaluations))));
         $subjects = $this->subjects->findManyById(array_values($grades->map(static fn (Grade $g): int => (int) $g->subject_id)->unique()->all()));
@@ -124,6 +137,10 @@ final class AcademicRecordService
 
         foreach ($grades as $grade) {
             $byYear[(int) $grade->academic_year_id][(int) $grade->enrollment_id][(int) $grade->group_evaluation_id][] = $grade;
+        }
+
+        foreach ($evaluated as $row) {
+            $byYear[$row['academic_year_id']][$row['enrollment_id']][$row['group_evaluation_id']] ??= [];
         }
 
         // El curso más reciente primero.

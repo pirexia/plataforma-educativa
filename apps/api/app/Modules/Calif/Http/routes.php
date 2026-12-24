@@ -13,6 +13,7 @@ use App\Http\Middleware\RequireAuthenticatedUser;
 use App\Modules\Calif\Http\Controllers\AcademicRecordController;
 use App\Modules\Calif\Http\Controllers\CompetenciesController;
 use App\Modules\Calif\Http\Controllers\CompetencyCatalogsController;
+use App\Modules\Calif\Http\Controllers\CompetencyResultsController;
 use App\Modules\Calif\Http\Controllers\CompetencyTemplatesController;
 use App\Modules\Calif\Http\Controllers\ComponentsController;
 use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
@@ -76,4 +77,7 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::patch('/competencies/{publicId}', [CompetenciesController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.competencies.update');
     Route::delete('/competencies/{publicId}', [CompetenciesController::class, 'destroy'])->middleware('permission:configuracion_evaluacion.eliminar')->name('calif.competencies.destroy');
     Route::put('/competencies/{publicId}/descriptors', [CompetenciesController::class, 'descriptors'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.competency-descriptors.update');
+    // competencias-1.16-c.md §7 (1.16-c2): valoraciones por competencia. Sin `Idempotency-Key`: el `PUT` es idempotente.
+    Route::get('/group-evaluations/{publicId}/competency-results', [CompetencyResultsController::class, 'grid'])->middleware('permission:evaluacion_competencias.leer')->name('calif.competency-results.grid');
+    Route::put('/group-evaluations/{publicId}/competency-results', [CompetencyResultsController::class, 'update'])->middleware('permission:evaluacion_competencias.actualizar')->name('calif.competency-results.update');
 });

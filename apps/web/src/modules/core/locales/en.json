@@ -430,6 +430,7 @@
         "competency_catalog": "Competency catalogue",
         "competency": "Competency",
         "competency_descriptor": "Competency descriptor",
+        "competency_result": "Competency rating",
         "grading_scale": "Grading scale",
         "grading_scale_value": "Scale value",
         "timetable": "Timetable",

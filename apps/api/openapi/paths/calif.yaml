@@ -447,12 +447,64 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
 
+  /api/v1/group-evaluations/{publicId}/competency-results:
+    get:
+      operationId: getCompetencyResults
+      summary: Rejilla de valoraciones por competencia
+      description: >
+        Permiso `evaluacion_competencias.leer` (`todos`, `grupo`, `unidad_familiar`). La familia solo ve a sus alumnos y con la
+        evaluación cerrada y publicada (`404` si no). `409 calif.conflict.competencies_not_configured` sin catálogo o sin escala.
+        Máximo 2.000 celdas. Deja una fila `read`. RN-CALIF-95, -97, -98.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyResultGrid' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+    put:
+      operationId: putCompetencyResults
+      summary: Guarda un conjunto de valoraciones
+      description: >
+        Permiso `evaluacion_competencias.actualizar` (`todos`; `grupo` solo sobre grupos tutorizados, `404` si no). Todo o nada e
+        idempotente; `scale_value: null` borra; lo no enviado no se toca. Máximo 1.000. `409` `evaluation_closed`,
+        `competencies_not_configured` o curso cerrado. RN-CALIF-90 a -94.
+      tags: ['Calif / Evaluación']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyResultsPut' }
+      responses:
+        '200':
+          description: Lo enviado, como ha quedado
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/CalifCompetencyResultsWritten' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
+
   /api/v1/group-evaluations/{publicId}/closure:
     post:
       operationId: closeGroupEvaluation
       summary: Cierra la evaluación de un grupo
       description: >
-        Permiso `evaluacion.aprobar` (`todos`, `grupo`; con `grupo`, solo grupos tutorizados, RN-CALIF-09). `409 calif.conflict.missing_grades` (`params.missing`) sin `confirm_missing`, `already_closed`, curso cerrado. RN-CALIF-23.
+        Permiso `evaluacion.aprobar` (`todos`, `grupo`; con `grupo`, solo grupos tutorizados, RN-CALIF-09). `409 calif.conflict.missing_grades` (`params.missing`, y `params.missing_competencies` si además faltan competencias) o `409 calif.conflict.missing_competencies` (`params.missing_competencies`, RN-CALIF-96) sin `confirm_missing`, `already_closed`, curso cerrado. RN-CALIF-23.
       tags: ['Calif / Evaluación']
       security: [{ SessionCookie: [] }]
       parameters:
