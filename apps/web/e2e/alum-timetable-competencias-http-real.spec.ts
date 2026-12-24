@@ -1,7 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- cuerpos JSON de la API real, sin tipar a propósito: el test comprueba el contrato, no lo importa. */
 import { test, expect } from '@playwright/test'
 import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
-import { centreA, createStructure, ensureActiveYear, tag } from './fixtures/alumReal'
+import {
+  centreA,
+  createStructure,
+  createStudent,
+  enroll,
+  ensureActiveYear,
+  tag,
+  tutorGuardian,
+} from './fixtures/alumReal'
 
 /**
  * `REQ-CALIF-001` (1.16-c1, `docs/modulos/REQ-CALIF/competencias-1.16-c.md` §7 y §11): catálogo de competencias por HTTP real
@@ -116,6 +124,158 @@ test.describe('CA-CALIF-100..110 (REQ-CALIF-001): catálogo de competencias e im
       expect(
         (await otherCentre.json('GET', 'competency-catalogs?per_page=100', 200)).data,
       ).not.toContainEqual(expect.objectContaining({ public_id: catalog }))
+    } finally {
+      for (const session of sessions) {
+        await session.dispose()
+      }
+    }
+  })
+  test('CA-CALIF-120 CA-CALIF-122 CA-CALIF-124 CA-CALIF-125 CA-CALIF-126: valorar como tutor, cerrar, publicar y lo que ve la familia', async () => {
+    test.setTimeout(240_000)
+    const label = tag()
+    const admin = await RealSession.login(centreA.slug, centreA.adminEmail, centreA.adminPassword)
+    const sessions: RealSession[] = [admin]
+    const login = async (email: string): Promise<RealSession> => {
+      const session = await RealSession.login(centreA.slug, email, centreA.staffPassword)
+
+      sessions.push(session)
+
+      return session
+    }
+
+    try {
+      const tutorGrupo = await login(centreA.tutorGrupoEmail)
+      const familia = await login(centreA.tutorEmail)
+
+      const year = await ensureActiveYear(admin)
+      const structure = await createStructure(admin, year.id, `V${label}`)
+      const one = await createStudent(admin, `Val${label}`, 'Ficticio')
+      const two = await createStudent(admin, `Otro${label}`, 'Ficticio')
+      const enrolmentOne = await enroll(admin, one.id, year, structure, structure.groupFrom)
+      const enrolmentTwo = await enroll(admin, two.id, year, structure, structure.groupFrom)
+      const level = (await admin.json('GET', `courses/${structure.course}`, 200))
+        .education_level as string
+
+      // El tutor legal es tutor del alumno uno, no del dos.
+      const { guardian, unit } = await tutorGuardian(admin)
+      const person = (await admin.json('GET', `students/${one.id}`, 200)).person.public_id as string
+
+      await admin.json('POST', `family-units/${unit}/students`, 201, { student_person: person })
+      await admin.json('POST', 'guardian-links', 201, {
+        guardian,
+        student_person: person,
+        relationship: 'madre',
+        is_legal_guardian: true,
+      })
+
+      const scale = await admin.json('POST', 'grading-scales', 201, {
+        academic_year: year.id,
+        code: `CV${label}`,
+        name_translations: { 'es-ES': `Cualitativa de competencias ficticia ${label}` },
+        scale_type: 'cualitativa',
+        values: [
+          { code: 'EP', label_translations: { 'es-ES': 'En proceso' }, is_passing: false },
+          { code: 'AD', label_translations: { 'es-ES': 'Adquirida' }, is_passing: true },
+        ],
+      })
+      const [low, high] = (scale.values as any[]).map((v) => v.public_id as string)
+      const catalog = (
+        await admin.json('POST', 'competency-catalogs', 201, {
+          education_level: level,
+          grading_scale: scale.public_id,
+        })
+      ).public_id as string
+      const competency = (
+        await admin.json('POST', `competency-catalogs/${catalog}/competencies`, 201, {
+          code: 'UNO',
+          name_translations: { 'es-ES': 'Competencia ficticia' },
+        })
+      ).public_id as string
+
+      const period = (
+        await admin.json('POST', 'evaluation-periods', 201, {
+          education_level: level,
+          kind: 'final',
+          name_translations: { 'es-ES': `Final de competencias ficticia ${label}` },
+        })
+      ).public_id as string
+      const opened = await admin.json(
+        'POST',
+        `evaluation-periods/${period}/group-evaluations`,
+        200,
+        { all: true },
+      )
+      const evaluationOf = (group: string): string =>
+        (opened.data as any[]).find((e) => e.group === group).public_id as string
+      const a = evaluationOf(structure.groupFrom)
+      const b = evaluationOf(structure.groupTo)
+
+      // La tutora tutoriza A e imparte en B: B está en sus grupos, pero no la tutoriza.
+      await admin.json('PUT', `groups/${structure.groupFrom}/tutors`, 200, {
+        tutors: [centreA.tutorGrupoUser],
+      })
+      await admin.json('POST', 'teaching-assignments', 201, {
+        teacher: centreA.tutorGrupoUser,
+        group: structure.groupTo,
+        subject: structure.subject,
+      })
+
+      const path = `group-evaluations/${a}/competency-results`
+      const results = {
+        results: [
+          { enrollment: enrolmentOne, competency, scale_value: high },
+          { enrollment: enrolmentTwo, competency, scale_value: low },
+        ],
+      }
+
+      await tutorGrupo.json('PUT', path, 200, results)
+      expect(
+        (
+          await tutorGrupo.send('PUT', `group-evaluations/${b}/competency-results`, results)
+        ).status(),
+      ).toBe(404)
+      expect(
+        (await tutorGrupo.json('GET', `group-evaluations/${b}/competency-results`, 200)).data
+          .writable,
+      ).toBe(false)
+
+      const familySeesNothing = async (): Promise<void> => {
+        expect((await familia.send('GET', path)).status()).toBe(404)
+      }
+
+      await familySeesNothing()
+      expect((await admin.send('DELETE', `competencies/${competency}`)).status()).toBe(409)
+
+      await admin.json('POST', `group-evaluations/${a}/closure`, 200, { confirm_missing: true })
+
+      const rewrite = await tutorGrupo.send('PUT', path, results)
+
+      expect(rewrite.status()).toBe(409)
+      expect((await rewrite.json()).errors.conflict[0].code).toBe(
+        'calif.conflict.evaluation_closed',
+      )
+      await familySeesNothing()
+
+      await admin.json('POST', `group-evaluations/${a}/publication`, 200)
+
+      const seen = (await familia.json('GET', path, 200)).data
+
+      expect(
+        (seen.enrollments as any[]).map((r) => [r.enrollment, r.results[0].scale_value]),
+      ).toEqual([[enrolmentOne, high]])
+
+      await admin.json('POST', `group-evaluations/${a}/reopening`, 200, {
+        reason: 'Motivo ficticio de reapertura',
+      })
+      await familySeesNothing()
+
+      // Queda cerrada y publicada, para no bloquear los specs que cierran el curso.
+      for (const evaluation of [a, b]) {
+        await admin.json('POST', `group-evaluations/${evaluation}/closure`, 200, {
+          confirm_missing: true,
+        })
+        await admin.json('POST', `group-evaluations/${evaluation}/publication`, 200)
+      }
     } finally {
       for (const session of sessions) {
         await session.dispose()

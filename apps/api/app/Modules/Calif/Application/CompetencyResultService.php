@@ -228,26 +228,22 @@ final class CompetencyResultService
     public function available(array $evaluations, User $actor): array
     {
         $read = $this->permissions->decide($actor, self::RESOURCE.'.leer');
-        $available = [];
-        $reached = [];
+        $available = array_fill_keys(array_map(static fn (GroupEvaluation $e): int => (int) $e->id, $evaluations), false);
 
-        foreach ($evaluations as $evaluation) {
-            $available[(int) $evaluation->id] = false;
-
-            if ($read->permitted && ($read->isUnrestricted() || ($read->hasScope(Scope::Grupo) && in_array((int) $evaluation->group_id, $this->scope->groupIdsOf($actor), true)))) {
-                $reached[(int) $evaluation->id] = $evaluation;
-            }
-        }
-
-        if ($reached === []) {
+        if (! $read->permitted || $evaluations === []) {
             return $available;
         }
 
-        $evaluated = CompetencyResult::query()->whereIn('group_evaluation_id', array_keys($reached))->distinct()->pluck('group_evaluation_id')->map(fn ($id): int => (int) $id)->all();
+        $reachedGroups = $read->isUnrestricted() ? null : ($read->hasScope(Scope::Grupo) ? $this->scope->groupIdsOf($actor) : []);
+        // Mismo número de consultas con una fila que con muchas (`CA-CALIF-104`).
+        $evaluated = CompetencyResult::query()->whereIn('group_evaluation_id', array_keys($available))->distinct()->pluck('group_evaluation_id')->map(fn ($id): int => (int) $id)->all();
         $configuredLevels = CompetencyCatalog::query()->whereNotNull('grading_scale_id')->pluck('education_level_id')->map(fn ($id): int => (int) $id)->all();
+        $levels = $this->evaluations->educationLevelsOfPeriods(array_values(array_unique(array_map(static fn (GroupEvaluation $e): int => (int) $e->evaluation_period_id, $evaluations))));
 
-        foreach ($reached as $id => $evaluation) {
-            $available[$id] = in_array($id, $evaluated, true) || in_array($this->evaluations->educationLevelOf($evaluation), $configuredLevels, true);
+        foreach ($evaluations as $evaluation) {
+            $id = (int) $evaluation->id;
+            $available[$id] = ($reachedGroups === null || in_array((int) $evaluation->group_id, $reachedGroups, true))
+                && (in_array($id, $evaluated, true) || in_array($levels[(int) $evaluation->evaluation_period_id] ?? 0, $configuredLevels, true));
         }
 
         return $available;

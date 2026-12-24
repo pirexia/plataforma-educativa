@@ -371,6 +371,8 @@ Generación: `make:module Calif --code=calif …` sin `--entity`; los modelos se
 
 ---
 
+`1.16-c2` (valoración por competencias, 2026-12-24) sigue `competencias-1.16-c.md §6.3`: la pone el tutor del grupo con la evaluación abierta, al cerrar se avisa de las que faltan (final o ya empezada) y la familia la ve solo publicada.
+
 ## 10. Interfaz: *shell* del frontend (`ADR-053`)
 
 ### 10.1 Inventario (`1.16-d` y `1.17-b`)

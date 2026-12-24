@@ -153,7 +153,7 @@ test('CA-CALIF-104 RN-CALIF-26 RN-CALIF-35: con unidad_familiar, readable solo c
 
 test('REQ-CALIF-001 interfaz-1.16-d.md H1 H3: listado, detalle y apertura dan nombre y tipo de período, nombre de grupo y can_approve, sin cambiar los campos anteriores', function (): void {
     $s = califInterfaceWorld('calif-iface-names');
-    $keys = ['public_id', 'academic_year', 'evaluation_period', 'evaluation_period_name', 'evaluation_period_kind', 'group', 'group_name', 'can_approve', 'status', 'closed_at', 'published_at', 'created_at', 'updated_at'];
+    $keys = ['public_id', 'academic_year', 'evaluation_period', 'evaluation_period_name', 'evaluation_period_kind', 'group', 'group_name', 'can_approve', 'competencies_available', 'status', 'closed_at', 'published_at', 'created_at', 'updated_at'];
     $groupName = Calif::send($s, 'GET', "/groups/{$s['api']['group']}")->assertOk()->json('name');
 
     $row = collect(Calif::send($s, 'GET', '/group-evaluations')->assertOk()->json('data'))->firstWhere('public_id', $s['evaluation']['A']);

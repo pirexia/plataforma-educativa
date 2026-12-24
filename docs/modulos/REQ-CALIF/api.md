@@ -148,6 +148,10 @@ Todos de solo lectura y aditivos: ningún campo anterior cambia, sin permisos ni
 - `writable` y `can_approve` **no miran el estado** de la evaluación **ni el curso** cerrado: el cliente los combina con `status` y con el curso (`interfaz-1.16-d.md §6.2`), y el servidor sigue respondiendo `409`.
 - **`enrollment_active`**: la matrícula está activa hoy (fecha del centro) en el grupo; con `false`, el `PUT` da `422 enrollment_not_in_group` (`RN-CALIF-37`).
 
+### 3.4 Valoraciones por competencia (`1.16-c2`)
+
+`GET` y `PUT /group-evaluations/{id}/competency-results`: contrato en `competencias-1.16-c.md §7` y OpenAPI. Además (`interfaz-competencias`, C1 a C4): el `GET` devuelve `writable`, la escala y los textos; listado y detalle de `/group-evaluations` llevan `competencies_available`; el cierre puede responder `409 calif.conflict.missing_competencies` (`params.missing_competencies`) o añadir ese recuento a `missing_grades`; sin catálogo o sin escala, lectura y escritura dan `409 competencies_not_configured`. El historial académico incluye las evaluaciones publicadas en las que el alumno solo tiene competencias, con `grades: []`. Códigos nuevos: `409` `competencies_not_configured`, `missing_competencies`, `has_results`; `422` `competency_not_in_catalog`, `duplicate_result`, `results_required`.
+
 ## 4. Endpoints de `1.17-a`
 
 | Verbo y ruta | Permiso | Notas |

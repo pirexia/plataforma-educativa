@@ -105,7 +105,13 @@ La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran l
 
 Consecuencia que el usuario debe conocer (`OPEN-CALIF-30`): un usuario con los roles `docente` y `tutor_grupo` lee con `grupo` todas las asignaturas de **todos** los grupos donde tutoriza o imparte (`RN-ACAD-98` une ambos conjuntos). Escribir calificaciones sigue acotado a sus clases, y cerrar, reabrir, emitir y validar, a los grupos que tutoriza (`RN-CALIF-09`).
 
-Desde `1.16-c1`, sin siembra nueva: el catálogo de competencias se gobierna con `configuracion_evaluacion`, con la siembra que ese recurso ya tenía. `evaluacion_competencias` llega con `1.16-c2` (`competencias-1.16-c.md §8`).
+Desde `1.16-c1`, sin siembra nueva: el catálogo de competencias se gobierna con `configuracion_evaluacion`, con la siembra que ese recurso ya tenía. 
+Desde `1.16-c2` hay además el recurso `evaluacion_competencias` (`competencias-1.16-c.md §8`, entrada de `AR-10` sobre `CompetencyResult`):
+
+| Permiso | Ámbitos | Siembra |
+|---|---|---|
+| `evaluacion_competencias.leer` | `todos`, `grupo`, `unidad_familiar` (solo publicado) | `todos`: `administrador_centro`, `direccion`, `secretaria`. `grupo`: `tutor_grupo`. `unidad_familiar`: `tutor_legal` |
+| `evaluacion_competencias.actualizar` | `todos`, `grupo` (solo grupos tutorizados) | `todos`: `administrador_centro`. `grupo`: `tutor_grupo` |
 
 Desde `1.16-d2` (`OPEN-CALIF-52` = A), las rutas de la SPA `calif-grading` y `calif-academic-record` exigen `evaluacion.leer`, y los datos se piden solo con `calificacion.leer`. El enlace de la ficha usa el permiso de la ruta, de modo que `tutor_legal` no entra.
 
