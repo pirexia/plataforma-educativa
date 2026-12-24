@@ -144,6 +144,20 @@ final class PrivateObjectStore
         return array_values($this->disk()->files($this->prefix().$area));
     }
 
+    /**
+     * Claves de un área del centro en curso y de todas sus subcarpetas (purga de centros de demostración, `REQ-SEED`).
+     *
+     * @return list<string>
+     */
+    public function keysUnder(string $area): array
+    {
+        if (preg_match(self::AREA_PATTERN, $area) !== 1) {
+            throw new InvalidArgumentException('Área de objeto no válida.');
+        }
+
+        return array_values($this->disk()->allFiles($this->prefix().$area));
+    }
+
     /** `tenants/<public_id>/` del centro en curso. */
     private function prefix(): string
     {

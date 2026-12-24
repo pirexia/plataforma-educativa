@@ -111,6 +111,16 @@ final class AcademicCatalog
     /** `RN-SEED-48`: la referencia de las reglas de ratio de la demo dice visiblemente que es ficticia. */
     public const RATIO_REFERENCE = 'Regla FICTICIA de demostración (datos sintéticos): no procede de ninguna norma real.';
 
+    /** Autorización administrativa del 0-3, ficticia y rotulada como tal (`RN-SEED-48`). */
+    public const CYCLE_AUTHORIZATION = [
+        'reference' => 'DEMO-AUT-0-3', 'issuing_body' => 'Administración ficticia de demostración', 'valid_until' => null,
+        'notes' => 'Autorización ficticia de un centro de demostración; no acredita nada.',
+    ];
+
+    public const RATIO_EXCEPTION_REASON = 'Excepción ficticia de demostración: escolarización a mitad de curso.';
+
+    public const RATIO_EXCEPTION_CANCELLATION = 'Anulación ficticia de demostración: la plaza no llegó a ocuparse.';
+
     /** Edad ordinaria del alumnado de un curso: la que cumple en el año natural en que empieza el curso académico. */
     public static function age(string $course): int
     {

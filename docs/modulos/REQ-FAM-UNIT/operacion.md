@@ -118,6 +118,8 @@ Sin variables de entorno, servicios, colas ni tareas programadas nuevas (los lí
 
 **Qué se probó y qué no (2026-10-27)**: *probado* con la base de test real: las migraciones y las restricciones del motor (`ImageConsentSchemaTest`), las carreras reales de dos procesos (decisiones simultáneas y publicaciones simultáneas, `FamUnitConcurrencyTest`), la interfaz `ImageConsentPolicy` y el informe con la cola `sync` y `Storage::fake`. *No probado*: el informe contra S3 real, la cola `database` con un *worker* real, el procedimiento de reversión sobre un servidor (no hay servidor, `OPEN-11`) y el rendimiento del cálculo del estado con miles de alumnos (una sentencia con `DISTINCT ON`; sin medición).
 
+*Medido el 2026-12-24 (`1.15b-d`)*: con 1.196 alumnos, el listado de consentimientos queda en p95 de 122 ms por HTTP y las consultas de estado por debajo de 45 ms; el generador crea una sola decisión por tutor, alumno y nivel, así que no estresa el historial. Detalle en `REQ-SEED/operacion.md §5.1`.
+
 ---
 
 ## 10. Despliegue de `1.14-c`: orden, permiso y reversión

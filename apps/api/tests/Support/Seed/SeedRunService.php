@@ -119,7 +119,7 @@ final class SeedRunService
         $codes = $this->blockCodes($blocks === [] ? $this->registry->codes() : $blocks);
 
         return $this->exclusively((int) $run->id, $publicId, function () use ($run, $publicId, $codes, $password, $sync): string {
-            $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->orderBy('id')->get();
+            $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $run->id)->where('status', '<>', 'purgado')->orderBy('id')->get();
             $missing = [];
 
             foreach ($tenants as $tenant) {
@@ -202,7 +202,7 @@ final class SeedRunService
     private function execute(int $runId, bool $sync): void
     {
         $run = $this->store->table('seed_runs')->where('id', $runId)->first();
-        $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $runId)->orderBy('id')->get();
+        $tenants = $this->store->table('seed_run_tenants')->where('seed_run_id', $runId)->where('status', '<>', 'purgado')->orderBy('id')->get();
         $chains = [];
         // Un solo hash por invocación: bcrypt por cuenta multiplicaría el tiempo de los lotes.
         $hash = $this->password === null ? null : Hash::make($this->password->plain);

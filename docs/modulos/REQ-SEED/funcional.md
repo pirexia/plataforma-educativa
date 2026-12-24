@@ -540,6 +540,10 @@ Reglas nuevas:
 - **RN-SEED-47** La purga excluye las tablas `seed_*` del borrado por catálogo (`RN-SEED-43`). Con `OPEN-SEED-04` = A, el comando comprueba las tres condiciones y la confirmación, y verifica al final; el borrado de filas lo hace el guion de *shell* de desarrollo, porque la aplicación no tiene credenciales de superusuario ni debe tenerlas.
 - **RN-SEED-48** Las reglas de ratio sembradas son ficticias y su `legal_reference` lo dice de forma visible; no citan una norma real (`OPEN-SEED-22`).
 
+*(implementado en 1.15b-d, 2026-12-24)* El bloque `calif` ya cierra y publica (un grupo abierto, otro cerrado sin publicar y el resto publicados), e `inf` crea la autorización del ciclo y una excepción de ratio anulada. Esto actualiza lo que dicen §1.2 y la tabla de arriba sobre ambos bloques.
+
+*(implementado en 1.15b-d)* `demo:purge` se hizo **sin esperar a `S-2`** (decisión del usuario, 2026-12-24; sustituye a lo que dicen `RN-SEED-43` y §11): los objetos se borran por `PrivateObjectStore`, área por área, y un test vigila que la lista de áreas cubra las que escribe la aplicación.
+
 ### 16.4 Criterios de aceptación nuevos
 
 - **CA-SEED-049** *Dado* `demo-concertado` generado, *cuando* se compara cada grupo 0-3 con su regla, *entonces* ninguno la supera, y matricular a uno más en un grupo lleno devuelve el `409` de `inf`.

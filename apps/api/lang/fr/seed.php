@@ -10,6 +10,8 @@ return [
     'command' => [
         'seed' => 'Génère des établissements de démonstration avec des données synthétiques.',
         'status' => 'Affiche la progression d’une exécution du générateur.',
+        'purge' => 'Retire un établissement généré (à utiliser avec infra/tools/demo-purge.sh).',
+        'measure' => 'Mesure les requêtes et les listes sur un établissement généré.',
     ],
     'option' => [
         'profiles' => 'Profils séparés par des virgules (par défaut, les trois).',
@@ -23,6 +25,14 @@ return [
         'sync' => 'Exécute les lots directement, sans processus de file d’attente.',
     ],
     'error' => [
+        'purge_backoffice_trace' => '« :tenant » a une activité du back-office associée : impossible de le purger (recréez la base). Rien n’a été supprimé.',
+        'purge_confirm' => 'La confirmation doit répéter exactement le slug « :tenant ».',
+        'purge_not_generated' => '« :tenant » n’a pas été créé par le générateur : rien n’est supprimé.',
+        'purge_run_active' => 'Une exécution du générateur est en cours : rien n’est purgé.',
+        'purge_rows_left' => 'Il reste des lignes de « :tenant » : l’établissement n’est pas supprimé.',
+        'measure_host' => '--api n’accepte que 127.0.0.1 ou localhost.',
+        'nothing_to_measure' => 'Aucun établissement généré terminé à mesurer.',
+        'measure_login' => 'La connexion de l’administrateur a échoué (HTTP :status).',
         'password_missing' => 'La variable d’environnement :variable est absente : elle est obligatoire hors de local et testing.',
         'password_policy' => 'Le mot de passe de :variable ne respecte pas la politique : :rules',
         'volume' => 'Le volume « :volume » n’est pas admis. Valeurs : :allowed.',
@@ -45,6 +55,9 @@ return [
         'no_runs' => 'Il n’y a pas encore d’exécution.',
     ],
     'output' => [
+        'purged' => 'Établissement « :tenant » purgé.',
+        'measuring' => 'Mesure de :tenant (:students élèves, :runs répétitions).',
+        'measure_no_password' => 'DEMO_SEED_PASSWORD absent : les mesures HTTP sont ignorées.',
         'run' => 'Exécution : :run',
         'seed' => 'Graine : :seed · année de référence : :year · volume : :volume',
         'tenant' => 'Établissement :slug : :students élèves prévus.',
@@ -63,5 +76,10 @@ return [
         'counts' => 'Décomptes',
         'duration' => 'Secondes',
         'error' => 'Dernière erreur',
+        'entity' => 'Entité',
+        'rows' => 'Lignes',
+        'case' => 'Cas',
+        'median' => 'Médiane (ms)',
+        'p95' => 'P95 (ms)',
     ],
 ];

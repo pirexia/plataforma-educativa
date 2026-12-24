@@ -3,8 +3,10 @@
 namespace Tests\Support\Seed\Blocks;
 
 use App\Models\User;
+use App\Modules\Inf\Application\InfantCycleAuthorizationService;
 use App\Modules\Inf\Application\InfantCycleLevelService;
 use App\Modules\Inf\Application\InfantGroupService;
+use App\Modules\Inf\Application\InfantRatioExceptionService;
 use App\Modules\Inf\Application\InfantRatioRuleService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,11 @@ use Tests\Support\Seed\AcademicPlan;
 /**
  * REQ-SEED bloque `inf` (`funcional.md §16.3`): la etapa 0-3 marcada como primer ciclo, el tramo de cada grupo y una regla
  * de ratio ficticia por tramo (`RN-SEED-48`), por los servicios de `inf` (`RN-SEED-14`). Va antes de `alumnado` para que el
- * veto de ratio actúe al matricular. El máximo de cada tramo es el del grupo en el catálogo (8, 12 y 16), que el reparto
+ * veto de ratio actúe al matricular. De `1.18-a2`: la autorización administrativa del ciclo y una excepción de ratio
+ * concedida y anulada (rastro visible sin ampliar el máximo de ningún grupo); los registros de ratio los produce la
+ * aplicación al consumir una excepción y aquí no se siembran.
+ *
+ * El máximo de cada tramo es el del grupo en el catálogo (8, 12 y 16), que el reparto
  * de `AcademicPlan` no supera y llena en la primera línea (`CA-SEED-049`).
  */
 final class InfBlock implements SeedBlock
@@ -24,6 +30,8 @@ final class InfBlock implements SeedBlock
         private readonly InfantCycleLevelService $cycles,
         private readonly InfantGroupService $bands,
         private readonly InfantRatioRuleService $rules,
+        private readonly InfantCycleAuthorizationService $authorizations,
+        private readonly InfantRatioExceptionService $exceptions,
     ) {}
 
     public function code(): string
@@ -74,7 +82,14 @@ final class InfBlock implements SeedBlock
             $this->rules->create(['academic_year' => $year, 'age_band' => AcademicCatalog::INFANT_BANDS[$course['code']], 'max_students_per_group' => $course['max'], 'legal_reference' => AcademicCatalog::RATIO_REFERENCE], $actor);
         }
 
-        return ['infant_cycle_levels' => 1, 'infant_groups' => $groups->count(), 'infant_ratio_rules' => count(AcademicCatalog::INFANT_BANDS)];
+        $this->authorizations->create(['valid_from' => "{$start}-09-01"] + AcademicCatalog::CYCLE_AUTHORIZATION);
+        $grant = $this->exceptions->grant(['group' => (string) $groups->first()->public_id, 'justification' => AcademicCatalog::RATIO_EXCEPTION_REASON], $actor);
+        $this->exceptions->cancel((string) $grant->public_id, AcademicCatalog::RATIO_EXCEPTION_CANCELLATION, $actor);
+
+        return [
+            'infant_cycle_levels' => 1, 'infant_groups' => $groups->count(), 'infant_ratio_rules' => count(AcademicCatalog::INFANT_BANDS),
+            'infant_cycle_authorizations' => 1, 'infant_ratio_exceptions' => 2,
+        ];
     }
 
     public function afterBatch(BlockContext $context): void {}
@@ -84,6 +99,9 @@ final class InfBlock implements SeedBlock
         $rows = fn (Builder $query): array => $query->get()->map(fn (object $row): array => (array) $row)->all();
 
         return [
+            'authorizations' => $rows($this->of($context, 'infant_cycle_authorizations')->orderBy('reference')->select(['reference', 'issuing_body', 'valid_from', 'valid_until', 'notes'])),
+            'exceptions' => $rows(DB::table('infant_ratio_exceptions as e')->join('groups as g', 'g.id', '=', 'e.group_id')
+                ->where('e.tenant_id', $context->tenantId)->orderBy('g.code')->orderBy('e.kind')->select(['g.code as group', 'e.kind', 'e.justification'])),
             'cycle_levels' => $rows($this->of($context, 'infant_cycle_levels')->join('education_levels as l', 'l.id', '=', 'infant_cycle_levels.education_level_id')
                 ->orderBy('l.code')->select(['l.code as level', 'age_cutoff_date'])),
             'groups' => $rows($this->of($context, 'infant_groups')->join('groups as g', 'g.id', '=', 'infant_groups.group_id')
@@ -109,6 +127,17 @@ final class InfBlock implements SeedBlock
 
         if ($rules->count() !== count(AcademicCatalog::INFANT_BANDS) || $rules->contains(fn (object $r): bool => $r->legal_reference !== AcademicCatalog::RATIO_REFERENCE)) {
             $found[] = 'inf.rules';
+        }
+
+        if ($this->of($context, 'infant_cycle_authorizations')->count() !== 1) {
+            $found[] = 'inf.authorization';
+        }
+
+        // Una concesión y su anulación: ninguna excepción queda abierta.
+        $exceptions = DB::table('infant_ratio_exceptions')->where('tenant_id', $context->tenantId)->orderBy('kind')->pluck('kind')->all();
+
+        if ($exceptions !== ['anulacion', 'concesion']) {
+            $found[] = 'inf.exceptions';
         }
 
         // Todas las matrículas vivas, sea cual sea su estado o fecha: cota de la ocupación en cualquier día.
