@@ -193,7 +193,7 @@ Para un sujeto `S` y un código de permiso `C`:
    | Catálogo | El permiso no existe en `permissions` o está `retired_at` | `inerte_permiso_retirado` |
    | Módulo | El `module_code` del permiso no es utilizable por el tenant (§9) | `inerte_modulo` |
    | Categoría especial | `permissions.is_special_category = true` **y** el rol que concede tiene `special_data_access = false` (§5) | `inerte_datos_especiales` |
-   | Resolutor | El ámbito es distinto de `todos` y no hay resolutor registrado para `(ámbito, recurso)` (§3.4) | `inerte_sin_resolutor` |
+   | Resolutor | El ámbito es distinto de `todos` y el permiso no lo declara en `applicable_scopes` (#911) o no hay resolutor registrado para `(ámbito, recurso)` (§3.4) | `inerte_sin_resolutor` |
 
 4. **Unión.** El resultado es el **conjunto unión** de los ámbitos supervivientes.
 5. **Absorción.** Si `todos` está en el conjunto, la decisión es sin restricción de fila; los demás ámbitos del conjunto son redundantes y no se aplican.

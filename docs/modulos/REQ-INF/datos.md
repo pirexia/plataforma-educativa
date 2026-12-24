@@ -193,7 +193,7 @@ erDiagram
 
 ## 3. Índices
 
-Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que pone el ayudante (salvo en `infant_cycle_levels` e `infant_groups`, donde el índice de tres columnas ya lo cubre y se retiró, #940):
+Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que pone el ayudante (salvo en `infant_cycle_levels` e `infant_groups`, que no lo crean porque el índice de tres columnas ya lo cubre):
 
 | Tabla | Índice | Consulta que lo necesita |
 |-------|--------|--------------------------|

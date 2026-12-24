@@ -101,7 +101,7 @@ return [
         'inerte_permiso_retirado' => 'No module declares this permission anymore.',
         'inerte_modulo' => 'This permission\'s module is not enabled for this school.',
         'inerte_datos_especiales' => 'The grant comes from a role without access to special category data.',
-        'inerte_sin_resolutor' => 'This grant\'s scope does not have a resolver yet.',
+        'inerte_sin_resolutor' => 'This grant\'s scope does not apply to this permission.',
     ],
 
     // REQ-PERM/api.md §14.3 (1.5b, S-PERM-2): name of each resource of the
