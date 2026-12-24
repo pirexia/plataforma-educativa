@@ -99,6 +99,9 @@ test('CA-SEED-050 CA-SEED-053 RN-SEED-22 RN-SEED-45 INV-001 INV-003: asistencia 
             ->and($of('attendance_marks')->whereNull('justified_at')->exists())->toBeTrue()
             ->and($of('attendance_settings')->value('unjustified_absence_threshold'))->toBe(AsistenciaBlock::THRESHOLD)
             ->and($of('attendance_alerts')->exists())->toBeTrue()
+            // `CA-SEED-014`: las alertas no avisan a las familias (ni en la aplicación ni por correo).
+            ->and($of('notifications')->count())->toBe(0)
+            ->and($of('notification_deliveries')->count())->toBe(0)
             // `INV-003`: cada alta queda auditada con actor de consola.
             ->and($of('audit_logs')->where('auditable_type', 'attendance_roll')->where('event', 'created')->where('actor_type', 'console')->count())
             ->toBe($of('attendance_rolls')->count());

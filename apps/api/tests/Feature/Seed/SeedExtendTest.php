@@ -63,4 +63,9 @@ test('CA-SEED-029 CA-SEED-050 CA-SEED-052 INV-001: añadir asistencia, calif y p
     foreach (['attendance_rolls', 'grades', 'student_movements'] as $table) {
         expect($platform->table($table)->count())->toBeGreaterThan(0, $table);
     }
+
+    // `CA-SEED-014` `RN-SEED-10`: con familias sembradas, las alertas de faltas no avisan a nadie.
+    expect($platform->table('attendance_alerts')->count())->toBeGreaterThan(0)
+        ->and($platform->table('notifications')->count())->toBe(0)
+        ->and($platform->table('notification_deliveries')->count())->toBe(0);
 });

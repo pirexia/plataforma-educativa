@@ -177,3 +177,5 @@ Sin esquema nuevo: todo va a tablas existentes, por los servicios o modelos de c
 
 **Tutores**: todo tutor es un usuario (`GuardianService` lo exige). Los de una de cada cuatro unidades, y los de las unidades con restricción, tienen cuenta activa y rol `tutor_legal` (`tutor{n}.{perfil}@example.com`); el resto queda `pendiente`, sin rol y con una contraseña que nadie conoce. **Restricción judicial**: al menos una unidad por centro, de un solo alumno, con el vínculo de un tutor revocado (`revocation_reason = resolucion_judicial`). **Consentimientos**: una sola decisión por tutor, alumno y nivel; `autorizo` la toman todos los que deciden, `no_autorizo` uno y `pendiente` ninguno. Con un tutor revocado, un `autorizo` planificado queda en `pendiente`. Sin fotografías, teléfonos ni salida autónoma (`OPEN-SEED-23`). El principal de cada unidad es su primer tutor, que además es el contacto de emergencia.
 
+
+*(1.15b-c)* Al escribir un lote, lo que los módulos encolen por la conexión por defecto se descarta (`RN-SEED-10`): las alertas de `asistencia` no avisan a las familias.
