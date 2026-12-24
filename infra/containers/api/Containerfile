@@ -8,7 +8,10 @@
 #     └─ build → composer install --no-dev, código copiado
 #          └─ prod → FrankenPHP en modo clásico, sin herramientas de compilación
 
-FROM dunglas/frankenphp:1-php8.4-bookworm@sha256:984d856f4e0e356d60a1e0f62f54dd41c06abc65613ddda809ad0d7258599f50 AS base
+FROM dunglas/frankenphp:1-php8.4-trixie@sha256:50b1f31c3e88c9e5fb76e7e3892fe0bb2e40fc5262fbb45de81d678b865a5e6b AS base
+
+# ADR-090 §2.8 (0.10g-e): la imagen debe ser Debian 13. Falla la construcción si la etiqueta queda en otra versión.
+RUN grep -q '^13\.' /etc/debian_version
 
 # install-php-extensions viene ya en la imagen de FrankenPHP (mismo
 # mecanismo que docker-php-ext-install, pero resuelve dependencias de

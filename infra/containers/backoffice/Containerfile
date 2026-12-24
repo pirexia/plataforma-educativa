@@ -12,7 +12,10 @@
 #
 # La etapa dev no instala curl: el healthcheck de compose.yaml usa node.
 
-FROM docker.io/library/node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS base
+FROM docker.io/library/node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
+
+# ADR-090 §2.8 (0.10g-e): Debian 13 (trixie); la construcción falla en otra versión.
+RUN grep -q '^13\.' /etc/debian_version
 
 WORKDIR /app
 
