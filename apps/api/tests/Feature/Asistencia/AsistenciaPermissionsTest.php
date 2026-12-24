@@ -73,6 +73,9 @@ test('OPEN-ACAD-45 asistencia.md §8.1 ADR-045: el descriptor es fase 1, no esen
 
     $descriptor = (new AsistenciaServiceProvider(app()))->moduleDescriptor();
 
+    expect(array_column($descriptor['notification_types'], 'code'))->toBe(['asistencia.faltas_sin_justificar']);
+    unset($descriptor['notification_types']);
+
     expect($descriptor)->toBe(['code' => 'asistencia', 'name_key' => 'modules.asistencia', 'phase' => '1', 'depends_on' => ['curso', 'acad', 'alum', 'fam_unit'], 'essential' => false])
         ->and(Module::query()->findOrFail('asistencia')->retired_at)->toBeNull();
 

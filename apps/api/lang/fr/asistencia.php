@@ -47,4 +47,11 @@ return [
     'staff' => [
         'removed' => 'Utilisateur désactivé',
     ],
+    'notifications' => [
+        'faltas_sin_justificar' => [
+            'subject' => 'Absences non justifiées',
+            'title' => 'Absences non justifiées de :alumno',
+            'body' => ':alumno cumule :faltas absences non justifiées pour cette année scolaire. Si l’une d’elles est justifiée ou si vous pensez qu’il y a une erreur, veuillez contacter l’établissement.',
+        ],
+    ],
 ];

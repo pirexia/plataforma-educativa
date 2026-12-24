@@ -240,6 +240,8 @@ Las faltas y retrasos son datos de menores, aunque no de categoría especial. To
 
 **Avisos (`1.19a-2`).** Cada usuario guarda sus preferencias de canal por categoría. Cada centro guarda, si los configura, un nombre visible de remitente y una dirección de respuesta. Administración, Dirección y Secretaría consultan la traza de entregas con el nombre del destinatario y el destino enmascarado; cada consulta queda registrada en la auditoría, sin valores.
 
+**Aviso de faltas (`RN-ACAD-197`).** Al alcanzarse el umbral, los tutores legales con vínculo activo reciben, en la aplicación y por correo, el nombre de pila del alumno y el recuento de faltas sin justificar.
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:

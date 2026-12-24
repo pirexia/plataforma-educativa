@@ -47,4 +47,11 @@ return [
     'staff' => [
         'removed' => 'Usuario dado de baja',
     ],
+    'notifications' => [
+        'faltas_sin_justificar' => [
+            'subject' => 'Faltas de asistencia sin justificar',
+            'title' => 'Faltas sin justificar de :alumno',
+            'body' => ':alumno acumula :faltas faltas de asistencia sin justificar en este curso. Si alguna está justificada o cree que hay un error, póngase en contacto con el centro.',
+        ],
+    ],
 ];
