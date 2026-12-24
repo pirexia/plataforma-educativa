@@ -1,5 +1,10 @@
 <?php
 
+use App\Modules\Alum\Domain\EnrollmentVetoCase;
+use App\Modules\Alum\Domain\EnrollmentVetoContext;
+use App\Modules\Curso\Domain\AcademicYearDirectory;
+use App\Modules\Inf\Infrastructure\InfantRatioEnrollmentVeto;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AlumTestHelpers;
@@ -144,4 +149,19 @@ test('REQ-INF-001: la referencia normativa admite 500 caracteres y no 501', func
     Inf::send($s, 'POST', '/infant-ratio-rules', $body + ['legal_reference' => str_repeat('ñ', 501)])->assertStatus(422)
         ->assertJsonPath('errors.legal_reference.0.code', 'inf.validation.text_too_long');
     Inf::send($s, 'POST', '/infant-ratio-rules', $body + ['legal_reference' => str_repeat('ñ', 500)])->assertCreated();
+});
+
+// #940: si el curso o el grupo no se encuentran (hoy inalcanzable, `alum` los bloquea antes) no se admite el alta sin control.
+test('REQ-INF-001 (#940): el veto falla en cerrado si no encuentra el curso', function (): void {
+    $s = infFullGroup('inf-ratio-closed');
+    $years = Mockery::mock(AcademicYearDirectory::class, ['findById' => null]);
+    app()->instance(AcademicYearDirectory::class, $years);
+
+    app(TenantContext::class)->runFor($s['tenant']->id, function () use ($s): void {
+        $groupId = (int) DB::table('groups')->where('public_id', $s['groupA'])->value('id');
+        $context = new EnrollmentVetoContext(EnrollmentVetoCase::Creation, null, 1, $s['year']->id, 1, null, $groupId);
+
+        expect(fn () => (new InfantRatioEnrollmentVeto(EnrollmentVetoCase::Creation))->check($context))
+            ->toThrow(LogicException::class);
+    });
 });

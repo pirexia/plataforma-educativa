@@ -1297,7 +1297,7 @@ paths:
       parameters:
         - name: occurred_at_from
           in: query
-          description: Inicio del rango de `occurred_at` (inclusive). Sufijo `_from` de ADR-038 §5.2 (issue #266; antes `from`).
+          description: Inicio del rango de `occurred_at` (inclusive), no anterior a 1970-01-01 (422). Sufijo `_from` de ADR-038 §5.2 (issue #266; antes `from`).
           schema: { type: string, format: date-time }
         - name: occurred_at_to
           in: query

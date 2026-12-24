@@ -273,3 +273,27 @@ test('RN-CALIF-29 RN-CALIF-30 (#975, #976): lo mismo mientras se guardan notas d
     expect($results[0])->toBe(['outcome' => 'ok'])
         ->and($results[1])->toMatchArray(['outcome' => 'api_error', 'status' => 409]);
 })->with(['annul-enrollment', 'remove-subjects']);
+
+test('CA-CALIF-100 RN-CALIF-70: dos altas simultáneas de catálogo en la misma etapa dejan uno y la otra es 422 catalog_exists, nunca 500', function (): void {
+    $s = Calif::config('calif-conc-catalog');
+    $holder = califPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table competency_catalogs in share row exclusive mode');
+
+    $a = califSpawn($s, 'create-catalog', $s['api']['level']);
+    $b = califSpawn($s, 'create-catalog', $s['api']['level']);
+
+    try {
+        califWaitBlocked(2, [$a, $b]);
+    } finally {
+        $holder->rollBack();
+    }
+
+    $results = [califCollect($a), califCollect($b)];
+    usort($results, fn (array $x, array $y): int => $x['outcome'] <=> $y['outcome']);
+
+    expect($results)->toBe([
+        ['outcome' => 'api_error', 'status' => 422, 'code' => 'calif.validation.catalog_exists'],
+        ['outcome' => 'ok'],
+    ])->and(app(TenantContext::class)->runFor($s['tenant']->id, fn (): int => DB::table('competency_catalogs')->whereNull('deleted_at')->count()))->toBe(1);
+});
