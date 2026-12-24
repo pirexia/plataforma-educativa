@@ -33,6 +33,7 @@ services:
       TENANCY_OWNER_PASSWORD: ${TENANCY_OWNER_PASSWORD:?falta TENANCY_OWNER_PASSWORD en .env}
       TENANCY_APP_PASSWORD: ${TENANCY_APP_PASSWORD:?falta TENANCY_APP_PASSWORD en .env}
       TENANCY_PLATFORM_PASSWORD: ${TENANCY_PLATFORM_PASSWORD:?falta TENANCY_PLATFORM_PASSWORD en .env}
+      TENANCY_PURGE_PASSWORD: ${TENANCY_PURGE_PASSWORD:?falta TENANCY_PURGE_PASSWORD en .env}
     volumes:
       - postgres-cluster:/var/lib/postgresql:Z
       - ./infra/containers/postgres/init:/docker-entrypoint-initdb.d:Z,ro
@@ -258,6 +259,8 @@ services:
       DB_OWNER_PASSWORD: ""
       DB_PLATFORM_USERNAME: ""
       DB_PLATFORM_PASSWORD: ""
+      DB_PURGE_USERNAME: ""
+      DB_PURGE_PASSWORD: ""
       DB_HOST: postgres
       REDIS_HOST: redis
       CACHE_STORE: redis

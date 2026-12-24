@@ -201,12 +201,13 @@ jobs:
           owner="$(openssl rand -hex 24)"
           app="$(openssl rand -hex 24)"
           platform="$(openssl rand -hex 24)"
+          purge="$(openssl rand -hex 24)"
           rpc="$(openssl rand -hex 32)"
           admin="$(openssl rand -hex 32)"
           key_id="GK$(openssl rand -hex 12)"
           secret="$(openssl rand -hex 32)"
           app_key_raw="$(openssl rand -base64 32)"
-          for v in "$pg" "$owner" "$app" "$platform" "$rpc" "$admin" "$key_id" "$secret" "$app_key_raw" "base64:$app_key_raw"; do
+          for v in "$pg" "$owner" "$app" "$platform" "$purge" "$rpc" "$admin" "$key_id" "$secret" "$app_key_raw" "base64:$app_key_raw"; do
             echo "::add-mask::$v"
           done
           {
@@ -216,6 +217,7 @@ jobs:
             echo "TENANCY_OWNER_PASSWORD=$owner"
             echo "TENANCY_APP_PASSWORD=$app"
             echo "TENANCY_PLATFORM_PASSWORD=$platform"
+            echo "TENANCY_PURGE_PASSWORD=$purge"
             echo "GARAGE_RPC_SECRET=$rpc"
             echo "GARAGE_ADMIN_TOKEN=$admin"
             echo "GARAGE_ACCESS_KEY_ID=$key_id"
@@ -234,6 +236,7 @@ jobs:
           poner DB_PASSWORD "$app"
           poner DB_OWNER_PASSWORD "$owner"
           poner DB_PLATFORM_PASSWORD "$platform"
+          poner DB_PURGE_PASSWORD "$purge"
 
       - name: Resolver los nombres de los centros de prueba
         run: echo "127.0.0.1 demo.plataforma.test demo2.plataforma.test panel.plataforma-bo.test" | sudo tee -a /etc/hosts

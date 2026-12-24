@@ -58,9 +58,6 @@ function ownerConnectionExceptions(): array
     return [
         'Support/Modules/SyncModuleRegistry.php' => 'platform:sync-registry escribe las tablas de referencia modules, permissions y feature_flags (sin RLS ni tenant) solo por el propietario (ADR-034 §5)',
         'Support/Tenancy/TenantMigration.php' => 'ayudante DDL de migraciones: crea tablas, RLS y el disparador de curso; solo lo invocan migraciones ejecutadas con --database=pgsql_owner',
-        'Modules/Auth/Infrastructure/Jobs/PurgeLoginAttempts.php' => 'purga por retención de login_attempts, tabla de solo anexar sin DELETE para el rol de aplicación (REQ-AUTH-001); sin academic_year_id',
-        'Modules/Auth/Infrastructure/Jobs/PurgeSamlAuthRequests.php' => 'purga por retención de saml_auth_requests (REQ-AUTH-004); sin academic_year_id',
-        'Modules/Auth/Infrastructure/Jobs/PurgeSamlConsumedAssertions.php' => 'purga por retención de saml_consumed_assertions (REQ-AUTH-004); sin academic_year_id',
     ];
 }
 

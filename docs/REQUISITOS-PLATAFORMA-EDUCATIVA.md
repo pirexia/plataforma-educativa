@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 3.2.48 |
+| **Versión** | 3.2.49 |
 | **Fecha** | 2026-12-24 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
@@ -3305,6 +3305,7 @@ Del `028` en adelante, cada decisión vive en `docs/adr/` (`ADR-026`).
 | `ADR-096` | **Código de interfaz compartido entre `apps/web` y `apps/backoffice`: copia sincronizada y verificada en el CI** (paso `1.6f`; resuelve `OPEN-BO-UI-01` y la decisión aplazada en `ADR-052 §5`). **Estado: `ACEPTADA`** (2026-12-22, el usuario). `apps/web` es la fuente única; una lista cerrada de rutas se copia byte a byte y `sync-ui.mjs --check` falla en el CI ante cualquier deriva; backoffice con los neutros de `ADR-052`, sin acento propio. Sin *workspaces* ni paquete compartido; se reabre con un tercer consumidor. No sustituye ningún ADR. | [`docs/adr/ADR-096-codigo-de-interfaz-compartido-web-backoffice.md`](adr/ADR-096-codigo-de-interfaz-compartido-web-backoffice.md) |
 | `ADR-097` | **Traducción de los textos legales del producto por los agentes, con aviso al usuario** (proceso e `INV-009`). **Estado: `ACEPTADA`** (2026-12-22, el usuario). `implementer` y `traductor` traducen los textos legales, de consentimiento, de privacidad y de seguridad fijos del producto; el usuario recibe siempre la lista. El contenido de cada centro no cambia. Sustituye en parte a `ADR-072`, `ADR-078`, `ADR-079` y `ADR-082` (solo la traducción humana obligatoria). | [`docs/adr/ADR-097-traduccion-de-textos-legales-con-aviso.md`](adr/ADR-097-traduccion-de-textos-legales-con-aviso.md) |
 | `ADR-099` | **Sin ningún tutor vinculado activo, un tercero autorizado no puede recoger** (#879). **Estado: `ACEPTADA`** (2026-12-24, el usuario). Sustituye en parte a `ADR-094 D3`. Fichero `docs/adr/ADR-099-terceros-sin-tutor-vinculado-no-pueden-recoger.md`. |
+| `ADR-100` | **Rol `plataforma_purge` para la purga de tablas de solo anexar; el `worker` deja de recibir las credenciales del propietario** (#457). **Estado: `ACEPTADA`** (2026-12-24, el usuario). Amplía `ADR-033 §5`. [Fichero](adr/ADR-100-rol-de-base-de-datos-para-las-purgas.md) |
 | `ADR-098` | **Reducir las esperas del CI y los conflictos entre PR** (proceso y CI). **Estado: `ACEPTADA`** (2026-12-23, el usuario). Fragmentos por PR en `docs/pendiente/` para changelog, memoria y métricas; los PR solo de documentación saltan Pest, web e imágenes; un push nuevo cancela las ejecuciones antiguas; la imagen de la API del E2E real sale de caché. Amplía `ADR-089` y `ADR-091`. | [`docs/adr/ADR-098-reducir-esperas-del-ci-y-conflictos.md`](adr/ADR-098-reducir-esperas-del-ci-y-conflictos.md) |
 
 ### Decisiones abiertas vivas
@@ -3399,6 +3400,7 @@ Se mantendrá una matriz de trazabilidad (generada automáticamente desde las re
 | 3.2.46 | 2026-12-23 | Product Owner | Solo el índice de la §18: alta de `ADR-098` (`ACEPTADA`; esperas del CI y conflictos entre PR). Sin cambios de requisitos. |
 | 3.2.47 | 2026-12-23 | Product Owner | `REQ-SEED-005`: la convención de documentos de identidad ficticios pasa a pasaporte para la generalidad y un grupo pequeño de DNI/NIE con dígito de control inválido (`OPEN-SEED-03` = A). |
 | 3.2.48 | 2026-12-24 | Product Owner | Solo el índice de la §18: alta de `ADR-099` (`ACEPTADA`; recogida sin tutor vinculado, #879). |
+| 3.2.49 | 2026-12-24 | Product Owner | Solo el índice de la §18: alta de `ADR-100` (`ACEPTADA`; rol de purga, #457). |
 | 3.2.45 | 2026-12-22 | Product Owner | Solo el índice de la §18: alta de `ADR-097` (`ACEPTADA`; traducción de textos legales con aviso al usuario). Sin cambios de requisitos. |
 | 3.2.44 | 2026-12-22 | Product Owner | Solo el índice de la §18: `ADR-084` redactado y `ACEPTADO` (paso de lista sin conexión). Sin cambios de requisitos. |
 | 3.2.43 | 2026-12-22 | Product Owner | Solo el índice de la §18: alta de `ADR-096` (`ACEPTADA`; código de interfaz compartido del backoffice, `1.6f`). Sin cambios de requisitos. |

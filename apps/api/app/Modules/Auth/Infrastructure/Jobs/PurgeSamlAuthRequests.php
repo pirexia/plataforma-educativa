@@ -2,7 +2,6 @@
 
 namespace App\Modules\Auth\Infrastructure\Jobs;
 
-use App\Support\Tenancy\TenantContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -41,15 +40,13 @@ class PurgeSamlAuthRequests implements ShouldQueue
         $this->onQueue('auth-maintenance');
     }
 
-    public function handle(TenantContext $tenantContext): void
+    public function handle(): void
     {
-        $tenantContext->applyToConnection('pgsql_owner');
-
         $retentionHours = (int) config('auth-local.saml.auth_request_retention_hours');
         $cutoff = now()->subHours($retentionHours);
 
         do {
-            $deleted = DB::connection('pgsql_owner')->table('saml_auth_requests')
+            $deleted = DB::table('saml_auth_requests')
                 ->where('tenant_id', $this->tenantId)
                 ->where(function ($query) use ($cutoff): void {
                     $query->where('consumed_at', '<', $cutoff)
