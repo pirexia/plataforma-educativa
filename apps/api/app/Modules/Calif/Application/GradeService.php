@@ -186,6 +186,18 @@ final class GradeService
     }
 
     /**
+     * Las calificaciones vivas de una matrícula en una evaluación, **sin** ámbito de actor: solo para maquetar un boletín
+     * ya autorizado al pedir la emisión (`permisos.md §3.2`; el trabajo en cola no vuelve a resolver ámbitos).
+     *
+     * @return array<int, Grade> por id de asignatura
+     */
+    public function reportCardGrades(int $groupEvaluationId, int $enrollmentId): array
+    {
+        return Grade::query()->where('group_evaluation_id', $groupEvaluationId)->where('enrollment_id', $enrollmentId)->get()
+            ->keyBy(static fn (Grade $g): int => (int) $g->subject_id)->all();
+    }
+
+    /**
      * H2 (`interfaz-1.16-d.md §3`): qué asignaturas del grupo puede leer y escribir el actor, con las mismas reglas que la
      * rejilla (`calificacion.leer`) y que el `PUT` (`calificacion.actualizar`). No mira estado ni curso, y no lee notas
      * salvo para saber si una familia alcanza la rejilla, así que no deja fila `read`.

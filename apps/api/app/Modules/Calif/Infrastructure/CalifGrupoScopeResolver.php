@@ -8,21 +8,23 @@ use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
+use App\Modules\Calif\Domain\Models\ReportCard;
+use App\Modules\Calif\Domain\Models\ReportCardRun;
 use App\Support\Authorization\Contracts\ScopeResolver;
 use App\Support\Authorization\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * REQ-CALIF/permisos.md §3.1 (1.16-a, `RN-CALIF-35`, `ADR-044 §3.4`): `grupo` sobre `evaluacion` y sobre `calificacion`
- * (dos instancias, el registro es por par). Evaluaciones de grupo de los grupos de `groupIdsFor`; las calificaciones
- * heredan el alcance de su evaluación de grupo; los elementos ponderados también, y sus notas, el de su elemento (1.16-b).
+ * REQ-CALIF/permisos.md §3.1 (1.16-a, `RN-CALIF-35`, `ADR-044 §3.4`): `grupo` sobre `evaluacion`, `calificacion` y
+ * `boletin` (`1.17-a`), una instancia por recurso (el registro es por par). Evaluaciones de grupo de los grupos de `groupIdsFor`; las calificaciones
+ * heredan el alcance de su evaluación de grupo, igual que emisiones y boletines; los elementos ponderados también, y sus notas, el de su elemento (1.16-b).
  *
  * Falla en cerrado: modelo inesperado o usuario sin asignación ⇒ ninguna fila. No consulta los modelos (`AR-10`): delega
  * en `CalifScopeService`, de forma perezosa (`CA-PERM-030`).
  */
 final class CalifGrupoScopeResolver implements ScopeResolver
 {
-    /** @param  'evaluacion'|'calificacion'  $resourceName */
+    /** @param  'evaluacion'|'calificacion'|'boletin'  $resourceName */
     public function __construct(private readonly string $resourceName) {}
 
     public function scope(): Scope
@@ -44,9 +46,11 @@ final class CalifGrupoScopeResolver implements ScopeResolver
     public function constrain(Builder $query, User $subject): Builder
     {
         $model = $query->getModel();
-        $expected = $this->resourceName === 'evaluacion'
-            ? [GroupEvaluation::class]
-            : [Grade::class, GradingComponent::class, ComponentGrade::class];
+        $expected = match ($this->resourceName) {
+            'evaluacion' => [GroupEvaluation::class],
+            'calificacion' => [Grade::class, GradingComponent::class, ComponentGrade::class],
+            'boletin' => [ReportCard::class, ReportCardRun::class],
+        };
 
         if (! in_array($model::class, $expected, true)) {
             return $query->whereRaw('1 = 0');

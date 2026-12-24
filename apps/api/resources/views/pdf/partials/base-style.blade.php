@@ -30,7 +30,8 @@
     h3 { font-size: 10.5pt; margin: 4mm 0 2mm; }
     h1, h2, h3 { break-after: avoid; }
     p { margin: 0 0 2mm; orphans: 2; widows: 2; }
-    img { max-width: 100%; }
+    /* PDF/A (ISO 19005-3, 6.2.8): ninguna imagen puede pedir interpolación, y el motor la pide con `auto`. */
+    img { max-width: 100%; image-rendering: crisp-edges; }
 
     table { width: 100%; border-collapse: collapse; }
     caption { text-align: left; margin-bottom: 1mm; }
