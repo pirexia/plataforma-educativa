@@ -4,6 +4,7 @@ namespace App\Modules\Core\Infrastructure\Jobs;
 
 use App\Modules\Core\Domain\Models\DataExport;
 use App\Support\Files\ForeignObjectKeyException;
+use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -39,11 +40,12 @@ class PurgeExpiredExports implements ShouldQueue
     public function handle(PrivateObjectStore $objects): void
     {
         $foreign = 0;
+        $failed = 0;
 
         DataExport::query()
             ->where('expires_at', '<', now())
             ->get()
-            ->each(function (DataExport $export) use ($objects, &$foreign): void {
+            ->each(function (DataExport $export) use ($objects, &$foreign, &$failed): void {
                 if ($export->object_key !== null) {
                     try {
                         $objects->delete($export->object_key);
@@ -55,6 +57,11 @@ class PurgeExpiredExports implements ShouldQueue
                         $foreign++;
 
                         return;
+                    } catch (ObjectDeletionFailedException) {
+                        // La fila se conserva: la siguiente pasada lo reintenta (issue #912).
+                        $failed++;
+
+                        return;
                     }
                 }
 
@@ -63,6 +70,10 @@ class PurgeExpiredExports implements ShouldQueue
 
         if ($foreign > 0) {
             throw new RuntimeException("Purga de exportaciones: {$foreign} clave(s) de objeto ajena(s) al centro.");
+        }
+
+        if ($failed > 0) {
+            throw new RuntimeException("Purga de exportaciones: {$failed} objeto(s) sin borrar en el almacén.");
         }
     }
 }

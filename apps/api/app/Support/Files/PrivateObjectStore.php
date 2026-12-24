@@ -123,11 +123,17 @@ final class PrivateObjectStore
         return $this->disk()->lastModified($key);
     }
 
+    /**
+     * @throws ForeignObjectKeyException si la clave no es del centro en curso
+     * @throws ObjectDeletionFailedException si el almacén no lo borra; borrar un objeto que ya no está no es un fallo
+     */
     public function delete(string $key): void
     {
         $this->assertOwn($key);
 
-        $this->disk()->delete($key);
+        if ($this->disk()->delete($key) === false) {
+            throw new ObjectDeletionFailedException;
+        }
     }
 
     /**

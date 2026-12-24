@@ -5,6 +5,7 @@ namespace App\Modules\Calif\Application;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\ReportCard;
 use App\Modules\Curso\Domain\AcademicYearSharedLock;
+use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use App\Support\Modules\ModuleAvailability;
 use App\Support\Pdf\PdfRenderer;
@@ -117,7 +118,11 @@ final class ReportCardGenerator
         } finally {
             // Sin fila que lo cite, el objeto sobra; si el borrado fallara, lo recoge el barrido (P4).
             if (! $stored) {
-                $this->objects->delete($key);
+                try {
+                    $this->objects->delete($key);
+                } catch (ObjectDeletionFailedException) {
+                    // No tapar la excepción en curso; lo recoge el barrido.
+                }
             }
         }
     }
