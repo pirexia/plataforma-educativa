@@ -616,3 +616,5 @@ Al conectar la imagen `prod` real de la API contra PostgreSQL por primera vez (p
 ### 6.6 Riesgo de cuota de GHCR (`ADR-037 §5.1`)
 
 Plan de GitHub de este repositorio: **Free** (confirmado por el propietario el 2026-08-18, no asumido). Límite aproximado para paquetes privados: del orden de 500 MB de almacenamiento y 1 GB/mes de transferencia — **cifra exacta a reconfirmar en `docs.github.com`**, puede cambiar. La política de retención de `build-images.yml` (10 últimas versiones `sha-` de `develop`, todas las `vX.Y.Z` conservadas siempre) está activa desde el primer commit del workflow, no como mejora posterior. Si la cuota resultara insuficiente en la práctica, la salida documentada en el ADR es un registro propio (`registry:2`) en el VPS cuando exista, sin cambios en la aplicación.
+
+**Calificaciones `1.16-c2` (valoración por competencias).** Tabla nueva y vacía `competency_results`. Tras desplegar: `migrate`, `platform:sync-registry` y `calif:grant-permissions`. Sin variables, colas ni tareas nuevas. Reversión: imagen anterior, dejando la tabla (`docs/modulos/REQ-CALIF/operacion.md §15`).

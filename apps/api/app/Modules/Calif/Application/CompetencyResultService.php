@@ -295,8 +295,8 @@ final class CompetencyResultService
         return array_values($this->scopedQuery->constrain(CompetencyResult::query(), self::RESOURCE, $read, $actor)
             ->whereIn('enrollment_id', $enrollmentIds)
             ->whereIn('group_evaluation_id', $this->scope->publishedEvaluationIds())
+            ->distinct()
             ->get(['academic_year_id', 'enrollment_id', 'group_evaluation_id'])
-            ->unique(static fn (CompetencyResult $r): string => "{$r->enrollment_id}:{$r->group_evaluation_id}")
             ->map(static fn (CompetencyResult $r): array => [
                 'academic_year_id' => (int) $r->academic_year_id,
                 'enrollment_id' => (int) $r->enrollment_id,

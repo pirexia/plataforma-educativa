@@ -223,4 +223,6 @@ test('CA-CALIF-130 C2 C4: otro centro 404; sin escala 409 y sin enlace; con esca
 
     $other = califResultsWorld('calif-res-other', false);
     Calif::send($other, 'GET', "/group-evaluations/{$s['evaluation']['A']}/competency-results")->assertNotFound();
+    Calif::send($other, 'PUT', "/group-evaluations/{$s['evaluation']['A']}/competency-results", ['results' => []])->assertNotFound();
+    expect(califResultsLive($s))->toBe(0);
 });
