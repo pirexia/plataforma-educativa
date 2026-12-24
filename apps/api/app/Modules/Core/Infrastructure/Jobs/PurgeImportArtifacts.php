@@ -4,6 +4,7 @@ namespace App\Modules\Core\Infrastructure\Jobs;
 
 use App\Modules\Core\Domain\Models\UserImport;
 use App\Support\Files\ForeignObjectKeyException;
+use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,6 +44,7 @@ class PurgeImportArtifacts implements ShouldQueue
         $cutoff = now()->subDays((int) config('core.import_retention_days'));
 
         $foreign = 0;
+        $failed = 0;
 
         UserImport::query()
             ->where('created_at', '<', $cutoff)
@@ -50,7 +52,7 @@ class PurgeImportArtifacts implements ShouldQueue
                 $query->whereNotNull('source_object_key')->orWhereNotNull('report_object_key');
             })
             ->get()
-            ->each(function (UserImport $import) use ($objects, &$foreign): void {
+            ->each(function (UserImport $import) use ($objects, &$foreign, &$failed): void {
                 $intact = false;
 
                 foreach (['source_object_key', 'report_object_key'] as $column) {
@@ -70,6 +72,10 @@ class PurgeImportArtifacts implements ShouldQueue
                         ]);
                         $intact = true;
                         $foreign++;
+                    } catch (ObjectDeletionFailedException) {
+                        // Las columnas se conservan: la siguiente pasada lo reintenta (issue #912).
+                        $intact = true;
+                        $failed++;
                     }
                 }
 
@@ -80,6 +86,10 @@ class PurgeImportArtifacts implements ShouldQueue
 
         if ($foreign > 0) {
             throw new RuntimeException("Purga de importaciones: {$foreign} clave(s) de objeto ajena(s) al centro.");
+        }
+
+        if ($failed > 0) {
+            throw new RuntimeException("Purga de importaciones: {$failed} objeto(s) sin borrar en el almacén.");
         }
     }
 }

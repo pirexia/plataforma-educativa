@@ -10,6 +10,7 @@ use App\Modules\Core\Infrastructure\Jobs\PurgeExpiredIdempotencyKeys;
 use App\Modules\Core\Infrastructure\Jobs\PurgeExpiredInvitations;
 use App\Modules\Core\Infrastructure\Jobs\PurgeImportArtifacts;
 use App\Modules\Core\Infrastructure\Jobs\PurgeOrphanBrandingAssets;
+use App\Support\Files\PrivateObjectStore;
 use App\Support\Tenancy\PlatformAccessPurpose;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
@@ -232,5 +233,25 @@ test('PurgeExpiredIdempotencyKeys borra físicamente las claves vencidas de cual
 
     app(TenantContext::class)->runAsPlatform(PlatformAccessPurpose::Mantenimiento, function () use ($id): void {
         expect(IdempotencyKey::find($id))->toBeNull();
+    });
+});
+
+test('RN-CORE-21: si el almacén no borra el objeto, la purga conserva la fila y falla (issue #912)', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('purge-exports-fail');
+    $objectKey = "tenants/{$tenant->public_id}/exports/test.csv";
+    Storage::disk('local')->put($objectKey, 'a,b,c');
+
+    $id = app(TenantContext::class)->runFor($tenant->id, fn () => DataExport::create([
+        'kind' => 'audit_logs', 'format' => 'csv', 'status' => 'completada', 'object_key' => $objectKey,
+        'requested_by' => $admin->id, 'expires_at' => now()->subDay(),
+    ])->id);
+
+    $disk = Mockery::mock(Storage::disk('local'))->makePartial();
+    $disk->shouldReceive('delete')->andReturn(false);
+    Storage::set('local', $disk);
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($tenant, $id): void {
+        expect(fn () => (new PurgeExpiredExports($tenant->id))->handle(app(PrivateObjectStore::class)))->toThrow(RuntimeException::class, 'sin borrar');
+        expect(DataExport::find($id))->not->toBeNull();
     });
 });

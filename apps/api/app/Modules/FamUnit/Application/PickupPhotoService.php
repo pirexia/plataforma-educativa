@@ -13,6 +13,7 @@ use App\Support\Files\ImageRejectedException;
 use App\Support\Files\ImageRejection;
 use App\Support\Files\ImageSanitizer;
 use App\Support\Files\ImageUploadPolicy;
+use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use Illuminate\Http\UploadedFile;
 use Throwable;
@@ -86,7 +87,11 @@ final class PickupPhotoService
         try {
             return $this->list->replacePhoto($person->id, $key, $image->mimeType, $image->byteSize)['photo'];
         } catch (Throwable $e) {
-            $this->objects->delete($key);
+            try {
+                $this->objects->delete($key);
+            } catch (ObjectDeletionFailedException) {
+                // No tapar la excepción original; lo recoge el barrido.
+            }
 
             throw $e;
         }
