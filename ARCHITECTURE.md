@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |-------|-------|
-| Versión | 2.5.14 |
-| Fecha | 2026-11-16 |
-| Estado | Propuesta cerrada, pendiente de ratificación |
+| Versión | 2.5.15 |
+| Fecha | 2026-12-23 |
+| Estado | Vigente, en construcción. Las decisiones canónicas son los ADR (`docs/adr/` y §18 de los requisitos) |
 | Documento de requisitos | `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md` |
 
 ---
@@ -58,9 +58,10 @@ Monorepo con separación real de despliegue (`A3`).
 ├── apps/
 │   ├── api/                    # Laravel
 │   │   ├── app/Modules/        # un directorio por bounded context
-│   │   │   ├── Core/ Auth/ Academico/ Calificaciones/ ...
+│   │   │   ├── Acad/ Alum/ Asistencia/ Auth/ Backoffice/ Calif/ Core/ Curso/ FamUnit/ Inf/ Prl/
 │   │   │   └── <Modulo>/{Domain,Application,Infrastructure,Http,Database}
 │   │   └── tests/
+│   ├── backoffice/             # Vue 3 + TS, SPA de plataforma (`ADR-046`, `ADR-096`)
 │   ├── landing/                # sitio estático público (`ADR-072`), sin JS necesario (un único script propio de mejora, `ADR-075`); se despliega aparte de la plataforma
 │   └── web/                    # Vue 3 + TS
 │       ├── src/components/ui/  # shadcn-vue (código propio)
