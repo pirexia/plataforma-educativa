@@ -3,7 +3,7 @@
  * `/evaluacion/grupos` (`interfaz-1.16-d.md §5`, `REQ-CALIF-001`, `1.16-d1`): evaluaciones de grupo del curso. El servidor
  * ya limita las filas al ámbito. «Cerrar» y «Reabrir» exigen `evaluacion.aprobar` **y** `can_approve`; «Publicar»,
  * `evaluacion.publicar`; todas, un curso escribible (`IU-1`, `IU-4`). La fila se actualiza con la respuesta, sin recargar
- * la lista. El enlace a la rejilla (`calif-grading`) llega en `1.16-d2`.
+ * la lista. El nombre enlaza a la rejilla (`calif-grading`).
  */
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -229,12 +229,17 @@ const canConfigure = computed(() => can('evaluacion.crear') && canSeeConfig.valu
       @empty-action="router.push({ name: 'calif-config', query: { academic_year: selectedId } })"
     >
       <template #cell-evaluation="{ row }">
-        {{
-          t('calif.evaluations.name', {
-            name: row.evaluation_period_name,
-            kind: t(`calif.kind.${row.evaluation_period_kind}`),
-          })
-        }}
+        <RouterLink
+          :to="{ name: 'calif-grading', params: { id: row.public_id } }"
+          class="text-primary-on-background inline-flex items-center underline-offset-4 hover:underline [@media(any-pointer:coarse)]:min-h-11"
+        >
+          {{
+            t('calif.evaluations.name', {
+              name: row.evaluation_period_name,
+              kind: t(`calif.kind.${row.evaluation_period_kind}`),
+            })
+          }}
+        </RouterLink>
       </template>
       <template #cell-status="{ row }">
         <Badge :variant="current(row).status === 'abierta' ? 'outline' : 'secondary'" class="gap-1">

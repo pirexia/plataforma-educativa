@@ -194,6 +194,103 @@
         "published": "Evaluación publicada."
       }
     },
-    "noYear": "No hay un curso académico activo."
+    "noYear": "No hay un curso académico activo.",
+    "grading": {
+      "title": "Calificaciones",
+      "heading": "Calificaciones: {name} · {group}",
+      "subject": "Asignatura",
+      "subjectName": "Asignatura: {name}",
+      "noSubjects": "No tienes ninguna asignatura en este grupo",
+      "noStudents": "Este grupo no tiene alumnado matriculado",
+      "caption": "Calificaciones de {subject}",
+      "reason": {
+        "closed": "La evaluación está cerrada.",
+        "year": "El curso académico es de solo lectura.",
+        "noScale": "Falta configurar la escala de calificación de esta asignatura.",
+        "consult": "Solo puedes consultar esta asignatura."
+      },
+      "columns": {
+        "student": "Alumno",
+        "value": "Calificación",
+        "result": "Resultado",
+        "proposal": "Propuesta",
+        "comment": "Comentario",
+        "status": "Estado"
+      },
+      "a11y": {
+        "value": "Calificación de {student}"
+      },
+      "ungraded": "Sin calificar",
+      "inactive": "Baja en el grupo",
+      "pending": "Pendiente de guardar",
+      "passing": "Superada",
+      "failing": "No superada",
+      "hint": {
+        "format": "Escribe un número.",
+        "range": "Debe estar entre {min} y {max}.",
+        "decimals": "Admite como máximo {decimals} decimales."
+      },
+      "shortcuts": "Intro o flecha abajo pasan al siguiente alumno; Mayús+Intro o flecha arriba, al anterior; Esc restaura el valor guardado.",
+      "useProposal": "Usar propuesta",
+      "useProposalFor": "Usar la propuesta de {student}",
+      "useProposals": "Usar propuestas en las vacías",
+      "state": {
+        "saved": "Guardada",
+        "unsaved": "Sin guardar",
+        "notSaved": "No guardado",
+        "error": "Error",
+        "ungraded": "Sin calificar"
+      },
+      "provisional": "Provisional",
+      "definitive": "Definitiva",
+      "unsaved": "{count} cambios sin guardar",
+      "saved": "Guardadas: {count}.",
+      "partial": "Guardadas {saved} de {total}; el resto sigue sin guardar.",
+      "errorSummary": "No se ha guardado nada de este envío. Revisa:",
+      "errorFor": "{student}: {message}",
+      "delete": {
+        "title": "Borrar calificaciones",
+        "description": "Se borrarán {count} calificaciones.",
+        "confirm": "Borrar y guardar"
+      },
+      "leave": {
+        "title": "Cambios sin guardar",
+        "description": "Tienes {count} cambios sin guardar. Si continúas, se perderán.",
+        "confirm": "Descartar cambios",
+        "stay": "Seguir editando"
+      },
+      "comment": {
+        "add": "Añadir comentario",
+        "edit": "Editar comentario",
+        "addFor": "Añadir comentario de {student}",
+        "editFor": "Editar comentario de {student}",
+        "title": "Comentario de {student}",
+        "description": "El comentario se guarda al pulsar «Guardar» en la rejilla.",
+        "label": "Comentario",
+        "warning": "No incluyas datos de salud ni de necesidades educativas: el comentario lo verán las familias",
+        "accept": "Aceptar"
+      },
+      "components": {
+        "title": "Elementos ponderados",
+        "proposalHint": "La propuesta la calcula el servidor con las notas de los elementos. No es la calificación hasta que la guardas.",
+        "name": "Nombre del elemento {position}",
+        "weight": "Peso del elemento {position} (%)",
+        "removeFor": "Quitar el elemento {position}",
+        "total": "Suman {total} de 100",
+        "add": "Añadir elemento",
+        "save": "Guardar elementos",
+        "saved": "Elementos guardados.",
+        "removeTitle": "Quitar {name}",
+        "removeDescription": "Se borrarán sus {count} notas al guardar los elementos.",
+        "removeConfirm": "Quitar {name}",
+        "column": "{name} ({weight} %)",
+        "caption": "Notas por elemento",
+        "shown": "Elemento",
+        "valueFor": "{column} de {student}",
+        "saveFirst": "Guarda los elementos antes de cambiar sus notas.",
+        "saveNotes": "Guardar notas",
+        "notesSaved": "Notas guardadas."
+      }
+    }
   }
 }

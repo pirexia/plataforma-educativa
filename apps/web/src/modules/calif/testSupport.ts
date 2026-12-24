@@ -86,6 +86,7 @@ export async function mountView(
   const routes = [
     ['calif-config', '/evaluacion/configuracion'],
     ['calif-group-evaluations', '/evaluacion/grupos'],
+    ['calif-grading', '/evaluacion/grupos/:id'],
   ].map(([routeName, path]) => ({
     path: path!,
     name: routeName!,

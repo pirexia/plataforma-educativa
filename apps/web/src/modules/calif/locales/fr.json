@@ -194,6 +194,103 @@
         "published": "Évaluation publiée."
       }
     },
-    "noYear": "Aucune année scolaire active."
+    "noYear": "Aucune année scolaire active.",
+    "grading": {
+      "title": "Notes",
+      "heading": "Notes : {name} · {group}",
+      "subject": "Matière",
+      "subjectName": "Matière : {name}",
+      "noSubjects": "Vous n’avez aucune matière dans ce groupe",
+      "noStudents": "Aucun élève n’est inscrit dans ce groupe",
+      "caption": "Notes de {subject}",
+      "reason": {
+        "closed": "L’évaluation est clôturée.",
+        "year": "Cette année scolaire est en lecture seule.",
+        "noScale": "Le barème de notation de cette matière n’est pas encore configuré.",
+        "consult": "Vous pouvez seulement consulter cette matière."
+      },
+      "columns": {
+        "student": "Élève",
+        "value": "Note",
+        "result": "Résultat",
+        "proposal": "Proposition",
+        "comment": "Commentaire",
+        "status": "État"
+      },
+      "a11y": {
+        "value": "Note de {student}"
+      },
+      "ungraded": "Non noté",
+      "inactive": "N’est plus dans le groupe",
+      "pending": "En attente d’enregistrement",
+      "passing": "Acquis",
+      "failing": "Non acquis",
+      "hint": {
+        "format": "Saisissez un nombre.",
+        "range": "La valeur doit être comprise entre {min} et {max}.",
+        "decimals": "Au maximum {decimals} décimales."
+      },
+      "shortcuts": "Entrée ou flèche bas passe à l’élève suivant ; Maj+Entrée ou flèche haut, au précédent ; Échap rétablit la valeur enregistrée.",
+      "useProposal": "Utiliser la proposition",
+      "useProposalFor": "Utiliser la proposition pour {student}",
+      "useProposals": "Utiliser les propositions dans les champs vides",
+      "state": {
+        "saved": "Enregistrée",
+        "unsaved": "Non enregistrée",
+        "notSaved": "Non enregistré",
+        "error": "Erreur",
+        "ungraded": "Non noté"
+      },
+      "provisional": "Provisoire",
+      "definitive": "Définitive",
+      "unsaved": "Modifications non enregistrées : {count}",
+      "saved": "Enregistrées : {count}.",
+      "partial": "{saved} sur {total} enregistrées ; le reste n’est pas enregistré.",
+      "errorSummary": "Rien de cet envoi n’a été enregistré. Vérifiez :",
+      "errorFor": "{student} : {message}",
+      "delete": {
+        "title": "Supprimer des notes",
+        "description": "Notes à supprimer : {count}.",
+        "confirm": "Supprimer et enregistrer"
+      },
+      "leave": {
+        "title": "Modifications non enregistrées",
+        "description": "Vous avez {count} modifications non enregistrées. Si vous continuez, elles seront perdues.",
+        "confirm": "Abandonner les modifications",
+        "stay": "Continuer la saisie"
+      },
+      "comment": {
+        "add": "Ajouter un commentaire",
+        "edit": "Modifier le commentaire",
+        "addFor": "Ajouter un commentaire pour {student}",
+        "editFor": "Modifier le commentaire de {student}",
+        "title": "Commentaire de {student}",
+        "description": "Le commentaire est enregistré lorsque vous appuyez sur « Enregistrer » dans la grille.",
+        "label": "Commentaire",
+        "warning": "N’indiquez aucune donnée de santé ni de besoins éducatifs particuliers : les familles verront le commentaire",
+        "accept": "Valider"
+      },
+      "components": {
+        "title": "Éléments pondérés",
+        "proposalHint": "Le serveur calcule la proposition à partir des notes des éléments. Elle n’est la note qu’après enregistrement.",
+        "name": "Nom de l’élément {position}",
+        "weight": "Pondération de l’élément {position} (%)",
+        "removeFor": "Retirer l’élément {position}",
+        "total": "Total : {total} sur 100",
+        "add": "Ajouter un élément",
+        "save": "Enregistrer les éléments",
+        "saved": "Éléments enregistrés.",
+        "removeTitle": "Retirer {name}",
+        "removeDescription": "Ses notes ({count}) seront supprimées à l’enregistrement des éléments.",
+        "removeConfirm": "Retirer {name}",
+        "column": "{name} ({weight} %)",
+        "caption": "Notes par élément",
+        "shown": "Élément",
+        "valueFor": "{column} pour {student}",
+        "saveFirst": "Enregistrez les éléments avant de modifier leurs notes.",
+        "saveNotes": "Enregistrer les notes",
+        "notesSaved": "Notes enregistrées."
+      }
+    }
   }
 }

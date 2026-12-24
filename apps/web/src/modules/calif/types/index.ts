@@ -79,3 +79,100 @@ export interface OpenEvaluationsResult {
   data: GroupEvaluation[]
   meta: { created: number }
 }
+
+/** `REQ-CALIF/api.md §2`: escala resuelta de una asignatura de la rejilla. Decimales como cadena. */
+export interface ScaleValue {
+  public_id: PublicId
+  code: string
+  label: string
+  is_passing: boolean | null
+}
+
+export interface GradingScaleInfo {
+  public_id: PublicId
+  scale_type: 'numerica' | 'cualitativa' | 'mixta' | (string & {})
+  min_value: string | null
+  max_value: string | null
+  decimals: number | null
+  values: ScaleValue[]
+}
+
+/** `subjects[]` del detalle de una evaluación de grupo (H2). */
+export interface EvaluationSubject {
+  public_id: PublicId
+  code: string
+  name: string
+  grading_scale: GradingScaleInfo | null
+  readable: boolean
+  writable: boolean
+}
+
+export interface GroupEvaluationDetail extends GroupEvaluation {
+  subjects: EvaluationSubject[]
+}
+
+export interface GradeCell {
+  public_id: PublicId | null
+  value: string | null
+  scale_value: PublicId | null
+  label: string | null
+  is_passing: boolean | null
+  comment: string | null
+  status: 'provisional' | 'definitiva' | (string & {})
+}
+
+export interface GradeGridRow {
+  enrollment: PublicId
+  student_name: string
+  enrollment_active: boolean
+  grades: (GradeCell & { subject: PublicId; calculated_value?: string | null })[]
+}
+
+export interface GradeGrid {
+  subjects: { public_id: PublicId; name: string; grading_scale: GradingScaleInfo | null }[]
+  enrollments: GradeGridRow[]
+}
+
+/** `PUT …/grades`: fila **completa**; omitir un campo lo borra (`#978`). */
+export interface GradeWrite {
+  enrollment: PublicId
+  value?: string | null
+  scale_value?: PublicId | null
+  comment: string | null
+}
+
+export interface SavedGrades {
+  grades: (GradeCell & { enrollment: PublicId })[]
+}
+
+export interface GradingComponent {
+  public_id: PublicId
+  name: string
+  weight: number
+  position: number
+}
+
+export interface ComponentRow {
+  enrollment: PublicId
+  enrollment_active: boolean
+  student: string
+  grades: { component: PublicId; value: string | null }[]
+  calculated_value: string | null
+}
+
+export interface ComponentsView {
+  components: GradingComponent[]
+  rows: ComponentRow[]
+}
+
+export interface ComponentWrite {
+  public_id?: PublicId
+  name: string
+  weight: number
+}
+
+export interface ComponentGradeWrite {
+  component: PublicId
+  enrollment: PublicId
+  value: string | null
+}

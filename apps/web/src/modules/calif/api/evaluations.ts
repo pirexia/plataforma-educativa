@@ -1,6 +1,12 @@
 /** `REQ-CALIF/api.md §2`, `§3` (`1.16-d1`, `interfaz-1.16-d.md §5`): evaluaciones de grupo y sus transiciones. */
 import { apiFetch } from '@/api/client'
-import type { GroupEvaluation, GroupEvaluationTransition, Paginated, PublicId } from '../types'
+import type {
+  GroupEvaluation,
+  GroupEvaluationDetail,
+  GroupEvaluationTransition,
+  Paginated,
+  PublicId,
+} from '../types'
 import { query } from './query'
 
 const evaluations = (id?: PublicId, suffix = ''): string =>
@@ -23,8 +29,8 @@ export function listGroupEvaluations(
   return apiFetch<Paginated<GroupEvaluation>>(`${evaluations()}${query(params)}`)
 }
 
-export function getGroupEvaluation(id: PublicId): Promise<GroupEvaluation> {
-  return apiFetch<GroupEvaluation>(evaluations(id))
+export function getGroupEvaluation(id: PublicId): Promise<GroupEvaluationDetail> {
+  return apiFetch<GroupEvaluationDetail>(evaluations(id))
 }
 
 /** `confirmMissing` solo se envía tras la segunda confirmación (`CA-CALIF-086`). */

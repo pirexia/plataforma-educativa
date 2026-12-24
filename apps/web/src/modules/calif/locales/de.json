@@ -194,6 +194,103 @@
         "published": "Beurteilung veröffentlicht."
       }
     },
-    "noYear": "Es gibt kein aktives Schuljahr."
+    "noYear": "Es gibt kein aktives Schuljahr.",
+    "grading": {
+      "title": "Noten",
+      "heading": "Noten: {name} · {group}",
+      "subject": "Fach",
+      "subjectName": "Fach: {name}",
+      "noSubjects": "Sie haben in dieser Gruppe kein Fach",
+      "noStudents": "In dieser Gruppe sind keine Schüler eingeschrieben",
+      "caption": "Noten in {subject}",
+      "reason": {
+        "closed": "Die Bewertung ist abgeschlossen.",
+        "year": "Dieses Schuljahr ist schreibgeschützt.",
+        "noScale": "Für dieses Fach ist noch keine Notenskala eingerichtet.",
+        "consult": "Sie können dieses Fach nur ansehen."
+      },
+      "columns": {
+        "student": "Schüler",
+        "value": "Note",
+        "result": "Ergebnis",
+        "proposal": "Vorschlag",
+        "comment": "Kommentar",
+        "status": "Status"
+      },
+      "a11y": {
+        "value": "Note von {student}"
+      },
+      "ungraded": "Nicht benotet",
+      "inactive": "Nicht mehr in der Gruppe",
+      "pending": "Noch nicht gespeichert",
+      "passing": "Bestanden",
+      "failing": "Nicht bestanden",
+      "hint": {
+        "format": "Geben Sie eine Zahl ein.",
+        "range": "Der Wert muss zwischen {min} und {max} liegen.",
+        "decimals": "Höchstens {decimals} Nachkommastellen."
+      },
+      "shortcuts": "Eingabe oder Pfeil nach unten springt zum nächsten Schüler, Umschalt+Eingabe oder Pfeil nach oben zum vorherigen; Esc stellt den gespeicherten Wert wieder her.",
+      "useProposal": "Vorschlag übernehmen",
+      "useProposalFor": "Vorschlag für {student} übernehmen",
+      "useProposals": "Vorschläge in leere Felder übernehmen",
+      "state": {
+        "saved": "Gespeichert",
+        "unsaved": "Ungespeichert",
+        "notSaved": "Nicht gespeichert",
+        "error": "Fehler",
+        "ungraded": "Nicht benotet"
+      },
+      "provisional": "Vorläufig",
+      "definitive": "Endgültig",
+      "unsaved": "Ungespeicherte Änderungen: {count}",
+      "saved": "Gespeichert: {count}.",
+      "partial": "{saved} von {total} gespeichert; der Rest ist noch ungespeichert.",
+      "errorSummary": "Aus diesem Versand wurde nichts gespeichert. Bitte prüfen Sie:",
+      "errorFor": "{student}: {message}",
+      "delete": {
+        "title": "Noten löschen",
+        "description": "Zu löschende Noten: {count}.",
+        "confirm": "Löschen und speichern"
+      },
+      "leave": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Sie haben {count} ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.",
+        "confirm": "Änderungen verwerfen",
+        "stay": "Weiter bearbeiten"
+      },
+      "comment": {
+        "add": "Kommentar hinzufügen",
+        "edit": "Kommentar bearbeiten",
+        "addFor": "Kommentar für {student} hinzufügen",
+        "editFor": "Kommentar für {student} bearbeiten",
+        "title": "Kommentar für {student}",
+        "description": "Der Kommentar wird gespeichert, wenn Sie in der Tabelle auf „Speichern“ klicken.",
+        "label": "Kommentar",
+        "warning": "Geben Sie keine Gesundheitsdaten und keine Angaben zum Förderbedarf an: Die Familien sehen den Kommentar",
+        "accept": "Übernehmen"
+      },
+      "components": {
+        "title": "Gewichtete Bestandteile",
+        "proposalHint": "Der Server berechnet den Vorschlag aus den Noten der Bestandteile. Er ist erst dann die Note, wenn Sie ihn speichern.",
+        "name": "Name des Bestandteils {position}",
+        "weight": "Gewichtung des Bestandteils {position} (%)",
+        "removeFor": "Bestandteil {position} entfernen",
+        "total": "Summe: {total} von 100",
+        "add": "Bestandteil hinzufügen",
+        "save": "Bestandteile speichern",
+        "saved": "Bestandteile gespeichert.",
+        "removeTitle": "{name} entfernen",
+        "removeDescription": "Die zugehörigen Noten ({count}) werden beim Speichern der Bestandteile gelöscht.",
+        "removeConfirm": "{name} entfernen",
+        "column": "{name} ({weight} %)",
+        "caption": "Noten je Bestandteil",
+        "shown": "Bestandteil",
+        "valueFor": "{column} von {student}",
+        "saveFirst": "Speichern Sie die Bestandteile, bevor Sie deren Noten ändern.",
+        "saveNotes": "Noten speichern",
+        "notesSaved": "Noten gespeichert."
+      }
+    }
   }
 }

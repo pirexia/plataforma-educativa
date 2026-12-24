@@ -48,7 +48,10 @@ describe('INV-009: las cuatro lenguas de calif tienen las mismas claves', () => 
     // «Código» no; sí: «Activo» / «Actif» difieren. Solo se admite un puñado de coincidencias.
     // 1.11d-a: tres cognados exactos en francés, con el texto de partida de la especificación
     // (`funcional.md §10.5.5`): «Fin», «Trimestre» y «Semestre».
-    const identical = Object.keys(spanish).filter((key) => spanish[key] === other[key])
+    // Las plantillas sin palabras («{student}: {message}», «{name} ({weight} %)») son iguales en todos los idiomas.
+    const identical = Object.keys(spanish).filter(
+      (key) => spanish[key] === other[key] && /\p{L}/u.test(spanish[key]!.replace(/\{\w+\}/g, '')),
+    )
 
     expect(identical.length).toBeLessThanOrEqual(3)
   })

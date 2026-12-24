@@ -17,7 +17,7 @@ import {
 } from './fixtures/alumReal'
 
 /**
- * `REQ-CALIF-001` (`1.16-d1`, `docs/modulos/REQ-CALIF/interfaz-1.16-d.md §9.1`): pantallas de configuración y de
+ * `REQ-CALIF-001` (`1.16-d1` y `1.16-d2`, `docs/modulos/REQ-CALIF/interfaz-1.16-d.md §9.1`): pantallas de configuración y de
  * evaluaciones de grupo en navegador real contra la API real (cookie de sesión y CSRF reales; datos sintéticos de
  * `REQ-SEED-005`).
  *
@@ -27,12 +27,22 @@ import {
  *   reabre con motivo.
  * - **E7** (parte de estas pantallas, `CA-CALIF-085`): docente y tutor a la vez solo ve «Cerrar» en su tutoría.
  *
- * E2-E6, E9 y E10 llegan con la rejilla y el historial (`1.16-d2`). Cada actor entra una sola vez (límite de 10 por minuto).
+ * Rejilla (`1.16-d2`, `interfaz-1.16-d.md §6`):
+ *
+ * - **E2** (`CA-CALIF-088`, `-090`): el docente llega desde el panel en ≤3 clics, califica tres, comenta, guarda y recarga.
+ * - **E3** (`CA-CALIF-091`): `422` en la segunda fila enviada y corrección.
+ * - **E4** (`CA-CALIF-092`): salir y cambiar de asignatura con cambios.
+ * - **E5** (`CA-CALIF-095`, `-096`): elementos al 90 y al 100, notas, propuesta y «Usar propuestas».
+ * - **E6** (`CA-CALIF-093`): administración cierra por la API mientras el docente edita.
+ * - **E7** (`CA-CALIF-089`): docente y tutor edita la suya y lee la ajena.
+ * - **E10** (`CA-CALIF-098`, `-099`): a 320 px y solo con teclado.
+ *
+ * E9 llega con el historial. Cada actor entra una sola vez (límite de 10 por minuto).
  * **ORDEN**: antes de `alum-group-change-real.spec.ts`, que cierra el curso activo. Solo con `E2E_REAL_API=1`:
  * `npm run test:e2e:real:alum` (scripts/e2e-real-alum.sh).
  */
 test.describe
-  .serial('REQ-CALIF-001 (1.16-d1): configuración y evaluaciones de grupo en pantalla contra la API real', () => {
+  .serial('REQ-CALIF-001 (1.16-d1): configuración, evaluaciones y rejilla en pantalla contra la API real', () => {
   test.skip(
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y un centro de pruebas: ejecútalo con `npm run test:e2e:real:alum` (apps/web/scripts/e2e-real-alum.sh).',
@@ -52,19 +62,61 @@ test.describe
   let closing: Structure
   const closingPeriod = `Cierre ficticio ${label}`
 
+  /** Tercer escenario (rejilla): un grupo, dos asignaturas, tres alumnos. */
+  let grading: Structure
+  let secondSubject = ''
+  let gradingEvaluation = ''
+  const gradingPeriod = `Rejilla ficticia ${label}`
+  const students = ['Ana', 'Bruno', 'Carla'].map((given) => `${given}${label}`)
+  const [ana, bruno, carla] = students as [string, string, string]
+  const subjectName = `Asignatura ficticia R${label}`
+  const secondName = `Asignatura segunda R${label}`
+
+  const valueOf = (page: Page, student: string) =>
+    page.getByRole('textbox', { name: new RegExp(`^Calificación de ${student} `) })
+  const saveButton = (page: Page) => page.getByRole('button', { name: 'Guardar', exact: true })
+  const message = (page: Page) => page.getByTestId('calif-grading-message')
+
+  async function openGrading(page: Page): Promise<void> {
+    await page.goto(`/evaluacion/grupos/${gradingEvaluation}`)
+    await expect(valueOf(page, ana)).toBeVisible()
+  }
+
+  /** La asignatura que ve y escribe el docente por defecto es la primera. */
+  async function gradesByApi(subject: string): Promise<Record<string, any>> {
+    const body = await admin.json(
+      'GET',
+      `group-evaluations/${gradingEvaluation}/grades?subject=${subject}`,
+      200,
+    )
+
+    return Object.fromEntries(
+      body.data.enrollments.map((row: any) => [row.student_name.split(' ')[0], row.grades[0]]),
+    )
+  }
+
+  async function comment(page: Page, student: string, text: string): Promise<void> {
+    await page
+      .getByRole('button', { name: new RegExp(`(Añadir|Editar) comentario de ${student} `) })
+      .click()
+    await page.getByRole('textbox', { name: 'Comentario' }).fill(text)
+    await page.getByRole('button', { name: 'Aceptar' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+
   async function rowOf(page: Page, group: string) {
     return page.getByRole('row').filter({ hasText: group })
   }
 
   /** Configura escala y período de la etapa de `target` y abre sus evaluaciones. */
-  async function openByApi(target: Structure, name: string): Promise<void> {
+  async function openByApi(target: Structure, name: string, code = 'B'): Promise<void> {
     const targetLevel = (await admin.json('GET', `courses/${target.course}`, 200))
       .education_level as string
     const scale = (
       await admin.json('POST', 'grading-scales', 201, {
         academic_year: year.id,
-        code: `B${label}`,
-        name_translations: { 'es-ES': `Escala cierre ${label}` },
+        code: `${code}${label}`,
+        name_translations: { 'es-ES': `Escala ${code} ${label}` },
         scale_type: 'numerica',
         min_value: '0',
         max_value: '10',
@@ -126,7 +178,48 @@ test.describe
       subject: closing.subject,
     })
 
+    grading = await createStructure(admin, year.id, `R${label}`)
+    secondSubject = (
+      await admin.json('POST', 'subjects', 201, {
+        course: grading.course,
+        code: `T${label}`,
+        name_translations: { 'es-ES': secondName },
+      })
+    ).public_id as string
+    await admin.json('PUT', `groups/${grading.groupFrom}/subjects`, 200, {
+      subjects: [grading.subject, secondSubject],
+    })
+
+    for (const given of students) {
+      const student = await createStudent(admin, given, 'Ficticio')
+
+      await enroll(admin, student.id, year, grading, grading.groupFrom)
+    }
+
+    await openByApi(grading, gradingPeriod, 'G')
+    gradingEvaluation = (
+      await admin.json('GET', `group-evaluations?group=${grading.groupFrom}`, 200)
+    ).data[0].public_id as string
+
+    for (const subject of [grading.subject, secondSubject]) {
+      await admin.json('POST', 'teaching-assignments', 201, {
+        teacher: centreA.docenteUser,
+        group: grading.groupFrom,
+        subject,
+      })
+    }
+
+    await admin.json('PUT', `groups/${grading.groupFrom}/tutors`, 200, {
+      tutors: [centreA.docenteTutorUser],
+    })
+    await admin.json('POST', 'teaching-assignments', 201, {
+      teacher: centreA.docenteTutorUser,
+      group: grading.groupFrom,
+      subject: secondSubject,
+    })
+
     states.admin = await loginState(centreA.adminEmail, centreA.adminPassword)
+    states.docente = await loginState(centreA.docenteEmail, centreA.staffPassword)
     states.tutor = await loginState(centreA.tutorGrupoEmail, centreA.staffPassword)
     states.direccion = await loginState(centreA.direccionEmail, centreA.staffPassword)
     states.docenteTutor = await loginState(centreA.docenteTutorEmail, centreA.staffPassword)
@@ -193,6 +286,173 @@ test.describe
     ).data
 
     expect(rows).toHaveLength(2)
+  })
+
+  test('E2 CA-CALIF-088 CA-CALIF-090: el docente llega a su clase en tres clics, califica, comenta, guarda y recarga', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.docente)
+
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Evaluaciones', exact: true }).first().click()
+    await (await rowOf(page, grading.groupFromName)).getByRole('link').click()
+    await expect(page).toHaveURL(new RegExp(`/evaluacion/grupos/${gradingEvaluation}`))
+    await expect(page.getByRole('combobox', { name: 'Asignatura' })).toHaveValue(grading.subject)
+
+    await valueOf(page, ana).fill('7,5')
+    await valueOf(page, bruno).fill('8')
+    await valueOf(page, carla).fill('4')
+    await comment(page, ana, 'Comentario ficticio de Ana')
+    await saveButton(page).click()
+    await expect(message(page)).toHaveText('Guardadas: 3.')
+
+    // Solo cambia la nota de Ana: su comentario viaja igualmente y no se pierde.
+    await valueOf(page, ana).fill('9')
+    await saveButton(page).click()
+    await expect(message(page)).toHaveText('Guardadas: 1.')
+
+    await page.reload()
+    await expect(valueOf(page, ana)).toHaveValue('9,0')
+    await expect(valueOf(page, bruno)).toHaveValue('8,0')
+    await expect(valueOf(page, carla)).toHaveValue('4,0')
+
+    const stored = await gradesByApi(grading.subject)
+
+    expect(stored[ana].comment).toBe('Comentario ficticio de Ana')
+  })
+
+  test('E3 CA-CALIF-091: una nota fuera de rango en la segunda fila enviada se marca en su alumno', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.docente)
+
+    await openGrading(page)
+    await valueOf(page, bruno).fill('6')
+    await valueOf(page, carla).fill('12')
+    await saveButton(page).click()
+
+    await expect(page.locator('[data-slot="calif-error-summary"]')).toContainText(carla)
+    await expect(valueOf(page, carla)).toHaveAttribute('aria-invalid', 'true')
+    await expect(valueOf(page, bruno)).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(valueOf(page, bruno)).toHaveValue('6')
+    expect((await gradesByApi(grading.subject))[bruno].value).toBe('8.0')
+
+    await valueOf(page, carla).fill('7')
+    await saveButton(page).click()
+    await expect(message(page)).toHaveText('Guardadas: 2.')
+  })
+
+  test('E4 CA-CALIF-092: salir o cambiar de asignatura con cambios sin guardar pide confirmación', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.docente)
+    const select = page.getByRole('combobox', { name: 'Asignatura' })
+
+    await openGrading(page)
+    await valueOf(page, ana).fill('3')
+
+    await page.getByRole('link', { name: 'Evaluaciones', exact: true }).first().click()
+    await expect(page.getByRole('alertdialog')).toContainText('Cambios sin guardar')
+    await page.getByRole('button', { name: 'Seguir editando' }).click()
+    await expect(page).toHaveURL(new RegExp(`/evaluacion/grupos/${gradingEvaluation}`))
+    await expect(valueOf(page, ana)).toHaveValue('3')
+
+    await select.selectOption({ label: secondName })
+    await page.getByRole('button', { name: 'Seguir editando' }).click()
+    await expect(select).toHaveValue(grading.subject)
+    await expect(valueOf(page, ana)).toHaveValue('3')
+
+    await select.selectOption({ label: secondName })
+    await page.getByRole('button', { name: 'Descartar cambios' }).click()
+    await expect(select).toHaveValue(secondSubject)
+    await expect(valueOf(page, ana)).toHaveValue('')
+
+    // Sin cambios no hay aviso.
+    await select.selectOption({ label: subjectName })
+    await expect(valueOf(page, ana)).toHaveValue('9,0')
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  })
+
+  test('E5 CA-CALIF-095 CA-CALIF-096: elementos, propuesta del servidor y «Usar propuestas» solo en las vacías', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.docente)
+
+    await openGrading(page)
+    await page.getByRole('combobox', { name: 'Asignatura' }).selectOption({ label: secondName })
+    await expect(valueOf(page, ana)).toHaveValue('')
+    await valueOf(page, ana).fill('3')
+    await saveButton(page).click()
+    await expect(message(page)).toHaveText('Guardadas: 1.')
+
+    await page.getByRole('button', { name: 'Elementos ponderados' }).click()
+
+    for (const [position, name, weight] of [
+      [1, 'Examen', '60'],
+      [2, 'Trabajo', '30'],
+    ] as const) {
+      await page.getByRole('button', { name: 'Añadir elemento' }).click()
+      await page.getByRole('textbox', { name: `Nombre del elemento ${position}` }).fill(name)
+      await page.getByRole('textbox', { name: `Peso del elemento ${position} (%)` }).fill(weight)
+    }
+
+    await expect(page.getByTestId('calif-components-total')).toHaveText('Suman 90 de 100')
+    await page.getByRole('button', { name: 'Guardar elementos' }).click()
+    await expect(page.locator('[data-slot="calif-components"]').getByRole('alert')).toContainText(
+      '100',
+    )
+    await page.getByRole('textbox', { name: 'Peso del elemento 2 (%)' }).fill('40')
+    await page.getByRole('button', { name: 'Guardar elementos' }).click()
+    await expect(page.getByTestId('calif-components-message')).toHaveText('Elementos guardados.')
+
+    for (const student of [ana, bruno]) {
+      await page
+        .getByRole('textbox', { name: new RegExp(`^Examen \\(60 %\\) de ${student} `) })
+        .fill('8')
+      await page
+        .getByRole('textbox', { name: new RegExp(`^Trabajo \\(40 %\\) de ${student} `) })
+        .fill('9')
+    }
+
+    await page.getByRole('button', { name: 'Guardar notas' }).click()
+    await expect(page.getByTestId('calif-components-message')).toHaveText('Notas guardadas.')
+
+    await page.getByRole('button', { name: 'Usar propuestas en las vacías' }).click()
+    await expect(valueOf(page, bruno)).toHaveValue('8,4')
+    await expect(valueOf(page, ana)).toHaveValue('3,0')
+    await expect(valueOf(page, carla)).toHaveValue('')
+    expect((await gradesByApi(secondSubject))[bruno].value).toBeNull()
+
+    await saveButton(page).click()
+    await expect(message(page)).toHaveText('Guardadas: 1.')
+    expect((await gradesByApi(secondSubject))[bruno].value).toBe('8.4')
+  })
+
+  test('E6 CA-CALIF-093: si se cierra mientras se edita, pasa a lectura y lo no guardado sigue visible', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.docente)
+
+    await openGrading(page)
+    await valueOf(page, carla).fill('2')
+    await admin.json('POST', `group-evaluations/${gradingEvaluation}/closure`, 200, {
+      confirm_missing: true,
+    })
+
+    await saveButton(page).click()
+    await expect(page.locator('[data-slot="calif-grading-reason"]')).toHaveText(
+      'La evaluación está cerrada.',
+    )
+    await expect(valueOf(page, carla)).toHaveCount(0)
+
+    const row = page.getByRole('row').filter({ hasText: carla })
+
+    await expect(row).toContainText('No guardado')
+    await expect(row.locator('[data-column="value"]')).toContainText('2')
+
+    await admin.json('POST', `group-evaluations/${gradingEvaluation}/reopening`, 200, {
+      reason: 'Reapertura ficticia de la prueba',
+    })
   })
 
   test('E8 CA-CALIF-084 CA-CALIF-086 CA-CALIF-087: el tutor cierra con ausencias, dirección publica y el tutor reabre con motivo', async ({
@@ -289,5 +549,87 @@ test.describe
     await expect(taught).toContainText('Abierta')
     await expect(tutored.getByRole('button', { name: /^Cerrar / })).toHaveCount(1)
     await expect(taught.getByRole('button', { name: /^Cerrar / })).toHaveCount(0)
+  })
+
+  test('E7 CA-CALIF-089: docente y tutor a la vez edita su asignatura y lee la ajena en modo texto', async ({
+    browser,
+  }) => {
+    const page = await pageAs(browser, states.docenteTutor)
+
+    await openGrading(page)
+
+    const select = page.getByRole('combobox', { name: 'Asignatura' })
+
+    await expect(select).toHaveValue(secondSubject)
+    await expect(page.getByRole('button', { name: 'Cerrar', exact: true })).toBeVisible()
+
+    await select.selectOption({ label: subjectName })
+    await expect(page.locator('[data-slot="calif-grading-reason"]')).toHaveText(
+      'Solo puedes consultar esta asignatura.',
+    )
+    await expect(page.getByRole('row').filter({ hasText: ana })).toContainText('9,0')
+    await expect(page.getByRole('textbox')).toHaveCount(0)
+    await expect(saveButton(page)).toHaveCount(0)
+  })
+
+  test('E10 CA-CALIF-098 CA-CALIF-099: a 320 px y solo con teclado se califica y se guarda', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      baseURL: BASE_URL,
+      storageState: states.docente,
+      viewport: { width: 320, height: 700 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    const noHorizontalScroll = () =>
+      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+    try {
+      await page.goto('/evaluacion/grupos')
+      await expect(page.getByRole('link', { name: new RegExp(gradingPeriod) })).toBeVisible()
+      expect(await noHorizontalScroll()).toBe(true)
+
+      await openGrading(page)
+      expect(await noHorizontalScroll()).toBe(true)
+      // La rejilla tampoco se desplaza dentro de su contenedor: a 320 px son tarjetas, no una tabla recortada.
+      expect(
+        await page
+          .locator('[data-slot="calif-grading-grid"] [data-slot="table-container"]')
+          .first()
+          .evaluate((element) => element.scrollWidth <= element.clientWidth),
+      ).toBe(true)
+
+      /** `Tab` desde donde esté el foco hasta `target`: acotado, así que nunca queda atrapado. */
+      async function tabTo(target: ReturnType<typeof valueOf>): Promise<void> {
+        for (let i = 0; i < 60; i++) {
+          await page.keyboard.press('Tab')
+
+          if (await target.evaluate((element) => element === document.activeElement)) return
+        }
+
+        throw new Error('No se llega al control con Tab')
+      }
+
+      await tabTo(valueOf(page, ana))
+      await page.keyboard.press('Control+a')
+      await page.keyboard.type('5')
+      await page.keyboard.press('Enter')
+      await expect(valueOf(page, bruno)).toBeFocused()
+      await page.keyboard.press('Control+a')
+      await page.keyboard.type('4')
+      await tabTo(saveButton(page))
+
+      for (const control of [valueOf(page, ana), saveButton(page)]) {
+        expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      }
+
+      await page.keyboard.press('Enter')
+      await expect(message(page)).toHaveText('Guardadas: 2.')
+      expect((await gradesByApi(grading.subject))[bruno].value).toBe('4.0')
+    } finally {
+      await context.close()
+    }
   })
 })

@@ -194,6 +194,103 @@
         "published": "Assessment published."
       }
     },
-    "noYear": "There is no active academic year."
+    "noYear": "There is no active academic year.",
+    "grading": {
+      "title": "Grades",
+      "heading": "Grades: {name} · {group}",
+      "subject": "Subject",
+      "subjectName": "Subject: {name}",
+      "noSubjects": "You have no subject in this group",
+      "noStudents": "This group has no enrolled students",
+      "caption": "Grades for {subject}",
+      "reason": {
+        "closed": "The assessment is closed.",
+        "year": "This academic year is read-only.",
+        "noScale": "The grading scale for this subject has not been set up yet.",
+        "consult": "You can only view this subject."
+      },
+      "columns": {
+        "student": "Student",
+        "value": "Grade",
+        "result": "Result",
+        "proposal": "Proposal",
+        "comment": "Comment",
+        "status": "Status"
+      },
+      "a11y": {
+        "value": "Grade for {student}"
+      },
+      "ungraded": "Not graded",
+      "inactive": "No longer in the group",
+      "pending": "Pending save",
+      "passing": "Passed",
+      "failing": "Not passed",
+      "hint": {
+        "format": "Enter a number.",
+        "range": "Must be between {min} and {max}.",
+        "decimals": "At most {decimals} decimal places."
+      },
+      "shortcuts": "Enter or down arrow moves to the next student; Shift+Enter or up arrow to the previous one; Esc restores the saved value.",
+      "useProposal": "Use proposal",
+      "useProposalFor": "Use the proposal for {student}",
+      "useProposals": "Use proposals in empty fields",
+      "state": {
+        "saved": "Saved",
+        "unsaved": "Unsaved",
+        "notSaved": "Not saved",
+        "error": "Has errors",
+        "ungraded": "Not graded"
+      },
+      "provisional": "Draft",
+      "definitive": "Final",
+      "unsaved": "Unsaved changes: {count}",
+      "saved": "Saved: {count}.",
+      "partial": "Saved {saved} of {total}; the rest is still unsaved.",
+      "errorSummary": "Nothing in this submission was saved. Check:",
+      "errorFor": "{student}: {message}",
+      "delete": {
+        "title": "Delete grades",
+        "description": "Grades to be deleted: {count}.",
+        "confirm": "Delete and save"
+      },
+      "leave": {
+        "title": "Unsaved changes",
+        "description": "You have {count} unsaved changes. If you continue, they will be lost.",
+        "confirm": "Discard changes",
+        "stay": "Keep editing"
+      },
+      "comment": {
+        "add": "Add comment",
+        "edit": "Edit comment",
+        "addFor": "Add comment for {student}",
+        "editFor": "Edit comment for {student}",
+        "title": "Comment for {student}",
+        "description": "The comment is stored when you press “Save” in the grid.",
+        "label": "Comment",
+        "warning": "Do not include health or special educational needs data: families will see the comment",
+        "accept": "Accept"
+      },
+      "components": {
+        "title": "Weighted components",
+        "proposalHint": "The server calculates the proposal from the component marks. It is not the grade until you save it.",
+        "name": "Name of component {position}",
+        "weight": "Weight of component {position} (%)",
+        "removeFor": "Remove component {position}",
+        "total": "Total: {total} of 100",
+        "add": "Add component",
+        "save": "Save components",
+        "saved": "Components saved.",
+        "removeTitle": "Remove {name}",
+        "removeDescription": "Its marks ({count}) will be deleted when you save the components.",
+        "removeConfirm": "Remove {name}",
+        "column": "{name} ({weight}%)",
+        "caption": "Marks by component",
+        "shown": "Component",
+        "valueFor": "{column} for {student}",
+        "saveFirst": "Save the components before changing their marks.",
+        "saveNotes": "Save marks",
+        "notesSaved": "Marks saved."
+      }
+    }
   }
 }

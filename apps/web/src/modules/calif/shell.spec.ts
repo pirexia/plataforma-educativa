@@ -16,6 +16,7 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
   it.each([
     ['calif-config', '/evaluacion/configuracion', 'configuracion_evaluacion.leer'],
     ['calif-group-evaluations', '/evaluacion/grupos', 'evaluacion.leer'],
+    ['calif-grading', '/evaluacion/grupos/:id', 'evaluacion.leer'],
   ])('%s existe con su permiso y curso académico', (name, path, permission) => {
     const route = router.getRoutes().find((candidate) => candidate.name === name)!
 
@@ -34,5 +35,12 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
     expect(ids(['evaluacion.leer'])).toEqual(['calif.evaluations'])
     expect(ids(['configuracion_evaluacion.leer'])).toEqual(['calif.config'])
     expect(ids([])).toEqual([])
+  })
+
+  it('CA-CALIF-103: la rejilla exige `evaluacion.leer` (que un tutor legal no tiene) y no está en el menú', () => {
+    const route = router.getRoutes().find((candidate) => candidate.name === 'calif-grading')!
+
+    expect(route.meta.permissions).toEqual(['evaluacion.leer'])
+    expect(shell.navigation.map((entry) => entry.route)).not.toContain('calif-grading')
   })
 })
