@@ -43,6 +43,8 @@ class SendInvitationEmail implements ShouldBeEncrypted, ShouldQueue
         public readonly int $expiresInDays,
     ) {
         $this->onQueue('core-mail');
+        // Issue #189: se despacha dentro de la transacción del alta; si se revierte, el token no existe.
+        $this->afterCommit();
     }
 
     /**
