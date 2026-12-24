@@ -88,6 +88,22 @@ final class AcademicCatalog
 
     public const WEEKDAYS = 5;
 
+    /** Tramo de cada curso de primer ciclo (`inf`, `ADR-020`). */
+    public const INFANT_BANDS = ['I01' => '0-1', 'I12' => '1-2', 'I23' => '2-3'];
+
+    /** `RN-SEED-48`: la referencia de las reglas de ratio de la demo dice visiblemente que es ficticia. */
+    public const RATIO_REFERENCE = 'Regla FICTICIA de demostración (datos sintéticos): no procede de ninguna norma real.';
+
+    /** Edad ordinaria del alumnado de un curso: la que cumple en el año natural en que empieza el curso académico. */
+    public static function age(string $course): int
+    {
+        return match (true) {
+            // `I01`, `I12`, `I23`: la primera cifra es la edad; en `I3`-`I5`, la única.
+            $course[0] === 'I' => (int) $course[1],
+            default => ['P' => 5, 'E' => 11, 'B' => 15][$course[0]] + (int) $course[1],
+        };
+    }
+
     /**
      * Etapas del perfil, en orden, con su régimen (`RN-SEED-26`, `ADR-020`).
      *
@@ -96,7 +112,7 @@ final class AcademicCatalog
     public static function levels(DemoProfile $profile): array
     {
         return match ($profile) {
-            DemoProfile::Concertado => ['INF03' => 'privado', 'PRI' => 'concertado', 'ESO' => 'concertado'],
+            DemoProfile::Concertado => ['INF03' => 'privado', 'INF36' => 'concertado', 'PRI' => 'concertado', 'ESO' => 'concertado'],
             DemoProfile::Publico => ['INF36' => 'publico', 'PRI' => 'publico'],
             DemoProfile::Privado => ['INF36' => 'privado', 'PRI' => 'privado', 'ESO' => 'privado', 'BAC' => 'privado'],
         };

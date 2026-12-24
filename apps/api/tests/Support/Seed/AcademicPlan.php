@@ -20,7 +20,8 @@ final class AcademicPlan
 
     /**
      * Reparto uniforme de `$students` entre los cursos del centro y, dentro de cada curso, entre las líneas que hacen falta
-     * para no pasar del máximo ficticio por grupo. La suma de `size` es `$students`.
+     * para no pasar del máximo ficticio por grupo. La suma de `size` es `$students`. En el primer ciclo de Infantil la
+     * primera línea de cada curso va llena y el resto se reparte entre las demás (`CA-SEED-049`: hay un grupo lleno).
      *
      * @return list<array{level: string, course: string, letter: string, code: string, size: int}>
      */
@@ -39,7 +40,12 @@ final class AcademicPlan
         foreach (self::split($students, count($courses)) as $index => $inCourse) {
             [$level, $course] = $courses[$index];
 
-            foreach (self::split($inCourse, (int) ceil($inCourse / $course['max'])) as $line => $size) {
+            $lines = (int) ceil($inCourse / $course['max']);
+            $sizes = $level === 'INF03' && $lines > 1
+                ? [$course['max'], ...self::split($inCourse - $course['max'], $lines - 1)]
+                : self::split($inCourse, $lines);
+
+            foreach ($sizes as $line => $size) {
                 $letter = chr(ord('A') + $line);
                 $groups[] = ['level' => $level, 'course' => $course['code'], 'letter' => $letter, 'code' => $course['code'].$letter, 'size' => $size];
             }

@@ -10,8 +10,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Symfony\Component\Console\Output\BufferedOutput;
-use Tests\Support\CommittedTenantRows;
 use Tests\Support\Seed\AcademicCatalog;
 use Tests\Support\Seed\AcademicPlan;
 use Tests\Support\Seed\BatchRunner;
@@ -29,12 +27,19 @@ use Tests\Support\Seed\SeedServiceProvider;
 use Tests\Support\Seed\SyntheticDocuments;
 use Tests\Support\SeedProbeBlock;
 
+require_once __DIR__.'/../../Support/SeedTestHelpers.php';
+
 /*
  * REQ-SEED 1.15b-a T2: `demo:seed` y `demo:status`, lotes, huella, reanudación y bloque `centros`.
  *
  * El generador confirma transacciones en tres conexiones, así que estos tests salen de la transacción envolvente y
  * limpian lo confirmado al terminar (primero `pgsql`, después `pgsql_platform`).
  */
+
+/** Los bloques que no necesitan el alumnado: generarlo en cada test multiplica el tiempo (`SeedAlumnadoTest`). */
+const SEED_BASE_BLOCKS = 'centros,curso,personal';
+
+const SEED_STRUCTURE_BLOCKS = SEED_BASE_BLOCKS.',estructura';
 
 beforeEach(function (): void {
     DB::connection('pgsql')->rollBack(0);
@@ -46,27 +51,6 @@ afterEach(function (): void {
     app(TenantContext::class)->leave();
     seedReset(0);
 });
-
-function seedReset(int $floor): void
-{
-    $platform = DB::connection('pgsql_platform');
-    CommittedTenantRows::purgeAbove($floor);
-    $platform->table('seed_run_tenants')->delete();
-    $platform->table('seed_runs')->delete();
-    $platform->table('tenants')->delete();
-    DB::table('jobs')->delete();
-    DB::connection('pgsql_owner')->table('failed_jobs')->delete();
-}
-
-/** @return array{0: int, 1: string} código de salida y salida */
-function seedCommand(array $options = []): array
-{
-    // Con un búfer propio: `platform:sync-registry`, que el generador invoca, sustituye a `Artisan::output()`.
-    $output = new BufferedOutput;
-    $code = Artisan::call('demo:seed', $options, $output);
-
-    return [$code, $output->fetch()];
-}
 
 /** Sin `--memory` alto, el trabajador sale tras un lote si el proceso de test (suite en paralelo) ya supera 128 MB. */
 function seedWork(): void
@@ -177,7 +161,7 @@ test('CA-SEED-011 CA-SEED-014 CA-SEED-035: centros crea los tres centros sintét
     Mail::fake();
     config(['queue.default' => 'database']);
 
-    [$code, $output] = seedCommand(['--seed' => '4242', '--sync' => true]);
+    [$code, $output] = seedCommand(['--seed' => '4242', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true]);
 
     expect($code)->toBe(0)->and($output)->toContain('4242')->and(config('queue.default'))->toBe('database');
     Mail::assertNothingSent();
@@ -249,7 +233,7 @@ test('CA-SEED-013: un bloque de un módulo no contratado queda omitido y el mód
 test('CA-SEED-026 CA-SEED-027: misma semilla, misma huella; otra semilla, otra huella', function (): void {
     $fingerprint = function (string $seed): string {
         seedReset(0);
-        expect(seedCommand(['--seed' => $seed, '--academic-year' => '2025', '--sync' => true])[0])->toBe(0);
+        expect(seedCommand(['--seed' => $seed, '--academic-year' => '2025', '--blocks' => SEED_STRUCTURE_BLOCKS, '--sync' => true])[0])->toBe(0);
 
         return seedLastRun()->fingerprint;
     };
@@ -358,7 +342,7 @@ test('CA-SEED-038: con una ejecución activa se rechaza otra; --abandon libera e
 });
 
 test('CA-SEED-029: ampliar con un bloque nuevo no cambia la huella de los anteriores', function (): void {
-    expect(seedCommand(['--seed' => '21', '--sync' => true])[0])->toBe(0);
+    expect(seedCommand(['--seed' => '21', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true])[0])->toBe(0);
     $run = seedLastRun();
     $before = array_column(seedBlocks('centros'), 'block_fingerprint');
 
@@ -373,7 +357,7 @@ test('CA-SEED-029: ampliar con un bloque nuevo no cambia la huella de los anteri
 });
 
 test('CA-SEED-032 CA-SEED-033 INV-001: el bloque escribe por la conexión de tenant y RLS rechaza otro centro', function (): void {
-    expect(seedCommand(['--profiles' => 'demo-publico', '--sync' => true])[0])->toBe(0);
+    expect(seedCommand(['--profiles' => 'demo-publico', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true])[0])->toBe(0);
     $other = Tenant::findBySlug('demo-publico')->id;
 
     $probe = seedProbe();
@@ -387,7 +371,7 @@ test('CA-SEED-032 CA-SEED-033 INV-001: el bloque escribe por la conexión de ten
 });
 
 test('CA-SEED-010 CA-SEED-018 CA-SEED-021 CA-SEED-022 CA-SEED-044: curso y personal dejan el curso activo, cuentas activas y la convención sintética', function (): void {
-    expect(seedCommand(['--seed' => '77', '--academic-year' => '2025', '--sync' => true])[0])->toBe(0);
+    expect(seedCommand(['--seed' => '77', '--academic-year' => '2025', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true])[0])->toBe(0);
     $platform = DB::connection('pgsql_platform');
 
     foreach ($platform->table('tenants')->get() as $tenant) {
@@ -432,7 +416,7 @@ test('CA-SEED-023 RN-SEED-19: si el verificador no pasa, la ejecución queda fal
 });
 
 test('CA-SEED-020 CA-SEED-021 CA-SEED-022: el verificador detecta nombre, correo, teléfono y documento fuera de la convención', function (): void {
-    expect(seedCommand(['--seed' => '9', '--profiles' => 'demo-publico', '--sync' => true])[0])->toBe(0);
+    expect(seedCommand(['--seed' => '9', '--profiles' => 'demo-publico', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true])[0])->toBe(0);
     $tenant = Tenant::findBySlug('demo-publico');
 
     app(TenantContext::class)->runFor($tenant->id, function () use ($tenant): void {
@@ -470,7 +454,7 @@ test('CA-SEED-040 CA-SEED-043 RN-SEED-32: la contraseña de la variable no sale 
     $_SERVER['DEMO_SEED_PASSWORD'] = 'Variable-Ficticia-2468';
 
     try {
-        [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--sync' => true]);
+        [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true]);
     } finally {
         unset($_SERVER['DEMO_SEED_PASSWORD']);
     }
@@ -483,7 +467,7 @@ test('CA-SEED-040 CA-SEED-043 RN-SEED-32: la contraseña de la variable no sale 
         ->and($hashes->every(fn (string $hash): bool => Hash::check('Variable-Ficticia-2468', $hash)))->toBeTrue();
 
     seedReset(0);
-    [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--sync' => true]);
+    [$code, $output] = seedCommand(['--seed' => '12', '--profiles' => 'demo-publico', '--blocks' => SEED_BASE_BLOCKS, '--sync' => true]);
     expect($code)->toBe(0)->and(preg_match_all('/Dm-7[A-Za-z0-9]{20,}/', $output, $found))->toBe(1)
         ->and(Hash::check($found[0][0], $platform->table('users')->value('password')))->toBeTrue();
 });
@@ -592,7 +576,7 @@ test('RN-SEED-36 INV-003: las suscripciones están confirmadas y auditadas antes
         }
     });
 
-    expect(seedCommand(['--seed' => '19', '--profiles' => 'demo-privado', '--sync' => true])[0])->toBe(1);
+    expect(seedCommand(['--seed' => '19', '--profiles' => 'demo-privado', '--blocks' => SEED_STRUCTURE_BLOCKS, '--sync' => true])[0])->toBe(1);
     $modules = count(DemoProfile::Privado->modules());
     expect($seen)->toBe([$modules])->and(seedBlocks('centros')[0]->status)->toBe('fallido');
 
@@ -606,7 +590,7 @@ test('RN-SEED-36 INV-003: las suscripciones están confirmadas y auditadas antes
 });
 
 test('CA-SEED-010 RN-SEED-26: el reparto en grupos suma el alumnado, no pasa del máximo y cada perfil tiene sus etapas', function (): void {
-    expect(array_keys(AcademicCatalog::levels(DemoProfile::Concertado)))->toBe(['INF03', 'PRI', 'ESO'])
+    expect(array_keys(AcademicCatalog::levels(DemoProfile::Concertado)))->toBe(['INF03', 'INF36', 'PRI', 'ESO'])
         ->and(AcademicCatalog::levels(DemoProfile::Publico))->toBe(['INF36' => 'publico', 'PRI' => 'publico'])
         ->and(array_keys(AcademicCatalog::levels(DemoProfile::Privado)))->toBe(['INF36', 'PRI', 'ESO', 'BAC']);
 
@@ -660,7 +644,7 @@ test('CA-SEED-010 RN-SEED-26: el reparto en grupos suma el alumnado, no pasa del
 });
 
 test('CA-SEED-010 CA-SEED-032 CA-SEED-034 RN-SEED-27 INV-001 INV-003: estructura deja grupos, docencia, horario, períodos y escalas, auditados', function (): void {
-    [$code, $output] = seedCommand(['--seed' => '31', '--academic-year' => '2025', '--sync' => true]);
+    [$code, $output] = seedCommand(['--seed' => '31', '--academic-year' => '2025', '--blocks' => SEED_STRUCTURE_BLOCKS, '--sync' => true]);
     expect($output)->not->toContain('estructura.')->and($code)->toBe(0);
     $platform = DB::connection('pgsql_platform');
 
