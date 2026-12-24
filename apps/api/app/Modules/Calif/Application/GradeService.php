@@ -17,6 +17,7 @@ use App\Support\Api\ApiException;
 use App\Support\Api\ValidationErrorBag;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Authorization\PermissionDecision;
+use App\Support\Authorization\PermissionResolver;
 use App\Support\Authorization\Scope;
 use App\Support\Authorization\ScopedQuery;
 use Carbon\CarbonImmutable;
@@ -62,13 +63,14 @@ final class GradeService
         private readonly ComponentService $components,
         private readonly ScopedQuery $scopedQuery,
         private readonly AuditRecorder $audit,
+        private readonly PermissionResolver $permissions,
     ) {}
 
     /**
      * Rejilla de una evaluación de grupo: matrículas × asignaturas, solo las celdas que alcanza el sujeto (unión de sus
      * ámbitos, `RN-CALIF-35`). Sin ninguna asignatura alcanzable ⇒ `404`.
      *
-     * @return array{evaluation: GroupEvaluation, subjects: list<SubjectSummary>, scaleIds: array<int, int|null>, scales: array<int, GradingScaleSummary>, rows: list<array{entry: RosterEntry, name: string, cells: list<array{subject: SubjectSummary, grade: Grade|null, calculated_value?: string|null}>}>}
+     * @return array{evaluation: GroupEvaluation, subjects: list<SubjectSummary>, scaleIds: array<int, int|null>, scales: array<int, GradingScaleSummary>, rows: list<array{entry: RosterEntry, active: bool, name: string, cells: list<array{subject: SubjectSummary, grade: Grade|null, calculated_value?: string|null}>}>}
      */
     public function grid(string $publicId, ?string $subjectPublicId, User $actor, PermissionDecision $decision): array
     {
@@ -77,26 +79,8 @@ final class GradeService
         $all = $this->subjects->subjectsOfGroup($groupId);
         $allIds = array_map(static fn (SubjectSummary $s): int => $s->id, $all);
 
-        // Asignaturas que ven las matrículas del grupo entero (`todos`, `grupo`, `clase`) y las de la familia.
-        $wholeGroup = $decision->isUnrestricted()
-            || ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->scope->groupIdsOf($actor), true));
-        $staffSubjects = $wholeGroup ? $allIds : [];
-
-        if (! $wholeGroup && $decision->hasScope(Scope::Clase)) {
-            foreach ($this->scope->classPairsOf($actor) as $pair) {
-                if ($pair['group_id'] === $groupId) {
-                    $staffSubjects[] = $pair['subject_id'];
-                }
-            }
-
-            $staffSubjects = array_values(array_intersect($allIds, $staffSubjects));
-        }
-
-        $familyIds = [];
-
-        if (! $wholeGroup && $decision->hasScope(Scope::UnidadFamiliar) && $evaluation->status === 'cerrada' && $evaluation->published_at !== null) {
-            $familyIds = array_fill_keys($this->scope->familyEnrollmentIdsOf($actor), true);
-        }
+        ['whole' => $wholeGroup, 'subjects' => $staffSubjects] = $this->staffSubjects($evaluation, $allIds, $actor, $decision);
+        $familyIds = $this->familyEnrollments($evaluation, $wholeGroup, $actor, $decision);
 
         $roster = [];
 
@@ -170,7 +154,7 @@ final class GradeService
             $cellCount += count($cells);
             $staffCellCount += count(array_filter($cells, static fn (array $c): bool => isset($staffSubjectIds[$c['subject']->id])));
             $entry = $entries[$enrollmentId];
-            $rows[] = ['entry' => $entry, 'name' => $names[$entry->studentPersonId]->displayName ?? '', 'cells' => $cells];
+            $rows[] = ['entry' => $entry, 'active' => isset($roster[$enrollmentId]), 'name' => $names[$entry->studentPersonId]->displayName ?? '', 'cells' => $cells];
         }
 
         if ($cellCount > self::MAX_CELLS) {
@@ -202,6 +186,110 @@ final class GradeService
     }
 
     /**
+     * H2 (`interfaz-1.16-d.md §3`): qué asignaturas del grupo puede leer y escribir el actor, con las mismas reglas que la
+     * rejilla (`calificacion.leer`) y que el `PUT` (`calificacion.actualizar`). No mira estado ni curso, y no lee notas
+     * salvo para saber si una familia alcanza la rejilla, así que no deja fila `read`.
+     *
+     * @param  list<SubjectSummary>  $taken  asignaturas del grupo
+     * @return array<int, array{readable: bool, writable: bool}> por id de asignatura
+     */
+    public function subjectAccess(GroupEvaluation $evaluation, array $taken, User $actor): array
+    {
+        $ids = array_map(static fn (SubjectSummary $s): int => $s->id, $taken);
+        $read = $this->permissions->decide($actor, 'calificacion.leer');
+        $write = $this->permissions->decide($actor, 'calificacion.actualizar');
+        $readable = [];
+
+        if ($read->permitted) {
+            ['whole' => $whole, 'subjects' => $staff] = $this->staffSubjects($evaluation, $ids, $actor, $read);
+            $readable = array_fill_keys($staff, true);
+            $family = $this->familyEnrollments($evaluation, $whole, $actor, $read);
+
+            if ($family !== [] && $this->familySeesGroup($evaluation, $family, $actor, $read)) {
+                $readable = array_fill_keys($ids, true);
+            }
+        }
+
+        $access = [];
+
+        foreach ($ids as $id) {
+            $access[$id] = ['readable' => isset($readable[$id]), 'writable' => $write->permitted && $this->inClass($evaluation, $id, $actor, $write)];
+        }
+
+        return $access;
+    }
+
+    /**
+     * Asignaturas que el personal ve para las matrículas del grupo entero (`todos`, `grupo`, `clase`).
+     *
+     * @param  list<int>  $allIds
+     * @return array{whole: bool, subjects: list<int>}
+     */
+    private function staffSubjects(GroupEvaluation $evaluation, array $allIds, User $actor, PermissionDecision $decision): array
+    {
+        $groupId = (int) $evaluation->group_id;
+
+        if ($decision->isUnrestricted() || ($decision->hasScope(Scope::Grupo) && in_array($groupId, $this->scope->groupIdsOf($actor), true))) {
+            return ['whole' => true, 'subjects' => $allIds];
+        }
+
+        $subjects = [];
+
+        if ($decision->hasScope(Scope::Clase)) {
+            foreach ($this->scope->classPairsOf($actor) as $pair) {
+                if ($pair['group_id'] === $groupId) {
+                    $subjects[] = $pair['subject_id'];
+                }
+            }
+        }
+
+        return ['whole' => false, 'subjects' => array_values(array_intersect($allIds, $subjects))];
+    }
+
+    /**
+     * Matrículas que se alcanzan como familia: solo de una evaluación `cerrada` y publicada (`RN-CALIF-26`).
+     *
+     * @return array<int, true>
+     */
+    private function familyEnrollments(GroupEvaluation $evaluation, bool $wholeGroup, User $actor, PermissionDecision $decision): array
+    {
+        if ($wholeGroup || ! $decision->hasScope(Scope::UnidadFamiliar) || $evaluation->status !== 'cerrada' || $evaluation->published_at === null) {
+            return [];
+        }
+
+        return array_fill_keys($this->scope->familyEnrollmentIdsOf($actor), true);
+    }
+
+    /**
+     * ¿Tendría la rejilla alguna fila de la familia? Alumno activo en el grupo, o que ya no lo está y tiene notas aquí.
+     *
+     * @param  array<int, true>  $family
+     */
+    private function familySeesGroup(GroupEvaluation $evaluation, array $family, User $actor, PermissionDecision $decision): bool
+    {
+        foreach ($this->roster->activeEnrollmentsOfGroup((int) $evaluation->group_id, $this->today()) as $entry) {
+            if (isset($family[$entry->enrollmentId])) {
+                return true;
+            }
+        }
+
+        return $this->scopedQuery->constrain(Grade::query(), 'calificacion', $decision, $actor)
+            ->where('group_evaluation_id', $evaluation->id)
+            ->whereIn('enrollment_id', array_keys($family))
+            ->exists();
+    }
+
+    /** `RN-CALIF-34`: ¿escribe el sujeto en el par (grupo de la evaluación, asignatura)? El ámbito `grupo` no basta. */
+    private function inClass(GroupEvaluation $evaluation, int $subjectId, User $actor, PermissionDecision $decision): bool
+    {
+        return $decision->isUnrestricted() || ($decision->hasScope(Scope::Clase) && in_array(
+            ['group_id' => (int) $evaluation->group_id, 'subject_id' => $subjectId],
+            $this->scope->classPairsOf($actor),
+            false,
+        ));
+    }
+
+    /**
      * La clase de la ruta de un `PUT`, con su ámbito comprobado **antes** de leer el cuerpo (`RN-CALIF-34`): evaluación,
      * asignatura y, con solo `clase`, el par (grupo, asignatura) del sujeto. Fuera de ámbito ⇒ `404`.
      *
@@ -212,13 +300,7 @@ final class GradeService
         $evaluation = $this->evaluations->row($publicId, $actor);
         $subject = $this->subjects->findByPublicId($subjectPublicId) ?? throw ApiException::notFound();
 
-        $inClass = $decision->isUnrestricted() || ($decision->hasScope(Scope::Clase) && in_array(
-            ['group_id' => (int) $evaluation->group_id, 'subject_id' => $subject->id],
-            $this->scope->classPairsOf($actor),
-            false,
-        ));
-
-        if (! $inClass) {
+        if (! $this->inClass($evaluation, $subject->id, $actor, $decision)) {
             throw ApiException::notFound();
         }
 

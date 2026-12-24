@@ -51,3 +51,23 @@ Si tu perfil lo incluye, en **Informes de asistencia** (`/asistencia/informes`) 
 ## Avisos
 
 La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
+
+## Evaluaciones de calificación
+
+Con el módulo de calificaciones contratado, en **Evaluaciones** (`/evaluacion/grupos`) ves el estado y la publicación de las evaluaciones de los grupos que te corresponden, y el registro de cada una. **Configuración de evaluación** la consultas sin poder cambiarla. Si eres tutor o tutora de un grupo, puedes **cerrar** su evaluación (si faltan calificaciones, se te pide una segunda confirmación con el número) y **reabrirla** indicando un motivo; si estaba publicada, se retira la publicación. 
+
+### Poner calificaciones
+
+En **Evaluaciones**, pulsa el nombre de la evaluación de tu grupo. Si impartes varias asignaturas en él, elígela en **Asignatura**.
+
+- Escribe la nota de cada alumno (admite coma o punto) o elige el valor de la escala. **Intro** o flecha abajo pasan al siguiente alumno, **Mayús+Intro** o flecha arriba al anterior y **Esc** recupera la nota guardada.
+- Con **Añadir comentario** abres el comentario. **No incluyas datos de salud ni de necesidades educativas: el comentario lo verán las familias.**
+- Nada se guarda solo: pulsa **Guardar**. Si algún valor no es válido, no se guarda nada de ese envío y se señala el alumno. Al vaciar nota y comentario se borra la calificación, previa confirmación.
+- Si sales de la pantalla o cambias de asignatura con cambios sin guardar, se te pide confirmación. Si la sesión caduca, lo no guardado se pierde.
+- En **Elementos ponderados** (solo escalas numéricas) defines nombres y pesos (deben sumar 100) y anotas la nota de cada elemento. El programa propone una media; **no es la calificación** hasta que la copias (**Usar propuesta** o **Usar propuestas en las vacías**, que no toca las ya puestas) y guardas. Quitar un elemento borra sus notas.
+- Si la evaluación está cerrada, el curso es de solo lectura o la asignatura no es tuya (por ejemplo, como tutor), solo puedes consultar. Si otra persona la cierra mientras editas, lo que no se había guardado sigue a la vista para que lo copies.
+- Dos personas que editen la misma nota a la vez: queda la última guardada.
+
+### Historial académico
+
+En la ficha de un alumno a tu alcance, **Historial académico** muestra, por curso y evaluación cerrada, las calificaciones que puedes consultar (las de tus asignaturas o, si eres tutor o tutora, las de tu grupo). Es de solo lectura.

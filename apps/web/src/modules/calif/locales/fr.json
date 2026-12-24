@@ -1,0 +1,320 @@
+{
+  "calif": {
+    "nav": {
+      "evaluations": "Évaluations",
+      "config": "Paramètres de l'évaluation"
+    },
+    "errors": {
+      "unexpected": "L'action n'a pas pu être effectuée.",
+      "retryAfter": "Patientez {seconds} secondes avant de réessayer."
+    },
+    "readOnly": "Cette année scolaire est en lecture seule : rien ne peut être modifié dans son évaluation.",
+    "unavailableName": "Nom indisponible",
+    "kind": {
+      "parcial": "Intermédiaire",
+      "final": "Finale",
+      "extraordinaria": "Exceptionnelle"
+    },
+    "form": {
+      "close": "Fermer la boîte de dialogue",
+      "cancel": "Annuler",
+      "create": "Créer",
+      "save": "Enregistrer",
+      "defaultLocaleRequired": "Le nom dans la langue principale de l'établissement est obligatoire."
+    },
+    "config": {
+      "title": "Paramètres de l'évaluation",
+      "missingPermission": "La création nécessite l'autorisation « {permission} »."
+    },
+    "periods": {
+      "title": "Périodes d'évaluation",
+      "caption": "Périodes d'évaluation de l'année scolaire",
+      "empty": "Aucune période d'évaluation pour cette année scolaire",
+      "new": "Nouvelle période",
+      "columns": {
+        "name": "Période",
+        "level": "Niveau d'enseignement",
+        "kind": "Type",
+        "academicPeriod": "Période scolaire",
+        "position": "Position",
+        "actions": "Actions"
+      },
+      "edit": "Modifier",
+      "editFor": "Modifier la période {name}",
+      "delete": "Supprimer",
+      "deleteFor": "Supprimer la période {name}",
+      "open": "Ouvrir les évaluations",
+      "openFor": "Ouvrir les évaluations de {name}",
+      "publish": "Tout publier",
+      "publishFor": "Publier les évaluations de {name}",
+      "confirmDelete": {
+        "title": "Supprimer la période {name}",
+        "description": "La période d'évaluation sera supprimée.",
+        "confirm": "Supprimer {name}"
+      },
+      "confirmPublish": {
+        "title": "Publier les évaluations de {name}",
+        "description": "Les familles pourront voir ces notes.",
+        "confirm": "Publier {name}"
+      },
+      "flash": {
+        "created": "Période créée.",
+        "updated": "Période mise à jour.",
+        "deleted": "Période supprimée.",
+        "published": "Publiées : {published}. Déjà publiées : {already}. Encore ouvertes : {open}."
+      }
+    },
+    "periodForm": {
+      "createTitle": "Nouvelle période d'évaluation",
+      "editTitle": "Modifier la période d'évaluation",
+      "description": "Le nom accepte une valeur par langue.",
+      "level": "Niveau d'enseignement",
+      "kind": "Type",
+      "academicPeriod": "Période scolaire",
+      "name": "Nom",
+      "position": "Position (facultative)",
+      "select": "Choisissez une option"
+    },
+    "scales": {
+      "title": "Barèmes par niveau d'enseignement",
+      "none": "Aucun niveau n'a de barème attribué",
+      "levelNone": "Sans barème, les évaluations ne peuvent pas être ouvertes",
+      "levelScale": "Barème du niveau : {scale}",
+      "exception": "{subject} : {scale}",
+      "assign": "Attribuer un barème",
+      "assignFor": "Attribuer un barème à {name}",
+      "change": "Changer de barème",
+      "changeFor": "Changer le barème de {name}",
+      "remove": "Retirer",
+      "removeFor": "Retirer le barème de {name}",
+      "addException": "Ajouter une exception",
+      "addExceptionFor": "Ajouter une exception de matière dans {name}",
+      "confirmRemove": {
+        "title": "Retirer le barème de {name}",
+        "description": "L'attribution du barème sera supprimée.",
+        "confirm": "Retirer pour {name}"
+      },
+      "flash": {
+        "saved": "Barème enregistré.",
+        "removed": "Barème retiré."
+      }
+    },
+    "assignmentForm": {
+      "assignTitle": "Barème pour {name}",
+      "exceptionTitle": "Exception par matière dans {name}",
+      "description": "Choisissez le barème de notation.",
+      "subject": "Matière",
+      "scale": "Barème de notation"
+    },
+    "open": {
+      "title": "Ouvrir les évaluations de {name}",
+      "warning": "Une évaluation ouverte ne peut pas être supprimée : en cas d'erreur, vous devrez la clôturer et la publier pour pouvoir clôturer l'année scolaire.",
+      "scope": "Groupes",
+      "all": "Tous les groupes du niveau",
+      "some": "Choisir des groupes",
+      "submit": "Ouvrir",
+      "created": "Évaluations ouvertes : {count} nouvelles.",
+      "goToScales": "Attribuer un barème"
+    },
+    "evaluations": {
+      "title": "Évaluations",
+      "caption": "Évaluations de groupe",
+      "empty": "Aucune évaluation dans les groupes que vous pouvez consulter",
+      "goToConfig": "Aller aux paramètres",
+      "columns": {
+        "evaluation": "Évaluation",
+        "group": "Groupe",
+        "status": "État",
+        "publication": "Publication",
+        "actions": "Actions"
+      },
+      "name": "{name} ({kind})",
+      "status": {
+        "abierta": "Ouverte",
+        "cerrada": "Clôturée"
+      },
+      "publishedOn": "Publiée le {date}",
+      "unpublished": "Non publiée",
+      "filters": {
+        "status": "État",
+        "published": "Publiée",
+        "group": "Groupe",
+        "period": "Période"
+      },
+      "action": {
+        "close": "Clôturer",
+        "reopen": "Rouvrir",
+        "publish": "Publier",
+        "log": "Historique",
+        "closeFor": "Clôturer {name} pour {group}",
+        "reopenFor": "Rouvrir {name} pour {group}",
+        "publishFor": "Publier {name} pour {group}",
+        "logFor": "Voir l'historique de {name} pour {group}"
+      },
+      "close": {
+        "title": "Clôturer {name} pour {group}",
+        "description": "Les notes deviendront définitives et ne pourront pas être modifiées sans réouverture.",
+        "confirm": "Clôturer {name} pour {group}"
+      },
+      "missing": {
+        "title": "Clôturer {name} pour {group} avec des notes manquantes",
+        "description": "Il manque {count} notes. Clôturer quand même ?",
+        "confirm": "Clôturer quand même {name} pour {group}"
+      },
+      "publish": {
+        "title": "Publier {name} pour {group}",
+        "description": "Les familles pourront voir les notes.",
+        "confirm": "Publier {name} pour {group}"
+      },
+      "reopen": {
+        "title": "Rouvrir {name} pour {group}",
+        "description": "Indiquez le motif de la réouverture.",
+        "published": "La publication sera retirée : les familles ne la verront plus.",
+        "reason": "Motif",
+        "required": "Le motif est obligatoire et limité à 500 caractères.",
+        "submit": "Rouvrir"
+      },
+      "log": {
+        "title": "Historique de {name} pour {group}",
+        "description": "Clôtures, réouvertures et publications.",
+        "empty": "Aucune entrée pour le moment.",
+        "kind": {
+          "cierre": "Clôture",
+          "reapertura": "Réouverture",
+          "publicacion": "Publication",
+          "retirada_publicacion": "Publication retirée"
+        },
+        "missing": "Notes manquantes : {count}",
+        "reason": "Motif : {reason}",
+        "actor": "Par {actor}"
+      },
+      "flash": {
+        "closed": "Évaluation clôturée.",
+        "reopened": "Évaluation rouverte.",
+        "published": "Évaluation publiée."
+      }
+    },
+    "noYear": "Aucune année scolaire active.",
+    "grading": {
+      "title": "Notes",
+      "heading": "Notes : {name} · {group}",
+      "subject": "Matière",
+      "subjectName": "Matière : {name}",
+      "noSubjects": "Vous n’avez aucune matière dans ce groupe",
+      "noStudents": "Aucun élève n’est inscrit dans ce groupe",
+      "caption": "Notes de {subject}",
+      "reason": {
+        "closed": "L’évaluation est clôturée.",
+        "year": "Cette année scolaire est en lecture seule.",
+        "noScale": "Le barème de notation de cette matière n’est pas encore configuré.",
+        "consult": "Vous pouvez seulement consulter cette matière."
+      },
+      "columns": {
+        "student": "Élève",
+        "value": "Note",
+        "result": "Résultat",
+        "proposal": "Proposition",
+        "comment": "Commentaire",
+        "status": "État"
+      },
+      "a11y": {
+        "value": "Note de {student}"
+      },
+      "ungraded": "Non noté",
+      "inactive": "N’est plus dans le groupe",
+      "pending": "En attente d’enregistrement",
+      "passing": "Acquis",
+      "failing": "Non acquis",
+      "hint": {
+        "format": "Saisissez un nombre.",
+        "range": "La valeur doit être comprise entre {min} et {max}.",
+        "decimals": "Au maximum {decimals} décimales."
+      },
+      "shortcuts": "Entrée ou flèche bas passe à l’élève suivant ; Maj+Entrée ou flèche haut, au précédent ; Échap rétablit la valeur enregistrée.",
+      "useProposal": "Utiliser la proposition",
+      "useProposalFor": "Utiliser la proposition pour {student}",
+      "useProposals": "Utiliser les propositions dans les champs vides",
+      "state": {
+        "saved": "Enregistrée",
+        "unsaved": "Non enregistrée",
+        "notSaved": "Non enregistré",
+        "error": "Erreur",
+        "ungraded": "Non noté"
+      },
+      "provisional": "Provisoire",
+      "definitive": "Définitive",
+      "unsaved": "Modifications non enregistrées : {count}",
+      "saved": "Enregistrées : {count}.",
+      "partial": "{saved} sur {total} enregistrées ; le reste n’est pas enregistré.",
+      "errorSummary": "Rien de cet envoi n’a été enregistré. Vérifiez :",
+      "errorFor": "{student} : {message}",
+      "delete": {
+        "title": "Supprimer des notes",
+        "description": "Notes à supprimer : {count}.",
+        "confirm": "Supprimer et enregistrer"
+      },
+      "leave": {
+        "title": "Modifications non enregistrées",
+        "description": "Vous avez {count} modifications non enregistrées. Si vous continuez, elles seront perdues.",
+        "confirm": "Abandonner les modifications",
+        "stay": "Continuer la saisie"
+      },
+      "comment": {
+        "add": "Ajouter un commentaire",
+        "edit": "Modifier le commentaire",
+        "addFor": "Ajouter un commentaire pour {student}",
+        "editFor": "Modifier le commentaire de {student}",
+        "title": "Commentaire de {student}",
+        "description": "Le commentaire est enregistré lorsque vous appuyez sur « Enregistrer » dans la grille.",
+        "label": "Commentaire",
+        "warning": "N’indiquez aucune donnée de santé ni de besoins éducatifs particuliers : les familles verront le commentaire",
+        "accept": "Valider"
+      },
+      "components": {
+        "title": "Éléments pondérés",
+        "proposalHint": "Le serveur calcule la proposition à partir des notes des éléments. Elle n’est la note qu’après enregistrement.",
+        "name": "Nom de l’élément {position}",
+        "weight": "Pondération de l’élément {position} (%)",
+        "removeFor": "Retirer l’élément {position}",
+        "total": "Total : {total} sur 100",
+        "add": "Ajouter un élément",
+        "save": "Enregistrer les éléments",
+        "saved": "Éléments enregistrés.",
+        "removeTitle": "Retirer {name}",
+        "removeDescription": "Ses notes ({count}) seront supprimées à l’enregistrement des éléments.",
+        "removeConfirm": "Retirer {name}",
+        "column": "{name} ({weight} %)",
+        "caption": "Notes par élément",
+        "shown": "Élément",
+        "valueFor": "{column} pour {student}",
+        "saveFirst": "Enregistrez les éléments avant de modifier leurs notes.",
+        "saveNotes": "Enregistrer les notes",
+        "notesSaved": "Notes enregistrées.",
+        "deleteTitle": "Supprimer des notes",
+        "deleteDescription": "{count} notes seront supprimées."
+      }
+    },
+    "record": {
+      "title": "Dossier scolaire",
+      "titleFor": "Dossier scolaire de {name}",
+      "year": "Année scolaire {code}",
+      "evaluation": "{period} · {group}",
+      "caption": "Notes de {evaluation}, année scolaire {code}",
+      "yearFilter": "Année scolaire",
+      "chooseYear": "Choisissez une année scolaire",
+      "empty": "Aucune note que vous puissiez consulter.",
+      "closedYears": "Des années scolaires clôturées que vous n’êtes pas autorisé à consulter peuvent manquer.",
+      "columns": {
+        "subject": "Matière",
+        "grade": "Note",
+        "result": "Résultat",
+        "comment": "Commentaire",
+        "status": "État"
+      },
+      "status": {
+        "provisional": "Provisoire",
+        "definitiva": "Définitive"
+      }
+    }
+  }
+}
