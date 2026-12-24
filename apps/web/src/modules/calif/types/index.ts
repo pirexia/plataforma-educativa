@@ -1,5 +1,5 @@
 /**
- * Tipos públicos de `calif` (`docs/modulos/REQ-CALIF/api.md §2`, `§3`, `§3.3`; `1.16-d1`). Los genéricos de la API se
+ * Tipos públicos de `calif` (`docs/modulos/REQ-CALIF/api.md §2`, `§3`, `§3.4`; `1.16-d1`). Los genéricos de la API se
  * reexportan de `core` (`AR-11`: solo se importa su superficie pública).
  */
 import type { Paginated } from '@/modules/core/types'

@@ -11,6 +11,9 @@
 
 use App\Http\Middleware\RequireAuthenticatedUser;
 use App\Modules\Calif\Http\Controllers\AcademicRecordController;
+use App\Modules\Calif\Http\Controllers\CompetenciesController;
+use App\Modules\Calif\Http\Controllers\CompetencyCatalogsController;
+use App\Modules\Calif\Http\Controllers\CompetencyTemplatesController;
 use App\Modules\Calif\Http\Controllers\ComponentsController;
 use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
 use App\Modules\Calif\Http\Controllers\GradesController;
@@ -47,4 +50,17 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::get('/group-evaluations/{publicId}/transitions', [GroupEvaluationsController::class, 'transitions'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.transitions');
     // api.md §3 (1.16-b T3): historial académico; `publicId` es el de la ficha del alumno (`OPEN-CALIF-31`).
     Route::get('/students/{publicId}/academic-record', [AcademicRecordController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.academic-record.show');
+    // competencias-1.16-c.md §7 (1.16-c1): catálogo de competencias y plantillas. El catálogo usa
+    // `configuracion_evaluacion` (§8). Sin `Idempotency-Key`: idempotencia natural.
+    Route::get('/competency-templates', [CompetencyTemplatesController::class, 'index'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.competency-templates.index');
+    Route::get('/competency-catalogs', [CompetencyCatalogsController::class, 'index'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.competency-catalogs.index');
+    Route::post('/competency-catalogs', [CompetencyCatalogsController::class, 'store'])->middleware('permission:configuracion_evaluacion.crear')->name('calif.competency-catalogs.store');
+    Route::get('/competency-catalogs/{publicId}', [CompetencyCatalogsController::class, 'show'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.competency-catalogs.show');
+    Route::patch('/competency-catalogs/{publicId}', [CompetencyCatalogsController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.competency-catalogs.update');
+    Route::delete('/competency-catalogs/{publicId}', [CompetencyCatalogsController::class, 'destroy'])->middleware('permission:configuracion_evaluacion.eliminar')->name('calif.competency-catalogs.destroy');
+    Route::post('/competency-catalogs/{publicId}/template-import', [CompetencyCatalogsController::class, 'import'])->middleware('permission:configuracion_evaluacion.crear')->name('calif.competency-catalogs.template-import');
+    Route::post('/competency-catalogs/{publicId}/competencies', [CompetencyCatalogsController::class, 'storeCompetency'])->middleware('permission:configuracion_evaluacion.crear')->name('calif.competencies.store');
+    Route::patch('/competencies/{publicId}', [CompetenciesController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.competencies.update');
+    Route::delete('/competencies/{publicId}', [CompetenciesController::class, 'destroy'])->middleware('permission:configuracion_evaluacion.eliminar')->name('calif.competencies.destroy');
+    Route::put('/competencies/{publicId}/descriptors', [CompetenciesController::class, 'descriptors'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.competency-descriptors.update');
 });

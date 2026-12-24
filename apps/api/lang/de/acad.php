@@ -182,6 +182,7 @@ return [
         'grading_scale_assignments' => 'Skalenzuordnungen',
         'group_evaluations' => 'Gruppenbewertungen',
         'grades' => 'Noten',
+        'competency_catalogs' => 'Kompetenzkataloge',
         'infant_cycle_levels' => 'Kennzeichnung als erster Zyklus der frühkindlichen Bildung',
         'infant_groups' => 'Altersgruppe der frühkindlichen Bildung',
     ],

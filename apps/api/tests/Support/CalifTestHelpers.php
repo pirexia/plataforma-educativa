@@ -4,6 +4,9 @@ namespace Tests\Support;
 
 use App\Models\User;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Calif\Domain\Models\Competency;
+use App\Modules\Calif\Domain\Models\CompetencyCatalog;
+use App\Modules\Calif\Domain\Models\CompetencyDescriptor;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\Grade;
@@ -254,5 +257,22 @@ final class CalifTestHelpers
     public static function assignmentBody(array $s, array $overrides = []): array
     {
         return $overrides + ['education_level' => $s['api']['level'], 'grading_scale' => $s['scale']];
+    }
+
+    /**
+     * REQ-CALIF-001 (1.16-c1): un catálogo de competencias con una competencia y un descriptor. El centro es el de `world()`.
+     *
+     * @return array{catalog: CompetencyCatalog, competency: Competency, descriptor: CompetencyDescriptor}
+     */
+    public static function competencies(array $s, ?int $scaleId = null): array
+    {
+        return self::as($s, function () use ($s, $scaleId): array {
+            $year = $s['year']->id;
+            $catalog = CompetencyCatalog::create(['academic_year_id' => $year, 'education_level_id' => $s['ids']['level'], 'grading_scale_id' => $scaleId]);
+            $competency = Competency::create(['academic_year_id' => $year, 'competency_catalog_id' => $catalog->id, 'code' => 'CCL', 'name_translations' => ['es-ES' => 'Competencia de prueba'], 'position' => 1]);
+            $descriptor = CompetencyDescriptor::create(['academic_year_id' => $year, 'competency_id' => $competency->id, 'code' => 'CCL1', 'description_translations' => ['es-ES' => 'Descriptor de prueba'], 'position' => 1]);
+
+            return compact('catalog', 'competency', 'descriptor');
+        });
     }
 }

@@ -635,7 +635,7 @@ Entra por decisión del usuario del 2026-09-08. Diseño en `funcional.md §5.11`
 
 > **Los añade la pasada de `1.6e`.** §2.11 declaraba las siete rutas y §2.13 enseñaba las dos lecturas de depuración; lo que faltaba era exactamente lo que `implementer` no puede inventarse: qué se envía y qué se recibe en las tres escrituras.
 
-Cada regla lleva el dato de su eje (`percentage` en `percentage`, `role_code` en `role`): si falta, o si una regla lleva `percentage` o `role_code` de otro eje, es `422` `bo.flag.invalid_rule`, también en la vista previa (`tenant_public_id` sobrante aún se ignora, #1029).
+Cada regla lleva el dato de su eje (`percentage` en `percentage`, `role_code` en `role`, `tenant_public_id` en `tenant`): si falta, o si una regla lleva el de otro eje, es `422` `bo.flag.invalid_rule`, también en la vista previa (#1029).
 
 **`PUT /feature-flags/{key}/rules` — el conjunto completo, no un parche** (`api.md §2.12` punto 1, `RN-BO-104`):
 
@@ -797,11 +797,11 @@ Orden: `(occurred_at DESC, id DESC)`, con el índice de `datos.md §4.5`.
 
 En `context`, `error` es un código estable (`provisioning_failed`, `rollout_failed`, `execution_failed`); el mensaje de una excepción nunca se guarda y el de las filas antiguas se devuelve como `redacted` (#968).
 
-Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltiples separados por comas (`status=activo,suspendido`), rangos con `_from`/`_to` inclusivos (en `admin-action-logs`, `failed-jobs` y `metrics/platform`, un `_to` con fecha sin hora es el día entero, #1010), texto libre siempre en **`q`**, booleanos `true`/`false`, parámetro desconocido **ignorado**, parámetro conocido con valor inválido **`422`**.
+Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltiples separados por comas (`status=activo,suspendido`), rangos con `_from`/`_to` inclusivos (en `admin-action-logs`, `failed-jobs` y `metrics/platform`, un `_to` con fecha sin hora es el día entero, #1010), texto libre siempre en **`q`**, booleanos `true`/`false`, parámetro desconocido **ignorado**, parámetro conocido con valor inválido **`422`**. Un `occurred_at_from`/`_to` anterior a `1970-01-01` es `422` (#1029).
 
 | Listado | Filtros | Orden admitido |
 |---|---|---|
-| `GET /tenants` | `status`, `module_code`, `autonomous_community`, `q` (nombre y `slug`), y **dos que añade `1.6b`**: `grace_expired` (booleano, `tenants.grace_period_expired_at IS NOT NULL`) y `provisioning` (∈ `en_curso`, `fallido`) | `name`, `-name`, `created_at`, `-created_at`, `status` |
+| `GET /tenants` | `status`, `module_code`, `q` (nombre y `slug`; `autonomous_community` sin implementar, #1030), y **dos que añade `1.6b`**: `grace_expired` (booleano, `tenants.grace_period_expired_at IS NOT NULL`) y `provisioning` (∈ `en_curso`, `fallido`) | `name`, `-name`, `created_at`, `-created_at`, `status`, `-status` (por omisión `-created_at`; `per_page` 25, máximo 100) |
 | `GET /admins` | `status`, `q` | Fijo: `-created_at` (`role` y `sort` sin implementar, #1030) |
 | `GET /admin-action-logs` | `action`, `actor_platform_admin_id`, `affected_tenant_id`, `occurred_at_from`, `occurred_at_to` | Fijo: `-occurred_at` |
 | `GET /dual-authorizations` | `status`, `action`, `requested_by` | `-requested_at`, `expires_at` |
@@ -813,7 +813,7 @@ Sintaxis de `ADR-038 §5.2` sin excepción: parámetros planos, valores múltipl
 
 **`plan`, `student_count` y `regime` no son filtros de `GET /tenants`** (`funcional.md §1.3`): no existe el dato. Añadirlos cuando exista es un cambio compatible (`ADR-038 §7.2`).
 
-`autonomous_community` se lee de la configuración del centro que fija `REQ-CORE`; **no se duplica una columna en `tenants`** para poder filtrar. Si el `JOIN` resultara caro con doscientos centros —que no lo será—, la solución es un índice, no desnormalizar.
+`autonomous_community` **no está implementado** (hoy se ignora, #1030). Cuando se implemente, se lee de la configuración del centro que fija `REQ-CORE`; **no se duplica una columna en `tenants`** para poder filtrar. Si el `JOIN` resultara caro con doscientos centros —que no lo será—, la solución es un índice, no desnormalizar.
 
 ---
 
