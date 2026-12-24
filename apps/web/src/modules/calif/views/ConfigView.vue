@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * `/evaluacion/configuracion` (`interfaz-1.16-d.md §4`, `REQ-CALIF-001`, `1.16-d1`): períodos de evaluación y escalas por
- * etapa del curso académico seleccionado.
+ * `/evaluacion/configuracion` (`interfaz-1.16-d.md §4`, `REQ-CALIF-001`, `1.16-d1`): períodos de evaluación, escalas por etapa
+ * y catálogos de competencias (`interfaz-competencias-1.16.md §3`) del curso académico seleccionado.
  */
 import { watch } from 'vue'
 import { TriangleAlert } from '@lucide/vue'
@@ -10,6 +10,7 @@ import { useT } from '@/i18n'
 import EmptyState from '@/layouts/components/EmptyState.vue'
 import ErrorState from '@/layouts/components/ErrorState.vue'
 import LoadingState from '@/layouts/components/LoadingState.vue'
+import CompetenciesSection from '../components/CompetenciesSection.vue'
 import PeriodsSection from '../components/PeriodsSection.vue'
 import ScalesSection from '../components/ScalesSection.vue'
 import { useConfigCatalog } from '../composables/useConfigCatalog'
@@ -75,6 +76,13 @@ function goToScales(): void {
           :assignments="catalog.assignments.value"
           :missing-permission="catalog.missingPermission.value"
           @changed="catalog.reloadAssignments(selectedId)"
+        />
+        <CompetenciesSection
+          :key="`competencies-${selectedId}`"
+          :year="selectedId"
+          :writable="writable"
+          :levels="catalog.levels.value"
+          :scales="catalog.scales.value"
         />
       </template>
     </template>
