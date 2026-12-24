@@ -291,6 +291,28 @@
         "saveNotes": "Noten speichern",
         "notesSaved": "Noten gespeichert."
       }
+    },
+    "record": {
+      "title": "Leistungsübersicht",
+      "titleFor": "Leistungsübersicht von {name}",
+      "year": "Schuljahr {code}",
+      "evaluation": "{period} · {group}",
+      "caption": "Noten: {evaluation}, Schuljahr {code}",
+      "yearFilter": "Schuljahr",
+      "chooseYear": "Wählen Sie ein Schuljahr",
+      "empty": "Es gibt keine Noten, die Sie einsehen können.",
+      "closedYears": "Möglicherweise fehlen abgeschlossene Schuljahre, für die Sie keine Berechtigung haben.",
+      "columns": {
+        "subject": "Fach",
+        "grade": "Note",
+        "result": "Ergebnis",
+        "comment": "Kommentar",
+        "status": "Status"
+      },
+      "status": {
+        "provisional": "Vorläufig",
+        "definitiva": "Endgültig"
+      }
     }
   }
 }

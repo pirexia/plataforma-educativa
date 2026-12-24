@@ -4,6 +4,7 @@
  */
 import { apiFetch } from '@/api/client'
 import type {
+  AcademicRecord,
   ComponentGradeWrite,
   ComponentRow,
   ComponentsView,
@@ -69,6 +70,18 @@ export async function putComponentGrades(
     await apiFetch<{ data: { rows: ComponentRow[] } }>(
       `${clase(evaluation, subject)}/component-grades`,
       { method: 'PUT', body: JSON.stringify({ grades }) },
+    )
+  ).data
+}
+
+/** `GET /students/{id}/academic-record` (`calificacion.leer`): una fila `read` por petición (`IU-2`). */
+export async function getAcademicRecord(
+  student: PublicId,
+  academicYear?: PublicId,
+): Promise<AcademicRecord> {
+  return (
+    await apiFetch<{ data: AcademicRecord }>(
+      `/students/${encodeURIComponent(student)}/academic-record${query({ academic_year: academicYear })}`,
     )
   ).data
 }

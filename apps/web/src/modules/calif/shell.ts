@@ -5,8 +5,9 @@
  *
  * Cada ruta declara **exactamente** el permiso del *endpoint* que pinta su contenido (`ADR-053 §3`), nunca un rol; las
  * acciones se gobiernan dentro por su permiso, por `can_approve` y por el curso. Las dos van con `academicYearScoped`.
- * La rejilla (`calif-grading`, `OPEN-CALIF-52` = A) no tiene entrada de menú: se llega desde el listado. El historial
- * (`calif-academic-record`) queda para el tramo siguiente. Sin `dashboardBlocks`.
+ * La rejilla (`calif-grading`) y el historial (`calif-academic-record`) no tienen entrada de menú: se llega desde el
+ * listado y desde la ficha del alumno (`alum`, por nombre de ruta). Ambas exigen `evaluacion.leer` (`OPEN-CALIF-52` = A).
+ * Sin `dashboardBlocks`.
  */
 import { ClipboardList, Ruler } from '@lucide/vue'
 import type { ModuleShell } from '@/navigation/types'
@@ -44,6 +45,17 @@ export const shell: ModuleShell = {
         permissions: ['evaluacion.leer'],
         titleKey: 'calif.grading.title',
         breadcrumbParent: 'calif-group-evaluations',
+        academicYearScoped: true,
+      },
+    },
+    {
+      path: '/evaluacion/alumnos/:id',
+      name: 'calif-academic-record',
+      component: () => import('./views/AcademicRecordView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['evaluacion.leer'],
+        titleKey: 'calif.record.title',
         academicYearScoped: true,
       },
     },

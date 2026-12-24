@@ -291,6 +291,28 @@
         "saveNotes": "Enregistrer les notes",
         "notesSaved": "Notes enregistrées."
       }
+    },
+    "record": {
+      "title": "Dossier scolaire",
+      "titleFor": "Dossier scolaire de {name}",
+      "year": "Année scolaire {code}",
+      "evaluation": "{period} · {group}",
+      "caption": "Notes de {evaluation}, année scolaire {code}",
+      "yearFilter": "Année scolaire",
+      "chooseYear": "Choisissez une année scolaire",
+      "empty": "Aucune note que vous puissiez consulter.",
+      "closedYears": "Des années scolaires clôturées que vous n’êtes pas autorisé à consulter peuvent manquer.",
+      "columns": {
+        "subject": "Matière",
+        "grade": "Note",
+        "result": "Résultat",
+        "comment": "Commentaire",
+        "status": "État"
+      },
+      "status": {
+        "provisional": "Provisoire",
+        "definitiva": "Définitive"
+      }
     }
   }
 }

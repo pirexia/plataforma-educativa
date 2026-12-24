@@ -12,6 +12,8 @@ import {
   loginState,
   pageAs,
   tag,
+  tutorGuardian,
+  ulid,
   type Structure,
   type YearInfo,
 } from './fixtures/alumReal'
@@ -37,12 +39,18 @@ import {
  * - **E7** (`CA-CALIF-089`): docente y tutor edita la suya y lee la ajena.
  * - **E10** (`CA-CALIF-098`, `-099`): a 320 px y solo con teclado.
  *
- * E9 llega con el historial. Cada actor entra una sola vez (límite de 10 por minuto).
+ * Historial (`interfaz-1.16-d.md §7`):
+ *
+ * - **E9** (`CA-CALIF-100`, `-103`): secretaría va de la ficha al historial y ve nombres; el tutor legal no tiene enlace y la
+ *   URL directa da «sin permiso». Los **dos cursos** de `CA-CALIF-100` los cubre Vitest: la API solo crea períodos de
+ *   evaluación en el curso activo.
+ *
+ * Cada actor entra una sola vez (límite de 10 por minuto).
  * **ORDEN**: antes de `alum-group-change-real.spec.ts`, que cierra el curso activo. Solo con `E2E_REAL_API=1`:
  * `npm run test:e2e:real:alum` (scripts/e2e-real-alum.sh).
  */
 test.describe
-  .serial('REQ-CALIF-001 (1.16-d1): configuración, evaluaciones y rejilla en pantalla contra la API real', () => {
+  .serial('REQ-CALIF-001 (1.16-d): configuración, evaluaciones, rejilla e historial en pantalla contra la API real', () => {
   test.skip(
     process.env.E2E_REAL_API !== '1',
     'Necesita la API real y un centro de pruebas: ejecútalo con `npm run test:e2e:real:alum` (apps/web/scripts/e2e-real-alum.sh).',
@@ -66,6 +74,8 @@ test.describe
   let grading: Structure
   let secondSubject = ''
   let gradingEvaluation = ''
+  /** El primer alumno de la rejilla, hijo del tutor legal (E9). */
+  let anaId = ''
   const gradingPeriod = `Rejilla ficticia ${label}`
   const students = ['Ana', 'Bruno', 'Carla'].map((given) => `${given}${label}`)
   const [ana, bruno, carla] = students as [string, string, string]
@@ -190,7 +200,26 @@ test.describe
       subjects: [grading.subject, secondSubject],
     })
 
-    for (const given of students) {
+    // La primera alumna es hija del tutor legal (E9): el alta va en su unidad familiar.
+    const { guardian, unit } = await tutorGuardian(admin)
+    const child = await admin.json(
+      'POST',
+      'students',
+      201,
+      { given_name: ana, family_name_1: 'Ficticio', birth_date: '2015-04-12', family_unit: unit },
+      { 'Idempotency-Key': ulid() },
+    )
+
+    anaId = child.public_id as string
+    await admin.json('POST', 'guardian-links', 201, {
+      guardian,
+      student_person: child.person.public_id,
+      relationship: 'madre',
+      is_legal_guardian: true,
+    })
+    await enroll(admin, anaId, year, grading, grading.groupFrom)
+
+    for (const given of [bruno, carla]) {
       const student = await createStudent(admin, given, 'Ficticio')
 
       await enroll(admin, student.id, year, grading, grading.groupFrom)
@@ -223,6 +252,8 @@ test.describe
     states.tutor = await loginState(centreA.tutorGrupoEmail, centreA.staffPassword)
     states.direccion = await loginState(centreA.direccionEmail, centreA.staffPassword)
     states.docenteTutor = await loginState(centreA.docenteTutorEmail, centreA.staffPassword)
+    states.secretaria = await loginState(centreA.secretariaEmail, centreA.staffPassword)
+    states.familia = await loginState(centreA.tutorEmail, centreA.staffPassword)
   })
 
   test.afterAll(async () => {
@@ -631,5 +662,54 @@ test.describe
     } finally {
       await context.close()
     }
+  })
+
+  test('E9 CA-CALIF-100 CA-CALIF-103: secretaría va de la ficha al historial con nombres; el tutor legal no entra', async ({
+    browser,
+  }) => {
+    // El historial solo trae evaluaciones cerradas.
+    await admin.json('POST', `group-evaluations/${gradingEvaluation}/closure`, 200, {
+      confirm_missing: true,
+    })
+
+    const page = await pageAs(browser, states.secretaria)
+    const requests: string[] = []
+
+    page.on('request', (request) => {
+      if (request.url().includes('/academic-record')) requests.push(request.url())
+    })
+
+    await page.goto(`/alumnado/${anaId}`)
+    await page.getByRole('link', { name: 'Historial académico' }).click()
+
+    await expect(page).toHaveURL(new RegExp(`/evaluacion/alumnos/${anaId}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(ana)
+
+    const main = page.getByRole('main')
+
+    await expect(
+      main.getByRole('heading', { level: 3, name: new RegExp(gradingPeriod) }),
+    ).toContainText(grading.groupFromName)
+
+    const row = main.getByRole('row').filter({ hasText: subjectName })
+
+    // La nota que dejó E10.
+    await expect(row).toContainText('5,0')
+    await expect(row).toContainText('Comentario ficticio de Ana')
+    await expect(row).toContainText('Definitiva')
+    // Ningún identificador (ULID) a la vista, una sola petición y nada escribible.
+    expect(await main.innerText()).not.toMatch(/[0-9A-HJKMNP-TV-Z]{26}/i)
+    await expect(main.getByRole('textbox')).toHaveCount(0)
+    expect(requests).toHaveLength(1)
+
+    const family = await pageAs(browser, states.familia)
+
+    await family.goto(`/alumnado/${anaId}`)
+    await expect(family.getByRole('heading', { level: 1 })).toContainText(ana)
+    await expect(family.getByRole('link', { name: 'Historial académico' })).toHaveCount(0)
+
+    await family.goto(`/evaluacion/alumnos/${anaId}`)
+    await expect(family.getByText('No tienes permiso para ver este contenido.')).toBeVisible()
+    await expect(family.getByText(subjectName)).toHaveCount(0)
   })
 })

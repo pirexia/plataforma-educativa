@@ -291,6 +291,28 @@
         "saveNotes": "Guardar notas",
         "notesSaved": "Notas guardadas."
       }
+    },
+    "record": {
+      "title": "Historial académico",
+      "titleFor": "Historial académico de {name}",
+      "year": "Curso {code}",
+      "evaluation": "{period} · {group}",
+      "caption": "Calificaciones de {evaluation}, curso {code}",
+      "yearFilter": "Curso académico",
+      "chooseYear": "Elige un curso",
+      "empty": "No hay calificaciones que puedas consultar.",
+      "closedYears": "Pueden faltar cursos cerrados que no tienes permiso para consultar.",
+      "columns": {
+        "subject": "Asignatura",
+        "grade": "Calificación",
+        "result": "Resultado",
+        "comment": "Comentario",
+        "status": "Estado"
+      },
+      "status": {
+        "provisional": "Provisional",
+        "definitiva": "Definitiva"
+      }
     }
   }
 }

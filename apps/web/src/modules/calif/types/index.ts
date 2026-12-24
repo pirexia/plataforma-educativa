@@ -176,3 +176,31 @@ export interface ComponentGradeWrite {
   enrollment: PublicId
   value: string | null
 }
+
+/** `GET /students/{id}/academic-record` (`api.md §3.4`, H4): los nombres llegan resueltos. */
+export interface AcademicRecordGrade extends GradeCell {
+  subject: PublicId
+  subject_code: string
+  subject_name: string
+}
+
+export interface AcademicRecordEvaluation {
+  group_evaluation: PublicId
+  evaluation_period: PublicId
+  evaluation_period_name: string
+  evaluation_period_kind: EvaluationKind | (string & {})
+  group: PublicId | null
+  group_name: string | null
+  /** Solo llega a quien alcanza las notas como personal. */
+  published_at?: string | null
+  grades: AcademicRecordGrade[]
+}
+
+export interface AcademicRecord {
+  student: PublicId
+  academic_years: {
+    academic_year: PublicId
+    academic_year_code: string
+    enrollments: { enrollment: PublicId; evaluations: AcademicRecordEvaluation[] }[]
+  }[]
+}

@@ -291,6 +291,28 @@
         "saveNotes": "Save marks",
         "notesSaved": "Marks saved."
       }
+    },
+    "record": {
+      "title": "Academic record",
+      "titleFor": "Academic record of {name}",
+      "year": "Academic year {code}",
+      "evaluation": "{period} · {group}",
+      "caption": "Grades of {evaluation}, academic year {code}",
+      "yearFilter": "Academic year",
+      "chooseYear": "Choose an academic year",
+      "empty": "There are no grades you can view.",
+      "closedYears": "Closed academic years that you are not allowed to view may be missing.",
+      "columns": {
+        "subject": "Subject",
+        "grade": "Grade",
+        "result": "Result",
+        "comment": "Comment",
+        "status": "Status"
+      },
+      "status": {
+        "provisional": "Provisional",
+        "definitiva": "Final"
+      }
     }
   }
 }
