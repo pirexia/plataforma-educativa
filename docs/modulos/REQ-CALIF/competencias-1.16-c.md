@@ -1,6 +1,6 @@
 # REQ-CALIF · Detalle de `1.16-c` (competencias LOMLOE)
 
-> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). `1.16-c1` T1 y T2 implementados (2026-12-24); pendientes `-c1` T3 (textos del BOE) y `-c2`.
+> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). `1.16-c1` implementada (2026-12-24); pendiente `-c2`.
 > Es el «detalle propio» que `OPEN-CALIF-12` exigía (`funcional.md §12.3`). Cubre `REQ-CALIF-001` («evaluación por competencias (LOMLOE) con descriptores») y el soporte de `REQ-ACAD-001` punto 6. De `REQ-CALIF-004` («competencias clave») solo aporta el dato, no el informe. No reabre nada decidido.
 > El texto aplica la opción decidida de cada pregunta y la cita. **[DERIVADA]** marca lo que no fija ningún requisito ni ADR. La especificación se redactó por lectura estática.
 
@@ -33,7 +33,7 @@ Comprobado por la sesión el 2026-12-23:
 | Catálogo oficial estatal descargable en formato estructurado | **No se ha encontrado** en búsqueda web. No demuestra que no exista |
 | `https://huggingface.co/datasets/noeliarico/lomloe` | De un tercero. Texto estatal de Primaria y ESO, licencia «other»; según su ficha, sin Bachillerato |
 | `https://github.com/ateeducacion/curriculo_lomloe_canarias` | Currículo **autonómico** de Canarias, JSON/CSV, CC BY 4.0 |
-| `www.boe.es` | Permitido en el entorno el 2026-12-23, tras redactar la propuesta. Se ha comprobado la **estructura** (abajo); los textos aún **no** se han extraído ni comparado |
+| `www.boe.es` | Permitido en el entorno el 2026-12-23, tras redactar la propuesta. Se ha comprobado la **estructura** (abajo); los textos no estaban aún extraídos. Los textos se extrajeron y compararon el 2026-12-24 (`-c1` T3; `CompetencyTemplates/README.md`) |
 
 **La única fuente válida es el BOE**: RD 157/2022 (Primaria), RD 217/2022 (ESO) y RD 243/2022 (Bachillerato). Los conjuntos de terceros no se copian ni se usan como fuente.
 
@@ -281,7 +281,7 @@ No cabe en tres tramos: **dos entregas**. `-c2` depende de `-c1` T2, no de los t
 
 ## 14. No verificado
 
-- Los textos de los descriptores: ni extraídos ni comparados (§3).
+- Los textos en español se extrajeron y compararon con el BOE el 2026-12-24 (§3). Las traducciones `en`, `de` y `fr` son propias y no se han cotejado con la versión oficial europea.
 - El entorno de esta redacción no tenía buscador: los números libres de `OPEN-CALIF`, `RN-CALIF` y `CA-CALIF` se comprobaron leyendo los seis ficheros de esta carpeta (máximos previos: `-35`, `-60` y `-092`), no el resto del repositorio. La sesión lo confirma con `grep`.
 - Del código se han leído, entre otros, `CalifServiceProvider`, las rutas, los resolutores, `GradeService`, `TenantMigration`, `StructureErrors` y las interfaces de `Acad\Domain` citadas. La revisión de documentación leyó `GroupEvaluationTransitionService`: `close()` admite el enganche de `RN-CALIF-96`.
 - Si la imagen de la API empaqueta ficheros `.json` dentro de `app/`: se comprueba en `-c1` T2.
