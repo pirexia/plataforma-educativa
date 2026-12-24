@@ -377,7 +377,9 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
     const evaluations = await all(adminA, `group-evaluations?academic_year=${year}`)
 
     expect(evaluations.filter((e) => e.status === 'abierta').length).toBe(1)
-    expect(evaluations.filter((e) => e.status === 'cerrada' && e.published_at === null).length).toBe(1)
+    expect(
+      evaluations.filter((e) => e.status === 'cerrada' && e.published_at === null).length,
+    ).toBe(1)
     expect(evaluations.filter((e) => e.published_at !== null).length).toBe(evaluations.length - 2)
   })
 
@@ -405,7 +407,9 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
     expect((await teacher.send('GET', 'student-movements')).status()).toBe(403)
   })
 
-  test('CA-SEED-045, -046: purgar un centro exige confirmarlo y no toca a los demás', async ({ request }) => {
+  test('CA-SEED-045, -046: purgar un centro exige confirmarlo y no toca a los demás', async ({
+    request,
+  }) => {
     test.setTimeout(180_000)
     const PRIVADO = 'demo-privado'
     const purge = (...args: string[]): string =>
