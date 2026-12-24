@@ -506,6 +506,9 @@ test('CA-CURSO-064 OPEN-CURSO-14: tras el aprovisionamiento los roles predefinid
             }
         }
 
+        // `Role::query()` no lleva `orderBy`: el orden de las filas no está garantizado y `toBe` compara el orden de las claves.
+        ksort($result);
+
         return $result;
     });
 
