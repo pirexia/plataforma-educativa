@@ -86,9 +86,9 @@ const E2E_DOCENTE2_EMAIL = 'e2e-docente2@example.com';
 const E2E_DIRECCION_EMAIL = 'e2e-direccion@example.com';
 /** Modos `alum`/`inf` (1.16-b, `REQ-CALIF-001`): cuenta propia con el rol `tutor_grupo`; el spec la hace tutora de su grupo. */
 const E2E_TUTOR_GRUPO_EMAIL = 'e2e-tutor-grupo@example.com';
-/** Usuario del modo `core` obligado a MFA sin exención y con la gracia vencida (CA-E2ECI-33, OPEN-E2ECI-17). */
 // REQ-CALIF (1.16-d1, CA-CALIF-085): cuenta con los roles `docente` y `tutor_grupo` a la vez.
 const E2E_DOCENTE_TUTOR_EMAIL = 'e2e-docente-tutor@example.com';
+/** Usuario del modo `core` obligado a MFA sin exención y con la gracia vencida (CA-E2ECI-33, OPEN-E2ECI-17). */
 const E2E_MFA_EMAIL = 'e2e-mfa@example.com';
 
 // Centro de escaparate de la landing (ADR-074 §4.4). Nombre visible ficticio; marca de seguridad = slug + nombre + administrador.

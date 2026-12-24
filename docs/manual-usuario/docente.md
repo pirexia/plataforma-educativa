@@ -51,3 +51,7 @@ Si tu perfil lo incluye, en **Informes de asistencia** (`/asistencia/informes`) 
 ## Avisos
 
 La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
+
+## Evaluaciones de calificación
+
+Con el módulo de calificaciones contratado, en **Evaluaciones** (`/evaluacion/grupos`) ves el estado y la publicación de las evaluaciones de los grupos que te corresponden, y el registro de cada una. **Configuración de evaluación** la consultas sin poder cambiarla. Si eres tutor o tutora de un grupo, puedes **cerrar** su evaluación (si faltan calificaciones, se te pide una segunda confirmación con el número) y **reabrirla** indicando un motivo; si estaba publicada, se retira la publicación. La rejilla para poner notas todavía no tiene pantalla.

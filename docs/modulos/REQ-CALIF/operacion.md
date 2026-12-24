@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c`, `-d` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-d1` está implementada (§11); `1.16-c`, `-d2` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
@@ -122,3 +122,7 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 **Reversión**: desplegar la imagen anterior y dejar las tablas. Los `down()` borran elementos, notas de elemento y el registro de cierres: no se ejecutan si un centro ya los usa. Con la versión anterior, lo cerrado sigue sin admitir escritura y lo publicado sigue visible para las familias, pero **no hay forma de reabrir ni de retirar una publicación** hasta volver a desplegar.
 
 **E2E**: `funcional.md §14.5`.
+
+## 11. Despliegue de `1.16-d1` (pantallas de configuración y evaluaciones de grupo)
+
+Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las imágenes de `api` (campos de solo lectura, `api.md §3.3`) y de `web`. **Reversión**: imágenes anteriores; la SPA anterior ignora los campos añadidos. **E2E**: `interfaz-1.16-d.md §9.1` (E1, E8 y la parte de E7).
