@@ -13,8 +13,8 @@ const ENR_TABLE = 'enrollments';
 const ENR_NAME = 'enrollments_tenant_year_id_unique';
 const ENR_FK = 'group_change_requests_tenant_year_enrollment_foreign';
 
-/** Las FK compuestas que dependen de la restricción: `group_change_requests` (1.15-c), `attendance_marks` (1.13-a2), `attendance_alerts` (1.13-b), `grades` (1.16-a) y `component_grades` (1.16-b). */
-const ENR_FKS = ['group_change_requests' => ENR_FK, 'attendance_marks' => 'attendance_marks_tenant_year_enrollment_foreign', 'attendance_alerts' => 'attendance_alerts_tenant_year_enrollment_foreign', 'grades' => 'grades_tenant_year_enrollment_foreign', 'component_grades' => 'component_grades_tenant_year_enrollment_foreign'];
+/** Las FK compuestas que dependen de la restricción: `group_change_requests` (1.15-c), `attendance_marks` (1.13-a2), `attendance_alerts` (1.13-b), `grades` (1.16-a) `component_grades` (1.16-b) y `report_cards` (1.17-a). */
+const ENR_FKS = ['group_change_requests' => ENR_FK, 'attendance_marks' => 'attendance_marks_tenant_year_enrollment_foreign', 'attendance_alerts' => 'attendance_alerts_tenant_year_enrollment_foreign', 'grades' => 'grades_tenant_year_enrollment_foreign', 'component_grades' => 'component_grades_tenant_year_enrollment_foreign', 'report_cards' => 'report_cards_tenant_year_enrollment_foreign'];
 
 function enrMigration(): object
 {
@@ -87,7 +87,7 @@ function enrRelease(array $holder): void
 }
 
 /**
- * Las FK compuestas de `group_change_requests`, `attendance_marks`, `attendance_alerts`, `grades` y `component_grades` dependen de la restricción: para poder retirarla en el
+ * Las FK compuestas de `group_change_requests`, `attendance_marks`, `attendance_alerts`, `grades`, `component_grades` y `report_cards` dependen de la restricción: para poder retirarla en el
  * test se sueltan antes y se restituyen en `afterEach` con su definición original.
  */
 function enrDetachFk(): void

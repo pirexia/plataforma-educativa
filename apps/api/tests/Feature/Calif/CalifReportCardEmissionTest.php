@@ -167,7 +167,7 @@ test('CA-CALIF-050 RN-CALIF-51 INV-012: 202 sin generar ningún PDF y un trabajo
         ->and(json_decode($jobs[0]->payload, true)['tenant_id'])->toBe($s['tenant']->id)
         ->and($jobs[0]->payload)->not->toContain($s['students'][0]['person']['public_id']);
 
-    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'calif-pdf', '--stop-when-empty' => true]);
+    Artisan::call('queue:work', ['connection' => 'database', '--queue' => 'calif-pdf', '--stop-when-empty' => true, '--memory' => 2048]);
 
     $run = emissionRun($s);
     $cards = emissionCards($s);
