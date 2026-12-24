@@ -4,6 +4,7 @@ namespace Tests\Support\Seed;
 
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Support\Seed\Blocks\BlockContext;
 use Tests\Support\Seed\Blocks\BlockRegistry;
+use Tests\Support\Seed\Blocks\DatedSeedBlock;
 use Throwable;
 
 /**
@@ -51,8 +53,8 @@ final class SeedRunService
             $this->reject('seed.error.volume', ['volume' => $volume, 'allowed' => implode(', ', array_keys(DemoProfile::VOLUMES))]);
         }
 
-        // `OPEN-SEED-21`: por defecto, el último curso cuyo primer trimestre ha terminado (fin de año natural).
-        $academicYear ??= (string) (now()->year - 1);
+        // `OPEN-SEED-21`: por defecto, el último curso cuyo primer trimestre ha terminado.
+        $academicYear ??= $this->latestEndedYear();
 
         if (preg_match('/^20[0-9]{2}$/', $academicYear) !== 1) {
             $this->reject('seed.error.academic_year', ['year' => $academicYear]);
@@ -60,6 +62,7 @@ final class SeedRunService
 
         $codes = $this->blockCodes($blocks === [] ? $this->registry->codes() : $blocks);
         $this->assertDependencies($codes, $codes);
+        $this->assertTermFinished($codes, $academicYear);
 
         $taken = Tenant::query()->withTrashed()->whereIn('slug', array_map(fn (DemoProfile $p): string => $p->value, $selected))->orderBy('slug')->pluck('slug');
 
@@ -133,6 +136,7 @@ final class SeedRunService
                 $this->reject('seed.error.nothing_to_add', ['run' => $publicId]);
             }
 
+            $this->assertTermFinished(array_values(array_unique(array_merge(...array_column($missing, 1)))), $run->reference_academic_year);
             $this->password = $password;
             $this->reopen($run, $publicId, []);
 
@@ -407,6 +411,37 @@ final class SeedRunService
             if ($missing !== []) {
                 $this->reject('seed.error.dependency', ['block' => $block->code(), 'missing' => implode(', ', $missing)]);
             }
+        }
+    }
+
+    /** La fecha de hoy en la zona horaria con la que nacen los centros generados. */
+    private function today(): string
+    {
+        return CarbonImmutable::now('Europe/Madrid')->toDateString();
+    }
+
+    private function latestEndedYear(): string
+    {
+        $year = (int) substr($this->today(), 0, 4);
+
+        return (string) ($this->today() > AcademicCatalog::firstTermEndsOn($year) ? $year : $year - 1);
+    }
+
+    /**
+     * `RN-SEED-46`, `CA-SEED-051`: un bloque con hechos fechados se rechaza, antes de escribir, si el primer trimestre del
+     * curso de referencia no ha terminado. Nunca se genera a medias.
+     *
+     * @param  list<string>  $codes
+     */
+    private function assertTermFinished(array $codes, string $academicYear): void
+    {
+        $ends = AcademicCatalog::firstTermEndsOn((int) $academicYear);
+        $dated = array_filter($codes, fn (string $code): bool => $this->registry->get($code) instanceof DatedSeedBlock);
+
+        if ($dated !== [] && $this->today() <= $ends) {
+            $this->reject('seed.error.term_not_finished', [
+                'blocks' => implode(', ', $dated), 'year' => $academicYear.'-'.((int) $academicYear + 1), 'date' => $ends,
+            ]);
         }
     }
 

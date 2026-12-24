@@ -83,6 +83,16 @@ final class AcademicCatalog
         ['name' => ['es-ES' => 'Tercer trimestre', 'en' => 'Third term', 'de' => 'Drittes Trimester', 'fr' => 'Troisième trimestre'], 'from' => [1, '04-07'], 'to' => [1, '06-22']],
     ];
 
+    /**
+     * `RN-SEED-46`, `OPEN-SEED-21`: el primer trimestre del curso ha terminado si hoy es posterior a su último día.
+     */
+    public static function firstTermEndsOn(int $start): string
+    {
+        [$offset, $day] = self::PERIODS[0]['to'];
+
+        return ($start + $offset).'-'.$day;
+    }
+
     /** Franjas del horario ordinario, iguales en todas las etapas y de lunes a viernes. */
     public const SLOTS = [['09:00', '09:50'], ['09:50', '10:40'], ['10:40', '11:30'], ['12:00', '12:50'], ['12:50', '13:40'], ['13:40', '14:30']];
 

@@ -108,3 +108,5 @@ Las cifras del equipo de desarrollo son orientativas (`ADR-030`).
 - `1.15b-d`: revertir el código; la purga no deja estado propio.
 
 En producción no hay nada que revertir salvo las migraciones, que no tienen efecto funcional.
+
+*(1.15b-c T1)* Bloque `asistencia`: un umbral (3) por centro y, por grupo, 15 días lectivos del primer trimestre (de lunes a viernes; no hay calendario de festivos), por sesión en ESO, Bachillerato y 4.º-6.º de Primaria y en pase diario en el resto. Exige que el primer trimestre del curso haya terminado (después del 22 de diciembre); el curso por defecto es el último que lo cumple. Medido en la base de pruebas: unos 2-4 s por lote de 4 grupos, también en volumen `full` (un centro: 795 pases en 26 s).

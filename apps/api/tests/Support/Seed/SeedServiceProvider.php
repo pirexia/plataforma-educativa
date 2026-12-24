@@ -6,6 +6,7 @@ use App\Modules\Core\Domain\ModuleCatalog;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Tests\Support\Seed\Blocks\AlumnadoBlock;
+use Tests\Support\Seed\Blocks\AsistenciaBlock;
 use Tests\Support\Seed\Blocks\BlockRegistry;
 use Tests\Support\Seed\Blocks\CentrosBlock;
 use Tests\Support\Seed\Blocks\CursoBlock;
@@ -36,7 +37,7 @@ final class SeedServiceProvider extends ServiceProvider
             [
                 $app->make(CentrosBlock::class), $app->make(CursoBlock::class), $app->make(PersonalBlock::class),
                 $app->make(EstructuraBlock::class), $app->make(InfBlock::class), $app->make(AlumnadoBlock::class),
-                $app->make(FamiliasBlock::class),
+                $app->make(FamiliasBlock::class), $app->make(AsistenciaBlock::class),
             ],
         ));
     }
