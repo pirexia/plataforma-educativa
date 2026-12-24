@@ -8,7 +8,10 @@
 #     └─ build → composer install --no-dev, código copiado
 #          └─ prod → FrankenPHP en modo clásico, sin herramientas de compilación
 
-FROM dunglas/frankenphp:1-php8.4-bookworm@sha256:984d856f4e0e356d60a1e0f62f54dd41c06abc65613ddda809ad0d7258599f50 AS base
+FROM dunglas/frankenphp:1-php8.4-trixie@sha256:50b1f31c3e88c9e5fb76e7e3892fe0bb2e40fc5262fbb45de81d678b865a5e6b AS base
+
+# ADR-090 §2.8 (0.10g-e): la imagen debe ser Debian 13. Falla la construcción si la etiqueta queda en otra versión.
+RUN grep -q '^13\.' /etc/debian_version
 
 # install-php-extensions viene ya en la imagen de FrankenPHP (mismo
 # mecanismo que docker-php-ext-install, pero resuelve dependencias de
@@ -80,6 +83,13 @@ COPY --from=build /var/www/html /var/www/html
 # de archivo si se usara). www-data es el usuario con el que corre
 # FrankenPHP por defecto en esta imagen base.
 RUN chown -R www-data:www-data storage bootstrap/cache
+
+# ADR-090 (0.10g-f, alcance reducido, #906): las cabeceras del núcleo no sirven para servir la aplicación. Se llevan
+# consigo g++, libstdc++-dev y libc6-dev. Sin --auto-remove, para no perder bibliotecas de ejecución; la línea siguiente
+# falla la construcción si reaparecen o si deja de cargar alguna extensión.
+RUN apt-get purge -y linux-libc-dev \
+    && ! dpkg -s linux-libc-dev >/dev/null 2>&1 \
+    && php -r 'foreach (["pdo_pgsql","pgsql","zip","intl","mbstring","redis","Zend OPcache","gd","exif","pcntl"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "falta $e\n"); exit(1); } }'
 
 # Sin HEALTHCHECK aquí: podman lo ignora en formato OCI (el por defecto de
 # "podman build" — se descubrió construyendo esta imagen) y sería
