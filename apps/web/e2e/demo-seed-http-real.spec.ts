@@ -421,7 +421,7 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
 
     expect(purge(PRIVADO, '--confirm', PRIVADO)).toContain(PRIVADO)
 
-    // Sin cookies: con la sesión anterior la API responde 500 en un host que ya no existe (incidencia aparte).
+    // Sin cookies: con la sesión anterior la API responde 500 en un host que ya no existe (#1075).
     const gone = await request.get('http://127.0.0.1:8000/api/v1/tenant/branding', {
       headers: { Host: `${PRIVADO}.plataforma.test:8000`, Accept: 'application/json' },
     })

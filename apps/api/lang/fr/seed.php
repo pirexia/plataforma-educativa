@@ -25,6 +25,7 @@ return [
         'sync' => 'Exécute les lots directement, sans processus de file d’attente.',
     ],
     'error' => [
+        'purge_backoffice_trace' => '« :tenant » a une activité du back-office associée : impossible de le purger (recréez la base). Rien n’a été supprimé.',
         'purge_confirm' => 'La confirmation doit répéter exactement le slug « :tenant ».',
         'purge_not_generated' => '« :tenant » n’a pas été créé par le générateur : rien n’est supprimé.',
         'purge_run_active' => 'Une exécution du générateur est en cours : rien n’est purgé.',

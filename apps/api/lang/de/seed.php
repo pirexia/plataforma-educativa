@@ -25,6 +25,7 @@ return [
         'sync' => 'Führt die Stapel direkt aus, ohne Warteschlangenprozess.',
     ],
     'error' => [
+        'purge_backoffice_trace' => '„:tenant“ hat Aktivität aus dem Backoffice: Es kann nicht entfernt werden (Datenbank neu anlegen). Nichts wurde gelöscht.',
         'purge_confirm' => 'Die Bestätigung muss den Slug „:tenant“ genau wiederholen.',
         'purge_not_generated' => '„:tenant“ wurde nicht vom Generator erstellt: Es wird nichts gelöscht.',
         'purge_run_active' => 'Ein Generatorlauf ist aktiv: Es wird nichts entfernt.',

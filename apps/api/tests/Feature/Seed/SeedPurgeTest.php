@@ -60,6 +60,16 @@ it('CA-SEED-045: se niega sin confirmación o sin las tres marcas y no borra nad
         ->and($platform->table('users')->where('tenant_id', $tenant->id)->count())->toBeGreaterThan(0);
 });
 
+it('RN-SEED-43: un objeto que sobrevive al borrado impide retirar el centro', function () {
+    seedOneDemo();
+    $tenant = DB::connection('pgsql_platform')->table('tenants')->where('slug', 'demo-privado')->first();
+    app(TenantContext::class)->runFor((int) $tenant->id, fn () => app(PrivateObjectStore::class)->put('exports', 'x', 'csv'));
+    CommittedTenantRows::purgeAbove(0);
+
+    expect(purgeCommand('demo-privado', ['--finish' => true])[0])->toBe(1)
+        ->and(DB::connection('pgsql_platform')->table('tenants')->where('id', $tenant->id)->exists())->toBeTrue();
+});
+
 it('CA-SEED-047: en producción se niega', function () {
     seedOneDemo();
     config(['app.env' => 'production']);

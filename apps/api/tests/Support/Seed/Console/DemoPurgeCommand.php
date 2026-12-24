@@ -73,15 +73,23 @@ final class DemoPurgeCommand extends Command
 
         $tenantId = (int) $tenant->id;
 
+        // El rastro del backoffice (solo anexar) apunta al centro con clave ajena: un centro tocado desde allí no se puede
+        // retirar, y hay que saberlo antes de borrar nada.
+        foreach (['admin_action_logs', 'tenant_lifecycle_events'] as $table) {
+            if ($store->table($table)->where('affected_tenant_id', $tenantId)->exists()) {
+                $this->error(__('seed.error.purge_backoffice_trace', ['tenant' => $slug]));
+
+                return self::INVALID;
+            }
+        }
+
         if (! $this->option('finish')) {
             $deleted = $context->runFor($tenantId, function () use ($objects): int {
                 $deleted = 0;
 
-                foreach (self::OBJECT_AREAS as $area) {
-                    foreach ($objects->keysUnder($area) as $key) {
-                        $objects->delete($key);
-                        $deleted++;
-                    }
+                foreach ($this->objectKeys($objects) as $key) {
+                    $objects->delete($key);
+                    $deleted++;
                 }
 
                 return $deleted;
@@ -95,8 +103,9 @@ final class DemoPurgeCommand extends Command
             return self::SUCCESS;
         }
 
-        // No hay clave ajena que impida borrar el centro con datos dentro: se comprueba antes (`RN-SEED-43`).
-        if ($context->runFor($tenantId, fn (): bool => $this->hasRows($tenantId))) {
+        // Las tablas de negocio no tienen clave ajena que impida borrar el centro con datos dentro, y el disco no lanza al
+        // fallar un borrado: se comprueban filas y objetos antes, mientras aún existe el prefijo del centro (`RN-SEED-43`).
+        if ($context->runFor($tenantId, fn (): bool => $this->hasRows($tenantId) || $this->objectKeys($objects) !== [])) {
             $this->error(__('seed.error.purge_rows_left', ['tenant' => $slug]));
 
             return self::FAILURE;
@@ -128,7 +137,13 @@ final class DemoPurgeCommand extends Command
         return self::SUCCESS;
     }
 
-    /** Si queda alguna fila del centro en las tablas que el rol de la aplicación puede leer (el guion mira todas). */
+    /** @return list<string> */
+    private function objectKeys(PrivateObjectStore $objects): array
+    {
+        return array_merge(...array_map($objects->keysUnder(...), self::OBJECT_AREAS));
+    }
+
+    /** Si queda alguna fila del centro en las tablas que el rol de la aplicación puede leer (el guion mira todas antes). */
     private function hasRows(int $tenantId): bool
     {
         $tables = DB::select("SELECT c.relname FROM pg_class c

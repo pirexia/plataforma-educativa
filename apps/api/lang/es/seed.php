@@ -25,6 +25,7 @@ return [
         'sync' => 'Ejecuta los lotes en línea, sin trabajador de cola.',
     ],
     'error' => [
+        'purge_backoffice_trace' => '«:tenant» tiene actividad del backoffice asociada: no se puede purgar (recrea la base). No se ha borrado nada.',
         'purge_confirm' => 'La confirmación debe repetir exactamente el slug «:tenant».',
         'purge_not_generated' => '«:tenant» no es un centro creado por el generador: no se borra nada.',
         'purge_run_active' => 'Hay una ejecución del generador en curso: no se purga.',

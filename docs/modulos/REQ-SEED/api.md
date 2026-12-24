@@ -75,7 +75,7 @@ Se usa siempre por su guion, desde la máquina de desarrollo: `bash infra/tools/
 | `--confirm` | Sí | Debe repetir exactamente el slug (`RN-SEED-41`) |
 | `--finish`, `--report` | No | Segunda fase, la que usa el guion: retira la fila del centro y su caché y anota los recuentos |
 
-Primera fase: guardas, las tres marcas de `RN-SEED-40`, ninguna ejecución en curso, y borrado de los objetos del centro. El guion borra las filas con el superusuario del contenedor de desarrollo (`lib/e2e-purge.sh`), comprueba que no queda ninguna y llama a `--finish`, que se niega si quedan filas. El rastro `seed_*` se conserva (`RN-SEED-47`); la ejecución pasa a `purgada` cuando lo están todos sus centros. Códigos de salida: `2` rechazo sin escrituras, `1` si quedan filas.
+Primera fase: guardas, las tres marcas de `RN-SEED-40`, ninguna ejecución en curso, ningún rastro del backoffice sobre el centro (si lo hay no se puede purgar: recrear la base), y borrado de los objetos del centro. El guion borra las filas con el superusuario del contenedor de desarrollo (`lib/e2e-purge.sh`), comprueba que no queda ninguna y llama a `--finish`, que se niega si quedan objetos o filas en las tablas que lee la aplicación. El rastro `seed_*` se conserva (`RN-SEED-47`); la ejecución pasa a `purgada` cuando lo están todos sus centros. Códigos de salida: `2` rechazo previo sin escrituras; `1` cualquier fallo posterior (puede haber objetos ya borrados: se repite la purga).
 
 ## 5. Paginación, filtrado y ordenación
 

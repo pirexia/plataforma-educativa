@@ -22,13 +22,18 @@ source "$root/apps/web/scripts/lib/e2e-purge.sh"
 
 purge() { "$CONTAINER_RUNTIME" exec "$API_CONTAINER" php artisan demo:purge "$slug" "--confirm=$slug" "$@"; }
 
-check="$(purge)" || { echo "$check" >&2; exit 2; }
+check="$(purge)" || { code=$?; echo "$check" >&2; exit "$code"; }
 tenant_id="$(sed -n 's/^TENANT_ID=\([0-9]\+\)\r\?$/\1/p' <<<"$check")"
 objects="$(sed -n 's/^OBJECTS=\([0-9]\+\)\r\?$/\1/p' <<<"$check")"
 [[ -n "$tenant_id" && -n "$objects" ]] && grep -qx 'DATABASE=plataforma' <<<"$check" \
   || { echo "Respuesta inesperada de demo:purge: no se borra ninguna fila." >&2; exit 1; }
 
 db_user="$("$CONTAINER_RUNTIME" exec "$DB_CONTAINER" printenv POSTGRES_USER)"
+
+# Antes de borrar: la base donde se va a borrar es la que validó el comando (mismo id, slug y marca).
+[[ "$("$CONTAINER_RUNTIME" exec "$DB_CONTAINER" psql -qtA -U "$db_user" -d plataforma -c \
+  "SELECT count(*) FROM public.tenants WHERE id = ${tenant_id} AND slug = '${slug}' AND is_synthetic")" == "1" ]] \
+  || { echo "El centro de $DB_CONTAINER no coincide con el comprobado: no se borra ninguna fila." >&2; exit 1; }
 
 # Filas del centro por tabla, como «"tabla":n,…» (vacío si no queda ninguna).
 counts() {

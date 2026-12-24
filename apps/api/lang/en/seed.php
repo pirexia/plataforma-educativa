@@ -25,6 +25,7 @@ return [
         'sync' => 'Runs the batches inline, without a queue worker.',
     ],
     'error' => [
+        'purge_backoffice_trace' => '“:tenant” has back-office activity attached: it cannot be purged (recreate the database). Nothing was deleted.',
         'purge_confirm' => 'The confirmation must repeat the slug “:tenant” exactly.',
         'purge_not_generated' => '“:tenant” is not a school created by the generator: nothing is deleted.',
         'purge_run_active' => 'A generator run is in progress: nothing is purged.',
