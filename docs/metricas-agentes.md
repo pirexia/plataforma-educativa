@@ -322,6 +322,57 @@ Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la
 | 1.15b-a | implementer (sonnet) | correcciones | 194838 | 29 | 32.5 | 6719 | una sola reanudación |
 | 1.15b-a | doc-precheck (haiku) | segunda ronda | 88674 | 6 | 0.4 | 14779 | todo OK |
 
+### Filas consolidadas el 2026-12-24
+
+| Paso | Agente | Tramo / pasada | Tokens | Llamadas | Min | Tok/llamada | Notas |
+|------|--------|----------------|-------:|---------:|----:|------------:|-------|
+| issues #453/#558/#606 | security-reviewer (sonnet) | revisión única | 147506 | 12 | 1.0 | 12292 | Sin Críticos ni Altos; Codex no disponible |
+| issues #453/#558/#606 | doc-reviewer (sonnet) | revisión única | 165891 | 11 | 0.8 | 15081 | 4 Medios y 8 Bajos, corregidos |
+| 2026-12-23 | explorer · briefing (3) | haiku | 143630 / 69412 / 67670 | 49 / 20 / 15 | 192492 / 52816 / 45681 | 1.17-a T1-T3 | sin Nemotron en la nube |
+| 2026-12-24 | implementer (T1, cortado por cuota; T2; T3) | sonnet | 319673 / 320227 / 314296 | 44 / 42 / 51 | 2693537 / 1528184 / 1115030 | 1.17-a | tres tramos con briefing |
+| 2026-12-24 | security-reviewer / db-reviewer / doc-reviewer | sonnet | 205666 / 136824 / 135147 | 21 / 9 / 11 | 127438 / 42721 / 46345 | 1.17-a | sin Codex; 0 críticos, 0 altos, 7 medios |
+| 1.16-e diseño | spec-writer (opus) | redacción de interfaz | 289643 | 47 | 2.9 | 6163 | Interfaz de competencias, PROPUESTA |
+| 1.16-e1 | explorer (haiku) | briefing | 132197 | 56 | 2.9 | 2361 | Previo a un único tramo de implementer |
+| 1.16-e1 | implementer (sonnet) | tramo único T1+T2 | 271402 | 34 | 21.4 | 7982 | 6 E2E con sus roturas |
+| 1.16-e1 | security-reviewer (sonnet) | revisión única | 106955 | 6 | 0.5 | 17826 | 1 Bajo (#1071); Codex no disponible |
+| 1.16-e1 | doc-precheck (haiku) | pasada mecánica | 77525 | 7 | 0.6 | 11075 | Limpia |
+| 1.16-e1 | doc-reviewer (sonnet) | revisión única | 115320 | 6 | 0.4 | 19220 | 1 Bajo, corregido |
+| 2026-12-24 | 1.16-c2 | security-reviewer | sonnet | 148807 | 10 | 62 | sin Codex (nube); 1 Bajo |
+| 2026-12-24 | 1.16-c2 | db-reviewer | sonnet | 87651 | 5 | 23 | 1 Bajo |
+| 2026-12-24 | 1.16-c2 | doc-reviewer | sonnet | 140208 | 10 | 42 | 6 Medios corregidos; segunda pasada hecha por la sesión |
+| 1.16-c1 | explorer | briefing T1 | 99440 | 31 | 1.7 | 3208 | Sonnet 5.6 en la sesión |
+| 1.16-c1 | implementer | T1 | 221390 | 34 | 14.0 | 6511 | Con el briefing |
+| 1.16-c1 | implementer | T2 (cortado por cuota) | 313820 | 54 | 30.3 | 5812 | Cerrado por la sesión |
+| 1.16-c1 | security-reviewer | única (Sonnet, sin Codex) | 183268 | 18 | 1.9 | 10182 | 2 Medios, 1 Bajo, válidos |
+| 1.16-c1 | db-reviewer | única (Sonnet, sin Codex) | 136027 | 14 | 1.0 | 9716 | 1 Bajo (#1044) |
+| 1.16-c1 | doc-precheck | primera | 90309 | 15 | 1.2 | 6021 | — |
+| 2026-12-24 | 1.15b-d | security-reviewer (Sonnet) | revisión | 93057 | 4 | 27246 | sin Codex; 1 Bajo, corregido |
+| 2026-12-24 | 1.15b-d | doc-reviewer (Sonnet) | revisión | 97410 | 8 | 35543 | 3 Medios, corregidos |
+| 2026-12-24 | 1.15b-d | security-reviewer (Sonnet) | revisión de la purga | 117296 | 7 | 56488 | sin Codex; 2 Medios y 3 Bajos, corregidos (issue 1075 aparte) |
+| 2026-12-24 | explorer · briefing | haiku | 106586 | 39 | 151650 | 1.15b-c | uno para los tres tramos; sin Nemotron en la nube |
+| 2026-12-24 | implementer (T1; T2; T3) | sonnet | 245239 / 293785 / 207239 | 8 / 44 / 42 | 473110 / 2629729 / 3268169 | 1.15b-c | tres tramos |
+| 2026-12-24 | verificador / security-reviewer / doc-precheck | haiku / sonnet / haiku | 37800 / 155663 / 86453 | 10 / 18 / 5 | 2190659 / 87939 / 39695 | 1.15b-c | sin Codex; 0 medios o más de seguridad |
+| 1.15b-b | explorer (haiku) | briefing T1 | 153370 | 44 | 2.8 | 3486 | sin Nemotron (nube) |
+| 1.15b-b | implementer (sonnet) | T1 | 227503 | 30 | 23.8 | 7583 | |
+| 1.15b-b | explorer (haiku) | briefing T2-T3 | 146198 | 46 | 3.7 | 3178 | |
+| 1.15b-b | implementer (sonnet) | T2 (retomado) | 142425 | 19 | 13.5 | 7496 | el primer intento se cortó por cuota, sin cifras |
+| 1.15b-b | implementer (sonnet) | T3 | 298671 | 55 | 42.5 | 5430 | |
+| 1.15b-b | security-reviewer (sonnet) | revisión | 171552 | 16 | 1.0 | 10722 | sin hallazgos; sin Codex |
+| 2026-12-23 | aviso-faltas | security-reviewer (sonnet) | revisión | 129991 | 11 | 1.0 | sin Codex; 1 Bajo (#1040) |
+| 2026-12-23 | aviso-faltas | doc-reviewer (sonnet) | revisión | 124760 | 7 | 0.5 | incluye la pasada mecánica; 6 Medios, 4 Bajos |
+| 1.16-d | spec-writer (opus) | interfaz | 174634 | 73 | 5.0 | 2392 | detalle de interfaz |
+| 1.16-d1 | explorer (haiku) | briefing T1a | 81821 | 21 | 1.1 | 3896 |  |
+| 1.16-d1 | implementer (sonnet) | T1a API | 224017 | 27 | 12.7 | 8297 |  |
+| 1.16-d1 | explorer (haiku) | briefing T1b | 102224 | 16 | 1.0 | 6389 |  |
+| 1.16-d1 | security-reviewer (sonnet) | revisión | 166660 | 16 | 1.0 | 10416 | sin Codex (nube); sin graves |
+| 1.16-d1 | doc-reviewer (sonnet) | revisión | 167641 | 13 | 0.8 | 12895 | sin Codex (nube) |
+| 1.16-d2 | explorer (haiku) | briefing T2 | 102232 | 35 | 1.8 | 2921 |  |
+| 1.16-d2 | implementer (sonnet) | T2 rejilla | 274698 | 39 | 22.5 | 7044 |  |
+| 1.16-d2 | implementer (sonnet) | T3 historial | 221037 | 35 | 15.9 | 6315 |  |
+| 1.16-d2 | security-reviewer (sonnet) | revisión | 146830 | 16 | 1.9 | 9177 | sin Codex; 1 Alto, 1 Medio |
+| 1.16-d2 | doc-reviewer (sonnet) | revisión | 175047 | 17 | 1.0 | 10297 | sin Codex |
+| 1.16-d2 | implementer (sonnet) | correcciones | 133467 | 9 | 6.0 | 14830 |  |
+
 ## Resumen (se recalcula al cerrar cada paso)
 
 Provisional, n = 1 paso (`1.14b-a`). **Añadido al cerrar `0.10e-b` (n = 1, un solo tramo de `implementer`; cifras de las notificaciones de fin, sin contrastar):** total 504 k tokens, 76 llamadas, ~19 min de reloj. `implementer` 108 k (21 %), `explorer` (briefing) 65 k, `verificador` 42 k (lo más lento: 10,8 min, y su informe fue parcial), revisores 290 k (57 %: `security-reviewer` 88 k, `doc-precheck` 96 k, `doc-reviewer` 106 k). Con un único tramo de ~19 llamadas la proporción revisores/`implementer` es 2,7 frente a ~0,5 en `1.14b-a`; con n = 1 no es una media y no se saca conclusión.

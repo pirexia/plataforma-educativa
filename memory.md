@@ -11,24 +11,25 @@
 
 **Fase 0** cerrada en la práctica (lo pendiente de `0.10`-`0.12` es sobre todo negocio; ver «Bloqueantes»). **Fase 1**: bloques A, B y C completos; bloque D en curso. Once módulos en la API. El detalle por paso está en `PLAN-IMPLEMENTACION.md`, `CHANGELOG.md` y el archivo.
 
-**Ramas** (2026-12-22): `main`=`v0.1.0`; `staging`=`7b91419`, sin desplegar (el usuario no quiere desplegar de momento); en el VPS, `c961fca`.
+**Ramas** (2026-12-24): `main`=`v0.1.0`; `staging`=`7b91419`, sin desplegar (el usuario no quiere desplegar de momento); en el VPS, `c961fca`.
 
 **Centro `demo`**: `tests/Support/e2e-real-tenant.php setup demo` (admin `e2e-admin@example.com`); `npm run test:e2e:real` lo recrea (permitido sin pedir permiso). Demo persistente = `REQ-SEED`.
 
 ## Trabajo en curso
 
-Las notas nuevas van en `docs/pendiente/memoria/`. Siguientes pasos conocidos a 2026-12-23:
+Las notas nuevas van en `docs/pendiente/memoria/`. Estado a 2026-12-24 (notas íntegras en `docs/proceso/memoria-archivo.md`):
 
-- **`1.6f`** (backoffice): `-a` a `-d` mezcladas. Abiertos #932 (accesibilidad), #1029 y #1030.
-- **`1.16`** (calificaciones): `-a` y `-b` en la API, sin pantallas. `1.16-c` (competencias) aprobada, sin implementar (empezar por `-c1` T1). Interfaz `1.16-d` en trámite. `1.17-a` (boletines) aprobada, tras `1.16-b` y el paso `P`.
-- **Paso `P`** (PDF): T1-T3 mezclados; sin llamadores hasta `1.17-a` y sin probar en servidor.
-- **`1.19a`** (avisos): `-1` y `-2` mezcladas; SMTP real sin probar. Sigue la entrega corta del aviso a la familia por faltas (`OPEN-COM-34`).
-- **`1.15b`** (datos de demo): `-a` mezclada; queda `-b` (estructura, Infantil, alumnado, familias), `-c` y `-d`.
-- **`1.18-a`** (Infantil): `-a1` y `-a2` mezcladas, solo API.
-- **`1.13-c`** (asistencia sin conexión): `ADR-084` aceptado; se construye antes del primer centro con datos reales, no ahora.
-- **Por confirmar con Andres**: elecciones de `ApproverIndependence` (#971): vínculo transitivo, las acciones de consola no atan y 72 h configurables.
-- **Al desplegar**: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions` y `calif:grant-permissions`; reiniciar *workers*. En el VPS falta verificar el primer despliegue con *digests* (`0.10g-b`).
-- **Seguimiento**: ahorro del CI de `ADR-098` hacia el 30-12 (#956); piloto Nemotron/Copilot el 28-12; `postgres` de la exclusión de Trivy caduca el 2027-01-05 (#903 a #908).
+- **Cuota**: no lanzar hilos nuevos hasta que se restablezca el cupo semanal (orden del usuario, 2026-12-24).
+- **`1.16`** (calificaciones): `-a`, `-b`, `-c1`, `-c2`, `-d` y `-e1` mezcladas; `-e2` (rejilla de competencias) en PR #1079. **`1.17-a`** (boletines) mezclada, API sin pantallas; queda `1.17-b`.
+- **`1.15b`** (datos de demo): `-a` a `-d` mezcladas. Purga: `bash infra/tools/demo-purge.sh <slug> --confirm <slug>`. Sin decidir `OPEN-SEED-16`.
+- **`1.19a`** y el aviso a la familia por faltas: mezclados; SMTP real sin probar.
+- **`1.6f`** (backoffice): `-a` a `-d` mezcladas; queda la accesibilidad (#932).
+- **`1.18-a`** (Infantil): solo API. **`1.13-c`** (asistencia sin conexión): antes del primer centro con datos reales.
+- **Criterios de sesión sin aprobación del usuario (reversibles)**: en la demo, concertado 3-6, máximos por grupo y recogida por un tutor (`1.15b-b`/`-c`); en el aviso por faltas, solo tutores legales y sin el tutor de grupo.
+- **Por confirmar con el usuario**: `ApproverIndependence` (#971): vínculo transitivo, las acciones de consola no atan y 72 h configurables.
+- **Sin probar**: S3 real (`S-2` pendiente), `scheduler.service` y primer despliegue con *digests* en el VPS, lector de pantalla en boletines, traducciones de competencias contra la versión oficial europea.
+- **Al desplegar**: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`, `calif:grant-permissions`, `core:grant-notification-permissions`; reiniciar *workers*.
+- **Seguimiento**: piloto Nemotron/Copilot el 28-12; ahorro del CI de `ADR-098` hacia el 30-12 (#956); la exclusión de Trivy de `postgres` caduca el 2027-01-05 (#903 a #908).
 
 ## Decisiones vigentes
 
@@ -55,7 +56,8 @@ Canónicas en `docs/adr/` y `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md §18`. Las 
 
 La lista completa está en GitHub (`gh issue list`). Los que conviene tener presentes:
 
-- **Media**: #261, #453, #457, #582, #583, #606, #621, #704, #737.
+- **Media**: #230, #231, #238, #245, #258, #261, #457, #579, #582, #583, #621, #685, #704, #737, #932.
+- **Vulnerabilidades críticas en imágenes base**: #903 a #908, excluidas en Trivy hasta el 2027-01-05.
 - **Antes de datos reales**: #371 (purga física de tenant, `1.23b`).
 - **De `1.14`**: consentimiento de imagen en en/de/fr, `CA-FAM-UNIT-084`, #471, #475; `SECURITY.md`/`PRIVACY.md` sin reflejar la salida de código hacia Codex (#446 cerrado: comprobar).
 - **Del E2E en el CI**: #793, #796, #805, #811, #815, #836.

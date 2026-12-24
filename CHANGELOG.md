@@ -6,6 +6,148 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-24 · `docs`: README de módulos de la API
+
+- `apps/api/app/Modules/README.md` enumera los once módulos (decía cinco).
+
+---
+
+## 2026-12-24 · Ámbitos, API de plataforma y reglas de flags (#911, #933, #940, #1029)
+
+- Un ámbito que el permiso no declara ya no concede, aunque el recurso tenga resolutor (#911, INV-002).
+- `GET /platform/v1/tenants`: valor inválido en un filtro conocido es `422`, 25 por página (máximo 100), `provisioning` filtra en curso y fallido; OpenAPI sin envoltorio `data` donde no lo hay (#933). `autonomous_community` sigue sin implementar (#1030).
+- El veto de ratio de infantil falla en cerrado si no encuentra curso o grupo (#940; el índice redundante que describía ya no existía).
+- Las reglas de flags solo admiten la columna de su eje y las fechas anteriores a 1970 son `422` (#1029).
+
+---
+
+## 2026-12-24 · Planificador desplegable, idempotencia por usuario y barrido de fotografías de alumno
+
+- **#453**: nuevo servicio `scheduler` (`schedule:work`) en `compose.yaml` e `infra/quadlet/scheduler.container`; `install.sh` indica cómo arrancarlo. Sin probar en servidor. Al arrancarlo por primera vez se ejecutan las purgas programadas sobre los datos acumulados.
+- **#558**: la `Idempotency-Key` se acota siempre por usuario; otro usuario del centro no recibe la respuesta guardada (`INV-008`, `ADR-038 §8`).
+- **#606**: `alum:purge-orphan-photos` (diario) borra los objetos de fotografías de alumno sin fila viva con más de 7 días (`alum.photo.orphan_grace_days`).
+
+---
+
+## 2026-12-24 · Recogida sin tutor vinculado
+
+- **#879** (`ADR-099`): sin ningún tutor con vínculo activo, las autorizaciones de tercero se conservan pero no valen en la puerta (`ineffective_reason = sin_tutor`). Sustituye la decisión del 2026-12-15.
+
+---
+
+## 2026-12-24 · Test intermitente CA-CURSO-064
+
+- **#1065**: el test ya no depende del orden en que la base devuelve los roles.
+
+---
+
+## 2026-12-24 · Boletines: emisión, documento y descarga (1.17-a, REQ-CALIF-002)
+
+- API de ajustes, emisiones y boletines: `POST /report-card-runs` (`202`, cola `calif-pdf`, un trabajo por boletín), listado, detalle y descarga auditada con URL firmada. Permisos `boletin.leer` y `boletin.crear`; la familia solo ve lo publicado y emitido después del último cierre (`OPEN-CALIF-34`).
+- Documento PDF/A en es-ES, en, de y fr: logotipo (SVG, PNG o WebP convertido; si el motor lo rechaza, el boletín sale sin él), centro, alumno, curso, grupo, evaluación, calificaciones, tutores, pie del centro y aviso de documento no oficial (pendiente de validación jurídica, `OPEN-CALIF-33`).
+- Comandos programados `calif:cancel-stale-report-card-runs` y `calif:purge-orphan-report-cards` (sin planificador todavía, #453).
+- Conformidad de la plantilla real (`CA-CALIF-062`), `medir.py --plantilla` (`CA-CALIF-063`) y E2E real (`CA-CALIF-064`), con el servicio `pdf` en el grupo `alum` del CI.
+
+---
+
+## 2026-12-24 · Calificaciones: catálogo de competencias en pantalla (1.16-e1)
+
+- Web: bloque «Competencias» en «Configuración de evaluación» y pantalla del catálogo de cada etapa: escala cualitativa opcional, importación de plantilla con su resultado, competencias y descriptores, solo lectura sin permiso o con el curso cerrado, teclado y 320 px, en es, en, de y fr [REQ-CALIF-001].
+- E2E real: K1 a K6 en `alum-competencias-pantalla-real.spec.ts` [REQ-CALIF-001].
+
+---
+
+## 2026-12-24 · Calificaciones: rejilla de calificación en pantalla (1.16-d2)
+
+- Web: rejilla `/evaluacion/grupos/:id`, enlazada desde «Evaluaciones»: una asignatura cada vez, escala numérica o cualitativa, comentario con aviso de privacidad, guardado explícito en lotes de 100, errores por alumno, confirmación al salir con cambios, elementos ponderados con propuesta y uso por teclado y a 320 px, en es, en, de y fr [REQ-CALIF-001].
+- `GradingGrid.vue` entra en la lista cerrada de rejillas de edición de `RN-CORE-53` (`OPEN-CALIF-50`) [REQ-CALIF-001].
+- E2E real: E2 a E7 y E10 en `alum-calificaciones-pantalla-real.spec.ts` [REQ-CALIF-001].
+- Web: historial académico `/evaluacion/alumnos/:id`, de solo lectura, con enlace «Historial académico» en la ficha del alumno; exige `evaluacion.leer` (`OPEN-CALIF-52`), así que las familias no entran [REQ-CALIF-001].
+- E2E real: E9 (ficha → historial con nombres; tutor legal sin acceso) [REQ-CALIF-001].
+
+---
+
+## 2026-12-24 · Calificaciones: valoración por competencias, API (1.16-c2)
+
+- El tutor del grupo valora las competencias de cada alumno en cada evaluación (`GET`/`PUT …/competency-results`); las familias las ven solo publicadas y el historial lista también las evaluaciones que solo tienen competencias [REQ-CALIF-001].
+- Al cerrar se avisa de las valoraciones que faltan (evaluación final o ya empezada) y se puede confirmar; con valoraciones no se borran competencias ni catálogo, no se cambia la escala ni se anula la matrícula [REQ-CALIF-001].
+- Permisos nuevos `evaluacion_competencias.*`: tras desplegar, `platform:sync-registry` y `calif:grant-permissions`.
+- Web: el diálogo de cierre reconoce las competencias pendientes y el de publicación las menciona. La rejilla en pantalla llega en 1.16-e2.
+
+---
+
+## 2026-12-24 · `REQ-CALIF`: catálogo de competencias (`1.16-c1`, T1 y T2)
+
+- Tres tablas (`competency_catalogs`, `competencies`, `competency_descriptors`) con RLS, auditoría y vetos de borrado en `acad` (`REQ-CALIF-001`).
+- API del catálogo por curso y etapa, con escala cualitativa, e importación de una plantilla que **solo añade**: lo que el centro editó, creó o borró se respeta. Sin pantallas (`1.16-d`).
+- **Todavía no hay ninguna plantilla publicada**: los textos del BOE son de T3.
+- Revisiones de seguridad y base de datos en Claude (Codex no disponible): issues #1044, #1045 y #1046 corregidos; #1047 (Bajo) queda abierto.
+
+---
+
+## 2026-12-24 · `REQ-CALIF`: plantillas de competencias del BOE (`1.16-c1` T3)
+
+- Primaria (RD 157/2022), ESO (RD 217/2022) y Bachillerato (RD 243/2022): 8 competencias y 34, 34 y 38 descriptores, importables y adaptables por el centro (`REQ-CALIF-001`).
+- Español comparado literal con el XML de datos abiertos del BOE. **Inglés, alemán y francés son traducciones propias, no oficiales**, sin cotejar con la versión oficial europea.
+
+---
+
+## 2026-12-24 · 1.15b-d: purga de la demo, medición con volumen y siembra de cierre e Infantil [REQ-SEED-006]
+
+- `demo:measure`: tiempos y planes sobre el centro generado más grande. Con 1.196 alumnos todo queda por debajo de 200 ms (p95).
+- El generador pasa a la versión 2: evaluaciones abiertas, cerradas y publicadas (`1.16-b`); autorización del 0-3 y una excepción de ratio anulada (`1.18-a2`).
+- `demo:purge`, con `infra/tools/demo-purge.sh`: retira un centro generado sin tocar los demás.
+
+---
+
+## 2026-12-24 · REQ-SEED 1.15b-c: datos operativos de demostración
+
+- `demo:seed` genera además pases de lista del primer trimestre con faltas, retrasos, justificaciones y alertas; notas de la primera evaluación en evaluaciones de grupo abiertas; y salidas de puerta (donde está contratado `prl`) [REQ-SEED-004].
+- Se rechaza, antes de escribir, un curso de referencia cuyo primer trimestre no haya terminado; el curso por defecto es el último que lo cumple.
+- Los bloques nuevos se pueden añadir a una ejecución existente con `demo:seed --run=<id> --blocks=…`.
+- E2E real `test:e2e:real:demo`: resumen de asistencia y rejilla de notas por ámbito de docente, y salidas de puerta.
+
+---
+
+## 2026-12-24 · REQ-SEED 1.15b-b: centro completo de demostración
+
+- `demo:seed` genera ahora la estructura académica (etapas, cursos, grupos, materias, espacios, docencia, horarios, períodos y escalas), Infantil 0-3 con ratios ficticias (`demo-concertado`), alumnado y matrículas, y familias (unidades, tutores, restricción judicial, consentimientos de imagen, autorizados de recogida y textos legales de demostración) [REQ-SEED-001] [REQ-SEED-004] [REQ-SEED-006].
+- `demo-concertado` imparte Infantil 0-3 privado y 3-6, primaria y ESO concertados.
+- E2E real `test:e2e:real:demo`: docente y sus grupos, tutor revocado, consentimientos y grupo 0-3 lleno.
+
+---
+
+## 2026-12-23 · `docs`: vigencia de los documentos raíz
+
+- `README.md` (2.6.58) y `ARCHITECTURE.md` (2.5.15): entregas mezcladas, once módulos, `apps/backoffice` y estado del documento.
+- `memory.md`: reducido a estado vigente; la versión anterior, íntegra, en `docs/proceso/memoria-archivo.md`.
+
+---
+
+## 2026-12-23 · `develop` en verde: tests esperados del E2E real del backoffice
+
+- `e2e-real-esperados.json` pasa de 26 a 30: #1022 añadió cuatro tests y no subió el número, y `ci-web.yml` fallaba en `develop` (REQ-BO-007).
+- Auditoría: restaurar un registro ya no añade una fila «updated» espuria (#1042, INV-003); era el fallo intermitente de `AuditObserverTest`.
+
+---
+
+## 2026-12-23 · Aviso a la familia por faltas sin justificar
+
+- Al alcanzarse el umbral de faltas sin justificar, los tutores legales con vínculo activo reciben un aviso en la aplicación y por correo, en su idioma, con el nombre de pila y el recuento (`REQ-ACAD-003` punto 3, `RN-ACAD-197`). El correo se puede desactivar; el aviso en la aplicación, no.
+- Sin migraciones. Sin variables ni colas nuevas (usa `notify`).
+- Operación: tras desplegar hay que reiniciar `worker`; antes de revertir, dejar vaciarse la cola `notify`.
+
+---
+
+## 2026-12-23 · Calificaciones: configuración y evaluaciones de grupo en pantalla (1.16-d1)
+
+- API: campos de solo lectura para las pantallas del personal (nombres de evaluación y grupo, `can_approve`, `readable`, `writable`, `enrollment_active` y nombres en el historial), sin migración ni permisos nuevos [REQ-CALIF-001].
+- Web: módulo `calif` con «Configuración de evaluación» (períodos, escalas por etapa, apertura y publicación en bloque) y «Evaluaciones» (cerrar con confirmación de ausencias, reabrir con motivo, publicar y registro), en es, en, de y fr [REQ-CALIF-001].
+- E2E real nuevo `alum-calificaciones-pantalla-real.spec.ts` y cuenta docente y tutor en el preparador.
+- La rejilla de calificación, el historial del alumno y su enlace en la ficha llegan en 1.16-d2.
+
+---
+
 ## 2026-12-23 · Especificaciones de los próximos pasos (`1.15b`, `1.19a`, `P`, `1.17-a`)
 
 - **`REQ-SEED` (`1.15b`)**: revisión de vigencia; pasa a cuatro entregas.
