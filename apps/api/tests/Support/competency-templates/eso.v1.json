@@ -1,0 +1,108 @@
+{
+  "stage": "eso",
+  "version": 1,
+  "norm": "PLANTILLA DE PRUEBA (no es un texto del BOE)",
+  "annex": "ninguno",
+  "url": "https://example.com/plantilla-de-prueba",
+  "consulted_on": "2026-12-23",
+  "version_date": "2026-12-23",
+  "verified_on": "2026-12-23",
+  "competencies": [
+    {
+      "key": "prb_a",
+      "code": "PRB-A",
+      "name": {
+        "es-ES": "PRUEBA · Competencia 1",
+        "en": "TEST · Competence 1",
+        "de": "TEST · Kompetenz 1",
+        "fr": "TEST · Compétence 1"
+      },
+      "descriptors": [
+        {
+          "key": "prb_a1",
+          "code": "PRB-A1",
+          "description": {
+            "es-ES": "PRUEBA · Descriptor 1.1, texto ficticio",
+            "en": "TEST · Descriptor 1.1, made-up text",
+            "de": "TEST · Deskriptor 1.1, erfundener Text",
+            "fr": "TEST · Descripteur 1.1, texte fictif"
+          }
+        },
+        {
+          "key": "prb_a2",
+          "code": "PRB-A2",
+          "description": {
+            "es-ES": "PRUEBA · Descriptor 1.2, texto ficticio",
+            "en": "TEST · Descriptor 1.2, made-up text",
+            "de": "TEST · Deskriptor 1.2, erfundener Text",
+            "fr": "TEST · Descripteur 1.2, texte fictif"
+          }
+        }
+      ]
+    },
+    {
+      "key": "prb_b",
+      "code": "PRB-B",
+      "name": {
+        "es-ES": "PRUEBA · Competencia 2",
+        "en": "TEST · Competence 2",
+        "de": "TEST · Kompetenz 2",
+        "fr": "TEST · Compétence 2"
+      },
+      "descriptors": [
+        {
+          "key": "prb_b1",
+          "code": "PRB-B1",
+          "description": {
+            "es-ES": "PRUEBA · Descriptor 2.1, texto ficticio",
+            "en": "TEST · Descriptor 2.1, made-up text",
+            "de": "TEST · Deskriptor 2.1, erfundener Text",
+            "fr": "TEST · Descripteur 2.1, texte fictif"
+          }
+        },
+        {
+          "key": "prb_b2",
+          "code": "PRB-B2",
+          "description": {
+            "es-ES": "PRUEBA · Descriptor 2.2, texto ficticio",
+            "en": "TEST · Descriptor 2.2, made-up text",
+            "de": "TEST · Deskriptor 2.2, erfundener Text",
+            "fr": "TEST · Descripteur 2.2, texte fictif"
+          }
+        }
+      ]
+    },
+    {
+      "key": "prb_c",
+      "code": "PRB-C",
+      "name": {
+        "es-ES": "PRUEBA · Competencia 3",
+        "en": "TEST · Competence 3",
+        "de": "TEST · Kompetenz 3",
+        "fr": "TEST · Compétence 3"
+      },
+      "descriptors": [
+        {
+          "key": "prb_c1",
+          "code": "PRB-C1",
+          "description": {
+            "es-ES": "PRUEBA · Descriptor 3.1, texto ficticio",
+            "en": "TEST · Descriptor 3.1, made-up text",
+            "de": "TEST · Deskriptor 3.1, erfundener Text",
+            "fr": "TEST · Descripteur 3.1, texte fictif"
+          }
+        },
+        {
+          "key": "prb_c2",
+          "code": "PRB-C2",
+          "description": {
+            "es-ES": "PRUEBA · Descriptor 3.2, texto ficticio",
+            "en": "TEST · Descriptor 3.2, made-up text",
+            "de": "TEST · Deskriptor 3.2, erfundener Text",
+            "fr": "TEST · Descripteur 3.2, texte fictif"
+          }
+        }
+      ]
+    }
+  ]
+}

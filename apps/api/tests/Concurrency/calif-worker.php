@@ -8,6 +8,7 @@
  * Uso: php calif-worker.php <tenantId> <actorPublicId> <operación> <argumento…>
  *   create-period <levelPublicId> <academicPeriodPublicId>
  *   delete-academic-period <academicPeriodPublicId>
+ *   create-catalog <levelPublicId>
  *   put-grades <groupEvaluationPublicId> <subjectPublicId> <value> <enrollmentPublicId…>
  *   put-component-grades <groupEvaluationPublicId> <subjectPublicId> <componentPublicId> <value> <enrollmentPublicId>
  *   close <groupEvaluationPublicId>   (con `confirm_missing`)
@@ -19,6 +20,7 @@ use App\Models\User;
 use App\Modules\Acad\Application\AcademicPeriodService;
 use App\Modules\Acad\Application\GroupSubjectsService;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Calif\Application\CompetencyCatalogService;
 use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
@@ -63,6 +65,7 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
                 'name_translations' => ['es-ES' => 'Primera'],
                 'position' => null,
             ], $actor),
+            'create-catalog' => app(CompetencyCatalogService::class)->create(['education_level' => $args[0], 'grading_scale' => null], $actor),
             'delete-academic-period' => app(AcademicPeriodService::class)->delete($args[0], $actor),
             'annul-enrollment' => app(EnrollmentService::class)->annul($actor, $args[0]),
             'remove-subjects' => app(GroupSubjectsService::class)->replace($args[0], [], $actor),

@@ -1,11 +1,13 @@
 <?php
 
+use App\Modules\Calif\Domain\Models\CompetencyCatalog;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingScaleAssignment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadApiHelpers as Api;
 use Tests\Support\AcadPeriodHelpers as Periods;
+use Tests\Support\AcadScaleHelpers as Scales;
 use Tests\Support\AcadTimetableHelpers as Tt;
 use Tests\Support\CalifTestHelpers as Calif;
 
@@ -95,4 +97,37 @@ test('RN-CALIF-38 (issue #897): una etapa con período de evaluación o asignaci
     $send('DELETE', "/evaluation-periods/{$period}")->assertNoContent();
     $send('DELETE', "/grading-scale-assignments/{$default}")->assertNoContent();
     $send('DELETE', "/education-levels/{$level}")->assertNoContent();
+});
+
+test('CA-CALIF-109 RN-CALIF-75: una etapa con catálogo de competencias vivo no se borra; sin él, sí', function (): void {
+    $s = Calif::config('calif-veto-comp-level');
+    $level = Api::level($s['tenant'], $s['admin'], $s['year'], 'BAC');
+    $delete = fn (): TestResponse => Tt::send($s['tenant'], $s['admin'], 'DELETE', "/education-levels/{$level}");
+    $levelId = (int) Api::row($s['tenant'], 'education_levels', $level)->id;
+    $catalog = Calif::as($s, fn () => CompetencyCatalog::create(['academic_year_id' => $s['year']->id, 'education_level_id' => $levelId]));
+
+    expect(califDependents($delete()))->toBe(['competency_catalogs']);
+
+    Calif::as($s, fn () => CompetencyCatalog::query()->findOrFail($catalog->id)->delete());
+    $delete()->assertNoContent();
+});
+
+test('CA-CALIF-109 RN-CALIF-75: una escala asignada a un catálogo no se borra ni se altera; el nombre sí', function (): void {
+    $s = Calif::config('calif-veto-comp-scale');
+    $scale = Scales::create($s['tenant'], $s['admin'], Scales::qualitative($s['year']->public_id));
+    $path = "/grading-scales/{$scale['public_id']}";
+    $send = fn (string $method, array $body = []) => Tt::send($s['tenant'], $s['admin'], $method, $path, $body);
+    $catalog = Calif::as($s, fn () => CompetencyCatalog::create([
+        'academic_year_id' => $s['year']->id,
+        'education_level_id' => Api::row($s['tenant'], 'education_levels', $s['api']['level'])->id,
+        'grading_scale_id' => Api::row($s['tenant'], 'grading_scales', $scale['public_id'])->id,
+    ]));
+    $keep = array_map(fn (array $v): array => ['public_id' => $v['public_id']], array_slice($scale['values'], 1));
+
+    expect(califDependents($send('DELETE')))->toBe(['competency_catalogs'])
+        ->and(califDependents($send('PATCH', ['values' => $keep])))->toBe(['competency_catalogs']);
+    $send('PATCH', ['name_translations' => ['es-ES' => 'Otro nombre']])->assertOk();
+
+    Calif::as($s, fn () => CompetencyCatalog::query()->findOrFail($catalog->id)->delete());
+    $send('DELETE')->assertNoContent();
 });
