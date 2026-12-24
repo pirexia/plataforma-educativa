@@ -214,7 +214,12 @@
         "title": "Einschreibung in {course} annullieren",
         "description": "Die Annullierung löscht die Einschreibung, als hätte es sie nie gegeben (zum Beispiel, wenn sie irrtümlich angelegt wurde). Für einen Schulwechsel oder einen Rückzug verwenden Sie „Einschreibung zurückziehen“.",
         "confirm": "Einschreibung in {course} annullieren"
-      }
+      },
+      "assignGroup": "Gruppe zuweisen",
+      "assignGroupTitle": "Der Einschreibung eine Gruppe zuweisen",
+      "assignGroupDescription": "Wählen Sie die Gruppe für die Einschreibung in {course}. Für eine spätere Änderung ist ein Antrag auf Gruppenwechsel erforderlich.",
+      "assignGroupConfirm": "Zuweisen",
+      "groupAssigned": "Die Gruppe wurde zugewiesen."
     },
     "groupChange": {
       "request": "Gruppenwechsel beantragen",

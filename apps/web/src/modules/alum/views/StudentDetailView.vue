@@ -37,6 +37,7 @@ import { listImageConsents } from '@/modules/fam-unit/api'
 import type { GuardianStudentLink, ImageConsent } from '@/modules/fam-unit/types'
 import ActionNotices from '../components/ActionNotices.vue'
 import EnrollmentFormDialog from '../components/EnrollmentFormDialog.vue'
+import EnrollmentGroupDialog from '../components/EnrollmentGroupDialog.vue'
 import EnrollmentWithdrawDialog from '../components/EnrollmentWithdrawDialog.vue'
 import GroupChangeRequestDialog from '../components/GroupChangeRequestDialog.vue'
 import StudentFormDialog from '../components/StudentFormDialog.vue'
@@ -104,6 +105,10 @@ function canWithdraw(enrollment: Enrollment): boolean {
   return can('matricula.actualizar') && enrollment.status === 'activa' && inSelectedYear(enrollment)
 }
 
+function canAssignGroup(enrollment: Enrollment): boolean {
+  return canWithdraw(enrollment) && enrollment.group === null
+}
+
 function canRequestChange(enrollment: Enrollment): boolean {
   return canWithdraw(enrollment) && enrollment.group !== null
 }
@@ -136,11 +141,18 @@ const enrollOpen = ref(false)
 const withdrawOpen = ref(false)
 const withdrawTarget = ref<Enrollment | null>(null)
 const changeOpen = ref(false)
+const assignOpen = ref(false)
+const assignTarget = ref<Enrollment | null>(null)
 const changeTarget = ref<Enrollment | null>(null)
 
 function openWithdraw(enrollment: Enrollment): void {
   withdrawTarget.value = enrollment
   withdrawOpen.value = true
+}
+
+function openAssign(enrollment: Enrollment): void {
+  assignTarget.value = enrollment
+  assignOpen.value = true
 }
 
 function openChange(enrollment: Enrollment): void {
@@ -151,6 +163,12 @@ function openChange(enrollment: Enrollment): void {
 async function onEnrolled(): Promise<void> {
   actions.clear()
   actions.message.value = t('alum.enrollments.created')
+  await refresh()
+}
+
+async function onGroupAssigned(): Promise<void> {
+  actions.clear()
+  actions.message.value = t('alum.enrollments.groupAssigned')
   await refresh()
 }
 
@@ -570,6 +588,16 @@ watch(publicId, () => {
           <template #cell-actions="{ row }">
             <div class="flex flex-wrap gap-2">
               <Button
+                v-if="canAssignGroup(row)"
+                type="button"
+                variant="outline"
+                size="sm"
+                @click="openAssign(row)"
+              >
+                {{ t('alum.enrollments.assignGroup') }}
+                <span class="sr-only">{{ courseName(row) }}</span>
+              </Button>
+              <Button
                 v-if="canRequestChange(row)"
                 type="button"
                 variant="outline"
@@ -728,6 +756,11 @@ watch(publicId, () => {
       v-model:open="withdrawOpen"
       :enrollment="withdrawTarget"
       @saved="onWithdrawn"
+    />
+    <EnrollmentGroupDialog
+      v-model:open="assignOpen"
+      :enrollment="assignTarget"
+      @saved="onGroupAssigned"
     />
     <GroupChangeRequestDialog
       v-model:open="changeOpen"

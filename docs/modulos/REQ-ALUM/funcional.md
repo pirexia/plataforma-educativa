@@ -344,7 +344,7 @@ Propuesta [DERIVADA en nombres y rutas]. `src/data-table`, shadcn-vue, `docs/des
 3. **Lista de clase**: curso de etapa y grupo opcionales.
 4. **Curso académico de solo lectura** (`RN-ACAD-42`): se puede exportar; quedan ocultas las acciones de solicitar, cancelar, aprobar, rechazar, y también el alta, la baja y la anulación de matrícula.
 
-**Límites conocidos de la UI de `1.15-d`**: (a) no hay pantalla para asignar el primer grupo a una matrícula creada sin grupo (`PATCH /enrollments/{id}` existe en la API y ninguna pantalla lo llama; issue #621); (b) sin curso resuelto (ni `?academic_year=` ni curso activo) no se ofrece ninguna acción ni la exportación, y la lista de clase y la pantalla de cambios de grupo avisan de que falta un curso académico y no consultan (`GET /enrollments` y `GET /group-change-requests` exigen `academic_year`).
+**Límites conocidos de la UI de `1.15-d`**: (a) resuelto en el issue #621: la ficha ofrece «Asignar grupo» (`PATCH /enrollments/{id}`) a una matrícula activa sin grupo; (b) sin curso resuelto (ni `?academic_year=` ni curso activo) no se ofrece ninguna acción ni la exportación, y la lista de clase y la pantalla de cambios de grupo avisan de que falta un curso académico y no consultan (`GET /enrollments` y `GET /group-change-requests` exigen `academic_year`).
 
 Bloques del panel: ninguno (#261).
 
