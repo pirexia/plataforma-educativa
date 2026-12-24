@@ -131,14 +131,16 @@ test('RN-ACAD-177 INV-002: una sesión propia que la decisión no alcanza (ámbi
         ->and(json_encode($none))->not->toContain('Alumno');
 });
 
-test('ADR-038 §8 CLAUDE.md §9: un registro de idempotencia ya persistido de user-imports.execute y de alum.students.store sigue encontrándose y reproduciéndose; solo asistencia acota la clave por usuario', function (): void {
+test('ADR-038 §8 CLAUDE.md §9: un registro de idempotencia ya persistido de user-imports.execute y de alum.students.store sigue encontrándose y reproduciéndose para quien lo creó (#558); las claves nuevas se acotan por usuario', function (): void {
     $s = fixWorld('fx-legacy');
 
     foreach (['user-imports.execute', 'alum.students.store'] as $endpoint) {
         $key = (string) Str::ulid();
         $content = '{"legado":true}';
 
-        Att::inTenant($s, fn () => IdempotencyKey::create([
+        // `created_by` lo rellena en producción la sesión de quien escribió el registro.
+        Att::inTenant($s, fn () => IdempotencyKey::forceCreate([
+            'created_by' => $s['users']['todos']->id,
             'endpoint' => $endpoint,
             'idempotency_key' => $key,
             'request_body_hash' => hash('sha256', $content),
@@ -159,7 +161,7 @@ test('ADR-038 §8 CLAUDE.md §9: un registro de idempotencia ya persistido de us
             ->and(json_decode((string) $response->getContent(), true))->toBe(['guardado' => $endpoint]);
     }
 
-    // Asistencia sigue acotada por usuario (el test anterior lo demuestra con dos usuarios); aquí, la clave guardada lleva el sufijo.
+    // La clave nueva lleva el sufijo del usuario.
     $key = (string) Str::ulid();
     Att::send($s, $s['users']['p'], 'POST', '/attendance-rolls', Att::body($s, '2026-11-02', [], 'sessionP'), $key)->assertCreated();
     expect(Att::inTenant($s, fn () => IdempotencyKey::query()->where('idempotency_key', $key)->value('endpoint')))->toBe("asistencia.rolls.store#u{$s['users']['p']->id}");

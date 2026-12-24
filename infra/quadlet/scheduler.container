@@ -1,0 +1,24 @@
+# Planificador (#453, ADR-037): `schedule:work` lanza cada minuto las tareas de routes/console.php. Las pesadas se
+# encolan y las consume worker.service; las breves corren aquí. UNA sola instancia: dos duplicarían las tareas.
+# Lee plataforma-worker.env: las tareas usan las mismas conexiones que el worker (plataforma_app y plataforma_platform).
+# Wants=+After=, nunca Requires=/BindsTo= (ADR-028). Sin puerto ni healthcheck: Restart=always cubre una caída.
+
+[Unit]
+Description=Planificador de tareas (schedule:work)
+After=plataforma-network.service postgres.service redis.service plataforma-migrate.service
+Wants=plataforma-network.service postgres.service redis.service plataforma-migrate.service
+
+[Container]
+Image=ghcr.io/pirexia/plataforma-api:__TAG__
+ContainerName=plataforma-scheduler
+Network=plataforma.network
+EnvironmentFile=__ENV_DIR__/plataforma-worker.env
+NoNewPrivileges=true
+DropCapability=ALL
+Exec=php artisan schedule:work
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
