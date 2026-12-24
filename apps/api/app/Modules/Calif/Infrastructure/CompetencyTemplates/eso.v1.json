@@ -1,0 +1,448 @@
+{
+ "stage": "eso",
+ "version": 1,
+ "norm": "Real Decreto 217/2022, de 29 de marzo (BOE-A-2022-4975)",
+ "annex": "Anexo I",
+ "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-4975",
+ "consulted_on": "2026-12-24",
+ "version_date": "2022-03-30",
+ "verified_on": "2026-12-24",
+ "competencies": [
+  {
+   "key": "ccl",
+   "code": "CCL",
+   "name": {
+    "es-ES": "Competencia en comunicación lingüística",
+    "en": "Literacy competence",
+    "de": "Lese- und Schreibkompetenz",
+    "fr": "Compétences en lecture et en écriture"
+   },
+   "descriptors": [
+    {
+     "key": "ccl1",
+     "code": "CCL1",
+     "description": {
+      "es-ES": "Se expresa de forma oral, escrita, signada o multimodal con coherencia, corrección y adecuación a los diferentes contextos sociales, y participa en interacciones comunicativas con actitud cooperativa y respetuosa tanto para intercambiar información, crear conocimiento y transmitir opiniones, como para construir vínculos personales.",
+      "en": "Expresses themselves orally, in writing, in sign language or multimodally with coherence, accuracy and appropriateness to the different social contexts, and takes part in communicative interactions with a cooperative and respectful attitude, both to exchange information, create knowledge and convey opinions and to build personal relationships.",
+      "de": "Drückt sich mündlich, schriftlich, in Gebärdensprache oder multimodal kohärent, korrekt und den verschiedenen sozialen Kontexten angemessen aus und beteiligt sich mit kooperativer und respektvoller Haltung an kommunikativen Interaktionen, sowohl um Informationen auszutauschen, Wissen zu schaffen und Meinungen mitzuteilen als auch um persönliche Beziehungen aufzubauen.",
+      "fr": "S’exprime à l’oral, à l’écrit, en langue des signes ou de manière multimodale avec cohérence, correction et de façon adaptée aux différents contextes sociaux, et participe à des interactions communicatives avec une attitude coopérative et respectueuse, tant pour échanger des informations, créer des connaissances et transmettre des opinions que pour construire des liens personnels."
+     }
+    },
+    {
+     "key": "ccl2",
+     "code": "CCL2",
+     "description": {
+      "es-ES": "Comprende, interpreta y valora con actitud crítica textos orales, escritos, signados o multimodales de los ámbitos personal, social, educativo y profesional para participar en diferentes contextos de manera activa e informada y para construir conocimiento.",
+      "en": "Understands, interprets and evaluates, with a critical attitude, oral, written, signed or multimodal texts from the personal, social, educational and professional spheres in order to take part in different contexts in an active and informed manner and to construct knowledge.",
+      "de": "Versteht, interpretiert und bewertet mit kritischer Haltung mündliche, schriftliche, gebärdete oder multimodale Texte aus dem persönlichen, sozialen, schulischen und beruflichen Bereich, um sich aktiv und informiert an verschiedenen Kontexten zu beteiligen und Wissen aufzubauen.",
+      "fr": "Comprend, interprète et évalue avec une attitude critique des textes oraux, écrits, signés ou multimodaux relevant des domaines personnel, social, éducatif et professionnel pour participer à différents contextes de manière active et informée et pour construire des connaissances."
+     }
+    },
+    {
+     "key": "ccl3",
+     "code": "CCL3",
+     "description": {
+      "es-ES": "Localiza, selecciona y contrasta de manera progresivamente autónoma información procedente de diferentes fuentes, evaluando su fiabilidad y pertinencia en función de los objetivos de lectura y evitando los riesgos de manipulación y desinformación, y la integra y transforma en conocimiento para comunicarla adoptando un punto de vista creativo, crítico y personal a la par que respetuoso con la propiedad intelectual.",
+      "en": "Locates, selects and cross-checks, with increasing autonomy, information from different sources, evaluating its reliability and relevance in the light of the reading objectives and avoiding the risks of manipulation and disinformation, and integrates and transforms it into knowledge in order to communicate it, adopting a creative, critical and personal point of view while respecting intellectual property.",
+      "de": "Findet, wählt und vergleicht mit zunehmender Selbstständigkeit Informationen aus verschiedenen Quellen, bewertet ihre Verlässlichkeit und Relevanz im Hinblick auf die Leseziele, vermeidet die Risiken von Manipulation und Desinformation, integriert die Informationen und wandelt sie in Wissen um, um dieses aus einem kreativen, kritischen und persönlichen Blickwinkel und unter Achtung des geistigen Eigentums mitzuteilen.",
+      "fr": "Repère, sélectionne et recoupe, de manière progressivement autonome, des informations provenant de différentes sources, en évaluant leur fiabilité et leur pertinence en fonction des objectifs de lecture et en évitant les risques de manipulation et de désinformation, puis les intègre et les transforme en connaissances pour les communiquer en adoptant un point de vue créatif, critique et personnel, tout en respectant la propriété intellectuelle."
+     }
+    },
+    {
+     "key": "ccl4",
+     "code": "CCL4",
+     "description": {
+      "es-ES": "Lee con autonomía obras diversas adecuadas a su edad, seleccionando las que mejor se ajustan a sus gustos e intereses; aprecia el patrimonio literario como cauce privilegiado de la experiencia individual y colectiva; y moviliza su propia experiencia biográfica y sus conocimientos literarios y culturales para construir y compartir su interpretación de las obras y para crear textos de intención literaria de progresiva complejidad.",
+      "en": "Autonomously reads a variety of age-appropriate works, selecting those that best match their tastes and interests; appreciates literary heritage as a privileged channel of individual and collective experience; and draws on their own life experience and their literary and cultural knowledge to construct and share their interpretation of the works and to create texts with literary intent of increasing complexity.",
+      "de": "Liest selbstständig verschiedene altersgemäße Werke und wählt diejenigen aus, die den eigenen Vorlieben und Interessen am besten entsprechen; würdigt das literarische Erbe als herausragenden Zugang zur individuellen und gemeinschaftlichen Erfahrung; und nutzt die eigene biografische Erfahrung sowie die eigenen literarischen und kulturellen Kenntnisse, um eine eigene Deutung der Werke zu entwickeln und mit anderen zu teilen und um Texte mit literarischer Absicht von zunehmender Komplexität zu verfassen.",
+      "fr": "Lit en autonomie des œuvres diverses adaptées à son âge, en choisissant celles qui correspondent le mieux à ses goûts et à ses centres d’intérêt ; apprécie le patrimoine littéraire comme une voie privilégiée de l’expérience individuelle et collective ; et mobilise sa propre expérience de vie et ses connaissances littéraires et culturelles pour construire et partager son interprétation des œuvres et pour créer des textes à visée littéraire d’une complexité progressive."
+     }
+    },
+    {
+     "key": "ccl5",
+     "code": "CCL5",
+     "description": {
+      "es-ES": "Pone sus prácticas comunicativas al servicio de la convivencia democrática, la resolución dialogada de los conflictos y la igualdad de derechos de todas las personas, evitando los usos discriminatorios, así como los abusos de poder, para favorecer la utilización no solo eficaz sino también ética de los diferentes sistemas de comunicación.",
+      "en": "Puts their communication practices at the service of democratic coexistence, the resolution of conflicts through dialogue and equal rights for all people, avoiding discriminatory usage as well as abuses of power, so as to promote not only effective but also ethical use of the different communication systems.",
+      "de": "Stellt die eigene Kommunikationspraxis in den Dienst des demokratischen Zusammenlebens, der dialogischen Lösung von Konflikten und der Gleichberechtigung aller Menschen und vermeidet dabei diskriminierenden Gebrauch sowie Machtmissbrauch, um eine nicht nur wirksame, sondern auch ethisch verantwortungsvolle Nutzung der verschiedenen Kommunikationssysteme zu fördern.",
+      "fr": "Met ses pratiques de communication au service de la coexistence démocratique, de la résolution des conflits par le dialogue et de l’égalité des droits de toutes les personnes, en évitant les usages discriminatoires ainsi que les abus de pouvoir, afin de favoriser une utilisation non seulement efficace mais aussi éthique des différents systèmes de communication."
+     }
+    }
+   ]
+  },
+  {
+   "key": "cp",
+   "code": "CP",
+   "name": {
+    "es-ES": "Competencia plurilingüe",
+    "en": "Multilingual competence",
+    "de": "Mehrsprachenkompetenz",
+    "fr": "Compétences multilingues"
+   },
+   "descriptors": [
+    {
+     "key": "cp1",
+     "code": "CP1",
+     "description": {
+      "es-ES": "Usa eficazmente una o más lenguas, además de la lengua o lenguas familiares, para responder a sus necesidades comunicativas, de manera apropiada y adecuada tanto a su desarrollo e intereses como a diferentes situaciones y contextos de los ámbitos personal, social, educativo y profesional.",
+      "en": "Effectively uses one or more languages, in addition to the home language or languages, to respond to their communication needs, in a manner suitable and appropriate both to their development and interests and to different situations and contexts in the personal, social, educational and professional spheres.",
+      "de": "Verwendet neben der Familiensprache oder den Familiensprachen wirksam eine oder mehrere weitere Sprachen, um die eigenen Kommunikationsbedürfnisse zu erfüllen, und zwar in einer Weise, die sowohl der eigenen Entwicklung und den eigenen Interessen als auch verschiedenen Situationen und Kontexten im persönlichen, sozialen, schulischen und beruflichen Bereich entspricht und angemessen ist.",
+      "fr": "Utilise efficacement une ou plusieurs langues, en plus de la ou des langues familiales, pour répondre à ses besoins de communication, de manière appropriée et adaptée tant à son développement et à ses centres d’intérêt qu’à différentes situations et différents contextes des domaines personnel, social, éducatif et professionnel."
+     }
+    },
+    {
+     "key": "cp2",
+     "code": "CP2",
+     "description": {
+      "es-ES": "A partir de sus experiencias, realiza transferencias entre distintas lenguas como estrategia para comunicarse y ampliar su repertorio lingüístico individual.",
+      "en": "Drawing on their experiences, makes transfers between different languages as a strategy for communicating and broadening their individual linguistic repertoire.",
+      "de": "Nimmt ausgehend von den eigenen Erfahrungen Übertragungen zwischen verschiedenen Sprachen als Strategie vor, um sich zu verständigen und das individuelle sprachliche Repertoire zu erweitern.",
+      "fr": "À partir de ses expériences, effectue des transferts entre différentes langues comme stratégie pour communiquer et élargir son répertoire linguistique individuel."
+     }
+    },
+    {
+     "key": "cp3",
+     "code": "CP3",
+     "description": {
+      "es-ES": "Conoce, valora y respeta la diversidad lingüística y cultural presente en la sociedad, integrándola en su desarrollo personal como factor de diálogo, para fomentar la cohesión social.",
+      "en": "Knows, values and respects the linguistic and cultural diversity present in society, integrating it into their personal development as a factor for dialogue, in order to foster social cohesion.",
+      "de": "Kennt, schätzt und achtet die sprachliche und kulturelle Vielfalt in der Gesellschaft und bezieht sie als Faktor des Dialogs in die eigene persönliche Entwicklung ein, um den sozialen Zusammenhalt zu fördern.",
+      "fr": "Connaît, apprécie et respecte la diversité linguistique et culturelle présente dans la société, en l’intégrant dans son développement personnel en tant que facteur de dialogue, afin de favoriser la cohésion sociale."
+     }
+    }
+   ]
+  },
+  {
+   "key": "stem",
+   "code": "STEM",
+   "name": {
+    "es-ES": "Competencia matemática y competencia en ciencia, tecnología e ingeniería",
+    "en": "Mathematical competence and competence in science, technology and engineering",
+    "de": "Mathematische Kompetenz und Kompetenz in Naturwissenschaften, Technik und Ingenieurwesen",
+    "fr": "Compétence mathématique et compétences en sciences, en technologies et en ingénierie"
+   },
+   "descriptors": [
+    {
+     "key": "stem1",
+     "code": "STEM1",
+     "description": {
+      "es-ES": "Utiliza métodos inductivos y deductivos propios del razonamiento matemático en situaciones conocidas, y selecciona y emplea diferentes estrategias para resolver problemas analizando críticamente las soluciones y reformulando el procedimiento, si fuera necesario.",
+      "en": "Uses inductive and deductive methods typical of mathematical reasoning in familiar situations, and selects and employs different problem-solving strategies, critically analysing the solutions and reformulating the procedure if necessary.",
+      "de": "Wendet in bekannten Situationen für das mathematische Denken typische induktive und deduktive Methoden an und wählt und nutzt verschiedene Strategien zur Problemlösung, wobei die Lösungen kritisch analysiert werden und das Vorgehen erforderlichenfalls neu formuliert wird.",
+      "fr": "Utilise des méthodes inductives et déductives propres au raisonnement mathématique dans des situations connues, et sélectionne et emploie différentes stratégies pour résoudre des problèmes en analysant de manière critique les solutions et en reformulant la démarche, si nécessaire."
+     }
+    },
+    {
+     "key": "stem2",
+     "code": "STEM2",
+     "description": {
+      "es-ES": "Utiliza el pensamiento científico para entender y explicar los fenómenos que ocurren a su alrededor, confiando en el conocimiento como motor de desarrollo, planteándose preguntas y comprobando hipótesis mediante la experimentación y la indagación, utilizando herramientas e instrumentos adecuados, apreciando la importancia de la precisión y la veracidad y mostrando una actitud crítica acerca del alcance y las limitaciones de la ciencia.",
+      "en": "Uses scientific thinking to understand and explain the phenomena that occur around them, trusting in knowledge as a driver of development, asking questions and testing hypotheses through experimentation and inquiry, using appropriate tools and instruments, appreciating the importance of precision and truthfulness and showing a critical attitude towards the scope and limitations of science.",
+      "de": "Nutzt wissenschaftliches Denken, um die Phänomene in der eigenen Umgebung zu verstehen und zu erklären, vertraut auf Wissen als Motor der Entwicklung, stellt Fragen und überprüft Hypothesen durch Experimentieren und forschendes Erkunden, verwendet geeignete Werkzeuge und Instrumente, erkennt die Bedeutung von Genauigkeit und Wahrhaftigkeit an und zeigt eine kritische Haltung gegenüber der Reichweite und den Grenzen der Wissenschaft.",
+      "fr": "Utilise la pensée scientifique pour comprendre et expliquer les phénomènes qui se produisent autour de lui, en faisant confiance à la connaissance comme moteur de développement, en se posant des questions et en vérifiant des hypothèses par l’expérimentation et l’investigation, en utilisant des outils et des instruments adéquats, en appréciant l’importance de la précision et de la véracité et en faisant preuve d’une attitude critique quant à la portée et aux limites de la science."
+     }
+    },
+    {
+     "key": "stem3",
+     "code": "STEM3",
+     "description": {
+      "es-ES": "Plantea y desarrolla proyectos diseñando, fabricando y evaluando diferentes prototipos o modelos para generar o utilizar productos que den solución a una necesidad o problema de forma creativa y en equipo, procurando la participación de todo el grupo, resolviendo pacíficamente los conflictos que puedan surgir, adaptándose ante la incertidumbre y valorando la importancia de la sostenibilidad.",
+      "en": "Proposes and develops projects by designing, making and evaluating different prototypes or models in order to generate or use products that provide a solution to a need or problem creatively and as a team, seeking the participation of the whole group, peacefully resolving any conflicts that may arise, adapting in the face of uncertainty and recognising the importance of sustainability.",
+      "de": "Konzipiert und entwickelt Projekte, indem verschiedene Prototypen oder Modelle entworfen, angefertigt und bewertet werden, um Produkte zu schaffen oder zu nutzen, die kreativ und im Team eine Lösung für ein Bedürfnis oder Problem bieten, wobei auf die Beteiligung der gesamten Gruppe geachtet wird, auftretende Konflikte friedlich gelöst werden, eine Anpassung an Ungewissheit erfolgt und die Bedeutung der Nachhaltigkeit gewürdigt wird.",
+      "fr": "Propose et développe des projets en concevant, en fabriquant et en évaluant différents prototypes ou modèles pour créer ou utiliser des produits qui apportent une solution à un besoin ou à un problème de manière créative et en équipe, en veillant à la participation de tout le groupe, en résolvant pacifiquement les conflits qui peuvent survenir, en s’adaptant face à l’incertitude et en appréciant l’importance de la durabilité."
+     }
+    },
+    {
+     "key": "stem4",
+     "code": "STEM4",
+     "description": {
+      "es-ES": "Interpreta y transmite los elementos más relevantes de procesos, razonamientos, demostraciones, métodos y resultados científicos, matemáticos y tecnológicos de forma clara y precisa y en diferentes formatos (gráficos, tablas, diagramas, fórmulas, esquemas, símbolos...), aprovechando de forma crítica la cultura digital e incluyendo el lenguaje matemático-formal con ética y responsabilidad, para compartir y construir nuevos conocimientos.",
+      "en": "Interprets and communicates the most relevant elements of scientific, mathematical and technological processes, reasoning, proofs, methods and results clearly and precisely and in different formats (graphs, tables, diagrams, formulae, schematics, symbols...), making critical use of digital culture and including formal mathematical language, with ethics and responsibility, to share and construct new knowledge.",
+      "de": "Interpretiert und vermittelt die wichtigsten Elemente naturwissenschaftlicher, mathematischer und technologischer Prozesse, Argumentationen, Beweise, Methoden und Ergebnisse klar und präzise und in verschiedenen Formaten (Grafiken, Tabellen, Diagramme, Formeln, Schemata, Symbole...), nutzt dabei kritisch die digitale Kultur und bezieht die formale mathematische Sprache mit ein, handelt ethisch und verantwortungsvoll, um neues Wissen zu teilen und aufzubauen.",
+      "fr": "Interprète et transmet les éléments les plus pertinents de processus, de raisonnements, de démonstrations, de méthodes et de résultats scientifiques, mathématiques et technologiques de manière claire et précise et sous différents formats (graphiques, tableaux, diagrammes, formules, schémas, symboles...), en tirant parti de la culture numérique de façon critique et en incluant le langage mathématique formel, avec éthique et responsabilité, pour partager et construire de nouvelles connaissances."
+     }
+    },
+    {
+     "key": "stem5",
+     "code": "STEM5",
+     "description": {
+      "es-ES": "Emprende acciones fundamentadas científicamente para promover la salud física, mental y social, y preservar el medio ambiente y los seres vivos; y aplica principios de ética y seguridad en la realización de proyectos para transformar su entorno próximo de forma sostenible, valorando su impacto global y practicando el consumo responsable.",
+      "en": "Undertakes scientifically grounded actions to promote physical, mental and social health and to protect the environment and living beings; and applies principles of ethics and safety in carrying out projects to transform their immediate environment in a sustainable way, assessing their global impact and practising responsible consumption.",
+      "de": "Ergreift wissenschaftlich fundierte Maßnahmen zur Förderung der körperlichen, geistigen und sozialen Gesundheit und zum Schutz der Umwelt und der Lebewesen; und wendet bei der Durchführung von Projekten Grundsätze der Ethik und der Sicherheit an, um das nähere Umfeld nachhaltig zu verändern, wobei deren globale Auswirkungen bewertet werden und ein verantwortungsvoller Konsum geübt wird.",
+      "fr": "Entreprend des actions scientifiquement fondées pour promouvoir la santé physique, mentale et sociale et préserver l’environnement et les êtres vivants ; et applique des principes d’éthique et de sécurité dans la réalisation de projets visant à transformer de manière durable son environnement proche, en évaluant leur impact mondial et en pratiquant une consommation responsable."
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd",
+   "code": "CD",
+   "name": {
+    "es-ES": "Competencia digital",
+    "en": "Digital competence",
+    "de": "Digitale Kompetenz",
+    "fr": "Compétence numérique"
+   },
+   "descriptors": [
+    {
+     "key": "cd1",
+     "code": "CD1",
+     "description": {
+      "es-ES": "Realiza búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad, seleccionando los resultados de manera crítica y archivándolos, para recuperarlos, referenciarlos y reutilizarlos, respetando la propiedad intelectual.",
+      "en": "Carries out searches on the internet taking into account criteria of validity, quality, topicality and reliability, selecting the results critically and filing them so that they can be retrieved, referenced and reused, while respecting intellectual property.",
+      "de": "Führt Recherchen im Internet unter Beachtung von Kriterien der Gültigkeit, Qualität, Aktualität und Verlässlichkeit durch, wählt die Ergebnisse kritisch aus und archiviert sie, um sie wiederzufinden, zu zitieren und wiederzuverwenden, und achtet dabei das geistige Eigentum.",
+      "fr": "Effectue des recherches sur l’internet en tenant compte de critères de validité, de qualité, d’actualité et de fiabilité, en sélectionnant les résultats de manière critique et en les archivant, afin de pouvoir les retrouver, les référencer et les réutiliser, en respectant la propriété intellectuelle."
+     }
+    },
+    {
+     "key": "cd2",
+     "code": "CD2",
+     "description": {
+      "es-ES": "Gestiona y utiliza su entorno personal digital de aprendizaje para construir conocimiento y crear contenidos digitales, mediante estrategias de tratamiento de la información y el uso de diferentes herramientas digitales, seleccionando y configurando la más adecuada en función de la tarea y de sus necesidades de aprendizaje permanente.",
+      "en": "Manages and uses their personal digital learning environment to construct knowledge and create digital content, through information processing strategies and the use of different digital tools, selecting and configuring the most suitable one according to the task and to their lifelong learning needs.",
+      "de": "Verwaltet und nutzt die eigene persönliche digitale Lernumgebung, um Wissen aufzubauen und digitale Inhalte zu erstellen, mithilfe von Strategien der Informationsverarbeitung und des Einsatzes verschiedener digitaler Werkzeuge, wobei das je nach Aufgabe und nach den eigenen Bedürfnissen des lebenslangen Lernens am besten geeignete ausgewählt und konfiguriert wird.",
+      "fr": "Gère et utilise son environnement personnel d’apprentissage numérique pour construire des connaissances et créer des contenus numériques, au moyen de stratégies de traitement de l’information et de l’utilisation de différents outils numériques, en sélectionnant et en configurant le plus adapté en fonction de la tâche et de ses besoins d’apprentissage tout au long de la vie."
+     }
+    },
+    {
+     "key": "cd3",
+     "code": "CD3",
+     "description": {
+      "es-ES": "Se comunica, participa, colabora e interactúa compartiendo contenidos, datos e información mediante herramientas o plataformas virtuales, y gestiona de manera responsable sus acciones, presencia y visibilidad en la red, para ejercer una ciudadanía digital activa, cívica y reflexiva.",
+      "en": "Communicates, participates, collaborates and interacts by sharing content, data and information through virtual tools or platforms, and responsibly manages their actions, presence and visibility online, in order to exercise active, civic and reflective digital citizenship.",
+      "de": "Kommuniziert, beteiligt sich, arbeitet mit anderen zusammen und interagiert, indem Inhalte, Daten und Informationen über virtuelle Werkzeuge oder Plattformen geteilt werden, und steuert die eigenen Handlungen, die eigene Präsenz und Sichtbarkeit im Netz verantwortungsvoll, um eine aktive, verantwortungsbewusste und reflektierte digitale Bürgerschaft auszuüben.",
+      "fr": "Communique, participe, collabore et interagit en partageant des contenus, des données et des informations au moyen d’outils ou de plateformes virtuels, et gère de manière responsable ses actions, sa présence et sa visibilité en ligne, afin d’exercer une citoyenneté numérique active, civique et réfléchie."
+     }
+    },
+    {
+     "key": "cd4",
+     "code": "CD4",
+     "description": {
+      "es-ES": "Identifica riesgos y adopta medidas preventivas al usar las tecnologías digitales para proteger los dispositivos, los datos personales, la salud y el medioambiente, y para tomar conciencia de la importancia y necesidad de hacer un uso crítico, legal, seguro, saludable y sostenible de dichas tecnologías.",
+      "en": "Identifies risks and adopts preventive measures when using digital technologies to protect devices, personal data, health and the environment, and to become aware of the importance and necessity of making critical, legal, safe, healthy and sustainable use of those technologies.",
+      "de": "Erkennt Risiken und ergreift bei der Nutzung digitaler Technologien vorbeugende Maßnahmen zum Schutz der Geräte, der personenbezogenen Daten, der Gesundheit und der Umwelt und um sich der Bedeutung und Notwendigkeit einer kritischen, rechtmäßigen, sicheren, gesunden und nachhaltigen Nutzung dieser Technologien bewusst zu werden.",
+      "fr": "Identifie les risques et adopte des mesures préventives lors de l’utilisation des technologies numériques pour protéger les appareils, les données à caractère personnel, la santé et l’environnement, et pour prendre conscience de l’importance et de la nécessité d’une utilisation critique, légale, sûre, saine et durable de ces technologies."
+     }
+    },
+    {
+     "key": "cd5",
+     "code": "CD5",
+     "description": {
+      "es-ES": "Desarrolla aplicaciones informáticas sencillas y soluciones tecnológicas creativas y sostenibles para resolver problemas concretos o responder a retos propuestos, mostrando interés y curiosidad por la evolución de las tecnologías digitales y por su desarrollo sostenible y uso ético.",
+      "en": "Develops simple computer applications and creative and sustainable technological solutions to solve specific problems or respond to set challenges, showing interest in and curiosity about the evolution of digital technologies and their sustainable development and ethical use.",
+      "de": "Entwickelt einfache Computeranwendungen sowie kreative und nachhaltige technologische Lösungen, um konkrete Probleme zu lösen oder gestellte Herausforderungen zu bewältigen, und zeigt Interesse und Neugier für die Entwicklung der digitalen Technologien sowie für deren nachhaltige Weiterentwicklung und ethische Nutzung.",
+      "fr": "Développe des applications informatiques simples et des solutions technologiques créatives et durables pour résoudre des problèmes concrets ou répondre à des défis proposés, en manifestant de l’intérêt et de la curiosité pour l’évolution des technologies numériques ainsi que pour leur développement durable et leur usage éthique."
+     }
+    }
+   ]
+  },
+  {
+   "key": "cpsaa",
+   "code": "CPSAA",
+   "name": {
+    "es-ES": "Competencia personal, social y de aprender a aprender",
+    "en": "Personal, social and learning to learn competence",
+    "de": "Persönliche, soziale und Lernkompetenz",
+    "fr": "Compétences personnelles et sociales et capacité d’apprendre à apprendre"
+   },
+   "descriptors": [
+    {
+     "key": "cpsaa1",
+     "code": "CPSAA1",
+     "description": {
+      "es-ES": "Regula y expresa sus emociones, fortaleciendo el optimismo, la resiliencia, la autoeficacia y la búsqueda de propósito y motivación hacia el aprendizaje, para gestionar los retos y cambios y armonizarlos con sus propios objetivos.",
+      "en": "Regulates and expresses their emotions, strengthening optimism, resilience, self-efficacy and the search for purpose and motivation towards learning, in order to manage challenges and changes and harmonise them with their own objectives.",
+      "de": "Reguliert und äußert die eigenen Emotionen und stärkt dabei Optimismus, Resilienz, Selbstwirksamkeit sowie die Suche nach Sinn und Motivation für das Lernen, um Herausforderungen und Veränderungen zu bewältigen und mit den eigenen Zielen in Einklang zu bringen.",
+      "fr": "Régule et exprime ses émotions, en renforçant l’optimisme, la résilience, le sentiment d’efficacité personnelle et la recherche de sens et de motivation pour les apprentissages, afin de gérer les défis et les changements et de les harmoniser avec ses propres objectifs."
+     }
+    },
+    {
+     "key": "cpsaa2",
+     "code": "CPSAA2",
+     "description": {
+      "es-ES": "Comprende los riesgos para la salud relacionados con factores sociales, consolida estilos de vida saludable a nivel físico y mental, reconoce conductas contrarias a la convivencia y aplica estrategias para abordarlas.",
+      "en": "Understands the health risks related to social factors, consolidates healthy lifestyles at the physical and mental level, recognises behaviour that runs counter to peaceful coexistence and applies strategies to address it.",
+      "de": "Versteht die mit sozialen Faktoren verbundenen Gesundheitsrisiken, festigt eine körperlich und geistig gesunde Lebensweise, erkennt Verhaltensweisen, die dem Zusammenleben zuwiderlaufen, und wendet Strategien an, um ihnen zu begegnen.",
+      "fr": "Comprend les risques pour la santé liés à des facteurs sociaux, consolide des modes de vie sains sur le plan physique et mental, reconnaît les comportements contraires au vivre-ensemble et applique des stratégies pour y faire face."
+     }
+    },
+    {
+     "key": "cpsaa3",
+     "code": "CPSAA3",
+     "description": {
+      "es-ES": "Comprende proactivamente las perspectivas y las experiencias de las demás personas y las incorpora a su aprendizaje, para participar en el trabajo en grupo, distribuyendo y aceptando tareas y responsabilidades de manera equitativa y empleando estrategias cooperativas.",
+      "en": "Proactively understands the perspectives and experiences of other people and incorporates them into their learning, in order to take part in group work, distributing and accepting tasks and responsibilities equitably and employing cooperative strategies.",
+      "de": "Versteht proaktiv die Sichtweisen und Erfahrungen anderer Menschen und bezieht sie in das eigene Lernen ein, um sich an der Gruppenarbeit zu beteiligen, wobei Aufgaben und Verantwortlichkeiten gerecht verteilt und übernommen und kooperative Strategien angewandt werden.",
+      "fr": "Comprend de manière proactive les points de vue et les expériences des autres personnes et les intègre à ses apprentissages, pour participer au travail en groupe, en répartissant et en acceptant les tâches et les responsabilités de manière équitable et en employant des stratégies coopératives."
+     }
+    },
+    {
+     "key": "cpsaa4",
+     "code": "CPSAA4",
+     "description": {
+      "es-ES": "Realiza autoevaluaciones sobre su proceso de aprendizaje, buscando fuentes fiables para validar, sustentar y contrastar la información y para obtener conclusiones relevantes.",
+      "en": "Carries out self-assessments of their learning process, seeking reliable sources to validate, support and cross-check information and to draw relevant conclusions.",
+      "de": "Führt Selbstbewertungen des eigenen Lernprozesses durch und sucht dabei verlässliche Quellen, um Informationen zu validieren, zu untermauern und zu vergleichen und um relevante Schlussfolgerungen zu ziehen.",
+      "fr": "Réalise des auto-évaluations de son processus d’apprentissage, en recherchant des sources fiables pour valider, étayer et recouper l’information et pour en tirer des conclusions pertinentes."
+     }
+    },
+    {
+     "key": "cpsaa5",
+     "code": "CPSAA5",
+     "description": {
+      "es-ES": "Planea objetivos a medio plazo y desarrolla procesos metacognitivos de retroalimentación para aprender de sus errores en el proceso de construcción del conocimiento.",
+      "en": "Plans medium-term objectives and develops metacognitive feedback processes to learn from their mistakes in the process of constructing knowledge.",
+      "de": "Plant mittelfristige Ziele und entwickelt metakognitive Rückmeldeprozesse, um beim Wissensaufbau aus den eigenen Fehlern zu lernen.",
+      "fr": "Planifie des objectifs à moyen terme et développe des processus métacognitifs de rétroaction pour apprendre de ses erreurs dans le processus de construction des connaissances."
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc",
+   "code": "CC",
+   "name": {
+    "es-ES": "Competencia ciudadana",
+    "en": "Citizenship competence",
+    "de": "Bürgerkompetenz",
+    "fr": "Compétences citoyennes"
+   },
+   "descriptors": [
+    {
+     "key": "cc1",
+     "code": "CC1",
+     "description": {
+      "es-ES": "Analiza y comprende ideas relativas a la dimensión social y ciudadana de su propia identidad, así como a los hechos culturales, históricos y normativos que la determinan, demostrando respeto por las normas, empatía, equidad y espíritu constructivo en la interacción con los demás en cualquier contexto.",
+      "en": "Analyses and understands ideas relating to the social and civic dimension of their own identity, as well as to the cultural, historical and normative facts that determine it, showing respect for rules, empathy, fairness and a constructive spirit when interacting with others in any context.",
+      "de": "Analysiert und versteht Ideen, die sich auf die soziale und staatsbürgerliche Dimension der eigenen Identität sowie auf die sie prägenden kulturellen, historischen und normativen Gegebenheiten beziehen, und zeigt im Umgang mit anderen in jedem Kontext Achtung vor Regeln, Empathie, Fairness und eine konstruktive Einstellung.",
+      "fr": "Analyse et comprend des idées relatives à la dimension sociale et citoyenne de sa propre identité, ainsi qu’aux faits culturels, historiques et normatifs qui la déterminent, en faisant preuve de respect des règles, d’empathie, d’équité et d’un esprit constructif dans l’interaction avec autrui dans tout contexte."
+     }
+    },
+    {
+     "key": "cc2",
+     "code": "CC2",
+     "description": {
+      "es-ES": "Analiza y asume fundadamente los principios y valores que emanan del proceso de integración europea, la Constitución española y los derechos humanos y de la infancia, participando en actividades comunitarias, como la toma de decisiones o la resolución de conflictos, con actitud democrática, respeto por la diversidad, y compromiso con la igualdad de género, la cohesión social, el desarrollo sostenible y el logro de la ciudadanía mundial.",
+      "en": "Analyses and, on a well-founded basis, embraces the principles and values stemming from the process of European integration, the Spanish Constitution and human rights and the rights of the child, taking part in community activities, such as decision-making or conflict resolution, with a democratic attitude, respect for diversity, and commitment to gender equality, social cohesion, sustainable development and the achievement of global citizenship.",
+      "de": "Analysiert die Grundsätze und Werte, die sich aus dem europäischen Integrationsprozess, der spanischen Verfassung sowie den Menschenrechten und den Kinderrechten ergeben, und macht sie sich begründet zu eigen, indem an gemeinschaftlichen Aktivitäten wie der Entscheidungsfindung oder der Konfliktlösung mit demokratischer Haltung, Achtung der Vielfalt und Einsatz für die Gleichstellung der Geschlechter, den sozialen Zusammenhalt, die nachhaltige Entwicklung und die Verwirklichung der Weltbürgerschaft mitgewirkt wird.",
+      "fr": "Analyse et fait siens de manière réfléchie les principes et les valeurs qui découlent du processus d’intégration européenne, de la Constitution espagnole et des droits de l’homme et des droits de l’enfant, en participant à des activités communautaires, telles que la prise de décisions ou la résolution de conflits, avec une attitude démocratique, dans le respect de la diversité et avec un engagement en faveur de l’égalité entre les femmes et les hommes, de la cohésion sociale, du développement durable et de la réalisation de la citoyenneté mondiale."
+     }
+    },
+    {
+     "key": "cc3",
+     "code": "CC3",
+     "description": {
+      "es-ES": "Comprende y analiza problemas éticos fundamentales y de actualidad, considerando críticamente los valores propios y ajenos, y desarrollando juicios propios para afrontar la controversia moral con actitud dialogante, argumentativa, respetuosa y opuesta a cualquier tipo de discriminación o violencia.",
+      "en": "Understands and analyses fundamental and current ethical problems, critically considering their own values and those of others, and developing their own judgements in order to deal with moral controversy with an attitude that is open to dialogue, argued, respectful and opposed to any type of discrimination or violence.",
+      "de": "Versteht und analysiert grundlegende und aktuelle ethische Probleme, betrachtet dabei eigene und fremde Werte kritisch und entwickelt eigene Urteile, um moralischen Kontroversen mit einer dialogbereiten, argumentativen und respektvollen Haltung zu begegnen, die jede Art von Diskriminierung oder Gewalt ablehnt.",
+      "fr": "Comprend et analyse des problèmes éthiques fondamentaux et d’actualité, en examinant de manière critique ses propres valeurs et celles d’autrui, et en développant ses propres jugements pour aborder la controverse morale avec une attitude ouverte au dialogue, argumentée, respectueuse et opposée à tout type de discrimination ou de violence."
+     }
+    },
+    {
+     "key": "cc4",
+     "code": "CC4",
+     "description": {
+      "es-ES": "Comprende las relaciones sistémicas de interdependencia, ecodependencia e interconexión entre actuaciones locales y globales, y adopta, de forma consciente y motivada, un estilo de vida sostenible y ecosocialmente responsable.",
+      "en": "Understands the systemic relationships of interdependence, eco-dependence and interconnection between local and global actions, and consciously and with motivation adopts a sustainable and eco-socially responsible lifestyle.",
+      "de": "Versteht die systemischen Beziehungen der wechselseitigen Abhängigkeit, der Abhängigkeit von der Umwelt und der Vernetzung zwischen lokalem und globalem Handeln und führt bewusst und motiviert eine nachhaltige und ökosozial verantwortungsvolle Lebensweise.",
+      "fr": "Comprend les relations systémiques d’interdépendance, d’écodépendance et d’interconnexion entre les actions locales et mondiales, et adopte, de manière consciente et motivée, un mode de vie durable et écosocialement responsable."
+     }
+    }
+   ]
+  },
+  {
+   "key": "ce",
+   "code": "CE",
+   "name": {
+    "es-ES": "Competencia emprendedora",
+    "en": "Entrepreneurship competence",
+    "de": "Unternehmerische Kompetenz",
+    "fr": "Compétences entrepreneuriales"
+   },
+   "descriptors": [
+    {
+     "key": "ce1",
+     "code": "CE1",
+     "description": {
+      "es-ES": "Analiza necesidades y oportunidades y afronta retos con sentido crítico, haciendo balance de su sostenibilidad, valorando el impacto que puedan suponer en el entorno, para presentar ideas y soluciones innovadoras, éticas y sostenibles, dirigidas a crear valor en el ámbito personal, social, educativo y profesional.",
+      "en": "Analyses needs and opportunities and faces challenges with a critical sense, weighing up their sustainability and assessing the impact they may have on the environment, in order to present innovative, ethical and sustainable ideas and solutions aimed at creating value in the personal, social, educational and professional spheres.",
+      "de": "Analysiert Bedürfnisse und Chancen und stellt sich Herausforderungen mit kritischem Sinn, wägt dabei deren Nachhaltigkeit ab und bewertet die möglichen Auswirkungen auf das Umfeld, um innovative, ethische und nachhaltige Ideen und Lösungen vorzustellen, die darauf abzielen, im persönlichen, sozialen, schulischen und beruflichen Bereich Wert zu schaffen.",
+      "fr": "Analyse des besoins et des possibilités et relève des défis avec un sens critique, en faisant le point sur leur durabilité et en évaluant l’impact qu’ils peuvent avoir sur l’environnement, pour présenter des idées et des solutions innovantes, éthiques et durables, visant à créer de la valeur dans les domaines personnel, social, éducatif et professionnel."
+     }
+    },
+    {
+     "key": "ce2",
+     "code": "CE2",
+     "description": {
+      "es-ES": "Evalúa las fortalezas y debilidades propias, haciendo uso de estrategias de autoconocimiento y autoeficacia, y comprende los elementos fundamentales de la economía y las finanzas, aplicando conocimientos económicos y financieros a actividades y situaciones concretas, utilizando destrezas que favorezcan el trabajo colaborativo y en equipo, para reunir y optimizar los recursos necesarios que lleven a la acción una experiencia emprendedora que genere valor.",
+      "en": "Evaluates their own strengths and weaknesses, using self-awareness and self-efficacy strategies, and understands the fundamental elements of economics and finance, applying economic and financial knowledge to specific activities and situations, using skills that foster collaborative and team work, in order to gather and optimise the resources needed to put into action an entrepreneurial experience that generates value.",
+      "de": "Bewertet die eigenen Stärken und Schwächen mithilfe von Strategien der Selbsterkenntnis und der Selbstwirksamkeit und versteht die grundlegenden Elemente der Wirtschaft und der Finanzen, wendet wirtschaftliche und finanzielle Kenntnisse auf konkrete Aktivitäten und Situationen an und nutzt Fertigkeiten, die die Zusammenarbeit und die Teamarbeit fördern, um die erforderlichen Ressourcen zusammenzuführen und zu optimieren, mit denen eine wertschaffende unternehmerische Erfahrung in die Tat umgesetzt werden kann.",
+      "fr": "Évalue ses propres forces et faiblesses, en recourant à des stratégies de connaissance de soi et d’efficacité personnelle, et comprend les éléments fondamentaux de l’économie et des finances, en appliquant des connaissances économiques et financières à des activités et à des situations concrètes, en utilisant des aptitudes qui favorisent le travail collaboratif et en équipe, pour réunir et optimiser les ressources nécessaires à la mise en œuvre d’une expérience entrepreneuriale génératrice de valeur."
+     }
+    },
+    {
+     "key": "ce3",
+     "code": "CE3",
+     "description": {
+      "es-ES": "Desarrolla el proceso de creación de ideas y soluciones valiosas y toma decisiones, de manera razonada, utilizando estrategias ágiles de planificación y gestión, y reflexiona sobre el proceso realizado y el resultado obtenido, para llevar a término el proceso de creación de prototipos innovadores y de valor, considerando la experiencia como una oportunidad para aprender.",
+      "en": "Develops the process of creating valuable ideas and solutions and takes decisions in a reasoned manner, using agile planning and management strategies, and reflects on the process followed and the result obtained, in order to complete the process of creating innovative and valuable prototypes, regarding the experience as an opportunity to learn.",
+      "de": "Gestaltet den Prozess der Entwicklung wertvoller Ideen und Lösungen und trifft begründete Entscheidungen unter Einsatz agiler Planungs- und Managementstrategien und reflektiert über den durchlaufenen Prozess und das erzielte Ergebnis, um den Prozess der Erstellung innovativer und wertvoller Prototypen zum Abschluss zu bringen, und betrachtet die Erfahrung als Lerngelegenheit.",
+      "fr": "Conduit le processus de création d’idées et de solutions utiles et prend des décisions de manière raisonnée, en utilisant des stratégies agiles de planification et de gestion, et réfléchit au processus suivi et au résultat obtenu, pour mener à terme le processus de création de prototypes innovants et porteurs de valeur, en considérant l’expérience comme une occasion d’apprendre."
+     }
+    }
+   ]
+  },
+  {
+   "key": "ccec",
+   "code": "CCEC",
+   "name": {
+    "es-ES": "Competencia en conciencia y expresión culturales",
+    "en": "Cultural awareness and expression competence",
+    "de": "Kulturbewusstsein und kulturelle Ausdrucksfähigkeit",
+    "fr": "Compétences relatives à la sensibilité et à l’expression culturelles"
+   },
+   "descriptors": [
+    {
+     "key": "ccec1",
+     "code": "CCEC1",
+     "description": {
+      "es-ES": "Conoce, aprecia críticamente y respeta el patrimonio cultural y artístico, implicándose en su conservación y valorando el enriquecimiento inherente a la diversidad cultural y artística.",
+      "en": "Knows, critically appreciates and respects cultural and artistic heritage, becoming involved in its conservation and valuing the enrichment inherent in cultural and artistic diversity.",
+      "de": "Kennt, würdigt kritisch und achtet das kulturelle und künstlerische Erbe, setzt sich für dessen Erhaltung ein und schätzt die der kulturellen und künstlerischen Vielfalt innewohnende Bereicherung.",
+      "fr": "Connaît, apprécie de manière critique et respecte le patrimoine culturel et artistique, en s’impliquant dans sa conservation et en appréciant l’enrichissement inhérent à la diversité culturelle et artistique."
+     }
+    },
+    {
+     "key": "ccec2",
+     "code": "CCEC2",
+     "description": {
+      "es-ES": "Disfruta, reconoce y analiza con autonomía las especificidades e intencionalidades de las manifestaciones artísticas y culturales más destacadas del patrimonio, distinguiendo los medios y soportes, así como los lenguajes y elementos técnicos que las caracterizan.",
+      "en": "Autonomously enjoys, recognises and analyses the specific features and intentions of the most outstanding artistic and cultural expressions of heritage, distinguishing the media and supports, as well as the languages and technical elements that characterise them.",
+      "de": "Genießt, erkennt und analysiert selbstständig die Besonderheiten und Absichten der bedeutendsten künstlerischen und kulturellen Ausdrucksformen des Erbes und unterscheidet die Medien und Träger sowie die Ausdruckssprachen und technischen Elemente, die sie kennzeichnen.",
+      "fr": "Apprécie avec plaisir, reconnaît et analyse en autonomie les spécificités et les intentions des manifestations artistiques et culturelles les plus remarquables du patrimoine, en distinguant les moyens et les supports, ainsi que les langages et les éléments techniques qui les caractérisent."
+     }
+    },
+    {
+     "key": "ccec3",
+     "code": "CCEC3",
+     "description": {
+      "es-ES": "Expresa ideas, opiniones, sentimientos y emociones por medio de producciones culturales y artísticas, integrando su propio cuerpo y desarrollando la autoestima, la creatividad y el sentido del lugar que ocupa en la sociedad, con una actitud empática, abierta y colaborativa.",
+      "en": "Expresses ideas, opinions, feelings and emotions through cultural and artistic productions, involving their own body and developing self-esteem, creativity and a sense of their place in society, with an empathetic, open and collaborative attitude.",
+      "de": "Drückt Ideen, Meinungen, Gefühle und Emotionen durch kulturelle und künstlerische Produktionen aus, bezieht dabei den eigenen Körper ein und entwickelt Selbstwertgefühl, Kreativität und ein Bewusstsein für den eigenen Platz in der Gesellschaft, mit einer einfühlsamen, offenen und kooperativen Haltung.",
+      "fr": "Exprime des idées, des opinions, des sentiments et des émotions au moyen de productions culturelles et artistiques, en engageant son propre corps et en développant l’estime de soi, la créativité et le sens de la place qu’il occupe dans la société, avec une attitude empathique, ouverte et collaborative."
+     }
+    },
+    {
+     "key": "ccec4",
+     "code": "CCEC4",
+     "description": {
+      "es-ES": "Conoce, selecciona y utiliza con creatividad diversos medios y soportes, así como técnicas plásticas, visuales, audiovisuales, sonoras o corporales, para la creación de productos artísticos y culturales, tanto de forma individual como colaborativa, identificando oportunidades de desarrollo personal, social y laboral, así como de emprendimiento.",
+      "en": "Knows, selects and creatively uses various media and supports, as well as plastic, visual, audiovisual, sound or bodily techniques, to create artistic and cultural products, both individually and collaboratively, identifying opportunities for personal, social and career development, as well as for entrepreneurship.",
+      "de": "Kennt, wählt und nutzt kreativ vielfältige Medien und Träger sowie plastische, visuelle, audiovisuelle, klangliche oder körperliche Techniken zur Schaffung künstlerischer und kultureller Produkte, sowohl einzeln als auch gemeinsam, und erkennt Möglichkeiten der persönlichen, sozialen und beruflichen Entwicklung sowie für unternehmerisches Handeln.",
+      "fr": "Connaît, sélectionne et utilise avec créativité divers moyens et supports, ainsi que des techniques plastiques, visuelles, audiovisuelles, sonores ou corporelles, pour la création de produits artistiques et culturels, tant de manière individuelle que collaborative, en identifiant des possibilités de développement personnel, social et professionnel, ainsi que d’entrepreneuriat."
+     }
+    }
+   ]
+  }
+ ]
+}

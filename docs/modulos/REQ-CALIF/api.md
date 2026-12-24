@@ -119,7 +119,7 @@ Contrato aprobado: `competencias-1.16-c.md §6.1, §6.2 y §7`; esquema completo
 
 | Verbo y ruta | Permiso | Notas |
 |---|---|---|
-| `GET /competency-templates` | `.leer` | Filtro `stage`. Hoy no hay ninguna plantilla publicada: los textos del BOE son de `-c1` T3 |
+| `GET /competency-templates` | `.leer` | Filtro `stage`. Publicadas (`-c1` T3): Primaria, ESO y Bachillerato, versión 1 |
 | `GET`, `POST /competency-catalogs` | `.leer`, `.crear` | Uno vivo por etapa (`422 catalog_exists`) |
 | `GET`, `PATCH`, `DELETE /competency-catalogs/{publicId}` | `.leer`, `.actualizar`, `.eliminar` | `PATCH`: solo `grading_scale` (cualitativa y del mismo curso) |
 | `POST /competency-catalogs/{publicId}/template-import` | `.crear` | Solo añade. `200` con `added`, `unchanged`, `skipped_deleted`, `code_conflicts`, `changed_in_template`; `409 template_not_available`, `template_locale_missing` |

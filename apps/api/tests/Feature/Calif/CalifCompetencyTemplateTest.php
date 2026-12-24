@@ -228,3 +228,11 @@ test('CA-CALIF-108: la sustitución de pruebas no existe fuera de local y testin
     app()->detectEnvironment(fn (): string => 'testing');
     expect($source->directory())->toBe($directory);
 });
+
+test('CA-CALIF-108 RN-CALIF-80: las tres plantillas del BOE se publican con sus 34, 34 y 38 descriptores', function (): void {
+    $latest = (new JsonCompetencyTemplateSource)->latest();
+
+    expect(array_keys($latest))->toBe(['bachillerato', 'eso', 'primaria'])
+        ->and(array_map(fn ($t): array => [count($t->competencies), array_sum(array_map(fn (array $c): int => count($c['descriptors']), $t->competencies))], $latest))
+        ->toBe(['bachillerato' => [8, 38], 'eso' => [8, 34], 'primaria' => [8, 34]]);
+});
