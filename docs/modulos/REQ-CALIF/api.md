@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) no. `1.17-a` (§4) está **implementada** (2026-12-24). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) también (2026-12-24, §3.4). `1.17-a` (§4) está **implementada** (2026-12-24). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -150,6 +150,10 @@ Todos de solo lectura y aditivos: ningún campo anterior cambia, sin permisos ni
 - `writable` y `can_approve` **no miran el estado** de la evaluación **ni el curso** cerrado: el cliente los combina con `status` y con el curso (`interfaz-1.16-d.md §6.2`), y el servidor sigue respondiendo `409`.
 - **`enrollment_active`**: la matrícula está activa hoy (fecha del centro) en el grupo; con `false`, el `PUT` da `422 enrollment_not_in_group` (`RN-CALIF-37`).
 
+### 3.4 Valoraciones por competencia (`1.16-c2`)
+
+`GET` y `PUT /group-evaluations/{id}/competency-results`: contrato en `competencias-1.16-c.md §7` y OpenAPI. Además (`interfaz-competencias`, C1 a C4): el `GET` devuelve `writable`, la escala y los textos; listado y detalle de `/group-evaluations` llevan `competencies_available`; el cierre puede responder `409 calif.conflict.missing_competencies` (`params.missing_competencies`) o añadir ese recuento a `missing_grades`; sin catálogo o sin escala, lectura y escritura dan `409 competencies_not_configured`. El historial académico incluye las evaluaciones publicadas en las que el alumno solo tiene competencias, con `grades: []`. Códigos nuevos: `409` `competencies_not_configured`, `missing_competencies`, `has_results`; `422` `competency_not_in_catalog`, `duplicate_result`, `results_required`.
+
 ## 4. Endpoints de `1.17-a`
 
 | Verbo y ruta | Permiso | Notas |
@@ -190,8 +194,8 @@ Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos 
 
 | Estado | Códigos |
 |--------|---------|
-| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `no_enrollments`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`); `template_not_available`, `template_locale_missing` (`1.16-c1`) |
-| `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid`; `catalog_exists`, `scale_not_qualitative`, `code_taken`, `required` (`1.16-c1`) |
+| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `no_enrollments`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`); `template_not_available`, `template_locale_missing` (`1.16-c1`); `competencies_not_configured`, `missing_competencies`, `has_results` (`1.16-c2`) |
+| `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid`; `catalog_exists`, `scale_not_qualitative`, `code_taken`, `required` (`1.16-c1`); `competency_not_in_catalog`, `duplicate_result`, `results_required` (`1.16-c2`) |
 
 Ningún `params` lleva nombres, documentos ni valores de calificaciones (`ADR-035 §5`).
 

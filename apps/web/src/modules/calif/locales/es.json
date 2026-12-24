@@ -159,11 +159,13 @@
       "missing": {
         "title": "Cerrar {name} de {group} con ausencias",
         "description": "Faltan {count} calificaciones. ¿Cerrar igualmente?",
+        "competencies": "Faltan {count} valoraciones de competencias. ¿Cerrar igualmente?",
+        "both": "Faltan {count} calificaciones y {competencies} valoraciones de competencias. ¿Cerrar igualmente?",
         "confirm": "Cerrar igualmente {name} de {group}"
       },
       "publish": {
         "title": "Publicar {name} de {group}",
-        "description": "Las familias podrán ver las calificaciones.",
+        "description": "Las familias podrán ver las calificaciones y las competencias valoradas.",
         "confirm": "Publicar {name} de {group}"
       },
       "reopen": {

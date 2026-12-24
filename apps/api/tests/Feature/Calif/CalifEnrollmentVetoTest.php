@@ -64,11 +64,12 @@ function califAnnul(array $s): void
     En::as($s['tenant'], $s['admin'], fn () => app(EnrollmentService::class)->annul($s['admin'], $s['enrollment']->public_id));
 }
 
-test('RN-CALIF-29: calif registra en alum un único veto, de anulación', function (): void {
+test('RN-CALIF-29 RN-CALIF-75: calif registra en alum dos vetos (notas y competencias), ambos de anulación', function (): void {
     $vetoes = array_values(array_filter(app(EnrollmentVetoRegistry::class)->all(), fn (EnrollmentVeto $v): bool => $v->moduleCode() === 'calif'));
 
-    expect($vetoes)->toHaveCount(1)
-        ->and($vetoes[0]->appliesTo())->toBe(EnrollmentVetoCase::Annulment);
+    expect($vetoes)->toHaveCount(2)
+        ->and($vetoes[0]->appliesTo())->toBe(EnrollmentVetoCase::Annulment)
+        ->and($vetoes[1]->appliesTo())->toBe(EnrollmentVetoCase::Annulment);
 });
 
 test('RN-CALIF-29 RN-CURSO-60: con calif no contratado el veto no se ejecuta y la matrícula se anula', function (): void {

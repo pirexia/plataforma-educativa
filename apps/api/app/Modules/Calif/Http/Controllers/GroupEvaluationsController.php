@@ -6,6 +6,7 @@ use App\Modules\Acad\Domain\GradingScaleDirectory;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Acad\Domain\SubjectDirectory;
 use App\Modules\Calif\Application\CalifWriteRateLimit;
+use App\Modules\Calif\Application\CompetencyResultService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
 use App\Modules\Calif\Application\GroupEvaluationTransitionService;
@@ -40,10 +41,11 @@ class GroupEvaluationsController extends CalifController
 
         $page = $result['page'];
         $approvable = $transitions->approvable(array_values($page->items()), $this->actor($request));
+        $competencies = app(CompetencyResultService::class)->available(array_values($page->items()), $this->actor($request));
 
         return response()->json([
             'data' => array_map(
-                static fn (GroupEvaluation $e): array => (new GroupEvaluationResource($e, $result['periods'][(int) $e->evaluation_period_id], $approvable[(int) $e->id]))->resolve($request),
+                static fn (GroupEvaluation $e): array => (new GroupEvaluationResource($e, $result['periods'][(int) $e->evaluation_period_id], $approvable[(int) $e->id], $competencies[(int) $e->id]))->resolve($request),
                 $page->items(),
             ),
             'meta' => ['current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()],
@@ -114,10 +116,11 @@ class GroupEvaluationsController extends CalifController
         $result = $service->open($publicId, $request->groups(), $actor, $this->decision($request));
         $groups->findManyById(array_map(static fn ($e): int => (int) $e->group_id, $result['evaluations']));
         $approvable = app(GroupEvaluationTransitionService::class)->approvable($result['evaluations'], $actor);
+        $competencies = app(CompetencyResultService::class)->available($result['evaluations'], $actor);
 
         return response()->json([
             'data' => array_map(
-                static fn (GroupEvaluation $e): array => (new GroupEvaluationResource($e, $result['period'], $approvable[(int) $e->id]))->resolve($request),
+                static fn (GroupEvaluation $e): array => (new GroupEvaluationResource($e, $result['period'], $approvable[(int) $e->id], $competencies[(int) $e->id]))->resolve($request),
                 $result['evaluations'],
             ),
             'meta' => ['created' => $result['created']],
@@ -137,7 +140,9 @@ class GroupEvaluationsController extends CalifController
         $access = app(GradeService::class)->subjectAccess($evaluation, $taken, $actor);
         $canApprove = app(GroupEvaluationTransitionService::class)->approvable([$evaluation], $actor)[(int) $evaluation->id];
 
-        return response()->json((new GroupEvaluationResource($evaluation, $period, $canApprove, array_map(
+        $competencies = app(CompetencyResultService::class)->available([$evaluation], $actor)[(int) $evaluation->id];
+
+        return response()->json((new GroupEvaluationResource($evaluation, $period, $canApprove, $competencies, array_map(
             static fn ($s): array => $presenter->subject($s, $summaries[$scaleIds[$s->id] ?? 0] ?? null) + $access[$s->id],
             $taken,
         )))->resolve($request));

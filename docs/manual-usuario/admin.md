@@ -322,11 +322,11 @@ Con el módulo de calificaciones contratado hay cuatro pantallas: las dos de aba
 - **Períodos de evaluación.** «Nuevo período» pide etapa, tipo (parcial, final o extraordinaria), período lectivo (solo si es parcial), nombre por idioma y, si quieres, la posición. Al editarlo solo cambian el nombre y la posición.
 - **Escalas por etapa.** A cada etapa se le asigna una escala; puedes añadir excepciones por asignatura. **Sin escala en la etapa no se pueden abrir evaluaciones.** Una escala con calificaciones puestas no se puede cambiar ni quitar.
 - **Abrir evaluaciones** (en cada período): para todos los grupos de la etapa o para los que marques. Al terminar se indica cuántas son nuevas; repetirlo no duplica nada. **Una evaluación abierta no se puede borrar**: si te equivocas, tendrás que cerrarla y publicarla para poder cerrar el curso.
-- **Publicar en bloque**: publica las evaluaciones cerradas del período e indica cuántas se han publicado, cuántas ya lo estaban y cuántas siguen abiertas. Al publicar, las familias pueden ver las calificaciones.
+- **Publicar en bloque**: publica las evaluaciones cerradas del período e indica cuántas se han publicado, cuántas ya lo estaban y cuántas siguen abiertas. Al publicar, las familias pueden ver las calificaciones y las competencias valoradas.
 
 **Evaluaciones** (menú lateral y acceso directo; `/evaluacion/grupos`): la lista de evaluaciones de grupo, con filtros por estado, publicación, grupo y período. En cada una puedes:
 
-- **Cerrar.** Si faltan calificaciones, la pantalla dice cuántas y pide una segunda confirmación.
+- **Cerrar.** Si faltan calificaciones o valoraciones de competencias (evaluación final, o ya empezadas), la pantalla dice cuántas y pide una segunda confirmación.
 - **Reabrir**, con un motivo obligatorio (hasta 500 caracteres). Si estaba publicada, se retira la publicación. **No escribas datos personales en el motivo.**
 - **Publicar** una evaluación cerrada.
 - **Registro**: cierres, reaperturas y publicaciones.
@@ -595,7 +595,7 @@ En **Configuración de evaluación**, bloque **Competencias**, cada etapa puede 
 - **Importar plantilla** muestra la norma, su versión y los avisos antes de importar. Solo añade lo que falta: lo que hayas editado no cambia y **lo que hayas borrado no vuelve** (el resultado lo enumera). Si la etapa no tiene plantilla, crea las competencias a mano.
 - **Añadir competencia** y **Editar**: código, nombre en cada idioma del centro y posición. **El cambio se ve también en las evaluaciones ya publicadas del curso.**
 - **Descriptores**: se editan todos los de una competencia a la vez, con **Subir**, **Bajar** y **Quitar**, y no se guarda nada hasta pulsar **Guardar**. Si dos personas editan a la vez los de una misma competencia, lo que la primera haya añadido **se pierde** al guardar la segunda.
-- **Borrar catálogo** elimina sus competencias y descriptores.
+- **Borrar catálogo** elimina sus competencias y descriptores. Con alumnado ya valorado no se puede borrar el catálogo ni esas competencias, ni cambiar o quitar su escala.
 - Con el curso de solo lectura no se puede cambiar nada.
 
 ## Familias: revocar y levantar el acceso de un tutor

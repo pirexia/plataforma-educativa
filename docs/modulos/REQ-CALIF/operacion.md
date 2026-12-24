@@ -153,3 +153,10 @@ Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las 
 - **Tareas programadas** (§4): las ejecuta el planificador (#453, desplegable desde #1054; `SYSADMIN.md`).
 - **Reversión**: imagen anterior sin `migrate:rollback`. Los trabajos `calif-pdf` pendientes quedan sin consumidor y la emisión sin terminar: vaciar la cola `calif-pdf` o esperar (`calif:cancel-stale-report-card-runs` solo anula las de más de `stale_run_minutes` sin progreso).
 - **Antes de datos reales**: validación jurídica del aviso de documento no oficial (`OPEN-CALIF-33`) y medición del boletín real (`CA-CALIF-063`, `infra/containers/pdf/herramientas/medir.py --plantilla`).
+
+## 15. Despliegue de `1.16-c2` (valoración por competencias)
+
+1. Migración: crea `competency_results`, vacía. 2. `php artisan platform:sync-registry`. 3. `php artisan calif:grant-permissions` (concede `evaluacion_competencias.*` a los roles predefinidos; no toca roles personalizados ni repone concesiones revocadas). Sin variables, colas ni tareas nuevas.
+
+**Reversión**: desplegar la imagen anterior y dejar la tabla.
+

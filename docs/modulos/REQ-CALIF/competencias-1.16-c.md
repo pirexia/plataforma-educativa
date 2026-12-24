@@ -1,6 +1,6 @@
 # REQ-CALIF · Detalle de `1.16-c` (competencias LOMLOE)
 
-> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). `1.16-c1` implementada (2026-12-24); pendiente `-c2`.
+> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). `1.16-c1` y `-c2` implementadas (2026-12-24); la rejilla en pantalla es `1.16-e2`.
 > Es el «detalle propio» que `OPEN-CALIF-12` exigía (`funcional.md §12.3`). Cubre `REQ-CALIF-001` («evaluación por competencias (LOMLOE) con descriptores») y el soporte de `REQ-ACAD-001` punto 6. De `REQ-CALIF-004` («competencias clave») solo aporta el dato, no el informe. No reabre nada decidido.
 > El texto aplica la opción decidida de cada pregunta y la cita. **[DERIVADA]** marca lo que no fija ningún requisito ni ADR. La especificación se redactó por lectura estática.
 

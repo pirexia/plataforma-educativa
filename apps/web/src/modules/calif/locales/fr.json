@@ -159,11 +159,13 @@
       "missing": {
         "title": "Clôturer {name} pour {group} avec des notes manquantes",
         "description": "Il manque {count} notes. Clôturer quand même ?",
+        "competencies": "Il manque {count} évaluations de compétences. Clôturer quand même ?",
+        "both": "Il manque {count} notes et {competencies} évaluations de compétences. Clôturer quand même ?",
         "confirm": "Clôturer quand même {name} pour {group}"
       },
       "publish": {
         "title": "Publier {name} pour {group}",
-        "description": "Les familles pourront voir les notes.",
+        "description": "Les familles pourront voir les notes et les compétences évaluées.",
         "confirm": "Publier {name} pour {group}"
       },
       "reopen": {

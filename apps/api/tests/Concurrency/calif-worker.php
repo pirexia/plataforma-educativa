@@ -12,6 +12,7 @@
  *   put-grades <groupEvaluationPublicId> <subjectPublicId> <value> <enrollmentPublicId…>
  *   put-component-grades <groupEvaluationPublicId> <subjectPublicId> <componentPublicId> <value> <enrollmentPublicId>
  *   close <groupEvaluationPublicId>   (con `confirm_missing`)
+ *   put-competencies <groupEvaluationPublicId> <enrollmentPublicId> <competencyPublicId> <scaleValuePublicId>
  *   annul-enrollment <enrollmentPublicId>
  *   remove-subjects <groupPublicId>
  */
@@ -21,6 +22,7 @@ use App\Modules\Acad\Application\AcademicPeriodService;
 use App\Modules\Acad\Application\GroupSubjectsService;
 use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Calif\Application\CompetencyCatalogService;
+use App\Modules\Calif\Application\CompetencyResultService;
 use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
@@ -69,6 +71,11 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
             'delete-academic-period' => app(AcademicPeriodService::class)->delete($args[0], $actor),
             'annul-enrollment' => app(EnrollmentService::class)->annul($actor, $args[0]),
             'remove-subjects' => app(GroupSubjectsService::class)->replace($args[0], [], $actor),
+            'put-competencies' => (static function () use ($args, $actor): void {
+                $decision = app(PermissionResolver::class)->decide($actor, 'evaluacion_competencias.actualizar');
+                $service = app(CompetencyResultService::class);
+                $service->write($service->writable($args[0], $actor, $decision), [['enrollment' => $args[1], 'competency' => $args[2], 'scale_value' => $args[3]]], $actor, $decision);
+            })(),
             'put-grades' => (static function () use ($args, $actor): void {
                 $decision = app(PermissionResolver::class)->decide($actor, 'calificacion.actualizar');
                 $service = app(GradeService::class);

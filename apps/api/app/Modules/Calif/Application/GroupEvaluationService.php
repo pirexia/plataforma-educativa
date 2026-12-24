@@ -182,6 +182,15 @@ final class GroupEvaluationService
         return GroupEvaluation::query()->whereKey($ids)->pluck('public_id', 'id')->all();
     }
 
+    /**
+     * @param  list<int>  $periodIds
+     * @return array<int, int> etapa por id de período de evaluación, en una sola consulta
+     */
+    public function educationLevelsOfPeriods(array $periodIds): array
+    {
+        return EvaluationPeriod::query()->whereKey($periodIds)->pluck('education_level_id', 'id')->map(fn ($id): int => (int) $id)->all();
+    }
+
     /** Etapa de la evaluación de grupo (la de su período de evaluación). */
     public function educationLevelOf(GroupEvaluation $evaluation): int
     {

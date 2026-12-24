@@ -49,6 +49,7 @@ export function evaluation(over: Record<string, unknown> = {}) {
     group: 'G1',
     group_name: 'Grupo A',
     can_approve: true,
+    competencies_available: false,
     status: 'abierta',
     closed_at: null,
     published_at: null,

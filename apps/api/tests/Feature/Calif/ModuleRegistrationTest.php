@@ -33,6 +33,8 @@ test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-
         'evaluacion.publicar' => ['todos'],
         'calificacion.leer' => ['todos', 'grupo', 'clase', 'unidad_familiar'],
         'calificacion.actualizar' => ['todos', 'clase'],
+        'evaluacion_competencias.leer' => ['todos', 'grupo', 'unidad_familiar'],
+        'evaluacion_competencias.actualizar' => ['todos', 'grupo'],
         'boletin.leer' => ['todos', 'grupo', 'unidad_familiar'],
         'boletin.crear' => ['todos', 'grupo'],
     ]);

@@ -3776,7 +3776,7 @@ components:
     CalifGroupEvaluation:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). Evaluación de un grupo en un período de evaluación.'
-      required: [public_id, academic_year, evaluation_period, evaluation_period_name, evaluation_period_kind, group, group_name, can_approve, status, closed_at, published_at, created_at, updated_at]
+      required: [public_id, academic_year, evaluation_period, evaluation_period_name, evaluation_period_kind, group, group_name, can_approve, competencies_available, status, closed_at, published_at, created_at, updated_at]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         academic_year: { $ref: '#/components/schemas/PublicId' }
@@ -3786,11 +3786,91 @@ components:
         group: { $ref: '#/components/schemas/PublicId' }
         group_name: { type: [string, 'null'] }
         can_approve: { type: boolean, description: 'El usuario tiene `evaluacion.aprobar` sobre esta evaluación (RN-CALIF-09). No mira el estado ni el curso.' }
+        competencies_available: { type: boolean, description: 'Hay rejilla de competencias para este usuario como personal (catálogo con escala en la etapa, o valoraciones ya puestas).' }
         status: { type: string, enum: [abierta, cerrada] }
         closed_at: { type: [string, 'null'], format: date-time }
         published_at: { type: [string, 'null'], format: date-time }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+
+    CalifCompetencyResultValue:
+      type: object
+      required: [competency, scale_value, label]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        competency: { $ref: '#/components/schemas/PublicId' }
+        scale_value: { type: [string, 'null'] }
+        label: { type: [string, 'null'] }
+
+    CalifCompetencyResultGrid:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [group_evaluation, academic_year, group, evaluation_status, writable, grading_scale, competencies, enrollments]
+          properties:
+            group_evaluation: { $ref: '#/components/schemas/PublicId' }
+            academic_year: { $ref: '#/components/schemas/PublicId' }
+            group: { $ref: '#/components/schemas/PublicId' }
+            evaluation_status: { type: string, enum: [abierta, cerrada] }
+            writable: { type: boolean, description: 'El usuario puede valorar este grupo (RN-CALIF-94). No mira estado ni curso.' }
+            grading_scale: { type: object, description: 'Escala cualitativa del catálogo, con sus valores (como en la rejilla de notas).' }
+            competencies:
+              type: array
+              items:
+                type: object
+                properties:
+                  public_id: { $ref: '#/components/schemas/PublicId' }
+                  code: { type: string }
+                  name: { type: string }
+                  name_locale: { type: [string, 'null'] }
+                  descriptors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        description: { type: string }
+                        description_locale: { type: [string, 'null'] }
+            enrollments:
+              type: array
+              items:
+                type: object
+                properties:
+                  enrollment: { $ref: '#/components/schemas/PublicId' }
+                  student_name: { type: string }
+                  enrollment_active: { type: boolean }
+                  results: { type: array, items: { $ref: '#/components/schemas/CalifCompetencyResultValue' } }
+
+    CalifCompetencyResultsPut:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [enrollment, competency, scale_value]
+            additionalProperties: false
+            properties:
+              enrollment: { $ref: '#/components/schemas/PublicId' }
+              competency: { $ref: '#/components/schemas/PublicId' }
+              scale_value: { type: [string, 'null'] }
+
+    CalifCompetencyResultsWritten:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          properties:
+            group_evaluation: { $ref: '#/components/schemas/PublicId' }
+            academic_year: { $ref: '#/components/schemas/PublicId' }
+            group: { $ref: '#/components/schemas/PublicId' }
+            evaluation_status: { type: string, enum: [abierta, cerrada] }
+            results: { type: array, items: { $ref: '#/components/schemas/CalifCompetencyResultValue' } }
 
     CalifClosure:
       type: object

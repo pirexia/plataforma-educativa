@@ -43,6 +43,13 @@ export function missingGrades(err: unknown): number | null {
   return typeof missing === 'number' ? missing : null
 }
 
+/** `RN-CALIF-96`: valoraciones de competencias que faltan al cerrar. */
+export function missingCompetencies(err: unknown): number | null {
+  const missing = conflictEntry(err)?.params?.missing_competencies
+
+  return typeof missing === 'number' ? missing : null
+}
+
 /** `errors.<campo>[].message` de un `422`, ya traducidos. */
 export function fieldErrors(err: unknown): Record<string, string[]> {
   const errors = body(err)?.errors

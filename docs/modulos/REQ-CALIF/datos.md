@@ -1,6 +1,6 @@
 # REQ-CALIF · Modelo de datos
 
-> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. Las tres tablas del catálogo de competencias (§1.12 a §1.14, `1.16-c1` T1) están creadas (2026-12-23) y sus *endpoints* implementados (`-c1` T2, `api.md §3.3`); `competency_results` es de `1.16-c2`. Detalle aprobado: `competencias-1.16-c.md`.
+> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. Las tres tablas del catálogo de competencias (§1.12 a §1.14, `1.16-c1` T1) están creadas (2026-12-23) y sus *endpoints* implementados (`-c1` T2, `api.md §3.3`); `competency_results` está creada (`1.16-c2`, 2026-12-24; `competencias-1.16-c.md §5`, auditoría `Full`, alias `competency_result`). Detalle aprobado: `competencias-1.16-c.md`.
 
 ## 1. Entidades
 
@@ -153,6 +153,10 @@ Un catálogo vivo por etapa (la etapa ya es de un curso académico).
 Como `competencies`, con `competency_id` (FK compuesta) en lugar del catálogo y `description_translations` (hasta 1.000 por idioma, en el servicio) en lugar del nombre.
 
 **Vetos en `acad`** (`RN-CALIF-75`): no se borra una etapa con un catálogo vivo, ni se borra o altera una escala asignada a un catálogo (clave `competency_catalogs` del `409`). Quien dé de alta un catálogo debe bloquear etapa y escala `FOR SHARE` antes de insertar (como `GradingScaleAssignmentService`), porque `acad` consulta los vetos con la fila `FOR UPDATE`.
+
+### 1.15 `competency_results` (`1.16-c2`)
+
+Valoración de una competencia de una matrícula en una evaluación de grupo: `group_evaluation_id`, `enrollment_id`, `competency_id`, `grading_scale_id`, `scale_value_id` y `academic_year_id`, todos obligatorios, con FK compuestas del mismo curso. Sin fila = sin evaluar. Una viva por (evaluación de grupo, matrícula, competencia). Auditoría `Full` (no hay texto libre). Índices: `competencias-1.16-c.md §5`.
 
 ## 2. Relaciones
 

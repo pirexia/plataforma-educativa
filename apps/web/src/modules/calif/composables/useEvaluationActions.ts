@@ -13,7 +13,7 @@ import {
   reopenGroupEvaluation,
 } from '../api'
 import type { GroupEvaluation } from '../types'
-import { actionErrorText, conflictCode, missingGrades } from './problem'
+import { actionErrorText, conflictCode, missingCompetencies, missingGrades } from './problem'
 
 export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) => void) {
   const t = useT()
@@ -61,6 +61,21 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
     }
   }
 
+  /** Un solo diálogo aunque falten notas y valoraciones (`interfaz-competencias-1.16.md §5`). */
+  function pendingText(err: unknown, code: string): string {
+    const competencies = missingCompetencies(err)
+
+    if (code === 'calif.conflict.missing_competencies') {
+      return t('calif.evaluations.missing.competencies', { count: competencies ?? 0 })
+    }
+
+    const count = missingGrades(err) ?? 0
+
+    return competencies === null
+      ? t('calif.evaluations.missing.description', { count })
+      : t('calif.evaluations.missing.both', { count, competencies })
+  }
+
   function start(): void {
     message.value = ''
     error.value = ''
@@ -80,7 +95,7 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
 
     busy.value = true
 
-    let missing: number | null = null
+    let pending: string | null = null
 
     try {
       onUpdated(await closeGroupEvaluation(evaluation.public_id))
@@ -88,8 +103,13 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
 
       return true
     } catch (err) {
-      if (conflictCode(err) === 'calif.conflict.missing_grades') {
-        missing = missingGrades(err) ?? 0
+      const code = conflictCode(err)
+
+      if (
+        code === 'calif.conflict.missing_grades' ||
+        code === 'calif.conflict.missing_competencies'
+      ) {
+        pending = pendingText(err, code)
       } else {
         await fail(err, evaluation)
       }
@@ -97,11 +117,11 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
       busy.value = false
     }
 
-    if (missing === null) return false
+    if (pending === null) return false
 
     const anyway = await confirmation.ask({
       title: t('calif.evaluations.missing.title', describe(evaluation)),
-      description: t('calif.evaluations.missing.description', { count: missing }),
+      description: pending,
       confirmLabel: t('calif.evaluations.missing.confirm', describe(evaluation)),
       destructive: true,
     })

@@ -51,6 +51,7 @@ export interface GroupEvaluation {
   group_name: string | null
   /** `evaluacion.aprobar` con `RN-CALIF-09`; no mira estado ni curso. */
   can_approve: boolean
+  competencies_available: boolean
   status: EvaluationStatus | (string & {})
   closed_at: string | null
   published_at: string | null

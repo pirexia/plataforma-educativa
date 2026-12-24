@@ -39,6 +39,7 @@ final class GroupEvaluationTransitionService
         private readonly ScopedQuery $scopedQuery,
         private readonly PermissionResolver $permissions,
         private readonly UserDirectory $users,
+        private readonly CompetencyResultService $competencies,
     ) {}
 
     /**
@@ -66,8 +67,15 @@ final class GroupEvaluationTransitionService
 
             $missing = $this->grades->pendingCount($evaluation);
 
-            if ($missing > 0 && ! $confirmMissing) {
-                throw CalifErrors::conflict('calif.conflict.missing_grades', ['missing' => $missing]);
+            // `RN-CALIF-96`: las competencias sin valorar piden la misma confirmación; solo recuentos.
+            $competencies = $this->competencies->pendingCount($evaluation);
+
+            if (! $confirmMissing && $missing > 0) {
+                throw CalifErrors::conflict('calif.conflict.missing_grades', ['missing' => $missing] + ($competencies > 0 ? ['missing_competencies' => $competencies] : []));
+            }
+
+            if (! $confirmMissing && $competencies > 0) {
+                throw CalifErrors::conflict('calif.conflict.missing_competencies', ['missing_competencies' => $competencies]);
             }
 
             $at = now();

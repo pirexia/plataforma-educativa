@@ -159,11 +159,13 @@
       "missing": {
         "title": "Close {name} for {group} with missing grades",
         "description": "{count} grades are missing. Close anyway?",
+        "competencies": "{count} competency ratings are missing. Close anyway?",
+        "both": "{count} grades and {competencies} competency ratings are missing. Close anyway?",
         "confirm": "Close {name} for {group} anyway"
       },
       "publish": {
         "title": "Publish {name} for {group}",
-        "description": "Families will be able to see the grades.",
+        "description": "Families will be able to see the grades and the rated competencies.",
         "confirm": "Publish {name} for {group}"
       },
       "reopen": {

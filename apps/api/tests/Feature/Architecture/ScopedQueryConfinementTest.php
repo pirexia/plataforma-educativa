@@ -24,6 +24,7 @@ use App\Modules\Calif\Application\GroupEvaluationTransitionService;
 use App\Modules\Calif\Application\ReportCardGenerator;
 use App\Modules\Calif\Application\ReportCardRunService;
 use App\Modules\Calif\Application\ReportCardService;
+use App\Modules\Calif\Domain\Models\CompetencyResult;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
@@ -227,6 +228,16 @@ function scopedResourceMap(): array
                 'Modules/Calif/Application/AcademicRecordService.php',
             ],
         ],
+        // 1.16-c2 (`OPEN-CALIF-45`, `competencias-1.16-c.md §8`): valoraciones por competencia.
+        'evaluacion_competencias' => [
+            'models' => [CompetencyResult::class],
+            'files' => [
+                'Modules/Calif/Application/CompetencyResultService.php',
+                // Recuentos del centro entero, sin actor: veto de matrícula y «¿hay valoraciones?» del catálogo.
+                'Modules/Calif/Application/CompetencyResultUsage.php',
+                'Modules/Calif/Infrastructure/CompetencyResultEnrollmentVeto.php',
+            ],
+        ],
         // 1.17-a (REQ-CALIF/permisos.md §3.1, `OPEN-CALIF-05`): boletines y emisiones. La emisión, la lectura y la
         // generación (trabajo en cola, a través de `ReportCardGenerator`).
         'boletin' => [
@@ -308,7 +319,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion', 'boletin']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {

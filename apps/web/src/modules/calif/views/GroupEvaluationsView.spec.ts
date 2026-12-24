@@ -170,6 +170,33 @@ describe('CA-CALIF-086 (REQ-CALIF-001): cierre con ausencias en dos confirmacion
   })
 })
 
+describe('CA-CALIF-125 (REQ-CALIF-001): competencias sin valorar al cerrar', () => {
+  it.each([
+    ['missing_competencies', { missing_competencies: 3 }, 'Faltan 3 valoraciones de competencias'],
+    [
+      'missing_grades',
+      { missing: 2, missing_competencies: 3 },
+      'Faltan 2 calificaciones y 3 valoraciones de competencias',
+    ],
+  ])('%s abre la segunda confirmación con los recuentos', async (code, params, text) => {
+    vi.mocked(api.closeGroupEvaluation)
+      .mockRejectedValueOnce(
+        new ApiError('409', 409, {
+          errors: { conflict: [{ code: `calif.conflict.${code}`, message: text, params }] },
+        }),
+      )
+      .mockResolvedValueOnce(evaluation({ status: 'cerrada' }) as never)
+    await open()
+
+    await click(buttons('Cerrar Final ficticia de Grupo A')[0])
+    await click(confirmButton())
+    expect(document.body.textContent).toContain(text)
+
+    await click(confirmButton())
+    expect(vi.mocked(api.closeGroupEvaluation).mock.calls[1]).toEqual(['E1', true])
+  })
+})
+
 describe('CA-CALIF-087 (REQ-CALIF-001): reapertura con motivo', () => {
   beforeEach(() => {
     vi.mocked(api.listGroupEvaluations).mockResolvedValue(
