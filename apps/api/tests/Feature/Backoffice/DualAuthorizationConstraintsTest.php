@@ -224,4 +224,8 @@ test('bo:expire-dual-authorizations solo caduca lo pendiente y vencido, no lo ya
     expect($statuses[$expiredPending])->toBe('caducada');
     expect($statuses[$alreadyApproved])->toBe('aprobada');
     expect($statuses[$stillValid])->toBe('pendiente');
+
+    // Issue #191: la caducidad automática no la hace un operador en consola.
+    $log = DB::connection('pgsql_platform')->table('admin_action_logs')->where('subject_public_id', $expiredPending)->sole();
+    expect($log->actor_type)->toBe('system')->and($log->actor_platform_admin_id)->toBeNull();
 });
