@@ -18,7 +18,8 @@ use Tests\Support\Seed\SeedGuardViolation;
 use Tests\Support\Seed\SeedRunStore;
 
 /**
- * REQ-SEED `funcional.md §10`: medición con volumen sobre un centro ya generado. Solo lee (más `ANALYZE` de las tablas).
+ * REQ-SEED `funcional.md §10`: medición con volumen sobre un centro ya generado. No modifica datos de negocio (`ANALYZE` de
+ * las tablas y, en la parte HTTP, la sesión y el registro de acceso del administrador).
  * Dos clases de cifra: las consultas de `STATE_SQL`, llamando al servicio dentro del contexto del centro (rol de tenant,
  * RLS activa) con su plan, y los *endpoints* por HTTP contra la API en marcha. No optimiza nada ni cambia datos.
  *
@@ -107,7 +108,7 @@ final class DemoMeasureCommand extends Command
             'page 1 (-state)' => $page('-state', 1),
             'page 1 state=pendiente' => $page(ImageConsentService::DEFAULT_SORT, 1, ['state' => ['pendiente']] + self::NO_FILTERS),
             "page {$lastPage} (last)" => $page(ImageConsentService::DEFAULT_SORT, $lastPage),
-            'exportRows (all)' => fn () => iterator_count($service->exportRows($decision, $admin, self::NO_FILTERS)),
+            'exportRows, all' => fn () => iterator_count($service->exportRows($decision, $admin, self::NO_FILTERS)),
             'authorizedAmong (all)' => fn () => $service->authorizedAmong('web', $students),
             'statesOf (all)' => fn () => $service->statesOf($students, false),
         ];
@@ -155,6 +156,13 @@ final class DemoMeasureCommand extends Command
             return self::SUCCESS;
         }
 
+        // La contraseña solo sale hacia la propia máquina, y sin seguir redirecciones.
+        if (! in_array(parse_url((string) $this->option('api'), PHP_URL_HOST), ['127.0.0.1', 'localhost'], true)) {
+            $this->error(__('seed.error.measure_host'));
+
+            return self::INVALID;
+        }
+
         $base = rtrim((string) $this->option('api'), '/').'/api/v1';
         $headers = ['Host' => $slug.'.'.config('tenancy.base_domain'), 'Accept' => 'application/json'];
         $jar = [];
@@ -162,7 +170,7 @@ final class DemoMeasureCommand extends Command
             $request = Http::withHeaders($headers + [
                 'Cookie' => implode('; ', array_map(fn (string $name): string => "{$name}={$jar[$name]}", array_keys($jar))),
                 'X-XSRF-TOKEN' => urldecode($jar['XSRF-TOKEN'] ?? ''),
-            ])->timeout(120);
+            ])->withoutRedirecting()->timeout(120);
             $response = $method === 'GET' ? $request->get($base.$path) : $request->post($base.$path, $data);
 
             foreach ($response->headers()['Set-Cookie'] ?? [] as $cookie) {

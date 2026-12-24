@@ -17,6 +17,7 @@ use Tests\Support\Seed\Blocks\InfBlock;
 use Tests\Support\Seed\Blocks\PersonalBlock;
 use Tests\Support\Seed\Blocks\PuertaBlock;
 use Tests\Support\Seed\Console\DemoMeasureCommand;
+use Tests\Support\Seed\Console\DemoPurgeCommand;
 use Tests\Support\Seed\Console\DemoSeedCommand;
 use Tests\Support\Seed\Console\DemoStatusCommand;
 
@@ -49,7 +50,7 @@ final class SeedServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if (self::shouldRegister($this->app)) {
-            $this->commands([DemoSeedCommand::class, DemoStatusCommand::class, DemoMeasureCommand::class]);
+            $this->commands([DemoSeedCommand::class, DemoStatusCommand::class, DemoMeasureCommand::class, DemoPurgeCommand::class]);
         }
     }
 }

@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Generates demonstration schools with synthetic data.',
         'status' => 'Shows the progress of a generator run.',
+        'purge' => 'Removes a generated school (use with infra/tools/demo-purge.sh).',
         'measure' => 'Measures queries and listings on a generated school.',
     ],
     'option' => [
@@ -24,6 +25,11 @@ return [
         'sync' => 'Runs the batches inline, without a queue worker.',
     ],
     'error' => [
+        'purge_confirm' => 'The confirmation must repeat the slug “:tenant” exactly.',
+        'purge_not_generated' => '“:tenant” is not a school created by the generator: nothing is deleted.',
+        'purge_run_active' => 'A generator run is in progress: nothing is purged.',
+        'purge_rows_left' => 'Rows of “:tenant” remain: the school row is not deleted.',
+        'measure_host' => '--api only accepts 127.0.0.1 or localhost.',
         'nothing_to_measure' => 'There is no completed generated school to measure.',
         'measure_login' => 'The administrator sign-in failed (HTTP :status).',
         'password_missing' => 'The environment variable :variable is missing: outside local and testing it is mandatory.',
@@ -48,6 +54,7 @@ return [
         'no_runs' => 'There are no runs yet.',
     ],
     'output' => [
+        'purged' => 'School “:tenant” purged.',
         'measuring' => 'Measuring :tenant (:students students, :runs runs).',
         'measure_no_password' => 'DEMO_SEED_PASSWORD not set: HTTP measurements are skipped.',
         'run' => 'Run: :run',

@@ -32,6 +32,8 @@ BEGIN
     JOIN pg_namespace n ON n.oid = c.relnamespace
     JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'tenant_id' AND NOT a.attisdropped
     WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+      -- RN-SEED-47: el rastro del generador sobrevive a la purga.
+      AND left(c.relname, 5) <> 'seed_'
   LOOP
     EXECUTE format('DELETE FROM public.%I WHERE tenant_id = %s', r.relname, ${tenant_id});
   END LOOP;

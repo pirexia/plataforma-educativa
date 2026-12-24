@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- cuerpos JSON de la API real, sin tipar a propósito: el test comprueba el contrato, no lo importa. */
+import { execFileSync } from 'node:child_process'
 import { test, expect } from '@playwright/test'
 import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
 
@@ -8,7 +9,8 @@ import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
  * salta la guarda), acceso con cuentas generadas en dos centros (`CA-SEED-010`, `-018`), `CA-SEED-013` (módulo no contratado) y
  * `CA-SEED-031` (petición cruzada de usuarios entre centros). Con 1.15b-b: `CA-SEED-015` (el docente solo ve sus grupos), `-016`
  * (tutor revocado), `-017` (estados de consentimiento) y `-049` (ratio 0-3). Con 1.15b-c: `-050` (resumen de asistencia por
- * ámbito de docente), `-052` (rejilla de notas; grupo ajeno, 404) y las salidas de la puerta (`student-movements`).
+ * ámbito de docente), `-052` (rejilla de notas; grupo ajeno, 404) y las salidas de la puerta (`student-movements`). Con 1.15b-d: `-045`
+ * y `-046` (`demo:purge`; va el último porque borra un centro).
  *
  * Solo con `E2E_REAL_API=1`: `npm run test:e2e:real:demo` (apps/web/scripts/e2e-real-demo.sh), que genera los centros.
  */
@@ -401,5 +403,30 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
 
     const teacher = await login(CONCERTADO, 'docente1')
     expect((await teacher.send('GET', 'student-movements')).status()).toBe(403)
+  })
+
+  test('CA-SEED-045, -046: purgar un centro exige confirmarlo y no toca a los demás', async ({ request }) => {
+    test.setTimeout(180_000)
+    const PRIVADO = 'demo-privado'
+    const purge = (...args: string[]): string =>
+      execFileSync('bash', ['../../infra/tools/demo-purge.sh', ...args], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      })
+    const before = (await users(adminA)).total
+
+    expect(() => purge(PRIVADO, '--confirm', PUBLICO)).toThrow()
+    const privado = await login(PRIVADO, 'admin')
+    expect((await users(privado)).total).toBeGreaterThan(0)
+
+    expect(purge(PRIVADO, '--confirm', PRIVADO)).toContain(PRIVADO)
+
+    // Sin cookies: con la sesión anterior la API responde 500 en un host que ya no existe (incidencia aparte).
+    const gone = await request.get('http://127.0.0.1:8000/api/v1/tenant/branding', {
+      headers: { Host: `${PRIVADO}.plataforma.test:8000`, Accept: 'application/json' },
+    })
+    expect(gone.status(), await gone.text()).toBe(404)
+    expect((await users(adminA)).total).toBe(before)
+    expect((await users(adminB)).total).toBeGreaterThan(0)
   })
 })

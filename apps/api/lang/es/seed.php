@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Genera centros de demostración con datos sintéticos.',
         'status' => 'Muestra el progreso de una ejecución del generador.',
+        'purge' => 'Retira un centro generado (usar con infra/tools/demo-purge.sh).',
         'measure' => 'Mide las consultas y los listados sobre un centro generado.',
     ],
     'option' => [
@@ -24,6 +25,11 @@ return [
         'sync' => 'Ejecuta los lotes en línea, sin trabajador de cola.',
     ],
     'error' => [
+        'purge_confirm' => 'La confirmación debe repetir exactamente el slug «:tenant».',
+        'purge_not_generated' => '«:tenant» no es un centro creado por el generador: no se borra nada.',
+        'purge_run_active' => 'Hay una ejecución del generador en curso: no se purga.',
+        'purge_rows_left' => 'Quedan filas de «:tenant»: la fila del centro no se borra.',
+        'measure_host' => '--api solo admite 127.0.0.1 o localhost.',
         'nothing_to_measure' => 'No hay ningún centro generado completado que medir.',
         'measure_login' => 'El acceso del administrador ha fallado (HTTP :status).',
         'password_missing' => 'Falta la variable de entorno :variable: fuera de local y testing es obligatoria.',
@@ -48,6 +54,7 @@ return [
         'no_runs' => 'Todavía no hay ninguna ejecución.',
     ],
     'output' => [
+        'purged' => 'Centro «:tenant» purgado.',
         'measuring' => 'Midiendo :tenant (:students alumnos, :runs repeticiones).',
         'measure_no_password' => 'Sin DEMO_SEED_PASSWORD: se omiten las mediciones HTTP.',
         'run' => 'Ejecución: :run',

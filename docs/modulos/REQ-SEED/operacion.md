@@ -105,7 +105,7 @@ Para repetirlo: `demo:seed --seed=12 --volume=full --sync` y después `demo:meas
 | «Hay centros no sintéticos» en desarrollo | Un centro creado antes de `1.15b` (E2E antiguo, `demo` de escaparate) o a mano desde el backoffice | Retirarlo con su propio `teardown` o recrear la base. No hay forma de marcarlo después (`RN-SEED-09`), a propósito |
 | La ejecución no avanza de `pendiente` | No hay `worker` en marcha (perfil reducido de `ADR-030`) | Levantar el perfil `worker` o usar `--sync` |
 | Un lote queda `fallido` tras 3 intentos (`timeout` de 60 s) | Error en el bloque o lote demasiado lento | Ver `demo:status` (`last_error`), corregir y lanzar `demo:seed --resume=<ejecución>` |
-| «Slug ocupado» | Ejecución anterior sin purgar | Recrear la base (`demo:purge` no existe todavía: llega en `1.15b-d`) |
+| «Slug ocupado» | Ejecución anterior sin purgar | `bash infra/tools/demo-purge.sh <slug> --confirm <slug>` (`api.md §4`) |
 | Huella distinta con la misma semilla | Distinta versión del generador, distinto curso de referencia, o un bloque usa azar fuera de la semilla | Comparar `seed_runs`; si los parámetros coinciden, es un defecto (issue, Media: rompe `REQ-SEED-006`) |
 | Una persona generada no se puede editar (`422` en el documento) | Es del grupo con `dni`/`nie` de dígito inválido (`OPEN-SEED-03`) | Es el comportamiento esperado; corregir el documento en la edición |
 | El navegador no abre un centro `demo-…` | Origen no permitido o SPA apuntando a otro subdominio | `§1` |

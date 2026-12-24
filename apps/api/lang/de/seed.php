@@ -10,6 +10,7 @@ return [
     'command' => [
         'seed' => 'Erzeugt Demonstrationsschulen mit synthetischen Daten.',
         'status' => 'Zeigt den Fortschritt eines Generatorlaufs.',
+        'purge' => 'Entfernt eine generierte Schule (mit infra/tools/demo-purge.sh verwenden).',
         'measure' => 'Misst Abfragen und Listen an einer generierten Schule.',
     ],
     'option' => [
@@ -24,6 +25,11 @@ return [
         'sync' => 'Führt die Stapel direkt aus, ohne Warteschlangenprozess.',
     ],
     'error' => [
+        'purge_confirm' => 'Die Bestätigung muss den Slug „:tenant“ genau wiederholen.',
+        'purge_not_generated' => '„:tenant“ wurde nicht vom Generator erstellt: Es wird nichts gelöscht.',
+        'purge_run_active' => 'Ein Generatorlauf ist aktiv: Es wird nichts entfernt.',
+        'purge_rows_left' => 'Es verbleiben Zeilen von „:tenant“: Die Schule wird nicht gelöscht.',
+        'measure_host' => '--api akzeptiert nur 127.0.0.1 oder localhost.',
         'nothing_to_measure' => 'Es gibt keine fertig generierte Schule zum Messen.',
         'measure_login' => 'Die Anmeldung der Verwaltung ist fehlgeschlagen (HTTP :status).',
         'password_missing' => 'Die Umgebungsvariable :variable fehlt: Außerhalb von local und testing ist sie erforderlich.',
@@ -48,6 +54,7 @@ return [
         'no_runs' => 'Es gibt noch keine Läufe.',
     ],
     'output' => [
+        'purged' => 'Schule „:tenant“ entfernt.',
         'measuring' => 'Messung von :tenant (:students Schüler, :runs Wiederholungen).',
         'measure_no_password' => 'DEMO_SEED_PASSWORD fehlt: Die HTTP-Messungen entfallen.',
         'run' => 'Lauf: :run',
