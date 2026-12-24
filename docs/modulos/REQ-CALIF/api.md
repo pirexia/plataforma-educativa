@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) no. `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -75,7 +75,7 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 - **Rejilla**: sin ninguna asignatura alcanzable, `404`; un `subject` no alcanzable devuelve listas vacías. Las filas son las matrículas activas hoy (fecha del centro) más las que tienen notas visibles (`RN-CALIF-37`).
 - **`GET /group-evaluations`**: `sort` `created_at` (por defecto) o `-created_at`; `published` es `true` o `false`.
 
-## 3. Endpoints de `1.16-b`
+## 3. Endpoints de `1.16-b` y `1.16-c1`
 
 | Verbo y ruta | Permiso | Notas |
 |--------------|---------|-------|
@@ -113,6 +113,24 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 - La fila `read` usa la referencia del alumno como persona (`person`, id y `public_id` de la persona; precedente: la lista de recogida), con `purpose`, `purposes` si es mixta y `entries`.
 - Sin límite de tasa: es una lectura. `view_too_large` va en `academic_year`.
 
+### 3.3 Catálogo de competencias (`1.16-c1`)
+
+Contrato aprobado: `competencias-1.16-c.md §6.1, §6.2 y §7`; esquema completo en OpenAPI. Permisos `configuracion_evaluacion.*`, con ámbito `todos`.
+
+| Verbo y ruta | Permiso | Notas |
+|---|---|---|
+| `GET /competency-templates` | `.leer` | Filtro `stage`. Hoy no hay ninguna plantilla publicada: los textos del BOE son de `-c1` T3 |
+| `GET`, `POST /competency-catalogs` | `.leer`, `.crear` | Uno vivo por etapa (`422 catalog_exists`) |
+| `GET`, `PATCH`, `DELETE /competency-catalogs/{publicId}` | `.leer`, `.actualizar`, `.eliminar` | `PATCH`: solo `grading_scale` (cualitativa y del mismo curso) |
+| `POST /competency-catalogs/{publicId}/template-import` | `.crear` | Solo añade. `200` con `added`, `unchanged`, `skipped_deleted`, `code_conflicts`, `changed_in_template`; `409 template_not_available`, `template_locale_missing` |
+| `POST /competency-catalogs/{publicId}/competencies` | `.crear` | `201` |
+| `PATCH`, `DELETE /competencies/{publicId}` | `.actualizar`, `.eliminar` | `code`, `name_translations`, `position` |
+| `PUT /competencies/{publicId}/descriptors` | `.actualizar` | Conjunto completo, en el cuerpo JSON |
+
+`GET /competency-catalogs`: paginado por página, filtros `academic_year` y `education_level`, orden `created_at`. `GET /competency-templates`: sin paginar.
+
+Errores propios: alta, `422 catalog_exists`, `scale_not_qualitative`, `parent_not_found`; competencias y descriptores, `422 code_taken`, `too_many_items` (30 y 30), `required`, `unknown_field` (descriptores); importación, además, `422 too_many_items`. Escrituras: límite de tasa de `§2.1`.
+
 ## 4. Endpoints de `1.17-a`
 
 | Verbo y ruta | Permiso | Notas |
@@ -149,12 +167,12 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` o `1.16-b` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a`, `1.16-b` o `1.16-c1` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
 
 | Estado | Códigos |
 |--------|---------|
-| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`) |
-| `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid` |
+| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`); `template_not_available`, `template_locale_missing` (`1.16-c1`) |
+| `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid`; `catalog_exists`, `scale_not_qualitative`, `code_taken`, `required` (`1.16-c1`) |
 
 Ningún `params` lleva nombres, documentos ni valores de calificaciones (`ADR-035 §5`).
 

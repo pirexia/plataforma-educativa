@@ -4195,6 +4195,146 @@ namespace App\Support\Tenancy{
 
 namespace App\Modules\Calif\Domain\Models{
 /**
+ * REQ-CALIF/competencias-1.16-c.md §5 (1.16-c1, `REQ-CALIF-001`, `RN-CALIF-70`). Catálogo de competencias de una etapa. ADR-035: `Full`. Escrituras
+ * por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $education_level_id
+ * @property int|null $grading_scale_id
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Calif\Domain\Models\Competency> $competencies
+ * @property-read int|null $competencies_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereEducationLevelId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereGradingScaleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyCatalog withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperCompetencyCatalog {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * REQ-CALIF/competencias-1.16-c.md §5 (1.16-c1, `REQ-CALIF-001`, `RN-CALIF-72`). Competencia de un catálogo. `template_key` y `template_version`
+ * marcan su origen en la plantilla y son inmutables. ADR-035: `Full`. Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $competency_catalog_id
+ * @property string $code
+ * @property array<array-key, mixed> $name_translations
+ * @property int $position
+ * @property string|null $template_key
+ * @property int|null $template_version
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Modules\Calif\Domain\Models\CompetencyCatalog|null $catalog
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Calif\Domain\Models\CompetencyDescriptor> $descriptors
+ * @property-read int|null $descriptors_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereCompetencyCatalogId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereNameTranslations($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency wherePosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereTemplateKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereTemplateVersion($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Competency withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperCompetency {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * REQ-CALIF/competencias-1.16-c.md §5 (1.16-c1, `REQ-CALIF-001`, `OPEN-CALIF-37`). Descriptor de una competencia; guía, no se evalúa.
+ *
+ * ADR-035: `Full` (un texto de más de 256 caracteres queda en el rastro como `oversized`). Escrituras por instancia (AR-15).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $competency_id
+ * @property string $code
+ * @property array<array-key, mixed> $description_translations
+ * @property int $position
+ * @property string|null $template_key
+ * @property int|null $template_version
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Modules\Calif\Domain\Models\Competency|null $competency
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereCompetencyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereDescriptionTranslations($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor wherePosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereTemplateKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereTemplateVersion($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompetencyDescriptor withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperCompetencyDescriptor {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
  * REQ-CALIF/datos.md §1.6, §4 (1.16-b, `REQ-CALIF-001`, `RN-CALIF-42`). Nota de un menor en un elemento. ADR-035: `Full`.
  *
  * Hereda el alcance de su elemento. El valor es una cadena decimal, nunca `float`. Escrituras por instancia (AR-15).

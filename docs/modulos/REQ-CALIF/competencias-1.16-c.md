@@ -1,8 +1,8 @@
 # REQ-CALIF · Detalle de `1.16-c` (competencias LOMLOE)
 
-> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). Sin implementar.
+> **APROBADO** · 2026-12-23 (el usuario): «A en todo», es decir, la opción A en `OPEN-CALIF-36` a `-40` y `-42` a `-45` (`-41` ya resuelta). `1.16-c1` T1 y T2 implementados (2026-12-24); pendientes `-c1` T3 (textos del BOE) y `-c2`.
 > Es el «detalle propio» que `OPEN-CALIF-12` exigía (`funcional.md §12.3`). Cubre `REQ-CALIF-001` («evaluación por competencias (LOMLOE) con descriptores») y el soporte de `REQ-ACAD-001` punto 6. De `REQ-CALIF-004` («competencias clave») solo aporta el dato, no el informe. No reabre nada decidido.
-> El texto aplica la opción decidida de cada pregunta y la cita. **[DERIVADA]** marca lo que no fija ningún requisito ni ADR. Es lectura estática: no se ha ejecutado nada.
+> El texto aplica la opción decidida de cada pregunta y la cita. **[DERIVADA]** marca lo que no fija ningún requisito ni ADR. La especificación se redactó por lectura estática.
 
 **Clasificación del paso: crítico** (`ADR-069 §4.2`): crea tablas con RLS, declara permisos y resolutores de ámbito y lee y escribe datos de menores. Revisión: Codex, `security-reviewer`, `db-reviewer`, `doc-precheck` y `doc-reviewer`.
 
