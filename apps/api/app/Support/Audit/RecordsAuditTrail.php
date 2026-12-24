@@ -60,7 +60,8 @@ trait RecordsAuditTrail
                 return;
             }
 
-            $businessKeys = array_diff(array_keys($dirty), ['updated_at', 'updated_by']);
+            // array_values(): array_diff() conserva los índices, y `===` fallaba si updated_at iba antes que deleted_at.
+            $businessKeys = array_values(array_diff(array_keys($dirty), ['updated_at', 'updated_by']));
 
             if ($businessKeys === [] || $businessKeys === ['deleted_at']) {
                 return;
