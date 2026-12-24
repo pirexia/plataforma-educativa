@@ -765,3 +765,80 @@ La lista completa está en GitHub (`gh issue list`). Los que conviene tener pres
 9. Los tests que leen `infra/quadlet` se saltan en el contenedor de desarrollo: esperar al CI. `Fixes #A y #B` solo cierra el primero. No fiarse del nombre de un módulo (`REQ-INF` es Educación Infantil).
 
 10. El limitador de acceso (10/min por centro e IP, 5/min por correo) puede agotarse en el E2E `:prl`: los *helpers* de inicio de sesión por navegador deben esperar el `Retry-After`. Si la base `plataforma_test_3` queda con residuo (función duplicada), se recrea con `infra/containers/postgres/bases-test-paralelo.sh 6 --recrear`.
+
+---
+
+## Archivado el 2026-12-24 (consolidación de `docs/pendiente/memoria/`)
+
+**Issues 911, 933, 940, 1029 y 1042 (2026-12-24, rama `claude/project-thread-5x4xm3`)**: #1042 y los 30 E2E del backoffice van en el PR #1038 (desbloquea `develop`); el resto en un PR posterior. #959 sin tocar: el panel es un mod y no se puede cargar ni probar en la nube (hace falta sesión local). #996 ya estaba cerrado. Probado en la nube: ficheros afectados de Pest, suite completa en paralelo (solo fallaron los tests de `Concurrency`, que no admiten ese modo), E2E real del backoffice (`bo-tenants-inventory`, `bo-audit-log`) en verde y en rojo sin el arreglo. El eje `tenant_public_id` de #1029 va en `bo-flags` (verde, y rojo sin el arreglo). #911, #940 y #1042 sin E2E: los dos primeros solo se alcanzan escribiendo en la base o con datos imposibles; para #1042 no hay flujo que restaure comprobado.
+
+**Issues #453, #558 y #606 (hilo de issues, 2026-12-24).** Corregidos en `claude/project-thread-28fin3`. Suite completa: 3218 pasan y 1 falló por afirmar el contrato anterior de idempotencia (actualizado; ficheros afectados en verde). E2E real de #558 (`alum-students-real`, 3/3; falla con el middleware anterior). #453 y #606 sin E2E (sin superficie HTTP): Pest, demostrado que falla con la función rota, y #1052. Pendiente: probar `scheduler.service` en un servidor y el barrido contra S3 real. #879 espera decisión de Andres (tarjeta en el hilo).
+
+**#879 (hilo de issues, 2026-12-24).** El usuario cambió a «excluir» (`ADR-099`); sustituye la opción A del 15-12. Implementado en `claude/project-thread-28fin3` con Pest y E2E en `prl-door-api`. No se cogen más issues (orden del usuario por cuota).
+
+**1.16-e · Interfaz de competencias (2026-12-24, rama `claude/project-thread-y1k53n`).** `1.16-e1` (catálogo, `interfaz-competencias-1.16.md §3-§4`) implementada, con Vitest y E2E K1-K6 (`alum-competencias-pantalla-real.spec.ts`), cada rotura demostrada. Sin cambios de API. Probado en la nube con la suite filtrada a ese spec (6/6); no se ha corrido `test:e2e:real:alum` entera.
+
+Revisiones hechas sin Codex (sin Críticos, Altos ni Medios; abiertos #1071 y #1072, Bajos).
+
+Pendiente: `1.16-e2` (rejilla) necesita la API de `1.16-c2`, que **no se hace ahora por cuota**. El botón de rellenar la clase está aprobado (`OPEN-CALIF-60` = B).
+
+Aviso: el `noHorizontalScroll` de E10 (`alum-calificaciones-pantalla-real.spec.ts`) compara `scrollWidth` con `window.innerWidth`, que en móvil emulado crece con el contenido y no falla nunca (comprobado con el mismo patrón en K6). Sin corregir: fuera de este paso.
+
+**`1.16-c2` (REQ-CALIF, valoración por competencias, API) (2026-12-24, rama `claude/project-thread-kbs3q2`).** Implementada en el hilo, sin subagentes de código. Verificado: suite completa local 3299 pasan y 13 fallaban por listas, recuentos y un número de consultas; corregidos y reejecutados sus ficheros (`tests/Feature/Calif` + `ProvisionTenantDefaultsTest` 173/173); Larastan 0; Vitest `calif` 63/63. E2E HTTP `alum-timetable-competencias-http-real.spec.ts` 2/2 con guion filtrado (sin Garage ni PDF); falla al usar `groupIdsFor` en vez de la tutoría, al quitar la publicación para familias y al quitar la comprobación de `abierta`. El E2E `:alum` completo lo pasa el CI. Codex no está disponible en la nube.
+
+Revisiones `security-reviewer` y `db-reviewer` (Sonnet) sin hallazgos Críticos, Altos ni Medios; `doc-reviewer`: Medios corregidos. Queda: PR y mezcla; después `1.16-e2` (rejilla), que parte de `1.16-e1` (PR #1073).
+
+**1.15b-d (REQ-SEED), 2026-12-24.** Rama `claude/project-thread-jh2ncy`. Hecho: `demo:purge` y `infra/tools/demo-purge.sh`, `demo:measure` (`operacion.md §5.1`), siembra de `1.16-b` y `1.18-a2` (generador v2).
+
+- Decisión del usuario (2026-12-24): purga sin esperar a `S-2`.
+- **Queda**: `OPEN-SEED-16` (destino de `seed/`). Con sesión abierta, un host de centro inexistente responde 500 en vez de 404 (#1075, comportamiento previo).
+- **E2E real `demo`**: 15/15; la purga sin filtro por centro hace fallar `-046`, y sin cierre ni autorización fallan sus dos casos.
+
+**1.15b-c (REQ-SEED, datos operativos), 2026-12-24.** Rama `claude/project-thread-wl85y1`. Bloques `asistencia`, `calif` y `puerta`; sin migraciones ni cambios en `app/`. Revisión de seguridad (Sonnet, sin Codex) sin Críticos, Altos ni Medios; un Bajo en #1068 (memo sin centro en `AttendanceScopeService` y `CalifScopeService`).
+
+- Criterio de la sesión, sin aprobación del usuario (reversible): en `puerta` recoge un tutor, no el tercero autorizado (sin fotografía no figura en la lista y `OPEN-SEED-12` no genera fotos); 15 días de pase de lista por grupo y umbral 3; `calif` abre solo la primera evaluación y no está sujeto a `RN-SEED-46`.
+- **Queda**: `1.15b-d` (purga, tras `S-2`, y medición). La siembra de `1.16-b` (cierre y publicación) y `1.18-a2` queda para una entrega posterior. La purga del E2E borra `seed_run_blocks` (`RN-SEED-47` pide excluirlo): va en `-d`.
+- **Verificado** (`8f41be7`): suite completa 3296 pasan y 32 omitidos, `Concurrency` 99 pasan y 1 omitido. Después se integró el aviso de faltas (#1043), que hacía que la demo enviara correos: corregido en `BatchRunner` (se descartan los trabajos que encolan los módulos), con `SeedAsistenciaTest` y `SeedExtendTest` en verde y `SeedExtendTest` fallando sin el arreglo; E2E real `demo` 12/12 sobre ese código.
+- **Detección del E2E**: sin marcas, notas ni salidas fallan `-050`, `-052` y el de puerta; con toda la docencia en un docente, `-015`, `-050` y `-052`.
+- **No probado**: `full` de los tres centros a la vez, generación por cola, staging. `SeedExtendTest` tarda 108 s solo y 631 s dentro de la tanda `Seed` (causa sin comprobar).
+
+**1.15b-b (REQ-SEED, centro completo), 2026-12-24.** Rama `claude/project-thread-lp5pvd`. Bloques `estructura`, `inf`, `alumnado` y `familias` implementados; revisión de seguridad sin hallazgos (sin Codex, Sonnet); sin migraciones.
+
+- Criterio de la sesión, sin aprobación del usuario (reversible): `demo-concertado` imparte también 3-6 concertado; máximos por grupo 25 (infantil y primaria), 30 (ESO), 35 (bachillerato) y 8/12/16 en 0-3; repetidores y custodia compartida no tienen representación en el esquema y se eligen de forma determinista.
+- **Queda**: `1.15b-c` (asistencia, calif, puerta, volumen `full`) y `-d` (purga, tras `S-2`).
+- **Verificado** (`1ca405b`): suite completa 3200 pasan y 27 omitidos, `Concurrency` 98 pasan y 1 omitido; E2E real `test:e2e:real:demo` 9/9 (repetido el 2026-12-24 tras integrar `develop`).
+- **Detección del E2E**: sin vínculo revocado y sin regla de ratio fallan `-016` y `-049` (en la comprobación previa); con el ámbito `grupo` abierto a todos los grupos falla `-015`; sin el estado `pendiente` falla `-017`. No probado: staging, volumen `full` por el E2E, duración del job `resto` en CI.
+
+**Aviso a la familia por faltas injustificadas (`OPEN-COM-34`, `RN-ACAD-197`), 2026-12-23**, rama `claude/project-thread-ba2ksl`. Implementado: evento tras confirmar el pase y *listener* en cola `notify` en `asistencia`; `PersonDirectory::givenNamesByIds` en `core`. Sin migraciones. Verificado `tests/Feature/Asistencia` (129) y el E2E `alum-timetable-aviso-faltas-http-real`, que falla sin el *listener*. No probado: SMTP real. Decidido por la sesión y revisable: solo tutores **legales**; el tutor de grupo no se avisa; sin enlace hasta `1.22`; corregir el pase no retira el aviso.
+
+**1.17-a (boletines, `REQ-CALIF`) · T1 «datos y permisos» hecho (2026-12-24).** Rama `claude/project-thread-7xx8my`.
+
+- Hecho: migraciones `report_card_settings`, `report_card_runs` y `report_cards`; modelos; permisos `boletin.leer`/`.crear` con sus resolutores y siembra; `GET`/`PATCH /report-card-settings`; `PersonDirectory::localesByPersonIds()`; `CentreIdentityReader` (Core) y `GroupTutorDirectory` (acad) por `OPEN-CALIF-32`. Nombre del centro: `legal_name` y, si falta, el del tenant.
+- Verificado: 1376 pasan y 7 omitidos (`tests/Feature/{Calif,Architecture,Core,Curso,Acad}`), `pint --test` y Larastan en verde. Suite completa sin ejecutar.
+- Siguiente tras T1: T2 (abajo).
+
+**T2 «emisión» hecho (2026-12-24).**
+
+- Hecho: `POST`/`GET /report-card-runs`, `GET /report-cards` (detalle y descarga auditada); `GenerateReportCard` (`Bus::batch`, cola `calif-pdf` en `compose.yaml` y `worker.container`); comandos `calif:cancel-stale-report-card-runs` y `calif:purge-orphan-report-cards`; `OPEN-CALIF-34` A en el resolutor de `unidad_familiar`; plantilla mínima `pdf/report-card.blade.php`.
+- Verificado: `tests/Feature/{Calif,Architecture}` y `Core/QueueWorkerTest` en verde, `pint --test` y Larastan. Suite completa sin ejecutar. Sin servicio `pdf` real.
+- Siguiente, T3: plantilla real (tutores con `GroupTutorDirectory`, pie, logotipo, aviso, cuatro idiomas), conformidad, medición, E2E real `CA-CALIF-064`, documentación (manual, `permisos.md`, `SYSADMIN.md` y skill `colas-y-workers` con `calif-pdf`), OpenAPI ya al día.
+
+**T3 «documento» hecho (2026-12-24).**
+
+- Hecho: `ReportCardTemplate` y plantilla definitiva (cuatro idiomas, curso, tutores, pie, logotipo con WebP→PNG y reintento sin logotipo, aviso), casos `CA-CALIF-050` (25 matrículas), `-053`, `-054`, `-061`; conformidad `CA-CALIF-062`; `medir.py --plantilla` con `tests/Support/Pdf/report-card-payloads.php` (`-063`); spec `alum-timetable-boletines-http-real.spec.ts` (`-064`, `alum-http` 27), `ensure_pdf` en `e2e-real-alum.sh` e imagen `pdf` en el grupo `alum` del CI; documentación y changelog.
+- Pendiente, lo ejecuta la sesión: conformidad contra el servicio real, medición de 1.200 (anotar en `docs/pendiente/`), E2E real y sus tres roturas deliberadas; suite completa; revisiones. Reiniciar el `worker` de desarrollo antes del E2E (carga el código al arrancar).
+- Verificado: `tests/Feature/Calif` 124/124 y `tests/Feature/Architecture` (270) en verde, `pint --test`, Larastan, Vitest de `apps/web/scripts` 99/99, eslint, `vue-tsc -b`. Suite completa sin ejecutar.
+
+**Cierre (2026-12-24).**
+
+- Suite completa: 3270 pasan, 27 omitidos, 4 fallos corregidos y repetidos en verde; `develop` se integró después (afectados en verde).
+- E2E real: `alum` 28 y 59, `pdf` 4, `core` en verde salvo `acad-structure` (`CA-ACAD-053`, no encuentra la opción 2027-2028; 3 de 3 en local; el diff de `apps/web/src` son solo etiquetas de auditoría; ya visto en #854). `prl` e `inf` no lanzados (no se tocan). Las tres roturas deliberadas de `boletines-1.17.md §6` dan rojo.
+- Medición `CA-CALIF-063` (plantilla real, contenedor de desarrollo, 2 CPU y 512 MiB): 1.200 boletines en 3,5 min, mediana 0,166 s, p95 0,229 s, máximo 0,766 s, pico 255 MiB, 0 fallos; umbrales cumplidos.
+- Sin verificar: conformidad contra el servicio real en local (la pasa el job del CI), S3 real, Podman, Quadlet, VPS, lector de pantalla.
+- Revisiones en Sonnet (sin Codex): sin Críticos ni Altos; Medios corregidos, Bajos en un issue aparte.
+
+**1.16-d (pantallas de calificaciones) · implementado (2026-12-24).** Rama `claude/project-thread-1qh5sc`, PR #1050 (`d1` y `d2` juntas, por los conflictos con `develop`). E2E `-g "1.16-d"` 11/11; roturas de E1-E10 vistas en rojo por cada tramo. Revisiones Sonnet sin Codex: #1056 a #1059 corregidos (`9c673fd`, Vitest 1767/1767). Falta: CI y mezcla. Visto y no corregido: guardar la definición de elementos puede pisar lo tecleado mientras guarda. Pendiente sin paso: pantallas de competencias.
+
+**`1.16-c1` (REQ-CALIF, competencias LOMLOE) (2026-12-24, rama `claude/project-thread-6j73nv`).** T1 y T2 mezclados (PR #1049). T3: plantillas del BOE de Primaria, ESO y Bachillerato en el PR #1053; textos vistos y aprobados por el usuario el 2026-12-24 (§3.3 de la especificación). Verificado: `tests/Feature/Calif` 120/120; español 34+34+38 literal contra el XML de datos abiertos del BOE. Sin verificar: traducciones contra la versión oficial europea.
+
+Siguiente: `-c2` (evaluación).
