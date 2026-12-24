@@ -192,6 +192,23 @@ test.describe('CA-CALIF-100..110 (REQ-CALIF-001): catálogo de competencias e im
         })
       ).public_id as string
 
+      // Abrir evaluaciones exige una escala de notas asignada a la etapa (distinta de la de competencias).
+      const numeric = await admin.json('POST', 'grading-scales', 201, {
+        academic_year: year.id,
+        code: `NV${label}`,
+        name_translations: { 'es-ES': `Numérica de competencias ficticia ${label}` },
+        scale_type: 'numerica',
+        min_value: '0',
+        max_value: '10',
+        decimals: 0,
+        passing_min_value: '5',
+      })
+
+      await admin.json('POST', 'grading-scale-assignments', 201, {
+        education_level: level,
+        grading_scale: numeric.public_id,
+      })
+
       const period = (
         await admin.json('POST', 'evaluation-periods', 201, {
           education_level: level,
