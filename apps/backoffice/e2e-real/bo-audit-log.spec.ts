@@ -27,6 +27,9 @@ test('CA-BOUI-046 (REQ-BO-007): cursor, filtros por acción y rango, y sin expor
     expect(reply.status).toBe(200)
   }
 
+  // #1029: el año 0 no llega al motor.
+  expect((await api(page, 'GET', '/admin-action-logs?occurred_at_from=0000-01-01')).status).toBe(422)
+
   const me = (await api(page, 'GET', '/me')).body as { public_id: string }
   const requests: URL[] = []
 

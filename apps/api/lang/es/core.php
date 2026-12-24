@@ -111,7 +111,7 @@ return [
         'inerte_permiso_retirado' => 'El permiso ya no lo declara ningún módulo.',
         'inerte_modulo' => 'El módulo de este permiso no está activo en este centro.',
         'inerte_datos_especiales' => 'La concesión viene de un rol sin acceso a datos de categoría especial.',
-        'inerte_sin_resolutor' => 'El ámbito de esta concesión todavía no tiene resolutor.',
+        'inerte_sin_resolutor' => 'El ámbito de esta concesión no se aplica a este permiso.',
     ],
 
     // REQ-PERM/api.md §14.3 (1.5b, S-PERM-2): nombre de cada recurso de los

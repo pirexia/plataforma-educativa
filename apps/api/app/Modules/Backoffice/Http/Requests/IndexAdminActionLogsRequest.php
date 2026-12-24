@@ -35,8 +35,8 @@ class IndexAdminActionLogsRequest extends ApiFormRequest
             'action' => ['sometimes', 'bail', 'string', "regex:/^(?:{$actions})(?:,(?:{$actions}))*$/D"],
             'actor_platform_admin_id' => ['sometimes', 'bail', 'string', 'ulid', Rule::exists('pgsql_platform.platform_admins', 'public_id')],
             'affected_tenant_id' => ['sometimes', 'bail', 'string', 'ulid', Rule::exists('pgsql_platform.tenants', 'public_id')],
-            'occurred_at_from' => ['sometimes', 'bail', 'string', 'date_format:'.self::DATE_FORMATS],
-            'occurred_at_to' => ['sometimes', 'bail', 'string', 'date_format:'.self::DATE_FORMATS],
+            'occurred_at_from' => ['sometimes', 'bail', 'string', 'date_format:'.self::DATE_FORMATS, 'after_or_equal:1970-01-01'],
+            'occurred_at_to' => ['sometimes', 'bail', 'string', 'date_format:'.self::DATE_FORMATS, 'after_or_equal:1970-01-01'],
             'cursor' => ['sometimes', 'string'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:200'],
         ];

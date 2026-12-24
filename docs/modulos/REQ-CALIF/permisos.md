@@ -6,7 +6,7 @@
 
 | Recurso | Qué representa | Por qué así |
 |---------|----------------|-------------|
-| `configuracion_evaluacion` | Períodos de evaluación, asignación de escalas, ajustes del boletín (y el catálogo de competencias en `1.16-c`) | Configuración del centro entero, sin datos personales; análoga a `configuracion_academica` |
+| `configuracion_evaluacion` | Períodos de evaluación, asignación de escalas, ajustes del boletín (y el catálogo de competencias, desde `1.16-c1`) | Configuración del centro entero, sin datos personales; análoga a `configuracion_academica` |
 | `evaluacion` | Evaluaciones de grupo: abrir, cerrar, reabrir, publicar | Decidir cuándo se califica y cuándo lo ve la familia es distinto de poner notas (`REQ-CALIF-001`: «hasta que… las publique») |
 | `calificacion` | Calificaciones, comentarios, elementos ponderados, notas de elemento, historial | `RPERM-002` cita «calificaciones» |
 | `boletin` | Emisiones y boletines; su validación | Documento con vida propia (`REQ-CALIF-002`) |
@@ -19,10 +19,10 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 
 | `code` | `applicable_scopes` | *Endpoints* (`api.md`) | Entrega |
 |--------|---------------------|------------------------|---------|
-| `configuracion_evaluacion.leer` | `['todos']` | `GET` de períodos, asignaciones y ajustes | `1.16-a` |
-| `configuracion_evaluacion.crear` | `['todos']` | `POST` de períodos y asignaciones | `1.16-a` |
-| `configuracion_evaluacion.actualizar` | `['todos']` | `PATCH` de períodos, asignaciones y ajustes | `1.16-a` |
-| `configuracion_evaluacion.eliminar` | `['todos']` | `DELETE` de períodos y asignaciones | `1.16-a` |
+| `configuracion_evaluacion.leer` | `['todos']` | `GET` de períodos, asignaciones y ajustes; `GET /competency-templates`, `/competency-catalogs` y su detalle (`1.16-c1`) | `1.16-a` / `1.16-c1` |
+| `configuracion_evaluacion.crear` | `['todos']` | `POST` de períodos y asignaciones; `POST` de catálogos, `…/template-import` y `…/competencies` (`1.16-c1`) | `1.16-a` / `1.16-c1` |
+| `configuracion_evaluacion.actualizar` | `['todos']` | `PATCH` de períodos, asignaciones y ajustes; `PATCH` de catálogos y competencias, `PUT …/descriptors` (`1.16-c1`) | `1.16-a` / `1.16-c1` |
+| `configuracion_evaluacion.eliminar` | `['todos']` | `DELETE` de períodos y asignaciones; `DELETE` de catálogos y competencias (`1.16-c1`) | `1.16-a` / `1.16-c1` |
 | `evaluacion.leer` | `['todos','grupo','clase']` | `GET /group-evaluations…` (`1.16-a`), `…/transitions` (`1.16-b`) | `1.16-a` / `1.16-b` |
 | `evaluacion.crear` | `['todos']` | `POST /evaluation-periods/{id}/group-evaluations` | `1.16-a` |
 | `evaluacion.aprobar` | `['todos','grupo']` | `…/closure`, `…/reopening` | `1.16-b` |
@@ -104,6 +104,8 @@ La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran l
 | `orientador`, `estudiante`, `administrativo` y resto | — | — | Sin base suficiente en este paso (`OPEN-CALIF-05`) |
 
 Consecuencia que el usuario debe conocer (`OPEN-CALIF-30`): un usuario con los roles `docente` y `tutor_grupo` lee con `grupo` todas las asignaturas de **todos** los grupos donde tutoriza o imparte (`RN-ACAD-98` une ambos conjuntos). Escribir calificaciones sigue acotado a sus clases, y cerrar, reabrir, emitir y validar, a los grupos que tutoriza (`RN-CALIF-09`).
+
+Desde `1.16-c1`, sin siembra nueva: el catálogo de competencias se gobierna con `configuracion_evaluacion`, con la siembra que ese recurso ya tenía. `evaluacion_competencias` llega con `1.16-c2` (`competencias-1.16-c.md §8`).
 
 ## 5. Datos de categoría especial
 

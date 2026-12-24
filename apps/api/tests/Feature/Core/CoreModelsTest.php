@@ -34,6 +34,9 @@ use App\Modules\Auth\Domain\Models\MfaReset;
 use App\Modules\Auth\Domain\Models\SamlIdentityProviderSettings;
 use App\Modules\Auth\Domain\Models\UserMfaExemption;
 use App\Modules\Auth\Domain\Models\UserMfaObligation;
+use App\Modules\Calif\Domain\Models\Competency;
+use App\Modules\Calif\Domain\Models\CompetencyCatalog;
+use App\Modules\Calif\Domain\Models\CompetencyDescriptor;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\EvaluationPeriod;
 use App\Modules\Calif\Domain\Models\GradingComponent;
@@ -131,6 +134,7 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         AcademicYear::class, Role::class, ModuleSubscription::class, DataExport::class,
         MfaReset::class, UserMfaObligation::class, UserMfaExemption::class, IdentityProvider::class,
         SamlIdentityProviderSettings::class, PermissionRole::class,
+        Competency::class, CompetencyCatalog::class, CompetencyDescriptor::class,
         EducationLevel::class, Course::class, Group::class, Subgroup::class, Subject::class, GroupSubject::class,
         AcademicPeriod::class, GradingScale::class, GradingScaleValue::class,
         AcademicYearReopening::class, YearRollover::class, YearRolloverItem::class,

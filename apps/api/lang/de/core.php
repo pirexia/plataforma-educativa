@@ -101,7 +101,7 @@ return [
         'inerte_permiso_retirado' => 'Diese Berechtigung wird von keinem Modul mehr deklariert.',
         'inerte_modulo' => 'Das Modul dieser Berechtigung ist für diese Schule nicht aktiviert.',
         'inerte_datos_especiales' => 'Die Gewährung stammt von einer Rolle ohne Zugriff auf besonders geschützte Daten.',
-        'inerte_sin_resolutor' => 'Der Geltungsbereich dieser Gewährung hat noch keinen Resolver.',
+        'inerte_sin_resolutor' => 'Der Geltungsbereich dieser Gewährung gilt nicht für diese Berechtigung.',
     ],
 
     // REQ-PERM/api.md §14.3 (1.5b, S-PERM-2): Name jedes Ressourcentyps der

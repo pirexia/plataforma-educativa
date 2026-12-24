@@ -3639,6 +3639,140 @@ components:
       properties:
         grading_scale: { $ref: '#/components/schemas/PublicId' }
 
+    CalifCompetencyCatalog:
+      type: object
+      description: 'REQ-CALIF competencias-1.16-c.md §7 (1.16-c1). Catálogo de competencias de una etapa.'
+      required: [public_id, academic_year, education_level, grading_scale, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        grading_scale: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CalifCompetencyCatalogDetail:
+      allOf:
+        - { $ref: '#/components/schemas/CalifCompetencyCatalog' }
+        - type: object
+          required: [competencies]
+          properties:
+            competencies: { type: array, items: { $ref: '#/components/schemas/CalifCompetency' } }
+
+    CalifCompetencyCatalogCreate:
+      type: object
+      required: [education_level]
+      properties:
+        education_level: { $ref: '#/components/schemas/PublicId' }
+        grading_scale: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+
+    CalifCompetencyCatalogPatch:
+      type: object
+      properties:
+        grading_scale: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
+
+    CalifCompetency:
+      type: object
+      description: '`name_locale`: idioma del que sale `name` (ADR-062 §5.3).'
+      required: [public_id, code, name, name_locale, name_translations, position, template_key, template_version, descriptors]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        code: { type: string, maxLength: 20 }
+        name: { type: string, readOnly: true }
+        name_locale: { type: [string, 'null'], readOnly: true }
+        name_translations: { $ref: '#/components/schemas/TranslationsMap' }
+        position: { type: integer, minimum: 1 }
+        template_key: { type: [string, 'null'] }
+        template_version: { type: [integer, 'null'] }
+        descriptors: { type: array, items: { $ref: '#/components/schemas/CalifCompetencyDescriptor' } }
+
+    CalifCompetencyDescriptor:
+      type: object
+      required: [public_id, code, description, description_locale, description_translations, position, template_key, template_version]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        code: { type: string, maxLength: 20 }
+        description: { type: string, readOnly: true }
+        description_locale: { type: [string, 'null'], readOnly: true }
+        description_translations: { $ref: '#/components/schemas/TranslationsMap' }
+        position: { type: integer, minimum: 1 }
+        template_key: { type: [string, 'null'] }
+        template_version: { type: [integer, 'null'] }
+
+    CalifCompetencyCreate:
+      type: object
+      required: [code, name_translations]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 20 }
+        name_translations: { $ref: '#/components/schemas/TranslationsMap' }
+        position: { type: integer, minimum: 1, maximum: 100000 }
+
+    CalifCompetencyPatch:
+      type: object
+      properties:
+        code: { type: string, minLength: 1, maxLength: 20 }
+        name_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
+        position: { type: integer, minimum: 1, maximum: 100000 }
+
+    CalifCompetencyDescriptorsPut:
+      type: object
+      required: [descriptors]
+      properties:
+        descriptors:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required: [code, description_translations]
+            properties:
+              public_id: { $ref: '#/components/schemas/PublicId' }
+              code: { type: string, minLength: 1, maxLength: 20 }
+              description_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
+
+    CalifCompetencyImport:
+      type: object
+      description: '`added` y `unchanged` cuentan competencias y descriptores; el resto son códigos.'
+      required: [added, unchanged, skipped_deleted, code_conflicts, changed_in_template]
+      properties:
+        added: { type: integer }
+        unchanged: { type: integer }
+        skipped_deleted: { type: array, items: { type: string } }
+        code_conflicts: { type: array, items: { type: string } }
+        changed_in_template: { type: array, items: { type: string } }
+
+    CalifCompetencyTemplate:
+      type: object
+      required: [stage, version, norm, annex, url, consulted_on, version_date, notices, competencies]
+      properties:
+        stage: { type: string }
+        version: { type: integer }
+        norm: { type: string }
+        annex: { type: string }
+        url: { type: string }
+        consulted_on: { type: string, format: date }
+        version_date: { type: string, format: date }
+        notices: { type: array, items: { type: string } }
+        competencies:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              code: { type: string }
+              name: { type: string }
+              name_locale: { type: [string, 'null'] }
+              name_translations: { $ref: '#/components/schemas/TranslationsMap' }
+              descriptors:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    key: { type: string }
+                    code: { type: string }
+                    description: { type: string }
+                    description_locale: { type: [string, 'null'] }
+                    description_translations: { $ref: '#/components/schemas/TranslationsMap' }
+
     CalifGroupEvaluation:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). Evaluación de un grupo en un período de evaluación.'

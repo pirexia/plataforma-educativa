@@ -609,6 +609,20 @@ paths:
     $ref: 'openapi/paths/calif.yaml#/paths/~1api~1v1~1report-cards~1{publicId}~1download'
   /api/v1/report-card-settings:
     $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1report-card-settings"
+  /api/v1/competency-templates:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competency-templates"
+  /api/v1/competency-catalogs:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competency-catalogs"
+  /api/v1/competency-catalogs/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competency-catalogs~1{publicId}"
+  /api/v1/competency-catalogs/{publicId}/template-import:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competency-catalogs~1{publicId}~1template-import"
+  /api/v1/competency-catalogs/{publicId}/competencies:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competency-catalogs~1{publicId}~1competencies"
+  /api/v1/competencies/{publicId}:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competencies~1{publicId}"
+  /api/v1/competencies/{publicId}/descriptors:
+    $ref: "openapi/paths/calif.yaml#/paths/~1api~1v1~1competencies~1{publicId}~1descriptors"
   # REQ-INF (paso 1.18-a1). apps/api/openapi/paths/inf.yaml
   /api/v1/infant-cycle-levels:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-levels"

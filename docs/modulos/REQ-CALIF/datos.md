@@ -1,6 +1,6 @@
 # REQ-CALIF · Modelo de datos
 
-> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
+> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. Las tres tablas del catálogo de competencias (§1.12 a §1.14, `1.16-c1` T1) están creadas (2026-12-23) y sus *endpoints* implementados (`-c1` T2, `api.md §3.3`); `competency_results` es de `1.16-c2`. Detalle aprobado: `competencias-1.16-c.md`.
 
 ## 1. Entidades
 
@@ -127,6 +127,33 @@ Una fila por centro; **sin** `academic_year_id` [DERIVADA: es configuración del
 
 Patrón de `terms_acceptances`: `report_card_id`, `user_id`, `sha256` validado, `locale` mostrado, `occurred_at`, `ip_address inet`, `user_agent text` (≤ 512), método de identificación (valor de catálogo). La forma definitiva la fija `ADR-082 §4.5` cuando se acepte.
 
+### 1.12 `competency_catalogs` (`1.16-c1`)
+
+Un catálogo vivo por etapa (la etapa ya es de un curso académico).
+
+| Campo | Tipo | Nulo | Descripción |
+|-------|------|------|-------------|
+| `academic_year_id` | `bigint` | No | El de la etapa |
+| `education_level_id` | `bigint` | No | FK compuesta a `education_levels` |
+| `grading_scale_id` | `bigint` | Sí | FK compuesta a `grading_scales` del mismo curso. Sin ella se edita el catálogo, pero no se evalúa. Que sea cualitativa lo valida el servicio (`RN-CALIF-71`, `1.16-c1` T2) |
+
+### 1.13 `competencies` (`1.16-c1`)
+
+| Campo | Tipo | Nulo | Descripción |
+|-------|------|------|-------------|
+| `academic_year_id` | `bigint` | No | |
+| `competency_catalog_id` | `bigint` | No | FK compuesta |
+| `code` | `text` | No | `CHECK` 1-20; no traducible |
+| `name_translations` | `jsonb` | No | `translatableColumn()`; el tope de 200 por idioma es del servicio (T2) |
+| `position` | `integer` | No | `CHECK` ≥ 1 |
+| `template_key` / `template_version` | `text` / `integer` | Sí | Origen en la plantilla. `CHECK`: ambos nulos o ninguno. Inmutables (lo aplica el servicio, T2) |
+
+### 1.14 `competency_descriptors` (`1.16-c1`)
+
+Como `competencies`, con `competency_id` (FK compuesta) en lugar del catálogo y `description_translations` (hasta 1.000 por idioma, en el servicio) en lugar del nombre.
+
+**Vetos en `acad`** (`RN-CALIF-75`): no se borra una etapa con un catálogo vivo, ni se borra o altera una escala asignada a un catálogo (clave `competency_catalogs` del `409`). Quien dé de alta un catálogo debe bloquear etapa y escala `FOR SHARE` antes de insertar (como `GradingScaleAssignmentService`), porque `acad` consulta los vetos con la fila `FOR UPDATE`.
+
 ## 2. Relaciones
 
 ```mermaid
@@ -149,6 +176,10 @@ erDiagram
     REPORT_CARD_RUN ||--o{ REPORT_CARD : genera
     ENROLLMENT ||--o{ REPORT_CARD : recibe
     REPORT_CARD ||--o{ REPORT_CARD_VALIDATION : valida
+    EDUCATION_LEVEL ||--o| COMPETENCY_CATALOG : tiene
+    GRADING_SCALE ||--o{ COMPETENCY_CATALOG : "escala de"
+    COMPETENCY_CATALOG ||--o{ COMPETENCY : contiene
+    COMPETENCY ||--o{ COMPETENCY_DESCRIPTOR : describe
 ```
 
 `ENROLLMENT ||--o{ GRADE` es la relación de `§16.2`; no se modifica ninguna entidad núcleo de `§16` (no hace falta ADR).
@@ -180,6 +211,10 @@ Cada tabla tiene además el índice `(tenant_id, academic_year_id)` que crea `te
 | `report_cards` | Único parcial `(tenant_id, group_evaluation_id, enrollment_id, locale) WHERE status = 'generado' AND deleted_at IS NULL` | Un vigente por idioma (`RN-CALIF-58`) |
 | `report_cards` | `(tenant_id, enrollment_id)` | Historial de boletines de un alumno; ámbito `unidad_familiar` |
 | `report_cards` | `(tenant_id, report_card_run_id, status)` | Progreso de la emisión |
+| `competency_catalogs` | Único parcial `(tenant_id, education_level_id) WHERE deleted_at IS NULL` | `RN-CALIF-70`; veto de borrado de etapa |
+| `competency_catalogs` | `(tenant_id, grading_scale_id)` | Veto de escala en uso (`RN-CALIF-75`) |
+| `competencies` | Único parcial `(tenant_id, competency_catalog_id, code) WHERE deleted_at IS NULL` | `RN-CALIF-72`; detalle del catálogo |
+| `competency_descriptors` | Único parcial `(tenant_id, competency_id, code) WHERE deleted_at IS NULL` | `RN-CALIF-72`; descriptores de una competencia |
 
 Las FK compuestas que no queden cubiertas por un índice **no parcial** llevan el suyo (lección de `REQ-ACAD §16`, `db-reviewer` BAJO-1): se comprueba en implementación.
 
@@ -209,6 +244,9 @@ Evaluado: un centro de 1.200 alumnos con 10 asignaturas y 5 evaluaciones produce
 | `ReportCardRun` | `report_card_run` | `Full` | — |
 | `ReportCard` | `report_card` | `Selective` | `object_key` |
 | `ReportCardValidation` | `report_card_validation` | Solo anexar | `ip_address`, `user_agent` |
+| `CompetencyCatalog` | `competency_catalog` | `Full` | — |
+| `Competency` | `competency` | `Full` | — |
+| `CompetencyDescriptor` | `competency_descriptor` | `Full` | — (un descriptor de más de 256 caracteres consta como `oversized`) |
 
 - [x] `timestamptz` siempre; `text` (nunca `varchar`); enumerados como `text` con `CHECK`; sin `ENUM`
 - [x] **Importes**: el módulo no tiene ninguno
@@ -224,6 +262,7 @@ Evaluado: un centro de 1.200 alumnos con 10 asignaturas y 5 evaluaciones produce
 | Calificaciones, elementos, evaluaciones de grupo, transiciones | Borrado lógico operativo (`INV-004`). Ante supresión: **anonimización**, no purga, mientras dure la obligación de conservar el historial académico (`ADR-004`, nivel 2). El plazo no está fijado para un registro **interno** (lo oficial vive en Raíces, `ADR-016`): **pendiente de validación jurídica** | `ADR-004`, `REQ-PRIV-006` |
 | Comentarios | Se suprimen (se vacían) en la anonimización: son texto libre con posible identificación | `ADR-035` |
 | Boletines (fila y objeto) | Inmutables. Los `sustituido` se conservan lo mismo que los vigentes hasta que el catálogo de `ADR-077` diga otra cosa. La purga de un centro borra los objetos por prefijo (`ADR-077`, propuesta) | `ADR-078 §7.2`, `OPEN-PDF-10` |
+| Catálogo de competencias, competencias y descriptores | Borrado lógico (`INV-004`). No contienen datos personales | — |
 | Auditoría de lectura | Retención de `audit_logs` (`ADR-035`) | — |
 | Restauración de una copia | Como `OPEN-FAM-UNIT-21`: restaurar una copia anterior a una revocación de tutor no devuelve acceso, porque la visibilidad se calcula en origen con los vínculos vigentes; sí puede **devolver una publicación retirada**: el procedimiento de `1.26` debe revisarla | `REQ-BKP` |
 
