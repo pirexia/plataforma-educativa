@@ -19,6 +19,9 @@ use App\Modules\Calif\Http\Controllers\EvaluationPeriodsController;
 use App\Modules\Calif\Http\Controllers\GradesController;
 use App\Modules\Calif\Http\Controllers\GradingScaleAssignmentsController;
 use App\Modules\Calif\Http\Controllers\GroupEvaluationsController;
+use App\Modules\Calif\Http\Controllers\ReportCardRunsController;
+use App\Modules\Calif\Http\Controllers\ReportCardsController;
+use App\Modules\Calif\Http\Controllers\ReportCardSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->group(function (): void {
@@ -50,6 +53,16 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::get('/group-evaluations/{publicId}/transitions', [GroupEvaluationsController::class, 'transitions'])->middleware('permission:evaluacion.leer')->name('calif.group-evaluations.transitions');
     // api.md §3 (1.16-b T3): historial académico; `publicId` es el de la ficha del alumno (`OPEN-CALIF-31`).
     Route::get('/students/{publicId}/academic-record', [AcademicRecordController::class, 'show'])->middleware('permission:calificacion.leer')->name('calif.academic-record.show');
+    // api.md §4 (1.17-a): ajustes del boletín. Sin `Idempotency-Key`: el `PATCH` por fusión es idempotente.
+    Route::get('/report-card-settings', [ReportCardSettingsController::class, 'show'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.report-card-settings.show');
+    Route::patch('/report-card-settings', [ReportCardSettingsController::class, 'update'])->middleware('permission:configuracion_evaluacion.actualizar')->name('calif.report-card-settings.update');
+    // api.md §4 (1.17-a): emisiones y boletines. Sin `Idempotency-Key` en el `POST`: una emisión sin terminar da `409`.
+    Route::post('/report-card-runs', [ReportCardRunsController::class, 'store'])->middleware('permission:boletin.crear')->name('calif.report-card-runs.store');
+    Route::get('/report-card-runs', [ReportCardRunsController::class, 'index'])->middleware('permission:boletin.leer')->name('calif.report-card-runs.index');
+    Route::get('/report-card-runs/{publicId}', [ReportCardRunsController::class, 'show'])->middleware('permission:boletin.leer')->name('calif.report-card-runs.show');
+    Route::get('/report-cards', [ReportCardsController::class, 'index'])->middleware('permission:boletin.leer')->name('calif.report-cards.index');
+    Route::get('/report-cards/{publicId}', [ReportCardsController::class, 'show'])->middleware('permission:boletin.leer')->name('calif.report-cards.show');
+    Route::get('/report-cards/{publicId}/download', [ReportCardsController::class, 'download'])->middleware('permission:boletin.leer')->name('calif.report-cards.download');
     // competencias-1.16-c.md §7 (1.16-c1): catálogo de competencias y plantillas. El catálogo usa
     // `configuracion_evaluacion` (§8). Sin `Idempotency-Key`: idempotencia natural.
     Route::get('/competency-templates', [CompetencyTemplatesController::class, 'index'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.competency-templates.index');

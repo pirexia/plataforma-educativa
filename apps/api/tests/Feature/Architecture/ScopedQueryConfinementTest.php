@@ -21,11 +21,16 @@ use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationService;
 use App\Modules\Calif\Application\GroupEvaluationTransitionService;
+use App\Modules\Calif\Application\ReportCardGenerator;
+use App\Modules\Calif\Application\ReportCardRunService;
+use App\Modules\Calif\Application\ReportCardService;
 use App\Modules\Calif\Domain\Models\ComponentGrade;
 use App\Modules\Calif\Domain\Models\Grade;
 use App\Modules\Calif\Domain\Models\GradingComponent;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
+use App\Modules\Calif\Domain\Models\ReportCard;
+use App\Modules\Calif\Domain\Models\ReportCardRun;
 use App\Modules\Core\Infrastructure\EloquentAuditQuery;
 use App\Modules\Core\Infrastructure\EloquentExportRequestService;
 use App\Modules\Core\Infrastructure\Jobs\GenerateAuditLogExport;
@@ -222,6 +227,16 @@ function scopedResourceMap(): array
                 'Modules/Calif/Application/AcademicRecordService.php',
             ],
         ],
+        // 1.17-a (REQ-CALIF/permisos.md §3.1, `OPEN-CALIF-05`): boletines y emisiones. La emisión, la lectura y la
+        // generación (trabajo en cola, a través de `ReportCardGenerator`).
+        'boletin' => [
+            'models' => [ReportCard::class, ReportCardRun::class],
+            'files' => [
+                'Modules/Calif/Application/ReportCardRunService.php',
+                'Modules/Calif/Application/ReportCardService.php',
+                'Modules/Calif/Application/ReportCardGenerator.php',
+            ],
+        ],
     ];
 }
 
@@ -293,7 +308,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion', 'boletin']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {
@@ -394,7 +409,8 @@ test('AR-10 CA-056-11: las clases sancionadas de los arch() coinciden con los fi
         ->and($toPath(GroupEvaluationTransitionService::class))->toBeIn(scopedResourceMap()['evaluacion']['files'])
         ->and($toPath(GradeService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
         ->and($toPath(ComponentService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
-        ->and($toPath(AcademicRecordService::class))->toBeIn(scopedResourceMap()['calificacion']['files']);
+        ->and($toPath(AcademicRecordService::class))->toBeIn(scopedResourceMap()['calificacion']['files'])
+        ->and(array_map($toPath, [ReportCardRunService::class, ReportCardService::class, ReportCardGenerator::class]))->toBe(scopedResourceMap()['boletin']['files']);
 });
 
 test('AR-10 CA-056-14 control negativo: la función detecta consulta no sancionada y no detecta ::class, escrituras ni comentarios', function (): void {

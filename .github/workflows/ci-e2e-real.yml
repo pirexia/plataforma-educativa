@@ -95,7 +95,7 @@ jobs:
             claves: "core"
             directorio: apps/web
           # `resto`: las otras siete suites de `e2e-real-api.sh` (`solo`, lista de `E2E_ONLY`), `prl` (E2E-CI-c3), `inf`
-          # (1.18-a1), `pdf-pila-real` (paso P, T2: el único grupo que levanta el servicio `pdf`) y `demo`
+          # (1.18-a1), `pdf-pila-real` (paso P, T2; levanta el servicio `pdf`, como `alum`) y `demo`
           # (REQ-SEED 1.15b-a; al final, porque exige que no haya centros sin marca).
           - grupo: resto
             ordenes: "test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:pdf test:e2e:real:demo"
@@ -276,10 +276,10 @@ jobs:
             type=gha,scope=api
           cache-to: ${{ github.event_name == 'push' && matrix.grupo == 'core' && 'type=gha,mode=max,scope=e2e-api' || '' }}
 
-      # Solo `resto` usa el servicio de PDF (`pdf-pila-real`): la imagen sale de la caché de build-images.yml y lleva el nombre
-      # que compose da a `pdf`; `ensure_pdf` la levanta cuando la suite la necesita.
+      # `resto` (`pdf-pila-real`) y `alum` (boletines, CA-CALIF-064) usan el servicio de PDF: la imagen sale de la caché de
+      # build-images.yml y lleva el nombre que compose da a `pdf`; `ensure_pdf` la levanta cuando la suite la necesita.
       - name: Imagen del servicio de PDF (con caché de capas)
-        if: ${{ matrix.grupo == 'resto' }}
+        if: ${{ matrix.grupo == 'resto' || matrix.grupo == 'alum' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: infra/containers/pdf

@@ -106,3 +106,8 @@ Schedule::command('bo:check-grace-periods')->daily();
 // REQ-INF 1.18-a2, operacion.md §4 (`RN-INF-09`): registro diario de ratio. A las 03:00 UTC es madrugada en la península y en
 // Canarias, así que la fecha del centro es la del día que empieza. Un día sin planificador no se recupera (`OPEN-INF-33`).
 Schedule::command('inf:record-daily-ratios')->dailyAt('03:00')->timezone('UTC');
+
+// REQ-CALIF 1.17-a, operacion.md §4 (P4, P7): emisiones de boletines huérfanas (bloquean el grupo, `RN-CALIF-50`) y PDF sin
+// fila. Dependen del planificador (issue #453): mientras no tenga servicio desplegado, comando manual.
+Schedule::command('calif:cancel-stale-report-card-runs')->hourly();
+Schedule::command('calif:purge-orphan-report-cards')->daily();
