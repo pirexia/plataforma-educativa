@@ -231,10 +231,10 @@ Bloques de `1.15b` (redacción de 2026-11-12):
 | `centros` | `Core`, `Backoffice` | Centro marcado como sintético, ajustes iniciales, color de marca, módulos contratados, administrador | — | `-a` |
 | `curso` | `Curso` | Curso académico activo de referencia y su calendario (lo que `REQ-CURSO` tenga construido) | `centros` | `-a` |
 | `personal` | `Core`, `Auth` | Personas con cuenta y rol predefinido: dirección, jefatura, secretaría, docentes, conserjería. Idioma preferido repartido | `centros` | `-a` |
-| `estructura` | `Acad` | Etapas, cursos, grupos (líneas según tamaño), materias, espacios, asignación docente, tutorías y horarios | `curso`, `personal` | `-a` |
+| `estructura` | `Acad` | Etapas, cursos, grupos (líneas según tamaño), materias, espacios, asignación docente, tutorías y horarios | `curso`, `personal` || `-b` |
 | `alumnado` | `Alum` | Alumnos y matrículas en el curso activo, repetidores, altas y bajas a mitad de curso | `estructura` | `-b` |
 | `familias` | `FamUnit` | Unidades, tutores (parte con cuenta y rol `tutor_legal`), vínculos, custodia compartida, revocación por restricción judicial, textos legales de demostración, decisiones de consentimiento en los tres estados, autorizados de recogida con documento ficticio | `alumnado` | `-b` |
-| `puerta` | `Prl` | Movimientos de salida de un periodo (`OPEN-SEED-13`) | `familias` | `-b` |
+| `puerta` | `Prl` | Movimientos de salida de un periodo (`OPEN-SEED-13`) | `familias` || `-c` |
 
 *(implementado en 1.15b-b)* Existen `estructura`, `inf`, `alumnado` y `familias`, en ese orden de dependencias (`datos.md §6` dice qué siembra cada uno, los máximos por grupo y lo que el esquema no modela: repetidores y custodia compartida). `puerta`, `asistencia` y `calif` son de `-c`. Los tutores usan el correo `tutor{n}.{perfil}@example.com`. E2E de la entrega (`CA-SEED-015`, `-016`, `-017`, `-049`): `apps/web/e2e/demo-seed-http-real.spec.ts`.
 
