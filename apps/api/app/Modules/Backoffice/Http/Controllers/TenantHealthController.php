@@ -12,6 +12,7 @@ use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
 use App\Modules\Backoffice\Http\Requests\IndexFailedJobsRequest;
 use App\Modules\Backoffice\Http\Requests\StoreFailedJobRetryRequest;
 use App\Support\Api\ApiException;
+use App\Support\Queue\QueuePayload;
 use App\Support\Tenancy\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -61,7 +62,7 @@ class TenantHealthController extends Controller
         ], fn ($v) => $v !== null);
 
         $query = DB::connection('pgsql_platform')->table('failed_jobs')
-            ->whereRaw("payload::jsonb ->> 'tenant_id' = ?", [(string) $tenant->id]);
+            ->whereRaw(QueuePayload::JSONB." ->> 'tenant_id' = ?", [(string) $tenant->id]);
 
         if ($request->filled('failed_at_from')) {
             $query->where('failed_at', '>=', $request->input('failed_at_from'));
@@ -73,7 +74,7 @@ class TenantHealthController extends Controller
             $query->where('queue', $request->string('queue')->value());
         }
         if ($request->filled('job_class')) {
-            $query->whereRaw("payload::jsonb ->> 'displayName' = ?", [$request->string('job_class')->value()]);
+            $query->whereRaw(QueuePayload::JSONB." ->> 'displayName' = ?", [$request->string('job_class')->value()]);
         }
 
         $fingerprint = $this->cursorCodec->fingerprint($filters);

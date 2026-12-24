@@ -3,6 +3,7 @@
 namespace App\Modules\Backoffice\Infrastructure\Console;
 
 use App\Modules\Backoffice\Application\FailedJobRetryService;
+use App\Support\Queue\QueuePayload;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantStatus;
 use Illuminate\Console\Command;
@@ -84,7 +85,7 @@ class RetryProvisioningCommand extends Command
 
         $failedJob = DB::connection('pgsql_platform')->table('failed_jobs')
             ->whereRaw(
-                "payload::jsonb -> 'data' ->> 'command' LIKE ? OR payload::jsonb -> 'data' ->> 'command' LIKE ?",
+                QueuePayload::JSONB." -> 'data' ->> 'command' LIKE ? OR ".QueuePayload::JSONB." -> 'data' ->> 'command' LIKE ?",
                 [
                     '%"tenantPublicId";s:%:"'.$tenant->public_id.'"%',
                     '%"targetTenantPublicId";s:%:"'.$tenant->public_id.'"%',

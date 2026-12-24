@@ -2,6 +2,7 @@
 
 namespace App\Modules\Backoffice\Application;
 
+use App\Support\Queue\QueuePayload;
 use App\Support\Tenancy\Tenant;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -37,11 +38,11 @@ final class TenantJobsSummary
         $tenantId = (string) $tenant->id;
 
         $queued = DB::connection('pgsql_platform')->table('jobs')
-            ->whereRaw("payload::jsonb ->> 'tenant_id' = ?", [$tenantId])
+            ->whereRaw(QueuePayload::JSONB." ->> 'tenant_id' = ?", [$tenantId])
             ->count();
 
         $failedQuery = fn () => DB::connection('pgsql_platform')->table('failed_jobs')
-            ->whereRaw("payload::jsonb ->> 'tenant_id' = ?", [$tenantId]);
+            ->whereRaw(QueuePayload::JSONB." ->> 'tenant_id' = ?", [$tenantId]);
 
         $failed = $failedQuery()->count();
         $failedRecent = $failedQuery()->where('failed_at', '>=', now()->subHours($windowHours))->count();
