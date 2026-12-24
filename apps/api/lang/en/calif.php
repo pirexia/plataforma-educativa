@@ -33,6 +33,10 @@ return [
         'subject' => 'Subject',
         'grade' => 'Grade',
         'comment' => 'Comment',
+        'course' => 'Year',
+        'tutors' => 'Class tutor',
+        'logo_alt' => 'School logo',
+        'unofficial_notice' => 'Information document issued by the school. It has no official status and does not replace the official assessment documents.',
     ],
     'validation' => [
         'reason_required' => 'Enter the reason for reopening.',

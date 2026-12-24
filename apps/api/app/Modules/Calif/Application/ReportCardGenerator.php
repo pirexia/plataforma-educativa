@@ -12,6 +12,7 @@ use App\Support\Pdf\PdfRenderingFailed;
 use App\Support\Pdf\PdfResourceMissing;
 use App\Support\Pdf\RenderedPdf;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * REQ-CALIF/funcional.md `RN-CALIF-55`, `-56`, `-58`, P1 (1.17-a, `REQ-CALIF-002`): genera **un** boletín. Primero el
@@ -94,7 +95,7 @@ final class ReportCardGenerator
         $this->assertStillClosed($evaluation, $evaluation->closed_at?->getTimestamp());
         $closedAt = $evaluation->closed_at?->getTimestamp();
 
-        $pdf = $this->renderer->render($this->builder->build($card, $evaluation));
+        $pdf = $this->render($card, $evaluation);
         $key = $this->objects->put(ReportCardService::AREA, $pdf->bytes, 'pdf');
         $stored = false;
 
@@ -105,6 +106,24 @@ final class ReportCardGenerator
             if (! $stored) {
                 $this->objects->delete($key);
             }
+        }
+    }
+
+    /** Si el motor rechaza el documento con logotipo, se maqueta sin él: el boletín sale con el nombre (`RN-CALIF-53`). */
+    private function render(ReportCard $card, GroupEvaluation $evaluation): RenderedPdf
+    {
+        $document = $this->builder->build($card, $evaluation);
+
+        try {
+            return $this->renderer->render($document);
+        } catch (PdfRenderingFailed|PdfResourceMissing $e) {
+            if ($document->assets === []) {
+                throw $e;
+            }
+
+            Log::warning('calif.report_card.logo_rejected', ['report_card_id' => $card->getKey()]);
+
+            return $this->renderer->render($this->builder->build($card, $evaluation, withLogo: false));
         }
     }
 

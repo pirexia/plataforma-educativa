@@ -33,6 +33,10 @@ return [
         'subject' => 'Fach',
         'grade' => 'Note',
         'comment' => 'Kommentar',
+        'course' => 'Jahrgang',
+        'tutors' => 'Klassenleitung',
+        'logo_alt' => 'Logo der Schule',
+        'unofficial_notice' => 'Informationsdokument der Schule. Es hat keinen amtlichen Charakter und ersetzt nicht die amtlichen Beurteilungsunterlagen.',
     ],
     'validation' => [
         'reason_required' => 'Geben Sie den Grund für die Wiedereröffnung an.',

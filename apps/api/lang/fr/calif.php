@@ -33,6 +33,10 @@ return [
         'subject' => 'Matière',
         'grade' => 'Note',
         'comment' => 'Commentaire',
+        'course' => 'Niveau',
+        'tutors' => 'Tutorat',
+        'logo_alt' => 'Logo de l’établissement',
+        'unofficial_notice' => 'Document d’information délivré par l’établissement. Il n’a aucun caractère officiel et ne remplace pas les documents officiels d’évaluation.',
     ],
     'validation' => [
         'reason_required' => 'Indiquez le motif de la réouverture.',

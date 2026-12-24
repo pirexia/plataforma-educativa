@@ -1,9 +1,11 @@
 <?php
 
+use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Calif\Application\ReportCardGenerator;
 use App\Modules\Calif\Infrastructure\Jobs\GenerateReportCard;
 use App\Modules\Calif\Infrastructure\Jobs\PurgeOrphanReportCards;
 use App\Modules\Core\Domain\Models\TenantSetting;
+use App\Modules\Core\Domain\UserDirectory;
 use App\Modules\Core\Infrastructure\TenantSettingsCache;
 use App\Support\Files\PrivateObjectStore;
 use App\Support\Pdf\FakePdfRenderer;
@@ -19,9 +21,11 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\AcadTimetableHelpers as Tt;
+use Tests\Support\AlumEnrollmentHelpers as En;
 use Tests\Support\AlumTestHelpers as Alum;
 use Tests\Support\CalifTestHelpers as Calif;
 use Tests\Support\FamUnitTestHelpers as Fam;
+use Tests\Support\ImageFixtures;
 
 // REQ-CALIF-002 (1.17-a T2), funcional.md §4.7, RN-CALIF-09, -50 a -58, api.md §4, CA-CALIF-050 a -052, -055 a -060,
 // -065, -090 a -092, P1 a P9, OPEN-CALIF-34 (A), INV-001, INV-002, INV-012, INV-015: emisión, trabajo en cola, comandos,
@@ -85,6 +89,15 @@ function emissionRun(array $s): object
     return Calif::as($s, fn () => DB::table('report_card_runs')->orderByDesc('id')->first());
 }
 
+/** `$count` alumnos sintéticos más, matriculados en el grupo A. */
+function emissionExtraEnrollments(array $s, int $count): void
+{
+    foreach (range(1, $count) as $n) {
+        $s['students'][] = Alum::student($s['tenant'], $s['admin'], ['given_name' => 'Alumno', 'family_name_1' => "Extra{$n}"]);
+        Calif::as($s, fn () => app(EnrollmentService::class)->create($s['admin'], En::body($s, count($s['students']) - 1)));
+    }
+}
+
 /** Unidad familiar del alumno `$student`, creada una vez por centro. */
 function emissionUnit(array $s, int $student): string
 {
@@ -142,13 +155,14 @@ function emissionRenderer(Closure $render): void
 
 test('CA-CALIF-050 RN-CALIF-51 INV-012: 202 sin generar ningún PDF y un trabajo por boletín en la cola calif-pdf, que el worker ejecuta', function (): void {
     $s = emissionWorld('calif-em-queue');
+    emissionExtraEnrollments($s, 23);
     config(['queue.default' => 'database']);
 
-    $response = emit($s)->assertStatus(202)->assertJsonPath('data.0.status', 'pendiente')->assertJsonPath('data.0.total', 2);
+    $response = emit($s)->assertStatus(202)->assertJsonPath('data.0.status', 'pendiente')->assertJsonPath('data.0.total', 25);
 
     $jobs = DB::table('jobs')->get();
     expect($this->renderer->documents)->toBe([])
-        ->and($jobs)->toHaveCount(2)
+        ->and($jobs)->toHaveCount(25)
         ->and($jobs->pluck('queue')->unique()->all())->toBe(['calif-pdf'])
         ->and(json_decode($jobs[0]->payload, true)['tenant_id'])->toBe($s['tenant']->id)
         ->and($jobs[0]->payload)->not->toContain($s['students'][0]['person']['public_id']);
@@ -158,12 +172,12 @@ test('CA-CALIF-050 RN-CALIF-51 INV-012: 202 sin generar ningún PDF y un trabajo
     $run = emissionRun($s);
     $cards = emissionCards($s);
 
-    expect($this->renderer->documents)->toHaveCount(2)
+    expect($this->renderer->documents)->toHaveCount(25)
         ->and($run->status)->toBe('completada')
-        ->and($run->generated)->toBe(2)
+        ->and($run->generated)->toBe(25)
         ->and($run->finished_at)->not->toBeNull()
         ->and($run->batch_id)->not->toBeNull()
-        ->and(array_column($cards, 'status'))->toBe(['generado', 'generado'])
+        ->and(array_unique(array_column($cards, 'status')))->toBe(['generado'])
         ->and($cards[0]->object_key)->toContain($s['tenant']->public_id.'/calif-report-cards/')
         ->and($response->json('data.0.public_id'))->toBe($run->public_id)
         ->and($this->renderer->documents[0]->profile->value)->toBe('archival')
@@ -457,4 +471,132 @@ test('CA-CALIF-091 P4 INV-001: el barrido borra solo el PDF sin fila y con más 
         ->and($exists($recent))->toBeTrue()
         ->and($exists($superseded))->toBeTrue()
         ->and($exists($foreign))->toBeTrue();
+});
+
+// --- T3 «Documento»: CA-CALIF-053, -054 y -061 (RN-CALIF-52 a -54) --------------------------------------------------
+
+/** Pone como logotipo del centro un objeto con ese contenido; `null` lo quita. */
+function emissionLogo(array $s, ?string $contents, string $extension = 'png'): void
+{
+    Calif::as($s, function () use ($s, $contents, $extension): void {
+        $key = $contents === null ? null : "tenants/{$s['tenant']->public_id}/branding/logo/01ARZ3NDEKTSV4RRFFQ69G5FAV.{$extension}";
+
+        if ($key !== null) {
+            Storage::disk(config('filesystems.default'))->put($key, $contents);
+        }
+
+        $row = TenantSetting::query()->first() ?? new TenantSetting;
+        $row->forceFill(['logo_object_key' => $key, 'legal_name' => 'Centro Ficticio de Prueba'])->save();
+        app(TenantSettingsCache::class)->forget();
+    });
+}
+
+/** Emite la evaluación A, ejecuta el trabajo de la primera matrícula y devuelve el documento maquetado. */
+function emissionDocument(array $s, string $locale = 'es-ES'): PdfDocument
+{
+    $renderer = new FakePdfRenderer;
+    app()->instance(PdfRenderer::class, $renderer);
+    Bus::fake();
+    emit($s)->assertStatus(202);
+    $card = emissionCards($s, ['enrollment_id' => $s['enrollments'][0], 'locale' => $locale, 'status' => 'pendiente'])[0];
+    runReportCardJob($s, $card->id);
+
+    expect(emissionCards($s, ['id' => $card->id])[0]->status)->toBe('generado');
+
+    // Deja la emisión terminada para poder pedir otra.
+    Calif::as($s, fn () => DB::table('report_card_runs')->update(['status' => 'completada']));
+
+    return $renderer->documents[array_key_last($renderer->documents)];
+}
+
+test('CA-CALIF-053 RN-CALIF-52 RN-CALIF-54 INV-009: el boletín sale en cada uno de los cuatro idiomas, sin claves sin traducir ni recursos externos', function (): void {
+    $s = emissionWorld('calif-em-i18n');
+    emissionActiveLocales($s, ['es-ES', 'en', 'de', 'fr']);
+    emissionGuardian($s, 0, 'de', 'de');
+    emissionGuardian($s, 0, 'en', 'en');
+    emissionGuardian($s, 0, 'fr', 'fr');
+    Calif::as($s, fn () => DB::table('subjects')->where('id', $s['ids']['mat'])->update(['name_translations' => json_encode(['es-ES' => 'Matemáticas', 'de' => 'Mathematik'])]));
+    Bus::fake();
+    emit($s)->assertStatus(202);
+
+    foreach (emissionCards($s, ['enrollment_id' => $s['enrollments'][0]]) as $card) {
+        runReportCardJob($s, $card->id);
+    }
+
+    $documents = collect($this->renderer->documents)->keyBy('locale');
+    expect($documents->keys()->sort()->values()->all())->toBe(['de', 'en', 'es-ES', 'fr']);
+
+    foreach ($documents as $locale => $document) {
+        $language = $locale === 'es-ES' ? 'es' : $locale;
+        expect($document->profile->value)->toBe('archival')
+            ->and($document->html)->toContain('<html lang="'.$locale.'">')
+            ->toContain(e(__('calif.report_card.unofficial_notice', [], $language)))
+            ->toContain(e(__('calif.report_card.title', [], $language)))
+            // Cadena de reserva del contenido del centro (ADR-062): sin alemán en LEN, sale en el idioma del centro.
+            ->toContain($locale === 'de' ? 'Mathematik' : 'Matemáticas')->toContain('Lengua')
+            ->not->toContain('calif.')->not->toContain('pdf.page_of')
+            ->not->toMatch('~(https?|file):~i')->not->toContain('<script');
+    }
+
+    foreach (['en', 'de', 'fr'] as $language) {
+        expect(array_keys((require lang_path("{$language}/calif.php"))['report_card']))
+            ->toBe(array_keys((require lang_path('es/calif.php'))['report_card']));
+    }
+});
+
+test('CA-CALIF-054 RN-CALIF-54: el comentario del docente y el pie del centro con marcado llegan escapados como texto', function (): void {
+    $s = emissionWorld('calif-em-escape');
+    $hostile = '<img src="http://example.com/x.png"><script>x()</script>';
+    Calif::as($s, fn () => DB::table('grades')->where('enrollment_id', $s['enrollments'][0])->update(['comment' => "comentario {$hostile}"]));
+    Calif::send($s, 'PATCH', '/report-card-settings', ['footer_translations' => ['es-ES' => "pie {$hostile}"]])->assertOk();
+
+    $document = emissionDocument($s);
+
+    expect($document->html)->toContain('comentario &lt;img src=&quot;http://example.com/x.png&quot;&gt;&lt;script&gt;')
+        ->toContain('pie &lt;img')->not->toContain('<script')->not->toContain('<img src="http');
+});
+
+test('CA-CALIF-061 RN-CALIF-53 OPEN-CALIF-32: el boletín lleva el logotipo como recurso, el nombre del centro, el curso, los tutores y el pie', function (): void {
+    $s = emissionWorld('calif-em-brand');
+    $tutor = Alum::userWithScopes($s['tenant'], $s['admin'], 'tutora', ['boletin.leer' => 'grupo']);
+    Tt::send($s['tenant'], $s['admin'], 'PUT', "/groups/{$s['api']['group']}/tutors", ['tutors' => [$tutor->public_id]])->assertOk();
+    Calif::send($s, 'PATCH', '/report-card-settings', ['footer_translations' => ['es-ES' => 'Pie del centro']])->assertOk();
+    $tutorName = Calif::as($s, fn (): string => app(UserDirectory::class)->displayNamesByIds([$tutor->id])[$tutor->id]);
+
+    emissionLogo($s, null);
+    $bare = emissionDocument($s);
+    expect($bare->assets)->toBe([])
+        ->and($bare->html)->toContain('Centro Ficticio de Prueba')->toContain($tutorName)->toContain('Pie del centro')
+        ->toContain(e(__('calif.report_card.course', [], 'es')).': ')->not->toContain('<img');
+
+    foreach ([
+        'svg' => [ImageFixtures::svg(), 'logo.svg', 'image/svg+xml'],
+        'png' => [ImageFixtures::png(), 'logo.png', 'image/png'],
+        // El motor no admite WebP: viaja convertido a PNG.
+        'webp' => [ImageFixtures::webp(), 'logo.png', 'image/png'],
+    ] as $extension => [$contents, $name, $type]) {
+        emissionLogo($s, $contents, $extension);
+        $document = emissionDocument($s);
+
+        expect(array_keys($document->assets))->toBe([$name], $extension)
+            ->and($document->assets[$name]->type)->toBe($type, $extension)
+            ->and($document->html)->toContain('src="'.$name.'"')->not->toContain('<svg');
+
+        if ($extension === 'webp') {
+            expect(ImageFixtures::size($document->assets[$name]->content))->toBe([40, 20]);
+        }
+    }
+});
+
+test('CA-CALIF-061 ADR-078 §6.2: un logotipo que el motor rechaza o que no se puede convertir no impide el boletín', function (): void {
+    $s = emissionWorld('calif-em-badlogo');
+    $external = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><image href="http://example.com/a.png" width="10" height="10"/></svg>';
+
+    foreach (['svg' => $external, 'png' => 'no es un png', 'webp' => 'no es un webp'] as $extension => $contents) {
+        emissionLogo($s, $contents, $extension);
+        $document = emissionDocument($s);
+
+        expect($document->assets)->toBe([], $extension)
+            ->and($document->html)->toContain('Centro Ficticio de Prueba')->not->toContain('<img');
+    }
 });

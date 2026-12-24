@@ -33,6 +33,10 @@ return [
         'subject' => 'Asignatura',
         'grade' => 'Calificación',
         'comment' => 'Comentario',
+        'course' => 'Curso',
+        'tutors' => 'Tutoría',
+        'logo_alt' => 'Logotipo del centro',
+        'unofficial_notice' => 'Documento informativo emitido por el centro. No tiene carácter oficial ni sustituye a los documentos oficiales de evaluación.',
     ],
     'validation' => [
         'reason_required' => 'Indica el motivo de la reapertura.',
