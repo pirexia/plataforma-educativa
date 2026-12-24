@@ -60,6 +60,17 @@ class HealthFixtureDependentProvider extends ServiceProvider implements Declares
     }
 }
 
+/** Una propiedad privada se serializa con bytes NUL en su nombre (issue #1085). */
+class PrivatePropertyFixtureJob
+{
+    private int $tenantId = 7;
+
+    public function tenantId(): int
+    {
+        return $this->tenantId;
+    }
+}
+
 /** @var list<string> */
 const HEALTH_MODULE_FIXTURE_CODES = ['bo-health-base', 'bo-health-dep'];
 
@@ -877,4 +888,20 @@ test('RN-BO-65 REQ-ACAD-001: un módulo no esencial con depends_on esencial no a
 
         expect($codes)->not->toContain('acad');
     }
+});
+
+test('REQ-BO-004: un trabajo serializado con propiedades privadas no rompe la salud ni los fallidos de ningún centro (issue #1085)', function (): void {
+    $tenant = Tenant::factory()->create();
+    $command = serialize(new PrivatePropertyFixtureJob);
+    expect($command)->toContain("\0");
+    // El de otro centro basta: las consultas recorren las filas de todos.
+    boInsertFailedJob(Tenant::factory()->create()->id, serializedCommand: $command);
+    boInsertFailedJob($tenant->id, 'App\\Fake\\Privado', serializedCommand: $command);
+
+    [$admin] = boCreateEnrolledAdmin('soporte');
+    $this->actingAs($admin, 'platform');
+    $base = 'http://'.boPlatformHost()."/api/platform/v1/tenants/{$tenant->public_id}";
+
+    $this->getJson("{$base}/health")->assertOk()->assertJsonPath('jobs.failed', 1);
+    $this->getJson("{$base}/failed-jobs?job_class=".urlencode('App\\Fake\\Privado'))->assertOk()->assertJsonCount(1, 'data');
 });

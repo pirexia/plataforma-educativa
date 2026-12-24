@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Issues #230 y #231 (revisión de `1.6d`, `db-reviewer`), aditiva. `GET /metrics/platform` filtra
  * `tenant_lifecycle_events` por `occurred_at` sin centro, y la salud y los trabajos fallidos de un centro filtran
- * `failed_jobs` por `payload::jsonb ->> 'tenant_id'` ordenando por fecha: ningún índice servía a ninguno.
+ * `failed_jobs` por el `tenant_id` del `payload` (`QueuePayload::JSONB`, issue #1085) ordenando por fecha: ningún índice servía a ninguno.
  *
  * `$withinTransaction = false` por `CONCURRENTLY` (no bloquea escrituras). Idempotente: un índice válido se conserva y
  * uno inválido de un intento cortado se rehace. Con `lock_timeout` reintentado, como los demás índices concurrentes.
@@ -19,7 +19,7 @@ return new class extends Migration
     /** @var array<string, array{0: string, 1: string}> índice => [tabla, columnas] */
     private const INDEXES = [
         'tenant_lifecycle_events_occurred_at_idx' => ['tenant_lifecycle_events', '(occurred_at)'],
-        'failed_jobs_tenant_failed_at_idx' => ['failed_jobs', "((payload::jsonb ->> 'tenant_id'), failed_at DESC, id DESC)"],
+        'failed_jobs_tenant_failed_at_idx' => ['failed_jobs', "((replace(payload, '\\u0000', '\\ufffd')::jsonb ->> 'tenant_id'), failed_at DESC, id DESC)"],
     ];
 
     private const MAX_ATTEMPTS = 5;
