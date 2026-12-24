@@ -35,6 +35,7 @@ return [
         'duplicate_enrollment' => 'L’inscription figure plusieurs fois.',
         'grades_required' => 'Indiquez la liste des notes.',
         'too_many_items' => 'Vous ne pouvez pas envoyer plus de :max éléments à la fois.',
+        'required' => 'Ce champ est obligatoire.',
         'components_required' => 'Indiquez la liste des éléments.',
         'components_not_applicable' => 'Les éléments pondérés ne sont utilisables qu’avec des barèmes numériques ou mixtes.',
         'weights_must_sum_100' => 'La somme des pondérations des éléments doit être égale à 100.',

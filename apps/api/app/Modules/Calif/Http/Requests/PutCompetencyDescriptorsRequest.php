@@ -13,6 +13,16 @@ use App\Modules\Calif\Http\Requests\Rules\PlainText;
 class PutCompetencyDescriptorsRequest extends CalifWriteRequest
 {
     /**
+     * Las reglas miran lo mismo que se lee, el cuerpo JSON, y no la *query* ni un formulario (issue #1045).
+     *
+     * @return array<string, mixed>
+     */
+    public function validationData(): array
+    {
+        return $this->body();
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array

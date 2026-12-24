@@ -7,10 +7,21 @@ use App\Modules\Calif\Application\CompetencyLimits;
 use App\Modules\Calif\Http\Requests\Rules\PlainText;
 use App\Support\Api\ValidationErrorBag;
 use App\Support\I18n\TranslationsValidator;
+use Illuminate\Support\Str;
 
 /** REQ-CALIF/competencias-1.16-c.md §7, `POST /competency-catalogs/{public_id}/competencies` (`RN-CALIF-72`). */
 class StoreCompetencyRequest extends CalifWriteRequest
 {
+    /**
+     * Las reglas miran lo mismo que se lee, el cuerpo JSON, y no la *query* ni un formulario (issue #1045).
+     *
+     * @return array<string, mixed>
+     */
+    public function validationData(): array
+    {
+        return $this->body();
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */
@@ -38,12 +49,18 @@ class StoreCompetencyRequest extends CalifWriteRequest
         ], $errors);
         $names = $translations->validateForCreate($body['name_translations'] ?? null, 'name_translations', $errors, CompetencyLimits::MAX_NAME_LENGTH);
 
+        $code = Str::trim((string) $body['code']);
+
+        if ($code === '') {
+            $errors->add('code', 'calif.validation.required', 'calif.validation.required');
+        }
+
         $errors->throwIfAny();
 
         return [
-            'code' => trim((string) $body['code']),
+            'code' => $code,
             'name_translations' => (array) $names,
-            'position' => isset($body['position']) ? (int) $body['position'] : null,
+            'position' => isset($body['position']) && $body['position'] !== '' ? (int) $body['position'] : null,
         ];
     }
 }

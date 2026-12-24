@@ -30,7 +30,7 @@ function importInto(array $s, string $catalog): array
     return Calif::send($s, 'POST', "/competency-catalogs/{$catalog}/template-import")->assertOk()->json();
 }
 
-function setLocales(array $s, string $default, array $active): void
+function califSetLocales(array $s, string $default, array $active): void
 {
     Calif::as($s, function () use ($default, $active): void {
         TenantSetting::query()->firstOrFail()->forceFill(['default_locale' => $default, 'active_locales' => $active])->save();
@@ -42,7 +42,7 @@ function setLocales(array $s, string $default, array $active): void
 test('CA-CALIF-102 RN-CALIF-80 RN-CALIF-81: la primera importación añade todo con clave y versión; la segunda no escribe ni audita', function (): void {
     Templates::publish(Templates::template());
     $s = Templates::centre('calif-imp-once');
-    setLocales($s, 'es-ES', ['es-ES', 'en']);
+    califSetLocales($s, 'es-ES', ['es-ES', 'en']);
     $catalog = Templates::catalog($s);
 
     expect(importInto($s, $catalog))->toBe(['added' => 9, 'unchanged' => 0, 'skipped_deleted' => [], 'code_conflicts' => [], 'changed_in_template' => []]);
@@ -119,7 +119,7 @@ test('CA-CALIF-105 RN-CALIF-85: sin el idioma por defecto no se importa nada; co
     Templates::publish($without);
     $s = Templates::centre('calif-imp-locale');
     $catalog = Templates::catalog($s);
-    setLocales($s, 'de', ['es-ES', 'de']);
+    califSetLocales($s, 'de', ['es-ES', 'de']);
 
     Calif::send($s, 'POST', "/competency-catalogs/{$catalog}/template-import")->assertStatus(409)
         ->assertJsonPath('errors.conflict.0.code', 'calif.conflict.template_locale_missing');
@@ -174,7 +174,7 @@ test('RN-CALIF-87: la plantilla se consulta con norma, fecha y avisos; el de tra
         ->assertJsonCount(3, 'data.0.competencies')->json('data.0.notices');
     expect($es)->toBe([__('calif.templates.notice_regions', [], 'es')]);
 
-    setLocales($s, 'es-ES', ['es-ES', 'en']);
+    califSetLocales($s, 'es-ES', ['es-ES', 'en']);
     Calif::as($s, fn () => $s['admin']->person->forceFill(['locale' => 'en'])->save());
     resetSessionState();
     $en = test()->actingAs($s['admin'])->getJson(coreApiUrl($s['tenant']->slug, '/competency-templates'), ['Accept-Language' => 'en'])->assertOk()->json('data.0');

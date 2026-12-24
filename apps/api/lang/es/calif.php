@@ -35,6 +35,7 @@ return [
         'duplicate_enrollment' => 'La matrícula aparece más de una vez.',
         'grades_required' => 'Indica la lista de calificaciones.',
         'too_many_items' => 'No se admiten más de :max elementos a la vez.',
+        'required' => 'Este campo es obligatorio.',
         'components_required' => 'Indica la lista de elementos.',
         'components_not_applicable' => 'Los elementos ponderados solo se usan con escalas numéricas o mixtas.',
         'weights_must_sum_100' => 'Los pesos de los elementos deben sumar 100.',

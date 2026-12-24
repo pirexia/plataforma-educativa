@@ -228,7 +228,11 @@ final class CompetencyService
                 }
             }
 
-            $code = trim((string) $item['code']);
+            $code = Str::trim((string) $item['code']);
+
+            if ($code === '') {
+                $errors->add("descriptors.{$n}.code", 'calif.validation.required', 'calif.validation.required');
+            }
 
             if (isset($codes[$code])) {
                 $errors->add("descriptors.{$n}.code", 'calif.validation.code_taken', 'calif.validation.code_taken');

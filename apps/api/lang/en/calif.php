@@ -35,6 +35,7 @@ return [
         'duplicate_enrollment' => 'The enrolment appears more than once.',
         'grades_required' => 'Send the list of grades.',
         'too_many_items' => 'No more than :max items are allowed at once.',
+        'required' => 'This field is required.',
         'components_required' => 'Provide the list of components.',
         'components_not_applicable' => 'Weighted components can only be used with numeric or mixed scales.',
         'weights_must_sum_100' => 'The component weights must add up to 100.',

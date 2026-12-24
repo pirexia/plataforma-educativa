@@ -72,8 +72,8 @@ final class CompetencyTemplateImportService
     private function apply(CompetencyCatalog $catalog, CompetencyTemplate $template): array
     {
         $active = array_flip($this->settings->activeLocales());
-        $rows = Competency::query()->withTrashed()->where('competency_catalog_id', $catalog->id)->orderBy('id')->get();
-        $descriptorRows = CompetencyDescriptor::query()->withTrashed()->whereIn('competency_id', $rows->modelKeys())->orderBy('id')->get()->groupBy('competency_id');
+        $rows = Competency::query()->withTrashed()->where('academic_year_id', $catalog->academic_year_id)->where('competency_catalog_id', $catalog->id)->orderBy('id')->get();
+        $descriptorRows = CompetencyDescriptor::query()->withTrashed()->where('academic_year_id', $catalog->academic_year_id)->whereIn('competency_id', $rows->modelKeys())->orderBy('id')->get()->groupBy('competency_id');
         $result = ['added' => 0, 'unchanged' => 0, 'skipped_deleted' => [], 'code_conflicts' => [], 'changed_in_template' => []];
         $live = $rows->reject(static fn (Competency $c): bool => $c->trashed());
         $total = $live->count();

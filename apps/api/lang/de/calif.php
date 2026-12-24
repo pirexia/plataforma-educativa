@@ -35,6 +35,7 @@ return [
         'duplicate_enrollment' => 'Die Einschreibung ist mehrfach angegeben.',
         'grades_required' => 'Geben Sie die Liste der Noten an.',
         'too_many_items' => 'Es sind höchstens :max Einträge gleichzeitig zulässig.',
+        'required' => 'Dieses Feld ist erforderlich.',
         'components_required' => 'Geben Sie die Liste der Teilleistungen an.',
         'components_not_applicable' => 'Gewichtete Teilleistungen sind nur bei numerischen oder gemischten Skalen möglich.',
         'weights_must_sum_100' => 'Die Gewichtungen der Teilleistungen müssen zusammen 100 ergeben.',

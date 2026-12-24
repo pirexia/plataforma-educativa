@@ -208,3 +208,25 @@ test('CA-CALIF-110: un curso cerrado sin curso_historico.leer es 404 y escribir 
     Calif::send($s, 'DELETE', "/competency-catalogs/{$catalog}")->assertStatus(409);
     Calif::send($s, 'GET', "/competency-catalogs/{$catalog}")->assertOk();
 });
+
+test('RN-CALIF-72 (#1045, #1046): la query no sustituye al cuerpo, y lo que se guarda es lo que se validó: 422, nunca 500 ni borrado', function (): void {
+    $s = Calif::world('calif-comp-body');
+    $catalog = Calif::send($s, 'POST', '/competency-catalogs', ['education_level' => $s['api']['level']])->assertCreated()->json('public_id');
+    $path = "/competency-catalogs/{$catalog}/competencies";
+    $names = ['name_translations' => ['es-ES' => 'Competencia']];
+    $competency = Calif::send($s, 'POST', $path, ['code' => 'CCL', 'position' => ''] + $names)->assertCreated()->assertJsonPath('position', 1)->json('public_id');
+    Calif::send($s, 'PUT', "/competencies/{$competency}/descriptors", ['descriptors' => [['code' => 'CCL1', 'description_translations' => ['es-ES' => 'Texto']]]])->assertOk();
+
+    // #1045: con la query como fuente de la validación, borraba los descriptores con un 200.
+    Calif::send($s, 'PUT', "/competencies/{$competency}/descriptors?descriptors[0][code]=CCL1")->assertStatus(422);
+    Calif::send($s, 'POST', "{$path}?code=CP", $names)->assertStatus(422);
+    Calif::send($s, 'GET', "/competency-catalogs/{$catalog}")->assertJsonCount(1, 'competencies.0.descriptors');
+
+    // #1046: `trim()` no quita U+00A0; `Str::trim`, sí.
+    $nbsp = str_repeat("\u{00A0}", 3);
+    Calif::send($s, 'POST', $path, ['code' => $nbsp] + $names)->assertStatus(422);
+    Calif::send($s, 'PATCH', "/competencies/{$competency}", ['code' => $nbsp])->assertStatus(422);
+    Calif::send($s, 'PUT', "/competencies/{$competency}/descriptors", ['descriptors' => [['code' => $nbsp, 'description_translations' => ['es-ES' => 'x']]]])->assertStatus(422);
+    Calif::send($s, 'POST', $path, ['code' => str_repeat("\u{00A0}", 20).'A'] + $names)->assertStatus(422);
+    Calif::send($s, 'PATCH', "/competencies/{$competency}", ['code' => "{$nbsp}CD{$nbsp}"])->assertOk()->assertJsonPath('code', 'CD');
+});
