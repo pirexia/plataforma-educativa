@@ -1,6 +1,6 @@
 # PRIVACY.md
 
-> **Versión 0.3.13** · 2026-12-23
+> **Versión 0.3.14** · 2026-12-24
 > Documento vivo: se actualiza en cada fase (`CLAUDE.md` §6). Base del Registro de Actividades de Tratamiento (RAT) exigido por el RGPD — hoy es un **esqueleto**, no un RAT completo: varias secciones dependen de decisiones que todavía no se han tomado (`OPEN-07`, entidad jurídica y contrato de encargado de tratamiento). No se rellenan con suposiciones (`CLAUDE.md` §0/§11).
 
 ---
@@ -241,6 +241,16 @@ Las faltas y retrasos son datos de menores, aunque no de categoría especial. To
 **Avisos (`1.19a-2`).** Cada usuario guarda sus preferencias de canal por categoría. Cada centro guarda, si los configura, un nombre visible de remitente y una dirección de respuesta. Administración, Dirección y Secretaría consultan la traza de entregas con el nombre del destinatario y el destino enmascarado; cada consulta queda registrada en la auditoría, sin valores.
 
 **Aviso de faltas (`RN-ACAD-197`).** Al alcanzarse el umbral, los tutores legales con vínculo activo reciben, en la aplicación y por correo, el nombre de pila del alumno y el recuento de faltas sin justificar.
+
+### 2.17 Calificaciones, competencias y boletines de menores (`REQ-CALIF`, pasos 1.16 y 1.17-a)
+
+Son datos personales de menores, no de categoría especial (afirmación de trabajo, **pendiente de validación jurídica**; base legal abierta: `OPEN-CALIF-24` y `-27`). No se recoge texto libre sobre el alumno en la valoración por competencias.
+
+- Cada calificación admite un comentario de texto libre del docente (hasta 2000 caracteres), que aparece en el boletín y que ve la familia cuando la evaluación está publicada. Su valor no se copia al registro de auditoría. No es el lugar para datos de salud, NEAE o convivencia, aunque el sistema no puede impedirlo.
+- La familia solo ve las notas y la valoración por competencias de los alumnos con los que tiene vínculo activo, y solo con la evaluación cerrada y publicada. Reabrirla o revocar el vínculo retira el acceso.
+- Las lecturas de calificaciones y las descargas de boletines quedan en el registro de auditoría con su finalidad (personal o consulta familiar).
+- El boletín es un PDF que se guarda en el almacén privado bajo el prefijo del centro y se sirve con URL firmada de caducidad corta. Los PDF huérfanos se barren; los citados por una fila no se borran.
+- Retención y supresión: sin plazo implementado (`REQ-PRIV-006`, §5).
 
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
