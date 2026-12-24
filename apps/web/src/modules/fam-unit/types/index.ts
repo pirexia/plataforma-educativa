@@ -162,7 +162,7 @@ export type PickupBasisKind = 'tutor' | 'tercero' | 'puntual'
 
 /** `D-68`: sin `revocacion_tutor.leer`, toda causa llega como `no_vigente`. */
 export type PickupIneffectiveReason =
-  'sin_foto' | 'fuera_de_vigencia' | 'retirada' | 'persona_excluida' | 'no_vigente'
+  'sin_foto' | 'fuera_de_vigencia' | 'retirada' | 'persona_excluida' | 'sin_tutor' | 'no_vigente'
 
 /** Documento enmascarado de la lista (`RN-FAM-UNIT-90`, `D-63`): solo los cuatro últimos caracteres a la vista. */
 export interface PickupMaskedDocument {

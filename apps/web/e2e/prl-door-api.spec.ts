@@ -158,6 +158,8 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
   let conserjeB: Session
   /** Personas del primer recorrido que E2 intenta usar para llevarse al alumno sin unidad. */
   let outsiders: string[] = []
+  /** Familia del primer recorrido (madre con vínculo activo y tercero autorizado), para `ADR-099`. */
+  let guarded: { unit: string; guardian: string; link: string; abuelo: string }
 
   test.beforeAll(async () => {
     admin = await Session.login(a.slug, a.adminEmail, a.adminPassword)
@@ -254,6 +256,13 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
     })) as Record<string, any>
     expect(authorization.is_effective).toBe(false)
     expect(authorization.ineffective_reason).toBe('sin_foto')
+
+    guarded = {
+      unit,
+      guardian: guardians.madre!.guardian,
+      link: guardians.madre!.link,
+      abuelo: abuelo.person as string,
+    }
 
     // Sin fotografía el tercero NO figura en la puerta (RN-FAM-UNIT-84).
     const searched = await conserje.json('GET', 'door/students?q=Luc', 200)
@@ -601,5 +610,49 @@ test.describe('REQ-PRL-004 (1.14b-b): puerta y entrega de menores contra la API 
     expect(
       (await conserje.json('GET', `student-movements?student_person=${a.soloStudent}`, 200)).data,
     ).toEqual([])
+  })
+
+  test('REQ-PRL-004 ADR-099: sin ningún tutor vinculado activo el tercero autorizado no puede recoger, y vuelve a poder al vincular uno', async () => {
+    const student = a.students[0]!
+    const listed = async () =>
+      (
+        (await conserje.json('GET', `door/students/${student}/pickup-list`, 200)).data as Array<{
+          person: string
+        }>
+      ).map((e) => e.person)
+    const exit = () =>
+      conserje.send('POST', 'student-movements', {
+        data: {
+          student_person: student,
+          direction: 'salida',
+          picked_up_by: guarded.abuelo,
+          verification_method: 'foto',
+        },
+      })
+
+    // La madre es el único vínculo activo (el del padre quedó revocado en el primer recorrido).
+    expect(await listed()).toContain(guarded.abuelo)
+    expect((await admin.send('DELETE', `guardian-links/${guarded.link}`)).status()).toBe(204)
+
+    expect(await listed()).not.toContain(guarded.abuelo)
+    const denied = await exit()
+    expect(denied.status()).toBe(422)
+    expect((await denied.json()).errors.picked_up_by[0].code).toBe(
+      'prl.movement.person_not_authorized',
+    )
+
+    await admin.json('POST', 'guardian-links', 201, {
+      data: {
+        guardian: guarded.guardian,
+        student_person: student,
+        relationship: 'madre',
+        is_legal_guardian: true,
+      },
+    })
+    await admin.json('PATCH', `family-units/${guarded.unit}`, 200, {
+      data: { principal_guardian: guarded.guardian },
+    })
+    expect(await listed()).toContain(guarded.abuelo)
+    expect((await exit()).status()).toBe(201)
   })
 })
