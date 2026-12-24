@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada salvo sus textos del BOE (T3); su despliegue no necesita más que las migraciones y la imagen; `1.16-d1` está implementada (§12); `1.16-c2`, `-d2` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada salvo sus textos del BOE (T3); su despliegue no necesita más que las migraciones y la imagen; `1.16-d1` está implementada (§12); `1.16-d2` está implementada (§13); `1.16-c2` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
@@ -137,3 +137,7 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 ## 12. Despliegue de `1.16-d1` (pantallas de configuración y evaluaciones de grupo)
 
 Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las imágenes de `api` (campos de solo lectura, `api.md §3.4`) y de `web`. **Reversión**: imágenes anteriores; la SPA anterior ignora los campos añadidos. **E2E**: `interfaz-1.16-d.md §9.1` (E1, E8 y la parte de E7).
+
+## 13. Despliegue de `1.16-d2` (rejilla de calificación e historial)
+
+Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las imágenes de `web` y de `api` (los campos de `api.md §3.4` ya van desde `1.16-d1`). **Reversión**: imagen anterior de `web`; la API no cambia. Cada consulta de la rejilla y del historial deja una fila `read` en la auditoría. **E2E**: `interfaz-1.16-d.md §9.1` (E2 a E7, E9 y E10).

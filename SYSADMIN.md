@@ -458,6 +458,8 @@ Síntomas: `403` en todas las pantallas de estructura = módulo sin contratar (o
 
 **`1.16-d1` (pantallas de configuración y evaluaciones de grupo)**: sin migraciones, permisos ni variables; desplegar `api` y `web` (`REQ-CALIF/operacion.md §12`).
 
+**`1.16-d2` (rejilla de calificación e historial académico)**: sin migraciones, permisos ni variables; desplegar `web` y `api` (`REQ-CALIF/operacion.md §13`).
+
 **`1.18-a1` (primer ciclo de Infantil: ciclo, grupos y ratio; API sin pantallas, `REQ-INF-001`)**: ninguna variable de entorno, servicio, cola ni tarea programada nuevos. Tres tablas nuevas y vacías (`infant_cycle_levels`, `infant_groups`, `infant_ratio_rules`; *expand*). Orden en los centros existentes: `php artisan migrate --database=pgsql_owner`, `php artisan platform:sync-registry` y `php artisan inf:grant-permissions` (idempotente; solo roles predefinidos). `inf` requiere `curso`, `acad`, `alum` y `fam_unit` contratados. **Reversión**: imagen anterior sin `migrate:rollback`; el `down()` de las tablas solo vale sin datos. Con la imagen anterior el veto de ratio deja de aplicarse.
 
 **`1.19a-1` (motor de avisos, `REQ-CORE-007`; API sin pantallas)**: sin variables de entorno ni servicios nuevos. Dos tablas nuevas y vacías (`notifications`, `notification_deliveries`): `php artisan migrate --database=pgsql_owner`. Tres colas nuevas en `worker` (`notify-urgent`, `notify`, `notify-bulk`): reinstalar la unidad y reiniciarlo. `core:purge-notifications` no corre sola hasta desplegar el planificador (issue #453); a mano: `podman exec plataforma-api php artisan core:purge-notifications`. El correo real necesita un SMTP (`§2c`). **Reversión**: `RUNBOOK.md §2.8`.

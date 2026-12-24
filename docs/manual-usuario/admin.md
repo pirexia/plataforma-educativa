@@ -315,7 +315,7 @@ En **Administración → Escalas de calificación** (`/academico/escalas`) defin
 
 ## Evaluaciones de calificación
 
-Con el módulo de calificaciones contratado hay dos pantallas. La rejilla donde se ponen las notas y el historial del alumno todavía no existen en la aplicación (llegan en la siguiente entrega; hoy solo por la API).
+Con el módulo de calificaciones contratado hay cuatro pantallas: las dos de abajo, la **rejilla de calificación** (se abre pulsando el nombre de una evaluación; una asignatura cada vez, con guardado explícito) y el **historial académico** de cada alumno (en su ficha, **Historial académico**; solo lectura). Las familias no tienen todavía pantalla de calificaciones.
 
 **Configuración de evaluación** (menú lateral, sección de administración; `/evaluacion/configuracion`), del curso académico que elijas en el selector:
 
@@ -331,7 +331,7 @@ Con el módulo de calificaciones contratado hay dos pantallas. La rejilla donde 
 - **Publicar** una evaluación cerrada.
 - **Registro**: cierres, reaperturas y publicaciones.
 
-En un curso cerrado o archivado las dos pantallas son de solo consulta. Para dar de alta períodos o asignar escalas hacen falta además los permisos de leer la estructura y la configuración académicas; la pantalla indica cuál falta.
+En un curso cerrado o archivado todas estas pantallas son de solo consulta. Para dar de alta períodos o asignar escalas hacen falta además los permisos de leer la estructura y la configuración académicas; la pantalla indica cuál falta.
 
 ## Horarios y profesorado
 

@@ -68,4 +68,6 @@ En **Evaluaciones**, pulsa el nombre de la evaluación de tu grupo. Si impartes 
 - Si la evaluación está cerrada, el curso es de solo lectura o la asignatura no es tuya (por ejemplo, como tutor), solo puedes consultar. Si otra persona la cierra mientras editas, lo que no se había guardado sigue a la vista para que lo copies.
 - Dos personas que editen la misma nota a la vez: queda la última guardada.
 
-El historial académico del alumno todavía no tiene pantalla.
+### Historial académico
+
+En la ficha de un alumno a tu alcance, **Historial académico** muestra, por curso y evaluación cerrada, las calificaciones que puedes consultar (las de tus asignaturas o, si eres tutor o tutora, las de tu grupo). Es de solo lectura.

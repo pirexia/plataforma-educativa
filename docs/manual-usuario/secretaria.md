@@ -20,7 +20,11 @@
 
 ## Evaluaciones de calificación
 
-Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). La rejilla de notas y el historial del alumno todavía no tienen pantalla.
+Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). No entra en la rejilla de notas para escribir; el historial de cada alumno se consulta así.
+
+### Historial académico de un alumno
+
+En **Alumnado**, abre la ficha del alumno y pulsa **Historial académico**. Verás todos los cursos, del más reciente al más antiguo, y en cada evaluación cerrada la asignatura, la calificación, el resultado, el comentario y si es definitiva. Es de solo lectura, sin impresión ni exportación. Los cursos cerrados solo aparecen si tienes permiso para consultarlos (la pantalla lo avisa). Si hay demasiadas calificaciones para verlas juntas, se te pide elegir un curso.
 
 ## Horarios del centro
 
