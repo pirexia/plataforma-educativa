@@ -41,7 +41,7 @@ Precedentes que sustituye o absorbe:
 | `REQ-SEED-001` | Tres perfiles de centro (concertado con 0-3 privado, público, privado), cada uno con subdominio, color de marca, curso y calendario, y módulos contratados distintos | `-a` |
 | `REQ-SEED-002` | 300-1.200 alumnos por centro, distinto en cada uno; reparto por etapa, curso y líneas; edades coherentes y repetidores; altas y bajas a mitad de curso; unidades familiares variadas, custodia compartida y restricción judicial; consentimiento de imagen en los tres estados; idioma preferido entre los cuatro | `-b` |
 | `REQ-SEED-003` | Personal **con cuenta**: equipo directivo, docentes (tutores y especialistas), administración y conserjería, con los roles predefinidos existentes | `-a` |
-| `REQ-SEED-004` | Horarios y asignación docente (`Acad`). Movimientos de puerta, si se aprueba (`OPEN-SEED-13`) | `-a`, `-b` |
+| `REQ-SEED-004` | Horarios y asignación docente (`Acad`), pases de lista, notas de la primera evaluación y movimientos de puerta (§16.3) | `-a`, `-b`, `-c` |
 | `REQ-SEED-005` | Convención de datos sintéticos completa, con verificación automática (§4.3) | `-a`, `-b` |
 | `REQ-SEED-006` | Comando con parámetros, semilla reproducible, bloqueo en producción, ejecución por lotes en cola con progreso, purga, base de las mediciones | `-a`, `-b`, `-c` |
 
@@ -51,7 +51,7 @@ Precedentes que sustituye o absorbe:
 |---|---|---|
 | Jornadas, contratos, personal subcontratado, puestos sin cuenta (cocina, limpieza, mantenimiento, monitores, enfermería) | Exige `REQ-RRHH` | Bloque `rrhh` |
 | NEAE en tabla separada | No existe la tabla ni el mecanismo de categoría especial (`ADR-044 §4.4`) | Bloque `neae` |
-| Cierre y publicación de una evaluación | `1.16-b` sin implementar (asistencia y notas de `1.16-a` **sí entran**, §16.3) | Ampliación del bloque `calif` |
+| Cierre y publicación de una evaluación | `1.15b-c` no siembra el cierre ni la publicación de `1.16-b`, ni lo añadido por `1.18-a2`; pendiente de una entrega posterior (asistencia y notas **sí entran**, §16.3) | Ampliación del bloque `calif` |
 | Convivencia, comunicaciones | Sin implementar | Bloques `conv`, `com` |
 | Transporte, cuotas 0-3, becas, facturación, IBAN de prueba | `REQ-TRAN`, `REQ-FIN`, `REQ-BEC` en fase 2 | Bloques propios |
 | Cualquier *endpoint* HTTP, pantalla o permiso | El requisito pide un comando de consola. Lanzar el generador desde el backoffice no está en el documento | No previsto |
@@ -234,16 +234,14 @@ Bloques de `1.15b` (redacción de 2026-11-12):
 | `estructura` | `Acad` | Etapas, cursos, grupos (líneas según tamaño), materias, espacios, asignación docente, tutorías y horarios | `curso`, `personal` || `-b` |
 | `alumnado` | `Alum` | Alumnos y matrículas en el curso activo, repetidores, altas y bajas a mitad de curso | `estructura` | `-b` |
 | `familias` | `FamUnit` | Unidades, tutores (parte con cuenta y rol `tutor_legal`), vínculos, custodia compartida, revocación por restricción judicial, textos legales de demostración, decisiones de consentimiento en los tres estados, autorizados de recogida con documento ficticio | `alumnado` | `-b` |
-| `puerta` | `Prl` | Movimientos de salida de un periodo (`OPEN-SEED-13`) | `familias` || `-c` |
+| `puerta` | `Prl` | Movimientos de salida de un periodo (`OPEN-SEED-13`) | `familias` | `-c` |
 
-*(implementado en 1.15b-b)* Existen `estructura`, `inf`, `alumnado` y `familias`, en ese orden de dependencias (`datos.md §6` dice qué siembra cada uno, los máximos por grupo y lo que el esquema no modela: repetidores y custodia compartida). `puerta`, `asistencia` y `calif` son de `-c`. Los tutores usan el correo `tutor{n}.{perfil}@example.com`. E2E de la entrega (`CA-SEED-015`, `-016`, `-017`, `-049`): `apps/web/e2e/demo-seed-http-real.spec.ts`.
+*(implementado en 1.15b-b)* Existen `estructura`, `inf`, `alumnado` y `familias`, en ese orden de dependencias (`datos.md §6` dice qué siembra cada uno, los máximos por grupo y lo que el esquema no modela: repetidores y custodia compartida). *(implementado en 1.15b-c)* Existen además `asistencia`, `calif` y `puerta` (`datos.md §6`), que se pueden añadir a una ejecución `completada` con `--run` sin cambiar la huella de los anteriores (`CA-SEED-029`). Los tutores usan el correo `tutor{n}.{perfil}@example.com`. E2E de la entrega (`CA-SEED-015`, `-016`, `-017`, `-049`): `apps/web/e2e/demo-seed-http-real.spec.ts`; en ese mismo fichero, los de `1.15b-c` (`CA-SEED-050`, `-052` y las salidas de la puerta).
 
 Bloques futuros (no se especifican aquí; cada uno entra en la especificación de su módulo, en una sección «Bloque de `REQ-SEED`», y en su definición de terminado):
 
 | Bloque | Paso | Requisito de `REQ-SEED` que cubre |
 |---|---|---|
-| `asistencia` | `1.13` (va **antes** que `1.15b`) | `-004`: un trimestre con faltas y retrasos. **Excepción (revisión `C3-12`)**: `1.13` se implementa cuando el generador aún no existe, así que **no lleva bloque de siembra propio**; su bloque entra en `1.15b-b` si cabe en su T3 sin pasar de tres tramos, y si no, en una entrega posterior de `REQ-SEED` con sufijo de letra (`1.15b-d`). Lo mismo vale para cualquier otro paso que se mezcle antes de `1.15b-a` |
-| `calif` | `1.16` | `-004`: una evaluación completa |
 | `inf` | `1.18` | `-001`, `-004`: 0-3 |
 | `com` | `1.19` | `-004`: comunicaciones |
 | `rrhh` | Fase 2 | `-003`: plantilla completa, jornadas, contratos, subcontratas |
@@ -388,7 +386,7 @@ Formato Dado/Cuando/Entonces. Cada uno tiene un test que cita su ID (`INV-015`).
 - **CA-SEED-043** *Dado* una contraseña tomada de la variable de entorno, *cuando* se revisa la salida del comando, los registros de la aplicación y `seed_runs`, *entonces* no aparece.
 - **CA-SEED-044** *Dado* un centro generado, *cuando* se revisan los roles de sus cuentas, *entonces* todos son predefinidos y ninguno concede un permiso de categoría especial.
 
-### 12.7 Purga (`1.15b-c`)
+### 12.7 Purga (`1.15b-d`)
 
 - **CA-SEED-045** *Dado* un centro que no cumple las tres condiciones de `RN-SEED-40` (cada una por separado), *cuando* se ejecuta `demo:purge` sobre él, *entonces* se niega y no borra nada.
 - **CA-SEED-046** *Dado* un centro generado y purgado, *cuando* se cuenta su `tenant_id` en toda tabla que lo tenga (salvo las dos tablas de rastro de `RN-SEED-43`) y los objetos de su prefijo calculado con la función de `RN-STO-09`, *entonces* el resultado es cero, y los otros dos centros conservan exactamente sus recuentos.

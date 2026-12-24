@@ -31,6 +31,7 @@ return [
         'profile' => 'Unknown profile: :profiles. Profiles: :allowed.',
         'block' => 'Unknown block: :blocks. Blocks: :allowed.',
         'dependency' => 'Block ":block" requires: :missing.',
+        'term_not_finished' => 'The blocks ":blocks" contain dated records and the first term of the :year school year is not over until after :date. Nothing has been written: choose an earlier year with --academic-year.',
         'slug_taken' => 'A school with slug :slugs already exists; it is not reused. If the generator created it, purge it first.',
         'already_running' => 'A run is already active (:run). Wait, resume it with --resume or abandon it with --abandon.',
         'unknown_run' => 'Run :run does not exist.',

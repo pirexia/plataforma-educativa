@@ -198,7 +198,7 @@ test('CA-SEED-011 CA-SEED-014 CA-SEED-035: centros crea los tres centros sintét
 
     $run = seedLastRun();
     expect($run->status)->toBe('completada')->and((int) $run->seed)->toBe(4242)->and($run->volume)->toBe('reduced')
-        ->and($run->reference_academic_year)->toBe((string) (now()->year - 1))->and($run->generator_version)->toBe('1')
+        ->and($run->reference_academic_year)->toBe((string) (now()->toDateString() > now()->year.'-12-22' ? now()->year : now()->year - 1))->and($run->generator_version)->toBe('1')
         ->and($run->environment)->toBe('testing')->and($run->started_at)->not->toBeNull()->and($run->finished_at)->not->toBeNull()
         ->and($run->fingerprint)->toHaveLength(64)->and($run->verifier_passed)->toBeTrue();
 

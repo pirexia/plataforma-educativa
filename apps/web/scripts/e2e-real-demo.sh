@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E2E del generador de datos sintéticos (REQ-SEED, 1.15b-a y -b: CA-SEED-004, -013, -015, -016, -017, -031, -049) contra la API real:
+# E2E del generador de datos sintéticos (REQ-SEED, 1.15b-a, -b y -c: CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052) contra la API real:
 # `demo-seed-http-real.spec.ts` (HTTP real con cookie de sesión y CSRF, sin navegador). Comprueba antes dos rechazos por consola
 # (centro sin marca de sintético y `--env=local` con `APP_ENV=production`), ejecuta `demo:seed --sync` (volumen `reduced`, los tres
 # centros) y los retira al terminar, también si falla (purga de `lib/e2e-purge.sh`, solo centros con las tres marcas de RN-SEED-40).

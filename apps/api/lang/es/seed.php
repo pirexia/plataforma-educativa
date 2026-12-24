@@ -31,6 +31,7 @@ return [
         'profile' => 'Perfil desconocido: :profiles. Perfiles: :allowed.',
         'block' => 'Bloque desconocido: :blocks. Bloques: :allowed.',
         'dependency' => 'El bloque «:block» necesita: :missing.',
+        'term_not_finished' => 'Los bloques «:blocks» tienen hechos fechados y el primer trimestre del curso :year no habrá terminado hasta pasado el :date. No se ha escrito nada: indique un curso anterior con --academic-year.',
         'slug_taken' => 'Ya existe un centro con el slug :slugs; no se reutiliza. Si lo creó el generador, púrguelo antes.',
         'already_running' => 'Ya hay una ejecución activa (:run). Espere, reanúdela con --resume o abandónela con --abandon.',
         'unknown_run' => 'No existe la ejecución :run.',
