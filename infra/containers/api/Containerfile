@@ -84,6 +84,13 @@ COPY --from=build /var/www/html /var/www/html
 # FrankenPHP por defecto en esta imagen base.
 RUN chown -R www-data:www-data storage bootstrap/cache
 
+# ADR-090 (0.10g-f, alcance reducido, #906): las cabeceras del núcleo no sirven para servir la aplicación. Se llevan
+# consigo g++, libstdc++-dev y libc6-dev. Sin --auto-remove, para no perder bibliotecas de ejecución; la línea siguiente
+# falla la construcción si reaparecen o si deja de cargar alguna extensión.
+RUN apt-get purge -y linux-libc-dev \
+    && ! dpkg -s linux-libc-dev >/dev/null 2>&1 \
+    && php -r 'foreach (["pdo_pgsql","pgsql","zip","intl","mbstring","redis","Zend OPcache","gd","exif","pcntl"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "falta $e\n"); exit(1); } }'
+
 # Sin HEALTHCHECK aquí: podman lo ignora en formato OCI (el por defecto de
 # "podman build" — se descubrió construyendo esta imagen) y sería
 # redundante de todos modos. El chequeo de salud real lo llevan las
