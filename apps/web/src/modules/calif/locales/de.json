@@ -1,0 +1,320 @@
+{
+  "calif": {
+    "nav": {
+      "evaluations": "Beurteilungen",
+      "config": "Bewertungseinstellungen"
+    },
+    "errors": {
+      "unexpected": "Die Aktion konnte nicht ausgeführt werden.",
+      "retryAfter": "Warten Sie {seconds} Sekunden, bevor Sie es erneut versuchen."
+    },
+    "readOnly": "Dieses Schuljahr ist schreibgeschützt: An seiner Bewertung kann nichts geändert werden.",
+    "unavailableName": "Name nicht verfügbar",
+    "kind": {
+      "parcial": "Zwischenbewertung",
+      "final": "Abschlussbewertung",
+      "extraordinaria": "Außerordentlich"
+    },
+    "form": {
+      "close": "Dialog schließen",
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "save": "Speichern",
+      "defaultLocaleRequired": "Der Name in der Hauptsprache der Einrichtung ist erforderlich."
+    },
+    "config": {
+      "title": "Bewertungseinstellungen",
+      "missingPermission": "Zum Anlegen ist die Berechtigung «{permission}» erforderlich."
+    },
+    "periods": {
+      "title": "Beurteilungszeiträume",
+      "caption": "Beurteilungszeiträume des Schuljahres",
+      "empty": "In diesem Schuljahr gibt es noch keine Beurteilungszeiträume",
+      "new": "Neuer Zeitraum",
+      "columns": {
+        "name": "Zeitraum",
+        "level": "Bildungsstufe",
+        "kind": "Art",
+        "academicPeriod": "Unterrichtszeitraum",
+        "position": "Position",
+        "actions": "Aktionen"
+      },
+      "edit": "Bearbeiten",
+      "editFor": "Zeitraum {name} bearbeiten",
+      "delete": "Löschen",
+      "deleteFor": "Zeitraum {name} löschen",
+      "open": "Beurteilungen eröffnen",
+      "openFor": "Beurteilungen für {name} eröffnen",
+      "publish": "Alle veröffentlichen",
+      "publishFor": "Beurteilungen von {name} veröffentlichen",
+      "confirmDelete": {
+        "title": "Zeitraum {name} löschen",
+        "description": "Der Beurteilungszeitraum wird gelöscht.",
+        "confirm": "{name} löschen"
+      },
+      "confirmPublish": {
+        "title": "Beurteilungen von {name} veröffentlichen",
+        "description": "Die Familien können diese Noten sehen.",
+        "confirm": "{name} veröffentlichen"
+      },
+      "flash": {
+        "created": "Zeitraum erstellt.",
+        "updated": "Zeitraum aktualisiert.",
+        "deleted": "Zeitraum gelöscht.",
+        "published": "Veröffentlicht: {published}. Bereits veröffentlicht: {already}. Noch offen: {open}."
+      }
+    },
+    "periodForm": {
+      "createTitle": "Neuer Beurteilungszeitraum",
+      "editTitle": "Beurteilungszeitraum bearbeiten",
+      "description": "Der Name kann je Sprache angegeben werden.",
+      "level": "Bildungsstufe",
+      "kind": "Art",
+      "academicPeriod": "Unterrichtszeitraum",
+      "name": "Name",
+      "position": "Position (optional)",
+      "select": "Option wählen"
+    },
+    "scales": {
+      "title": "Skalen nach Bildungsstufe",
+      "none": "Keiner Bildungsstufe ist eine Skala zugewiesen",
+      "levelNone": "Ohne Skala können keine Beurteilungen eröffnet werden",
+      "levelScale": "Skala der Stufe: {scale}",
+      "exception": "{subject}: {scale}",
+      "assign": "Skala zuweisen",
+      "assignFor": "Skala für {name} zuweisen",
+      "change": "Skala ändern",
+      "changeFor": "Skala von {name} ändern",
+      "remove": "Entfernen",
+      "removeFor": "Skala von {name} entfernen",
+      "addException": "Ausnahme hinzufügen",
+      "addExceptionFor": "Fachausnahme in {name} hinzufügen",
+      "confirmRemove": {
+        "title": "Skala von {name} entfernen",
+        "description": "Die Skalenzuweisung wird gelöscht.",
+        "confirm": "Für {name} entfernen"
+      },
+      "flash": {
+        "saved": "Skala gespeichert.",
+        "removed": "Skala entfernt."
+      }
+    },
+    "assignmentForm": {
+      "assignTitle": "Skala für {name}",
+      "exceptionTitle": "Fachausnahme in {name}",
+      "description": "Wählen Sie die Bewertungsskala.",
+      "subject": "Fach",
+      "scale": "Bewertungsskala"
+    },
+    "open": {
+      "title": "Beurteilungen für {name} eröffnen",
+      "warning": "Eine eröffnete Beurteilung kann nicht gelöscht werden: Bei einem Fehler müssen Sie sie abschließen und veröffentlichen, um das Schuljahr abschließen zu können.",
+      "scope": "Klassen",
+      "all": "Alle Klassen der Stufe",
+      "some": "Klassen auswählen",
+      "submit": "Eröffnen",
+      "created": "Beurteilungen eröffnet: {count} neue.",
+      "goToScales": "Skala zuweisen"
+    },
+    "evaluations": {
+      "title": "Beurteilungen",
+      "caption": "Klassenbeurteilungen",
+      "empty": "Für die Klassen, die Sie sehen können, gibt es keine Beurteilungen",
+      "goToConfig": "Zu den Einstellungen",
+      "columns": {
+        "evaluation": "Beurteilung",
+        "group": "Klasse",
+        "status": "Status",
+        "publication": "Veröffentlichung",
+        "actions": "Aktionen"
+      },
+      "name": "{name} ({kind})",
+      "status": {
+        "abierta": "Offen",
+        "cerrada": "Abgeschlossen"
+      },
+      "publishedOn": "Veröffentlicht am {date}",
+      "unpublished": "Nicht veröffentlicht",
+      "filters": {
+        "status": "Status",
+        "published": "Veröffentlicht",
+        "group": "Klasse",
+        "period": "Zeitraum"
+      },
+      "action": {
+        "close": "Abschließen",
+        "reopen": "Wieder öffnen",
+        "publish": "Veröffentlichen",
+        "log": "Verlauf",
+        "closeFor": "{name} für {group} abschließen",
+        "reopenFor": "{name} für {group} wieder öffnen",
+        "publishFor": "{name} für {group} veröffentlichen",
+        "logFor": "Verlauf von {name} für {group} ansehen"
+      },
+      "close": {
+        "title": "{name} für {group} abschließen",
+        "description": "Die Noten werden endgültig und können ohne Wiedereröffnung nicht geändert werden.",
+        "confirm": "{name} für {group} abschließen"
+      },
+      "missing": {
+        "title": "{name} für {group} mit fehlenden Noten abschließen",
+        "description": "Es fehlen {count} Noten. Trotzdem abschließen?",
+        "confirm": "{name} für {group} trotzdem abschließen"
+      },
+      "publish": {
+        "title": "{name} für {group} veröffentlichen",
+        "description": "Die Familien können die Noten sehen.",
+        "confirm": "{name} für {group} veröffentlichen"
+      },
+      "reopen": {
+        "title": "{name} für {group} wieder öffnen",
+        "description": "Geben Sie den Grund für die Wiedereröffnung an.",
+        "published": "Die Veröffentlichung wird zurückgezogen: Die Familien sehen sie dann nicht mehr.",
+        "reason": "Grund",
+        "required": "Der Grund ist erforderlich und darf höchstens 500 Zeichen lang sein.",
+        "submit": "Wieder öffnen"
+      },
+      "log": {
+        "title": "Verlauf von {name} für {group}",
+        "description": "Abschlüsse, Wiedereröffnungen und Veröffentlichungen.",
+        "empty": "Es gibt noch keine Einträge.",
+        "kind": {
+          "cierre": "Abschluss",
+          "reapertura": "Wiedereröffnung",
+          "publicacion": "Veröffentlichung",
+          "retirada_publicacion": "Veröffentlichung zurückgezogen"
+        },
+        "missing": "Fehlende Noten: {count}",
+        "reason": "Grund: {reason}",
+        "actor": "Von {actor}"
+      },
+      "flash": {
+        "closed": "Beurteilung abgeschlossen.",
+        "reopened": "Beurteilung wieder geöffnet.",
+        "published": "Beurteilung veröffentlicht."
+      }
+    },
+    "noYear": "Es gibt kein aktives Schuljahr.",
+    "grading": {
+      "title": "Noten",
+      "heading": "Noten: {name} · {group}",
+      "subject": "Fach",
+      "subjectName": "Fach: {name}",
+      "noSubjects": "Sie haben in dieser Gruppe kein Fach",
+      "noStudents": "In dieser Gruppe sind keine Schüler eingeschrieben",
+      "caption": "Noten in {subject}",
+      "reason": {
+        "closed": "Die Bewertung ist abgeschlossen.",
+        "year": "Dieses Schuljahr ist schreibgeschützt.",
+        "noScale": "Für dieses Fach ist noch keine Notenskala eingerichtet.",
+        "consult": "Sie können dieses Fach nur ansehen."
+      },
+      "columns": {
+        "student": "Schüler",
+        "value": "Note",
+        "result": "Ergebnis",
+        "proposal": "Vorschlag",
+        "comment": "Kommentar",
+        "status": "Status"
+      },
+      "a11y": {
+        "value": "Note von {student}"
+      },
+      "ungraded": "Nicht benotet",
+      "inactive": "Nicht mehr in der Gruppe",
+      "pending": "Noch nicht gespeichert",
+      "passing": "Bestanden",
+      "failing": "Nicht bestanden",
+      "hint": {
+        "format": "Geben Sie eine Zahl ein.",
+        "range": "Der Wert muss zwischen {min} und {max} liegen.",
+        "decimals": "Höchstens {decimals} Nachkommastellen."
+      },
+      "shortcuts": "Eingabe oder Pfeil nach unten springt zum nächsten Schüler, Umschalt+Eingabe oder Pfeil nach oben zum vorherigen; Esc stellt den gespeicherten Wert wieder her.",
+      "useProposal": "Vorschlag übernehmen",
+      "useProposalFor": "Vorschlag für {student} übernehmen",
+      "useProposals": "Vorschläge in leere Felder übernehmen",
+      "state": {
+        "saved": "Gespeichert",
+        "unsaved": "Ungespeichert",
+        "notSaved": "Nicht gespeichert",
+        "error": "Fehler",
+        "ungraded": "Nicht benotet"
+      },
+      "provisional": "Vorläufig",
+      "definitive": "Endgültig",
+      "unsaved": "Ungespeicherte Änderungen: {count}",
+      "saved": "Gespeichert: {count}.",
+      "partial": "{saved} von {total} gespeichert; der Rest ist noch ungespeichert.",
+      "errorSummary": "Aus diesem Versand wurde nichts gespeichert. Bitte prüfen Sie:",
+      "errorFor": "{student}: {message}",
+      "delete": {
+        "title": "Noten löschen",
+        "description": "Zu löschende Noten: {count}.",
+        "confirm": "Löschen und speichern"
+      },
+      "leave": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Sie haben {count} ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.",
+        "confirm": "Änderungen verwerfen",
+        "stay": "Weiter bearbeiten"
+      },
+      "comment": {
+        "add": "Kommentar hinzufügen",
+        "edit": "Kommentar bearbeiten",
+        "addFor": "Kommentar für {student} hinzufügen",
+        "editFor": "Kommentar für {student} bearbeiten",
+        "title": "Kommentar für {student}",
+        "description": "Der Kommentar wird gespeichert, wenn Sie in der Tabelle auf „Speichern“ klicken.",
+        "label": "Kommentar",
+        "warning": "Geben Sie keine Gesundheitsdaten und keine Angaben zum Förderbedarf an: Die Familien sehen den Kommentar",
+        "accept": "Übernehmen"
+      },
+      "components": {
+        "title": "Gewichtete Bestandteile",
+        "proposalHint": "Der Server berechnet den Vorschlag aus den Noten der Bestandteile. Er ist erst dann die Note, wenn Sie ihn speichern.",
+        "name": "Name des Bestandteils {position}",
+        "weight": "Gewichtung des Bestandteils {position} (%)",
+        "removeFor": "Bestandteil {position} entfernen",
+        "total": "Summe: {total} von 100",
+        "add": "Bestandteil hinzufügen",
+        "save": "Bestandteile speichern",
+        "saved": "Bestandteile gespeichert.",
+        "removeTitle": "{name} entfernen",
+        "removeDescription": "Die zugehörigen Noten ({count}) werden beim Speichern der Bestandteile gelöscht.",
+        "removeConfirm": "{name} entfernen",
+        "column": "{name} ({weight} %)",
+        "caption": "Noten je Bestandteil",
+        "shown": "Bestandteil",
+        "valueFor": "{column} von {student}",
+        "saveFirst": "Speichern Sie die Bestandteile, bevor Sie deren Noten ändern.",
+        "saveNotes": "Noten speichern",
+        "notesSaved": "Noten gespeichert.",
+        "deleteTitle": "Noten löschen",
+        "deleteDescription": "{count} Noten werden gelöscht."
+      }
+    },
+    "record": {
+      "title": "Leistungsübersicht",
+      "titleFor": "Leistungsübersicht von {name}",
+      "year": "Schuljahr {code}",
+      "evaluation": "{period} · {group}",
+      "caption": "Noten: {evaluation}, Schuljahr {code}",
+      "yearFilter": "Schuljahr",
+      "chooseYear": "Wählen Sie ein Schuljahr",
+      "empty": "Es gibt keine Noten, die Sie einsehen können.",
+      "closedYears": "Möglicherweise fehlen abgeschlossene Schuljahre, für die Sie keine Berechtigung haben.",
+      "columns": {
+        "subject": "Fach",
+        "grade": "Note",
+        "result": "Ergebnis",
+        "comment": "Kommentar",
+        "status": "Status"
+      },
+      "status": {
+        "provisional": "Vorläufig",
+        "definitiva": "Endgültig"
+      }
+    }
+  }
+}

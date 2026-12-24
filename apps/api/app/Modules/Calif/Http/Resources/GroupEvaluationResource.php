@@ -16,9 +16,13 @@ class GroupEvaluationResource extends JsonResource
 {
     use ResolvesCalif;
 
-    /** El `public_id` del período lo da quien construye el recurso: así no hay una consulta por fila. */
-    /** @param  list<array<string, mixed>>|null  $subjects  solo en el detalle */
-    public function __construct(GroupEvaluation $resource, private readonly string $periodPublicId, private readonly ?array $subjects = null)
+    /**
+     * El período y `can_approve` los da quien construye el recurso: así no hay una consulta por fila.
+     *
+     * @param  array{public_id: string, position: int, kind: string, name_translations: array<string, string>}  $period
+     * @param  list<array<string, mixed>>|null  $subjects  solo en el detalle
+     */
+    public function __construct(GroupEvaluation $resource, private readonly array $period, private readonly bool $canApprove, private readonly ?array $subjects = null)
     {
         parent::__construct($resource);
     }
@@ -28,11 +32,17 @@ class GroupEvaluationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $group = app(GroupDirectory::class)->findById((int) $this->group_id);
+
         return [
             'public_id' => $this->public_id,
             'academic_year' => $this->academicYearPublicId((int) $this->academic_year_id),
-            'evaluation_period' => $this->periodPublicId,
-            'group' => app(GroupDirectory::class)->findById((int) $this->group_id)?->publicId,
+            'evaluation_period' => $this->period['public_id'],
+            'evaluation_period_name' => $this->resolvedName($this->period['name_translations']),
+            'evaluation_period_kind' => $this->period['kind'],
+            'group' => $group?->publicId,
+            'group_name' => $group?->name,
+            'can_approve' => $this->canApprove,
             'status' => $this->status,
             'closed_at' => $this->closed_at,
             'published_at' => $this->published_at,

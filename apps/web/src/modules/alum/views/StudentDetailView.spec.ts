@@ -566,3 +566,25 @@ describe('CA-ALUM-071: accesibilidad de la ficha', () => {
     ).toBe(true)
   })
 })
+
+describe('enlace al historial académico (REQ-CALIF-001, interfaz-1.16-d.md §7)', () => {
+  const link = (wrapper: VueWrapper) =>
+    wrapper.findAll('a').find((a) => a.text() === 'Historial académico')
+
+  it('CA-CALIF-100: con el permiso de la ruta de destino enlaza al historial del alumno', async () => {
+    session.__setPermissions([...ALL, 'evaluacion.leer'])
+
+    const { wrapper } = await open()
+
+    expect(link(wrapper)!.attributes('href')).toBe('/evaluacion/alumnos/S1')
+  })
+
+  it('CA-CALIF-103: sin ese permiso (tutor legal, o `calif` sin contratar) no hay enlace', async () => {
+    session.__setPermissions([...ALL, 'calificacion.leer'])
+
+    const { wrapper } = await open()
+
+    expect(wrapper.text()).toContain('Lucas')
+    expect(link(wrapper)).toBeUndefined()
+  })
+})

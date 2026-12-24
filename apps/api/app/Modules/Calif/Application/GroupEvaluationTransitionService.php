@@ -165,13 +165,31 @@ final class GroupEvaluationTransitionService
             ->orderByDesc('id')
             ->paginate($perPage);
 
-        $approve = $this->permissions->decide($actor, 'evaluacion.aprobar');
-        $detailed = $approve->permitted && $this->reachesForTutoring($evaluation, $actor, $approve);
+        $detailed = $this->approvable([$evaluation], $actor)[(int) $evaluation->id];
         $actors = $detailed
             ? $this->users->displayNamesByIds(array_values(array_unique(array_map(static fn (GroupEvaluationTransition $t): int => (int) $t->actor_id, $page->items()))))
             : [];
 
         return ['page' => $page, 'detailed' => $detailed, 'actors' => $actors];
+    }
+
+    /**
+     * H3 (`interfaz-1.16-d.md §3`): sobre cuáles de esas evaluaciones, ya visibles para el actor, admitiría él un cierre o
+     * una reapertura (`evaluacion.aprobar` y `RN-CALIF-09`). No mira estado ni curso.
+     *
+     * @param  list<GroupEvaluation>  $evaluations
+     * @return array<int, bool> por id interno de evaluación
+     */
+    public function approvable(array $evaluations, User $actor): array
+    {
+        $approve = $this->permissions->decide($actor, 'evaluacion.aprobar');
+        $result = [];
+
+        foreach ($evaluations as $evaluation) {
+            $result[(int) $evaluation->id] = $approve->permitted && $this->reachesForTutoring($evaluation, $actor, $approve);
+        }
+
+        return $result;
     }
 
     /** `RN-CALIF-09`: `todos`, o `grupo` sobre un grupo tutorizado. Se mira el ámbito, nunca el rol (`AR-08`). */

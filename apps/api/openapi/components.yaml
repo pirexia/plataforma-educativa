@@ -3776,12 +3776,16 @@ components:
     CalifGroupEvaluation:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). Evaluación de un grupo en un período de evaluación.'
-      required: [public_id, academic_year, evaluation_period, group, status, closed_at, published_at, created_at, updated_at]
+      required: [public_id, academic_year, evaluation_period, evaluation_period_name, evaluation_period_kind, group, group_name, can_approve, status, closed_at, published_at, created_at, updated_at]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         academic_year: { $ref: '#/components/schemas/PublicId' }
         evaluation_period: { $ref: '#/components/schemas/PublicId' }
+        evaluation_period_name: { type: string, description: 'Nombre del período en el idioma resuelto.' }
+        evaluation_period_kind: { type: string, enum: [parcial, final, extraordinaria] }
         group: { $ref: '#/components/schemas/PublicId' }
+        group_name: { type: [string, 'null'] }
+        can_approve: { type: boolean, description: 'El usuario tiene `evaluacion.aprobar` sobre esta evaluación (RN-CALIF-09). No mira el estado ni el curso.' }
         status: { type: string, enum: [abierta, cerrada] }
         closed_at: { type: [string, 'null'], format: date-time }
         published_at: { type: [string, 'null'], format: date-time }
@@ -3860,7 +3864,16 @@ components:
         - type: object
           required: [subjects]
           properties:
-            subjects: { type: array, items: { $ref: '#/components/schemas/CalifSubject' } }
+            subjects: { type: array, items: { $ref: '#/components/schemas/CalifEvaluationSubject' } }
+
+    CalifEvaluationSubject:
+      allOf:
+        - { $ref: '#/components/schemas/CalifSubject' }
+        - type: object
+          required: [readable, writable]
+          properties:
+            readable: { type: boolean, description: 'La rejilla (`calificacion.leer`) daría las calificaciones de esta asignatura.' }
+            writable: { type: boolean, description: 'El `PUT` (`calificacion.actualizar`) admitiría a este usuario. No mira el estado ni el curso.' }
 
     CalifGradeCell:
       type: object
@@ -3902,10 +3915,11 @@ components:
                   type: array
                   items:
                     type: object
-                    required: [enrollment, student_name, grades]
+                    required: [enrollment, student_name, enrollment_active, grades]
                     properties:
                       enrollment: { $ref: '#/components/schemas/PublicId' }
                       student_name: { type: string }
+                      enrollment_active: { type: boolean, description: 'Falso: ya no está activa en el grupo y no admite escritura.' }
                       grades: { type: array, items: { $ref: '#/components/schemas/CalifGradeCell' } }
 
     CalifGradesPut:
@@ -3966,9 +3980,10 @@ components:
               type: array
               items:
                 type: object
-                required: [academic_year, enrollments]
+                required: [academic_year, academic_year_code, enrollments]
                 properties:
                   academic_year: { $ref: '#/components/schemas/PublicId' }
+                  academic_year_code: { type: string }
                   enrollments:
                     type: array
                     items:
@@ -3980,13 +3995,25 @@ components:
                           type: array
                           items:
                             type: object
-                            required: [group_evaluation, evaluation_period, group, grades]
+                            required: [group_evaluation, evaluation_period, evaluation_period_name, evaluation_period_kind, group, group_name, grades]
                             properties:
                               group_evaluation: { $ref: '#/components/schemas/PublicId' }
                               evaluation_period: { $ref: '#/components/schemas/PublicId' }
+                              evaluation_period_name: { type: string }
+                              evaluation_period_kind: { type: string, enum: [parcial, final, extraordinaria] }
+                              group_name: { type: [string, 'null'] }
                               group: { oneOf: [{ $ref: '#/components/schemas/PublicId' }, { type: 'null' }] }
                               published_at: { type: [string, 'null'], format: date-time, description: 'No se envía a la familia.' }
-                              grades: { type: array, items: { $ref: '#/components/schemas/CalifGradeCell' } }
+                              grades:
+                                type: array
+                                items:
+                                  allOf:
+                                    - { $ref: '#/components/schemas/CalifGradeCell' }
+                                    - type: object
+                                      required: [subject, subject_code, subject_name]
+                                      properties:
+                                        subject_code: { type: string }
+                                        subject_name: { type: string }
 
     CalifComponent:
       type: object
@@ -3999,9 +4026,10 @@ components:
 
     CalifComponentRow:
       type: object
-      required: [enrollment, student, grades, calculated_value]
+      required: [enrollment, enrollment_active, student, grades, calculated_value]
       properties:
         enrollment: { $ref: '#/components/schemas/PublicId' }
+        enrollment_active: { type: boolean, description: 'Falso: ya no está activa en el grupo y no admite escritura.' }
         student: { type: string, description: 'Nombre del alumno.' }
         grades:
           type: array

@@ -106,6 +106,14 @@ export function makeRouter(name: string, component: Component) {
     meta: { layout: 'app' as const },
   }))
 
+  // Ruta de `calif` a la que la ficha enlaza por nombre, con su permiso (`interfaz-1.16-d.md §7`).
+  routes.push({
+    path: '/evaluacion/alumnos/:id',
+    name: 'calif-academic-record',
+    component: stub,
+    meta: { layout: 'app' as const, permissions: ['evaluacion.leer'] },
+  } as (typeof routes)[number])
+
   return createRouter({ history: createMemoryHistory(), routes })
 }
 

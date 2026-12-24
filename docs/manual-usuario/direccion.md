@@ -18,6 +18,10 @@
 
 **Qué no puedes hacer.** Crear, editar o borrar elementos de la estructura (no hay botones) ni asignar asignaturas a un grupo: lo hace la administración del centro. Si crees que te falta algún permiso, díselo a quien administra el centro.
 
+## Evaluaciones de calificación
+
+Con el módulo de calificaciones contratado, la Dirección tiene por defecto las dos pantallas completas salvo poner notas: **Configuración de evaluación** (`/evaluacion/configuracion`: períodos de evaluación, escala de cada etapa y sus excepciones, apertura de evaluaciones y publicación en bloque) y **Evaluaciones** (`/evaluacion/grupos`: cerrar con la confirmación de las calificaciones que faltan, reabrir con motivo, publicar y ver el registro). Una evaluación abierta no se puede borrar. Al publicar, las familias pueden ver las calificaciones; reabrir retira la publicación. **No escribas datos personales en el motivo de reapertura.** En la rejilla de una evaluación (pulsa su nombre) consultas las notas, sin poder cambiarlas. El **historial académico** de un alumno se abre desde su ficha, en **Historial académico**: todos sus cursos, en solo lectura y sin impresión ni exportación. El detalle de cada acción está en el manual de administración.
+
 ## Horarios y profesorado
 
 **Qué puedes hacer.** Por defecto, la Dirección compone el horario y gestiona el profesorado: en **Administración → Horarios** (`/academico/horarios`) ves y editas la rejilla semanal por grupo, profesor, aula o asignatura, y en la ficha de cada grupo, **«Profesorado»**, asignas tutores y docencia por asignatura. Los **espacios** (aulas y recursos) solo los consultas. En la ficha de cada etapa, **«Marcos horarios»**, puedes crear **jornadas especiales** (jornada intensiva) con su vigencia entre dos fechas, y en **Administración → Reservas** (`/academico/reservas`) reservas y cancelas aulas y recursos de cualquier persona. Es un permiso del rol: si tu centro lo ha cambiado, las acciones que no tengas no aparecen.
