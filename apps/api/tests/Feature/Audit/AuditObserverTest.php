@@ -66,6 +66,8 @@ test('un delete y un restore no duplican fila y registran deleted_at correctamen
     $person = Person::factory()->create(['document_type' => 'dni', 'document_number' => '33333333P']);
 
     $person->delete();
+    // Restaurar en otro segundo cambia también `updated_at`: era lo que dejaba la fila "updated" espuria (INV-003).
+    $this->travel(5)->seconds();
     $person->restore();
 
     $rows = AuditLog::where('auditable_id', $person->id)->orderBy('id')->pluck('event');
