@@ -41,6 +41,21 @@ final class EloquentPersonDirectory implements PersonDirectory
         return $refs;
     }
 
+    public function givenNamesByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $names = [];
+
+        foreach (Person::query()->whereIn('id', array_values(array_unique($ids)))->get(['id', 'given_name']) as $person) {
+            $names[(int) $person->id] = (string) $person->given_name;
+        }
+
+        return $names;
+    }
+
     public function personIdForUser(int $userId): ?int
     {
         $personId = User::query()->whereKey($userId)->value('person_id');
