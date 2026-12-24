@@ -1,6 +1,6 @@
 # REQ-CALIF · Modelo de datos
 
-> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
+> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. `1.16-c` (competencias) no tiene tablas aquí hasta resolver `OPEN-CALIF-12`.
 
 ## 1. Entidades
 
@@ -116,7 +116,7 @@ Una fila por centro; **sin** `academic_year_id` [DERIVADA: es configuración del
 | `locale` | `text` | No | `CHECK` ∈ `es-ES`, `en`, `de`, `fr` |
 | `status` | `text` | No | `CHECK` ∈ `pendiente`, `generado`, `fallido`, `sustituido` |
 | `object_key` | `text` | Sí | Clave en el almacén privado (`tenants/<public_id>/calif-report-cards/<ULID>.pdf`); nunca se expone |
-| `sha256` | `character(64)` | Sí | Huella del PDF. **Comprobar en implementación** que `AR-04` admite `character(64)`; si no, `text` con `CHECK` de longitud |
+| `sha256` | `text` | Sí | Huella del PDF. `CHECK` de 64 hexadecimales en minúscula (`AR-04` no admite `character(64)`) |
 | `size_bytes` / `page_count` | `bigint` / `integer` | Sí | |
 | `generated_at` | `timestamptz` | Sí | |
 | `failure_code` | `text` | Sí | Código de error, sin contenido |

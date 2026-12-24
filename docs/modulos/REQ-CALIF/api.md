@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c` no se listan (`OPEN-CALIF-12`). `1.17-a` (§4) está **implementada** (2026-12-24). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -149,7 +149,7 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` o `1.16-b` salvo estos, que **aún no existen** y llegan con su entrega: `1.17-a`, `run_in_progress`, `no_enrollments` y `report_card_not_ready`; `1.17-b`, `report_cards_not_validated`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a` o `1.16-b` salvo `report_cards_not_validated`, que **aún no existe** y llega con `1.17-b`.
 
 | Estado | Códigos |
 |--------|---------|

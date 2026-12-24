@@ -1,18 +1,20 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c`, `-d` y `1.17` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.17-a` (emisión de boletines, API) está implementada (2026-12-24) y su despliegue es §11; `1.16-c`, `-d` y `1.17-b` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade.
 
 ## 1. Variables de entorno
 
-Ninguna nueva en `1.16`. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). En `1.16-a` el único parámetro de `apps/api/config/calif.php` es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
+Ninguna nueva en `1.16`. En `1.17-a`, ninguna propia del módulo: la dirección del servicio `pdf` y sus tiempos de espera son configuración de `App\Support\Pdf` (`ADR-078`). Desde `1.17-a`, `apps/api/config/calif.php` añade `report_cards` (`signed_url_ttl_minutes` 5, `stale_run_minutes` 120, `orphan_grace_hours` 24). El otro parámetro es `write_rate_limit` (300 escrituras por centro y usuario en 3.600 s, contando todos los intentos; `api.md §2.1`). Sin secretos. El resto de la tabla siguiente son propuestas que **no** están en `config/calif.php` (en `1.16-a` los topes de elementos y de celdas son constantes de `GradeService`: 100 y 2.000):
 
 | Clave | Propuesta | Uso |
 |-------|-----------|-----|
 | `calif.grades.max_items` | 100 | Tope de `RN-CALIF-33` |
 | `calif.grades.max_cells` | 2.000 | Tope de la rejilla (`api.md §2`) |
-| `calif.report_cards.queue` | `calif-pdf` | Cola de generación (si el trabajo la lee de aquí en vez del literal, ver `§4` punto 4) |
-| `calif.report_cards.tries` / `backoff` | A fijar con la medición de `ADR-078 §5.4` | Reintentos ante `PdfRendererUnavailable` |
-| `calif.report_cards.url_ttl` | La caducidad corta ya usada por `App\Support\Files` | URL firmada de descarga |
+| `calif.report_cards.signed_url_ttl_minutes` | 5 (implementado) | Caducidad de la URL firmada de descarga |
+| `calif.report_cards.stale_run_minutes` | 120 (implementado) | Emisión sin progreso que se da por huérfana |
+| `calif.report_cards.orphan_grace_hours` | 24 (implementado) | Edad mínima de un PDF sin fila para borrarlo |
+
+La cola (`calif-pdf`), los intentos (5) y las esperas (30, 60, 120, 300 y 300 s) son constantes de `GenerateReportCard`, no configuración.
 
 ## 2. Servicios externos de los que depende
 
@@ -41,7 +43,7 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 | Generación de un boletín (`1.17-a`) | `calif-pdf`, en el proceso `worker` existente, **al final** de su lista de prioridad (`ADR-078 §5.3`, opción Q1) | `POST /report-card-runs`, agrupados con `Bus::batch` | Uno por boletín; carga = identificadores; fija centro e idioma; idempotente; cabe en `--timeout=120`. Pasar a un proceso dedicado solo con la medición en la mano (`OPEN-PDF-09`). Alta de la cola: ver la lista de abajo |
 | Cierre de la emisión | Retrollamada del lote | Fin del lote | Fija `completada`, `completada_con_errores` o `fallida` y los recuentos |
 | Aviso a tutores legales (`1.17-b`) | La que defina `ADR-079` | Evento `GroupEvaluationPublished` | Un aviso por destinatario y alumno |
-| Emisiones huérfanas y PDF sin fila (`1.17-a`, P4 y P7) | `default`, un trabajo por centro | `calif:cancel-stale-report-card-runs` (cada hora; 120 min sin progreso) y `calif:purge-orphan-report-cards` (diario; más de 24 h) | Dependen del planificador (#453): hasta entonces, a mano. No hay cierre ni publicación automáticos por fecha |
+| Emisiones huérfanas y PDF sin fila (`1.17-a`, P4 y P7) | `default`, un trabajo por centro | `calif:cancel-stale-report-card-runs` (cada hora; 120 min sin progreso) y `calif:purge-orphan-report-cards` (diario; más de 24 h) | Programados en `routes/console.php`. Dependen del planificador (#453): hasta entonces, a mano. No hay cierre ni publicación automáticos por fecha |
 
 **Alta de la cola `calif-pdf`, en la misma entrega (`1.17-a`) que crea el trabajo** (como las colas `notify-*` de `REQ-COM`). Comprobado el 2026-11-13 contra el código de `develop`:
 
@@ -53,7 +55,7 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 
 **Compatibilidad entre versiones** (`CLAUDE.md §9`): un trabajo encolado por la versión anterior se resuelve con la plantilla vigente porque su carga son identificadores. Un cambio de plantilla **no** altera boletines ya emitidos.
 
-**Emisión huérfana** [DERIVADA, lección de `RN-CURSO-85`]: si el `worker` muere, una emisión puede quedar `en_curso` y bloquear nuevas emisiones del grupo (`RN-CALIF-50`). Se especifica en `1.17-a` un comando `calif:cancel-stale-report-card-runs` que marca `fallida` la que lleve más de un umbral sin progreso; el umbral se fija con la medición.
+**Emisión huérfana** [DERIVADA, lección de `RN-CURSO-85`]: si el `worker` muere, una emisión puede quedar `en_curso` y bloquear nuevas emisiones del grupo (`RN-CALIF-50`). El comando `calif:cancel-stale-report-card-runs` marca `fallida` la que lleve más de `stale_run_minutes` sin progreso.
 
 ## 5. Métricas y alertas
 
@@ -76,7 +78,8 @@ Picos previsibles (`RNF-PERF-008`): la publicación de notas concentra lecturas 
 | No se puede cerrar el curso | Evaluaciones abiertas o sin publicar (`RN-CALIF-28`) | El `409` de `curso` trae los recuentos |
 | No se puede borrar una escala, un grupo o una asignatura | Vetos de `calif` (`RN-CALIF-14`, `-17`, `-29`) | `params.dependents` del `409` |
 | Boletines en `pendiente` indefinidamente | `worker` sin la cola `calif-pdf`, o servicio `pdf` caído | `core:queue-health`; estado del contenedor `pdf` |
-| Boletín `fallido` con `PdfRenderingFailed` | La plantilla o un dato rompe el maquetado | `failure_code`; reproducir con `FakePdfRenderer` desactivado en local |
+| Boletín `fallido` con `render_failed` o `resource_missing` | La plantilla o un dato rompe el maquetado (un logotipo rechazado **no** llega aquí: el boletín sale sin él) | `failure_code`; reproducir contra el servicio `pdf` real |
+| El boletín sale sin el logotipo del centro | El motor o la conversión de WebP rechazaron el fichero | Registro `calif.report_card.logo_rejected` del `worker` (solo el id); volver a subir el logotipo y reemitir |
 | Códigos de error con prefijo `core.` | Issue #60 | Comprobar en implementación |
 
 Límite conocido heredado (#597): con `calif` descontratado en un centro, sus vetos no se ejecutan (`funcional.md §9`).
@@ -122,3 +125,12 @@ Estado: implementado; su código está en `develop` (2026-12-23). Orden para cad
 **Reversión**: desplegar la imagen anterior y dejar las tablas. Los `down()` borran elementos, notas de elemento y el registro de cierres: no se ejecutan si un centro ya los usa. Con la versión anterior, lo cerrado sigue sin admitir escritura y lo publicado sigue visible para las familias, pero **no hay forma de reabrir ni de retirar una publicación** hasta volver a desplegar.
 
 **E2E**: `funcional.md §14.5`.
+
+## 11. Despliegue de `1.17-a` (emisión de boletines, API sin pantallas)
+
+- **Migraciones** *expand*, tres tablas nuevas y vacías (`report_card_settings`, `report_card_runs`, `report_cards`): `php artisan migrate --database=pgsql_owner`, `php artisan platform:sync-registry` y, en los centros existentes, `php artisan calif:grant-permissions`.
+- **Servicio `pdf`** (paso `P`) levantado y el `worker` en la red `plataforma-pdf`, con `PDF_RENDERER_URL`.
+- **Cola `calif-pdf`** en `compose.yaml` y `infra/quadlet/worker.container` (§4). Reiniciar el `worker` tras desplegar.
+- **Tareas programadas** (§4): sin planificador (#453) se lanzan a mano.
+- **Reversión**: imagen anterior sin `migrate:rollback`. Los trabajos `calif-pdf` pendientes quedan sin consumidor y la emisión sin terminar: anularla antes (`calif:cancel-stale-report-card-runs`) o vaciar la cola.
+- **Antes de datos reales**: validación jurídica del aviso de documento no oficial (`OPEN-CALIF-33`) y medición del boletín real (`CA-CALIF-063`, `infra/containers/pdf/herramientas/medir.py --plantilla`).
