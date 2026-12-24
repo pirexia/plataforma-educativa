@@ -4,6 +4,7 @@ namespace App\Modules\Backoffice\Infrastructure\Jobs;
 
 use App\Modules\Backoffice\Application\AdminActionLogRecorder;
 use App\Modules\Backoffice\Domain\AdminActionLogAction;
+use App\Modules\Backoffice\Domain\AdminActionLogActorType;
 use App\Modules\Backoffice\Domain\DualAuthorizationStatus;
 use App\Modules\Backoffice\Domain\Models\DualAuthorization;
 use Illuminate\Bus\Queueable;
@@ -14,10 +15,9 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 
 /**
- * operacion.md §6.2. Pasa a `caducada` lo vencido. `actor_type =
- * 'system'` (AdminActionLogRecorder lo resuelve solo: sin sesión de
- * plataforma y fuera de consola real de operador, cae en 'system'
- * cuando corre como job — ver AdminActionLogRecorder::resolveActorType()).
+ * operacion.md §6.2. Pasa a `caducada` lo vencido. `actor_type = 'system'`
+ * se declara aquí (issue #191): el recorder no puede deducirlo, porque un
+ * *worker* o una tarea programada también son consola.
  *
  * En 1.6 no hay ningún consumidor que cree solicitudes con `action` del
  * vocabulario cerrado (llegan en 1.6b/1.6c): esta tarea corre sobre cero
@@ -69,6 +69,7 @@ class ExpireDualAuthorizations implements ShouldQueue
                 $recorder->record(
                     action: AdminActionLogAction::AutorizacionCaducada,
                     subjectPublicId: $authorization->public_id,
+                    actorType: AdminActionLogActorType::System,
                 );
             });
         }
