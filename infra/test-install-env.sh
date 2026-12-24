@@ -237,7 +237,7 @@ else
     GOUT="$TMP/gen-707"; rm -rf "$GOUT"; mkdir -p "$GOUT"
     QUADLET_UNIT_DIRS="$U" "$GEN" --user "$GOUT" "$GOUT" "$GOUT" >/dev/null 2>&1
     bad=""
-    for svc in api@1 plataforma-network postgres redis traefik web backoffice worker worker-long; do
+    for svc in api@1 plataforma-network postgres redis traefik web backoffice worker worker-long scheduler; do
         [[ -e "$GOUT/default.target.wants/$svc.service" ]] || bad="$bad $svc;"
     done
     [[ -e "$U/mailpit.container" ]] && { [[ -e "$GOUT/default.target.wants/mailpit.service" ]] || bad="$bad mailpit;"; }
