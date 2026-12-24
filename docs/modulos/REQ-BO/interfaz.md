@@ -268,6 +268,7 @@ Cada fichero referencia en su nombre o título el `REQ-BO-NNN` y los `CA-BOUI` q
 | a | `bo-auth-login-mfa.spec.ts` | `CA-BOUI-005`, `-007` | Quitar la cabecera `X-XSRF-TOKEN` del cliente (login `419`), o saltar la guarda de MFA del *router* (se ve P-07 sin factor → aserción falla) |
 | a | `bo-auth-login-mfa.spec.ts` (código de respaldo, #931) | `CA-BO-179` | Quitar `whereNull('used_at')` del consumo del código en el servidor (el segundo uso entra) |
 | b | `bo-auth-login-mfa.spec.ts` (límite de segundo factor, #952; cuenta `bloqueo` de la semilla) | `CA-BO-180` | Quitar el recuento de fallos de segundo factor del acceso (el undécimo intento entra) |
+| b | `bo-admin-revocation.spec.ts` (#969, #970, #972; cuentas `revoca*` de la semilla) | `REQ-BO-007` | No borrar la sesión ni comprobar el estado al suspender; contar filas con `FOR UPDATE` en la guarda del último superadministrador; no registrar o no rotar la sesión del primer alta del segundo factor |
 | a | `bo-auth-enrol.spec.ts` | `CA-BOUI-004`, `-006` | Hacer que P-04 no llame a `confirm` (la sesión sigue limitada a `/mfa/*`) |
 | a | `bo-reauth.spec.ts` | `CA-BOUI-008`, `-012` | Desactivar el reintento tras P-06, o generar nueva `Idempotency-Key` en el reintento (dos centros) |
 | a | `bo-tenants-inventory.spec.ts` | `CA-BOUI-011`, `-013` | Ignorar el parámetro `status` en la llamada |

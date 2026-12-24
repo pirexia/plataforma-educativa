@@ -8,6 +8,7 @@ return [
             'greeting' => 'Guten Tag, :name.',
             'cta' => 'In der Plattform öffnen',
             'footer' => 'Automatische Mitteilung von :tenant. Bitte antworten Sie nicht auf diese E-Mail.',
+            'footer_reply' => 'Automatische Mitteilung von :tenant. Wenn Sie auf diese E-Mail antworten, erreicht Ihre Antwort die Schule.',
         ],
 
         'invitation' => [
@@ -17,6 +18,13 @@ return [
             'cta' => 'Mein Konto aktivieren',
             'expires' => 'Dieser Link läuft in :days Tagen ab. Falls du dies nicht erwartet hast, kannst du die Nachricht ignorieren.',
         ],
+    ],
+
+    'notification' => [
+        'category_not_optional' => 'Diese Mitteilungskategorie kann nicht geändert werden.',
+        'channel_unknown' => 'Dieser Mitteilungskanal existiert nicht.',
+        'sender_name_invalid' => 'Der Absendername ist ungültig: keine Zeilenumbrüche, E-Mail-Adressen oder Webadressen.',
+        'reply_to_invalid' => 'Die Antwortadresse ist keine gültige E-Mail-Adresse.',
     ],
 
     'errors' => [
@@ -110,6 +118,8 @@ return [
             'auditoria' => 'Audit',
             'rol_datos_especiales' => 'Besondere Datenkategorien einer Rolle',
             'permiso_efectivo' => 'Wirksame Berechtigungen',
+            'configuracion_avisos' => 'Benachrichtigungseinstellungen',
+            'entrega_aviso' => 'Zustellungen von Benachrichtigungen',
         ],
     ],
 

@@ -796,6 +796,83 @@ components:
         read_at: { type: string, format: date-time, nullable: true }
         created_at: { type: string, format: date-time }
 
+    NotificationPreference:
+      type: object
+      required: [category, channel, enabled, optional, source]
+      properties:
+        category: { type: string, description: 'Extensible (ADR-038 §7.3): las categorías de Notification.category.' }
+        channel: { type: string, x-extensible-enum: [email, push] }
+        enabled: { type: boolean }
+        optional: { type: boolean, description: Si se puede cambiar. }
+        source: { type: string, x-extensible-enum: [usuario, centro, producto] }
+
+    NotificationPreferenceInput:
+      type: object
+      required: [category, channel, enabled]
+      properties:
+        category: { type: string }
+        channel: { type: string }
+        enabled: { type: boolean }
+
+    NotificationPreferencesPut:
+      type: object
+      required: [preferences]
+      properties:
+        preferences: { type: array, items: { $ref: '#/components/schemas/NotificationPreferenceInput' } }
+
+    NotificationSettings:
+      type: object
+      required: [sender_name, reply_to, default_sender_name, defaults]
+      properties:
+        sender_name: { type: string, nullable: true }
+        reply_to: { type: string, format: email, nullable: true }
+        default_sender_name: { type: string, description: 'Nombre del centro, usado si sender_name es null.' }
+        defaults:
+          type: array
+          description: Solo las categorías que se pueden desactivar.
+          items:
+            type: object
+            required: [category, channel, enabled, source]
+            properties:
+              category: { type: string }
+              channel: { type: string }
+              enabled: { type: boolean }
+              source: { type: string, x-extensible-enum: [centro, producto] }
+
+    NotificationSettingsPut:
+      type: object
+      properties:
+        sender_name: { type: string, nullable: true, maxLength: 200 }
+        reply_to: { type: string, format: email, nullable: true, maxLength: 254 }
+        defaults: { type: array, items: { $ref: '#/components/schemas/NotificationPreferenceInput' } }
+
+    NotificationDelivery:
+      type: object
+      required: [public_id, type, channel, status, skip_reason, failure_reason, attempts, recipient, destination_hint, created_at, queued_at, sent_at, delivered_at, failed_at]
+      properties:
+        public_id: { type: string, description: ULID }
+        type: { type: string }
+        channel: { type: string, x-extensible-enum: [email, push] }
+        status: { type: string, x-extensible-enum: [pendiente, enviado, entregado, rebotado, queja, fallido, omitido] }
+        skip_reason:
+          type: string
+          nullable: true
+          x-extensible-enum: [preferencia, categoria_no_permitida, sin_direccion, no_entregable, sin_suscripcion, usuario_inactivo, limite, centro_inactivo, caducado]
+        failure_reason: { type: string, nullable: true }
+        attempts: { type: integer, minimum: 0 }
+        recipient:
+          type: object
+          nullable: true
+          properties:
+            public_id: { type: string }
+            display_name: { type: string, description: Vacío si el usuario está borrado. }
+        destination_hint: { type: string, nullable: true, description: Indicio enmascarado. }
+        created_at: { type: string, format: date-time }
+        queued_at: { type: string, format: date-time, nullable: true }
+        sent_at: { type: string, format: date-time, nullable: true }
+        delivered_at: { type: string, format: date-time, nullable: true }
+        failed_at: { type: string, format: date-time, nullable: true }
+
     CursorMeta:
       type: object
       description: Metadatos de paginación por cursor (ADR-038 §4.4). Flujos de eventos append-only.

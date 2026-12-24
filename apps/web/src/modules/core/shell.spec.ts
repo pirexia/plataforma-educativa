@@ -38,9 +38,20 @@ const EXPECTED: Record<string, { path: string; permissions: string[] }> = {
   'core-modules': { path: '/administracion/modulos', permissions: ['modulo.leer'] },
   // Única ruta de core con `[]`: autoservicio por identidad (RN-CORE-88, §14.3.1).
   'core-profile': { path: '/cuenta/perfil', permissions: [] },
+  // 1.19a-2 (REQ-CORE-007, `REQ-COM` `funcional.md §8`, V-10)
+  'core-notifications': { path: '/avisos', permissions: [] },
+  'core-notification-preferences': { path: '/cuenta/avisos', permissions: [] },
+  'core-notification-settings': {
+    path: '/administracion/avisos',
+    permissions: ['configuracion_avisos.actualizar'],
+  },
+  'core-notification-deliveries': {
+    path: '/administracion/avisos/entregas',
+    permissions: ['entrega_aviso.leer'],
+  },
 }
 
-describe('CA-CORE-208 (RN-CORE-60, ADR-053 §2): rutas de 1.9b a 1.9e', () => {
+describe('CA-CORE-208 (RN-CORE-60, ADR-053 §2): rutas de 1.9b a 1.9e y de 1.19a-2', () => {
   it.each(Object.entries(EXPECTED))(
     '%s existe con layout app y el permiso de §14.3',
     (name, expected) => {
@@ -53,12 +64,12 @@ describe('CA-CORE-208 (RN-CORE-60, ADR-053 §2): rutas de 1.9b a 1.9e', () => {
     },
   )
 
-  it('solo core-profile declara permissions vacío (CA-CORE-264: la lista cerrada de RN-CORE-24 gana exactamente esa ruta en 1.9e)', () => {
+  it('solo core-profile y las dos de avisos propios declaran permissions vacío (CA-CORE-264, REQ-CORE-007)', () => {
     const empty = shell.routes
       .filter((route) => (route.meta as { permissions?: string[] }).permissions?.length === 0)
       .map((route) => String(route.name))
 
-    expect(empty).toEqual(['core-profile'])
+    expect(empty).toEqual(['core-profile', 'core-notifications', 'core-notification-preferences'])
   })
 
   it('las rutas secundarias declaran su padre de miga de pan y títulos en core.*', () => {

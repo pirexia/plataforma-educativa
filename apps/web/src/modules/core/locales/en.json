@@ -34,7 +34,10 @@
       "roles": "Roles",
       "settings": "School",
       "modules": "Modules",
-      "profile": "Profile"
+      "profile": "Profile",
+      "notificationSettings": "School notifications",
+      "notificationDeliveries": "Notification deliveries",
+      "notificationPreferences": "Notification preferences"
     },
     "locale": {
       "name": {
@@ -366,6 +369,8 @@
         "user_import": "User import",
         "data_export": "Data export",
         "permission_role": "Role permission",
+        "notification_preference": "Notification preference",
+        "notification_tenant_default": "School notification default",
         "user_known_device": "Known device",
         "pickup_authorization": "Pickup authorization",
         "terms_version": "Terms version",
@@ -975,6 +980,118 @@
       "empty": {
         "title": "No permissions",
         "text": "This person has no permission granted or denied by their roles."
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "bell": {
+        "label": "Notifications",
+        "unread": "Unread: {count}",
+        "none": "No unread notifications"
+      },
+      "preferencesLink": "Notification preferences",
+      "unread": "Unread",
+      "markRead": "Mark as read",
+      "markReadFor": "Mark as read: {title}",
+      "markAll": "Mark all as read",
+      "markedAll": "Notifications marked as read: {count}",
+      "open": "Open",
+      "openFor": "Open: {title}",
+      "loadMore": "Load more",
+      "empty": {
+        "title": "You have no notifications",
+        "text": "Notifications from your school will appear here."
+      },
+      "errors": {
+        "unexpected": "The operation could not be completed."
+      }
+    },
+    "notificationPreferences": {
+      "title": "Notification preferences",
+      "intro": "Choose the channels through which you receive each kind of notification. All of them are always shown in the application.",
+      "pushUnavailable": "Push notifications are not available yet: even if you turn them on, they are not sent.",
+      "category": {
+        "seguridad_cuenta": "Account security",
+        "urgente": "Urgent",
+        "obligacion_contractual_legal": "Contractual or legal obligation",
+        "servicio_educativo": "Educational service",
+        "administracion_plataforma": "Platform administration",
+        "informativa_comercial": "Commercial information"
+      },
+      "channel": {
+        "email": "Email",
+        "push": "Push notification"
+      },
+      "alwaysOn": "Always on; cannot be changed",
+      "unavailable": "Off; cannot be turned on yet",
+      "save": "Save preferences",
+      "reset": "Restore the default values",
+      "saved": "Preferences saved.",
+      "restored": "The default values have been restored."
+    },
+    "notificationSettings": {
+      "title": "School notifications",
+      "intro": "Email sender and default values for notifications.",
+      "senderName": "Sender name",
+      "senderNameHint": "If left empty, “{name}” is used.",
+      "replyTo": "Reply-to address",
+      "replyToHint": "Replies to the emails will arrive at this address.",
+      "defaultsTitle": "Default values",
+      "defaultsHint": "They apply to anyone who has not chosen their own preferences.",
+      "save": "Save changes",
+      "saved": "Changes saved."
+    },
+    "notificationDeliveries": {
+      "title": "Notification deliveries",
+      "intro": "Status of each delivery per channel. The destination address is masked.",
+      "caption": "Notification deliveries",
+      "deletedRecipient": "Deleted user",
+      "filters": {
+        "created": "Creation date",
+        "status": "Status",
+        "channel": "Channel",
+        "recipient": "Recipient"
+      },
+      "columns": {
+        "recipient": "Recipient",
+        "status": "Status",
+        "reason": "Reason",
+        "channel": "Channel",
+        "destination": "Destination",
+        "type": "Type",
+        "createdAt": "Created",
+        "sentAt": "Sent",
+        "attempts": "Attempts"
+      },
+      "status": {
+        "pendiente": "Pending",
+        "enviado": "Sent",
+        "entregado": "Delivered",
+        "rebotado": "Bounced",
+        "queja": "Complaint",
+        "fallido": "Failed",
+        "omitido": "Skipped"
+      },
+      "skipReason": {
+        "preferencia": "preference",
+        "categoria_no_permitida": "category not allowed",
+        "sin_direccion": "no address",
+        "no_entregable": "undeliverable address",
+        "sin_suscripcion": "no subscription",
+        "usuario_inactivo": "inactive user",
+        "limite": "limit reached",
+        "centro_inactivo": "inactive school",
+        "caducado": "expired"
+      },
+      "failureReason": {
+        "proveedor_no_disponible": "provider unavailable",
+        "rechazo_temporal": "temporary rejection",
+        "rechazo_permanente": "permanent rejection",
+        "error_interno": "internal error"
+      },
+      "empty": {
+        "title": "There are no deliveries",
+        "text": "The school’s notification deliveries will appear here."
       }
     }
   }

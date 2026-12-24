@@ -9,6 +9,7 @@ import { browserState, pageAs, closeAll } from './fixtures/alumReal'
  * - #490 y #318 (`REQ-CORE-005`): el registro de auditoría se filtra por un módulo distinto de `core`.
  * - #619 (`CA-CORE-190`): con la SPA por https no se ofrece una descarga por http; por http (desarrollo), sí.
  * - #334 (`CA-CORE-092`): un 401 al cargar «Mis sesiones» o el SSO lleva a `/entrar` conservando el destino.
+ * - #277 (`REQ-CORE-005`): el enlace de descarga lleva `rel="noreferrer noopener"`.
  * - #296 (`REQ-CORE-005`) y #117 (`REQ-AUTH-003`): 429 de las exportaciones y de `/mfa-exemptions`.
  *
  * El nombre empieza por `z-` para correr el último de la suite: agota los límites POR HORA del administrador, que otros specs de `core`
@@ -176,6 +177,11 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     await expect(plain.getByRole('link', { name: 'Descargar exportación' })).toHaveAttribute(
       'href',
       plainUrl,
+    )
+    // #277: el enlace firmado no filtra la URL de la SPA al almacén.
+    await expect(plain.getByRole('link', { name: 'Descargar exportación' })).toHaveAttribute(
+      'rel',
+      'noreferrer noopener',
     )
 
     const secure = await httpsPage(browser)

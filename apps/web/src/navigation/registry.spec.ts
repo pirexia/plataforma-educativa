@@ -31,12 +31,19 @@ describe('hasAnyPermission', () => {
 })
 
 describe('registro real ensamblado — CA-CORE-100', () => {
-  it('con permissions vacío, la navegación contiene exactamente Inicio y las cuatro de Mi cuenta (Perfil desde 1.9e, CA-CORE-265)', () => {
+  it('con permissions vacío, la navegación contiene exactamente Inicio y las cinco de Mi cuenta (Perfil desde 1.9e, CA-CORE-265; avisos desde 1.19a-2, REQ-CORE-007)', () => {
     const entries = visibleNavigationEntries(router, [])
     const ids = entries.map((e) => e.id).sort()
 
     expect(ids).toEqual(
-      ['auth.mfaSecurity', 'auth.password', 'auth.sessions', 'core.home', 'core.profile'].sort(),
+      [
+        'auth.mfaSecurity',
+        'auth.password',
+        'auth.sessions',
+        'core.home',
+        'core.notificationPreferences',
+        'core.profile',
+      ].sort(),
     )
   })
 

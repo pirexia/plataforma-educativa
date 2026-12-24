@@ -8,4 +8,4 @@
 {!! __('core.mail.notification.cta') !!}: {!! $url !!}
 @endif
 
-{!! __('core.mail.notification.footer', ['tenant' => $senderName]) !!}
+{!! __($footerKey, ['tenant' => $senderName]) !!}

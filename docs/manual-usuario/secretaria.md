@@ -123,3 +123,9 @@ Cada consulta de faltas y retrasos queda registrada en la auditoría del centro:
 **Justificar.** En la ficha, indica el intervalo (**máximo 31 días**, fechas ordenadas) y pulsa **Justificar intervalo**: se justifican de una vez todas las faltas y retrasos sin justificar de ese alumno en esas fechas, y se avisa de cuántas marcas se han justificado; repetirlo no cambia nada. No se guarda motivo ni justificante. Para deshacer una, pulsa **Retirar justificación** en su fila: la marca vuelve a contar como sin justificar. Si el curso es de solo lectura, el servidor rechaza el cambio.
 
 **Alertas** (`/asistencia/alertas`). Cuando un alumno acumula el número de faltas sin justificar que fija el umbral del centro (y cada múltiplo), aparece una alerta «Abierta» con el recuento. Con permiso de edición de asistencia, **Atender** la marca como «Atendida» (queda quién y cuándo); no se reabre ni se borra. Justificar después no borra la alerta. Esta pantalla no envía avisos a las familias.
+
+## Avisos
+
+La **campana** de la cabecera muestra sus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) elige por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar. La notificación push todavía no se envía.
+
+**Entregas de avisos** (`/administracion/avisos/entregas`): estado de cada envío por canal y, si no salió, el motivo. Se filtra por fecha, estado, canal y destinatario. La dirección de destino se muestra enmascarada y no se ve el texto del aviso. Cada consulta queda registrada en la auditoría del centro.

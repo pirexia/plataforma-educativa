@@ -34,7 +34,10 @@
       "roles": "Rôles",
       "settings": "Établissement",
       "modules": "Modules",
-      "profile": "Profil"
+      "profile": "Profil",
+      "notificationSettings": "Notifications du centre",
+      "notificationDeliveries": "Envois des notifications",
+      "notificationPreferences": "Préférences de notification"
     },
     "locale": {
       "name": {
@@ -366,6 +369,8 @@
         "user_import": "Importation d’utilisateurs",
         "data_export": "Exportation de données",
         "permission_role": "Permission d’un rôle",
+        "notification_preference": "Préférence de notification",
+        "notification_tenant_default": "Réglage de notification de l’établissement",
         "user_known_device": "Appareil connu",
         "pickup_authorization": "Autorisation de récupération",
         "terms_version": "Version des conditions",
@@ -975,6 +980,118 @@
       "empty": {
         "title": "Aucune permission",
         "text": "Cette personne n'a aucune permission accordée ni refusée par ses rôles."
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "bell": {
+        "label": "Notifications",
+        "unread": "Non lues : {count}",
+        "none": "Aucune notification non lue"
+      },
+      "preferencesLink": "Préférences de notification",
+      "unread": "Non lue",
+      "markRead": "Marquer comme lue",
+      "markReadFor": "Marquer comme lue : {title}",
+      "markAll": "Tout marquer comme lu",
+      "markedAll": "Notifications marquées comme lues : {count}",
+      "open": "Ouvrir",
+      "openFor": "Ouvrir : {title}",
+      "loadMore": "Charger plus",
+      "empty": {
+        "title": "Vous n’avez aucune notification",
+        "text": "Les notifications de votre centre apparaîtront ici."
+      },
+      "errors": {
+        "unexpected": "L’opération n’a pas pu être effectuée."
+      }
+    },
+    "notificationPreferences": {
+      "title": "Préférences de notification",
+      "intro": "Choisissez les canaux par lesquels vous recevez chaque type de notification. Elles sont toujours toutes affichées dans l’application.",
+      "pushUnavailable": "Les notifications push ne sont pas encore disponibles : même si vous les activez, elles ne sont pas envoyées.",
+      "category": {
+        "seguridad_cuenta": "Sécurité du compte",
+        "urgente": "Urgent",
+        "obligacion_contractual_legal": "Obligation contractuelle ou légale",
+        "servicio_educativo": "Service éducatif",
+        "administracion_plataforma": "Administration de la plateforme",
+        "informativa_comercial": "Informations commerciales"
+      },
+      "channel": {
+        "email": "E-mail",
+        "push": "Notification push"
+      },
+      "alwaysOn": "Toujours activé ; non modifiable",
+      "unavailable": "Désactivé ; ne peut pas encore être activé",
+      "save": "Enregistrer les préférences",
+      "reset": "Rétablir les valeurs par défaut",
+      "saved": "Préférences enregistrées.",
+      "restored": "Les valeurs par défaut ont été rétablies."
+    },
+    "notificationSettings": {
+      "title": "Notifications du centre",
+      "intro": "Expéditeur des e-mails et valeurs par défaut des notifications.",
+      "senderName": "Nom de l’expéditeur",
+      "senderNameHint": "Si le champ est vide, « {name} » est utilisé.",
+      "replyTo": "Adresse de réponse",
+      "replyToHint": "Les réponses aux e-mails arriveront à cette adresse.",
+      "defaultsTitle": "Valeurs par défaut",
+      "defaultsHint": "Elles s’appliquent à toute personne n’ayant pas choisi ses propres préférences.",
+      "save": "Enregistrer les modifications",
+      "saved": "Modifications enregistrées."
+    },
+    "notificationDeliveries": {
+      "title": "Envois des notifications",
+      "intro": "État de chaque envoi par canal. L’adresse de destination est masquée.",
+      "caption": "Envois des notifications",
+      "deletedRecipient": "Utilisateur supprimé",
+      "filters": {
+        "created": "Date de création",
+        "status": "État",
+        "channel": "Canal",
+        "recipient": "Destinataire"
+      },
+      "columns": {
+        "recipient": "Destinataire",
+        "status": "État",
+        "reason": "Motif",
+        "channel": "Canal",
+        "destination": "Destination",
+        "type": "Type",
+        "createdAt": "Créé",
+        "sentAt": "Envoyé",
+        "attempts": "Tentatives"
+      },
+      "status": {
+        "pendiente": "En attente",
+        "enviado": "Envoyé",
+        "entregado": "Distribué",
+        "rebotado": "Rejeté",
+        "queja": "Plainte",
+        "fallido": "Échoué",
+        "omitido": "Ignoré"
+      },
+      "skipReason": {
+        "preferencia": "préférence",
+        "categoria_no_permitida": "catégorie non autorisée",
+        "sin_direccion": "pas d’adresse",
+        "no_entregable": "adresse non distribuable",
+        "sin_suscripcion": "aucun abonnement",
+        "usuario_inactivo": "utilisateur inactif",
+        "limite": "limite atteinte",
+        "centro_inactivo": "centre inactif",
+        "caducado": "expiré"
+      },
+      "failureReason": {
+        "proveedor_no_disponible": "fournisseur indisponible",
+        "rechazo_temporal": "rejet temporaire",
+        "rechazo_permanente": "rejet définitif",
+        "error_interno": "erreur interne"
+      },
+      "empty": {
+        "title": "Aucun envoi",
+        "text": "Les envois de notifications du centre apparaîtront ici."
       }
     }
   }

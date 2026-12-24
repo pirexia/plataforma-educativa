@@ -1,6 +1,7 @@
 # Servicio de PDF (paso `P`) — especificación ejecutable
 
 > **APROBADO** · 2026-12-23 (el usuario). `OPEN-PDF-08`: sí, veraPDF solo en el CI. `OPEN-PDF-06`: Noto Sans, confirmando la licencia en T1. `OPEN-PDF-10`: conservar todos los boletines hasta asesoría jurídica. Estas decisiones prevalecen sobre §9.
+> **IMPLEMENTADO** · 2026-12-23 (tramos T1 a T3). Qué se verificó y qué no: §10.
 > Decisión: `ADR-078` (ACEPTADA). Este documento **no la repite ni la cambia**: dice qué se construye, en qué orden y cómo se comprueba. Las secciones del ADR se citan como `ADR-078 §N` o, si no existe esa sección en este documento, como «§N».
 > Marcas: **[DERIVADA]** = deducida de un ADR o del código; **[PROPUESTA]** = la fija este documento; **[SIN VERIFICAR]** = se comprueba en el tramo indicado.
 
@@ -176,4 +177,6 @@ Siguen como están en `ADR-078 §11.2`, sin bloquear `P`: `OPEN-PDF-07`, `-09`, 
 
 ## 10. No verificado
 
-No se ha ejecutado nada: ni construcción, ni motor, ni red. Contrastados por lectura: los ficheros de §4.3, salvo `init.sh`, del que solo se sabe que existe por `CLAUDE.md §1`. Consultados en la web el 2026-12-23, en copias almacenadas de fechas distintas: los dos CVE, las versiones y la licencia de veraPDF. El identificador exacto de la imagen `python`, los datos de Gunicorn y la licencia de Noto se comprueban en T1.
+Verificado en la nube con Docker: construcción de la imagen, medición de §6, conformidad contra el servicio real (incluida veraPDF) y la prueba en la pila real. **Sin verificar:** Podman, Quadlet *rootless*, el VPS de *staging*, la calidad de la partición de palabras en alemán (`ADR-078 §7.3`, sin CA) y el comportamiento con un lector de pantalla (antes de cerrar `1.17`).
+
+El test de plantillas de §3.3 prohíbe además el PHP sin escapar (`<?`, `echo` en `@php`, `HtmlString`, `Htmlable`) e incluir desde una plantilla de PDF vistas que no sean `pdf.*`, y comprueba también las vistas de otras carpetas que usan una vista `pdf` (#1021). Afecta a quien escriba las plantillas de `1.17-a`.

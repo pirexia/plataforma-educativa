@@ -152,7 +152,7 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
     }
   })
 
-  test('CA-E2ECI-38 (C-09): la escritura del propio spec se filtra en la auditoría, se encuentra y su exportación se descarga de Garage', async ({
+  test('CA-E2ECI-38 (C-09, #319): la escritura del propio spec se filtra en la auditoría, se encuentra y su exportación se descarga de Garage', async ({
     browser,
   }) => {
     test.setTimeout(120_000)
@@ -223,6 +223,22 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
     expect(mine[0][5]).toBe('created')
     // El CSV respeta el filtro: todas las filas son altas de usuario.
     expect(rows.every((cells) => cells[3] === 'user' && cells[5] === 'created')).toBe(true)
+
+    // #319: el `POST` admite, como el `GET`, varios valores separados por comas en un escalar. El módulo del alta propia va
+    // el segundo, para que ni la cadena entera ni solo su primer valor la encuentren.
+    const commas = await admin.json('POST', 'audit-logs/exports', 202, {
+      format: 'csv',
+      module: 'auth,core',
+      actor_type: 'system,user',
+      event: ['created'],
+      auditable_type: ['user'],
+    })
+    const filtered = await downloadExportCsv(
+      { send: (method, path) => admin.send(method, path) },
+      commas.public_id as string,
+    )
+
+    expect(filtered).toContain(publicId)
   })
 
   test('CA-E2ECI-37 (C-11): logotipo del centro: el servidor rechaza tipos que no encajan y, aceptado, se sustituye y se elimina (GET /tenant/branding, Garage); queda sin logotipo', async ({

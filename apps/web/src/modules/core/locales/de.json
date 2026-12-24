@@ -34,7 +34,10 @@
       "roles": "Rollen",
       "settings": "Schule",
       "modules": "Module",
-      "profile": "Profil"
+      "profile": "Profil",
+      "notificationSettings": "Mitteilungen des Zentrums",
+      "notificationDeliveries": "Zustellungen der Mitteilungen",
+      "notificationPreferences": "Mitteilungseinstellungen"
     },
     "locale": {
       "name": {
@@ -366,6 +369,8 @@
         "user_import": "Benutzerimport",
         "data_export": "Datenexport",
         "permission_role": "Berechtigung einer Rolle",
+        "notification_preference": "Benachrichtigungseinstellung",
+        "notification_tenant_default": "Benachrichtigungsvorgabe der Schule",
         "user_known_device": "Bekanntes Gerät",
         "pickup_authorization": "Abholberechtigung",
         "terms_version": "Fassung der Nutzungsbedingungen",
@@ -975,6 +980,118 @@
       "empty": {
         "title": "Keine Berechtigungen",
         "text": "Diese Person hat durch ihre Rollen keine Berechtigung erteilt oder verweigert bekommen."
+      }
+    },
+    "notifications": {
+      "title": "Mitteilungen",
+      "bell": {
+        "label": "Mitteilungen",
+        "unread": "Ungelesen: {count}",
+        "none": "Keine ungelesenen Mitteilungen"
+      },
+      "preferencesLink": "Mitteilungseinstellungen",
+      "unread": "Ungelesen",
+      "markRead": "Als gelesen markieren",
+      "markReadFor": "Als gelesen markieren: {title}",
+      "markAll": "Alle als gelesen markieren",
+      "markedAll": "Als gelesen markierte Mitteilungen: {count}",
+      "open": "Öffnen",
+      "openFor": "Öffnen: {title}",
+      "loadMore": "Mehr laden",
+      "empty": {
+        "title": "Sie haben keine Mitteilungen",
+        "text": "Hier erscheinen die Mitteilungen Ihres Zentrums."
+      },
+      "errors": {
+        "unexpected": "Der Vorgang konnte nicht abgeschlossen werden."
+      }
+    },
+    "notificationPreferences": {
+      "title": "Mitteilungseinstellungen",
+      "intro": "Wählen Sie, über welche Kanäle Sie jede Art von Mitteilung erhalten. In der Anwendung werden immer alle angezeigt.",
+      "pushUnavailable": "Push-Benachrichtigungen sind noch nicht verfügbar: Auch wenn Sie sie aktivieren, werden sie nicht gesendet.",
+      "category": {
+        "seguridad_cuenta": "Kontosicherheit",
+        "urgente": "Dringend",
+        "obligacion_contractual_legal": "Vertragliche oder gesetzliche Pflicht",
+        "servicio_educativo": "Bildungsangebot",
+        "administracion_plataforma": "Verwaltung der Plattform",
+        "informativa_comercial": "Werbliche Informationen"
+      },
+      "channel": {
+        "email": "E-Mail",
+        "push": "Push-Benachrichtigung"
+      },
+      "alwaysOn": "Immer aktiviert; nicht änderbar",
+      "unavailable": "Deaktiviert; kann noch nicht aktiviert werden",
+      "save": "Einstellungen speichern",
+      "reset": "Standardwerte wiederherstellen",
+      "saved": "Einstellungen gespeichert.",
+      "restored": "Die Standardwerte wurden wiederhergestellt."
+    },
+    "notificationSettings": {
+      "title": "Mitteilungen des Zentrums",
+      "intro": "Absender der E-Mails und Standardwerte für Mitteilungen.",
+      "senderName": "Name des Absenders",
+      "senderNameHint": "Bleibt das Feld leer, wird „{name}“ verwendet.",
+      "replyTo": "Antwortadresse",
+      "replyToHint": "Antworten auf die E-Mails gehen an diese Adresse.",
+      "defaultsTitle": "Standardwerte",
+      "defaultsHint": "Sie gelten für alle, die keine eigenen Einstellungen gewählt haben.",
+      "save": "Änderungen speichern",
+      "saved": "Änderungen gespeichert."
+    },
+    "notificationDeliveries": {
+      "title": "Zustellungen der Mitteilungen",
+      "intro": "Status jeder Zustellung je Kanal. Die Zieladresse wird maskiert angezeigt.",
+      "caption": "Zustellungen der Mitteilungen",
+      "deletedRecipient": "Gelöschter Benutzer",
+      "filters": {
+        "created": "Erstellungsdatum",
+        "status": "Status",
+        "channel": "Kanal",
+        "recipient": "Empfänger"
+      },
+      "columns": {
+        "recipient": "Empfänger",
+        "status": "Status",
+        "reason": "Grund",
+        "channel": "Kanal",
+        "destination": "Ziel",
+        "type": "Typ",
+        "createdAt": "Erstellt",
+        "sentAt": "Gesendet",
+        "attempts": "Versuche"
+      },
+      "status": {
+        "pendiente": "Ausstehend",
+        "enviado": "Gesendet",
+        "entregado": "Zugestellt",
+        "rebotado": "Unzustellbar",
+        "queja": "Beschwerde",
+        "fallido": "Fehlgeschlagen",
+        "omitido": "Übersprungen"
+      },
+      "skipReason": {
+        "preferencia": "Einstellung",
+        "categoria_no_permitida": "Kategorie nicht zulässig",
+        "sin_direccion": "keine Adresse",
+        "no_entregable": "Adresse nicht zustellbar",
+        "sin_suscripcion": "kein Abonnement",
+        "usuario_inactivo": "inaktiver Benutzer",
+        "limite": "Grenze erreicht",
+        "centro_inactivo": "inaktives Zentrum",
+        "caducado": "abgelaufen"
+      },
+      "failureReason": {
+        "proveedor_no_disponible": "Anbieter nicht verfügbar",
+        "rechazo_temporal": "vorübergehende Ablehnung",
+        "rechazo_permanente": "dauerhafte Ablehnung",
+        "error_interno": "interner Fehler"
+      },
+      "empty": {
+        "title": "Es gibt keine Zustellungen",
+        "text": "Hier erscheinen die Zustellungen der Mitteilungen des Zentrums."
       }
     }
   }
