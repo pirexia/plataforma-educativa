@@ -29,6 +29,7 @@ class GradesController extends CalifController
             'enrollments' => array_map(fn (array $row): array => [
                 'enrollment' => $row['entry']->publicId,
                 'student_name' => $row['name'],
+                'enrollment_active' => $row['active'],
                 'grades' => array_map(
                     fn (array $cell): array => ['subject' => $cell['subject']->publicId] + $presenter->cell($cell['grade'], $evaluation, $grid['scales'])
                         + (array_key_exists('calculated_value', $cell) ? ['calculated_value' => $cell['calculated_value']] : []),

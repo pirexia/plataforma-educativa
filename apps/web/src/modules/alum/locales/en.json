@@ -114,7 +114,8 @@
         "title": "Withdraw {name}",
         "description": "Withdrawal is logical: it does not delete the person or their membership of the family unit, and it can be restored. It is not allowed while there is an active enrollment.",
         "confirm": "Withdraw {name}"
-      }
+      },
+      "academicRecord": "Academic record"
     },
     "form": {
       "close": "Close",

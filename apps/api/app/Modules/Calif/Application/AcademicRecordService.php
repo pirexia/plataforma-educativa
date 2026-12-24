@@ -49,7 +49,7 @@ final class AcademicRecordService
     ) {}
 
     /**
-     * @return array{scales: array<int, GradingScaleSummary>, academic_years: list<array{academic_year: string, enrollments: list<array{enrollment: string, evaluations: list<array{evaluation: GroupEvaluation, evaluation_period: string, group: string|null, staff: bool, grades: list<array{subject: SubjectSummary, grade: Grade}>}>}>}>}
+     * @return array{scales: array<int, GradingScaleSummary>, academic_years: list<array{academic_year: string, academic_year_code: string, enrollments: list<array{enrollment: string, evaluations: list<array{evaluation: GroupEvaluation, evaluation_period: array{public_id: string, position: int, kind: string, name_translations: array<string, string>}, group: string|null, group_name: string|null, staff: bool, grades: list<array{subject: SubjectSummary, grade: Grade}>}>}>}>}
      */
     public function record(string $studentPublicId, ?string $academicYearPublicId, User $actor, PermissionDecision $decision): array
     {
@@ -110,7 +110,7 @@ final class AcademicRecordService
      * @param  Collection<int, Grade>  $grades
      * @param  array<int, RosterEntry>  $enrollments
      * @param  list<int>  $yearIds
-     * @return array{0: list<array{academic_year: string, enrollments: list<array{enrollment: string, evaluations: list<array{evaluation: GroupEvaluation, evaluation_period: string, group: string|null, staff: bool, grades: list<array{subject: SubjectSummary, grade: Grade}>}>}>}>, 1: int} el árbol y las celdas alcanzadas como personal
+     * @return array{0: list<array{academic_year: string, academic_year_code: string, enrollments: list<array{enrollment: string, evaluations: list<array{evaluation: GroupEvaluation, evaluation_period: array{public_id: string, position: int, kind: string, name_translations: array<string, string>}, group: string|null, group_name: string|null, staff: bool, grades: list<array{subject: SubjectSummary, grade: Grade}>}>}>}>, 1: int} el árbol y las celdas alcanzadas como personal
      */
     private function tree(Collection $grades, array $enrollments, array $yearIds, User $actor, PermissionDecision $decision): array
     {
@@ -155,8 +155,9 @@ final class AcademicRecordService
 
                     $evaluationRows[] = [
                         'evaluation' => $evaluation,
-                        'evaluation_period' => $periods[(int) $evaluation->evaluation_period_id]['public_id'],
+                        'evaluation_period' => $periods[(int) $evaluation->evaluation_period_id],
                         'group' => ($groups[(int) $evaluation->group_id] ?? null)?->publicId,
+                        'group_name' => ($groups[(int) $evaluation->group_id] ?? null)?->name,
                         'staff' => $staff > 0,
                         'grades' => array_map(static fn (Grade $g): array => ['subject' => $subjects[(int) $g->subject_id], 'grade' => $g], $cells),
                     ];
@@ -165,7 +166,7 @@ final class AcademicRecordService
                 $enrollmentRows[] = ['enrollment' => $enrollments[$enrollmentId]->publicId, 'evaluations' => $evaluationRows];
             }
 
-            $tree[] = ['academic_year' => $years[$yearId]->publicId, 'enrollments' => $enrollmentRows];
+            $tree[] = ['academic_year' => $years[$yearId]->publicId, 'academic_year_code' => $years[$yearId]->code, 'enrollments' => $enrollmentRows];
         }
 
         return [$tree, $staffCount];

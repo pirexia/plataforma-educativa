@@ -24,6 +24,8 @@ export const centreA = {
   docenteEmail: env('DOCENTE_EMAIL'),
   docenteUser: env('DOCENTE_USER'),
   docente2Email: env('DOCENTE2_EMAIL'),
+  docenteTutorEmail: env('DOCENTE_TUTOR_EMAIL'),
+  docenteTutorUser: env('DOCENTE_TUTOR_USER'),
 }
 
 /** Sufijo corto y único por ejecución para códigos y nombres ficticios. */

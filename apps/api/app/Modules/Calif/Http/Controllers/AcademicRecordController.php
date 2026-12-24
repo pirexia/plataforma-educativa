@@ -4,6 +4,7 @@ namespace App\Modules\Calif\Http\Controllers;
 
 use App\Modules\Calif\Application\AcademicRecordService;
 use App\Modules\Calif\Http\Resources\GradePresenter;
+use App\Modules\Calif\Http\Resources\ResolvesCalif;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,6 +13,8 @@ use Illuminate\Http\Request;
  */
 class AcademicRecordController extends CalifController
 {
+    use ResolvesCalif;
+
     public function show(Request $request, string $publicId, AcademicRecordService $service, GradePresenter $presenter): JsonResponse
     {
         $year = $request->query('academic_year');
@@ -22,15 +25,23 @@ class AcademicRecordController extends CalifController
             'student' => $publicId,
             'academic_years' => array_map(fn (array $y): array => [
                 'academic_year' => $y['academic_year'],
+                'academic_year_code' => $y['academic_year_code'],
                 'enrollments' => array_map(fn (array $e): array => [
                     'enrollment' => $e['enrollment'],
                     'evaluations' => array_map(fn (array $v): array => [
                         'group_evaluation' => (string) $v['evaluation']->public_id,
-                        'evaluation_period' => $v['evaluation_period'],
+                        'evaluation_period' => $v['evaluation_period']['public_id'],
+                        'evaluation_period_name' => $this->resolvedName($v['evaluation_period']['name_translations']),
+                        'evaluation_period_kind' => $v['evaluation_period']['kind'],
                         'group' => $v['group'],
+                        'group_name' => $v['group_name'],
                     ] + ($v['staff'] ? ['published_at' => $v['evaluation']->published_at] : []) + [
                         'grades' => array_map(
-                            fn (array $c): array => ['subject' => $c['subject']->publicId] + $presenter->cell($c['grade'], $v['evaluation'], $record['scales']),
+                            fn (array $c): array => [
+                                'subject' => $c['subject']->publicId,
+                                'subject_code' => $c['subject']->code,
+                                'subject_name' => $this->resolvedName($c['subject']->nameTranslations),
+                            ] + $presenter->cell($c['grade'], $v['evaluation'], $record['scales']),
                             $v['grades'],
                         ),
                     ], $e['evaluations']),

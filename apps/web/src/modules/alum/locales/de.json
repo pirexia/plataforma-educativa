@@ -114,7 +114,8 @@
         "title": "{name} abmelden",
         "description": "Die Abmeldung ist logisch: Sie löscht weder die Person noch deren Zugehörigkeit zur Familieneinheit und kann rückgängig gemacht werden. Bei einer aktiven Einschreibung ist sie nicht zulässig.",
         "confirm": "{name} abmelden"
-      }
+      },
+      "academicRecord": "Leistungsübersicht"
     },
     "form": {
       "close": "Schließen",
