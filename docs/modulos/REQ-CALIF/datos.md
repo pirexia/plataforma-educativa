@@ -154,6 +154,10 @@ Como `competencies`, con `competency_id` (FK compuesta) en lugar del catálogo y
 
 **Vetos en `acad`** (`RN-CALIF-75`): no se borra una etapa con un catálogo vivo, ni se borra o altera una escala asignada a un catálogo (clave `competency_catalogs` del `409`). Quien dé de alta un catálogo debe bloquear etapa y escala `FOR SHARE` antes de insertar (como `GradingScaleAssignmentService`), porque `acad` consulta los vetos con la fila `FOR UPDATE`.
 
+### 1.15 `competency_results` (`1.16-c2`)
+
+Valoración de una competencia de una matrícula en una evaluación de grupo: `group_evaluation_id`, `enrollment_id`, `competency_id`, `grading_scale_id`, `scale_value_id` y `academic_year_id`, todos obligatorios, con FK compuestas del mismo curso. Sin fila = sin evaluar. Una viva por (evaluación de grupo, matrícula, competencia). Auditoría `Full` (no hay texto libre). Índices: `competencias-1.16-c.md §5`.
+
 ## 2. Relaciones
 
 ```mermaid

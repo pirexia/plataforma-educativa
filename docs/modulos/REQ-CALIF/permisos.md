@@ -9,6 +9,7 @@
 | `configuracion_evaluacion` | Períodos de evaluación, asignación de escalas, ajustes del boletín (y el catálogo de competencias, desde `1.16-c1`) | Configuración del centro entero, sin datos personales; análoga a `configuracion_academica` |
 | `evaluacion` | Evaluaciones de grupo: abrir, cerrar, reabrir, publicar | Decidir cuándo se califica y cuándo lo ve la familia es distinto de poner notas (`REQ-CALIF-001`: «hasta que… las publique») |
 | `calificacion` | Calificaciones, comentarios, elementos ponderados, notas de elemento, historial | `RPERM-002` cita «calificaciones» |
+| `evaluacion_competencias` | Valoración por competencias de cada matrícula (`1.16-c2`) | Quien valora (el tutor) no es quien pone las notas |
 | `boletin` | Emisiones y boletines; su validación | Documento con vida propia (`REQ-CALIF-002`) |
 
 Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `publicar` = publicar; `firmar` = validación del tutor de grupo (`ADR-082`, nivel N1). `resource_label_key = calif.permissions.resources.<recurso>` en los cuatro idiomas (`CA-PERM-134`). Ningún recurso se llama como un ámbito ni como un rol.
@@ -29,6 +30,8 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | `evaluacion.publicar` | `['todos']` | `…/publication` (una y en bloque) | `1.16-b` |
 | `calificacion.leer` | `['todos','grupo','clase','unidad_familiar']` | Rejilla, detalle, elementos (sin `unidad_familiar`), historial | `1.16-a` |
 | `calificacion.actualizar` | `['todos','clase']` | `PUT` de calificaciones, elementos y notas de elemento | `1.16-a` |
+| `evaluacion_competencias.leer` | `['todos','grupo','unidad_familiar']` | `GET …/competency-results` | `1.16-c2` |
+| `evaluacion_competencias.actualizar` | `['todos','grupo']` | `PUT …/competency-results` | `1.16-c2` |
 | `boletin.leer` | `['todos','grupo','unidad_familiar']` | Emisiones (sin `unidad_familiar`), boletines, descarga | `1.17-a` |
 | `boletin.crear` | `['todos','grupo']` | `POST /report-card-runs` | `1.17-a` |
 | `boletin.firmar` | `['todos','grupo']` | Validación | `1.17-b` |
@@ -53,6 +56,7 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | `configuracion_evaluacion` | `todos` | `todos` | `todos` | `todos` | — | — | — | — | — |
 | `evaluacion` | `todos` | `todos`, `grupo`, `clase` | — | — | — | — | `todos`, `grupo` | — | `todos` |
 | `calificacion` | — | `todos`, `grupo`, `clase`, `unidad_familiar` | `todos`, `clase` | — | — | — | — | — | — |
+| `evaluacion_competencias` | — | `todos`, `grupo`, `unidad_familiar` | `todos`, `grupo` | — | — | — | — | — | — |
 | `boletin` | `todos`, `grupo` | `todos`, `grupo`, `unidad_familiar` | — | — | — | — | — | `todos`, `grupo` | — |
 
 ### 3.1 Ámbito restringido: resolutores (`ADR-044 §4.2`, `ADR-063 §5.2`)
@@ -77,7 +81,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 **Regla de negocio que no es permiso y se comprueba además**: evaluación `abierta` para escribir (`RN-CALIF-22`), publicación para familias (`RN-CALIF-26`), curso cerrado (`AcademicYearReadAccess`, disparador). La publicación se evalúa **dentro** del resolutor de `unidad_familiar` para que listado, detalle, historial y descarga no puedan divergir.
 
-**Mapa cerrado de `AR-10`** (ampliación que requiere aprobación **expresa** del usuario, `OPEN-CALIF-05`): `evaluacion` → `GroupEvaluation` (servicio sancionado de evaluaciones de grupo y la validación de cierre del curso, que cuenta del centro entero); `calificacion` → `Grade`, `GradingComponent`, `ComponentGrade` (servicio de calificaciones y los vetos, que cuentan del centro entero sin ámbito de actor); `boletin` → `ReportCard`, `ReportCardRun` (servicio de boletines y el trabajo de generación, que corre con el actor que pidió la emisión). El test no ve accesos por relación ni `DB::table()`: lo cubren `CA-CALIF-012` a `-015`, `-038`, `-039`, `-043`, `-058`, `-059` (listado **y** detalle).
+**Mapa cerrado de `AR-10`** (ampliación que requiere aprobación **expresa** del usuario, `OPEN-CALIF-05`): `evaluacion` → `GroupEvaluation` (servicio sancionado de evaluaciones de grupo y la validación de cierre del curso, que cuenta del centro entero); `calificacion` → `Grade`, `GradingComponent`, `ComponentGrade` (servicio de calificaciones y los vetos, que cuentan del centro entero sin ámbito de actor); `boletin` → `ReportCard`, `ReportCardRun` (servicio de boletines y el trabajo de generación, que corre con el actor que pidió la emisión). Desde `1.16-c2`, `evaluacion_competencias` → `CompetencyResult` (servicio de valoraciones; el veto de matrícula y la comprobación de uso, que cuentan del centro entero; `OPEN-CALIF-45`). El test no ve accesos por relación ni `DB::table()`: lo cubren `CA-CALIF-012` a `-015`, `-038`, `-039`, `-043`, `-058`, `-059` (listado **y** detalle).
 
 **El trabajo en cola no hereda permisos de una petición**: fija el centro, y genera exactamente los boletines creados por la petición ya autorizada; no vuelve a resolver ámbitos ni lee nada fuera de esos identificadores (`CA-CALIF-057`).
 
@@ -91,7 +95,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 ## 4. Asignación en roles predefinidos (recomendación de `OPEN-CALIF-05`)
 
-La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a`, `1.16-b` y `1.17-a`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
+La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a`, `1.16-b`, `1.16-c2` (tabla al final de esta sección) y `1.17-a`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
 
 | Rol (`code`) | Permisos | Ámbito | Motivo (`§11.1`) |
 |--------------|----------|--------|------------------|
@@ -105,7 +109,8 @@ La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran l
 
 Consecuencia que el usuario debe conocer (`OPEN-CALIF-30`): un usuario con los roles `docente` y `tutor_grupo` lee con `grupo` todas las asignaturas de **todos** los grupos donde tutoriza o imparte (`RN-ACAD-98` une ambos conjuntos). Escribir calificaciones sigue acotado a sus clases, y cerrar, reabrir, emitir y validar, a los grupos que tutoriza (`RN-CALIF-09`).
 
-Desde `1.16-c1`, sin siembra nueva: el catálogo de competencias se gobierna con `configuracion_evaluacion`, con la siembra que ese recurso ya tenía. 
+Desde `1.16-c1`, sin siembra nueva: el catálogo de competencias se gobierna con `configuracion_evaluacion`, con la siembra que ese recurso ya tenía.
+
 Desde `1.16-c2` hay además el recurso `evaluacion_competencias` (`competencias-1.16-c.md §8`, entrada de `AR-10` sobre `CompetencyResult`):
 
 | Permiso | Ámbitos | Siembra |
