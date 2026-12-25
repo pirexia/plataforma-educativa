@@ -1,6 +1,6 @@
 # ADR-101 — Columnas de «último uso» fuera del registro automático de auditoría
 
-**Estado**: **PROPUESTA** (2026-12-25, pendiente del usuario, issue #142).
+**Estado**: **ACEPTADA** (2026-12-25, el usuario, tarjeta de decisión del issue #142).
 
 **Amplía `ADR-040`**: allí se excluyen eventos enteros; aquí, columnas concretas de un `updated`. `ADR-035` y `ADR-040` siguen vigentes.
 
