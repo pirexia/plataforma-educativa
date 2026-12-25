@@ -54,7 +54,10 @@ trait RecordsAuditTrail
         });
 
         static::updated(function (Model&Auditable $model): void {
-            $dirty = self::auditDirtyAsRawChanges($model);
+            $dirty = array_diff_key(
+                self::auditDirtyAsRawChanges($model),
+                array_flip($model->auditUsageOnlyAttributes()),
+            );
 
             if ($dirty === []) {
                 return;

@@ -43,6 +43,11 @@ function fakeAuditable(
         {
             return [];
         }
+
+        public function auditUsageOnlyAttributes(): array
+        {
+            return [];
+        }
     };
 }
 

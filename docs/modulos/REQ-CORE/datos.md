@@ -120,6 +120,8 @@ Es la excepción, no una opción de configuración libre — `ADR-040 §4.5` exi
 
 La única exclusión vigente en el producto es `UserSession` (`REQ-AUTH-005`, 1.2b): declara `auditExcludedEvents(): ['created']`, porque su alta ocurre siempre dentro de la transacción del login y ese hecho ya lo registra el evento `login` sobre `User` (`ADR-039`). Un test de arquitectura (`ADR-040 §4.4`) fija que es la única exclusión declarada en todo el repositorio — si un módulo futuro añade una segunda, ese test falla y obliga a pasar por el procedimiento de arriba.
 
+**Columnas de «último uso» (`ADR-101`, #142).** `auditUsageOnlyAttributes()` declara columnas que no entran en `changes` y que, cambiando solas, no generan `updated`. Solo `MfaFactor` (`last_used_at`, `last_used_step`) y `UserIdentity` (`last_login_at`); un test de arquitectura fija la lista.
+
 ## Columnas estructurales excluidas de `changes`
 
 `id`, `tenant_id` y `public_id` nunca aparecen dentro de `changes`, aunque estén "sucios" en el momento del evento: ya están representados en las columnas propias de la fila (`auditable_id`, el `tenant_id` de la propia fila de `audit_logs`, `auditable_public_id`). Incluirlos añadiría entradas `redacted: identifier` sin ninguna información nueva.

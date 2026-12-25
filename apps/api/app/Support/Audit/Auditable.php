@@ -38,4 +38,13 @@ interface Auditable
      * @return array<int, string>
      */
     public function auditExcludedEvents(): array;
+
+    /**
+     * Columnas de «último uso, solo informativo» (issue #142): no entran en
+     * `changes` y, si son lo único que cambia, no hay fila `updated` — el
+     * acceso ya consta con su propio `event`. `[]` por defecto.
+     *
+     * @return array<int, string>
+     */
+    public function auditUsageOnlyAttributes(): array;
 }
