@@ -1817,6 +1817,20 @@ components:
                 status: { type: string, enum: [pendiente] }
                 action: { type: string, enum: [modulo.descontratar_masivo] }
 
+    PlatformTenantHealthJobs:
+      type: object
+      description: >
+        Alcance del centro, por payload.tenant_id — no alcanza a los
+        cuatro trabajos que el backoffice despacha sin tenant activo
+        (RN-BO-90). `last_failed_at` se omite si no hay ningún trabajo
+        fallido registrado.
+      properties:
+        queued: { type: integer }
+        failed: { type: integer }
+        failed_recent: { type: integer }
+        failed_recent_hours: { type: integer }
+        last_failed_at: { type: string, format: date-time }
+
     PlatformTenantHealth:
       type: object
       description: >
@@ -1848,19 +1862,7 @@ components:
               type: object
               properties:
                 state: { type: string, enum: [completado, en_curso, fallido] }
-        jobs:
-          type: object
-          description: >
-            Alcance del centro, por payload.tenant_id — no alcanza a los
-            cuatro trabajos que el backoffice despacha sin tenant activo
-            (RN-BO-90). `last_failed_at` se omite si el centro nunca ha
-            tenido un trabajo fallido.
-          properties:
-            queued: { type: integer }
-            failed: { type: integer }
-            failed_recent: { type: integer }
-            failed_recent_hours: { type: integer }
-            last_failed_at: { type: string, format: date-time }
+        jobs: { $ref: '#/components/schemas/PlatformTenantHealthJobs' }
         platform_incident:
           type: object
           description: Alcance del centro, por affected_tenant_id (funcional.md §5.9.3).

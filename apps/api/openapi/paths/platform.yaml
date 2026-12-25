@@ -1736,7 +1736,7 @@ paths:
                   data:
                     type: object
                     properties:
-                      jobs: { type: object }
+                      jobs: { $ref: '../components.yaml#/components/schemas/PlatformTenantHealthJobs' }
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { $ref: '../components.yaml#/components/responses/PlatformReauthenticationRequired' }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
