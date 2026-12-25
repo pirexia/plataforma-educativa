@@ -728,4 +728,9 @@ test('INV-003 (#295): cada entrega de download_url queda en la auditoría como l
 
     $log = app(TenantContext::class)->runFor($tenant->id, fn () => AuditLog::where('auditable_public_id', $id)->where('event', 'read')->firstOrFail());
     expect($log->actor_user_id)->toBe($admin->id)->and($log->context)->toBe(['kind' => 'users', 'purpose' => 'descarga']);
+
+    // La misma consulta que usa el E2E real (z-core-fixes-real.spec.ts).
+    resetSessionState();
+    test()->actingAs($admin)->getJson(coreApiUrl($tenant->slug, '/audit-logs?event=read&auditable_type=data_export&limit=100'))
+        ->assertOk()->assertJsonPath('data.0.auditable_public_id', $id);
 });

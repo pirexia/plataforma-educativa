@@ -179,7 +179,7 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     // INV-003 (#295): la entrega del enlace queda auditada como lectura.
     const reads = await admin.json(
       'GET',
-      'audit-logs?event[]=read&auditable_type[]=data_export&per_page=100',
+      'audit-logs?event=read&auditable_type=data_export&limit=100',
       200,
     )
 
