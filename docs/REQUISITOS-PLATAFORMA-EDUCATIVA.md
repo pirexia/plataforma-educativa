@@ -2,7 +2,8 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 3.2.49 |
+| **Versión** | 3.2.50 |
+| 3.2.50 | 2026-12-25 | Product Owner | Solo el índice de la §18: alta de `ADR-101` (`PROPUESTA`; columnas de último uso, #142). |
 | **Fecha** | 2026-12-24 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
@@ -3306,6 +3307,7 @@ Del `028` en adelante, cada decisión vive en `docs/adr/` (`ADR-026`).
 | `ADR-097` | **Traducción de los textos legales del producto por los agentes, con aviso al usuario** (proceso e `INV-009`). **Estado: `ACEPTADA`** (2026-12-22, el usuario). `implementer` y `traductor` traducen los textos legales, de consentimiento, de privacidad y de seguridad fijos del producto; el usuario recibe siempre la lista. El contenido de cada centro no cambia. Sustituye en parte a `ADR-072`, `ADR-078`, `ADR-079` y `ADR-082` (solo la traducción humana obligatoria). | [`docs/adr/ADR-097-traduccion-de-textos-legales-con-aviso.md`](adr/ADR-097-traduccion-de-textos-legales-con-aviso.md) |
 | `ADR-099` | **Sin ningún tutor vinculado activo, un tercero autorizado no puede recoger** (#879). **Estado: `ACEPTADA`** (2026-12-24, el usuario). Sustituye en parte a `ADR-094 D3`. Fichero `docs/adr/ADR-099-terceros-sin-tutor-vinculado-no-pueden-recoger.md`. |
 | `ADR-100` | **Rol `plataforma_purge` para la purga de tablas de solo anexar; el `worker` deja de recibir las credenciales del propietario** (#457). **Estado: `ACEPTADA`** (2026-12-24, el usuario). Amplía `ADR-033 §5`. [Fichero](adr/ADR-100-rol-de-base-de-datos-para-las-purgas.md) |
+| `ADR-101` | **Columnas de «último uso» fuera del registro automático de auditoría** (#142). **Estado: `PROPUESTA`** (2026-12-25). Amplía `ADR-040`. [Fichero](adr/ADR-101-columnas-de-ultimo-uso-fuera-de-la-auditoria.md) |
 | `ADR-098` | **Reducir las esperas del CI y los conflictos entre PR** (proceso y CI). **Estado: `ACEPTADA`** (2026-12-23, el usuario). Fragmentos por PR en `docs/pendiente/` para changelog, memoria y métricas; los PR solo de documentación saltan Pest, web e imágenes; un push nuevo cancela las ejecuciones antiguas; la imagen de la API del E2E real sale de caché. Amplía `ADR-089` y `ADR-091`. | [`docs/adr/ADR-098-reducir-esperas-del-ci-y-conflictos.md`](adr/ADR-098-reducir-esperas-del-ci-y-conflictos.md) |
 
 ### Decisiones abiertas vivas
