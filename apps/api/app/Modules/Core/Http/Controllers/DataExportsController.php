@@ -5,6 +5,7 @@ namespace App\Modules\Core\Http\Controllers;
 use App\Models\User;
 use App\Modules\Core\Domain\Models\DataExport;
 use App\Support\Api\ApiException;
+use App\Support\Audit\AuditRecorder;
 use App\Support\Authorization\PermissionResolver;
 use App\Support\Files\PrivateObjectStore;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +36,10 @@ class DataExportsController extends Controller
         'alum_enrollments' => 'matricula.exportar',
     ];
 
-    public function __construct(private readonly PermissionResolver $permissions) {}
+    public function __construct(
+        private readonly PermissionResolver $permissions,
+        private readonly AuditRecorder $audit,
+    ) {}
 
     public function show(string $publicId): JsonResponse
     {
@@ -83,6 +87,12 @@ class DataExportsController extends Controller
             $export->object_key,
             now()->addMinutes((int) config('core.signed_url_ttl_minutes')),
         );
+
+        // INV-003 (#295): se audita cada entrega del enlace, no solo la solicitud (`exported`).
+        $this->audit->recordRead('data_export', (int) $export->id, $export->public_id, [
+            'purpose' => 'descarga',
+            'kind' => $export->kind,
+        ]);
 
         return response()->json([
             'public_id' => $export->public_id,
