@@ -1822,8 +1822,8 @@ components:
       description: >
         Alcance del centro, por payload.tenant_id — no alcanza a los
         cuatro trabajos que el backoffice despacha sin tenant activo
-        (RN-BO-90). `last_failed_at` se omite si el centro nunca ha
-        tenido un trabajo fallido.
+        (RN-BO-90). `last_failed_at` se omite si no hay ningún trabajo
+        fallido registrado.
       properties:
         queued: { type: integer }
         failed: { type: integer }
