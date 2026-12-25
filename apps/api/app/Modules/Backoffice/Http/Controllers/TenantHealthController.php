@@ -5,7 +5,6 @@ namespace App\Modules\Backoffice\Http\Controllers;
 use App\Modules\Backoffice\Application\FailedJobRetryService;
 use App\Modules\Backoffice\Application\PeriodUpperBound;
 use App\Modules\Backoffice\Application\PlatformCursorCodec;
-use App\Modules\Backoffice\Application\PlatformReauthenticationCheck;
 use App\Modules\Backoffice\Application\TenantHealthService;
 use App\Modules\Backoffice\Domain\FailedJobPresentation;
 use App\Modules\Backoffice\Domain\Models\PlatformAdmin;
@@ -134,8 +133,6 @@ class TenantHealthController extends Controller
      */
     public function retry(StoreFailedJobRetryRequest $request, string $publicId, string $uuid): JsonResponse
     {
-        PlatformReauthenticationCheck::ensureFresh($request);
-
         $tenant = $this->find($publicId);
         $jobs = $this->retryService->retryForTenant($tenant, $uuid, $request->input('reason'));
 

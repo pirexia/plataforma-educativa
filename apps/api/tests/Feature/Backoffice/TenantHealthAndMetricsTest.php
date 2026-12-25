@@ -350,6 +350,22 @@ test('CA-BO-154: en_alta, activo, suspendido y en_baja admiten reintento; elimin
     ['eliminado', 409],
 ]);
 
+// Issue #232: la reautenticación la exige solo el middleware de la ruta.
+test('CA-BO-155: reintento sin reautenticación reciente responde 403 y conserva el trabajo', function (): void {
+    $tenant = Tenant::factory()->create();
+    $uuid = boInsertFailedJob($tenant->id);
+
+    [$admin] = boCreateEnrolledAdmin('operaciones');
+    $this->actingAs($admin, 'platform');
+
+    $this->postJson(
+        'http://'.boPlatformHost()."/api/platform/v1/tenants/{$tenant->public_id}/failed-jobs/{$uuid}/retry",
+        ['reason' => 'Sin reautenticar'],
+    )->assertStatus(403)->assertJsonPath('type', fn (string $type): bool => str_ends_with($type, 'reauthentication-required'));
+
+    expect(DB::connection('pgsql_platform')->table('failed_jobs')->where('uuid', $uuid)->exists())->toBeTrue();
+});
+
 test('CA-BO-155: reintento sin motivo responde 422 y no borra la fila; con motivo audita job.reintentado', function (): void {
     $tenant = Tenant::factory()->create();
     $uuid = boInsertFailedJob($tenant->id);
