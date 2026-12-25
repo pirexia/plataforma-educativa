@@ -77,6 +77,13 @@ test('CA-CORE-030: un CSV con 3 filas válidas y 2 inválidas se valida sin crea
         ->assertOk()->assertJsonPath('data.0.report_url', null);
     expect($reads())->toBe(1);
 
+    app(TenantContext::class)->runFor($tenant->id, fn () => UserImport::where('public_id', $importId)->firstOrFail()
+        ->update(['status' => 'ejecutando']));
+    resetSessionState();
+    test()->actingAs($admin)->getJson(coreApiUrl($tenant->slug, "/user-imports/{$importId}"))
+        ->assertOk()->assertJsonPath('report_url', null);
+    expect($reads())->toBe(1);
+
     app(TenantContext::class)->runFor($tenant->id, function (): void {
         expect(User::where('email', 'uno@example.com')->exists())->toBeFalse();
     });
