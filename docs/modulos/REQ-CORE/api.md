@@ -631,6 +631,7 @@ Estado y descarga de una exportación. Primitiva compartida (`funcional.md` §7)
 ```
 
 - **Exportación fallida** (1.9b, `OPEN-CORE-39` = A): responde `200` con `status: "fallida"`, `error_code` y `download_url: null`, no `409`.
+- **Auditoría** (`INV-003`, issue #295): cada respuesta `200` que entrega `download_url` se registra con `event = 'read'`, `auditable_type = 'data_export'` y `context` `{purpose: "descarga", kind}`. Los estados sin enlace (`409`, `410`, `fallida`) no registran nada. Se audita la emisión del enlace, no la descarga del fichero desde el almacén.
 - **Errores**: 401, 403, 404, `409` si aún no está completada (`status` `pendiente`/`generando`) y se pide la descarga, `410` si ya venció
 
 ---

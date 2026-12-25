@@ -147,8 +147,10 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     return page
   }
 
-  /** Exporta la auditoría por pantalla y devuelve la `download_url` real que recibe la SPA cuando el trabajo termina. */
-  async function exportFromScreen(page: Page): Promise<string> {
+  /** Exporta la auditoría por pantalla y devuelve la respuesta real (con `download_url`) que recibe la SPA cuando el trabajo termina. */
+  async function exportFromScreen(
+    page: Page,
+  ): Promise<{ public_id: string; download_url: string }> {
     const completed = page.waitForResponse(
       (response) => response.url().includes('/data-exports/') && response.status() === 200,
       { timeout: 60_000 },
@@ -160,7 +162,7 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
 
     expect(body.status).toBe('completada')
 
-    return body.download_url as string
+    return body
   }
 
   test('CA-E2ECI-62 (#619, CA-CORE-190): la descarga por http se ofrece con la SPA por http y se rechaza con la SPA por https', async ({
@@ -171,7 +173,17 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     const plain = await pageAs(browser, adminState)
 
     await openAudit(plain)
-    const plainUrl = await exportFromScreen(plain)
+    const exported = await exportFromScreen(plain)
+    const plainUrl = exported.download_url
+
+    // INV-003 (#295): la entrega del enlace queda auditada como lectura.
+    const reads = await admin.json(
+      'GET',
+      'audit-logs?event[]=read&auditable_type[]=data_export&per_page=100',
+      200,
+    )
+
+    expect(reads.data.map((log: any) => log.auditable_public_id)).toContain(exported.public_id)
 
     expect(plainUrl).toMatch(/^http:\/\//)
     await expect(plain.getByRole('link', { name: 'Descargar exportación' })).toHaveAttribute(
@@ -188,7 +200,7 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
 
     await openAudit(secure, HTTPS_ORIGIN)
     expect(await secure.evaluate(() => window.location.protocol)).toBe('https:')
-    expect(await exportFromScreen(secure)).toMatch(/^http:\/\//)
+    expect((await exportFromScreen(secure)).download_url).toMatch(/^http:\/\//)
     await expect(
       secure.getByText('No se ha podido comprobar el estado de la exportación.'),
     ).toBeVisible()

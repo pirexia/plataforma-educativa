@@ -702,3 +702,30 @@ it('#269: un kind sin generador falla a la vista y no deja ninguna exportación 
     Queue::assertNotPushed(GenerateAuditLogExport::class);
     Queue::assertNotPushed(GenerateUserExport::class);
 });
+
+test('INV-003 (#295): cada entrega de download_url queda en la auditoría como lectura', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('uexp-295');
+    Queue::fake();
+    $id = ue_requestExport($tenant, $admin, []);
+
+    $reads = fn (): int => app(TenantContext::class)->runFor(
+        $tenant->id,
+        fn () => AuditLog::where('auditable_public_id', $id)->where('event', 'read')->count(),
+    );
+
+    resetSessionState();
+    test()->actingAs($admin)->getJson(coreApiUrl($tenant->slug, "/data-exports/{$id}"))->assertStatus(409);
+    expect($reads())->toBe(0);
+
+    app(TenantContext::class)->runFor($tenant->id, fn () => DataExport::where('public_id', $id)->firstOrFail()
+        ->forceFill(['status' => 'completada', 'object_key' => "tenants/{$tenant->public_id}/exports/295.csv", 'row_count' => 1])->save());
+    Storage::fake('local');
+
+    resetSessionState();
+    test()->actingAs($admin)->getJson(coreApiUrl($tenant->slug, "/data-exports/{$id}"))
+        ->assertOk();
+    expect($reads())->toBe(1);
+
+    $log = app(TenantContext::class)->runFor($tenant->id, fn () => AuditLog::where('auditable_public_id', $id)->where('event', 'read')->firstOrFail());
+    expect($log->actor_user_id)->toBe($admin->id)->and($log->context)->toBe(['kind' => 'users', 'purpose' => 'descarga']);
+});
