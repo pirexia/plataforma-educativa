@@ -155,8 +155,16 @@ const rows = computed(() => {
       >
       <div :key="tenant.public_id" class="flex flex-col gap-8">
         <TenantTransitions :tenant="tenant" @changed="onChanged" />
-        <TenantEditForm v-if="can('tenant.actualizar')" :tenant="tenant" @updated="onUpdated" />
-        <TenantSlugForm v-if="can('tenant.actualizar')" :tenant="tenant" @updated="onUpdated" />
+        <TenantEditForm
+          v-if="can('tenant.actualizar') && tenant.status !== 'eliminado'"
+          :tenant="tenant"
+          @updated="onUpdated"
+        />
+        <TenantSlugForm
+          v-if="can('tenant.actualizar') && tenant.status !== 'eliminado'"
+          :tenant="tenant"
+          @updated="onUpdated"
+        />
         <TenantCloneForm
           v-if="can('tenant.crear') && tenant.status !== 'en_alta' && tenant.status !== 'eliminado'"
           :tenant="tenant"

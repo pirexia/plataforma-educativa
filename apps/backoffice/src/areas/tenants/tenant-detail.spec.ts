@@ -75,6 +75,14 @@ describe('CA-BOUI-020 · transiciones ofrecidas (REQ-BO-001, api.md §2.4.2)', (
     expect(offered(body)).toEqual(expected)
   })
 
+  it('#1098: un centro eliminado no ofrece editarlo ni cambiar su identificador', async () => {
+    base(() => tenant('eliminado'))
+    const { body } = await mountApp('/centros/01TENANT')
+
+    expect(body.find('#edit-name').exists()).toBe(false)
+    expect(body.find('#slug-new').exists()).toBe(false)
+  })
+
   it('sin la capacidad de la arista no se ofrece', async () => {
     base(() => tenant('activo'), ['tenant.leer', 'tenant.suspender'])
     const { body } = await mountApp('/centros/01TENANT')
