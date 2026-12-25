@@ -52,6 +52,14 @@ class MfaFactor extends TenantModel implements Auditable
         return AuditValuePolicy::Selective;
     }
 
+    /**
+     * @return array<int, string>
+     */
+    public function auditUsageOnlyAttributes(): array
+    {
+        return ['last_used_at', 'last_used_step'];
+    }
+
     protected $fillable = [
         'user_id',
         'method',

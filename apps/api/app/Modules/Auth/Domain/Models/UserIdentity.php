@@ -55,6 +55,14 @@ class UserIdentity extends TenantModel implements Auditable
         return AuditValuePolicy::Selective;
     }
 
+    /**
+     * @return array<int, string>
+     */
+    public function auditUsageOnlyAttributes(): array
+    {
+        return ['last_login_at'];
+    }
+
     protected $fillable = [
         'user_id',
         'identity_provider_id',

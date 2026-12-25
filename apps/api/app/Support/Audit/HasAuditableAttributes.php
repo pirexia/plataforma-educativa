@@ -36,4 +36,12 @@ trait HasAuditableAttributes
     {
         return [];
     }
+
+    /**
+     * @return array<int, string>
+     */
+    public function auditUsageOnlyAttributes(): array
+    {
+        return [];
+    }
 }
