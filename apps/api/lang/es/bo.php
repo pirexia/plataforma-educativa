@@ -25,6 +25,7 @@ return [
         'invalid_transition' => 'Esa transición de estado no está permitida.',
         'name_mismatch' => 'El nombre escrito no coincide exactamente con el del centro.',
         'clone_source_invalid' => 'No se puede clonar un centro en este estado.',
+        'deleted_is_immutable' => 'Un centro eliminado no se puede modificar.',
     ],
     'dual_auth' => [
         'related_actor' => 'Quien creó o restableció una cuenta, y esa cuenta, no pueden aprobarse solicitudes entre sí.',

@@ -48,8 +48,8 @@ Si se corta la conexión mientras se crea, vuelva a pulsar **Crear centro** sin 
 
 En el inventario, pulse el nombre de un centro. La ficha muestra sus datos, su estado, el historial de estados y las acciones de la plataforma sobre él. Solo aparecen las operaciones que su rol permite.
 
-- **Editar datos**: nombre y mensaje de suspensión. Si no cambia nada, no se envía.
-- **Cambiar el identificador**: la pantalla avisa de que la dirección actual dejará de funcionar para quien la tenga guardada. Exige motivo y confirmar su identidad. Los identificadores reservados por la plataforma se rechazan.
+- **Editar datos**: nombre y mensaje de suspensión. Si no cambia nada, no se envía. Un centro eliminado ya no se puede modificar.
+- **Cambiar el identificador**: la pantalla avisa de que la dirección actual dejará de funcionar para quien la tenga guardada. Exige motivo y confirmar su identidad. Los identificadores reservados por la plataforma se rechazan, y también cualquier cambio en un centro eliminado.
 - **Clonar centro**: crea un centro nuevo a partir de la configuración de este, con su propio identificador y primer administrador. Al terminar se muestra lo que se ha copiado y **lo que no** (personas, usuarios, datos fiscales, imagen de marca, registro de auditoría, entre otros). No se ofrece en centros en alta o eliminados.
 
 ## Cambiar el estado de un centro

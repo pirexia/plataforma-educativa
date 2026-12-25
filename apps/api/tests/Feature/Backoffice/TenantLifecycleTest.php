@@ -295,6 +295,22 @@ test('CA-BO-114: un cambio de slug invalida las dos claves de caché, la vieja y
     expect($entry)->not->toBeNull();
 });
 
+test('issue #202: un centro eliminado no cambia de nombre ni de slug (422)', function (): void {
+    $tenant = Tenant::factory()->create(['status' => 'eliminado', 'name' => 'Centro Eliminado', 'slug' => 'eliminado-202']);
+
+    [$admin, $secret] = boCreateEnrolledAdmin('operaciones');
+    $this->actingAs($admin, 'platform');
+    $base = 'http://'.boPlatformHost()."/api/platform/v1/tenants/{$tenant->public_id}";
+
+    $this->patchJson($base, ['name' => 'Otro nombre'])
+        ->assertStatus(422)->assertJsonPath('errors.status.0.code', 'bo.tenant.deleted_is_immutable');
+
+    boSensitiveClient($admin, $secret)->postJson("{$base}/slug", ['slug' => 'slug-202-nuevo', 'reason' => 'Prueba del issue 202'])
+        ->assertStatus(422)->assertJsonPath('errors.status.0.code', 'bo.tenant.deleted_is_immutable');
+
+    expect($tenant->refresh()->only(['name', 'slug']))->toBe(['name' => 'Centro Eliminado', 'slug' => 'eliminado-202']);
+});
+
 // ---------------------------------------------------------------------
 // Transiciones (CA-BO-115 a CA-BO-118, CA-BO-127)
 // ---------------------------------------------------------------------

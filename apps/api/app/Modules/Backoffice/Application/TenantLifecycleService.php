@@ -162,6 +162,8 @@ final class TenantLifecycleService
      */
     public function update(Tenant $tenant, array $attributes): Tenant
     {
+        $this->guardNotDeleted($tenant);
+
         return DB::connection('pgsql_platform')->transaction(function () use ($tenant, $attributes): Tenant {
             $before = $tenant->only(array_keys($attributes));
 
@@ -192,6 +194,7 @@ final class TenantLifecycleService
      */
     public function changeSlug(Tenant $tenant, string $newSlug, string $reason): Tenant
     {
+        $this->guardNotDeleted($tenant);
         $this->guardSlugAvailable($newSlug);
         $this->guardSlugNotReserved($newSlug);
 
@@ -502,6 +505,14 @@ final class TenantLifecycleService
             $from === TenantStatus::EnBaja && $to === TenantStatus::Activo => AdminActionLogAction::TenantRescatado,
             default => throw new RuntimeException("Transición sin acción de auditoría: {$from->value} -> {$to->value}."),
         };
+    }
+
+    /** Issue #202: un centro `eliminado` ya no cambia de nombre, mensaje ni slug. */
+    private function guardNotDeleted(Tenant $tenant): void
+    {
+        if ($tenant->status === TenantStatus::Eliminado) {
+            throw BoValidationError::forField('status', 'bo.tenant.deleted_is_immutable');
+        }
     }
 
     private function guardSlugAvailable(string $slug): void
