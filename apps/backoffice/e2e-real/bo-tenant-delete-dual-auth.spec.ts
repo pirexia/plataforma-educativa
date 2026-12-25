@@ -135,4 +135,7 @@ test('CA-BOUI-022, CA-BOUI-023 y CA-BOUI-024 (REQ-BO-001, REQ-BO-007): eliminar 
 
   await page.goto(`/centros/${id}`)
   await expect(page.getByTestId('tenant-status')).toHaveText('Eliminado')
+  // #1098: un centro eliminado no ofrece editarlo ni cambiar su identificador.
+  await expect(page.locator('#edit-name')).toHaveCount(0)
+  await expect(page.locator('#slug-new')).toHaveCount(0)
 })
