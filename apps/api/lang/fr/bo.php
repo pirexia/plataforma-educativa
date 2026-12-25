@@ -23,6 +23,7 @@ return [
         'invalid_transition' => 'Cette transition d\'état n\'est pas autorisée.',
         'name_mismatch' => 'Le nom saisi ne correspond pas exactement au nom de l\'établissement.',
         'clone_source_invalid' => 'Un établissement dans cet état ne peut pas être cloné.',
+        'deleted_is_immutable' => 'Un établissement supprimé ne peut pas être modifié.',
     ],
     'dual_auth' => [
         'related_actor' => 'Un compte et la personne qui l’a créé ou réinitialisé ne peuvent pas approuver les demandes l’un de l’autre.',

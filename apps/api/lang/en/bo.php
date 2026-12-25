@@ -23,6 +23,7 @@ return [
         'invalid_transition' => 'That status transition is not allowed.',
         'name_mismatch' => 'The name you entered does not exactly match the school\'s name.',
         'clone_source_invalid' => 'A school in this state cannot be cloned.',
+        'deleted_is_immutable' => 'A deleted school cannot be modified.',
     ],
     'dual_auth' => [
         'related_actor' => 'An account and whoever created or reset it cannot approve each other’s requests.',

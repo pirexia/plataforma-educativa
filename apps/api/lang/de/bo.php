@@ -23,6 +23,7 @@ return [
         'invalid_transition' => 'Dieser Statuswechsel ist nicht zulässig.',
         'name_mismatch' => 'Der eingegebene Name stimmt nicht genau mit dem Namen der Schule überein.',
         'clone_source_invalid' => 'Eine Schule in diesem Status kann nicht geklont werden.',
+        'deleted_is_immutable' => 'Eine gelöschte Schule kann nicht geändert werden.',
     ],
     'dual_auth' => [
         'related_actor' => 'Ein Konto und die Person, die es erstellt oder zurückgesetzt hat, können die Anfragen des jeweils anderen nicht genehmigen.',
