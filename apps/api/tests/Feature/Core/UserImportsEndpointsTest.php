@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
@@ -63,6 +64,25 @@ test('CA-CORE-030: un CSV con 3 filas válidas y 2 inválidas se valida sin crea
         ->and($show->json('row_count'))->toBe(5)
         ->and($show->json('error_count'))->toBe(2)
         ->and($show->json('report_url'))->not->toBeNull();
+
+    // INV-003 (#1100): entregar el enlace queda auditado; el listado no lo entrega.
+    $reads = fn (): int => app(TenantContext::class)->runFor(
+        $tenant->id,
+        fn () => AuditLog::where('auditable_public_id', $importId)->where('event', 'read')->count(),
+    );
+    expect($reads())->toBe(1);
+
+    resetSessionState();
+    test()->actingAs($admin)->getJson(coreApiUrl($tenant->slug, '/user-imports'))
+        ->assertOk()->assertJsonPath('data.0.report_url', null);
+    expect($reads())->toBe(1);
+
+    app(TenantContext::class)->runFor($tenant->id, fn () => UserImport::where('public_id', $importId)->firstOrFail()
+        ->update(['status' => 'ejecutando']));
+    resetSessionState();
+    test()->actingAs($admin)->getJson(coreApiUrl($tenant->slug, "/user-imports/{$importId}"))
+        ->assertOk()->assertJsonPath('report_url', null);
+    expect($reads())->toBe(1);
 
     app(TenantContext::class)->runFor($tenant->id, function (): void {
         expect(User::where('email', 'uno@example.com')->exists())->toBeFalse();

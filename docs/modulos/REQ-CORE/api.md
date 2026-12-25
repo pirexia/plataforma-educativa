@@ -516,7 +516,7 @@ email;given_name;family_name_1;family_name_2;document_type;document_number;birth
 }
 ```
 
-`error_summary` trae como mucho 50 entradas; el informe completo está en `report_url` (CSV, URL firmada de caducidad corta). Los `code` de error son claves de traducción (`INV-009`), no texto.
+`error_summary` trae como mucho 50 entradas; el informe completo está en `report_url` (CSV, URL firmada de caducidad corta). Solo el detalle entrega `report_url` (#1100): en el listado, en las respuestas de `POST` y mientras el lote está `ejecutando` es `null`. Cada entrega se audita (`INV-003`) con `event = 'read'`, `auditable_type = 'user_import'` y `context` `{purpose: "descarga"}`. Los `code` de error son claves de traducción (`INV-009`), no texto.
 
 `created_at` (instante ISO 8601 UTC) se devuelve desde 1.9c (S8, `CA-CORE-238`), en el listado y en el detalle.
 
