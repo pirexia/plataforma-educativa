@@ -94,7 +94,7 @@ Pivote entre administrador y rol interno. Los roles son **cuatro y fijos** (`REQ
 
 | Tabla | Campos, con el mismo diseño que sus homólogas de 1.3 |
 |-------|-------------------------------------------------------|
-| `platform_admin_mfa_factors` | `id`, `public_id`, `platform_admin_id`, `type` (`CHECK IN ('totp')` — **sólo TOTP**, §2.4), `secret` (cifrado), `confirmed_at`, `last_used_at`, timestamps, `deleted_at` |
+| `platform_admin_mfa_factors` | `id`, `public_id`, `platform_admin_id`, `type` (`CHECK IN ('totp')` — **sólo TOTP**, §2.4), `secret_encrypted` (cifrado), `confirmed_at`, `last_used_at`, `last_used_step` (antirrepetición del TOTP, `RN-AUTH-58`), timestamps, `deleted_at` |
 | `platform_admin_mfa_recovery_codes` | `id`, `platform_admin_id`, `code_hash` (sólo el hash, nunca el código), `used_at`, timestamps |
 | `platform_admin_mfa_challenges` | `id`, `public_id`, `platform_admin_id`, `challenge_hash`, `expires_at`, `consumed_at`, `attempts`, timestamps |
 
