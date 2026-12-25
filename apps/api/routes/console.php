@@ -85,7 +85,7 @@ Schedule::command('auth:purge-saml-correlation')->daily();
 // programadas, porque una de ellas fallaría a diario en silencio.
 Schedule::command('bo:purge-failed-jobs')->daily();
 
-// REQ-BO (1.6), operacion.md §6.2. Las cinco tareas programadas del
+// REQ-BO (1.6), operacion.md §6.2. Las tres tareas programadas del
 // chasis de plataforma. Ninguna es por tenant: corren sobre tablas de
 // plataforma, fuera de todo contexto de tenant.
 Schedule::command('bo:expire-dual-authorizations')->everyFifteenMinutes();
