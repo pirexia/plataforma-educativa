@@ -11,11 +11,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * api.md §7. Recurso desnudo (ADR-038 §3.1). `report_url` es una URL
  * firmada de caducidad corta, regenerada en cada respuesta — nunca se
  * cachea (mismo criterio que `TenantSettingsResource` con el branding).
+ * Solo va con `withReportUrl()` (#1100): quien la pide audita la entrega.
  *
  * @mixin UserImport
  */
 class UserImportResource extends JsonResource
 {
+    private bool $withReportUrl = false;
+
+    public function withReportUrl(): self
+    {
+        $this->withReportUrl = true;
+
+        return $this;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -30,7 +40,7 @@ class UserImportResource extends JsonResource
             'error_count' => $this->error_count,
             'created_count' => $this->created_count,
             'error_summary' => $this->error_summary,
-            'report_url' => $this->report_object_key !== null
+            'report_url' => $this->withReportUrl && $this->report_object_key !== null
                 ? app(PrivateObjectStore::class)->temporaryUrl(
                     $this->report_object_key,
                     now()->addMinutes((int) config('core.signed_url_ttl_minutes')),

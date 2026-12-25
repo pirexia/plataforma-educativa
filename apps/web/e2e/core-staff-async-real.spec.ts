@@ -106,6 +106,11 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
 
       const validated = await admin.json('GET', `user-imports/${importId}`, 200)
 
+      // INV-003 (#1100): entregar `report_url` queda auditado como lectura.
+      expect(validated.report_url).toBeTruthy()
+      const reads = await admin.json('GET', 'audit-logs?event=read&auditable_type=user_import&limit=100', 200)
+      expect((reads.data as any[]).map((log) => log.auditable_public_id)).toContain(importId)
+
       expect(validated.status).toBe('validado')
       expect(validated.row_count).toBe(3)
       expect(validated.error_count).toBe(1)

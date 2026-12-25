@@ -9,6 +9,7 @@ use App\Modules\Core\Http\Resources\UserImportResource;
 use App\Modules\Core\Infrastructure\Jobs\ExecuteUserImport;
 use App\Support\Api\ApiException;
 use App\Support\Api\PagePaginatedResponse;
+use App\Support\Audit\AuditRecorder;
 use App\Support\Files\PrivateObjectStore;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
@@ -28,6 +29,7 @@ class UserImportsController extends Controller
     public function __construct(
         private readonly BulkUserImporter $importer,
         private readonly TenantContext $tenantContext,
+        private readonly AuditRecorder $audit,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -53,7 +55,18 @@ class UserImportsController extends Controller
 
     public function show(string $publicId): UserImportResource
     {
-        return new UserImportResource($this->findOrFail($publicId));
+        $import = $this->findOrFail($publicId);
+        $resource = new UserImportResource($import);
+
+        // Durante la ejecución la SPA sondea el detalle cada pocos segundos: no se entrega el enlace.
+        if ($import->report_object_key === null || $import->status === 'ejecutando') {
+            return $resource;
+        }
+
+        // INV-003 (#1100): cada entrega de report_url se audita como lectura.
+        $this->audit->recordRead('user_import', (int) $import->id, $import->public_id, ['purpose' => 'descarga']);
+
+        return $resource->withReportUrl();
     }
 
     /**

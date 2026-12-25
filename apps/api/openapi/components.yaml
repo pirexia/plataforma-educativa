@@ -1231,7 +1231,7 @@ components:
           type: array
           nullable: true
           items: { $ref: '#/components/schemas/UserImportErrorEntry' }
-        report_url: { type: string, format: uri, nullable: true }
+        report_url: { type: string, format: uri, nullable: true, description: "Solo en el detalle y fuera del estado ejecutando; cada entrega se audita (#1100)." }
         send_invitations: { type: boolean, description: "Elegido al subir el fichero; la confirmación de ejecución lo usa (RN-CORE-73)." }
         created_at: { type: string, format: date-time }
         validated_at: { type: string, format: date-time, nullable: true }

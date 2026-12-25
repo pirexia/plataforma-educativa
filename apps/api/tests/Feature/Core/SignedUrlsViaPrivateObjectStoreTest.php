@@ -63,15 +63,15 @@ test('ADR-076 #625 informe de importación: endpoint de firma, aislamiento y top
 
     app(TenantContext::class)->runFor($a->id, function () use ($a, $b): void {
         $own = new UserImport(['report_object_key' => "tenants/{$a->public_id}/imports/1/report.csv"]);
-        $url = (new UserImportResource($own))->resolve()['report_url'];
+        $url = (new UserImportResource($own))->withReportUrl()->resolve()['report_url'];
 
         expect($url)->toStartWith('http://127.0.0.1:3900/b/tenants/');
 
         config(['core.signed_url_ttl_minutes' => 120]);
-        expect(su_expires((new UserImportResource($own))->resolve()['report_url']))->toBeLessThanOrEqual(15 * 60);
+        expect(su_expires((new UserImportResource($own))->withReportUrl()->resolve()['report_url']))->toBeLessThanOrEqual(15 * 60);
 
         $foreign = new UserImport(['report_object_key' => "tenants/{$b->public_id}/imports/1/report.csv"]);
-        expect(fn () => (new UserImportResource($foreign))->resolve())->toThrow(ForeignObjectKeyException::class);
+        expect(fn () => (new UserImportResource($foreign))->withReportUrl()->resolve())->toThrow(ForeignObjectKeyException::class);
     });
 });
 
