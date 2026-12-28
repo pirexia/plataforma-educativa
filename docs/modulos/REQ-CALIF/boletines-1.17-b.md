@@ -1,6 +1,6 @@
 # REQ-CALIF · Boletines `1.17-b`: revisión de vigencia y detalle ejecutable
 
-> **Estado**: **PROPUESTO** (2026-12-28). Pendiente de aprobación del usuario. Contrasta `1.17-b` (`funcional.md §1.1`, `§4.8`, `RN-CALIF-59`/`-60`, `§10.1`, `§11.5`) con el código de `develop` tras `1.17-a`. No reabre `OPEN-CALIF-25` ni `-26`, ni `ADR-079`/`ADR-082`. Lo marcado **[DERIVADA]** se deduce de una regla vigente o del código y se aprueba con este documento.
+> **Estado**: **APROBADO** (2026-12-28, el usuario). `OPEN-CALIF-61` = A (`1.17-b2` espera a `1.22`); `OPEN-CALIF-62` = A. Contrasta `1.17-b` (`funcional.md §1.1`, `§4.8`, `RN-CALIF-59`/`-60`, `§10.1`, `§11.5`) con el código de `develop` tras `1.17-a`. No reabre `OPEN-CALIF-25` ni `-26`, ni `ADR-079`/`ADR-082`. Lo marcado **[DERIVADA]** se deduce de una regla vigente o del código y se aprueba con este documento.
 >
 > **Clasificación del paso: crítico** (`ADR-069 §4.2`): tabla nueva con RLS, permiso y resolutor de ámbito, *endpoints* de autorización, datos de menores y aviso a terceros.
 >
