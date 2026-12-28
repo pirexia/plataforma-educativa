@@ -658,7 +658,7 @@ Mismo argumento que `§3.3` sobre `dual_authorizations`, aplicado a `status`: qu
 ```sql
 REVOKE UPDATE, INSERT, DELETE ON module_subscriptions FROM plataforma_app;
 
-GRANT UPDATE (settings, updated_at, updated_by, deleted_at)
+GRANT UPDATE (settings, updated_at, updated_by)   -- sin deleted_at desde el issue #222
     ON module_subscriptions TO plataforma_app;
 
 -- SELECT de columnas enumeradas, nunca de tabla (§7.7, OPEN-BO-19 resuelta: sí).
@@ -675,7 +675,7 @@ GRANT SELECT (
 
 ### 7.1 La lista de columnas hay que verificarla, no suponerla
 
-`ADR-045 §4.4` es explícito: la lista debe incluir **las columnas de infraestructura que Eloquent escribe en todo `UPDATE`**. Sobre el modelo real (`app/Models/ModuleSubscription.php`, que usa `TenantModel` con `HasAuditableAttributes` y `SoftDeletes`) eso es al menos `updated_at`, `updated_by` y `deleted_at`.
+`ADR-045 §4.4` es explícito: la lista debe incluir **las columnas de infraestructura que Eloquent escribe en todo `UPDATE`**. Sobre el modelo real (`app/Models/ModuleSubscription.php`, que usa `TenantModel` con `HasAuditableAttributes` y `SoftDeletes`) eso es al menos `updated_at` y `updated_by` (`deleted_at` solo lo escribe el backoffice: issue #222).
 
 > **Una lista incompleta no falla en la revisión: falla en producción**, como error de privilegios en una operación que el usuario cree rutinaria. Antes de escribir la migración hay que enumerar lo que Eloquent envía en un `UPDATE` real de `settings` —capturándolo del log de consultas, no leyendo el modelo— y contrastarlo. Es trabajo de `db-reviewer`.
 
@@ -695,6 +695,8 @@ GRANT SELECT (
 `ModuleSubscriptionsSchemaTest` inserta hoy por la conexión `pgsql`. Con el `REVOKE INSERT` **debe pasar a `pgsql_platform`**. `ADR-045 §4.4` lo marca como no cosmético: *«es la comprobación de que la restricción funciona»*. Si el test se puede ajustar sin cambiar de conexión, el `REVOKE` no se ha aplicado.
 
 > **Y hay un segundo, que no estaba nombrado en ninguna parte de esta especificación** (verificado el 2026-09-15): **`tests/Feature/Core/SyncModuleRegistryTest.php`** inserta también en `module_subscriptions` por `pgsql`, dentro del contexto de un tenant, en el test *«retirar un módulo del código marca `retired_at` y conserva las suscripciones»* — que es justamente el que comprueba que el catálogo nunca borra. **También cambia de conexión.** Se anota aquí porque es la forma concreta en que un `REVOKE` rompe un test que nadie relacionaba con él, y porque el `afterEach` de ese fichero y sus comentarios sobre transacciones abiertas hacen que el cambio no sea una sustitución mecánica de una cadena.
+
+**Excepción aceptada a las dos barreras (issue #219)**: `CloneTenant::cloneModuleSubscriptions()` lee y escribe esta tabla por `pgsql_platform` (`BYPASSRLS`), porque `plataforma_app` ya no puede insertar y el job no tiene sesión de administrador para entrar en `runAsPlatform()`. Permanece dentro de `runFor()`, así que `TenantScope` sigue filtrando por centro, pero la segunda barrera (RLS) no actúa. Lo cubre el test `issue #219` de `TenantCloneAndIsolationTest`; cualquier consulta nueva de ese método debe pasar por el modelo Eloquent, nunca por `DB::table()`.
 
 ### 7.4 Orden de despliegue: indiferente, y por qué
 

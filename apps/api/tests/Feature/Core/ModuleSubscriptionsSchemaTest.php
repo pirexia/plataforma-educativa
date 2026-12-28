@@ -158,7 +158,7 @@ test('CA-BO-031: plataforma_app no puede insertar en module_subscriptions, y sí
     $context->enter($tenant->id);
 
     // La lista de columnas concedidas está completa: settings/updated_at/
-    // updated_by/deleted_at siguen escribibles por el camino normal de
+    // updated_by siguen escribibles por el camino normal de
     // la aplicación (`ModulesController::updateSettings()`, REQ-CORE).
     DB::table('module_subscriptions')->where('id', $subscriptionId)->update(['settings' => json_encode(['x' => 1])]);
     $settings = DB::table('module_subscriptions')->select('settings')->where('id', $subscriptionId)->value('settings');
@@ -235,4 +235,14 @@ test('CA-BO-147: plataforma_app no puede leer reason de module_subscriptions, y 
         ->and($row->enabled)->toBeTrue();
 
     DB::connection('pgsql_platform')->table('module_subscriptions')->where('id', $subscriptionId)->delete();
+});
+
+// Issue #222: ningún camino de un centro borra ni restaura suscripciones; `deleted_at` no es escribible.
+test('issue #222: plataforma_app no puede escribir deleted_at de module_subscriptions', function (): void {
+    $privilege = DB::connection('pgsql_owner')->selectOne(
+        "select has_column_privilege('plataforma_app', 'module_subscriptions', 'deleted_at', 'UPDATE') as deleted_at,
+                has_column_privilege('plataforma_app', 'module_subscriptions', 'settings', 'UPDATE') as settings"
+    );
+
+    expect($privilege->deleted_at)->toBeFalse()->and($privilege->settings)->toBeTrue();
 });

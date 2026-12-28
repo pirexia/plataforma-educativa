@@ -31,12 +31,12 @@ test('dos personas con el mismo documento en tenants distintos conviven', functi
         [
             'tenant_id' => $tenantA->id, 'public_id' => (string) Str::ulid(), 'given_name' => 'Ana',
             'family_name_1' => 'García', 'document_type' => 'dni', 'document_number' => '00000000X',
-            'locale' => 'es', 'created_at' => now(), 'updated_at' => now(),
+            'locale' => 'es-ES', 'created_at' => now(), 'updated_at' => now(),
         ],
         [
             'tenant_id' => $tenantB->id, 'public_id' => (string) Str::ulid(), 'given_name' => 'Ana',
             'family_name_1' => 'García', 'document_type' => 'dni', 'document_number' => '00000000X',
-            'locale' => 'es', 'created_at' => now(), 'updated_at' => now(),
+            'locale' => 'es-ES', 'created_at' => now(), 'updated_at' => now(),
         ],
     ]);
 
@@ -105,4 +105,19 @@ test('tras borrado lógico, el mismo documento puede volver a darse de alta', fu
     $context->leave();
 
     expect($count)->toBe(2);
+});
+
+// Issue #145 (ADR-021, INV-009): el motor solo admite los cuatro idiomas del producto.
+test('issue #145: people.locale por defecto es es-ES y el motor rechaza un idioma no admitido', function (): void {
+    $tenant = Tenant::factory()->create();
+    app(TenantContext::class)->enter($tenant->id);
+
+    $row = ['public_id' => (string) Str::ulid(), 'given_name' => 'Ana', 'family_name_1' => 'García'];
+    DB::table('people')->insert($row);
+
+    expect(DB::table('people')->where('public_id', $row['public_id'])->value('locale'))->toBe('es-ES');
+
+    foreach (['es', 'klingon'] as $locale) {
+        expectPgsqlQueryToThrow(fn () => DB::table('people')->where('public_id', $row['public_id'])->update(['locale' => $locale]));
+    }
 });
