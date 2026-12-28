@@ -1,6 +1,6 @@
 # REQ-CALIF · Modelo de datos
 
-> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. Las tres tablas del catálogo de competencias (§1.12 a §1.14, `1.16-c1` T1) están creadas (2026-12-23) y sus *endpoints* implementados (`-c1` T2, `api.md §3.3`); `competency_results` está creada (`1.16-c2`, 2026-12-24; `competencias-1.16-c.md §5`, auditoría `Full`, alias `competency_result`). Detalle aprobado: `competencias-1.16-c.md`.
+> **Estado**: §1.1 a §1.4 (`1.16-a`) están **implementadas** (2026-12-22); §1.5 a §1.7 (`1.16-b`) están aprobadas (2026-11-14) y sus tablas creadas (T1, 2026-12-23; el servicio de transiciones, T2, 2026-12-23; el historial, T3, sin tablas nuevas), con las precisiones **aprobadas** el 2026-12-23 marcadas en su sitio (`funcional.md §14`). §1.8 a §1.10 (`1.17-a`) están **implementadas** (2026-12-24). §1.11 y las columnas de validación de §1.8 y §1.10 (`1.17-b1`) están **implementadas** (2026-12-28). Los `CHECK` de §1.1, §1.3 y §1.4 coinciden con las migraciones (revisión de documentación, 2026-12-22). Aplica las recomendaciones de `OPEN-CALIF-02`, `-03`, `-07`, `-21` y `-26`; si el usuario decide otra cosa, cambian las tablas señaladas. Los nombres de columna son la propuesta; los nombres de restricciones e índices se fijan en implementación. Las tres tablas del catálogo de competencias (§1.12 a §1.14, `1.16-c1` T1) están creadas (2026-12-23) y sus *endpoints* implementados (`-c1` T2, `api.md §3.3`); `competency_results` está creada (`1.16-c2`, 2026-12-24; `competencias-1.16-c.md §5`, auditoría `Full`, alias `competency_result`). Detalle aprobado: `competencias-1.16-c.md`.
 
 ## 1. Entidades
 
@@ -91,7 +91,7 @@ Creada con `TenantMigration::tenantTableAppendOnly()` (precedente `academic_year
 
 ### 1.8 `report_card_settings` (`1.17-a`)
 
-Una fila por centro; **sin** `academic_year_id` [DERIVADA: es configuración del centro, como `facilities`; un boletín emitido no depende de ella porque es inmutable]. `footer_translations jsonb` (texto plano, ≤ 500 por idioma), `tutor_validation_required boolean NOT NULL DEFAULT false` (`1.17-b`).
+Una fila por centro; **sin** `academic_year_id` [DERIVADA: es configuración del centro, como `facilities`; un boletín emitido no depende de ella porque es inmutable]. `footer_translations jsonb` (texto plano, ≤ 500 por idioma), `tutor_validation_required boolean NOT NULL DEFAULT false` (`1.17-b1`; solo afecta a emisiones posteriores). Si la fila nace solo con este ajuste, `footer_translations` guarda el idioma principal del centro vacío, que se lee como «sin pie».
 
 ### 1.9 `report_card_runs` (`1.17-a`)
 
@@ -120,12 +120,32 @@ Una fila por centro; **sin** `academic_year_id` [DERIVADA: es configuración del
 | `size_bytes` / `page_count` | `bigint` / `integer` | Sí | |
 | `generated_at` | `timestamptz` | Sí | |
 | `failure_code` | `text` | Sí | Código de error, sin contenido |
+| `validation_required` | `boolean` | No | Por defecto `false` (`1.17-b1`). Instantánea del ajuste del centro al crear la emisión (P2) |
 
 `CHECK`: `object_key`, `sha256`, `size_bytes`, `generated_at` no nulos si `status` ∈ `generado`, `sustituido`.
 
-### 1.11 `report_card_validations` (`1.17-b`; **solo anexar**; condicionada a `ADR-082`, `OPEN-CALIF-26`)
+### 1.11 `report_card_validations` (`1.17-b1`; **solo anexar**)
 
-Patrón de `terms_acceptances`: `report_card_id`, `user_id`, `sha256` validado, `locale` mostrado, `occurred_at`, `ip_address inet`, `user_agent text` (≤ 512), método de identificación (valor de catálogo). La forma definitiva la fija `ADR-082 §4.5` cuando se acepte.
+Evidencia N1 de `ADR-082 §4.5` de la validación de un boletín. Sin `updated_at` ni borrado lógico; RLS forzada; sin `UPDATE` ni `DELETE` para el rol de aplicación; disparador de curso cerrado (`ADR-057`).
+
+| Campo | Tipo | Nulo | Descripción |
+|-------|------|------|-------------|
+| `id`, `public_id` | `bigint`, ULID | No | `public_id` único |
+| `tenant_id`, `academic_year_id` | `bigint` | No | El curso es el del boletín (FK compuesta) |
+| `report_card_id` | `bigint` | No | FK `(tenant_id, academic_year_id, report_card_id)` a `report_cards` (#1172) |
+| `user_id`, `person_id` | `bigint` | No | Usuario y persona que validan |
+| `acting_as` | `text` | No | `CHECK` ∈ `tutor_grupo`, `administracion` |
+| `sha256` | `text` | No | Huella del PDF validado, puesta por el servidor |
+| `level` | `text` | No | `CHECK` = `N1` |
+| `statement_version` | `text` | No | Versión del texto aceptado |
+| `locale` | `text` | No | Idioma mostrado; `CHECK` ∈ `es-ES`, `en`, `de`, `fr` |
+| `identification_method` | `text` | No | `CHECK` ∈ `local`, `google`, `sso`: cómo se inició la sesión |
+| `reauthenticated` | `boolean` | No | Por defecto `false` |
+| `ip_address` | `inet` | Sí | |
+| `user_agent` | `text` | Sí | `CHECK` ≤ 512 |
+| `request_id` | `text` | Sí | |
+| `evidence_sha256` | `text` | No | Resumen de la propia evidencia (`ADR-082 §4.4`); `CHECK` de 64 hexadecimales, como `sha256` |
+| `occurred_at` | `timestamptz` | No | Instante del servidor, UTC al segundo |
 
 ### 1.12 `competency_catalogs` (`1.16-c1`)
 
@@ -215,6 +235,10 @@ Cada tabla tiene además el índice `(tenant_id, academic_year_id)` que crea `te
 | `report_cards` | Único parcial `(tenant_id, group_evaluation_id, enrollment_id, locale) WHERE status = 'generado' AND deleted_at IS NULL` | Un vigente por idioma (`RN-CALIF-58`) |
 | `report_cards` | `(tenant_id, enrollment_id)` | Historial de boletines de un alumno; ámbito `unidad_familiar` |
 | `report_cards` | `(tenant_id, report_card_run_id, status)` | Progreso de la emisión |
+| `report_cards` | Único `(tenant_id, academic_year_id, id)` (`1.17-b1`, creado con `CONCURRENTLY`) | Destino de la FK de `report_card_validations` |
+| `report_card_validations` | Único `(tenant_id, report_card_id, user_id)` | Una validación por usuario y boletín (P6); consulta por boletín |
+| `report_card_validations` | `(tenant_id, academic_year_id, report_card_id)` | Cubre la FK con curso |
+| `report_card_validations` | `(tenant_id, user_id)`, `(tenant_id, person_id)` | Cubren sus FK |
 | `competency_catalogs` | Único parcial `(tenant_id, education_level_id) WHERE deleted_at IS NULL` | `RN-CALIF-70`; veto de borrado de etapa |
 | `competency_catalogs` | `(tenant_id, grading_scale_id)` | Veto de escala en uso (`RN-CALIF-75`) |
 | `competencies` | Único parcial `(tenant_id, competency_catalog_id, code) WHERE deleted_at IS NULL` | `RN-CALIF-72`; detalle del catálogo |
@@ -247,7 +271,7 @@ Evaluado: un centro de 1.200 alumnos con 10 asignaturas y 5 evaluaciones produce
 | `ReportCardSettings` | `report_card_settings` | `Full` | — |
 | `ReportCardRun` | `report_card_run` | `Full` | — |
 | `ReportCard` | `report_card` | `Selective` | `object_key` |
-| `ReportCardValidation` | `report_card_validation` | Solo anexar | `ip_address`, `user_agent` |
+| `ReportCardValidation` | `report_card_validation` | `Selective` (solo anexar) | En `changes`: `user_id`, `person_id`, `sha256`, `evidence_sha256`, `ip_address`, `user_agent`, `request_id` |
 | `CompetencyCatalog` | `competency_catalog` | `Full` | — |
 | `Competency` | `competency` | `Full` | — |
 | `CompetencyDescriptor` | `competency_descriptor` | `Full` | — (un descriptor de más de 256 caracteres consta como `oversized`) |

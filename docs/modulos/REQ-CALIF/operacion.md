@@ -164,7 +164,7 @@ Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las 
 
 ## 16. Despliegue de `1.17-b1` (validación y pantallas de boletines)
 
-- **Migraciones** *expand* (columnas en `report_card_settings` y `report_cards`, tabla `report_card_validations`), `platform:sync-registry` y `calif:grant-permissions` (permiso `boletin.firmar`) en los centros existentes. Sin variables, colas ni tareas nuevas. Se despliegan las imágenes de `api` y de `web`.
+- **Migraciones** *expand* (columnas en `report_card_settings` y `report_cards`, índice único `(tenant_id, academic_year_id, id)` en `report_cards` creado con `CONCURRENTLY` y tabla `report_card_validations`), `platform:sync-registry` y `calif:grant-permissions` (permiso `boletin.firmar`) en los centros existentes. Sin variables, colas ni tareas nuevas. Se despliegan las imágenes de `api` y de `web`.
 - **Reversión**: imagen anterior sin `migrate:rollback`. Antes, comprobar si algún centro tiene activa la validación: la versión anterior **mostraría a las familias** los boletines publicados y sin validar.
 - **Antes de datos reales**: validación jurídica del texto de la acción de validar y de la validación N1 (`ADR-082`, `OPEN-FIRMA-08`).
 - **E2E**: `alum-timetable-boletines-validacion-http-real.spec.ts` y `alum-boletines-pantalla-real.spec.ts` (`boletines-1.17-b.md §9`).

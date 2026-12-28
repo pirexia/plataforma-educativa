@@ -85,7 +85,7 @@
 | `occurred_at` | `TIMESTAMPTZ NOT NULL` | Instante del servidor |
 
 - Único `(tenant_id, report_card_id, user_id)`, que sirve también para consultar por boletín.
-- Auditoría `created` en la misma transacción, **sin** IP, agente de usuario ni huellas (`ADR-082 §4.10`). Alias `report_card_validation`.
+- Auditoría `created` en la misma transacción, **sin** IP, agente de usuario ni huellas en los valores registrados (`changes`, `ADR-082 §4.10`); las columnas `ip_address` y `user_agent` de `audit_logs` las rellena la infraestructura como en cualquier entrada. Alias `report_card_validation`.
 - Orden de bloqueo: curso → evaluación → boletín, el mismo que publicar y generar. Validar y reemitir a la vez no puede dejar validado un boletín sustituido.
 - `AR-10`: se añaden el modelo y su servicio al mapa cerrado. **Aprobar esta especificación lo aprueba.**
 - Migraciones *expand*: la versión anterior sigue funcionando. Conservación de IP y agente: `OPEN-FIRMA-08` (legal, antes de datos reales).
@@ -126,7 +126,7 @@ Rigen las reglas de `interfaz-1.16-d.md §2`.
 - `CA-CALIF-182` — Dado un docente que da clase al grupo sin tutorizarlo y tiene `boletin.firmar` en `grupo`, cuando valida, entonces `404` y no queda registro.
 - `CA-CALIF-183` — Dado un lote con un boletín de otro grupo o no vigente, cuando se envía, entonces `404` o `409` y no se valida ninguno.
 - `CA-CALIF-184` — Dado un boletín ya validado por el mismo usuario, cuando repite, entonces `200`, una sola fila y una sola entrada de auditoría.
-- `CA-CALIF-185` — Dada una validación, cuando se consulta la auditoría, entonces consta el autor y no aparecen IP, agente de usuario ni huellas; y el rol de aplicación no puede modificar ni borrar la fila.
+- `CA-CALIF-185` — Dada una validación, cuando se consulta la auditoría, entonces consta el autor y en `changes` no aparecen IP, agente de usuario ni huellas (las columnas `ip_address` y `user_agent` de `audit_logs` son las comunes a toda entrada); y el rol de aplicación no puede modificar ni borrar la fila.
 - `CA-CALIF-186` — Dado un período con una evaluación validada y otra no, cuando se publica en bloque, entonces se publica solo la primera y `not_validated` vale 1.
 - `CA-CALIF-187` — Dado un boletín de otro centro, cuando se valida, entonces `404`.
 - `CA-CALIF-188` — Dada una validación simultánea a una reemisión, cuando ambas terminan, entonces el boletín nuevo está sin validar y ninguna validación apunta a un boletín ya sustituido al registrarse (grupo `Concurrency`).

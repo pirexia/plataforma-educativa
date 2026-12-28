@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) también (2026-12-24, §3.4). `1.17-a` (§4) está **implementada** (2026-12-24). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) también (2026-12-24, §3.4). `1.17-a` (§4) está **implementada** (2026-12-24). `1.17-b1` (§5: validación, campos de lectura y freno a publicar) está **implementada** (2026-12-28); el aviso de `1.17-b2` no tiene *endpoints*. `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -192,7 +192,7 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a`, `1.16-b` `1.16-c1` o `1.17-a`, salvo `report_cards_not_validated`, que **aún no existe** y llega con `1.17-b` (T2). `report_card_not_validatable` y `reauthentication_required` son de `1.17-b1`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a`, `1.16-b`, `1.16-c1`, `1.17-a` o `1.17-b1` (`report_cards_not_validated`, `report_card_not_validatable` y `reauthentication_required`).
 
 | Estado | Códigos |
 |--------|---------|

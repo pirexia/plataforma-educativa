@@ -3,6 +3,7 @@
  * validación y ajustes. La URL de descarga es firmada y de caducidad corta: nunca se guarda ni se muestra.
  */
 import { apiFetch } from '@/api/client'
+import { i18n } from '@/i18n'
 import type {
   Paginated,
   PublicId,
@@ -16,6 +17,14 @@ import { query } from './query'
 
 /** Versión vigente del texto de la acción de validar (§6); el texto vive en `locales`. */
 export const REPORT_CARD_STATEMENT_VERSION = '1'
+
+/**
+ * `ADR-082 §4.5`: la evidencia registra el idioma **mostrado**. El texto de la acción sale en el de la interfaz, así que
+ * las dos llamadas de validación lo envían (#1175).
+ */
+function shownLanguage(): Record<string, string> {
+  return { 'Accept-Language': i18n.global.locale.value }
+}
 
 /** P7: máximo por lote. */
 export const REPORT_CARD_MAX_BATCH = 100
@@ -54,6 +63,7 @@ export function getReportCardDownload(id: PublicId): Promise<ReportCardDownload>
 export function validateReportCard(id: PublicId): Promise<unknown> {
   return apiFetch(`/report-cards/${encodeURIComponent(id)}/validation`, {
     method: 'POST',
+    headers: shownLanguage(),
     body: JSON.stringify({ statement_version: REPORT_CARD_STATEMENT_VERSION }),
   })
 }
@@ -66,6 +76,7 @@ export function validateReportCards(
     `/group-evaluations/${encodeURIComponent(groupEvaluation)}/report-card-validations`,
     {
       method: 'POST',
+      headers: shownLanguage(),
       body: JSON.stringify({
         statement_version: REPORT_CARD_STATEMENT_VERSION,
         report_cards: reportCards,

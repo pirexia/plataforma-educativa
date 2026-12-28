@@ -1,6 +1,6 @@
 # REQ-CALIF · Permisos
 
-> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` (`1.16-b`, T2) se declaran y se siembran desde el 2026-12-23; el historial (T3) usa `calificacion.leer`, sin permisos nuevos. Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **aprobadas** (2026-12-23).
+> **Estado**: los permisos de `1.16-a` están declarados en `CalifServiceProvider::declaredPermissions()` (`ADR-034 §2`) y su siembra en `ProvisionTenantDefaults` y `calif:grant-permissions` (§4), implementados (2026-12-22). `evaluacion.aprobar` y `.publicar` (`1.16-b`, T2) se declaran y se siembran desde el 2026-12-23; el historial (T3) usa `calificacion.leer`, sin permisos nuevos. Ámbitos y siembra son `OPEN-CALIF-05` = A; la fuente de verdad es el código. Las precisiones de `1.16-b` (§3.2) están **aprobadas** (2026-12-23). `boletin.firmar` se declara y se siembra desde `1.17-b1` (2026-12-28).
 
 ## 1. Recursos que aporta el módulo
 
@@ -34,7 +34,7 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | `evaluacion_competencias.actualizar` | `['todos','grupo']` | `PUT …/competency-results` | `1.16-c2` |
 | `boletin.leer` | `['todos','grupo','unidad_familiar']` | Emisiones (sin `unidad_familiar`), boletines, descarga | `1.17-a` |
 | `boletin.crear` | `['todos','grupo']` | `POST /report-card-runs` | `1.17-a` |
-| `boletin.firmar` | `['todos','grupo']` | Validación | `1.17-b` |
+| `boletin.firmar` | `['todos','grupo']` | `…/validation`, `…/report-card-validations` | `1.17-b1` |
 
 ### 2.1 Permisos que **no** se declaran
 
@@ -71,7 +71,7 @@ Acciones solo de `RPERM-003`; ninguna inventada. `aprobar` = cerrar y reabrir; `
 | (`clase`, `calificacion`) | Pares (`group_id` de la evaluación de grupo, `subject_id`) ∈ `TeachingMembership::classPairsFor(u, academic_year_id)`. **Primer uso del ámbito `clase` en el producto** |
 | (`unidad_familiar`, `calificacion`) | `enrollment_id IN` matrículas de los alumnos alcanzados por la persona del sujeto (`FamilyMembership`, solo vínculos **activos**; matrículas por `Alum\Domain`), **y** evaluación de grupo `cerrada` y publicada (`RN-CALIF-26`). Sobre elementos y notas de elemento: conjunto vacío |
 | (`grupo`, `boletin`) | `report_cards.group_evaluation_id` en evaluaciones de grupo de `groupIdsFor`; igual para `report_card_runs` |
-| (`unidad_familiar`, `boletin`) | Como (`unidad_familiar`, `calificacion`), `status = 'generado'` y emitido después del último cierre de la evaluación (`OPEN-CALIF-34` = A). Sobre `report_card_runs`: conjunto vacío |
+| (`unidad_familiar`, `boletin`) | Como (`unidad_familiar`, `calificacion`), `status = 'generado'` y emitido después del último cierre de la evaluación (`OPEN-CALIF-34` = A) y, desde `1.17-b1`, sin exigir validación (`validation_required = false`) o ya validado (`boletines-1.17-b.md` P1, `RN-CALIF-59`). Sobre `report_card_runs` y `report_card_validations`: conjunto vacío |
 
 Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ conjunto vacío (deniega); unión entre ámbitos de roles distintos; `deny` gana y es ciego al ámbito (`RPERM-007`, `ADR-044`); sin caché entre peticiones (`ADR-044 §4.7`); en el **historial**, el curso académico de cada matrícula se resuelve por separado (la pertenencia docente es por curso, `ADR-063 §5.4`).
 
@@ -81,7 +81,7 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 **Regla de negocio que no es permiso y se comprueba además**: evaluación `abierta` para escribir (`RN-CALIF-22`), publicación para familias (`RN-CALIF-26`), curso cerrado (`AcademicYearReadAccess`, disparador). La publicación se evalúa **dentro** del resolutor de `unidad_familiar` para que listado, detalle, historial y descarga no puedan divergir.
 
-**Mapa cerrado de `AR-10`** (ampliación que requiere aprobación **expresa** del usuario, `OPEN-CALIF-05`): `evaluacion` → `GroupEvaluation` (servicio sancionado de evaluaciones de grupo y la validación de cierre del curso, que cuenta del centro entero); `calificacion` → `Grade`, `GradingComponent`, `ComponentGrade` (servicio de calificaciones y los vetos, que cuentan del centro entero sin ámbito de actor); `boletin` → `ReportCard`, `ReportCardRun` (servicio de boletines y el trabajo de generación, que corre con el actor que pidió la emisión). Desde `1.16-c2`, `evaluacion_competencias` → `CompetencyResult` (servicio de valoraciones; el veto de matrícula y la comprobación de uso, que cuentan del centro entero; `OPEN-CALIF-45`). El test no ve accesos por relación ni `DB::table()`: lo cubren `CA-CALIF-012` a `-015`, `-038`, `-039`, `-043`, `-058`, `-059` (listado **y** detalle).
+**Mapa cerrado de `AR-10`** (ampliación que requiere aprobación **expresa** del usuario, `OPEN-CALIF-05`): `evaluacion` → `GroupEvaluation` (servicio sancionado de evaluaciones de grupo y la validación de cierre del curso, que cuenta del centro entero); `calificacion` → `Grade`, `GradingComponent`, `ComponentGrade` (servicio de calificaciones y los vetos, que cuentan del centro entero sin ámbito de actor); `boletin` → `ReportCard`, `ReportCardRun` y, desde `1.17-b1`, `ReportCardValidation` (servicio de boletines, el trabajo de generación, que corre con el actor que pidió la emisión, y `ReportCardValidationService`; ampliación aprobada con `boletines-1.17-b.md §5`). Desde `1.16-c2`, `evaluacion_competencias` → `CompetencyResult` (servicio de valoraciones; el veto de matrícula y la comprobación de uso, que cuentan del centro entero; `OPEN-CALIF-45`). El test no ve accesos por relación ni `DB::table()`: lo cubren `CA-CALIF-012` a `-015`, `-038`, `-039`, `-043`, `-058`, `-059` (listado **y** detalle).
 
 **El trabajo en cola no hereda permisos de una petición**: fija el centro, y genera exactamente los boletines creados por la petición ya autorizada; no vuelve a resolver ámbitos ni lee nada fuera de esos identificadores (`CA-CALIF-057`).
 
@@ -95,15 +95,15 @@ Reglas comunes: sujeto sin asignación docente o sin faceta de tutor legal ⇒ c
 
 ## 4. Asignación en roles predefinidos (recomendación de `OPEN-CALIF-05`)
 
-La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a`, `1.16-b`, `1.16-c2` (tabla al final de esta sección) y `1.17-a`**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
+La columna «Permisos» marca la entrega de cada concesión; **hoy se siembran las de `1.16-a`, `1.16-b`, `1.16-c2` (tabla al final de esta sección), `1.17-a` y `1.17-b1` (`boletin.firmar`: `administrador_centro` en `todos` y `tutor_grupo` en `grupo`)**: las demás se añaden en la entrega que declare su permiso. Denegación por defecto (`RPERM-011`). Siembra en `ProvisionTenantDefaults` para centros nuevos y comando `calif:grant-permissions` para los existentes: idempotente, solo roles predefinidos, sin tocar personalizados, sin conceder nada si falta o está retirado algún permiso (#387). Se vuelve a ejecutar tras cada entrega que declare permisos nuevos. Ninguna regla compara estos códigos (`RN-PERM-46`, `AR-08`).
 
 | Rol (`code`) | Permisos | Ámbito | Motivo (`§11.1`) |
 |--------------|----------|--------|------------------|
-| `administrador_centro` | Todos: de `1.16-a`, `configuracion_evaluacion.*`, `evaluacion.leer`, `evaluacion.crear`, `calificacion.*`; después, `evaluacion.aprobar` y `.publicar` (`1.16-b`), `boletin.leer` y `.crear` (`1.17-a`), `boletin.firmar` (`1.17-b`) | `todos` | Gestión completa |
+| `administrador_centro` | Todos: de `1.16-a`, `configuracion_evaluacion.*`, `evaluacion.leer`, `evaluacion.crear`, `calificacion.*`; después, `evaluacion.aprobar` y `.publicar` (`1.16-b`), `boletin.leer` y `.crear` (`1.17-a`), `boletin.firmar` (`1.17-b1`) | `todos` | Gestión completa |
 | `direccion` | `1.16-a`: `configuracion_evaluacion.*`, `evaluacion.leer`, `evaluacion.crear`, `calificacion.leer`. `1.16-b`: `evaluacion.aprobar`, `evaluacion.publicar`. `1.17-a`: `boletin.leer`, `boletin.crear` | `todos` | «Informes académicos, aprobaciones»; es quien publica (`REQ-CALIF-001`). Sin `calificacion.actualizar`: no pone notas de clases ajenas |
 | `secretaria` | `1.16-a`: `configuracion_evaluacion.leer`, `evaluacion.leer`, `calificacion.leer`. `1.17-a`: `boletin.leer` | `todos` | «Documentación» |
 | `docente` | `1.16-a`: `configuracion_evaluacion.leer`, `evaluacion.leer`, `calificacion.leer`, `calificacion.actualizar` | **`clase`** (`configuracion_evaluacion.leer` en `todos`) | «Sus clases, calificaciones». Nunca `todos` (`ADR-063 §5.4`, #471) |
-| `tutor_grupo` | `1.16-a`: `evaluacion.leer`, `calificacion.leer`. `1.16-b`: `evaluacion.aprobar`. `1.17-a`: `boletin.leer`, `boletin.crear`. `1.17-b`: `boletin.firmar` | **`grupo`** | «Acceso ampliado a su grupo: seguimiento, boletines». `evaluacion.aprobar`, `boletin.crear` y `boletin.firmar` quedan acotados a los grupos que tutoriza (`§3.1`, `RN-CALIF-09`), no a todos los de `groupIdsFor` |
+| `tutor_grupo` | `1.16-a`: `evaluacion.leer`, `calificacion.leer`. `1.16-b`: `evaluacion.aprobar`. `1.17-a`: `boletin.leer`, `boletin.crear`. `1.17-b1`: `boletin.firmar` | **`grupo`** | «Acceso ampliado a su grupo: seguimiento, boletines». `evaluacion.aprobar`, `boletin.crear` y `boletin.firmar` quedan acotados a los grupos que tutoriza (`§3.1`, `RN-CALIF-09`), no a todos los de `groupIdsFor` |
 | `tutor_legal` | `1.16-a`: `calificacion.leer`. `1.17-a`: `boletin.leer` | **`unidad_familiar`** | «Información de los estudiantes vinculados» (API; pantallas en `1.22`) |
 | `orientador`, `estudiante`, `administrativo` y resto | — | — | Sin base suficiente en este paso (`OPEN-CALIF-05`) |
 

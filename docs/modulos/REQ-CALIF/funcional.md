@@ -182,10 +182,12 @@ Con `evaluacion.crear`: `POST /evaluation-periods/{id}/group-evaluations` para t
 4. Un boletín emitido no se regenera (`ADR-078 §7.2`). Reemitir tras una reapertura crea boletines nuevos y marca los anteriores `sustituido`.
 5. Descarga: `GET /report-cards/{id}/download` comprueba permiso, ámbito y, para familias, publicación; registra la lectura y devuelve una URL firmada de caducidad corta (`ADR-013`).
 
-### 4.8 Validación del tutor de grupo y aviso a familias (`1.17-b`, condicionado)
+### 4.8 Validación del tutor de grupo y aviso a familias (`1.17-b1` implementada; `1.17-b2` aplazada a `1.22`)
 
-1. Si el centro lo activa, el tutor de grupo valida cada boletín (o el lote de su grupo) con `boletin.firmar`: evidencia N1 de `ADR-082` (`OPEN-CALIF-26`). Con la opción activa no se publica una evaluación con boletines sin validar.
-2. Al publicar, el motor de `ADR-079` avisa a cada tutor legal con vínculo activo, en su idioma, con un **enlace autenticado** al boletín. El mensaje no lleva el PDF ni ninguna calificación (decisión del usuario del 2026-11-12, `OPEN-079-03`; `OPEN-CALIF-25` cerrada).
+1. (`-b1`, implementado) Si el centro lo activa, el tutor de grupo valida cada boletín (o el lote de su grupo) con `boletin.firmar`: evidencia N1 de `ADR-082` (`OPEN-CALIF-26`). Con la opción activa no se publica una evaluación con boletines vigentes sin validar.
+2. (`-b1`, P1) La validación condiciona además la visibilidad: un boletín que la exige y no la tiene no existe para la familia (listado, detalle y descarga), aunque se emita o reemita después de publicar. El personal lo ve siempre.
+3. (`-b1`, P2) La exigencia se fija en cada boletín al emitirlo (`report_cards.validation_required`): cambiar el ajuste solo afecta a emisiones posteriores.
+4. (`-b2`, aplazado a `1.22`, `OPEN-CALIF-61` = A: la familia aún no tiene pantalla de boletines) Al publicar, el motor de `ADR-079` avisa a cada tutor legal con vínculo activo, en su idioma, con un **enlace autenticado**. El mensaje no lleva el PDF ni ninguna calificación (decisión del usuario del 2026-11-12, `OPEN-079-03`; `OPEN-CALIF-25` cerrada).
 
 ---
 
@@ -271,8 +273,8 @@ Con `evaluacion.crear`: `POST /evaluation-periods/{id}/group-evaluations` para t
 | `RN-CALIF-56` | El trabajo es idempotente: si el boletín ya tiene objeto y huella, termina sin regenerar. Primero el objeto, después la fila |
 | `RN-CALIF-57` | Descarga: permiso `boletin.leer` y ámbito; `RN-CALIF-26` para familias; boletín `generado` (un `sustituido` solo con ámbito `todos` o `grupo`); auditoría de lectura (`RN-CALIF-08`); URL firmada de caducidad corta. El PDF nunca se sirve por una ruta pública ni se adjunta a un mensaje |
 | `RN-CALIF-58` | Reemitir crea boletines nuevos; los anteriores `generado` de la misma matrícula, evaluación e idioma pasan a `sustituido` en la misma transacción que marca el nuevo `generado` |
-| `RN-CALIF-59` | (`1.17-b`) Validación del tutor de grupo: opcional por centro, nivel N1 de `ADR-082`, sobre el boletín `generado` y su huella; no modifica el PDF. Con la opción activa, publicar exige todos los boletines vigentes validados (`409 calif.conflict.report_cards_not_validated`). Con ámbito `grupo`, solo valida el tutor de grupo **de ese grupo** (`RN-CALIF-09`, `tutoredGroupIdsFor`): quien solo imparte clase en él recibe `404`. `OPEN-CALIF-26` |
-| `RN-CALIF-60` | (`1.17-b`) Aviso: al publicar, un aviso por tutor legal con vínculo activo y por alumno, en el idioma del destinatario, con enlace autenticado; sin PDF ni calificaciones en el mensaje; un tutor con el acceso revocado no recibe nada. Decidido (`OPEN-079-03`, 2026-11-12; `OPEN-CALIF-25` cerrada) |
+| `RN-CALIF-59` | (`1.17-b`) Validación del tutor de grupo: opcional por centro, nivel N1 de `ADR-082`, sobre el boletín `generado` y su huella; no modifica el PDF. Con la opción activa, publicar exige todos los boletines vigentes validados (`409 calif.conflict.report_cards_not_validated`). Con ámbito `grupo`, solo valida el tutor de grupo **de ese grupo** (`RN-CALIF-09`, `tutoredGroupIdsFor`): quien solo imparte clase en él recibe `404`. Precisiones de `boletines-1.17-b.md` (implementadas): **P1**, un boletín que exige validación y no la tiene no es visible para `unidad_familiar`; **P2**, la exigencia es una instantánea tomada al emitir. `OPEN-CALIF-26` |
+| `RN-CALIF-60` | (`1.17-b2`, aplazado a `1.22`) Aviso: al publicar, un aviso por tutor legal con vínculo activo y por alumno, en el idioma del destinatario, con enlace autenticado; sin PDF ni calificaciones en el mensaje; un tutor con el acceso revocado no recibe nada. Decidido (`OPEN-079-03`, 2026-11-12; `OPEN-CALIF-25` cerrada) |
 
 ---
 

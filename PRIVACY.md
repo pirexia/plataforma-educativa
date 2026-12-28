@@ -242,7 +242,7 @@ Las faltas y retrasos son datos de menores, aunque no de categoría especial. To
 
 **Aviso de faltas (`RN-ACAD-197`).** Al alcanzarse el umbral, los tutores legales con vínculo activo reciben, en la aplicación y por correo, el nombre de pila del alumno y el recuento de faltas sin justificar.
 
-### 2.17 Calificaciones, competencias y boletines de menores (`REQ-CALIF`, pasos 1.16 y 1.17-a)
+### 2.17 Calificaciones, competencias y boletines de menores (`REQ-CALIF`, pasos 1.16, 1.17-a y 1.17-b1)
 
 Son datos personales de menores, no de categoría especial (afirmación de trabajo, **pendiente de validación jurídica**; base legal abierta: `OPEN-CALIF-24` y `-27`). No se recoge texto libre sobre el alumno en la valoración por competencias.
 
@@ -250,6 +250,8 @@ Son datos personales de menores, no de categoría especial (afirmación de traba
 - La familia solo ve las notas y la valoración por competencias de los alumnos con los que tiene vínculo activo, y solo con la evaluación cerrada y publicada. Reabrirla o revocar el vínculo retira el acceso.
 - Las lecturas de calificaciones y las descargas de boletines quedan en el registro de auditoría con su finalidad (personal o consulta familiar).
 - El boletín es un PDF que se guarda en el almacén privado bajo el prefijo del centro y se sirve con URL firmada de caducidad corta. Los PDF huérfanos se barren; los citados por una fila no se borran.
+- Validación del boletín (opcional por centro, `1.17-b1`): al validar se guarda una evidencia del personal que valida (usuario, persona, calidad en que actúa, instante, idioma mostrado, dirección IP, agente de usuario, método con el que inició la sesión y huellas del PDF y de la propia evidencia). Es de solo anexar y la auditoría no copia la IP, el agente ni las huellas en sus valores. **No tiene plazo de conservación** ni supresión individual implementados (`OPEN-FIRMA-08`, con `REQ-PRIV-006`); es condición previa a datos reales, junto con la validación jurídica de la validación N1. Para ello la sesión guarda además el método de inicio (`pge_login_method`: contraseña, Google o SSO).
+- Con la validación activada, no se publica una evaluación con boletines vigentes sin validar, y la familia no ve un boletín que la exige y no la tiene.
 - Retención y supresión: sin plazo implementado (`REQ-PRIV-006`, §5).
 
 ### 2.18 Parte diario del primer ciclo de Infantil (0-3) (`REQ-INF-003`, paso 1.18-b)

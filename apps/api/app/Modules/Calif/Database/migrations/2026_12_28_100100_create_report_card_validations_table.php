@@ -19,8 +19,7 @@ return new class extends Migration
         TenantMigration::tenantTableAppendOnly('report_card_validations', function (Blueprint $table): void {
             $table->ulid('public_id')->unique();
             TenantMigration::tenantForeignId($table, 'academic_year_id', 'academic_years');
-            // Cubiertas por el índice único de abajo, que empieza por `(tenant_id, report_card_id)`.
-            TenantMigration::tenantForeignId($table, 'report_card_id', 'report_cards', 'report_card_validations_tenant_card_foreign', withIndex: false);
+            $table->foreignId('report_card_id');
             TenantMigration::tenantForeignId($table, 'user_id', 'users');
             TenantMigration::tenantForeignId($table, 'person_id', 'people');
             $table->text('acting_as');
@@ -36,6 +35,11 @@ return new class extends Migration
             $table->text('evidence_sha256');
             $table->timestampTz('occurred_at');
 
+            // Atada al curso (issue #1172): el curso de la validación es el de su boletín, que es el que mira el disparador.
+            $table->foreign(['tenant_id', 'academic_year_id', 'report_card_id'], 'report_card_validations_tenant_year_card_foreign')
+                ->references(['tenant_id', 'academic_year_id', 'id'])
+                ->on('report_cards');
+            $table->index(['tenant_id', 'academic_year_id', 'report_card_id'], 'report_card_validations_tenant_year_card_idx');
             $table->unique(['tenant_id', 'report_card_id', 'user_id'], 'report_card_validations_tenant_card_user_unique');
         });
 

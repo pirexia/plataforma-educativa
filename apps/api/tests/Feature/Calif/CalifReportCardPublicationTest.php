@@ -62,7 +62,7 @@ function publicationValidate(array $s, ReportCard $card): TestResponse
         ->json('POST', Api::url($s['tenant'], "/report-cards/{$card->public_id}/validation"), ['statement_version' => '1']);
 }
 
-function publish(array $s, string $evaluation = 'A'): TestResponse
+function publicationPublish(array $s, string $evaluation = 'A'): TestResponse
 {
     return Calif::send($s, 'POST', "/group-evaluations/{$s['evaluations'][$evaluation]->public_id}/publication");
 }
@@ -91,7 +91,7 @@ test('CA-CALIF-180 P1 P4: el boletín emitido tras publicar y sin validar no exi
     $family = publicationFamily($s);
 
     // Sin boletines emitidos se publica (P4).
-    publish($s)->assertOk();
+    publicationPublish($s)->assertOk();
     $card = publicationCard($s);
 
     expect(familyList($s, $family))->toBe([]);
@@ -110,7 +110,7 @@ test('CA-CALIF-181 P2: activar la opción no oculta a la familia un boletín ya 
     $s = publicationWorld('calif-pub-snapshot');
     $family = publicationFamily($s);
     $card = publicationCard($s, overrides: ['validation_required' => false]);
-    publish($s)->assertOk();
+    publicationPublish($s)->assertOk();
 
     Calif::send($s, 'PATCH', '/report-card-settings', ['tutor_validation_required' => true])->assertOk();
 
@@ -118,7 +118,7 @@ test('CA-CALIF-181 P2: activar la opción no oculta a la familia un boletín ya 
     Calif::send($s, 'GET', "/report-cards/{$card->public_id}", user: $family)->assertOk();
 });
 
-test('REQ-CALIF-002 RN-CALIF-59 P4 INV-010: publicar con vigentes sin validar es 409 con el recuento; los no vigentes no cuentan', function (): void {
+test('CA-CALIF-070 REQ-CALIF-002 RN-CALIF-59 P4 INV-010: publicar con vigentes sin validar es 409 con el recuento; los no vigentes no cuentan', function (): void {
     $s = publicationWorld('calif-pub-block');
     $first = publicationCard($s);
     $second = publicationCard($s, 'A', 1);
@@ -127,16 +127,16 @@ test('REQ-CALIF-002 RN-CALIF-59 P4 INV-010: publicar con vigentes sin validar es
     publicationCard($s, 'A', 1, ['locale' => 'en', 'generated_at' => now()->subHour()]);
     publicationCard($s, 'A', 0, ['locale' => 'de', 'validation_required' => false]);
 
-    publish($s)->assertStatus(409)
+    publicationPublish($s)->assertStatus(409)
         ->assertJsonPath('errors.conflict.0.code', 'calif.conflict.report_cards_not_validated')
         ->assertJsonPath('errors.conflict.0.params.count', 2);
 
     publicationValidate($s, $first)->assertCreated();
-    publish($s)->assertStatus(409)->assertJsonPath('errors.conflict.0.params.count', 1);
+    publicationPublish($s)->assertStatus(409)->assertJsonPath('errors.conflict.0.params.count', 1);
     expect(Calif::as($s, fn () => DB::table('group_evaluations')->where('id', $s['evaluations']['A']->id)->value('published_at')))->toBeNull();
 
     publicationValidate($s, $second)->assertCreated();
-    publish($s)->assertOk();
+    publicationPublish($s)->assertOk();
 });
 
 test('CA-CALIF-186 P4: la publicación del período omite la evaluación sin validar y la cuenta', function (): void {
@@ -164,7 +164,7 @@ test('REQ-CALIF-002 P9 INV-002: el personal ve grupo, período, vigencia y valid
         ->assertJsonPath('validated_at', null)->assertJsonPath('validated_by_name', null);
 
     publicationValidate($s, $card)->assertCreated();
-    publish($s)->assertOk();
+    publicationPublish($s)->assertOk();
 
     $staff = Calif::send($s, 'GET', "/report-cards/{$card->public_id}")->assertOk()->json();
     expect($staff['group_name'])->not->toBeEmpty()
