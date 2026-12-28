@@ -2,6 +2,7 @@
 
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\AcadApiHelpers;
 use Tests\Support\AlumTestHelpers;
 use Tests\Support\InfTestHelpers as Inf;
 
@@ -10,6 +11,8 @@ use Tests\Support\InfTestHelpers as Inf;
  * `CA-INF-017`, marcar una etapa como primer ciclo mientras `acad` la borra (`OPEN-INF-28`, `INV-015`). Dos procesos PHP, cada uno con su conexión, y un bloqueo de tabla retenido por el test para
  * que la carrera sea determinista (mismo método que `CalifConcurrencyTest`).
  */
+require_once __DIR__.'/../Support/InfReportApiFunctions.php';
+
 afterEach(function (): void {
     DB::connection('pgsql_platform')->table('tenants')->delete();
 });
@@ -440,3 +443,106 @@ test('REQ-INF-004 CA-INF-067: anotar un día mientras se quita, solo una operaci
         ->and(infCollect($children[1]))->toMatchArray(['outcome' => 'api_error', 'status' => $evolutionFirst ? 409 : 404])
         ->and(infPlanCounts($s))->toBe([1, 1]);
 })->with([true, false]);
+
+function infReportCount(array $s): int
+{
+    return app(TenantContext::class)->runFor($s['tenant']->id, fn (): int => DB::table('infant_development_reports')->whereNull('deleted_at')->count());
+}
+
+/** Informe de `a` con las tres observaciones y una valoración, escrito por el administrador. */
+function infReportReady(array $s): string
+{
+    $report = infDevCreate($s, $s['a'])->assertCreated()->json('public_id');
+    infDevPatch($s, $report, [
+        'ratings' => [['indicator' => $s['indicator'], 'scale_value' => $s['values'][0]]],
+        'area_notes' => array_map(static fn (string $area): array => ['area' => $area, 'observation' => 'Observación ficticia'], ['armonia', 'entorno', 'comunicacion']),
+    ])->assertOk();
+
+    return $report;
+}
+
+test('REQ-INF-002 CA-INF-056: de dos altas simultáneas del mismo informe, una entra y la otra recibe 422', function (): void {
+    $s = infDevWorld('inf-conc-report');
+    $holder = infPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table infant_development_reports in share row exclusive mode');
+    $children = [infSpawn($s, 'report', $s['a'], $s['period']), infSpawn($s, 'report', $s['a'], $s['period'])];
+
+    try {
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    $results = [infCollect($children[0]), infCollect($children[1])];
+    usort($results, static fn (array $a, array $b): int => strcmp($a['outcome'], $b['outcome']));
+
+    expect($results)->toBe([['outcome' => 'api_error', 'status' => 422, 'code' => 'inf.validation.report_exists'], ['outcome' => 'ok']])
+        ->and(infReportCount($s))->toBe(1);
+});
+
+test('REQ-INF-002 CA-INF-056: de dos publicaciones simultáneas, una sola prospera', function (): void {
+    $s = infDevWorld('inf-conc-publish');
+    $report = infReportReady($s);
+    Inf::send($s, 'POST', "/infant-development-reports/{$report}/submission", [], $s['teacherA'])->assertOk();
+    $director = AcadApiHelpers::userWithScopes($s['tenant'], $s['admin'], 'validador', ['informe_desarrollo.leer' => 'todos', 'informe_desarrollo.aprobar' => 'todos']);
+    Inf::send($s, 'POST', "/infant-development-reports/{$report}/validation", [], $director)->assertOk();
+    $holder = infPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table infant_development_reports in share row exclusive mode');
+    $children = [infSpawn($s, 'publish-report', $report), infSpawn($s, 'publish-report', $report)];
+
+    try {
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    $results = [infCollect($children[0]), infCollect($children[1])];
+    usort($results, static fn (array $a, array $b): int => strcmp($a['outcome'], $b['outcome']));
+
+    expect($results)->toBe([['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.report_invalid_transition'], ['outcome' => 'ok']]);
+});
+
+test('REQ-INF-002 CA-INF-056: alta de informe y anulación de la matrícula a la vez, solo una prospera', function (bool $reportFirst): void {
+    $s = infDevWorld('inf-conc-report-annul-'.($reportFirst ? 'r' : 'a'));
+    $holder = infPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table '.($reportFirst ? 'infant_development_reports' : 'enrollments').' in share row exclusive mode');
+    $report = ['report', $s['a'], $s['period']];
+    $annul = ['annul', $s['a']];
+    $children = [infSpawn($s, ...($reportFirst ? $report : $annul))];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, ...($reportFirst ? $annul : $report));
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toMatchArray(['outcome' => 'api_error', 'status' => $reportFirst ? 409 : 404])
+        ->and(infReportCount($s))->toBe($reportFirst ? 1 : 0);
+})->with([true, false]);
+
+test('REQ-INF-002 CA-INF-057: el envío bloquea los indicadores valorados y el cambio de texto simultáneo recibe 409', function (): void {
+    $s = infDevWorld('inf-conc-submit');
+    $report = infReportReady($s);
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // El envío se para al escribir el informe, ya con los indicadores `FOR SHARE`.
+    $holder->exec('lock table infant_development_reports in share row exclusive mode');
+    $children = [infSpawn($s, 'submit-report', $report)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, 'indicator-text', $s['indicator']);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'api_error', 'status' => 409, 'code' => 'inf.conflict.indicator_in_use']);
+});

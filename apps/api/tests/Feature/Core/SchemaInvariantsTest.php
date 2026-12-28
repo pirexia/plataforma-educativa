@@ -105,6 +105,9 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         'infant_daily_logs_tenant_year_id_unique',
         // Ídem para `infant_adaptation_plan_days` (1.18-d).
         'infant_adaptation_plans_tenant_year_id_unique',
+        // 1.18-c: destinos de FK con curso de valoraciones, observaciones y rectificación.
+        'infant_development_indicators_tenant_year_id_unique',
+        'infant_development_reports_tenant_year_id_unique',
     ];
 
     $tablesWithDeletedAt = collect(DB::select(<<<'SQL'

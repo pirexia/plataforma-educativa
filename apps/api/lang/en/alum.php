@@ -69,5 +69,6 @@ return [
         'infant_ratio_exception' => 'infant ratio exception',
         'infant_daily_logs' => 'infant daily reports',
         'infant_adaptation_plans' => 'infant adaptation plans',
+        'infant_development_reports' => 'infant development reports',
     ],
 ];

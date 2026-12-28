@@ -52,6 +52,7 @@ use App\Modules\Inf\Application\AdaptationPlanService;
 use App\Modules\Inf\Application\DailyLogService;
 use App\Modules\Inf\Domain\Models\AdaptationPlan;
 use App\Modules\Inf\Domain\Models\DailyLog;
+use App\Modules\Inf\Domain\Models\DevelopmentReport;
 use App\Support\Authorization\ScopedQuery;
 use Tests\Support\ArchitectureModules;
 use Tests\Support\PhpScanner;
@@ -192,6 +193,15 @@ function scopedResourceMap(): array
                 'Modules/Inf/Application/DailyLogReader.php',
                 'Modules/Inf/Infrastructure/InfantDailyLogEnrollmentVeto.php',
                 'Modules/Inf/Application/DailyLogService.php',
+            ],
+        ],
+        // 1.18-c (funcional.md §13.4, ampliación del mapa aprobada): informe de desarrollo; valoraciones y observaciones se
+        // alcanzan por su informe.
+        'informe_desarrollo' => [
+            'models' => [DevelopmentReport::class],
+            'files' => [
+                'Modules/Inf/Application/DevelopmentReportReader.php',
+                'Modules/Inf/Application/DevelopmentReportService.php',
             ],
         ],
         // 1.18-d (funcional.md §13.5): plan de adaptación; los días se alcanzan por su plan.
@@ -344,7 +354,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'agenda_infantil', 'adaptacion_infantil', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'agenda_infantil', 'informe_desarrollo', 'adaptacion_infantil', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {

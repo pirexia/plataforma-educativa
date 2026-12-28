@@ -32,6 +32,10 @@ La pantalla para consultar la asistencia desde la aplicación de familias llega 
 
 El centro puede publicar un parte diario de su hijo o hija (comida, descanso, higiene, hitos, reposición de material y ánimo). Solo puede ver los partes **publicados** de los niños de los que es tutor con el acceso activo. Si su vínculo con el alumno tiene restringida la información de salud, no verá ningún parte suyo. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.
 
+## Informe de desarrollo de Infantil (0-3)
+
+Cuando el centro publica el informe de desarrollo de su hijo o hija, puede consultarlo: la valoración de cada indicador, las observaciones por área, el comentario global y quién lo redactó, validó y publicó. Solo se ven los informes **publicados** de los niños de los que es tutor con el acceso activo; si el centro publica una versión corregida, sustituye a la anterior. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.
+
 ## Plan de adaptación de Infantil (0-3)
 
 El centro puede publicar el plan de adaptación de su hijo o hija: las notas del educador, las horas de entrada y salida previstas cada día y cómo ha ido. Solo puede ver los planes **publicados** de los niños de los que es tutor con el acceso activo. Si su vínculo con el alumno tiene restringida la información de salud, no verá ningún plan suyo. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.

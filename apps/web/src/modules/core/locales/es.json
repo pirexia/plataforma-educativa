@@ -448,7 +448,11 @@
         "infant_daily_log": "Parte diario de Infantil",
         "infant_daily_log_entry": "Anotación del parte diario de Infantil",
         "infant_adaptation_plan": "Plan de adaptación de Infantil",
-        "infant_adaptation_plan_day": "Día del plan de adaptación de Infantil"
+        "infant_adaptation_plan_day": "Día del plan de adaptación de Infantil",
+        "infant_development_indicator": "Indicador de desarrollo de Infantil",
+        "infant_development_report": "Informe de desarrollo de Infantil",
+        "infant_development_report_rating": "Valoración del informe de desarrollo",
+        "infant_development_report_area_note": "Observación del informe de desarrollo"
       },
       "module": {
         "core": "Centro y usuarios",

@@ -2,16 +2,23 @@
 
 namespace App\Modules\Inf\Infrastructure;
 
+use App\Modules\Acad\Domain\AcademicPeriodVetoRegistry;
+use App\Modules\Acad\Domain\GradingScaleVetoRegistry;
 use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Alum\Domain\EnrollmentPlacementContributionRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
 use App\Modules\Inf\Application\AdaptationScopeService;
 use App\Modules\Inf\Application\DailyLogScopeService;
+use App\Modules\Inf\Application\DevelopmentReportScopeService;
 use App\Modules\Inf\Domain\Models\AdaptationPlan;
 use App\Modules\Inf\Domain\Models\AdaptationPlanDay;
 use App\Modules\Inf\Domain\Models\DailyLog;
 use App\Modules\Inf\Domain\Models\DailyLogEntry;
+use App\Modules\Inf\Domain\Models\DevelopmentIndicator;
+use App\Modules\Inf\Domain\Models\DevelopmentReport;
+use App\Modules\Inf\Domain\Models\DevelopmentReportAreaNote;
+use App\Modules\Inf\Domain\Models\DevelopmentReportRating;
 use App\Modules\Inf\Domain\Models\InfantCycleAuthorization;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
@@ -30,8 +37,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * ADR-056 §3.5 (generado por `php artisan make:module`): descubierto por ModuleServiceProviderDiscovery, sin registro a
  * mano. REQ-INF/funcional.md §8 (`OPEN-INF-02`): no esencial; depende de `curso`, `acad`, `alum` y `fam_unit`. Permisos de
- * `permisos.md §2`, entregas `1.18-a1`, `-a2` (`ciclo_infantil.aprobar`), `-b` (`agenda_infantil.*`) y `-d`
- * (`adaptacion_infantil.*`).
+ * `permisos.md §2`, entregas `1.18-a1`, `-a2` (`ciclo_infantil.aprobar`), `-b` (`agenda_infantil.*`), `-c`
+ * (`informe_desarrollo.*`) y `-d` (`adaptacion_infantil.*`).
  */
 class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegistry
 {
@@ -44,6 +51,7 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         // Memoiza por petición (`ADR-044 §4.7`: nunca entre peticiones).
         $this->app->scoped(DailyLogScopeService::class);
         $this->app->scoped(AdaptationScopeService::class);
+        $this->app->scoped(DevelopmentReportScopeService::class);
     }
 
     public function boot(): void
@@ -67,6 +75,10 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
             'infant_daily_log_entry' => DailyLogEntry::class,
             'infant_adaptation_plan' => AdaptationPlan::class,
             'infant_adaptation_plan_day' => AdaptationPlanDay::class,
+            'infant_development_indicator' => DevelopmentIndicator::class,
+            'infant_development_report' => DevelopmentReport::class,
+            'infant_development_report_rating' => DevelopmentReportRating::class,
+            'infant_development_report_area_note' => DevelopmentReportAreaNote::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.
@@ -78,6 +90,12 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $structureVetoes->register(new InfantGroupStructureDeletionVeto);
         $structureVetoes->register(new InfantDailyLogStructureDeletionVeto);
         $structureVetoes->register(new InfantAdaptationStructureDeletionVeto);
+        $structureVetoes->register(new InfantReportStructureDeletionVeto);
+
+        // `CA-INF-054`, §13.4.2 punto 10 (1.18-c): período y escala con informes.
+        $this->app->make(AcademicPeriodVetoRegistry::class)->register(new InfantReportAcademicPeriodVeto);
+        $this->app->make(GradingScaleVetoRegistry::class)->register(new InfantReportGradingScaleVeto);
+        $this->app->make(GradingScaleVetoRegistry::class)->register(new InfantCycleGradingScaleVeto);
 
         // `RN-INF-06`: veto de ratio sobre el alta, la asignación y el cambio de grupo de `alum` (`OPEN-INF-06`).
         $enrollmentVetoes = $this->app->make(EnrollmentVetoRegistry::class);
@@ -89,12 +107,16 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $enrollmentVetoes->register(new InfantDailyLogEnrollmentVeto);
         // `CA-INF-134` (1.18-d): una matrícula con plan de adaptación no se anula.
         $enrollmentVetoes->register(new InfantAdaptationEnrollmentVeto);
+        // 1.18-c: una matrícula con informes no se anula.
+        $enrollmentVetoes->register(new InfantReportEnrollmentVeto);
 
         $resolvers = $this->app->make(ScopeResolverRegistry::class);
         $resolvers->register(new InfantDailyLogGroupScopeResolver);
         $resolvers->register(new InfantDailyLogFamilyScopeResolver);
         $resolvers->register(new InfantAdaptationGroupScopeResolver);
         $resolvers->register(new InfantAdaptationFamilyScopeResolver);
+        $resolvers->register(new InfantReportGroupScopeResolver);
+        $resolvers->register(new InfantReportFamilyScopeResolver);
 
         // §13.2.2 punto 2: consumo de la excepción tras guardar la matrícula.
         $this->app->make(EnrollmentPlacementContributionRegistry::class)->register(new InfantRatioPlacementContribution);
@@ -128,6 +150,14 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
                 'actualizar' => ['todos', 'grupo'],
                 'eliminar' => ['todos'],
                 'publicar' => ['todos', 'grupo'],
+            ],
+            'informe_desarrollo' => [
+                'leer' => ['todos', 'grupo', 'unidad_familiar'],
+                'crear' => ['todos', 'grupo'],
+                'actualizar' => ['todos', 'grupo'],
+                'eliminar' => ['todos'],
+                'aprobar' => ['todos'],
+                'publicar' => ['todos'],
             ],
         ];
         $declared = [];

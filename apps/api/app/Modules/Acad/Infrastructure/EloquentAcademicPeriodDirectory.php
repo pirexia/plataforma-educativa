@@ -116,6 +116,7 @@ final class EloquentAcademicPeriodDirectory implements AcademicPeriodDirectory
             (string) $period->period_type,
             CarbonImmutable::parse($period->starts_on->toDateString()),
             CarbonImmutable::parse($period->ends_on->toDateString()),
+            array_map('strval', (array) $period->name_translations),
         );
     }
 }

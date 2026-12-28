@@ -18,5 +18,7 @@ final readonly class AcademicPeriodSummary
         public string $periodType,
         public CarbonImmutable $startsOn,
         public CarbonImmutable $endsOn,
+        /** @var array<string, string> REQ-INF/funcional.md §13.4.2 punto 1 (1.18-c; aditivo). */
+        public array $nameTranslations = [],
     ) {}
 }

@@ -294,6 +294,8 @@ Este plan recorta la fase 1 a **17 módulos**: el núcleo académico y de comuni
   **`1.18-a1` HECHA (2026-12-23, PR #944):** ciclo, grupos y ratio, solo API; las bajas fechadas a futuro ocupan plaza hasta esa fecha (decisión del usuario). Siguiente: `1.18-a2`.
   **`1.18-a2` implementada (2026-12-23, rama `claude/project-thread-ay3hec`, revisado; en PR a `develop`):** excepciones de ratio, registro diario y autorización administrativa, solo API, con E2E real `CA-INF-090` a `-095`. Siguiente: `1.18-b`.
   **`1.18-b` implementada (2026-12-28):** parte diario, solo API, con E2E real `CA-INF-096` a `-099` y `-104` a `-109`; revisión de vigencia aprobada (usuario, 2026-12-28; `REQ-INF/funcional.md §13.3`). Siguiente: `1.18-c`.
+  **`1.18-c` implementada (2026-12-28):** informe de desarrollo, solo API, con E2E real `CA-INF-113` a `-123`; `§13.4` aprobada (usuario, 2026-12-28). Siguiente: `1.18-e1` (pantallas).
+  **`1.18-d` implementada (2026-12-28, PR #1137):** plan de adaptación, solo API.
 
 ### Bloque F · Comunicación y portales
 

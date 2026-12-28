@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * REQ-INF/funcional.md §4.1, §5.1 (`RN-INF-03`), 1.18-a1: tramo de cada grupo.
  *
  * Bloqueos: curso (`FOR SHARE`) → grupo de `acad` (`FOR SHARE`, contra su borrado) → marca de la etapa (`FOR SHARE`, contra
- * desmarcarla). `RN-INF-12` (`409 age_band_in_use`, 1.18-b y -d): con partes o planes vivos en el grupo no se cambia ni se quita el tramo.
+ * desmarcarla). `RN-INF-12` (`409 age_band_in_use`, 1.18-b, -c y -d): con partes, informes o planes vivos en el grupo no se cambia ni se quita el tramo.
  * La fila del tramo va `FOR UPDATE`: quien escriba partes debe tomarla `FOR SHARE` antes (§13.3.2 punto 4).
  */
 final class InfantGroupService
@@ -23,6 +23,7 @@ final class InfantGroupService
         private readonly GroupDirectory $groups,
         private readonly DailyLogReader $dailyLogs,
         private readonly AdaptationPlanReader $adaptationPlans,
+        private readonly DevelopmentReportReader $reports,
     ) {}
 
     /**
@@ -108,7 +109,8 @@ final class InfantGroupService
     private function assertBandNotInUse(InfantGroup $row): void
     {
         if ($this->dailyLogs->liveCountOfGroup((int) $row->group_id) > 0
-            || $this->adaptationPlans->liveCountOfGroup((int) $row->group_id) > 0) {
+            || $this->adaptationPlans->liveCountOfGroup((int) $row->group_id) > 0
+            || $this->reports->liveCountOfGroup((int) $row->group_id) > 0) {
             throw InfErrors::conflict('inf.conflict.age_band_in_use');
         }
     }

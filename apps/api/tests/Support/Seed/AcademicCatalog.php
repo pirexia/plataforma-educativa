@@ -120,6 +120,17 @@ final class AcademicCatalog
     /** Hora de salida prevista de cada uno de los días del plan (entrada a las 09:00). */
     public const ADAPTATION_EXITS = ['10:00', '10:30', '11:00', '12:00', '13:00'];
 
+    /** Bloque `informes_infantil`: indicadores, observaciones y comentario ficticios, sin información sanitaria (`RN-INF-23`). */
+    public const DEVELOPMENT_INDICATORS = [
+        'armonia' => ['Indicador FICTICIO: elige un juego y lo disfruta.', 'Indicador FICTICIO: recoge los bloques al terminar.'],
+        'entorno' => ['Indicador FICTICIO: explora los rincones del aula.', 'Indicador FICTICIO: reconoce los colores del patio.'],
+        'comunicacion' => ['Indicador FICTICIO: nombra a los animales del cuento.', 'Indicador FICTICIO: sigue el ritmo de las canciones.'],
+    ];
+
+    public const DEVELOPMENT_NOTES = ['Observación FICTICIA: participa con interés en las propuestas del aula.', 'Observación FICTICIA: disfruta de los cuentos y las construcciones.'];
+
+    public const DEVELOPMENT_COMMENT = 'Comentario FICTICIO del trimestre: avanza a su ritmo y comparte los materiales.';
+
     public const INFANT_BANDS = ['I01' => '0-1', 'I12' => '1-2', 'I23' => '2-3'];
 
     /** `RN-SEED-48`: la referencia de las reglas de ratio de la demo dice visiblemente que es ficticia. */

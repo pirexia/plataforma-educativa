@@ -448,7 +448,11 @@
         "infant_daily_log": "Compte rendu quotidien de la petite enfance",
         "infant_daily_log_entry": "Saisie du compte rendu quotidien de la petite enfance",
         "infant_adaptation_plan": "Plan d’adaptation de la petite enfance",
-        "infant_adaptation_plan_day": "Jour du plan d’adaptation de la petite enfance"
+        "infant_adaptation_plan_day": "Jour du plan d’adaptation de la petite enfance",
+        "infant_development_indicator": "Indicateur de développement de la petite enfance",
+        "infant_development_report": "Bilan de développement de la petite enfance",
+        "infant_development_report_rating": "Appréciation du bilan de développement",
+        "infant_development_report_area_note": "Observation du bilan de développement"
       },
       "module": {
         "core": "Établissement et utilisateurs",

@@ -186,5 +186,6 @@ return [
         'infant_groups' => 'tramo de edad de Infantil',
         'infant_daily_logs' => 'partes diarios de Infantil',
         'infant_adaptation_plans' => 'planes de adaptación de Infantil',
+        'infant_development_reports' => 'informes de desarrollo de Infantil',
     ],
 ];

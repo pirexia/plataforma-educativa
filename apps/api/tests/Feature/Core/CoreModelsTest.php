@@ -55,6 +55,7 @@ use App\Modules\Curso\Domain\Models\YearRolloverItem;
 use App\Modules\FamUnit\Domain\Models\FamilyUnitStudent;
 use App\Modules\FamUnit\Domain\Models\Guardian;
 use App\Modules\FamUnit\Domain\Models\TermsVersion;
+use App\Modules\Inf\Domain\Models\DevelopmentIndicator;
 use App\Modules\Inf\Domain\Models\InfantCycleAuthorization;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
@@ -152,6 +153,8 @@ test('todo modelo del morph map es Auditable y el conjunto Full coincide con ADR
         InfantCycleLevel::class, InfantGroup::class, InfantRatioRule::class,
         // REQ-INF/datos.md §5 (1.18-a2): Full salvo `notes`.
         InfantCycleAuthorization::class,
+        // REQ-INF/datos.md §5 (1.18-c): catálogo de indicadores del centro.
+        DevelopmentIndicator::class,
         // REQ-CORE-007 (1.19a-2, REQ-COM datos.md §4): categoría, canal y un booleano (`CA-COM-014`).
         NotificationPreference::class, NotificationTenantDefault::class,
     ]);
