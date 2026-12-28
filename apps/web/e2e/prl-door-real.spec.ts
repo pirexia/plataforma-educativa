@@ -490,16 +490,20 @@ test.describe
 
     const withDate = page.waitForRequest((r) => r.url().includes(`date=${civilDate}`))
 
+    // #878: la consulta tarda ~0,1 s, pero `php artisan serve` atiende una petición cada vez y en una máquina cargada la
+    // respuesta espera turno: el margen es para la cola del servidor de desarrollo, no para el endpoint.
+    const queued = { timeout: 15_000 }
+
     await dateFilter.fill(civilDate)
     await withDate
-    await expect(row).toHaveCount(1)
+    await expect(row).toHaveCount(1, queued)
 
     await dateFilter.fill('2000-01-01')
-    await expect(page.getByText('No hay alertas.')).toBeVisible()
+    await expect(page.getByText('No hay alertas.')).toBeVisible(queued)
     await expect(row).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Quitar fecha' }).click()
-    await expect(row).toHaveCount(1)
+    await expect(row).toHaveCount(1, queued)
 
     // ── Detalle: protocolo, teléfonos y acciones de dirección ──
     await row.getByRole('link', { name: studentName }).click()
