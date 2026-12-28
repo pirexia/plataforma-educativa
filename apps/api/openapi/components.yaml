@@ -3529,16 +3529,122 @@ components:
 
     InfCycleLevel:
       type: object
-      description: 'REQ-INF/api.md §1.1 (1.18-a1). `development_scale` es `null` hasta 1.18-c.'
+      description: 'REQ-INF/api.md §1.1 (1.18-a1). `development_scale` (1.18-c) es la escala de los informes, o `null`.'
       required: [public_id, academic_year, education_level, age_cutoff_date, development_scale, created_at, updated_at]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         academic_year: { type: object, required: [public_id, code], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, code: { type: string } } }
         education_level: { type: object, required: [public_id, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
         age_cutoff_date: { type: string, format: date }
-        development_scale: { type: 'null' }
+        development_scale: { type: [object, 'null'], required: [public_id, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+
+    InfDevelopmentIndicator:
+      type: object
+      description: 'REQ-INF/api.md §3.1 (1.18-c, `REQ-INF-002`).'
+      required: [public_id, academic_year, area, age_band, text, position, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        area: { type: string, enum: [armonia, entorno, comunicacion] }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+        text: { oneOf: [{ type: string }, { type: object, additionalProperties: { type: string } }], description: 'En el idioma de quien llama; el objeto completo con `all_locales=true`.' }
+        position: { type: integer, minimum: 1 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    InfDevelopmentIndicatorCreate:
+      type: object
+      required: [academic_year, area, age_band, position, text]
+      properties:
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        area: { type: string, enum: [armonia, entorno, comunicacion] }
+        age_band: { $ref: '#/components/schemas/InfAgeBand' }
+        position: { type: integer, minimum: 1 }
+        text: { type: object, additionalProperties: { type: string }, description: 'Por idioma activo (`ADR-062`); el idioma por defecto del centro es obligatorio.' }
+
+    InfDevelopmentIndicatorPatch:
+      type: object
+      properties:
+        position: { type: integer, minimum: 1 }
+        text: { type: object, additionalProperties: { type: [string, 'null'] } }
+
+    InfDevelopmentReportSummary:
+      type: object
+      description: 'REQ-INF/api.md §3.2 (1.18-c). Sin contenido de la evaluación ni ningún campo numérico de calificación (`RN-INF-40`).'
+      required: [public_id, academic_year, kind, period, version, status, group, student, published_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        kind: { type: string, enum: [periodo, final_ciclo] }
+        period: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        version: { type: integer, minimum: 1 }
+        status: { type: string, enum: [borrador, pendiente_validacion, validado, publicado, sustituido] }
+        group: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        student: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        published_at: { type: [string, 'null'], format: date-time }
+
+    InfDevelopmentReport:
+      type: object
+      description: 'REQ-INF/api.md §3.2 (1.18-c). `return_reason` y `versions` solo van al personal.'
+      required: [public_id, academic_year, kind, period, version, status, group, student, enrollment, age_band, scale, areas, global_comment]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        kind: { type: string, enum: [periodo, final_ciclo] }
+        period: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        version: { type: integer, minimum: 1 }
+        status: { type: string, enum: [borrador, pendiente_validacion, validado, publicado, sustituido] }
+        group: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        student: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        enrollment: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' } } }
+        age_band: { type: [string, 'null'] }
+        scale: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, values: { type: array, items: { type: object, properties: { public_id: { $ref: '#/components/schemas/PublicId' }, label: { type: string } } } } } }
+        areas:
+          type: array
+          items:
+            type: object
+            required: [area, label, observation, ratings]
+            properties:
+              area: { type: string, enum: [armonia, entorno, comunicacion] }
+              label: { type: string }
+              observation: { type: [string, 'null'] }
+              ratings:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    indicator: { type: object, properties: { public_id: { $ref: '#/components/schemas/PublicId' }, text: { type: string } } }
+                    scale_value: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, label: { type: string } } }
+        global_comment: { type: [string, 'null'] }
+        authored_by: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        submitted_at: { type: [string, 'null'], format: date-time }
+        validated_by: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        validated_at: { type: [string, 'null'], format: date-time }
+        published_by: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        published_at: { type: [string, 'null'], format: date-time }
+        supersedes: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, version: { type: integer } } }
+        superseded_by: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, version: { type: integer } } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        return_reason: { type: [string, 'null'] }
+        versions: { type: array, items: { type: object, properties: { public_id: { $ref: '#/components/schemas/PublicId' }, version: { type: integer }, status: { type: string }, published_at: { type: [string, 'null'], format: date-time } } } }
+
+    InfDevelopmentReportCreate:
+      type: object
+      required: [enrollment, kind]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        kind: { type: string, enum: [periodo, final_ciclo] }
+        period: { type: [string, 'null'], description: 'Obligatorio con `periodo`; no admitido con `final_ciclo`.' }
+
+    InfDevelopmentReportPatch:
+      type: object
+      properties:
+        global_comment: { type: [string, 'null'], maxLength: 4000 }
+        ratings: { type: array, items: { type: object, required: [indicator, scale_value], properties: { indicator: { $ref: '#/components/schemas/PublicId' }, scale_value: { type: [string, 'null'] } } } }
+        area_notes: { type: array, items: { type: object, required: [area, observation], properties: { area: { type: string, enum: [armonia, entorno, comunicacion] }, observation: { type: [string, 'null'], maxLength: 4000 } } } }
 
     InfCycleLevelCreate:
       type: object
@@ -3552,6 +3658,7 @@ components:
       type: object
       properties:
         age_cutoff_date: { type: string, format: date }
+        development_scale: { type: [string, 'null'], description: '`public_id` de una escala cualitativa del mismo curso; `null` la quita (1.18-c).' }
 
     InfGroup:
       type: object

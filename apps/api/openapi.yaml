@@ -41,6 +41,7 @@ tags:
   - name: Inf / Ciclo
   - name: Inf / Parte diario
   - name: Inf / Adaptación
+  - name: Inf / Informe de desarrollo
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -680,3 +681,11 @@ paths:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-adaptation-plans~1{publicId}~1publication"
   /api/v1/infant-adaptation-plan-days/{publicId}:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-adaptation-plan-days~1{publicId}"
+  /api/v1/infant-development-indicators:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-indicators"
+  /api/v1/infant-development-indicators/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-indicators~1{publicId}"
+  /api/v1/infant-development-reports:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports"
+  /api/v1/infant-development-reports/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}"

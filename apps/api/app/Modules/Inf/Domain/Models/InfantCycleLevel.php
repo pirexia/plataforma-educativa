@@ -39,6 +39,7 @@ class InfantCycleLevel extends TenantModel implements Auditable
         'academic_year_id',
         'education_level_id',
         'age_cutoff_date',
+        'development_scale_id',
     ];
 
     /** @var array<string, string> */

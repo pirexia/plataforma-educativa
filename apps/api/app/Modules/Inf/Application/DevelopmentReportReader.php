@@ -49,6 +49,12 @@ final class DevelopmentReportReader
         return $reportIds !== [] && DevelopmentReport::query()->whereIn('id', $reportIds)->where('status', '!=', DevelopmentReport::STATUS_DRAFT)->exists();
     }
 
+    /** Identificador público y versión de la versión rectificada, también si el actor no la alcanza. */
+    public function versionLink(int $reportId): ?DevelopmentReport
+    {
+        return DevelopmentReport::query()->whereKey($reportId)->first(['id', 'public_id', 'version']);
+    }
+
     /** @return list<int> cursos académicos con algún informe vivo del centro en curso */
     public function academicYearIds(): array
     {

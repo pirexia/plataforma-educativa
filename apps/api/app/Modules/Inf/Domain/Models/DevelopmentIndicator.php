@@ -21,6 +21,9 @@ class DevelopmentIndicator extends TenantModel implements Auditable
     use HasPublicId;
     use RecordsAuditTrail;
 
+    /** `RN-INF-41`, en el orden del documento. */
+    public const AREAS = ['armonia', 'entorno', 'comunicacion'];
+
     protected $table = 'infant_development_indicators';
 
     /** @var array<int, string> */

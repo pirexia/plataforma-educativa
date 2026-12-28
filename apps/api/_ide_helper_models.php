@@ -4796,6 +4796,7 @@ namespace App\Modules\Inf\Domain\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property int|null $development_scale_id
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel onlyTrashed()
@@ -4805,6 +4806,7 @@ namespace App\Modules\Inf\Domain\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereCreatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereDevelopmentScaleId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereEducationLevelId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InfantCycleLevel wherePublicId($value)
@@ -5291,10 +5293,36 @@ namespace App\Modules\Inf\Domain\Models{
  * REQ-INF/datos.md §1.8, §5 (1.18-c, `REQ-INF-002`). Indicador de desarrollo. ADR-035 `Full`: catálogo del centro, sin datos
  * personales. Escrituras por instancia (AR-15).
  *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property string $area
+ * @property string $age_band
+ * @property array<array-key, mixed> $text_translations
+ * @property int $position
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereAgeBand($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereArea($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator wherePosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereTextTranslations($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator whereUpdatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator withoutTrashed()
  * @mixin \Eloquent
@@ -5310,6 +5338,33 @@ namespace App\Modules\Inf\Domain\Models{
  * inmutable, también en el motor (`RN-INF-49`). Recurso `informe_desarrollo`, con ámbito: solo lo consultan los ficheros
  * sancionados de `AR-10`. Escrituras por instancia (AR-15).
  *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $enrollment_id
+ * @property int $group_id
+ * @property int $student_person_id
+ * @property int|null $academic_period_id
+ * @property string $kind
+ * @property int $grading_scale_id
+ * @property int $version
+ * @property int|null $supersedes_id
+ * @property string $status
+ * @property string|null $global_comment
+ * @property string|null $return_reason
+ * @property int|null $authored_by
+ * @property int|null $submitted_by
+ * @property int|null $validated_by
+ * @property int|null $published_by
+ * @property \Illuminate\Support\Carbon|null $submitted_at
+ * @property \Illuminate\Support\Carbon|null $validated_at
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DevelopmentReportAreaNote> $areaNotes
  * @property-read int|null $area_notes_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DevelopmentReportRating> $ratings
@@ -5318,6 +5373,33 @@ namespace App\Modules\Inf\Domain\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereAcademicPeriodId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereAuthoredBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereGlobalComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereGradingScaleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport wherePublishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport wherePublishedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereReturnReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereStudentPersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereSubmittedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereSubmittedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereSupersedesId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereValidatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereValidatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereVersion($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport withoutTrashed()
  * @mixin \Eloquent
@@ -5331,10 +5413,34 @@ namespace App\Modules\Inf\Domain\Models{
  * REQ-INF/datos.md §1.8, §5 (1.18-c). Observación de un área. ADR-035 `Selective`: el área, nunca el texto. Se alcanza por
  * su informe. Escrituras por instancia (AR-15).
  *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $report_id
+ * @property string $area
+ * @property string $observation
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereArea($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereObservation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereReportId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote whereUpdatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote withoutTrashed()
  * @mixin \Eloquent
@@ -5349,10 +5455,34 @@ namespace App\Modules\Inf\Domain\Models{
  *
  * Se alcanza por su informe. Escrituras por instancia (AR-15).
  *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $report_id
+ * @property int $indicator_id
+ * @property int $scale_value_id
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereIndicatorId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereReportId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereScaleValueId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating whereUpdatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating withoutTrashed()
  * @mixin \Eloquent

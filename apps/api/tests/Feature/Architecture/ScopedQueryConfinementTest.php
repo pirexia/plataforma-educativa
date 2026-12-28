@@ -201,6 +201,7 @@ function scopedResourceMap(): array
             'models' => [DevelopmentReport::class],
             'files' => [
                 'Modules/Inf/Application/DevelopmentReportReader.php',
+                'Modules/Inf/Application/DevelopmentReportService.php',
             ],
         ],
         // 1.18-d (funcional.md §13.5): plan de adaptación; los días se alcanzan por su plan.

@@ -4,6 +4,7 @@ namespace App\Modules\Inf\Http\Resources;
 
 use App\Http\Middleware\ResolveApiLocale;
 use App\Modules\Acad\Domain\EducationLevelDirectory;
+use App\Modules\Acad\Domain\GradingScaleDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Curso\Domain\AcademicYearDirectory;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
@@ -12,8 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * REQ-INF/api.md §1.1 (1.18-a1): solo `public_id` (`ADR-029`) y nombre resuelto (`ADR-062 §5.3`). `development_scale` es
- * siempre `null` hasta `1.18-c`.
+ * REQ-INF/api.md §1.1 (1.18-a1): solo `public_id` (`ADR-029`) y nombre resuelto (`ADR-062 §5.3`). `development_scale` (1.18-c):
+ * la escala de los informes, o `null`.
  *
  * @mixin InfantCycleLevel
  */
@@ -29,15 +30,18 @@ class InfantCycleLevelResource extends JsonResource
         $level = app(EducationLevelDirectory::class)->findManyById([$levelId])[$levelId] ?? null;
         $locale = array_search(app()->getLocale(), ResolveApiLocale::TO_LARAVEL_LOCALE, true);
 
+        $scale = $this->development_scale_id === null ? null : app(GradingScaleDirectory::class)->findById((int) $this->development_scale_id);
+        $text = static fn (array $translations): string => TranslationResolver::text($translations, is_string($locale) ? $locale : null, app(TenantSettingsReader::class)->defaultLocale());
+
         return [
             'public_id' => $this->public_id,
             'academic_year' => $year === null ? null : ['public_id' => $year->publicId, 'code' => $year->code],
             'education_level' => $level === null ? null : [
                 'public_id' => $level->publicId,
-                'name' => TranslationResolver::text($level->nameTranslations, is_string($locale) ? $locale : null, app(TenantSettingsReader::class)->defaultLocale()),
+                'name' => $text($level->nameTranslations),
             ],
             'age_cutoff_date' => $this->age_cutoff_date->format('Y-m-d'),
-            'development_scale' => null,
+            'development_scale' => $scale === null ? null : ['public_id' => $scale->publicId, 'name' => $text($scale->nameTranslations)],
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

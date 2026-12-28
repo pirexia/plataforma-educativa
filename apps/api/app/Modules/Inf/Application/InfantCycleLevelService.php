@@ -4,6 +4,7 @@ namespace App\Modules\Inf\Application;
 
 use App\Models\User;
 use App\Modules\Acad\Domain\EducationLevelDirectory;
+use App\Modules\Acad\Domain\GradingScaleDirectory;
 use App\Modules\Acad\Domain\GroupDirectory;
 use App\Modules\Curso\Domain\AcademicYearSummary;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
@@ -26,6 +27,7 @@ final class InfantCycleLevelService
         private readonly InfYears $years,
         private readonly EducationLevelDirectory $levels,
         private readonly GroupDirectory $groups,
+        private readonly GradingScaleDirectory $scales,
     ) {}
 
     /**
@@ -79,21 +81,47 @@ final class InfantCycleLevelService
         return $row;
     }
 
-    public function update(string $publicId, ?string $cutoff, User $actor): InfantCycleLevel
+    /**
+     * `development_scale` (1.18-c, `OPEN-INF-09`): escala **cualitativa**, viva y del mismo curso; `null` la quita. No altera
+     * los informes ya creados, que guardan la suya.
+     *
+     * @param  array{cutoff?: string, development_scale?: ?string}  $changes  solo las claves presentes en el `PATCH`
+     */
+    public function update(string $publicId, array $changes, User $actor): InfantCycleLevel
     {
         $found = $this->find($publicId, $actor);
 
-        return DB::transaction(function () use ($found, $cutoff, $actor): InfantCycleLevel {
+        return DB::transaction(function () use ($found, $changes, $actor): InfantCycleLevel {
             $this->years->lockForShare((int) $found->academic_year_id);
             $row = InfantCycleLevel::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($cutoff !== null) {
-                $this->assertCutoffInYear($cutoff, $this->years->forRow((int) $row->academic_year_id, $actor));
-                $row->fill(['age_cutoff_date' => $cutoff])->save();
+            if (array_key_exists('cutoff', $changes)) {
+                $this->assertCutoffInYear($changes['cutoff'], $this->years->forRow((int) $row->academic_year_id, $actor));
+                $row->fill(['age_cutoff_date' => $changes['cutoff']]);
             }
+
+            if (array_key_exists('development_scale', $changes)) {
+                $row->development_scale_id = $changes['development_scale'] === null
+                    ? null : $this->developmentScale($changes['development_scale'], (int) $row->academic_year_id);
+            }
+
+            $row->save();
 
             return $row;
         });
+    }
+
+    private function developmentScale(string $publicId, int $academicYearId): int
+    {
+        $invalid = fn (string $code) => InfErrors::invalid('development_scale', $code);
+        $found = $this->scales->findByPublicId($publicId) ?? throw $invalid('inf.validation.scale_not_found');
+        $scale = $this->scales->lockAliveForShare($found->id) ?? throw $invalid('inf.validation.scale_not_found');
+
+        if ($scale->academicYearId !== $academicYearId || $scale->scaleType !== 'cualitativa') {
+            throw $invalid('inf.validation.scale_not_qualitative');
+        }
+
+        return $scale->id;
     }
 
     public function delete(string $publicId, User $actor): void
