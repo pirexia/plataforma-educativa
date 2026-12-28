@@ -13,12 +13,14 @@ use App\Modules\Auth\Infrastructure\Jobs\MaterializeMfaObligations;
 use App\Modules\Auth\Infrastructure\Jobs\PurgeMfaChallenges;
 use App\Modules\Auth\Infrastructure\Jobs\PurgeMfaEnrollments;
 use App\Modules\Auth\Infrastructure\Jobs\PurgeMfaFactors;
+use App\Modules\Auth\Infrastructure\Jobs\PurgeUnlockTokens;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 
 // funcional.md §D.1.1 puntos 12-17, §D.2.2, §D.4.1.1 (issue #109, pieza
 // 4 de 1.3b). Las cuatro tareas de mantenimiento recuperadas, con su
@@ -269,4 +271,28 @@ test('REQ-AUTH-001 (#203): auth:purge-maintenance borra los tokens de desbloqueo
                 ->and(AccountLockout::query()->whereNotNull('unlock_token_hash')->count())->toBe(0);
         });
     }
+});
+
+test('REQ-AUTH-001 (#1108): la purga de tokens de desbloqueo no se salta filas al pasar de 1000', function (): void {
+    [$tenant, $user] = provisionActiveUser('purge-1108');
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($user, $tenant): void {
+        app(AccountLockService::class)->lock($user->email, $user, 5);
+        $base = (array) DB::table('account_lockouts')->first();
+        unset($base['id']);
+        DB::table('account_lockouts')->delete();
+        foreach (array_chunk(range(1, 1001), 200) as $chunk) {
+            DB::table('account_lockouts')->insert(array_map(fn (int $i): array => [
+                ...$base,
+                'public_id' => (string) Str::ulid(),
+                'email' => "p{$i}@example.com",
+                'unlock_token_hash' => hash('sha256', "t{$i}"),
+                'unlock_token_expires_at' => now()->subMinute(),
+            ], $chunk));
+        }
+
+        (new PurgeUnlockTokens($tenant->id))->handle();
+
+        expect(AccountLockout::query()->whereNotNull('unlock_token_hash')->count())->toBe(0);
+    });
 });
