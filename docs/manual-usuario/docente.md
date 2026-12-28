@@ -2,6 +2,8 @@
 
 > Estructura académica (`REQ-ACAD-001`, pasos `1.11-b`, `1.11d-a` y `1.11d-b`) y alumnado de tus grupos (`REQ-ALUM`, paso `1.15-d`). El resto de funciones de este perfil se documentan con cada módulo.
 
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+
 ## Estructura académica del centro
 
 **Qué ves.** En **Estructura académica** (`/academico/estructura`, en el menú lateral) consultas cómo se organiza el centro en cada curso académico: **etapas**, **cursos de etapa**, **grupos**, **subgrupos** y **asignaturas**, y qué asignaturas cursa cada grupo. Por defecto, el profesorado (y las tutorías y la orientación) tiene el permiso de leer la estructura: ver los grupos y asignaturas del centro no expone a ningún alumno. Es solo consulta: ver la estructura no es ver alumnado; los datos de alumnos tendrán su propio permiso y pantallas.
@@ -56,6 +58,17 @@ Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte dia
 - Un parte nace en **borrador** y las familias no lo ven. Al **publicarlo** (uno o todos los del grupo y día) pasan a verlo; lo que anotes después también les llega. No se puede despublicar: si creaste un parte por error, pide al administrador del centro que lo elimine.
 - Cada consulta de un parte queda registrada en la auditoría.
 - **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en el detalle de las anotaciones ni en las observaciones del día. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
+
+## Informe de desarrollo de Infantil (0-3)
+
+Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cada niño para un trimestre (o el final de ciclo): valoras cada indicador con la escala del centro, escribes una observación por cada una de las tres áreas y un comentario global. **Todavía no hay pantalla**: de momento se usa a través de la API.
+
+- Solo ves los informes de tus grupos. Hay un informe por niño, período y clase.
+- El informe nace en **borrador**. Cuando esté completo (las tres áreas con observación) lo **envías a validación**; desde entonces no lo puedes cambiar. Dirección lo valida o te lo devuelve con un motivo.
+- No puede validarlo quien lo redactó ni quien lo envió.
+- Las familias solo ven el informe cuando Dirección lo **publica**. Publicado no se edita ni se borra: si hay un error, abres una **rectificación**, que repite el proceso y sustituye al anterior.
+- Cada consulta de un informe queda registrada en la auditoría.
+- **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en las observaciones ni en el comentario. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
 
 ## Plan de adaptación de Infantil (0-3)
 

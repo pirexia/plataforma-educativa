@@ -2,6 +2,8 @@
 
 > Estructura académica (`REQ-ACAD-001`, pasos `1.11-b`, `1.11d-a` y `1.11d-b`), conserjería (`REQ-PRL-004`, paso `1.14b-c2`) y aprobación de cambios de grupo (`REQ-ALUM`, paso `1.15-d`). El resto de funciones de este perfil se documentan con cada módulo.
 
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+
 ## Estructura académica del centro
 
 **Qué ves.** En **Estructura académica** (`/academico/estructura`, en el menú lateral) consultas cómo se organiza el centro en cada curso académico: **etapas**, **cursos de etapa**, **grupos**, **subgrupos** y **asignaturas**, y qué asignaturas cursa cada grupo. Por defecto, la Dirección tiene el permiso de leer la estructura. Es solo consulta: ver la estructura no es ver alumnado; los datos de alumnos tendrán su propio permiso y pantallas.
@@ -66,6 +68,16 @@ Dirección puede **consultar** las autorizaciones en la ficha de familia, pero n
 ## Parte diario de Infantil (0-3)
 
 La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.
+
+## Informe de desarrollo de Infantil (0-3)
+
+La Dirección elige la escala cualitativa de los informes en cada etapa de primer ciclo, mantiene los indicadores por área y tramo de edad y **valida, devuelve y publica** los informes. También puede **editar, enviar y eliminar** informes en borrador y **eliminar** indicadores que no estén valorados. **Todavía no hay pantallas**: se usa a través de la API.
+
+- Un informe pendiente se **valida** o se **devuelve** con un motivo; uno validado y sin publicar también se puede devolver. No puedes validar un informe que hayas redactado o enviado tú, ni uno en el que hayas escrito valoraciones, observaciones o el comentario (tampoco su rectificación).
+- Al **publicar**, la familia lo ve con los nombres de quien lo redactó, validó y publicó. No hay firma digital.
+- Un informe publicado no se edita ni se borra; se rectifica con una versión nueva y la anterior se conserva.
+- No puedes cambiar el texto de un indicador ya usado en un informe enviado, ni borrar el período, la escala o una matrícula con informes.
+- Cada lectura queda registrada en la auditoría.
 
 ## Plan de adaptación de Infantil (0-3)
 

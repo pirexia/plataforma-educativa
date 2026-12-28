@@ -772,3 +772,24 @@ test('REQ-AUTH-002/003: un vínculo pendiente de otra persona en el mismo navega
         expect(UserIdentity::query()->count())->toBe(0);
     });
 });
+
+// Issue #141: en desarrollo la SPA y la API no comparten origen (ADR-030).
+test('REQ-AUTH-002: con AUTH_SPA_DEV_PORT el callback redirige a la SPA del mismo host; fuera de local/testing sigue relativo (#141)', function (): void {
+    [$tenant] = provisionActiveUser('goog-141');
+    $callback = fn () => test()->get(coreApiUrl($tenant->slug, '/auth/oauth/google/callback?code=x&state=y'));
+    $path = '/entrar/google?resultado=estado_no_valido';
+    $host = parse_url(coreApiUrl($tenant->slug, '/'), PHP_URL_HOST);
+
+    expect($callback()->headers->get('Location'))->toEndWith($path)->not->toContain(':5173');
+
+    config(['auth-local.spa_dev_port' => 5173]);
+    expect($callback()->headers->get('Location'))->toBe("http://{$host}:5173{$path}");
+
+    app()->detectEnvironment(fn () => 'production');
+
+    try {
+        expect($callback()->headers->get('Location'))->not->toContain(':5173');
+    } finally {
+        app()->detectEnvironment(fn () => 'testing');
+    }
+});

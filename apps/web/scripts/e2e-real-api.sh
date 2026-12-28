@@ -175,7 +175,7 @@ suite() {
   return 0
 }
 
-suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-locale-real.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts e2e/core-shell-transversal-real.spec.ts e2e/z-core-fixes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-37|CA-E2ECI-38|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42|CA-UI-014|CA-AUTH-063|CA-E2ECI-62" --workers=1 "$@"
+suite core - e2e/core-roles.spec.ts e2e/core-lists-real.spec.ts e2e/core-public-locale-real.spec.ts e2e/curso-academic-years.spec.ts e2e/core-scroll-real.spec.ts e2e/core-auth-real.spec.ts e2e/core-staff-async-real.spec.ts e2e/core-staff-writes-real.spec.ts e2e/core-shell-transversal-real.spec.ts e2e/z-core-fixes-real.spec.ts -g "CA-PERM-133|CA-CURSO-086|RNF-MANT-007|CA-E2ECI-32|CA-E2ECI-33|CA-E2ECI-34|CA-E2ECI-35|CA-E2ECI-36|CA-E2ECI-63|CA-E2ECI-37|CA-E2ECI-38|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42|CA-UI-014|CA-AUTH-063|CA-E2ECI-62" --workers=1 "$@"
 # CA-E2ECI-62 (z-core-fixes-real, #927): filtro de auditoría por módulo (#490), descarga solo por https (#619), 401 de carga (#334) y 429 de
 # exportaciones (#296) y `/mfa-exemptions` (#117). Corre el último (nombre): agota límites por hora del administrador. Un acceso.
 # REQ-CORE/REQ-CURSO (E2E-CI-d5 tramo 2), CA-E2ECI-42 (core-lists-real): listados de usuarios y de cursos con estado en la URL; crea tres

@@ -166,6 +166,10 @@ return [
     | claro.
     |
     */
+    // Issue #141: puerto de la SPA cuando no comparte origen con la API (desarrollo, ADR-030). Vacío = 302 relativo.
+    // Solo se atiende en `local`/`testing` (SpaRedirect).
+    'spa_dev_port' => ((int) env('AUTH_SPA_DEV_PORT', 0)) ?: null,
+
     'oauth' => [
         'driver' => env('AUTH_OAUTH_DRIVER', 'none'),
         'google_client_id' => env('AUTH_GOOGLE_CLIENT_ID'),

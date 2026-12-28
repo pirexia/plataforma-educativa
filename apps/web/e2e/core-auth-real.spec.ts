@@ -28,6 +28,9 @@ import { watchPage } from './fixtures/pageWatch'
  * - `CA-E2ECI-35` (A-02..A-04, `OPEN-E2ECI-16` = A, tramo 3): el correo del *mailer* `log` (`fixtures/mailLog.ts`) da el enlace de
  *   invitación (`/activar/{token}`), de recuperación (`/recuperar` → `/restablecer/{token}`) y de desbloqueo (`/desbloquear/{token}`);
  *   cada flujo, con un usuario propio y desechable, se completa por pantalla y la persona inicia sesión.
+ * - `CA-E2ECI-63` (`REQ-AUTH-002`, #141): acceso con Google contra el proveedor simulado de desarrollo; el `302` del callback
+ *   vuelve al origen de la SPA (`e2e-real-ci.md §9.8`).
+ *
  * - `CA-E2ECI-36` (A-13, `OPEN-E2ECI-18` = A, tramo 3): Google y SSO institucional no son viables en E2E real (informe en
  *   `docs/proceso/e2e-real-ci.md §9.8`); `/administracion/sso` se cubre solo en listado y validación del formulario.
  *
@@ -409,7 +412,34 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
     }
   }
 
-  test('CA-E2ECI-36: /administracion/sso en listado y validación del formulario (Google y SSO institucional no son viables en E2E real)', async ({
+  // Con la SPA (:5173) y la API (:8000) en orígenes distintos, como en desarrollo (ADR-030), el 302 del callback tiene que
+  // volver a la SPA (#141). Proveedor simulado de `operacion.md §E.10` (`AUTH_OAUTH_DRIVER=fake`, compose.yaml).
+  test('CA-E2ECI-63 (REQ-AUTH-002): acceso con Google (proveedor simulado): cancelado y correcto vuelven a la SPA', async ({
+    page,
+  }) => {
+    const spaOrigin = new URL(BASE_URL).origin
+
+    async function startGoogle(): Promise<void> {
+      await page.goto('/entrar')
+      await page.getByRole('button', { name: 'Google', exact: true }).click()
+      await expect(page.getByRole('heading', { name: 'Proveedor de identidad simulado' })).toBeVisible()
+    }
+
+    await startGoogle()
+    await page.getByRole('button', { name: /^Cancelar/ }).click()
+    await expect(page).toHaveURL(`${spaOrigin}/entrar/google?resultado=cancelado`)
+    await expect(page.getByText('Has cancelado el inicio de sesión con Google.')).toBeVisible()
+
+    // Fusión por correo verificado (RN-AUTH-87) con la cuenta del administrador del centro: sesión creada y en la SPA.
+    await startGoogle()
+    await page.getByLabel('email', { exact: true }).fill(ADMIN_EMAIL)
+    await page.getByRole('button', { name: 'Continuar' }).click()
+    await expect(page).toHaveURL(`${spaOrigin}/`)
+    const me = await page.request.get(`${API_URL}/me`, { headers: { Accept: 'application/json' } })
+    expect(me.status()).toBe(200)
+  })
+
+  test('CA-E2ECI-36: /administracion/sso en listado y validación del formulario (Google real y SSO institucional no son viables en E2E real)', async ({
     page,
   }) => {
     test.setTimeout(120_000)

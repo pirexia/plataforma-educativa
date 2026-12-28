@@ -13,6 +13,7 @@
 | `text.detail_max` | 500 caracteres | `detail` de una anotación | [DERIVADA] |
 | `text.day_notes_max`, `text.evolution_max`, `text.notes_max` | 2.000 | Observaciones del día, evolución de adaptación, notas | [DERIVADA] |
 | `text.observation_max`, `text.global_comment_max` | 4.000 | Observación por área y comentario global del informe | [DERIVADA] |
+| `text.return_reason_max` | 1.000 | Motivo de devolución de un informe (`funcional.md §13.4.2`, punto 12) | [DERIVADA] |
 | `text.justification_max` | 1.000 | Justificación y anulación de excepciones de ratio | [DERIVADA] |
 | `adaptation.max_days` | 60 | Días por plan de adaptación (`funcional.md §13.5.2`, punto 2) | [DERIVADA] |
 | `bulk.max_entries` | 10 | Anotaciones por registro masivo (`api.md §2`) | [DERIVADA] |
@@ -66,6 +67,8 @@ La lanza el servicio `scheduler` (#453; en un servidor, tras arrancar `scheduler
 El parte diario (`1.18-b`) no añade tareas ni trabajos en cola. Su bloque de demostración (`agenda_infantil`, `REQ-SEED`) solo existe fuera de `production`.
 
 El plan de adaptación (`1.18-d`) tampoco añade tareas ni trabajos en cola. Su bloque de demostración (`adaptacion_infantil`, `REQ-SEED`) solo existe fuera de `production`.
+
+El informe de desarrollo (`1.18-c`) tampoco añade tareas ni trabajos en cola. Su bloque de demostración (`informes_infantil`, `REQ-SEED`) solo existe fuera de `production`.
 
 Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de parte o informe) esperan a `1.18-j` y al motor de `ADR-079`.
 

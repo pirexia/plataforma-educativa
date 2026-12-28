@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Http\Controllers;
 
 use App\Modules\Auth\Application\GoogleOAuthCallbackService;
+use App\Modules\Auth\Http\SpaRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -17,11 +18,11 @@ use Illuminate\Support\Facades\Cookie;
  * primer nivel que llega desde un tercero, y su defensa es el `state`
  * (`RN-AUTH-91`), no un token.
  *
- * Las URL de destino son **relativas**: `redirect()->to()` las resuelve
- * contra el host de la petición en curso, que `ResolveTenant` ya validó
- * como el del tenant (`{slug}.{base}`) — no hace falta reconstruir el
- * dominio a mano aquí como sí exige `RN-AUTH-92` para la `redirect_uri`
- * que se le manda a Google.
+ * Las URL de destino son **relativas**: se resuelven contra el host de la
+ * petición en curso, que `ResolveTenant` ya validó como el del tenant
+ * (`{slug}.{base}`) — no hace falta reconstruir el dominio a mano aquí como sí
+ * exige `RN-AUTH-92` para la `redirect_uri` que se le manda a Google. Única
+ * excepción, de desarrollo: ver `SpaRedirect` (#141).
  */
 class OAuthCallbackController extends Controller
 {
@@ -51,10 +52,10 @@ class OAuthCallbackController extends Controller
         }
 
         if ($result->outcome === null) {
-            return redirect()->to(self::SUCCESS_PATH);
+            return SpaRedirect::to($request, self::SUCCESS_PATH);
         }
 
-        return redirect()->to(self::RESULT_SCREEN_PATH.'?resultado='.$result->outcome->value);
+        return SpaRedirect::to($request, self::RESULT_SCREEN_PATH.'?resultado='.$result->outcome->value);
     }
 
     private function queueDeviceCookie(string $rawValue): void

@@ -14,6 +14,8 @@ use App\Modules\Inf\Http\Controllers\InfantAdaptationPlansController;
 use App\Modules\Inf\Http\Controllers\InfantCycleAuthorizationsController;
 use App\Modules\Inf\Http\Controllers\InfantCycleLevelsController;
 use App\Modules\Inf\Http\Controllers\InfantDailyLogsController;
+use App\Modules\Inf\Http\Controllers\InfantDevelopmentIndicatorsController;
+use App\Modules\Inf\Http\Controllers\InfantDevelopmentReportsController;
 use App\Modules\Inf\Http\Controllers\InfantGroupsController;
 use App\Modules\Inf\Http\Controllers\InfantRatioExceptionsController;
 use App\Modules\Inf\Http\Controllers\InfantRatioRecordsController;
@@ -69,6 +71,22 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::post('/infant-daily-log-entries', [InfantDailyLogsController::class, 'storeEntry'])->middleware('permission:agenda_infantil.crear')->name('inf.daily-log-entries.store');
     Route::patch('/infant-daily-log-entries/{publicId}', [InfantDailyLogsController::class, 'updateEntry'])->middleware('permission:agenda_infantil.actualizar')->name('inf.daily-log-entries.update');
     Route::delete('/infant-daily-log-entries/{publicId}', [InfantDailyLogsController::class, 'destroyEntry'])->middleware('permission:agenda_infantil.actualizar')->name('inf.daily-log-entries.destroy');
+
+    // REQ-INF/api.md §3 (1.18-c): indicadores e informes de desarrollo; el listado y el detalle los lee también la familia.
+    Route::get('/infant-development-indicators', [InfantDevelopmentIndicatorsController::class, 'index'])->middleware('permission:informe_desarrollo.leer')->name('inf.development-indicators.index');
+    Route::post('/infant-development-indicators', [InfantDevelopmentIndicatorsController::class, 'store'])->middleware('permission:informe_desarrollo.actualizar')->name('inf.development-indicators.store');
+    Route::patch('/infant-development-indicators/{publicId}', [InfantDevelopmentIndicatorsController::class, 'update'])->middleware('permission:informe_desarrollo.actualizar')->name('inf.development-indicators.update');
+    Route::delete('/infant-development-indicators/{publicId}', [InfantDevelopmentIndicatorsController::class, 'destroy'])->middleware('permission:informe_desarrollo.eliminar')->name('inf.development-indicators.destroy');
+    Route::get('/infant-development-reports', [InfantDevelopmentReportsController::class, 'index'])->middleware('permission:informe_desarrollo.leer')->name('inf.development-reports.index');
+    Route::post('/infant-development-reports', [InfantDevelopmentReportsController::class, 'store'])->middleware('permission:informe_desarrollo.crear')->name('inf.development-reports.store');
+    Route::get('/infant-development-reports/{publicId}', [InfantDevelopmentReportsController::class, 'show'])->middleware('permission:informe_desarrollo.leer')->name('inf.development-reports.show');
+    Route::patch('/infant-development-reports/{publicId}', [InfantDevelopmentReportsController::class, 'update'])->middleware('permission:informe_desarrollo.actualizar')->name('inf.development-reports.update');
+    Route::delete('/infant-development-reports/{publicId}', [InfantDevelopmentReportsController::class, 'destroy'])->middleware('permission:informe_desarrollo.eliminar')->name('inf.development-reports.destroy');
+    Route::post('/infant-development-reports/{publicId}/submission', [InfantDevelopmentReportsController::class, 'submit'])->middleware('permission:informe_desarrollo.actualizar')->name('inf.development-reports.submit');
+    Route::post('/infant-development-reports/{publicId}/validation', [InfantDevelopmentReportsController::class, 'validation'])->middleware('permission:informe_desarrollo.aprobar')->name('inf.development-reports.validate');
+    Route::post('/infant-development-reports/{publicId}/return', [InfantDevelopmentReportsController::class, 'giveBack'])->middleware('permission:informe_desarrollo.aprobar')->name('inf.development-reports.return');
+    Route::post('/infant-development-reports/{publicId}/publication', [InfantDevelopmentReportsController::class, 'publish'])->middleware('permission:informe_desarrollo.publicar')->name('inf.development-reports.publish');
+    Route::post('/infant-development-reports/{publicId}/rectification', [InfantDevelopmentReportsController::class, 'rectify'])->middleware('permission:informe_desarrollo.crear')->name('inf.development-reports.rectify');
 
     // REQ-INF/api.md §4 (1.18-d): plan de adaptación; el listado y el detalle los lee también la familia.
     Route::get('/infant-adaptation-plans', [InfantAdaptationPlansController::class, 'index'])->middleware('permission:adaptacion_infantil.leer')->name('inf.adaptation-plans.index');

@@ -2,6 +2,8 @@
 
 > Estructura académica (`REQ-ACAD-001`, pasos `1.11-b`, `1.11d-a` y `1.11d-b`), alumnado y matrículas (`REQ-ALUM`, paso `1.15-d`) y familias, consentimientos de imagen y condiciones de uso (`REQ-FAM-UNIT`, paso `1.14-d`). El resto de funciones de este perfil se documentan con cada módulo.
 
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+
 ## Estructura académica del centro
 
 **Qué ves.** En **Estructura académica** (`/academico/estructura`, en el menú lateral) consultas cómo se organiza el centro en cada curso académico: **etapas**, **cursos de etapa**, **grupos**, **subgrupos** y **asignaturas**, y qué asignaturas cursa cada grupo. Por defecto, la Secretaría tiene el permiso de leer la estructura: la necesita para ver los grupos con los que trabaja la matrícula y los traslados. Es solo consulta: ver la estructura no es ver alumnado; los datos de alumnos tendrán su propio permiso y pantallas.

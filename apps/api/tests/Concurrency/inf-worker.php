@@ -17,6 +17,10 @@
  *   plan <enrollmentPublicId> <date>
  *   plan-evolution <dayPublicId>
  *   plan-days <planPublicId> <date>
+ *   report <enrollmentPublicId> <periodPublicId>
+ *   submit-report <reportPublicId>
+ *   publish-report <reportPublicId>
+ *   indicator-text <indicatorPublicId>
  */
 
 use App\Models\User;
@@ -24,6 +28,8 @@ use App\Modules\Acad\Application\EducationLevelService;
 use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Inf\Application\AdaptationPlanService;
 use App\Modules\Inf\Application\DailyLogService;
+use App\Modules\Inf\Application\DevelopmentIndicatorService;
+use App\Modules\Inf\Application\DevelopmentReportService;
 use App\Modules\Inf\Application\InfantCycleLevelService;
 use App\Modules\Inf\Application\InfantRatioExceptionService;
 use App\Support\Api\ApiException;
@@ -87,6 +93,10 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
                 $actor,
                 app(PermissionResolver::class)->decide($actor, 'adaptacion_infantil.actualizar'),
             ),
+            'report' => app(DevelopmentReportService::class)->create(['enrollment' => $args[0], 'kind' => 'periodo', 'period' => $args[1]], $actor, app(PermissionResolver::class)->decide($actor, 'informe_desarrollo.crear')),
+            'submit-report' => app(DevelopmentReportService::class)->submit($args[0], $actor, app(PermissionResolver::class)->decide($actor, 'informe_desarrollo.actualizar')),
+            'publish-report' => app(DevelopmentReportService::class)->publish($args[0], $actor, app(PermissionResolver::class)->decide($actor, 'informe_desarrollo.publicar')),
+            'indicator-text' => app(DevelopmentIndicatorService::class)->update($args[0], ['text' => ['es-ES' => 'Texto ficticio nuevo']], $actor, app(PermissionResolver::class)->decide($actor, 'informe_desarrollo.actualizar')),
             'enroll' => app(EnrollmentService::class)->create($actor, ['student' => $args[0], 'academic_year' => $args[1], 'course' => $args[2], 'group' => $args[3], 'enrolled_on' => '2026-09-10']),
         };
 

@@ -69,5 +69,6 @@ return [
         'infant_ratio_exception' => 'Ausnahme vom Betreuungsschlüssel im Kleinkindbereich',
         'infant_daily_logs' => 'Tagesberichte der Krippe',
         'infant_adaptation_plans' => 'Eingewöhnungspläne der Krippe',
+        'infant_development_reports' => 'Entwicklungsberichte der Krippe',
     ],
 ];

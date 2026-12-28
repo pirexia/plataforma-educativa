@@ -448,7 +448,11 @@
         "infant_daily_log": "Tagesbericht der Krippe",
         "infant_daily_log_entry": "Eintrag im Tagesbericht der Krippe",
         "infant_adaptation_plan": "Eingewöhnungsplan der Krippe",
-        "infant_adaptation_plan_day": "Tag des Eingewöhnungsplans der Krippe"
+        "infant_adaptation_plan_day": "Tag des Eingewöhnungsplans der Krippe",
+        "infant_development_indicator": "Entwicklungsindikator der Krippe",
+        "infant_development_report": "Entwicklungsbericht der Krippe",
+        "infant_development_report_rating": "Bewertung im Entwicklungsbericht",
+        "infant_development_report_area_note": "Beobachtung im Entwicklungsbericht"
       },
       "module": {
         "core": "Schule und Benutzer",
