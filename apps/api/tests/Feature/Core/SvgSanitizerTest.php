@@ -52,3 +52,21 @@ test('RSEC-OWASP-012: un esquema javascript: partido con tabuladores o saltos se
 
     expect($clean)->not->toContain('href=');
 })->with(['java&#9;script:alert(1)', 'java&#10;script:alert(1)', 'java&#13;script:alert(1)']);
+
+test('RSEC-OWASP-012: un relleno que agota la expresión regular no abre la comprobación de codificación', function (): void {
+    $svg = '<?xml version="1.0"'.str_repeat(' ', 1_040_000).'encoding="UTF-7"?>'.SVG_BODY;
+
+    expect(fn () => (new SvgSanitizer)->sanitize($svg))->toThrow(ApiException::class);
+});
+
+test('RSEC-OWASP-012: javascript: por XLink con otro prefijo o por animación se elimina', function (string $inner): void {
+    $clean = (new SvgSanitizer)->sanitize(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xl=\"http://www.w3.org/1999/xlink\">{$inner}</svg>",
+    );
+
+    expect($clean)->not->toContain('javascript:');
+})->with([
+    'xl:href' => ['<a xl:href="javascript:alert(1)"><rect/></a>'],
+    'animate values' => ['<a><animate attributeName="href" values="#a;javascript:alert(1)"/><rect/></a>'],
+    'set to' => ['<a><set attributeName="href" to="javascript:alert(1)"/><rect/></a>'],
+]);

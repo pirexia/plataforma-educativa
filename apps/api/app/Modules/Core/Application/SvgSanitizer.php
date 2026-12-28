@@ -66,8 +66,12 @@ final class SvgSanitizer
             $this->fail();
         }
 
-        if (preg_match('/^\s*<\?xml\s[^>]*?encoding\s*=\s*["\']([^"\']*)["\']/', $text, $matches) === 1
-            && ! in_array(strtolower($matches[1]), ['utf-8', 'us-ascii', 'iso-8859-1', 'iso-8859-15', 'windows-1252'], true)) {
+        $found = preg_match('/^\s*<\?xml\s[^>]*?encoding\s*=\s*["\']([^"\']*)["\']/', $text, $matches);
+
+        // `false` es un fallo de PCRE (límite de retroceso con relleno de
+        // cientos de KB): se rechaza, nunca se deja pasar.
+        if ($found === false
+            || ($found === 1 && ! in_array(strtolower($matches[1]), ['utf-8', 'us-ascii', 'iso-8859-1', 'iso-8859-15', 'windows-1252'], true))) {
             $this->fail();
         }
 
@@ -151,18 +155,27 @@ final class SvgSanitizer
                 $name = strtolower($attribute->nodeName);
 
                 if (str_starts_with($name, 'on')) {
-                    $attributesToRemove[] = $attribute->nodeName;
+                    $attributesToRemove[] = $attribute;
 
                     continue;
                 }
 
-                if (in_array($name, self::URL_ATTRIBUTES, true) && $this->isExternalReference($attribute->nodeValue)) {
-                    $attributesToRemove[] = $attribute->nodeName;
+                // Por nombre local: XLink admite cualquier prefijo (`xl:href`).
+                $isUrl = in_array($name, self::URL_ATTRIBUTES, true) || strtolower((string) $attribute->localName) === 'href';
+
+                if ($isUrl && $this->isExternalReference($attribute->nodeValue)) {
+                    $attributesToRemove[] = $attribute;
+                }
+
+                // `<animate attributeName="href" values="javascript:…">` fija el enlace al animar.
+                if (in_array($name, ['values', 'from', 'to', 'by'], true)
+                    && str_contains(strtolower((string) preg_replace('/[\x00-\x20\x7F]+/', '', (string) $attribute->nodeValue)), 'javascript:')) {
+                    $attributesToRemove[] = $attribute;
                 }
             }
 
-            foreach ($attributesToRemove as $attributeName) {
-                $element->removeAttribute($attributeName);
+            foreach ($attributesToRemove as $attribute) {
+                $element->removeAttributeNode($attribute);
             }
         }
     }
