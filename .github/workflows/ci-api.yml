@@ -389,7 +389,7 @@ jobs:
   # PR y en push a develop (sin filtro `paths:`, decisión del usuario). No entra
   # en `composer test`. Garage no puede ser un `services:` porque necesita
   # garage.toml montado y el servicio arranca antes del checkout: se lanza con
-  # `docker run` y se inicializa con infra/garage/init.sh (CONTAINER_CLI=docker).
+  # `docker run` y se inicializa con infra/garage/init.sh (CONTAINER_RUNTIME=docker).
   # Los secretos se generan en este job, se enmascaran y mueren con el runner.
   storage-conformance:
     name: Conformidad del almacén (Garage)
@@ -489,7 +489,7 @@ jobs:
       - name: Arrancar e inicializar Garage
         working-directory: .
         env:
-          CONTAINER_CLI: docker
+          CONTAINER_RUNTIME: docker
         run: |
           docker run -d --name plataforma-garage \
             -e GARAGE_RPC_SECRET -e GARAGE_ADMIN_TOKEN \

@@ -13,7 +13,7 @@ import time
 import uuid
 import zlib
 
-RUNTIME = os.environ.get('CONTAINER_RUNTIME') or os.environ.get('CONTAINER_CLI') or 'podman'
+RUNTIME = os.environ.get('CONTAINER_RUNTIME') or 'podman'
 if RUNTIME not in ('podman', 'docker'):
     raise SystemExit(f'CONTAINER_RUNTIME no válido: {RUNTIME} (admitidos: podman, docker)')
 
