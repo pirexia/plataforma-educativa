@@ -560,7 +560,7 @@ Descarta un lote no ejecutado y borra su fichero fuente y su informe del bucket.
 | `occurred_at_from`, `occurred_at_to` | Rango sobre `occurred_at`, ISO 8601 con zona, ambos inclusivos; anterior a `1970-01-01` es `422` (#1029). Máximo configurable de ventana. Sufijo `_from`/`_to` de `ADR-038 §5.2` (issue [#266](https://github.com/pirexia/plataforma-educativa/issues/266)); los nombres anteriores `from`/`to` **ya no existen** y, por `ADR-038 §5.2`, se ignoran sin error |
 | `actor_id` | ULID de usuario |
 | `actor_type` | `user\|system\|console\|import\|platform\|anonymous` |
-| `event` | `created\|updated\|deleted\|restored\|read\|exported`, repetible |
+| `event` | `created\|updated\|deleted\|restored\|read\|exported\|login\|logout\|password_reset_requested` (`AuditCatalog::EVENTS`, `ADR-039`), repetible |
 | `auditable_type` | Alias del *morph map* (`user`, `person`, `role`, …), repetible |
 | `auditable_id` | `public_id` de la entidad, para el historial de un registro concreto |
 | `module` | Código de módulo; se resuelve a los alias que ese módulo declara |
@@ -863,6 +863,6 @@ Ninguno nuevo en la correspondencia de `funcional.md §12.6`. Los `409` de regla
 
 ### 14.7 Documentación desincronizada detectada
 
-`§8` (`GET /audit-logs`, parámetro `event`) enumera seis valores; el vocabulario vigente tiene nueve (`datos.md` Parte 0.9, `ADR-039`). No se corrige en esta sección (`funcional.md §14.16`, hallazgo 9).
+`§8` (`GET /audit-logs`, parámetro `event`) enumera seis valores; el vocabulario vigente tiene nueve (`datos.md` Parte 0.9, `ADR-039`). No se corrige en esta sección (`funcional.md §14.16`, hallazgo 9). **Corregido en `§8` el 2026-12-28** (#289).
 
 > Avisos (`REQ-CORE-007`, `1.19a-1`): especificados en `docs/modulos/REQ-COM/` (`api.md §1.1`, `datos.md §1.8`); su traslado aquí está pendiente (`OPEN-COM-01`).

@@ -12,6 +12,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final class PlainText implements ValidationRule
 {
+    /** `code` publicado antes del issue #60: se conserva porque cambiarlo es incompatible (`ADR-038 §6.3`). */
+    public const VALIDATION_CODE = 'core.validation.plain_text';
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (is_string($value) && ! StructureFields::isSafeText($value)) {

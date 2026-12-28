@@ -41,25 +41,25 @@ final class SvgSanitizer
 
     private function parse(string $raw): DOMDocument
     {
-        // Se retira el DOCTYPE antes de parsear: un SVG legítimo no lo
-        // necesita, y es el vector de entidades externas (XXE) más común.
-        // LIBXML_NONET evita además cualquier acceso de red durante el
-        // parseo, defensa en profundidad sobre lo anterior.
-        $withoutDoctype = preg_replace('/<!DOCTYPE[^>]*>/i', '', $raw);
-
-        if ($withoutDoctype === null) {
-            $this->fail();
-        }
-
         $previousSetting = libxml_use_internal_errors(true);
         $document = new DOMDocument;
-        $loaded = @$document->loadXML($withoutDoctype, LIBXML_NONET);
+        // Sin LIBXML_NOENT ni LIBXML_DTDLOAD no se expande ni se descarga
+        // nada; LIBXML_NONET veta además cualquier acceso de red.
+        $loaded = @$document->loadXML($raw, LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previousSetting);
 
         $root = $document->documentElement;
 
         if (! $loaded || $root === null || strtolower($root->localName ?? $root->nodeName) !== 'svg') {
+            $this->fail();
+        }
+
+        // Un DOCTYPE con subconjunto interno es donde se declaran entidades
+        // (XXE, «billion laughs»): se rechaza, no se intenta reparar (#54).
+        // El DOCTYPE simple que escriben algunos editores se acepta y no sale
+        // en la salida, que solo serializa el elemento raíz.
+        if ($document->doctype !== null && $document->doctype->internalSubset !== null) {
             $this->fail();
         }
 
