@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas), **`1.18-c`** y **`1.18-d`** implementadas (2026-12-28, API sin pantallas), **`1.18-e1a`** y **`1.18-e1b`** implementadas (2026-12-28, pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-37` y en `OPEN-INF-21`). **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **aprobada** (usuario, 2026-12-28). **Revisión de vigencia de `1.18-e1`** (2026-12-28): §13.6, **aprobada** (usuario, 2026-12-28)|
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas), **`1.18-c`** y **`1.18-d`** implementadas (2026-12-28, API sin pantallas), **`1.18-e1a`** y **`1.18-e1b`** implementadas (2026-12-28, pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-37` y en `OPEN-INF-21`). **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **aprobada** (usuario, 2026-12-28). **Revisión de vigencia de `1.18-e1`** (2026-12-28): §13.6, **aprobada** (usuario, 2026-12-28). **Revisión de vigencia de `1.18-e2`** (2026-12-28): §13.7 y §14.8, **PROPUESTA**, pendiente del usuario (`OPEN-INF-38`) |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -483,7 +483,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-082** *Dado* un informe, *cuando* el educador lo redacta y envía, dirección lo valida y publica, *entonces* la familia lo obtiene por la API real y antes no (E2E real, criterio 2 del documento).
 - **CA-INF-083** *Dado* un grupo lleno, *cuando* secretaría matricula desde la pantalla de `alum`, *entonces* ve el motivo traducido del rechazo por ratio (E2E real, criterio 1).
 - **CA-INF-084** Las pantallas cumplen WCAG 2.2 AA (foco, nombres accesibles de los botones de valor, contraste) y no disparan lecturas auditadas por montaje.
-- La revisión de vigencia de `-e1` (§13.6, aprobada) añade `CA-INF-135` a `-150`.
+- La revisión de vigencia de `-e1` (§13.6, aprobada) añade `CA-INF-135` a `-150`; la de `-e2` (§13.7, **propuesta**), `CA-INF-151` a `-167`.
 
 Criterios 3 (PDF en alemán) y 4 (bloqueo de foto sin consentimiento) del documento: pertenecen a `1.18-g` y `1.18-f`; **no** se dan por cubiertos en estas entregas.
 
@@ -933,6 +933,84 @@ Fuera de este E2E, en Vitest: el agotamiento del cupo, los reintentos y los cuat
 
 Estimación sin medir. Si un tramo no cabe, se para y se dice; el E2E no se aplaza.
 
+### 13.7 Revisión de vigencia de `1.18-e2` (2026-12-28)
+
+> **PROPUESTA** (2026-12-28, pendiente del usuario). No cambia el alcance ni ninguna `OPEN-INF` decidida; abre una pregunta, `OPEN-INF-38` (§14.8), que se aplica aquí con la opción A. Donde difiere de §10 o de su fila de §13, prevalece esta sección al aprobarse. Aprobarla incluye **partir la entrega** en `1.18-e2a` y `1.18-e2b` (§13.7.5). **Clasificación del paso: crítico**, en las dos (pantallas que leen y escriben datos personales de menores; con la opción A, además, cambia un *endpoint* que los lee). Contraste por lectura del código, sin ejecutar nada.
+
+#### 13.7.1 Precondiciones
+
+| Precondición | Estado |
+|--------------|--------|
+| API de indicadores e informes (`1.18-c`) | **Existe** y cubre todo el flujo, incluida la exclusión de quien haya escrito contenido (§13.4.2, punto 14, confirmada). Faltan dos datos que la pantalla no puede deducir: `OPEN-INF-38` |
+| Módulo web `inf`, elección de grupo, avisos, acciones y confirmación al salir (`1.18-e1`) | **Existen**; se reutilizan |
+| Escala del ciclo | **Existe** en `/infantil/ciclo`. Sin ella no se crea ningún informe: se muestra el `422` del servidor |
+| Campo por idiomas (`TranslatableField`), períodos y matrículas | **Existen**. Ni dependencia ni componente base nuevos |
+| Rejilla de `RN-CORE-53` | **No hace falta otra**: se redacta el informe de un alumno, con listas de opciones, no una tabla de alumnos por indicadores |
+| E2E de navegador | **Existe** la invocación `inf-browser`, ya en el CI. Solo se añaden ficheros y se sube su recuento |
+| Tablas y permisos | **Sin cambios** |
+
+#### 13.7.2 Correcciones de detalle (todas [DERIVADA])
+
+1. **Menú.** Dos entradas que nombran «Infantil 0-3»: informes en `inicio` e indicadores en `administracion`. La bandeja no es otra entrada: está en la pantalla de informes.
+2. **Familias.** Como en `-e1`, `tutor_legal` verá la entrada de informes y, dentro, solo el aviso, sin peticiones, hasta `1.22`. Para no enseñarle también los indicadores, esa ruta pide `informe_desarrollo.actualizar` y no `.leer` (cambia §10). Quien solo tenga lectura ve los indicadores dentro de cada informe.
+3. **Quién mantiene indicadores.** `GET /me` no dice el ámbito, así que el docente y dirección parecen iguales. La API sí los distingue: con `all_locales=true` solo da el texto en todos los idiomas a quien puede editar. Esa forma decide si hay acciones; con la lista vacía, decide tener `informe_desarrollo.eliminar`, que solo existe con ámbito `todos`. **Límite conocido**: un rol propio con `actualizar` a `todos` y sin `eliminar` no puede crear el primero desde la pantalla.
+4. **Indicadores.** Listas por tramo y área; alta, texto por idioma, posición (un número, sin arrastrar) y baja. Un indicador en uso muestra el `409`. No son datos personales: se cargan al entrar.
+5. **Lista de informes.** Filtros de grupo, estado y período y opción de incluir los sustituidos; nada se pide hasta pulsar «Consultar». El período se ofrece al elegir grupo, con los de su etapa, si se pueden leer la estructura y los períodos.
+6. **Bandeja.** Dos botones en la misma pantalla: «Por validar» (con `.aprobar`) y «Por publicar» (con `.publicar`), sobre todos los grupos. Sin contador en el menú ni en el panel: sería una lectura auditada que nadie ha pedido. Sale por orden de nombre: la API no da la fecha de envío en la lista.
+7. **Alta.** Grupo, alumno, clase y período. Se ofrecen también las matrículas de baja, que la API admite. «Final de ciclo» se ofrece en cualquier tramo, porque el servidor no lo restringe. Requiere `matricula.leer`. Dirección no tiene `.crear`: ni crea ni rectifica.
+8. **Redacción.** Un bloque por área con sus indicadores, cada uno con los valores de la escala como botones y «Sin valorar», y su observación; al final, el comentario global. Se guarda con un botón, sin autoguardado: cada guardado deja fila `read` y gasta cupo. Solo viaja lo que ha cambiado, para no pisar lo que otra persona haya escrito en otro campo. **Límite conocido**: si dos personas cambian el mismo, gana la última.
+9. **Enviar** exige guardar antes. Pide confirmación y dice cuántos indicadores quedan sin valorar, sin impedirlo: solo son obligatorias las tres observaciones, y eso lo decide el servidor. Después solo se ven los indicadores valorados.
+10. **Quien corrige no valida.** Dirección puede escribir en un borrador, y con un solo cambio pierde la posibilidad de validarlo, también tras una devolución. Quien tenga `.aprobar` ve el borrador en lectura, con un botón para editarlo que lo advierte; también se le advierte al enviarlo. Si ya está excluido, en lugar de «Validar» ve el motivo. El texto del `403` dice hoy «redactado o enviado»: se corrige a «redactado, enviado o editado», en los cuatro idiomas.
+11. **Validar, devolver y publicar.** Devolver pide motivo, desde pendiente o validado; el docente lo ve al abrir el borrador. Publicar pide confirmación y dice que la familia lo verá y que ya no se podrá editar ni borrar. Tras cada acción se pinta la respuesta, sin otra lectura.
+12. **Versiones y rectificación.** Lista de versiones con su estado; abrir una es una consulta más. Rectificar solo se ofrece en el publicado vigente sin otra versión por encima. Tras crear o rectificar se abre el informe nuevo con la respuesta recibida, que no se guarda en la dirección ni en el historial del navegador. Un `sustituido` lo dice y enlaza a la versión vigente.
+13. **Eliminar**: solo un borrador y con su permiso; avisa de que se pierde lo escrito.
+14. **Advertencias.** Observaciones y comentario llevan la de `RN-INF-23`; el motivo de devolución, la de la justificación de excepciones (sin nombres ni datos de salud). Son textos ya existentes.
+15. **Lo demás, como en `-e1`** (§13.6.2, puntos 3, 4 y 12): elección de grupo y texto del `404`, lecturas solo por acción, `429` con su espera, ningún dato de personas en la dirección, el título ni el almacenamiento, curso cerrado en lectura y confirmación al salir con cambios. Los estados se distinguen por texto e icono, no solo por color.
+16. **Fuera.** PDF y firma (`-g`), avisos (`-j`), familia (`1.22`), y validar o publicar varios informes a la vez, que la API no ofrece y ningún requisito pide.
+
+#### 13.7.3 Criterios añadidos (Vitest, salvo `-156`)
+
+- **CA-INF-151** *Dada* la lista, la bandeja o un informe, *cuando* se monta, se cambia un filtro o se recupera el foco, *entonces* no hay petición auditada; tras una acción sobre el informe, ninguna relectura.
+- **CA-INF-152** *Dado* un borrador, *cuando* se guarda, *entonces* solo viaja lo cambiado, y quitar una valoración u observación la envía vacía; con un `409`, `422` o `429` se ve el motivo y no se pierde lo escrito.
+- **CA-INF-153** *Dado* cada estado, permiso ausente o curso cerrado, *entonces* solo aparecen las acciones que admite; con cambios sin guardar no se puede enviar; sin forma de elegir grupo, solo el aviso y ninguna petición.
+- **CA-INF-154** *Dada* una persona con `.aprobar`, *cuando* va a editar o enviar un borrador, *entonces* se le avisa antes de que no podrá validarlo; si cancela, no se envía nada.
+- **CA-INF-155** *Dado* un cambio de informe o de filtro, *entonces* no queda en pantalla nada del anterior, aunque su respuesta llegue tarde.
+- **CA-INF-156** (Pest; `OPEN-INF-38` = A, `-e2b`) *Dado* un informe devuelto, *entonces* la lista del personal lo marca hasta que se vuelve a enviar. *Dado* quien lo redactó, envió o editó, *entonces* el detalle le dice que no puede validarlo, y a otra persona, que sí; sin decir quién lo editó. La familia no recibe ninguno de los dos datos.
+
+#### 13.7.4 E2E real de `-e2` (Playwright)
+
+Dos ficheros nuevos, `inf-report-writing-screens-real.spec.ts` (`-e2a`) e `inf-report-review-screens-real.spec.ts` (`-e2b`), en la invocación `inf-browser`, que pasa de 11 a 16 y a 22; `inf-http` y `demo-http` no cambian. Cada test usa su propio grupo, alumno, escala e indicadores (los indicadores son de todo el curso y el tramo: se busca el propio). Cada fichero añade sus inicios de sesión a la misma invocación: el tramo comprueba que no se alcanza el límite de accesos.
+
+| CA | *Dado / cuando / entonces* | Sabotaje que debe hacerlo fallar |
+|----|----------------------------|----------------------------------|
+| **CA-INF-157** (`-e2a`) | *Dada* dirección, *cuando* crea un indicador, corrige su texto y su posición y borra otro, *entonces* la API lo refleja; borrar uno valorado muestra el motivo; el docente ve la lista sin acciones | No enviar la posición; y, aparte, mostrar las acciones solo por el permiso |
+| **CA-INF-158** (`CA-INF-043`, `-e2a`) | *Dado* un alumno, *cuando* el docente crea su informe, valora, escribe dos observaciones, guarda y envía, *entonces* ve qué falta; con la tercera, queda pendiente de validación y la API coincide | No enviar las observaciones al guardar |
+| **CA-INF-159** (`CA-INF-151`, `-e2a`) | *Dado* un docente que abre la lista y un informe por su dirección, *entonces* no sale ninguna lectura auditada hasta pulsar el botón | Pedir la lista al montar |
+| **CA-INF-160** (`INV-002`, `-e2a`) | *Dado* el docente de otro grupo, *entonces* ve el texto del `404` y ningún nombre de alumno; *dada* la familia, solo el aviso, ninguna petición a `inf` y ninguna entrada de indicadores | Conservar los datos anteriores tras el `404`; y, aparte, quitar el aviso |
+| **CA-INF-161** (`CA-INF-084`, `-e2a`) | *Dados* indicadores, lista y borrador, *entonces* axe no da infracciones A/AA, se valora y se guarda solo con teclado, el foco vuelve al cerrar un diálogo, los botones de valor miden al menos 44 px con puntero grueso y a 320 px no hay desplazamiento horizontal | Quitar el nombre del indicador de su grupo de opciones; aparte, botones de 32 px; aparte, ancho fijo de 400 px |
+| **CA-INF-162** (`CA-INF-082`, `-e2b`) | *Dado* un informe que el docente redacta y envía, *cuando* dirección lo abre desde «Por validar», lo valida y lo publica desde «Por publicar», *entonces* la familia lo obtiene por la API, y antes de publicarlo recibe `404` y total 0 | Que el botón de publicar no llame a la API |
+| **CA-INF-163** (`CA-INF-044`, `CA-INF-156`, `-e2b`) | *Dado* un informe pendiente y otro validado, *cuando* dirección los devuelve con motivo, *entonces* el docente los distingue en la lista, lee el motivo y puede volver a enviarlos | No pintar la marca de devuelto; y, aparte, no ofrecer la devolución de un validado |
+| **CA-INF-164** (`RN-INF-47`, `CA-INF-154`, `-e2b`) | *Dada* dirección que acepta el aviso y corrige un borrador, *cuando* el docente lo envía, *entonces* ella ve por qué no puede validarlo y el administrador sí lo valida | Quitar el aviso; y, aparte, no mirar la exclusión |
+| **CA-INF-165** (`CA-INF-049`, `-050`, `-e2b`) | *Dado* un informe publicado, *entonces* no hay forma de editarlo; *cuando* el docente lo rectifica y se publica la versión 2, *entonces* la 1 figura como sustituida y enlaza a la 2 | Seguir mostrando la versión 1 tras rectificar |
+| **CA-INF-166** (`CA-INF-153`, `-e2b`) | *Dado* el docente, *entonces* no ve validar, devolver, publicar ni eliminar; *dada* dirección, no ve crear ni rectificar, y elimina un borrador pero no otro estado | Mostrar publicar sin mirar el permiso |
+| **CA-INF-167** (`CA-INF-084`, `-e2b`) | *Dados* la bandeja, un informe pendiente, el diálogo de devolución y las versiones, *entonces* axe no da infracciones, se devuelve solo con teclado y a 320 px no hay desplazamiento horizontal | Quitar la etiqueta del motivo; y, aparte, ancho fijo de 400 px |
+
+Fuera de este E2E, en Vitest: el agotamiento del cupo, las respuestas tardías y los cuatro idiomas (`CA-INF-075`).
+
+#### 13.7.5 Reparto de tramos (sustituye a su fila de §13)
+
+**No cabe en tres tramos**: son tres pantallas, un flujo de cinco estados y once E2E de navegador con sus sabotajes; `-e1b`, con siete, ya ocupó tres. Se parte por quién trabaja, sin cambiar el alcance; `-e2b` va tras `-e2a`. Entre las dos, el docente ya envía informes, pero dirección solo puede validarlos por la API: `1.18` no se cierra hasta `-e2b`.
+
+| Entrega y tramo | Contenido |
+|-----------------|-----------|
+| `-e2a` · 1 | Cliente de la API, dos entradas de menú, indicadores, lista con filtros y alta |
+| `-e2a` · 2 | Informe: lectura, redacción, guardado, aviso a quien aprueba, envío y eliminación; `CA-INF-151` a `-155` en lo que toca |
+| `-e2a` · 3 | E2E `CA-INF-157` a `-161` con sus sabotajes; manual del docente y de dirección (indicadores) |
+| `-e2b` · 1 | Los dos datos de la API con OpenAPI y `CA-INF-156` (`OPEN-INF-38` = A) y el texto del `403`; bandeja, validar, devolver, publicar, rectificar y versiones, con el resto de `CA-INF-151` a `-155` |
+| `-e2b` · 2 | E2E `CA-INF-162` a `-167` con sus sabotajes; manual de dirección y del docente |
+
+Estimación sin medir. Si un tramo no cabe, se para y se dice; el E2E no se aplaza. Con `OPEN-INF-38` = B, `-e2b` no toca la API, desaparece `CA-INF-156`, y `CA-INF-163` y `-164` comprueban el motivo al abrir el borrador y el `403` al pulsar «Validar».
+
 ---
 
 ## 14. Preguntas abiertas
@@ -1014,6 +1092,12 @@ Aprobar §13.4 decide además `OPEN-INF-21` (§14.3) con la opción A: quien red
 | ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
 |----|----------|----------|-------------------------|---------|--------|
 | `OPEN-INF-37` | Si dirección ya ha validado un informe y, antes de publicarlo, alguien ve un error, ¿se puede devolver al educador para corregirlo? La regla aprobada (`RN-INF-45`) solo permite devolverlo **antes** de validar | **A (Recomendada)**: sí. Quien puede validar puede también devolver un informe validado, con motivo; vuelve a borrador y repite la validación. B: no, se queda la regla actual | Con A se corrige sin que la familia vea el error; añade un paso a `RN-INF-45` y no toca las tablas. Con B, un informe validado no se puede editar, devolver ni borrar: la única salida es publicarlo con el error y rectificarlo después, y la versión errónea queda guardada para siempre | `-c`, tramo 3 | **Decidida: A** (usuario, 2026-12-28) |
+
+### 14.8 Abierta por la revisión de vigencia de `1.18-e2` (2026-12-28)
+
+| ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
+|----|----------|----------|-------------------------|---------|--------|
+| `OPEN-INF-38` | Hay dos cosas que las pantallas no pueden saber hoy: en la lista, qué borradores son informes **devueltos** por dirección; y, en un informe, si quien lo mira **ya no puede validarlo** por haberlo redactado, enviado o editado. ¿Se añaden esos dos datos a la API? | **A (Recomendada)**: sí, dos datos de solo lectura y solo para el personal. B: no; las pantallas se hacen con lo que hay | Con A, el docente ve en la lista qué tiene que corregir y dirección ve de antemano por qué no puede validar. Es un cambio pequeño, sin tablas ni permisos nuevos, dentro de `-e2b`. Con B no se toca la API, pero un informe devuelto parece un borrador cualquiera: el docente solo se entera si lo abre o se lo dicen, porque los avisos no llegan hasta `1.18-j`; y dirección descubre que no puede validar al pulsar el botón | `-e2b`, tramo 1 (`-e2a` no depende) | Usuario · **ABIERTA** |
 
 ---
 
