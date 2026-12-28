@@ -560,7 +560,7 @@ paths:
       operationId: publishGroupEvaluation
       summary: Publica la evaluación de un grupo
       description: >
-        Permiso `evaluacion.publicar` (`todos`). Publicar una ya publicada es `200` sin escribir. `409 calif.conflict.not_closed`, curso cerrado. RN-CALIF-24.
+        Permiso `evaluacion.publicar` (`todos`). Publicar una ya publicada es `200` sin escribir. `409 calif.conflict.not_closed`, `409 calif.conflict.report_cards_not_validated` (`params.count`: boletines vigentes que exigen validación y no la tienen) o curso cerrado. Sin boletines emitidos se publica. RN-CALIF-24, RN-CALIF-59.
       tags: ['Calif / Evaluación']
       security: [{ SessionCookie: [] }]
       parameters:
@@ -582,7 +582,7 @@ paths:
       operationId: publishEvaluationPeriod
       summary: Publica en bloque las evaluaciones cerradas de un período
       description: >
-        Permiso `evaluacion.publicar` (`todos`). Publica las cerradas sin publicar; las abiertas solo se cuentan. `409` curso cerrado. RN-CALIF-24.
+        Permiso `evaluacion.publicar` (`todos`). Publica las cerradas sin publicar; las abiertas solo se cuentan, y también las que tienen boletines vigentes sin validar (`not_validated`). `409` curso cerrado. RN-CALIF-24, RN-CALIF-59.
       tags: ['Calif / Evaluación']
       security: [{ SessionCookie: [] }]
       parameters:

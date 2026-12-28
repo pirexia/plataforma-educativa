@@ -15,6 +15,7 @@ return [
     ],
     'conflict' => [
         'report_card_not_validatable' => 'The report card cannot be validated.',
+        'report_cards_not_validated' => 'Report cards still to be validated before publishing: :count.',
         'reauthentication_required' => 'Sign in again to validate the report card.',
         'already_closed' => 'The evaluation is already closed.',
         'not_closed' => 'The evaluation is not closed.',

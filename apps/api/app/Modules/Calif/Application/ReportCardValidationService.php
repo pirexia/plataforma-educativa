@@ -100,6 +100,42 @@ final class ReportCardValidationService
     }
 
     /**
+     * P4: boletines vigentes de la evaluación que exigen validación y no la tienen. Se llama con la evaluación bloqueada,
+     * al publicar.
+     */
+    public function pendingCount(GroupEvaluation $evaluation): int
+    {
+        if ($evaluation->status !== 'cerrada' || $evaluation->closed_at === null) {
+            return 0;
+        }
+
+        return ReportCard::query()
+            ->where('group_evaluation_id', $evaluation->id)
+            ->where('status', 'generado')
+            ->where('generated_at', '>=', $evaluation->closed_at)
+            ->where('validation_required', true)
+            ->whereDoesntHave('validations')
+            ->count();
+    }
+
+    /**
+     * P9: la primera validación de cada boletín ya autorizado (basta una, P5).
+     *
+     * @param  list<int>  $cardIds
+     * @return array<int, ReportCardValidation> por id interno de boletín
+     */
+    public function firstByCardIds(array $cardIds): array
+    {
+        $first = [];
+
+        foreach (ReportCardValidation::query()->whereIn('report_card_id', $cardIds)->orderBy('occurred_at')->orderBy('id')->get() as $validation) {
+            $first[(int) $validation->report_card_id] ??= $validation;
+        }
+
+        return $first;
+    }
+
+    /**
      * P5: con solo `grupo`, exclusivamente los grupos que tutoriza (no los que solo imparte); fuera de ellos, `404`.
      *
      * @return bool si el actor tutoriza el grupo (decide en calidad de qué actúa)
@@ -161,7 +197,7 @@ final class ReportCardValidationService
     }
 
     /** P3: `generado` después del último cierre de una evaluación `cerrada`. */
-    private function isCurrent(ReportCard $card, GroupEvaluation $evaluation): bool
+    public function isCurrent(ReportCard $card, GroupEvaluation $evaluation): bool
     {
         return $card->status === 'generado'
             && $evaluation->status === 'cerrada'

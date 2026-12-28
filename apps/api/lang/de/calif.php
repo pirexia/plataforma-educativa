@@ -15,6 +15,7 @@ return [
     ],
     'conflict' => [
         'report_card_not_validatable' => 'Das Zeugnis kann nicht bestätigt werden.',
+        'report_cards_not_validated' => 'Vor der Veröffentlichung noch zu bestätigende Zeugnisse: :count.',
         'reauthentication_required' => 'Melden Sie sich erneut an, um das Zeugnis zu bestätigen.',
         'already_closed' => 'Die Bewertung ist bereits abgeschlossen.',
         'not_closed' => 'Die Bewertung ist nicht abgeschlossen.',

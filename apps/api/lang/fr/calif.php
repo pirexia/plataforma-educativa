@@ -15,6 +15,7 @@ return [
     ],
     'conflict' => [
         'report_card_not_validatable' => 'Le bulletin ne peut pas être validé.',
+        'report_cards_not_validated' => 'Bulletins restant à valider avant la publication : :count.',
         'reauthentication_required' => 'Reconnectez-vous pour valider le bulletin.',
         'already_closed' => 'L\'évaluation est déjà clôturée.',
         'not_closed' => 'L\'évaluation n\'est pas clôturée.',

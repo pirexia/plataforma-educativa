@@ -84,8 +84,8 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 | `PUT /group-evaluations/{id}/subjects/{subject}/component-grades` | `calificacion.actualizar` · `todos`, `clase` | `grades`: lista de `{component, enrollment, value \| null}`. Todo o nada |
 | `POST /group-evaluations/{public_id}/closure` | `evaluacion.aprobar` · `todos`, `grupo` | Cuerpo: `confirm_missing?`. `200`. `409 missing_grades` (`params.missing`), `already_closed`. Con solo `grupo`, el grupo debe estar en `tutoredGroupIdsFor`; si no, `404` (`RN-CALIF-09`) |
 | `POST /group-evaluations/{public_id}/reopening` | `evaluacion.aprobar` · `todos`, `grupo` | Cuerpo: `reason` (1-500). `409 calif.conflict.not_closed`. Con solo `grupo`, como `closure` (`RN-CALIF-09`) |
-| `POST /group-evaluations/{public_id}/publication` | `evaluacion.publicar` · `todos` | `200`; `409 not_closed`; desde `1.17-b`, `409 report_cards_not_validated` |
-| `POST /evaluation-periods/{public_id}/publication` | `evaluacion.publicar` · `todos` | En bloque: `200` con `{published, already_published, still_open}` |
+| `POST /group-evaluations/{public_id}/publication` | `evaluacion.publicar` · `todos` | `200`; `409 not_closed`; desde `1.17-b1`, `409 report_cards_not_validated` (`params.count`: boletines vigentes que exigen validación y no la tienen; sin boletines emitidos se publica) |
+| `POST /evaluation-periods/{public_id}/publication` | `evaluacion.publicar` · `todos` | En bloque: `200` con `{published, already_published, still_open, not_validated}`; las evaluaciones con boletines vigentes sin validar se omiten y se cuentan en `not_validated` |
 | `GET /group-evaluations/{public_id}/transitions` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Registro de cierres, reaperturas y publicaciones; el motivo solo con `evaluacion.aprobar` |
 | `GET /students/{public_id}/academic-record` (L) | `calificacion.leer` · los cuatro ámbitos | Historial (`funcional.md §4.6`). El alumno fuera de todo ámbito del sujeto ⇒ `404`. Filtro `academic_year` opcional |
 
@@ -139,7 +139,7 @@ Todos de solo lectura y aditivos: ningún campo anterior cambia, sin permisos ni
 
 | Respuesta | Campos |
 |-----------|--------|
-| `GET /group-evaluations`, `GET /group-evaluations/{id}`, apertura y transiciones | `evaluation_period_name`, `evaluation_period_kind`, `group_name`, `can_approve` |
+| `GET /group-evaluations`, `GET /group-evaluations/{id}`, apertura y transiciones | `evaluation_period_name`, `evaluation_period_kind`, `group_name`, `can_approve`; desde `1.17-b1`, `can_issue_report_cards` (`boletin.crear`) y `can_validate_report_cards` (`boletin.firmar`), con `RN-CALIF-09` y, como `can_approve`, sin mirar estado ni curso |
 | `subjects[]` del detalle (y de las transiciones; no de la rejilla) | `readable`, `writable` |
 | Filas de la rejilla (`enrollments[]`) y de elementos (`rows[]`, también en la respuesta del `PUT …/component-grades`) | `enrollment_active` |
 | `GET /students/{id}/academic-record` | `academic_year_code`; en cada evaluación, `evaluation_period_name`, `evaluation_period_kind` y `group_name`; en cada calificación, `subject_code` y `subject_name` |
@@ -164,8 +164,8 @@ La rejilla de la SPA (`1.16-e2`) usa estos dos *endpoints* sin cambios: el `PUT`
 | `PATCH /report-card-settings` | `configuracion_evaluacion.actualizar` | `footer_translations` (fusión; texto plano); `tutor_validation_required` (`1.17-b1`, booleano; solo afecta a emisiones posteriores) |
 | `POST /report-card-runs` | `boletin.crear` · `todos`, `grupo` | Cuerpo: `group_evaluation` **o** `evaluation_period` (este solo con `todos`). **`202`** con la emisión o emisiones en `pendiente`. No genera nada en la petición (`INV-012`). Respuesta `{data: [emisiones]}`. Por período emite las evaluaciones `cerrada` que tengan matrículas activas. `409 not_closed`, `run_in_progress`, `no_enrollments` (ninguna matrícula activa: no se crea emisión). No hay `503`: `api` no alcanza el servicio de PDF y la emisión sigue respondiendo `202` (`boletines-1.17.md` B12). Con `group_evaluation` inexistente: `422 parent_not_found` con `todos`, `404` con solo `grupo`. Con solo `grupo`, la evaluación de grupo debe ser de un grupo de `tutoredGroupIdsFor`; si no, `404` (`RN-CALIF-09`) |
 | `GET /report-card-runs` · `GET /report-card-runs/{public_id}` | `boletin.leer` · `todos`, `grupo` | Estado y recuentos para el progreso; la SPA consulta periódicamente |
-| `GET /report-cards` | `boletin.leer` · `todos`, `grupo`, `unidad_familiar` | Filtros `academic_year`, `group_evaluation`, `student`, `status`, `locale`. Es el «historial de boletines por alumno y curso» de `REQ-CALIF-002`. Para `unidad_familiar`: solo `generado` de evaluaciones publicadas y emitidos después de su último cierre (`OPEN-CALIF-34` = A) |
-| `GET /report-cards/{public_id}` | Ídem | Metadatos: evaluación, alumno, idioma, estado, páginas, tamaño, fecha. **Nunca** `object_key` |
+| `GET /report-cards` | `boletin.leer` · `todos`, `grupo`, `unidad_familiar` | Filtros `academic_year`, `group_evaluation`, `student`, `status`, `locale`. Es el «historial de boletines por alumno y curso» de `REQ-CALIF-002`. Para `unidad_familiar`: solo `generado` de evaluaciones publicadas y emitidos después de su último cierre (`OPEN-CALIF-34` = A) y, desde `1.17-b1`, validados si lo exigían al emitirse (`RN-CALIF-59`) |
+| `GET /report-cards/{public_id}` | Ídem | Metadatos: evaluación, alumno, idioma, estado, páginas, tamaño, fecha. Desde `1.17-b1`, **solo para el personal** que llega al grupo: `group_name`, `evaluation_period_name`, `current`, `validation_required`, `validated_at`, `validated_by_name`; a la familia no se le añade ninguno. **Nunca** `object_key` ni la huella |
 | `GET /report-cards/{public_id}/download` (L) | Ídem | `200` con `{url, expires_at}`: URL firmada de caducidad corta, misma forma que `GET /students/{id}/photo` (`ADR-013`). Cupo de 300 por hora por centro y usuario, contando todos los intentos (`429` con `Retry-After`, `calif.errors.download_rate_limited`). `409 calif.conflict.report_card_not_ready` si no está `generado` ni `sustituido` (`unidad_familiar` solo alcanza `generado`) |
 
 ## 5. Endpoints de `1.17-b`

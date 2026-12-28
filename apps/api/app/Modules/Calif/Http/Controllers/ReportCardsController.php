@@ -24,14 +24,17 @@ class ReportCardsController extends CalifController
         ], $this->actor($request), $this->decision($request));
 
         return response()->json([
-            'data' => $presenter->cards(array_values($page->items())),
+            'data' => $presenter->cards(array_values($page->items()), $this->actor($request), $this->decision($request)),
             'meta' => ['current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()],
         ]);
     }
 
     public function show(Request $request, string $publicId, ReportCardService $service, ReportCardPresenter $presenter): JsonResponse
     {
-        return response()->json($presenter->cards([$service->find($publicId, $this->actor($request), $this->decision($request))])[0]);
+        $actor = $this->actor($request);
+        $decision = $this->decision($request);
+
+        return response()->json($presenter->cards([$service->find($publicId, $actor, $decision)], $actor, $decision)[0]);
     }
 
     public function download(Request $request, string $publicId, ReportCardService $service, ReportCardDownloadRateLimit $limit): JsonResponse

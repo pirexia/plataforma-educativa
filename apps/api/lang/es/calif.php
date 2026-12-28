@@ -15,6 +15,7 @@ return [
     ],
     'conflict' => [
         'report_card_not_validatable' => 'El boletín no se puede validar.',
+        'report_cards_not_validated' => 'Faltan boletines por validar antes de publicar: :count.',
         'reauthentication_required' => 'Vuelve a iniciar sesión para validar el boletín.',
         'already_closed' => 'La evaluación ya está cerrada.',
         'not_closed' => 'La evaluación no está cerrada.',
