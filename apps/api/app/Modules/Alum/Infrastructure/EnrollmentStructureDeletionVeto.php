@@ -2,7 +2,7 @@
 
 namespace App\Modules\Alum\Infrastructure;
 
-use App\Modules\Acad\Domain\RetainedDataDeletionVeto;
+use App\Modules\Acad\Domain\StructureDeletionVeto;
 use App\Modules\Acad\Domain\StructureEntity;
 use App\Modules\Acad\Domain\VetoFailure;
 use App\Modules\Alum\Domain\Models\Enrollment;
@@ -17,7 +17,7 @@ use App\Modules\Alum\Domain\Models\Enrollment;
  * (`enrollments_tenant_course_group_idx` / `enrollments_tenant_year_course_idx`), sin `FOR UPDATE` ni bloqueo de
  * filas de `alum`. No es una consulta de lectura con ámbito del actor: cuenta todas las matrículas del centro.
  */
-final class EnrollmentStructureDeletionVeto implements RetainedDataDeletionVeto
+final class EnrollmentStructureDeletionVeto implements StructureDeletionVeto
 {
     public function __construct(private readonly StructureEntity $entity) {}
 
