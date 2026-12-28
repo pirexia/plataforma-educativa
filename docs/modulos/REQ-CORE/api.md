@@ -592,7 +592,7 @@ Descarta un lote no ejecutado y borra su fichero fuente y su informe del bucket.
 }
 ```
 
-`changes` se devuelve **tal cual está almacenado**. `ADR-035` garantiza que ningún valor redactado llegó a escribirse; la API no redacta nada por su cuenta ni debe intentar «rellenar» lo redactado (`CA-CORE-052`).
+`changes` se devuelve **tal cual está almacenado**. Las referencias a otros registros van como su `public_id` (`ADR-102`); las filas anteriores al 2026-12-28 llevan la clave interna. `ADR-035` garantiza que ningún valor redactado llegó a escribirse; la API no redacta nada por su cuenta ni debe intentar «rellenar» lo redactado (`CA-CORE-052`).
 
 `actor.display_name` se resuelve por FK en el momento de la consulta, nunca desde una copia desnormalizada (`ADR-034 §3`): si la persona se anonimiza, aquí aparece anonimizada.
 

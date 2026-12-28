@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\Audit\AuditChangeBuilder;
 use App\Support\Audit\AuditRecorder;
+use App\Support\Audit\AuditReferenceResolver;
 use App\Support\Http\RequestId;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +22,7 @@ class AuditServiceProvider extends ServiceProvider
             return new AuditChangeBuilder(
                 secretPatterns: config('audit.secret_attribute_patterns'),
                 maxValueLength: config('audit.max_value_length'),
+                references: new AuditReferenceResolver,
             );
         });
 

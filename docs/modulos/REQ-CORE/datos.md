@@ -93,7 +93,7 @@ Los cuatro motivos de redacción, en el orden exacto en que se evalúan (`AuditC
 |--------|--------|--------------------|
 | `secret` | El atributo está en `auditSecretAttributes()` del modelo, o su nombre encaja con `config('audit.secret_attribute_patterns')` (`*password*`, `*token*`, `*secret*`, `*_key`, `*totp*`, `*recovery_code*`) | No lleva `from_empty`/`to_empty` — ni siquiera se insinúa si había algo antes |
 | `special` | El modelo declara política `Redacted` (categoría especial: salud, NEAE, convivencia) | Sí |
-| `identifier` | El modelo declara política `Selective` y el atributo no está en su lista de inclusión (`auditRecordedAttributes()`) — fallo en cerrado | Sí |
+| `identifier` | El modelo declara política `Selective` y el atributo no está en su lista de inclusión (`auditRecordedAttributes()`) — fallo en cerrado. También, con cualquier política que registre valores, una referencia interna sin `public_id` obtenible (`ADR-102`) | Sí |
 | `oversized` | El valor codificado en JSON supera `config('audit.max_value_length')` (256 por defecto). Nunca se trunca | Sí |
 
 `from_empty`/`to_empty` son `true` cuando el valor anterior/nuevo es `null` o cadena vacía. Permiten responder "¿se rellenó/borró este campo?" sin conservar el valor.
@@ -123,6 +123,8 @@ Es la excepción, no una opción de configuración libre — `ADR-040 §4.5` exi
 La única exclusión vigente en el producto es `UserSession` (`REQ-AUTH-005`, 1.2b): declara `auditExcludedEvents(): ['created']`, porque su alta ocurre siempre dentro de la transacción del login y ese hecho ya lo registra el evento `login` sobre `User` (`ADR-039`). Un test de arquitectura (`ADR-040 §4.4`) fija que es la única exclusión declarada en todo el repositorio — si un módulo futuro añade una segunda, ese test falla y obliga a pasar por el procedimiento de arriba.
 
 **Columnas de «último uso» (`ADR-101`, #142).** `auditUsageOnlyAttributes()` declara columnas que no entran en `changes` y que, cambiando solas, no generan `updated`. Solo `MfaFactor` (`last_used_at`, `last_used_step`) y `UserIdentity` (`last_login_at`); un test de arquitectura fija la lista.
+
+**Claves internas (`ADR-102`, #455).** Una referencia interna (`bigint` con clave foránea, `*_id` o `*_by`) que se registraría se guarda como el `public_id` de la fila enlazada (`{"from": "<ULID>", "to": "<ULID>"}`); sin `public_id` obtenible queda `{"redacted": "identifier", …}`. Las filas escritas antes del 2026-12-28 conservan la clave interna.
 
 ## Columnas estructurales excluidas de `changes`
 

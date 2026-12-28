@@ -380,7 +380,9 @@ test('CA-ACAD-151 INV-001 RN-ACAD-157: la copia en un centro no lee la docencia 
             $call();
             DB::disableQueryLog();
 
-            return count(array_filter(DB::getQueryLog(), fn (array $q): bool => (bool) preg_match('/from "users"/i', $q['query'])));
+            // Las lecturas de `public_id` de la auditoría (ADR-102) no son la consulta de usuarios activos que se cuenta.
+            return count(array_filter(DB::getQueryLog(), fn (array $q): bool => (bool) preg_match('/from "users"/i', $q['query'])
+                && ! str_starts_with($q['query'], 'select "public_id" from "users" where "id" = ?')));
         });
     };
 
