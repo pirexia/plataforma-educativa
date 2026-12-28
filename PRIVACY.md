@@ -1,6 +1,6 @@
 # PRIVACY.md
 
-> **Versión 0.3.14** · 2026-12-24
+> **Versión 0.3.15** · 2026-12-28
 > Documento vivo: se actualiza en cada fase (`CLAUDE.md` §6). Base del Registro de Actividades de Tratamiento (RAT) exigido por el RGPD — hoy es un **esqueleto**, no un RAT completo: varias secciones dependen de decisiones que todavía no se han tomado (`OPEN-07`, entidad jurídica y contrato de encargado de tratamiento). No se rellenan con suposiciones (`CLAUDE.md` §0/§11).
 
 ---
@@ -217,7 +217,7 @@ La revisión de código se apoya en Codex, servicio de **OpenAI**, que recibe el
 | Auditoría | Alta, sustitución y baja en `audit_logs` (`Selective`: sin clave de objeto); cada **lectura** escribe una fila `read` sin nombre ni clave, con límite de **300 lecturas por hora** por centro y usuario |
 | Retención | Sustituir o dar de baja la foto borra su objeto del *bucket* al confirmar la transacción (la fila histórica soft-deleted permanece sin objeto; su purga física se decide en `1.23b`); dar de baja al alumno **purga** la fotografía viva (fila y objeto). Un fallo de borrado deja un objeto huérfano que borra el barrido diario `alum:purge-orphan-photos` pasados 7 días (#606) |
 | Base legal | Por definir con el catálogo de base legal (`OPEN-13`). **Condición previa a datos reales: visto bueno del DPO** (`REQ-ALUM/funcional.md`, `OPEN-ALUM-08`); hasta entonces solo datos de `REQ-SEED` |
-| Solicitudes de cambio de grupo (#607) | Los campos de texto libre `reason` y `decision_note` de las solicitudes de cambio de grupo **no deben contener datos de salud ni de convivencia** (categoría especial): no tienen el tratamiento de esos datos. Advertencia pendiente de control técnico (#607) |
+| Solicitudes de cambio de grupo (#607) | Los campos de texto libre `reason` y `decision_note` de las solicitudes de cambio de grupo **no deben contener datos de salud ni de convivencia** (categoría especial): no tienen el tratamiento de esos datos. Los diálogos de solicitar y decidir un cambio de grupo muestran un aviso de no incluirlos (#607); es informativo, sin control técnico del contenido. La auditoría de lectura o el campo restringido siguen pendientes (`1.23b`) |
 | Copias de seguridad | Sin particularidad respecto a §2.9; se anota para `REQ-BKP` (`1.26`) |
 
 ### 2.15 Salida autónoma del menor (`REQ-FAM-UNIT-005`, `REQ-PRL-004`, pasos 1.14c-a y 1.14c-b)
