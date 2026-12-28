@@ -111,6 +111,14 @@ load_and_validate_config() {
     ACME_EMAIL="$(env_value ACME_EMAIL)"
     ACME_CA_SERVER="$(env_value ACME_CA_SERVER)"
     ACME_CA_SERVER="${ACME_CA_SERVER:-$ACME_CA_STAGING}"
+    WEB_CSP_IMG_ORIGINS="$(env_value WEB_CSP_IMG_ORIGINS)"
+    WEB_CSP_IMG_ORIGINS="${WEB_CSP_IMG_ORIGINS:-https:}"
+    # #677: va dentro de una cabecera de nginx y de un sed: solo `https:` u orígenes https separados por un espacio.
+    local origin_re='(https:|https://[A-Za-z0-9.-]+(:[0-9]{1,5})?)'
+    if [[ ! "$WEB_CSP_IMG_ORIGINS" =~ ^$origin_re( $origin_re)*$ ]]; then
+        echo "WEB_CSP_IMG_ORIGINS de $ENV_FILE solo admite 'https:' u orígenes https://host[:puerto] separados por un espacio." >&2
+        return 1
+    fi
 
     if [[ -z "$TENANCY_BASE_DOMAIN" || -z "$BACKOFFICE_HOST" ]]; then
         echo "TENANCY_BASE_DOMAIN y BACKOFFICE_HOST tienen que estar fijados en $ENV_FILE" >&2
@@ -250,6 +258,7 @@ render_units() {
             -e "s/__BACKOFFICE_HOST__/$BACKOFFICE_HOST/g" \
             -e "s|__BACKOFFICE_ALLOWED_IPS__|$BACKOFFICE_ALLOWED_IPS|g" \
             -e "s|__TENANT_ALLOWED_IPS__|$TENANT_ALLOWED_IPS|g" \
+            -e "s|__WEB_CSP_IMG_ORIGINS__|$WEB_CSP_IMG_ORIGINS|g" \
             "$unit" > "$dest/$name"
     done
 }

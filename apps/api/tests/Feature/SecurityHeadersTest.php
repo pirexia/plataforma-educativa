@@ -11,3 +11,11 @@ test('RSEC-OWASP-005: toda respuesta de la API, también la de error, lleva las 
             ->assertHeader('Referrer-Policy', 'no-referrer');
     }
 });
+
+test('RSEC-OWASP-006: las respuestas JSON de la API, también las de error, llevan una CSP que no permite cargar nada (issue #677)', function (): void {
+    foreach (['/api/health' => 200, '/api/v1/me' => 404] as $path => $status) {
+        $this->getJson('http://no-existe.'.config('tenancy.base_domain').$path)
+            ->assertStatus($status)
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    }
+});

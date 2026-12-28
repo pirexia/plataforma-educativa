@@ -144,3 +144,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # #677: los mismos E2E contra el bundle de producción con la CSP de infra/containers/web/nginx.conf. Mismo job a
+      # propósito (check ya requerido).
+      - name: E2E con la CSP de producción
+        run: npm run test:e2e:csp

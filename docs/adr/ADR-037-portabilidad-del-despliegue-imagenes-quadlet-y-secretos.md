@@ -97,6 +97,8 @@ Hoy `apps/web/.env` fija `VITE_API_URL=http://localhost:8000/api`, una URL absol
 
 **Decisión**: en la etapa `prod` del `Containerfile` de `web`, `VITE_API_URL` es **`/api`**, relativa. La SPA y la API se sirven bajo el mismo origen a través de Traefik (`ADR-028 §1`), así que la ruta relativa es correcta en *staging*, en producción y en el banco de pruebas local, sin recompilar. En desarrollo se mantiene la URL absoluta, porque ahí la SPA la sirve Vite en el puerto 5173 y la API está en el 8000: orígenes distintos de verdad.
 
+> **Corrección (#1120, 2026-12-28).** El valor es `/api/v1`: la API sirve sus rutas bajo ese prefijo y el cliente de la SPA no lo añade. La decisión (URL relativa, mismo origen, una sola imagen) no cambia.
+
 Efecto secundario deseable: la misma imagen que se probó en *staging* es **bit a bit** la que va a producción. Es la condición para que «probado en staging» signifique algo.
 
 ### 3.4 Quién sirve los ficheros estáticos (aclaración a `ADR-028 §1`)
