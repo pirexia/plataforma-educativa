@@ -225,17 +225,28 @@ test.describe('CA-E2ECI-27 (REQ-FAM-UNIT, REQ-ALUM): el tutor por HTTP real solo
     })
 
     expect(decided.decision.channel).toBe('portal')
-    await tutor.json('POST', 'image-consent-decisions', 404, {
-      student_person: other.person,
-      level: 'web',
-      decision: 'no_autorizo',
-    })
-    await tutor.json('POST', 'image-consent-decisions', 404, {
-      student_person: revoked.person,
-      level: 'web',
-      decision: 'no_autorizo',
-    })
-    await tutor.json('GET', `image-consent-decisions?student_person=${other.person}`, 404)
+    const denied = [
+      await tutor.json('POST', 'image-consent-decisions', 404, {
+        student_person: other.person,
+        level: 'web',
+        decision: 'no_autorizo',
+      }),
+      await tutor.json('POST', 'image-consent-decisions', 404, {
+        student_person: revoked.person,
+        level: 'web',
+        decision: 'no_autorizo',
+      }),
+      await tutor.json('GET', `image-consent-decisions?student_person=${other.person}`, 404),
+    ]
+
+    // #796: el cuerpo del 404 no revela nada del alumno ajeno ni del revocado (ni nombre ni identificador de alumno).
+    for (const body of denied) {
+      const text = JSON.stringify(body)
+
+      for (const secret of [`Ajeno${label}`, `Revocado${label}`, other.id, revoked.id]) {
+        expect(text).not.toContain(secret)
+      }
+    }
   })
 
   test('CA-E2ECI-27 T-05: el tutor ve las personas autorizadas a recoger de su alumno y no las del ajeno', async () => {

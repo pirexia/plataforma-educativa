@@ -1,7 +1,9 @@
 import { test, expect, request as playwrightRequest } from '@playwright/test'
-import { deflateSync } from 'node:zlib'
+import { execFileSync } from 'node:child_process'
+import { resolveContainerRuntime } from '../scripts/container-runtime'
 import { RealSession } from './fixtures/realSession'
 import { createStudent, tag } from './fixtures/alumReal'
+import { syntheticPng } from './fixtures/syntheticPng'
 
 /**
  * `docs/modulos/REQ-ALUM/funcional.md` (`CA-ALUM-056`, `CA-ALUM-057`, `CA-ALUM-058`, `RN-ALUM-50` a `-52`) y `ADR-076 §2.3`:
@@ -12,6 +14,8 @@ import { createStudent, tag } from './fixtures/alumReal'
  * no expone el host interno ni la clave de objeto en la respuesta de la API, y que sustituir y borrar la foto deja el
  * almacén y la API de acuerdo. El flujo de `alum` no exige consentimiento de imagen en la subida (`RN-ALUM-50`).
  *
+ * El último test (#1052, #606) deja un objeto huérfano y ejecuta `alum:purge-orphan-photos` (`tests/Support/e2e-real-sweep.php`).
+ *
  * Solo con `E2E_REAL_API=1`: `npm run test:e2e:real:alum` (apps/web/scripts/e2e-real-alum.sh) levanta Garage (ADR-076) y prepara
  * los centros sintéticos. La caducidad de la URL firmada no se espera aquí (5 min).
  */
@@ -19,59 +23,24 @@ const WIDTH = 64
 const HEIGHT = 48
 const MARKER = 'FAKEMETA-E2E-SINTETICO'
 
-function crc32(buffer: Buffer): number {
-  let crc = 0xffffffff
+/** Orden de `tests/Support/e2e-real-sweep.php` en el contenedor de la API (issue #1052). */
+function sweepSupport<T>(...args: string[]): T {
+  const output = execFileSync(
+    resolveContainerRuntime(),
+    [
+      'exec',
+      '-e',
+      'E2E_ALLOW_DESTRUCTIVE=1',
+      process.env.API_CONTAINER ?? 'plataforma-api',
+      'php',
+      'tests/Support/e2e-real-sweep.php',
+      process.env.E2E_A_SLUG ?? '',
+      ...args,
+    ],
+    { encoding: 'utf8', timeout: 60_000 },
+  )
 
-  for (const byte of buffer) {
-    crc ^= byte
-
-    for (let k = 0; k < 8; k++) {
-      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
-    }
-  }
-
-  return (crc ^ 0xffffffff) >>> 0
-}
-
-function chunk(type: string, data: Buffer): Buffer {
-  const head = Buffer.alloc(4)
-  head.writeUInt32BE(data.length)
-  const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
-  const tail = Buffer.alloc(4)
-  tail.writeUInt32BE(crc32(body))
-
-  return Buffer.concat([head, body, tail])
-}
-
-/** PNG RGB de `WIDTH`×`HEIGHT` con degradado, más un fragmento `tEXt` con `MARKER` (metadato ficticio). */
-function syntheticPng(): Buffer {
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(WIDTH, 0)
-  ihdr.writeUInt32BE(HEIGHT, 4)
-  ihdr[8] = 8
-  ihdr[9] = 2
-
-  const rows: Buffer[] = []
-
-  for (let y = 0; y < HEIGHT; y++) {
-    const row = Buffer.alloc(1 + WIDTH * 3)
-
-    for (let x = 0; x < WIDTH; x++) {
-      row[1 + x * 3] = (x * 4) & 255
-      row[2 + x * 3] = (y * 5) & 255
-      row[3 + x * 3] = 128
-    }
-
-    rows.push(row)
-  }
-
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('tEXt', Buffer.from(`Comment\0${MARKER}`, 'latin1')),
-    chunk('IDAT', deflateSync(Buffer.concat(rows))),
-    chunk('IEND', Buffer.alloc(0)),
-  ])
+  return JSON.parse(output.trim().split('\n').pop() as string) as T
 }
 
 test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía del alumno contra la API real y Garage', () => {
@@ -105,7 +74,11 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     await admin.json('GET', `students/${studentId}/photo`, 404)
 
     await admin.upload('PUT', `students/${studentId}/photo`, 200, {
-      file: { name: 'foto-ficticia.png', mimeType: 'image/png', buffer: syntheticPng() },
+      file: {
+        name: 'foto-ficticia.png',
+        mimeType: 'image/png',
+        buffer: syntheticPng(WIDTH, HEIGHT, MARKER),
+      },
     })
 
     const body = await signedUrl()
@@ -131,7 +104,7 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     expect(bytes.readUInt32BE(16)).toBe(WIDTH)
     expect(bytes.readUInt32BE(20)).toBe(HEIGHT)
     // Lo guardado es lo recodificado por el servidor: no es el original y no conserva el fragmento de texto.
-    expect(bytes.equals(syntheticPng())).toBe(false)
+    expect(bytes.equals(syntheticPng(WIDTH, HEIGHT, MARKER))).toBe(false)
     expect(bytes.includes(MARKER)).toBe(false)
 
     // Dos descargas con la misma URL dan los mismos bytes (el objeto es el que sirve el almacén).
@@ -164,7 +137,11 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     const first = await signedUrl()
 
     await admin.upload('PUT', `students/${studentId}/photo`, 200, {
-      file: { name: 'foto-ficticia-2.png', mimeType: 'image/png', buffer: syntheticPng() },
+      file: {
+        name: 'foto-ficticia-2.png',
+        mimeType: 'image/png',
+        buffer: syntheticPng(WIDTH, HEIGHT, MARKER),
+      },
     })
 
     const second = await signedUrl()
@@ -212,6 +189,32 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     const store = await playwrightRequest.newContext()
 
     expect((await store.get(url)).status()).toBe(404)
+    await store.dispose()
+  })
+
+  test('REQ-ALUM-001 INV-008 (#606, #1052): el barrido borra de Garage el objeto huérfano y conserva la fotografía viva', async () => {
+    test.setTimeout(150_000)
+
+    const id = (await createStudent(admin, 'Alumno', `Barrido${tag()}`)).id
+
+    await admin.upload('PUT', `students/${id}/photo`, 200, {
+      file: {
+        name: 'foto-ficticia.png',
+        mimeType: 'image/png',
+        buffer: syntheticPng(WIDTH, HEIGHT),
+      },
+    })
+
+    const { key } = sweepSupport<{ key: string }>('put')
+
+    expect(sweepSupport<{ exists: boolean }>('exists', key).exists).toBe(true)
+    expect(sweepSupport<{ exit: number }>('sweep').exit).toBe(0)
+    expect(sweepSupport<{ exists: boolean }>('exists', key).exists).toBe(false)
+
+    const live = await admin.json('GET', `students/${id}/photo`, 200)
+    const store = await playwrightRequest.newContext()
+
+    expect((await store.get(live.url as string)).status()).toBe(200)
     await store.dispose()
   })
 })
