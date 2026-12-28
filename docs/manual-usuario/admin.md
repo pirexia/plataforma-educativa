@@ -602,6 +602,10 @@ En **Configuración de evaluación**, bloque **Competencias**, cada etapa puede 
 
 En la ficha de una unidad familiar (**Familias**, `/familias`), el Administrador de Centro es el único rol que trae por defecto los permisos de **revocar** y **levantar la revocación** de un vínculo tutor ↔ alumno (`REQ-FAM-UNIT-002`), porque tienen consecuencias legales; puede delegarlos en un rol propio. **«Revocar»** pide confirmación, registra el motivo **«Resolución judicial»** (no se guarda el detalle de la resolución) y retira al tutor el acceso a ese alumno de inmediato, sin tocar el resto de la unidad. **Si ese tutor había firmado una autorización de salida autónoma del alumno, también queda retirada en ese momento, y levantar la revocación después no la devuelve:** hay que registrar una autorización nueva (lo mismo ocurre si se le quita la representación legal o se da de baja el vínculo). La fila revocada se distingue por el texto **«Revocado»**, no solo por un color. El resto del trabajo con familias (altas, vínculos, consentimientos de imagen) lo describe el manual de la Secretaría (`docs/manual-usuario/secretaria.md`).
 
+## Parte diario de Infantil (0-3)
+
+Los educadores anotan el día de cada niño de su grupo y lo publican para las familias. Como Administrador de Centro puede leer los partes de todos los grupos y es el único rol que trae por defecto el permiso para **eliminar** un parte creado por error (`agenda_infantil.eliminar`): la eliminación es un borrado lógico y la familia deja de verlo al momento. No existe despublicar. Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para el parte diario; llegarán en una entrega posterior.
+
 ## Avisos del centro
 
 **Avisos del centro** (`/administracion/avisos`): nombre visible del remitente de los correos (si se deja vacío, el del centro), dirección de respuesta y valores por defecto de correo y notificación push para quien no haya elegido sus preferencias. Cambiar un valor por defecto no afecta a quien ya eligió el suyo. La notificación push todavía no se envía.

@@ -47,16 +47,21 @@ final class DailyLogReader
         return DailyLog::query()->whereIn('student_person_id', $personIds)->where('status', DailyLog::STATUS_PUBLISHED)->select('id');
     }
 
-    /** Parte vivo de una matrícula en una fecha (`RN-INF-20`), sin ámbito de actor: el llamador comprueba el alcance. */
-    public function ofEnrollmentOn(int $enrollmentId, string $date): ?DailyLog
+    /**
+     * Parte vivo de una matrícula en una fecha (`RN-INF-20`), sin ámbito de actor: el llamador comprueba el alcance. Con
+     * `$lock` (#1124), `FOR SHARE`: quien va a anotar espera a un borrado en curso (`FOR UPDATE`) y ya no ve el parte borrado.
+     */
+    public function ofEnrollmentOn(int $enrollmentId, string $date, bool $lock = false): ?DailyLog
     {
-        return DailyLog::query()->where('enrollment_id', $enrollmentId)->whereDate('log_date', $date)->first();
+        return DailyLog::query()->where('enrollment_id', $enrollmentId)->whereDate('log_date', $date)
+            ->when($lock, static fn (Builder $q) => $q->sharedLock())->first();
     }
 
-    /** @return Collection<int, DailyLog> partes vivos de un grupo en una fecha, con sus anotaciones */
-    public function ofGroupOn(int $groupId, string $date): Collection
+    /** @return Collection<int, DailyLog> partes vivos de un grupo en una fecha, con sus anotaciones; `$lock` como arriba */
+    public function ofGroupOn(int $groupId, string $date, bool $lock = false): Collection
     {
-        return DailyLog::query()->with('entries')->where('group_id', $groupId)->whereDate('log_date', $date)->orderBy('id')->get();
+        return DailyLog::query()->with('entries')->where('group_id', $groupId)->whereDate('log_date', $date)->orderBy('id')
+            ->when($lock, static fn (Builder $q) => $q->sharedLock())->get();
     }
 
     /**

@@ -132,6 +132,13 @@ final class DailyLogService
             $group = $this->groups->findByPublicId($filters['group']) ?? throw ApiException::notFound();
             $this->years->forRow($group->academicYearId, $actor);
             $band = InfantGroup::query()->where('group_id', $group->id)->first() ?? throw ApiException::notFound();
+
+            // #1126: un grupo no alcanzado es el mismo `404` que uno inexistente. La familia solo alcanza el grupo en el que
+            // hay algún parte que puede ver.
+            if (! $this->reachesForHistory($group, $actor, $decision)) {
+                throw ApiException::notFound();
+            }
+
             $query->where('group_id', $group->id);
         } else {
             // §13.3.2 punto 11: los partes de cursos que el actor no puede leer se omiten.
@@ -188,9 +195,21 @@ final class DailyLogService
         ];
     }
 
+    private function reachesForHistory(GroupSummary $group, User $actor, PermissionDecision $decision): bool
+    {
+        $staff = array_filter($decision->scopes, static fn (Scope $s): bool => $s !== Scope::UnidadFamiliar) !== [];
+
+        if ($staff && $this->reaches($group->id, $group->academicYearId, $actor, $decision)) {
+            return true;
+        }
+
+        return $decision->hasScope(Scope::UnidadFamiliar)
+            && $this->scopedQuery->constrain(DailyLog::query()->where('group_id', $group->id), self::RESOURCE, $decision, $actor)->exists();
+    }
+
     /**
-     * `RN-INF-30`, §13.3.2 punto 7: sujeto, el alumno si se filtra por él y, si no, el grupo. Sin grupo, una lista vacía no
-     * devuelve nada de nadie (no hay sujeto que anotar).
+     * `RN-INF-30`, §13.3.2 punto 7: sujeto, el alumno si se filtra por él y, si no, el grupo. Solo por alumno, una lista vacía
+     * no devuelve nada de nadie (no se anota).
      *
      * @param  list<DailyLog>  $page
      */
@@ -201,7 +220,7 @@ final class DailyLogService
         $ids = array_map(static fn (DailyLog $l): string => (string) $l->public_id, $page);
         $students = count(array_unique(array_map(static fn (DailyLog $l): int => (int) $l->student_person_id, $page)));
 
-        if ($personId !== null && $page !== []) {
+        if ($personId !== null && ($page !== [] || $band !== null)) {
             $publicId = $this->people->refsByIds([$personId])[$personId]->publicId ?? null;
             $this->guard->record('person', $personId, $publicId, $context, $ids, $students, DailyLogReadGuard::PURPOSE_HISTORY);
         } elseif ($band !== null) {
@@ -392,8 +411,8 @@ final class DailyLogService
             $this->lockGroup($group);
             [$students] = $this->dayList($group->id, $input['date']);
             $this->roster->lockForShare(array_values(array_map(static fn (EnrollmentDayEntry $s): string => $s->publicId, $students)));
-            // La lectura, después de los bloqueos.
-            [$students, $logs] = $this->dayList($group->id, $input['date']);
+            // La lectura, después de los bloqueos, y con los partes en `FOR SHARE` contra su borrado (#1124).
+            [$students, $logs] = $this->dayList($group->id, $input['date'], true);
 
             $excluded = array_values(array_unique($input['excluded']));
             $listed = array_map(static fn (EnrollmentDayEntry $s): string => $s->publicId, $students);
@@ -584,7 +603,8 @@ final class DailyLogService
         $this->roster->lockForShare([$enrollment]);
 
         $student = $this->student($enrollment, $date) ?? throw ApiException::notFound();
-        $log = $this->reader->ofEnrollmentOn($student->enrollmentId, $date);
+        // `FOR SHARE` del parte (#1124): contra su borrado mientras se anota.
+        $log = $this->reader->ofEnrollmentOn($student->enrollmentId, $date, true);
         $groupId = (int) ($log->group_id ?? $student->groupId ?? throw $this->notActive());
 
         if ($groupId !== $target['groupId']) {
@@ -619,9 +639,9 @@ final class DailyLogService
      *
      * @return array{0: array<int, EnrollmentDayEntry>, 1: array<int, DailyLog>} por id de matrícula
      */
-    private function dayList(int $groupId, string $date): array
+    private function dayList(int $groupId, string $date, bool $lock = false): array
     {
-        $logs = $this->reader->ofGroupOn($groupId, $date)->keyBy(static fn (DailyLog $l): int => (int) $l->enrollment_id)->all();
+        $logs = $this->reader->ofGroupOn($groupId, $date, $lock)->keyBy(static fn (DailyLog $l): int => (int) $l->enrollment_id)->all();
         $current = [];
 
         foreach ($this->roster->occupyingEnrollmentsOfGroup($groupId, $this->civil($date), true) as $entry) {
@@ -676,7 +696,7 @@ final class DailyLogService
     private function logOrExisting(EnrollmentDayEntry $student, int $groupId, string $date, User $actor, PermissionDecision $decision): DailyLog
     {
         $log = $this->insertLog($student, $groupId, $date)
-            ?? $this->reader->ofEnrollmentOn($student->enrollmentId, $date)
+            ?? $this->reader->ofEnrollmentOn($student->enrollmentId, $date, true)
             ?? throw ApiException::notFound();
 
         if (! $this->reaches((int) $log->group_id, $student->academicYearId, $actor, $decision)) {

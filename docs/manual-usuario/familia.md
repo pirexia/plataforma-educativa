@@ -30,7 +30,7 @@ La pantalla para consultar la asistencia desde la aplicación de familias llega 
 
 ## Parte diario de Infantil (0-3)
 
-El centro puede publicar un parte diario de tu hijo (comida, descanso, higiene, hitos, reposición de material y ánimo). Solo ves los partes **publicados** de los niños de los que eres tutor con el acceso activo. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.
+El centro puede publicar un parte diario de su hijo o hija (comida, descanso, higiene, hitos, reposición de material y ánimo). Solo puede ver los partes **publicados** de los niños de los que es tutor con el acceso activo. Si su vínculo con el alumno tiene restringida la información de salud, no verá ningún parte suyo. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.
 
 ## Avisos
 

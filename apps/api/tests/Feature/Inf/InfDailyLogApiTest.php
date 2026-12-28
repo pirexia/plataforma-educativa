@@ -3,6 +3,7 @@
 use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Curso\Domain\AcademicYearStatus;
 use App\Modules\Inf\Domain\Models\DailyLogEntry;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -12,6 +13,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadApiHelpers;
 use Tests\Support\AcadTimetableHelpers as Tt;
 use Tests\Support\AlumTestHelpers as Alum;
+use Tests\Support\CursoTestHelpers;
 use Tests\Support\FamUnitTestHelpers as Fam;
 use Tests\Support\InfTestHelpers as Inf;
 
@@ -509,4 +511,63 @@ test('CA-INF-025 RN-INF-26: un fallo a mitad del masivo no deja ni partes ni ano
     infBulk($s, $s['groupA'], ['entries' => [['kind' => 'higiene', 'hygiene_kind' => 'panal']]], $s['teacherA'])->assertStatus(500);
 
     expect($count)->toBe(2)->and(infCount($s, 'infant_daily_logs'))->toBe(0)->and(infCount($s, 'infant_daily_log_entries'))->toBe(0);
+});
+
+test('CA-INF-071 RN-INF-70 (#1125): curso cerrado sin curso_historico.leer es 404 o lista vacía; con él se lee y toda escritura es 409', function (): void {
+    $s = infApiWorld('inf-api-closed');
+    $entry = Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($s['a']), $s['admin'])->assertCreated();
+    $log = $entry->json('daily_log.public_id');
+    $entryId = $entry->json('public_id');
+    $student = infStudentOf($s, $s['a']);
+    $reader = AcadApiHelpers::userWith($s['tenant'], $s['admin'], 'lector', ['agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.publicar', 'agenda_infantil.eliminar']);
+    resetSessionState();
+    test()->actingAs($s['admin']);
+    CursoTestHelpers::setStatus($s['tenant'], $s['year'], AcademicYearStatus::Cerrado);
+    $reads = ["/infant-daily-logs/day?group={$s['groupA']}&date=".INF_DAY, "/infant-daily-logs/{$log}", "/infant-daily-logs?group={$s['groupA']}"];
+
+    foreach ($reads as $path) {
+        Inf::send($s, 'GET', $path, [], $reader)->assertNotFound();
+        Inf::send($s, 'GET', $path, [], $s['admin'])->assertOk();
+    }
+
+    expect(infHistory($s, "student={$student}", $reader)->assertOk()->json('data'))->toBe([])
+        ->and(infHistory($s, "student={$student}", $s['admin'])->assertOk()->json('data'))->toHaveCount(1);
+
+    $writes = [
+        ['POST', '/infant-daily-logs', ['enrollment' => $s['a'], 'date' => '2026-10-16']],
+        ['POST', '/infant-daily-log-entries', infEntryBody($s['a'])],
+        ['PATCH', "/infant-daily-logs/{$log}", ['mood' => 'triste']],
+        ['PATCH', "/infant-daily-log-entries/{$entryId}", ['meal_amount' => 'todo']],
+        ['DELETE', "/infant-daily-log-entries/{$entryId}", []],
+        ['POST', "/infant-daily-logs/{$log}/publication", []],
+        ['POST', '/infant-daily-logs/group-publication', ['group' => $s['groupA'], 'date' => INF_DAY]],
+        ['DELETE', "/infant-daily-logs/{$log}", []],
+    ];
+
+    foreach ($writes as [$method, $path, $body]) {
+        Inf::send($s, $method, $path, $body, $s['admin'])->assertStatus(409)->assertJsonPath('type', 'urn:pge:error:academic-year-closed');
+    }
+
+    infBulk($s, $s['groupA'], ['entries' => [['kind' => 'higiene', 'hygiene_kind' => 'panal']]], $s['admin'])
+        ->assertStatus(409)->assertJsonPath('type', 'urn:pge:error:academic-year-closed');
+    expect(infCount($s, 'infant_daily_logs'))->toBe(1)->and(infCount($s, 'infant_daily_log_entries'))->toBe(1);
+});
+
+test('RN-INF-30 (#1126): grupo no alcanzado igual que inexistente; con student y group la fila es del alumno; solo alumno y vacío, sin fila', function (): void {
+    $s = infApiWorld('inf-api-subject');
+    $student = infStudentOf($s, $s['a']);
+    $rows = fn (): array => [count(Alum::audit($s['tenant'], 'person', 'read')), count(Alum::audit($s['tenant'], 'infant_group', 'read'))];
+    $strip = fn (TestResponse $r): array => array_diff_key((array) $r->json(), array_flip(['request_id', 'instance']));
+
+    $foreign = infHistory($s, "group={$s['groupB']}", $s['teacherA'])->assertNotFound();
+    $missing = infHistory($s, 'group=01ARZ3NDEKTSV4RRFFQ69G5FAV', $s['teacherA'])->assertNotFound();
+    expect($strip($foreign))->toBe($strip($missing));
+    ['tutor' => $family] = infGuardian($s, $s['a']);
+    infHistory($s, "group={$s['groupB']}", $family)->assertNotFound();
+    expect($rows())->toBe([0, 0]);
+
+    expect(infHistory($s, "student={$student}", $s['teacherA'])->assertOk()->json('data'))->toBe([])
+        ->and($rows())->toBe([0, 0]);
+    expect(infHistory($s, "student={$student}&group={$s['groupA']}", $s['teacherA'])->assertOk()->json('data'))->toBe([])
+        ->and($rows())->toBe([1, 0]);
 });

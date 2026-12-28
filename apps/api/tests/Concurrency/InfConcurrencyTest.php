@@ -332,3 +332,34 @@ test('CA-INF-035: si la anulación llega antes, la anotación recibe 404 y no qu
         ->and(infCollect($children[1]))->toMatchArray(['outcome' => 'api_error', 'status' => 404])
         ->and(infLogCounts($s))->toBe([0, 0]);
 });
+
+/** Anotaciones vivas que cuelgan de un parte borrado (#1124): nunca debe haber ninguna. */
+function infOrphanEntries(array $s): int
+{
+    return app(TenantContext::class)->runFor($s['tenant']->id, fn (): int => DB::table('infant_daily_log_entries as e')
+        ->join('infant_daily_logs as l', 'l.id', '=', 'e.daily_log_id')->whereNull('e.deleted_at')->whereNotNull('l.deleted_at')->count());
+}
+
+test('REQ-INF-003 RN-INF-27 RN-INF-29 (#1124): anotar o hacer el masivo mientras se borra el parte no deja anotaciones bajo un parte eliminado', function (string $operation): void {
+    $s = infLogRace('inf-conc-del-'.$operation);
+    $log = Inf::send($s, 'POST', '/infant-daily-log-entries', ['enrollment' => $s['enrollment'], 'date' => '2026-10-05', 'kind' => 'higiene', 'hygiene_kind' => 'panal'])
+        ->assertCreated()->json('daily_log.public_id');
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // El borrado se para al borrar las anotaciones, ya con el parte `FOR UPDATE`.
+    $holder->exec('lock table infant_daily_log_entries in share row exclusive mode');
+    $children = [infSpawn($s, 'delete-log', $log)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, $operation, $operation === 'bulk' ? $s['groupA'] : $s['enrollment'], '2026-10-05');
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toBe(['outcome' => 'ok'])
+        ->and(infOrphanEntries($s))->toBe(0)
+        ->and(infLogCounts($s))->toBe([1, 1]);
+})->with(['entry', 'bulk']);

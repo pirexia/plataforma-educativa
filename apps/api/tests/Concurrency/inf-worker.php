@@ -12,6 +12,8 @@
  *   cancel-exception <exceptionPublicId>
  *   entry <enrollmentPublicId> <date>
  *   annul <enrollmentPublicId>
+ *   delete-log <dailyLogPublicId>
+ *   bulk <groupPublicId> <date>
  */
 
 use App\Models\User;
@@ -59,6 +61,12 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
             'annul' => app(EnrollmentService::class)->annul($actor, $args[0]),
             'entry' => app(DailyLogService::class)->addEntry(
                 ['enrollment' => $args[0], 'date' => $args[1], 'client_ref' => null, 'fields' => ['kind' => 'higiene', 'hygiene_kind' => 'panal', 'occurred_at' => null, 'detail' => null]],
+                $actor,
+                app(PermissionResolver::class)->decide($actor, 'agenda_infantil.crear'),
+            ),
+            'delete-log' => app(DailyLogService::class)->delete($args[0], $actor, app(PermissionResolver::class)->decide($actor, 'agenda_infantil.eliminar')),
+            'bulk' => app(DailyLogService::class)->bulk(
+                ['group' => $args[0], 'date' => $args[1], 'excluded' => [], 'entries' => [['kind' => 'higiene', 'hygiene_kind' => 'panal', 'occurred_at' => null, 'detail' => null]]],
                 $actor,
                 app(PermissionResolver::class)->decide($actor, 'agenda_infantil.crear'),
             ),
