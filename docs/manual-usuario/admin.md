@@ -610,7 +610,7 @@ Menú **Administración → Ciclo de Infantil 0-3**. El Administrador de Centro 
 
 ## Parte diario de Infantil (0-3)
 
-Los educadores anotan el día de cada niño de su grupo y lo publican para las familias. Como Administrador de Centro puede leer los partes de todos los grupos y es el único rol que trae por defecto el permiso para **eliminar** un parte creado por error (`agenda_infantil.eliminar`): la eliminación es un borrado lógico y la familia deja de verlo al momento. No existe despublicar. Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para el parte diario; llegarán en una entrega posterior.
+Los educadores anotan el día de cada niño de su grupo y lo publican para las familias. Como Administrador de Centro puede leer los partes de todos los grupos y es el único rol que trae por defecto el permiso para **eliminar** un parte creado por error (`agenda_infantil.eliminar`): la eliminación es un borrado lógico y la familia deja de verlo al momento. No existe despublicar. Cada lectura queda registrada en la auditoría. La pantalla es **Agenda de Infantil 0-3**, con los mismos pasos que describe el manual del docente; para eliminar un parte, ábrelo, pulsa **Consultar parte** y **Eliminar parte**.
 
 ## Informe de desarrollo de Infantil (0-3)
 
@@ -618,7 +618,7 @@ Como Administrador de Centro tiene todos los permisos `informe_desarrollo.*`, in
 
 ## Plan de adaptación de Infantil (0-3)
 
-Como Administrador de Centro puede leer, preparar, cambiar y publicar los planes de adaptación de todos los grupos, y es el único rol que trae por defecto el permiso para **eliminarlos** (`adaptacion_infantil.eliminar`): la eliminación es un borrado lógico del plan, sus días y su evolución, y la familia deja de verlo al momento. Mientras una matrícula tenga plan no se puede anular, ni borrar el grupo o cambiar su tramo de edad. **Todavía no hay pantallas**.
+Como Administrador de Centro puede leer, preparar, cambiar y publicar los planes de adaptación de todos los grupos, y es el único rol que trae por defecto el permiso para **eliminarlos** (`adaptacion_infantil.eliminar`): la eliminación es un borrado lógico del plan, sus días y su evolución, y la familia deja de verlo al momento. Mientras una matrícula tenga plan no se puede anular, ni borrar el grupo o cambiar su tramo de edad. La pantalla es **Adaptación en Infantil 0-3**: **Consultar planes**, **Abrir** y, al final del plan, **Eliminar plan**.
 
 ## Avisos del centro
 

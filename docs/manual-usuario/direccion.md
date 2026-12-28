@@ -77,7 +77,7 @@ Menú **Administración → Ciclo de Infantil 0-3** (permiso de lectura del cicl
 
 ## Parte diario de Infantil (0-3)
 
-La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.
+La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. Se consultan en **Agenda de Infantil 0-3**: elija grupo (los que tienen tramo) y fecha y pulse **Consultar el día**; **Abrir parte** muestra el detalle y el histórico.
 
 ## Informe de desarrollo de Infantil (0-3)
 
@@ -91,7 +91,7 @@ La Dirección elige la escala cualitativa de los informes en cada etapa de prime
 
 ## Plan de adaptación de Infantil (0-3)
 
-La Dirección puede leer los planes de adaptación de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Los preparan los educadores; uno creado por error lo elimina el Administrador de Centro. Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.
+La Dirección puede leer los planes de adaptación de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Los preparan los educadores; uno creado por error lo elimina el Administrador de Centro. Cada lectura queda registrada en la auditoría. Se consultan en **Adaptación en Infantil 0-3**, con **Consultar planes** y **Abrir**.
 
 ## Alumnado y cambios de grupo
 

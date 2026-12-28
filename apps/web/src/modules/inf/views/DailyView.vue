@@ -302,7 +302,7 @@ async function publishGroup(): Promise<void> {
     />
     <EmptyState v-else-if="noActive" :icon="TriangleAlert" :title="t('inf.noYear')" text="" />
     <template v-else>
-      <LoadingState v-if="options.loading.value" />
+      <LoadingState v-if="!selectedId || options.loading.value" />
       <ErrorState
         v-else-if="options.error.value"
         :state="options.error.value"

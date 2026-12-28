@@ -33,7 +33,7 @@ defineProps<{
 
 <template>
   <div data-slot="inf-daily-grid">
-    <Table role="table" class="max-md:block">
+    <Table class="max-md:block">
       <TableCaption class="sr-only">{{ caption }}</TableCaption>
       <TableHeader class="max-md:sr-only">
         <TableRow role="row">

@@ -1076,6 +1076,8 @@ El issue #270 pide extraer la neutralización de fórmulas a una utilidad compar
 
   > **Nota de 1.16-d2 (`REQ-CALIF/interfaz-1.16-d.md §6`, `OPEN-CALIF-50` = A, aprobada expresamente por el usuario el 2026-12-23)**: se añade a la lista cerrada de rejillas de edición `src/modules/calif/components/GradingGrid.vue`, usada para la rejilla de calificación y para las notas por elemento. La lista vigente son esos dos ficheros. Se presenta como tarjetas por fila por debajo de `md`, con una sola presentación en el DOM.
 
+  > **Nota de 1.18-e1b (`REQ-INF/funcional.md §13.6.2` punto 5, `OPEN-INF-22` = A, aprobada expresamente por el usuario el 2026-12-28)**: se añade a la lista cerrada de rejillas de edición `src/modules/inf/components/DailyLogGrid.vue` (rejilla alumno × anotación del parte diario de Infantil). La lista vigente son tres ficheros: `RolePermissionMatrix.vue`, `GradingGrid.vue` y `DailyLogGrid.vue`.
+
 **Componentes que harán falta y cómo se añaden**: el menú de columnas y los filtros de enumerado necesitan casillas en menú (`dropdown-menu` ya vendorizado en 1.8 tiene elemento de casilla), y probablemente `checkbox` y `popover`. Se vendorizan por `docs/design-system.md §12.2`, sobre Reka UI ya instalada: **sin dependencia npm nueva**. Cada uno se somete a los tests de `§10`, y su texto propio pasa a *prop* (`RN-DS-24`).
 
 ### 13.4 Contrato de columnas
