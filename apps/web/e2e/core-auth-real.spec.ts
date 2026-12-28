@@ -179,6 +179,12 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
       await fillLogin(adminPage, ADMIN_EMAIL, ADMIN_PASSWORD)
       await expect(adminPage).not.toHaveURL(/\/entrar/)
       await adminPage.goto('/administracion/mfa')
+      // #116: sin rol elegido, el aviso aclara que el listado es de todo el centro.
+      await expect(
+        adminPage.getByText(
+          'El listado muestra a todos los usuarios del centro, no solo a los de un rol.',
+        ),
+      ).toBeVisible()
 
       const area = adminPage.locator('#mfa-admin-reset-area')
       const stateOf = async (): Promise<string | undefined> => {

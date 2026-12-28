@@ -131,11 +131,11 @@ async function onLogout(): Promise<void> {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuLabel>{{ t('shell.userMenu.language.label') }}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           :model-value="currentDomainLocale"
           @update:model-value="onLocaleSelected"
         >
+          <DropdownMenuLabel>{{ t('shell.userMenu.language.label') }}</DropdownMenuLabel>
           <DropdownMenuRadioItem
             v-for="locale in activeLocales"
             :key="locale"
@@ -153,8 +153,8 @@ async function onLogout(): Promise<void> {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuLabel>{{ t('shell.userMenu.colorMode.label') }}</DropdownMenuLabel>
         <DropdownMenuRadioGroup :model-value="preference" @update:model-value="onColorModeSelected">
+          <DropdownMenuLabel>{{ t('shell.userMenu.colorMode.label') }}</DropdownMenuLabel>
           <DropdownMenuRadioItem value="system" class="min-h-11">
             <Monitor class="size-4" aria-hidden="true" />
             {{ t('shell.userMenu.colorMode.system') }}

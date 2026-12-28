@@ -111,11 +111,11 @@ const atEnd = () => props.current >= props.last
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>{{ t('dataTable.pagination.perPageLabel') }}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             :model-value="String(props.perPage)"
             @update:model-value="(value) => emit('per-page', Number(value))"
           >
+            <DropdownMenuLabel>{{ t('dataTable.pagination.perPageLabel') }}</DropdownMenuLabel>
             <DropdownMenuRadioItem
               v-for="option in PER_PAGE_OPTIONS"
               :key="option"

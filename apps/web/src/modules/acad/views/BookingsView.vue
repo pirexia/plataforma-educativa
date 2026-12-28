@@ -51,7 +51,7 @@ const t = useT()
 const { can } = usePermissions()
 const { facilityTypeLabel } = useLabels()
 const actions = useStructureActions()
-const { urlYear, selectedId, selected, noActive, readOnly, writable } = useAcademicYear()
+const { urlYear, selectedId, selected, noActive, pending, readOnly, writable } = useAcademicYear()
 
 /** `404 curso.no_active_year` del listado: también es el estado de `RN-ACAD-40`. */
 const serverNoActive = ref(false)
@@ -250,7 +250,7 @@ async function cancel(booking: FacilityBooking): Promise<void> {
     />
 
     <DataTable
-      v-else-if="facilitiesReady"
+      v-else-if="facilitiesReady && !pending"
       ref="table"
       :key="urlYear ?? 'active'"
       table-id="acad.facility_bookings"

@@ -49,6 +49,7 @@ return [
         'role_not_found' => 'One of the given roles does not exist in this school.',
         'role_permission_exceeds_own' => 'You cannot assign a role that grants permissions you do not have yourself.',
         'file_type_mismatch' => 'The file\'s real type does not match the declared one.',
+        'image_dimensions' => 'The image cannot be read or exceeds the maximum dimensions.',
         'svg_unrepairable' => 'The SVG cannot be safely sanitized.',
         'empty_string_not_allowed' => 'To clear this field, send null instead of an empty string.',
         'query_boolean_invalid' => 'The value must be "true" or "false".',

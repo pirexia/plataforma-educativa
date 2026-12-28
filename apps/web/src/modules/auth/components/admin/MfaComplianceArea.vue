@@ -13,9 +13,8 @@
  * mismas peticiones (`GET /mfa-compliance/users` con `state` por comas y
  * `page`), mismas columnas, misma emisión de `reset-user`, mismo
  * tratamiento del `403` (`emit('forbidden')`) y mismo `refresh()` expuesto.
- * Sin estado en la URL (paridad estricta, `CA-CORE-206`). No corrige el
- * issue #116 (filas antes de elegir rol): el listado sigue sin depender
- * del rol.
+ * Sin estado en la URL (paridad estricta, `CA-CORE-206`). El listado no
+ * depende del rol (`api.md §C.5`); el aviso inicial lo dice (#116).
  */
 import { computed, ref, watch } from 'vue'
 import { useT } from '@/i18n'
@@ -183,6 +182,7 @@ defineExpose({
 
     <p v-if="!role" class="text-muted-foreground text-sm">
       {{ t('auth.mfaAdmin.compliance.chooseRoleHint') }}
+      {{ t('auth.mfaAdmin.compliance.listScopeHint') }}
     </p>
 
     <p v-if="summaryError" role="alert" class="text-destructive text-sm">{{ summaryError }}</p>

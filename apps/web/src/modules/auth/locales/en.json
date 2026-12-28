@@ -258,6 +258,7 @@
       "compliance": {
         "title": "Compliance",
         "chooseRoleHint": "Choose a role to see its compliance.",
+        "listScopeHint": "The list shows all the users of the school, not only those of one role.",
         "total": "Total",
         "enrolled": "Enrolled",
         "obligated": "Obligated",

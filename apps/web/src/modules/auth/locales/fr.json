@@ -258,6 +258,7 @@
       "compliance": {
         "title": "Conformité",
         "chooseRoleHint": "Choisissez un rôle pour voir sa conformité.",
+        "listScopeHint": "La liste affiche tous les utilisateurs de l’établissement, pas seulement ceux d’un rôle.",
         "total": "Total",
         "enrolled": "Inscrits",
         "obligated": "Obligés",

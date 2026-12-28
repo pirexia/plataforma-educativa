@@ -21,8 +21,7 @@ const curso: ShellScreen = {
 }
 const acad: ShellScreen = {
   module: 'acad',
-  // Escalas y estructura piden su lista y, sin curso académico en el centro de `core`, la API responde 404 (error de consola): `acad` queda
-  // fuera de `CA-E2ECI-40` (hallazgo del informe de `-d5`), no de `-39`.
+  // Sin curso académico en el centro de `core`, la pantalla no pide la lista (#815): también entra en `CA-E2ECI-40` (sin errores de consola).
   path: '/academico/escalas',
   names: {
     'es-ES': 'Escalas de calificación',
@@ -39,5 +38,5 @@ registerShellTransversalTests(
     email: process.env.E2E_ADMIN_EMAIL ?? '',
     password: process.env.E2E_ADMIN_PASSWORD ?? '',
   }),
-  { narrow: [core, curso], noConsole: [acad] },
+  { narrow: [core, curso] },
 )

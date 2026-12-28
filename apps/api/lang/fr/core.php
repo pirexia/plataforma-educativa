@@ -49,6 +49,7 @@ return [
         'role_not_found' => 'Un des rôles indiqués n\'existe pas dans cet établissement.',
         'role_permission_exceeds_own' => 'Vous ne pouvez pas attribuer un rôle qui accorde des permissions que vous ne possédez pas vous-même.',
         'file_type_mismatch' => 'Le type réel du fichier ne correspond pas au type déclaré.',
+        'image_dimensions' => 'L\'image est illisible ou dépasse les dimensions maximales.',
         'svg_unrepairable' => 'Le SVG ne peut pas être nettoyé de manière sûre.',
         'empty_string_not_allowed' => 'Pour vider ce champ, envoyez null plutôt qu\'une chaîne vide.',
         'query_boolean_invalid' => 'La valeur doit être « true » ou « false ».',

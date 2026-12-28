@@ -209,7 +209,7 @@ Los activos de marca (logo, favicon, fondo de login) van por endpoints propios p
 
 1. El Administrador de Centro sube el fichero (`POST /tenant/settings/assets/{kind}`, `kind ∈ {logo, favicon, login-background}`).
 2. Validación en servidor (`RSEC-OWASP-012`): tipo **real** por contenido, no por extensión ni por `Content-Type`; tamaño máximo por tipo de activo; dimensiones máximas.
-3. Si es SVG, se **sanea** eliminando `<script>`, manejadores `on*`, `<foreignObject>` y referencias externas. Un SVG sin sanear es un vector de XSS servido desde el propio dominio del centro.
+3. Si es SVG, se **sanea** eliminando `<script>`, manejadores `on*`, `<foreignObject>` y referencias externas. Un SVG sin sanear es un vector de XSS servido desde el propio dominio del centro. Un JPEG, PNG o WebP se **recodifica** en servidor con `ImageSanitizer` (`ADR-068 §5.3`, #491): lo que se guarda no lleva EXIF, XMP, IPTC ni perfiles, se reduce a 4096 px de lado y se rechaza (`422`) si no se puede leer o supera 12 megapíxeles. Un ICO se guarda tal cual.
 4. Se almacena en el bucket privado bajo la clave `tenants/{tenant_public_id}/branding/{kind}/{ulid}.{ext}`, nunca en la raíz web.
 5. Se actualiza la columna correspondiente de `tenant_settings`. El activo anterior se marca para purga diferida (no se borra en la petición: si la escritura fallara, el centro se quedaría sin logo).
 6. La entrega al navegador se hace siempre por URL firmada de caducidad corta, incluida la del endpoint público de branding (§4.8).

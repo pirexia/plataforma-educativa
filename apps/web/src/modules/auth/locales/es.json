@@ -258,6 +258,7 @@
       "compliance": {
         "title": "Cumplimiento",
         "chooseRoleHint": "Elige un rol para ver su cumplimiento.",
+        "listScopeHint": "El listado muestra a todos los usuarios del centro, no solo a los de un rol.",
         "total": "Total",
         "enrolled": "Inscritos",
         "obligated": "Obligados",

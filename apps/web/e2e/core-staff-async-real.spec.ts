@@ -108,7 +108,11 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
 
       // INV-003 (#1100): entregar `report_url` queda auditado como lectura.
       expect(validated.report_url).toBeTruthy()
-      const reads = await admin.json('GET', 'audit-logs?event=read&auditable_type=user_import&limit=100', 200)
+      const reads = await admin.json(
+        'GET',
+        'audit-logs?event=read&auditable_type=user_import&limit=100',
+        200,
+      )
       expect((reads.data as any[]).map((log) => log.auditable_public_id)).toContain(importId)
 
       expect(validated.status).toBe('validado')
@@ -294,7 +298,8 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
       await input.setInputFiles({
         name: 'logo.png',
         mimeType: 'image/png',
-        buffer: syntheticPng(32, 32),
+        // Con un comentario `tEXt`: el objeto guardado no puede llevar metadatos (#491).
+        buffer: syntheticPng(32, 32, 'METADATO-QUE-DEBE-DESAPARECER'),
       })
       await expect(section.getByRole('status')).toContainText('Imagen guardada.')
       await expect(section.getByRole('alert')).toHaveCount(0)
@@ -308,7 +313,9 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
         'la URL firmada del logotipo debe servir el objeto desde Garage',
       ).toBe(200)
       expect(firstFile.headers()['content-type']).toContain('image/png')
-      expect(pngWidth(await firstFile.body())).toBe(32)
+      const firstBody = await firstFile.body()
+      expect(pngWidth(firstBody)).toBe(32)
+      expect(firstBody.includes('METADATO-QUE-DEBE-DESAPARECER')).toBe(false)
 
       // Sustitución: otra imagen, otro objeto.
       await input.setInputFiles({

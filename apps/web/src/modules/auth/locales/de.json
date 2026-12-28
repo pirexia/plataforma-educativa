@@ -258,6 +258,7 @@
       "compliance": {
         "title": "Erfüllungsstand",
         "chooseRoleHint": "Wähle eine Rolle, um ihren Erfüllungsstand zu sehen.",
+        "listScopeHint": "Die Liste zeigt alle Benutzer der Einrichtung, nicht nur die einer Rolle.",
         "total": "Gesamt",
         "enrolled": "Registriert",
         "obligated": "Verpflichtet",

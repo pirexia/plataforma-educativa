@@ -130,6 +130,72 @@ test('un fondo de login en SVG se rechaza con 415: login-background no admite SV
         ->assertStatus(415);
 });
 
+// REQ-CORE, #491 (ADR-068 §5.3): la imagen de marca se guarda recodificada, sin metadatos.
+test('REQ-CORE #491: un JPEG, un PNG o un WebP de marca se guardan sin metadatos', function (string $kind, string $name, callable $encode): void {
+    [$tenant, $admin] = provisionCoreTenant('branding-meta-'.pathinfo($name, PATHINFO_EXTENSION));
+
+    $image = imagecreatetruecolor(8, 8);
+    ob_start();
+    $encode($image);
+    $bytes = (string) ob_get_clean();
+    $marker = 'METADATO-QUE-DEBE-DESAPARECER';
+
+    // Bloque de comentario propio de cada formato, insertado sin romper el fichero.
+    $withMetadata = match (pathinfo($name, PATHINFO_EXTENSION)) {
+        'jpg' => substr($bytes, 0, 2)."\xFF\xFE".pack('n', strlen($marker) + 2).$marker.substr($bytes, 2),
+        'png' => substr($bytes, 0, 33).pack('N', strlen("Comment\0".$marker)).'tEXt'."Comment\0".$marker
+            .pack('N', crc32('tEXt'."Comment\0".$marker)).substr($bytes, 33),
+        default => 'RIFF'.pack('V', strlen($bytes) + strlen($marker) + 8 + (strlen($marker) % 2) - 8)
+            .substr($bytes, 8).'XMP '.pack('V', strlen($marker)).$marker.str_repeat("\0", strlen($marker) % 2),
+    };
+    expect($withMetadata)->toContain($marker);
+
+    test()->actingAs($admin)
+        ->call('PUT', coreApiUrl($tenant->slug, "/tenant/settings/assets/{$kind}"), [], [], [
+            'file' => UploadedFile::fake()->createWithContent($name, $withMetadata),
+        ])
+        ->assertOk();
+
+    $files = Storage::disk('local')->allFiles("tenants/{$tenant->public_id}/branding/{$kind}");
+    expect($files)->toHaveCount(1)
+        ->and(Storage::disk('local')->get($files[0]))->not->toContain($marker);
+    expect(getimagesizefromstring(Storage::disk('local')->get($files[0])))->not->toBeFalse();
+})->with([
+    'jpeg' => ['login-background', 'fondo.jpg', fn (GdImage $i) => imagejpeg($i)],
+    'png' => ['logo', 'logo.png', fn (GdImage $i) => imagepng($i)],
+    'webp' => ['logo', 'logo.webp', fn (GdImage $i) => imagewebp($i)],
+]);
+
+test('REQ-CORE #491: una imagen de marca ilegible se rechaza sin guardar nada', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('branding-ilegible');
+
+    // Cabecera PNG correcta (la detecta `finfo`) sin dimensiones legibles.
+    $file = UploadedFile::fake()->createWithContent('logo.png', substr(corePngBytes(), 0, 16));
+
+    $response = test()->actingAs($admin)
+        ->call('PUT', coreApiUrl($tenant->slug, '/tenant/settings/assets/logo'), [], [], ['file' => $file])
+        ->assertStatus(422);
+
+    expect($response->json('errors.file.0.code'))->toBe('core.validation.image_dimensions')
+        ->and(Storage::disk('local')->allFiles("tenants/{$tenant->public_id}/branding/logo"))->toBeEmpty();
+});
+
+test('REQ-CORE #1127: una imagen de marca de más de 12 MP se rechaza antes de decodificar', function (): void {
+    [$tenant, $admin] = provisionCoreTenant('branding-megapixels');
+
+    // Solo la cabecera declara 4001x3000: se rechaza leyendo dimensiones, sin decodificar.
+    $ihdr = 'IHDR'.pack('NNCCCCC', 4001, 3000, 8, 2, 0, 0, 0);
+    $png = "\x89PNG\r\n\x1a\n".pack('N', 13).$ihdr.pack('N', crc32($ihdr));
+
+    $response = test()->actingAs($admin)
+        ->call('PUT', coreApiUrl($tenant->slug, '/tenant/settings/assets/logo'), [], [], [
+            'file' => UploadedFile::fake()->createWithContent('logo.png', $png),
+        ])
+        ->assertStatus(422);
+
+    expect($response->json('errors.file.0.code'))->toBe('core.validation.image_dimensions');
+});
+
 // Issue #53 (hallazgo de security-reviewer, INV-001): PUT/DELETE .../assets/{kind}
 // no reciben un identificador ajeno en la ruta (operan sobre la configuración
 // del propio tenant resuelto por host), así que el aislamiento a comprobar es
