@@ -49,8 +49,8 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
     readFileSync(resolve(__dirname, '../e2e/e2e-real-esperados.json'), 'utf8'),
   )
 
-  it('la suite core espera 35 tests reales (CA-E2ECI-63 de #141, los ocho de CA-E2ECI-62 de #927, #817, #704 y #1075, CA-UI-014 y CA-AUTH-063 de #674 y #676, CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36, CA-E2ECI-37 y -38 de -d4, CA-E2ECI-39 a -41 de -d5 y los dos de CA-E2ECI-42 de -d5)', () => {
-    expect(esperados.core).toBe(35)
+  it('la suite core espera 36 tests reales (CA-CORE-300 de #258, CA-E2ECI-63 de #141, los ocho de CA-E2ECI-62 de #927, #817, #704 y #1075, CA-UI-014 y CA-AUTH-063 de #674 y #676, CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36, CA-E2ECI-37 y -38 de -d4, CA-E2ECI-39 a -41 de -d5 y los dos de CA-E2ECI-42 de -d5)', () => {
+    expect(esperados.core).toBe(36)
   })
 
   it('toda suite de los cuatro guiones tiene un número esperado entero >= 1 (CA-E2ECI-09)', () => {
