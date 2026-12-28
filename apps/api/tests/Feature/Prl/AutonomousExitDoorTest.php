@@ -78,9 +78,12 @@ test('CA-PRL-040 RN-PRL-24 RN-PRL-26: sin autorización, retirada, fuera de vige
     $refused('todavía no vigente');
     exitDoorWrite($f, 'autonomous_exit_authorizations', $where, ['valid_from' => '2026-10-01', 'valid_until' => '2026-11-01']);
     $refused('caducada');
-    exitDoorWrite($f, 'autonomous_exit_authorizations', $where, ['valid_until' => null, 'withdrawn_at' => now(), 'withdrawn_by' => $f['admin']->id]);
+    exitDoorWrite($f, 'autonomous_exit_authorizations', $where, ['valid_until' => null]);
+    // Una retirada no se deshace ni por SQL (#857): se prueba en un savepoint y se revierte.
+    DB::beginTransaction();
+    exitDoorWrite($f, 'autonomous_exit_authorizations', $where, ['withdrawn_at' => now(), 'withdrawn_by' => $f['admin']->id]);
     $refused('retirada');
-    exitDoorWrite($f, 'autonomous_exit_authorizations', $where, ['withdrawn_at' => null, 'withdrawn_by' => null]);
+    DB::rollBack();
 
     exitDoorWrite($f, 'people', $person, ['birth_date' => '2017-04-12']);
     $refused('nueve años');
