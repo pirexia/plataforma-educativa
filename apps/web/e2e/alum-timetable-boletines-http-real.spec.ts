@@ -229,6 +229,18 @@ test.describe('CA-CALIF-064 (REQ-CALIF-002): emisión y descarga de boletines po
       // Ni el boletín de otro alumno ni desde otro centro.
       expect((await download(familia, other.public_id)).status()).toBe(404)
       expect((await download(otroCentro, mine.public_id)).status()).toBe(404)
+
+      // #1061: la descarga tiene cupo por usuario y centro (300 por hora). Esta familia no descarga en ningún otro spec.
+      let limited = await download(familia, mine.public_id)
+
+      for (let i = 0; i < 300 && limited.status() === 200; i++) {
+        limited = await download(familia, mine.public_id)
+      }
+
+      expect(limited.status()).toBe(429)
+      expect(Number(limited.headers()['retry-after'])).toBeGreaterThan(0)
+      // El cupo es por usuario: el personal sigue descargando.
+      expect((await download(admin, mine.public_id)).status()).toBe(200)
     } finally {
       await store.dispose()
 
