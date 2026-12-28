@@ -34,6 +34,10 @@ watch(reauthenticationOpen, () => {
 })
 
 async function submit(): Promise<void> {
+  if (busy.value) {
+    return
+  }
+
   busy.value = true
   error.value = null
 
@@ -94,7 +98,9 @@ function onOpenChange(open: boolean): void {
           >
             {{ t('common.cancel') }}
           </Button>
-          <Button type="submit" class="min-h-11" :disabled="busy">{{ t('reauth.submit') }}</Button>
+          <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">{{
+            t('reauth.submit')
+          }}</Button>
         </DialogFooter>
       </form>
     </DialogContent>

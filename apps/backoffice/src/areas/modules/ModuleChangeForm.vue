@@ -61,6 +61,12 @@ onMounted(async () => {
   heading.value?.focus()
 })
 
+/** El botón de reintento desaparece al pedir de nuevo la vista previa: el foco vuelve al título (WCAG 2.4.3). */
+function retryPreview(): void {
+  heading.value?.focus()
+  void loadPreview()
+}
+
 async function submit(): Promise<void> {
   if (preview.value === null) {
     return
@@ -116,7 +122,7 @@ async function submit(): Promise<void> {
     </Alert>
     <p v-if="previewError" role="alert" class="text-destructive text-sm">
       {{ previewError }}
-      <Button type="button" variant="outline" class="min-h-11" @click="loadPreview">
+      <Button type="button" variant="outline" class="min-h-11" @click="retryPreview">
         {{ t('shell.states.error.retry') }}
       </Button>
     </p>

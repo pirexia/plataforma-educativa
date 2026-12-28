@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { can } from '@/session/session'
 import { useFormSubmit } from '../tenants/useFormSubmit'
@@ -57,8 +58,9 @@ async function add(): Promise<void> {
   document.getElementById(`rule-${draft.id}-enabled`)?.focus()
 }
 
-function remove(id: number): void {
+async function remove(id: number): Promise<void> {
   drafts.value = drafts.value.filter((draft) => draft.id !== id)
+  await focusWhenRendered(byTestId('rule-new-scope'))
 }
 
 /** Marca los campos vacíos del eje antes de llamar; devuelve `false` si falta alguno. */

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { useFormSubmit } from './useFormSubmit'
 
@@ -40,6 +41,16 @@ let attempt: { key: string; body: string } | null = null
 /** Los códigos con punto (`settings.fiscales`) son rutas anidadas del catálogo; uno desconocido se muestra en crudo. */
 const itemLabel = (code: string) =>
   te(`tenantClone.items.${code}`) ? t(`tenantClone.items.${code}`) : code
+
+async function start(): Promise<void> {
+  open.value = true
+  await focusWhenRendered(() => document.getElementById('clone-name'))
+}
+
+async function cancel(): Promise<void> {
+  open.value = false
+  await focusWhenRendered(byTestId('clone-open'))
+}
 
 async function submit(): Promise<void> {
   const body = JSON.stringify(values)
@@ -104,7 +115,7 @@ async function submit(): Promise<void> {
       variant="outline"
       class="min-h-11 self-start"
       data-testid="clone-open"
-      @click="open = true"
+      @click="start"
     >
       {{ t('tenantClone.open') }}
     </Button>
@@ -203,7 +214,7 @@ async function submit(): Promise<void> {
         <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">
           {{ t('tenantClone.submit') }}
         </Button>
-        <Button type="button" variant="outline" class="min-h-11" @click="open = false">
+        <Button type="button" variant="outline" class="min-h-11" @click="cancel">
           {{ t('common.cancel') }}
         </Button>
       </div>

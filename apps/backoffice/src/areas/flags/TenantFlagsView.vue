@@ -16,6 +16,7 @@ import { DataTable, type DataTableColumn, type DataTableLocalFetcher } from '@/d
 import { useT } from '@/i18n'
 import ErrorState from '@/layouts/components/ErrorState.vue'
 import LoadingState from '@/layouts/components/LoadingState.vue'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { resolveErrorState, type ShellErrorState } from '@/layouts/errorState'
 import { can } from '@/session/session'
@@ -103,6 +104,13 @@ async function start(designate: boolean): Promise<void> {
   document.getElementById('early-adopter-reason')?.focus()
 }
 
+async function cancel(): Promise<void> {
+  const designate = action.value
+
+  action.value = null
+  await focusWhenRendered(byTestId(`early-adopter-${designate ? 'designate' : 'remove'}`))
+}
+
 async function submit(): Promise<void> {
   const designate = action.value
 
@@ -122,6 +130,7 @@ async function submit(): Promise<void> {
     result.value = await putEarlyAdopter(tenant.value!.public_id, designate, reason.value.trim())
     action.value = null
     await table.value?.refresh()
+    await focusWhenRendered(byTestId('early-adopter-result'))
   })
 }
 </script>
@@ -169,7 +178,12 @@ async function submit(): Promise<void> {
             {{ t('flags.earlyAdopter.remove') }}
           </Button>
         </div>
-        <p role="status" class="text-sm" data-testid="early-adopter-result">
+        <p
+          role="status"
+          tabindex="-1"
+          class="text-sm outline-none"
+          data-testid="early-adopter-result"
+        >
           <template v-if="result">
             {{
               result.early_adopter_since
@@ -202,7 +216,7 @@ async function submit(): Promise<void> {
             <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">
               {{ t(action ? 'flags.earlyAdopter.designate' : 'flags.earlyAdopter.remove') }}
             </Button>
-            <Button type="button" variant="outline" class="min-h-11" @click="action = null">
+            <Button type="button" variant="outline" class="min-h-11" @click="cancel">
               {{ t('common.cancel') }}
             </Button>
           </div>

@@ -19,6 +19,7 @@ import {
 } from '@/data-table'
 import { useT } from '@/i18n'
 import LoadingState from '@/layouts/components/LoadingState.vue'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import { can } from '@/session/session'
 import { useI18n } from 'vue-i18n'
 
@@ -118,6 +119,11 @@ function goToRollout(): void {
   void router.push({ name: 'module-rollout' })
 }
 
+async function clearAll(): Promise<void> {
+  clearSelection()
+  await focusWhenRendered(byTestId('tenants-selected'))
+}
+
 function goToNew(): void {
   void router.push({ name: 'tenant-new' })
 }
@@ -133,7 +139,7 @@ function goToNew(): void {
     </div>
 
     <div v-if="bulk" class="flex flex-wrap items-center gap-3 text-sm">
-      <p role="status" data-testid="tenants-selected">
+      <p role="status" tabindex="-1" class="outline-none" data-testid="tenants-selected">
         {{ t('tenants.selected', { count: selectedTenants.length }) }}
       </p>
       <Button
@@ -144,12 +150,7 @@ function goToNew(): void {
       >
         {{ t('tenants.bulk') }}
       </Button>
-      <Button
-        v-if="selectedTenants.length"
-        variant="outline"
-        class="min-h-11"
-        @click="clearSelection"
-      >
+      <Button v-if="selectedTenants.length" variant="outline" class="min-h-11" @click="clearAll">
         {{ t('tenants.clearSelection') }}
       </Button>
     </div>

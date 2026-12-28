@@ -23,6 +23,10 @@ const formError = ref<string | null>(null)
 const token = computed(() => String(route.params.token ?? ''))
 
 async function submit(): Promise<void> {
+  if (busy.value) {
+    return
+  }
+
   busy.value = true
   errors.value = {}
   formError.value = null
@@ -90,7 +94,9 @@ async function submit(): Promise<void> {
         />
       </FormField>
       <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
-      <Button type="submit" class="min-h-11" :disabled="busy">{{ t('activate.submit') }}</Button>
+      <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">{{
+        t('activate.submit')
+      }}</Button>
     </form>
   </div>
 </template>
