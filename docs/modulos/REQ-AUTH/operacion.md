@@ -1091,7 +1091,7 @@ Y una advertencia concreta para la implementación del envoltorio de `ADR-042`, 
 | El botón aparece y todo falla con `error_proveedor` | Credenciales presentes pero incorrectas, o Google inalcanzable desde el contenedor | Salida de red del contenedor de la API y el *log* de aplicación, donde va el detalle que **no** se le da al usuario |
 | Un usuario entra con Google y **no** le piden el segundo factor | **Incidencia de severidad crítica.** Es una evasión del segundo factor | `RN-AUTH-94` y `CA-AUTH-216`. Se detiene el trabajo en curso y se resuelve de inmediato (`CLAUDE.md §5`) |
 | Se creó un usuario a partir de un login de Google | **Incidencia crítica.** `RN-AUTH-99`: en 1.4 ese camino **no existe** (`OPEN-AUTH-31`, resuelta en restrictivo el 2026-08-31) | El código no debe tener ese camino. Si aparece un `users`/`people` nuevo con origen federado, es un fallo de implementación, no una configuración |
-| **En desarrollo (WSL2)**, el navegador aterriza en un `404` servido por la API tras completar el proveedor simulado, aunque el backend resolvió la identidad y creó la sesión correctamente | El `302` del *callback* es **relativo** (`api.md §E.4`, correcto para la topología de un solo origen de producción/*staging* vía Traefik, `ADR-028`) y se resuelve contra el origen de la petición en curso — la **API** (`:8000`), no la SPA (`:5173`), en el entorno de orígenes separados de `ADR-030`/issue #71 | **No es un fallo del flujo**: compruébese en base de datos (`user_identities`, `login_attempts` con `outcome=exito`/`method=google`) que la identidad se resolvió bien, y navegue manualmente el navegador a la misma ruta bajo `:5173` — la sesión ya es válida y la SPA la sirve con normalidad. Detalle completo y propuesta de solución de desarrollo en el issue [#141](https://github.com/pirexia/plataforma-educativa/issues/141) (severidad Media, no bloquea 1.4, no afecta a producción) |
+| **En desarrollo (WSL2)**, el navegador aterriza en un `404` de la API (`:8000`) tras un *callback* de Google, OIDC o SAML | `AUTH_SPA_DEV_PORT` sin definir: el `302` relativo se resuelve contra la API | Comprobar que el servicio `api` tiene `AUTH_SPA_DEV_PORT=5173` (lo fija `compose.yaml`) y recrearlo (#141, resuelto; `§E.10.2`) |
 
 ---
 
@@ -1113,6 +1113,8 @@ Un segundo `IdentityProvider` (`funcional.md §E.7.2`), **`FakeIdentityProvider`
 2. Esa ruta pinta un formulario mínimo con `sub`, `email` y una casilla `email_verified`, y al enviarlo redirige al *callback* real con un `code` que el proveedor simulado sabe canjear.
 3. **El resto del flujo es el de verdad**: el mismo `state`, el mismo PKCE, el mismo *callback*, la misma resolución de identidad, la misma fusión, el mismo `MfaPolicy`. Lo único simulado es de dónde salen los *claims*.
 4. Es también lo que usan los tests: **`RN-AUTH-87` se prueba de verdad** —con `email_verified` a `false` y a `true`— sin depender de una cuenta de Google real, que es algo que en un test no debe existir jamás.
+
+**Orígenes separados en desarrollo (issue #141).** La SPA (`:5173`) y la API (`:8000`) no comparten origen en `compose.yaml`, así que el `302` relativo del *callback* aterrizaba en la API. `AUTH_SPA_DEV_PORT=5173` hace que los *callbacks* de Google, OIDC y SAML redirijan al mismo host de la petición en ese puerto (`SpaRedirect`), solo en `local`/`testing`. En producción y *staging* no se define y el `302` sigue siendo relativo (`RN-AUTH-93`). E2E: `CA-E2ECI-63`.
 
 ### E.10.3 Las dos barreras que impiden que llegue a producción
 
