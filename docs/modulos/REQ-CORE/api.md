@@ -616,7 +616,7 @@ Descarta un lote no ejecutado y borra su fichero fuente y su informe del bucket.
 
 Estado y descarga de una exportación. Primitiva compartida (`funcional.md` §7).
 
-- **Permiso**: el del recurso exportado según su `kind` (tabla cerrada `DataExportsController::PERMISSION_BY_KIND`; un `kind` ausente de ella se deniega, `INV-002`): `audit_logs` → `auditoria` · `exportar`; `users` → `usuario` · `exportar` (1.9b); `image_consents` → `consentimiento_imagen` · `exportar` (1.14-b, ampliación de `Core` aprobada por el usuario el 2026-10-27 (`1.14-b`, `REQ-FAM-UNIT/funcional.md §18` D-18 y D-27)). Además, **solo el solicitante** puede descargarla. Contrato ampliado en 1.9b (S3/S4): ver `§14.2`.
+- **Permiso**: el del recurso exportado según su `kind` (tabla cerrada `DataExportsController::PERMISSION_BY_KIND`; un `kind` ausente de ella se deniega, `INV-002`): `audit_logs` → `auditoria` · `exportar`; `users` → `usuario` · `exportar` (1.9b); `image_consents` → `consentimiento_imagen` · `exportar` (1.14-b, ampliación de `Core` aprobada por el usuario el 2026-10-27 (`1.14-b`, `REQ-FAM-UNIT/funcional.md §18` D-18 y D-27)). Además, **solo el solicitante** puede descargarla: para cualquier otro usuario del centro responde `404`, igual que para un `public_id` inexistente o de otro centro (issue #297, 2026-12-28). `403` queda para el solicitante que ya no tiene el permiso. Contrato ampliado en 1.9b (S3/S4): ver `§14.2`.
 - **Respuesta 200**
 
 ```json
@@ -725,7 +725,7 @@ Nada nuevo: es `ADR-038` aplicado. Se enumera porque el componente **falla de fo
 | *Endpoint* | Para qué | Autorización | Desde |
 |------------|----------|--------------|-------|
 | `POST /api/v1/<recurso>/exports` (el del módulo consumidor) | Solicitar la exportación con los filtros estructurados del listado, **sin `sort`**, sin paginación y **sin `q`**. `202` con `public_id` | `<recurso>.exportar` | Solo existe `POST /audit-logs/exports` (1.1). `usuario.exportar` está declarado **sin *endpoint*** (`permisos.md §7`) |
-| `GET /api/v1/data-exports/{public_id}` | Estado y `download_url` firmada. `409` si aún no está lista (el cliente lo trata como «seguir esperando»), `410` si venció | Permiso del recurso exportado **y** ser el solicitante | 1.1 (§8) |
+| `GET /api/v1/data-exports/{public_id}` | Estado y `download_url` firmada. `409` si aún no está lista (el cliente lo trata como «seguir esperando»), `410` si venció | Permiso del recurso exportado **y** ser el solicitante (`404` a cualquier otro, #297) | 1.1 (§8) |
 
 **No existe `GET /data-exports`** (listado propio), y 1.9 **no lo crea** (`OPEN-CORE-25`, opción A, decisión del usuario 2026-09-30): la interfaz avisa de que el enlace se pierde al salir de la vista (`funcional.md §13.14.4`). Se reconsidera en `1.9b`.
 
@@ -808,7 +808,7 @@ Sustituye la descripción de §8 en dos puntos; el resto no cambia.
 
 | Aspecto | Antes (código en `495d19c`) | Después |
 |---------|-----------------------------|---------|
-| Permiso | `auditoria.exportar` fijo en la ruta | El del `kind` de la exportación, por correspondencia cerrada en código: `audit_logs` → `auditoria.exportar`; `users` → `usuario.exportar`; `image_consents` → `consentimiento_imagen.exportar` (1.14-b, ampliación de `Core` aprobada por el usuario el 2026-10-27 (`1.14-b`, `REQ-FAM-UNIT/funcional.md §18` D-18 y D-27)). `kind` sin correspondencia ⇒ `403`. Sigue exigiendo ser el solicitante |
+| Permiso | `auditoria.exportar` fijo en la ruta | El del `kind` de la exportación, por correspondencia cerrada en código: `audit_logs` → `auditoria.exportar`; `users` → `usuario.exportar`; `image_consents` → `consentimiento_imagen.exportar` (1.14-b, ampliación de `Core` aprobada por el usuario el 2026-10-27 (`1.14-b`, `REQ-FAM-UNIT/funcional.md §18` D-18 y D-27)). `kind` sin correspondencia ⇒ `403`. Sigue exigiendo ser el solicitante (quien no lo es recibe `404`, #297) |
 | `status = fallida` | `409` con `core.validation.export_failed` | **`200`** con `{ "public_id", "kind", "status": "fallida", "row_count": null, "download_url": null, "expires_at", "error_code": "<clave>" }` (**`OPEN-CORE-39`**) |
 | `pendiente` / `generando` | `409 core.validation.export_not_ready` | Igual (el cliente de 1.9 lo trata como «seguir esperando») |
 | `completada` | `200` con `download_url` firmada | Igual |

@@ -33,7 +33,7 @@ class PurgeUnlockTokens implements ShouldQueue
         AccountLockout::query()
             ->whereNotNull('unlock_token_hash')
             ->where('unlock_token_expires_at', '<', now())
-            ->each(fn (AccountLockout $lockout) => $lockout->update([
+            ->eachById(fn (AccountLockout $lockout) => $lockout->update([
                 'unlock_token_hash' => null,
                 'unlock_token_expires_at' => null,
             ]));

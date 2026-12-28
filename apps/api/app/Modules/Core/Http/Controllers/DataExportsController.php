@@ -52,11 +52,14 @@ class DataExportsController extends Controller
         // Un public_id de otro tenant no existe para este (RLS): 404, no 403.
         $export = DataExport::where('public_id', $publicId)->firstOrFail();
 
+        // #297: la exportación de otra persona no existe para quien pregunta (no revela su `public_id`).
+        if ($export->requested_by !== $actor->id) {
+            throw ApiException::notFound();
+        }
+
         $permission = self::PERMISSION_BY_KIND[$export->kind] ?? null;
 
-        if ($permission === null
-            || $export->requested_by !== $actor->id
-            || ! $this->permissions->can($actor, $permission)) {
+        if ($permission === null || ! $this->permissions->can($actor, $permission)) {
             throw ApiException::forbidden();
         }
 
