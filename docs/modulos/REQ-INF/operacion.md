@@ -101,6 +101,8 @@ Tablas de tenant ordinarias: entran en PITR y en la exportación lógica por ten
 
 > **Revisión de vigencia (2026-12-22, aprobada)**: el guion nace en `1.18-a1` con la prueba HTTP real de `funcional.md §13.1.3` (`CA-INF-085` a `-089`), no en `-e1`; el modo `inf` de siembra prepara centros y usuarios, y el *spec* crea la estructura por la API. Lo lanza la sesión con `espera-e2e`, no `verificador`. Lo que sigue describe la suite completa, con las pantallas de `-e1` y `-e2`.
 
+> **`1.18-e1a` (implementada, 2026-12-28)**: `e2e-real-inf.sh` hace dos invocaciones, `inf-http` (39 tests) y después `inf-browser` (`inf-cycle-screens-real.spec.ts`, 4 tests, `CA-INF-140` a `-143`). La segunda necesita Chromium de Playwright y `demo.plataforma.test` en `/etc/hosts`, y el guion fija `VITE_API_URL` al centro `demo`.
+
 **Cómo se ejecutará** (a crear por `implementer`, siguiendo `REQ-ALUM/operacion.md §9`): `npm run test:e2e:real:inf` con un guion propio que prepara dos centros sintéticos con `curso`, `acad`, `alum`, `fam_unit` e `inf` contratados mediante `apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf` (ampliación de ese ayudante, sin datos reales: `REQ-SEED-005`, dominios `@example.com`); la etapa de primer ciclo, los grupos, las reglas de ratio y los alumnos ficticios los crea cada *spec* por la API (`funcional.md §13.1.3`). Lo lanza la sesión con `espera-e2e` (`CLAUDE.md §3`).
 
 **Usuarios de prueba**: dirección, secretaría, dos docentes con ámbito `grupo` (uno vinculado al grupo, otro no), un tutor legal con vínculo activo y otro con el vínculo revocado. Contraseñas por variables `E2E_*`, fuera del repositorio.

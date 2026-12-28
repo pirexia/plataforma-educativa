@@ -859,6 +859,8 @@ Estimación sin medir. Si el tramo 2 no cabe, se para y se propone partir `-d`; 
 
 > **PROPUESTA**, pendiente de aprobación. No cambia el alcance ni ninguna `OPEN-INF` decidida, y **no abre preguntas**. Donde difiere de §10 o de su fila de §13, prevalece esta sección al aprobarse. Aprobarla incluye **partir la entrega** en `1.18-e1a` y `1.18-e1b` (§13.6.5) y nombrar la rejilla en la lista cerrada de `RN-CORE-53`. **Clasificación del paso: crítico** (pantallas que leen y escriben datos personales de menores). Contraste por lectura del código, sin ejecutar nada.
 
+> **Implementado `1.18-e1a`** (2026-12-28): pantalla `/infantil/ciclo` y rechazo por ratio en el alta de `alum` (sin cambios en `alum`). El bloque del panel se omite: la portada no pinta los `dashboardBlocks` de ningún módulo (#261). La tabla de estado de ratio lleva búsqueda por nombre de grupo. Pendiente `-e1b` (agenda y adaptación).
+
 #### 13.6.1 Precondiciones
 
 | Precondición | Estado |

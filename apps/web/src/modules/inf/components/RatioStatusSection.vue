@@ -81,6 +81,8 @@ const fetchRows: DataTableLocalFetcher<RatioStatusRow> = async () => ({
       mode="local"
       :fetcher="fetchRows"
       :row-key="(r: RatioStatusRow) => r.group.public_id"
+      searchable
+      :search-text="(r: RatioStatusRow) => r.group.name"
       :empty-title="t('inf.status.empty')"
       :card-heading-level="3"
       hide-single-page-footer

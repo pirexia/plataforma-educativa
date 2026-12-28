@@ -63,6 +63,18 @@ La pantalla **«Salida autónoma: edades mínimas»** muestra una fila por etapa
 
 Dirección puede **consultar** las autorizaciones en la ficha de familia, pero no registrarlas ni retirarlas: eso lo hace secretaría (ver su manual).
 
+## Ciclo y ratio de Infantil (0-3)
+
+Menú **Administración → Ciclo de Infantil 0-3** (permiso de lectura del ciclo). Trabaja sobre el curso académico elegido; en un curso cerrado todo es de solo lectura, salvo la autorización administrativa, que no depende del curso.
+
+1. **Etapas del primer ciclo**: marque una etapa de Infantil de régimen privado e indique la fecha de corte de edad. La escala de los informes se elige aquí si puede ver las escalas.
+2. **Tramo de cada grupo**: 0-1, 1-2 o 2-3 años.
+3. **Máximo de alumnos por grupo**: uno por tramo, con su referencia normativa. El sistema no trae valores por defecto.
+4. **Estado de ratio**: plazas ocupadas, capacidad y estado de cada grupo (se puede buscar por nombre) y estado de la autorización.
+5. **Excepciones de ratio**: conceda una plaza más a un grupo, con justificación, o anule una no usada. No escriba en ella nombres de menores ni de otras personas, ni datos sobre su salud.
+6. **Registro diario de ratio**: solo lectura, con filtro por grupo y por días excedidos.
+7. **Autorización administrativa**: registre, edite o elimine la autorización del ciclo. Una caducada avisa, pero no bloquea nada.
+
 ## Parte diario de Infantil (0-3)
 
 La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.

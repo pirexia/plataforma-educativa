@@ -69,6 +69,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
       'alum-http',
       'alum-browser',
       'inf-http',
+      'inf-browser',
       'pdf-pila-real',
       'demo-http',
     ]
@@ -278,7 +279,7 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
       'core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit,auth-pantallas',
     )
     expect(grupos[2][4]).toBe(
-      'core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit auth-pantallas prl inf-http pdf-pila-real demo-http',
+      'core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit auth-pantallas prl inf-http inf-browser pdf-pila-real demo-http',
     )
     expect(grupos[3].slice(2, 5)).toEqual(['test:e2e:real', '', 'backoffice'])
     const claves = grupos.slice(0, 3).flatMap((g) => g[4].split(' '))
@@ -288,12 +289,14 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
     ).filter((k) => !k.startsWith('_'))
     expect([...claves].sort()).toEqual([...esperadas].sort())
     expect(new Set(claves).size).toBe(claves.length)
-    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl`, `inf-http`, `pdf-pila-real` ni `demo-http` (otras órdenes) ni `alum-*`.
+    // `solo` (E2E_ONLY) del guion de la API: las claves del grupo que ejecuta `test:e2e:real`, sin `prl`, `inf-http`, `inf-browser`, `pdf-pila-real` ni `demo-http` (otras órdenes) ni `alum-*`.
     for (const g of grupos.filter((x) => x[3] !== '')) {
       expect(g[3].split(',')).toEqual(
         g[4]
           .split(' ')
-          .filter((c) => !['prl', 'inf-http', 'pdf-pila-real', 'demo-http'].includes(c)),
+          .filter(
+            (c) => !['prl', 'inf-http', 'inf-browser', 'pdf-pila-real', 'demo-http'].includes(c),
+          ),
       )
     }
     // Artefactos con nombre propio por job (upload-artifact no admite dos con el mismo nombre).
