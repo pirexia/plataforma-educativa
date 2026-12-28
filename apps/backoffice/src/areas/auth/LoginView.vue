@@ -34,6 +34,10 @@ async function focus(id: string): Promise<void> {
 }
 
 async function submitCredentials(): Promise<void> {
+  if (busy.value) {
+    return
+  }
+
   busy.value = true
   errors.value = {}
   formError.value = null
@@ -64,6 +68,10 @@ async function submitCredentials(): Promise<void> {
 }
 
 async function submitCode(): Promise<void> {
+  if (busy.value) {
+    return
+  }
+
   busy.value = true
   formError.value = null
 
@@ -141,7 +149,9 @@ function back(): void {
         />
       </FormField>
       <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
-      <Button type="submit" class="min-h-11" :disabled="busy">{{ t('login.submit') }}</Button>
+      <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">{{
+        t('login.submit')
+      }}</Button>
     </form>
 
     <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submitCode">
@@ -150,7 +160,9 @@ function back(): void {
       </p>
       <SecondFactorField id="login-code" v-model="code" v-model:recovery="recovery" />
       <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
-      <Button type="submit" class="min-h-11" :disabled="busy">{{ t('login.verify') }}</Button>
+      <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">{{
+        t('login.verify')
+      }}</Button>
       <Button type="button" variant="ghost" class="min-h-11" @click="back">
         {{ t('login.back') }}
       </Button>

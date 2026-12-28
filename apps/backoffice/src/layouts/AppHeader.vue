@@ -36,6 +36,10 @@ const links = computed(() =>
 const roles = computed(() => (me.value?.roles ?? []).map((role) => t(`roles.${role}`)).join(', '))
 
 async function signOut(): Promise<void> {
+  if (busy.value) {
+    return
+  }
+
   busy.value = true
   error.value = null
 
@@ -77,7 +81,12 @@ async function signOut(): Promise<void> {
           <span class="block font-medium break-words">{{ me?.name }}</span>
           <span class="text-muted-foreground block">{{ roles }}</span>
         </p>
-        <Button variant="outline" class="min-h-11" :disabled="busy" @click="signOut">
+        <Button
+          variant="outline"
+          class="min-h-11"
+          :aria-disabled="busy || undefined"
+          @click="signOut"
+        >
           {{ t('nav.signOut') }}
         </Button>
       </div>

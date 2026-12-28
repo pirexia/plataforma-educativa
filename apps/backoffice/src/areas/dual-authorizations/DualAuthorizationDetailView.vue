@@ -21,6 +21,7 @@ import { useT } from '@/i18n'
 import ErrorState from '@/layouts/components/ErrorState.vue'
 import LoadingState from '@/layouts/components/LoadingState.vue'
 import { resolveErrorState, type ShellErrorState } from '@/layouts/errorState'
+import { focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { can, me } from '@/session/session'
 import { formatDateTime } from '../tenants/format'
@@ -56,6 +57,8 @@ async function loadTenant(value: DualAuthorization): Promise<void> {
   }
 }
 const notice = ref<string | null>(null)
+const noticeBox = ref<HTMLElement | null>(null)
+const errorBox = ref<HTMLElement | null>(null)
 const { busy, errors, formError, focusInvalid, reset, run } = useFormSubmit()
 
 const publicId = computed(() =>
@@ -174,11 +177,13 @@ async function resolve(kind: 'approve' | 'reject'): Promise<void> {
       authorization.value = await call(value.public_id, reason)
       resolutionReason.value = ''
       notice.value = t(kind === 'approve' ? 'dualAuth.approved' : 'dualAuth.rejected')
+      await focusWhenRendered(() => noticeBox.value)
     },
     // Con un `409` el estado que se ve puede no ser ya el real (resuelta, caducada o fallida).
     (cause) => {
       if ((cause as { status?: number }).status === 409) {
-        void load()
+        // Si al releer desaparecen los botones, el foco va al mensaje de error visible y no a `body`.
+        void load().then(() => focusWhenRendered(() => (canResolve.value ? null : errorBox.value)))
       }
     },
   )
@@ -213,8 +218,16 @@ async function resolve(kind: 'approve' | 'reject'): Promise<void> {
           data-testid="authorization-payload"
           >{{ JSON.stringify(authorization.payload, null, 2) }}</pre>
       </section>
-      <p role="status" class="text-sm">{{ notice }}</p>
-      <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
+      <p ref="noticeBox" role="status" tabindex="-1" class="text-sm outline-none">{{ notice }}</p>
+      <p
+        v-if="formError"
+        ref="errorBox"
+        role="alert"
+        tabindex="-1"
+        class="text-destructive text-sm"
+      >
+        {{ formError }}
+      </p>
       <form
         v-if="canResolve"
         ref="form"

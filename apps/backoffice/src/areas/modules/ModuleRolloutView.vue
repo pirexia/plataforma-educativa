@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { can } from '@/session/session'
 import { useFormSubmit } from '../tenants/useFormSubmit'
@@ -60,6 +61,18 @@ watch([moduleCode, direction, cascade, () => ids.value.join(',')], () => {
   preview.value = null
   previewBusy.value = false
 })
+
+/** Quitar un centro retira su botón: el foco va al siguiente o, sin ninguno, al texto que lo explica. */
+async function removeTenant(tenant: (typeof selectedTenants.value)[number]): Promise<void> {
+  const index = selectedTenants.value.findIndex((item) => item.publicId === tenant.publicId)
+
+  setSelected(tenant, false)
+  await focusWhenRendered(() => {
+    const buttons = document.querySelectorAll<HTMLElement>('[data-testid="rollout-tenants"] button')
+
+    return buttons[Math.min(index, buttons.length - 1)] ?? byTestId('rollout-no-selection')()
+  })
+}
 
 const input = () => ({
   module_code: moduleCode.value,
@@ -174,7 +187,12 @@ async function submit(): Promise<void> {
       </template>
     </div>
 
-    <p v-else-if="selectedTenants.length === 0" data-testid="rollout-no-selection">
+    <p
+      v-else-if="selectedTenants.length === 0"
+      tabindex="-1"
+      class="outline-none"
+      data-testid="rollout-no-selection"
+    >
       {{ t('moduleRollout.noSelection') }}
     </p>
 
@@ -195,7 +213,7 @@ async function submit(): Promise<void> {
               variant="outline"
               class="min-h-11"
               :aria-label="t('moduleRollout.removeNamed', { name: tenant.name })"
-              @click="setSelected(tenant, false)"
+              @click="removeTenant(tenant)"
             >
               {{ t('moduleRollout.remove') }}
             </Button>

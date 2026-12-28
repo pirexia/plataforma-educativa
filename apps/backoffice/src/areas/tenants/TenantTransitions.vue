@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { can } from '@/session/session'
 import { transitionsFrom, type Transition } from './transitions'
@@ -30,6 +31,7 @@ const message = ref('')
 const confirmationName = ref('')
 const notice = ref<string | null>(null)
 const pendingId = ref<string | null>(null)
+const status = ref<HTMLElement | null>(null)
 const { busy, errors, formError, focusInvalid, reset, run } = useFormSubmit()
 
 async function select(transition: Transition): Promise<void> {
@@ -42,6 +44,13 @@ async function select(transition: Transition): Promise<void> {
   reset()
   await nextTick()
   document.getElementById('transition-reason')?.focus()
+}
+
+async function cancel(): Promise<void> {
+  const id = selected.value?.id
+
+  selected.value = null
+  await focusWhenRendered(byTestId(`transition-${id}`))
 }
 
 async function submit(): Promise<void> {
@@ -81,6 +90,7 @@ async function submit(): Promise<void> {
           ? t('tenantTransitions.done')
           : t('tenantTransitions.pending')
       emit('changed')
+      await focusWhenRendered(() => status.value)
     },
     // Con un `409` el estado que se ve ya no es el real.
     (cause) => {
@@ -112,7 +122,13 @@ async function submit(): Promise<void> {
         {{ t(`tenantTransitions.actions.${transition.id}`) }}
       </Button>
     </div>
-    <p role="status" class="text-sm" :data-pending="pendingId !== null || undefined">
+    <p
+      ref="status"
+      role="status"
+      tabindex="-1"
+      class="text-sm outline-none"
+      :data-pending="pendingId !== null || undefined"
+    >
       {{ notice }}
       <RouterLink
         v-if="pendingId !== null && can('autorizacion.leer')"
@@ -168,7 +184,7 @@ async function submit(): Promise<void> {
         <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">
           {{ t(`tenantTransitions.actions.${selected.id}`) }}
         </Button>
-        <Button type="button" variant="outline" class="min-h-11" @click="selected = null">
+        <Button type="button" variant="outline" class="min-h-11" @click="cancel">
           {{ t('common.cancel') }}
         </Button>
       </div>

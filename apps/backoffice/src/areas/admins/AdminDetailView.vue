@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import LoadingState from '@/layouts/components/LoadingState.vue'
 import { can } from '@/session/session'
@@ -41,6 +42,7 @@ const admin = ref<PlatformAdmin | null>(null)
 const loadError = ref<string | null>(null)
 const deleted = ref(false)
 const notice = ref('')
+const noticeBox = ref<HTMLElement | null>(null)
 
 const edit = reactive({ name: '', locale: 'es-ES' })
 const editForm = ref<HTMLFormElement | null>(null)
@@ -129,6 +131,13 @@ async function choose(action: Action): Promise<void> {
     ?.focus()
 }
 
+async function cancelAction(): Promise<void> {
+  const action = pending.value
+
+  pending.value = null
+  await focusWhenRendered(byTestId(`admin-action-${action}`))
+}
+
 async function confirm(): Promise<void> {
   const action = pending.value
 
@@ -163,6 +172,7 @@ async function confirm(): Promise<void> {
 
     pending.value = null
     notice.value = t(`admins.done.${action}`)
+    await focusWhenRendered(() => noticeBox.value)
   })
 }
 </script>
@@ -176,7 +186,15 @@ async function confirm(): Promise<void> {
     <LoadingState v-else-if="admin === null" />
     <template v-else>
       <h1 class="text-xl font-semibold break-words">{{ admin.name }}</h1>
-      <p role="status" class="text-sm" data-testid="admin-notice">{{ notice }}</p>
+      <p
+        ref="noticeBox"
+        role="status"
+        tabindex="-1"
+        class="text-sm outline-none"
+        data-testid="admin-notice"
+      >
+        {{ notice }}
+      </p>
 
       <template v-if="!deleted">
         <dl class="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]" data-testid="admin-data">
@@ -345,7 +363,7 @@ async function confirm(): Promise<void> {
               >
                 {{ t(`admins.actions.${pending}`) }}
               </Button>
-              <Button type="button" variant="outline" class="min-h-11" @click="pending = null">
+              <Button type="button" variant="outline" class="min-h-11" @click="cancelAction">
                 {{ t('common.cancel') }}
               </Button>
             </div>

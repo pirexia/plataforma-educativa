@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DataTable, type DataTableColumn, type DataTableFetcher } from '@/data-table'
 import { useT } from '@/i18n'
+import { focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { can } from '@/session/session'
 import { formatDateTime } from '../tenants/format'
@@ -29,6 +30,7 @@ const removeForm = ref<HTMLFormElement | null>(null)
 const draft = reactive({ cidr: '', description: '' })
 const target = shallowRef<IpAllowlistEntry | null>(null)
 const notice = ref('')
+const noticeBox = ref<HTMLElement | null>(null)
 const adding = useFormSubmit()
 const removing = useFormSubmit()
 let opener: HTMLElement | null = null
@@ -110,6 +112,7 @@ async function remove(): Promise<void> {
       target.value = null
       notice.value = t('ipAllowlist.removed')
       await table.value?.refresh()
+      await focusWhenRendered(() => noticeBox.value)
     },
     (cause) => {
       // `404`: ya no está; la lista que se ve no es la real.
@@ -117,6 +120,7 @@ async function remove(): Promise<void> {
         target.value = null
         notice.value = t('ipAllowlist.gone')
         void table.value?.refresh()
+        void focusWhenRendered(() => noticeBox.value)
       }
     },
   )
@@ -126,7 +130,15 @@ async function remove(): Promise<void> {
 <template>
   <div class="flex flex-col gap-4">
     <h1 class="text-xl font-semibold">{{ t('ipAllowlist.title') }}</h1>
-    <p role="status" class="text-sm" data-testid="ip-notice">{{ notice }}</p>
+    <p
+      ref="noticeBox"
+      role="status"
+      tabindex="-1"
+      class="text-sm outline-none"
+      data-testid="ip-notice"
+    >
+      {{ notice }}
+    </p>
 
     <form
       v-if="manage"
