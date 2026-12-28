@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **PROPUESTA**, pendiente del usuario (`OPEN-INF-36`) |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`) |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -436,7 +436,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-030** *Dado* un alumno que cambia de grupo, *entonces* sus partes anteriores siguen en el grupo antiguo: el educador nuevo no los alcanza y el antiguo sí (`RN-INF-31`).
 - **CA-INF-031** *Dado* un parte eliminado, *cuando* la familia lo pide, *entonces* `404` (`RN-INF-29`).
 - **CA-INF-032** *Dada* una matrícula con partes, *cuando* `alum` intenta anularla, *entonces* `409`.
-- **CA-INF-033** a **-039** y los criterios de E2E real **CA-INF-096** a **-099** y **-104** a **-109**: en §13.3 (2026-12-28, PROPUESTA).
+- **CA-INF-033** a **-039** y los criterios de E2E real **CA-INF-096** a **-099** y **-104** a **-109**: en §13.3 (2026-12-28, aprobada).
 
 ### 12.3 `1.18-c` Informe de desarrollo
 
@@ -636,7 +636,7 @@ Estimación sin medir. Si el tramo 3 no cabe, no se aplaza el E2E: se para y se 
 
 ### 13.3 Revisión de vigencia de `1.18-b` (2026-12-28)
 
-> **PROPUESTA**, pendiente del usuario. No cambia el alcance ni ninguna `OPEN-INF` decidida; lo que exige decidir está en §14.6. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye el método nuevo de `alum` (§13.3.2, punto 1; `ADR-048`) y la entrada `agenda_infantil` en el mapa cerrado de `AR-10`. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
+> **APROBADA** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). No cambia el alcance ni ninguna `OPEN-INF` decidida; lo que exigía decidir está en §14.6. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye el método nuevo de `alum` (§13.3.2, punto 1; `ADR-048`) y la entrada `agenda_infantil` en el mapa cerrado de `AR-10`. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
 
 #### 13.3.1 Precondiciones
 
@@ -648,8 +648,8 @@ Estimación sin medir. Si el tramo 3 no cabe, no se aplaza el E2E: se para y se 
 | `recordRead`, cupo (`PrlReadGuard`), `Idempotency-Key` con reproductor propio, registros de vetos de `alum` y `acad` | **Existen**; se consumen |
 | `agenda_infantil.*`, las dos tablas y las claves `read_rate_limit`, `text.detail_max`, `text.day_notes_max`, `bulk.max_entries` | **No existen**: tramo 1 |
 | `409 inf.conflict.age_band_in_use` | **No se emite todavía**: tramo 1 |
-| `OPEN-INF-20`, `-23` y `-25` (§14.3) | Sin marca de decididas. Se aplica su recomendación, que ya está en el texto aprobado; aprobar esta sección las confirma para `-b` |
-| Vocabularios del parte (`OPEN-INF-24`, `datos.md §1.7`) | **Pendientes** de validar antes de escribir el `CHECK`: `OPEN-INF-36` |
+| `OPEN-INF-20`, `-23` y `-25` (§14.3) | Sin marca de decididas. Se aplica su recomendación, que ya está en el texto aprobado; la aprobación de esta sección las confirma para `-b` |
+| Vocabularios del parte (`OPEN-INF-24`, `datos.md §1.7`) | **Decididos** (`OPEN-INF-36` = A); revisables con el centro piloto |
 
 #### 13.3.2 Correcciones de detalle (todas [DERIVADA])
 
@@ -780,7 +780,7 @@ Todas decididas con la opción A (usuario, 2026-12-22). `-27` a `-30` se aplican
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
 |----|----------|----------|-------------------------|---------|--------|
-| `OPEN-INF-36` | ¿Se dan por buenos los valores que el educador podrá elegir en el parte? La especificación pedía validarlos antes con el centro piloto. Ánimo: contento, tranquilo, inquieto, triste. Servicio: desayuno, media mañana, comida, merienda. Cantidad: nada, poco, mitad, casi todo, todo. Sueño: bueno, regular, malo. Higiene: pañal, deposición, control de esfínteres. Reposición: pañales, ropa de cambio, otro | **A (Recomendada)**: usar esta lista ahora y ajustarla cuando la vea el centro piloto. B: esperar a que el centro piloto la valide | Con A se empieza ya. Añadir un valor después es sencillo; quitar o cambiar uno ya usado obliga a convertir los partes guardados, pero hasta el piloto solo hay datos de prueba. Con B la lista nace validada y `1.18-b` queda parada hasta entonces | `-b`, tramo 1 | Usuario |
+| `OPEN-INF-36` | ¿Se dan por buenos los valores que el educador podrá elegir en el parte? La especificación pedía validarlos antes con el centro piloto. Ánimo: contento, tranquilo, inquieto, triste. Servicio: desayuno, media mañana, comida, merienda. Cantidad: nada, poco, mitad, casi todo, todo. Sueño: bueno, regular, malo. Higiene: pañal, deposición, control de esfínteres. Reposición: pañales, ropa de cambio, otro | **A (Recomendada)**: usar esta lista ahora y ajustarla cuando la vea el centro piloto. B: esperar a que el centro piloto la valide | Con A se empieza ya. Añadir un valor después es sencillo; quitar o cambiar uno ya usado obliga a convertir los partes guardados, pero hasta el piloto solo hay datos de prueba. Con B la lista nace validada y `1.18-b` queda parada hasta entonces | `-b`, tramo 1 | **Decidida: A** (usuario, 2026-12-28) |
 
 ---
 
