@@ -45,8 +45,8 @@ fi
 source "$(dirname "${BASH_SOURCE[0]}")/e2e-vite-api-url.sh"
 prepare_vite_api_url "$SLUG" || exit 2
 
-# `E2E_ONLY` no vacío: una suite o una lista de suites separadas por comas (E2E-CI-c3: el job `resto` del CI ejecuta seis de las
-# siete). Cada elemento debe estar en la lista cerrada; un elemento vacío o desconocido se rechaza antes de tocar nada (un typo
+# `E2E_ONLY` no vacío: una suite o una lista de suites separadas por comas (E2E-CI-c3: el job `resto` del CI ejecuta ocho de las
+# nueve). Cada elemento debe estar en la lista cerrada; un elemento vacío o desconocido se rechaza antes de tocar nada (un typo
 # no puede salir en verde sin haber ejecutado la suite).
 E2E_SUITES_VALIDAS=(core core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit auth-pantallas)
 if [[ -n "${E2E_ONLY:-}" ]]; then

@@ -110,6 +110,15 @@ test.describe('CA-AUTH-060/061/062 (REQ-AUTH): las seis pantallas de acceso cont
         ),
         route,
       ).toBe('#7A1F5C')
+      expect(
+        await page.evaluate(() =>
+          document.documentElement.style
+            .getPropertyValue('--brand-primary-foreground')
+            .trim()
+            .toUpperCase(),
+        ),
+        route,
+      ).toBe('#FFFFFF')
       await expectNoWcagViolations(page, route)
     }
 
@@ -117,18 +126,39 @@ test.describe('CA-AUTH-060/061/062 (REQ-AUTH): las seis pantallas de acceso cont
     expect(seen.external).toEqual([])
   })
 
-  test('CA-AUTH-062: recuperación y acceso se completan solo con el teclado', async ({ page }) => {
+  test('CA-AUTH-062: las cinco sin sesión se completan solo con el teclado', async ({ page }) => {
     const seen = watch(page)
+    /** Pulsa `Enter` y espera la respuesta del envío. */
+    const submit = async (): Promise<number> => {
+      const sent = page.waitForResponse(
+        (r) => r.request().method() === 'POST' && r.url().includes('/api/v1/auth/'),
+      )
+      await page.keyboard.press('Enter')
+
+      return (await sent).status()
+    }
+
+    // Con un enlace inexistente el servidor rechaza, pero el formulario se rellena y se envía sin ratón.
+    for (const route of ['/activar/token-inexistente', '/restablecer/token-inexistente']) {
+      await page.goto(route)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await tabTo(page, /^contraseña nueva/i)
+      await page.keyboard.type('Clave-de-prueba-9x7Q')
+      await tabTo(page, /^confirma/i)
+      await page.keyboard.type('Clave-de-prueba-9x7Q')
+      expect(await submit(), route).toBe(410)
+    }
+
+    await page.goto('/desbloquear/token-inexistente')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await tabTo(page, /desbloquear cuenta/i)
+    expect(await submit()).toBe(410)
 
     await page.goto('/recuperar')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await tabTo(page, /correo/i)
     await page.keyboard.type('nadie@example.com')
-    const requested = page.waitForResponse(
-      (r) => r.request().method() === 'POST' && /password/.test(r.url()),
-    )
-    await page.keyboard.press('Enter')
-    expect((await requested).status()).toBeLessThan(300)
+    expect(await submit()).toBeLessThan(300)
 
     await page.goto('/entrar')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -156,6 +186,20 @@ test.describe('CA-AUTH-060/061/062 (REQ-AUTH): las seis pantallas de acceso cont
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expectNoWcagViolations(page, '/cuenta/contrasena')
     expect(seen.errors).toEqual([])
+
+    // Solo con el teclado, con una contraseña actual errónea: se envía y no cambia nada.
+    await tabTo(page, /contraseña actual/i)
+    await page.keyboard.type('Clave-erronea-1a2B')
+    await tabTo(page, /^contraseña nueva/i)
+    await page.keyboard.type('Clave-de-prueba-9x7Q')
+    await tabTo(page, /^confirma/i)
+    await page.keyboard.type('Clave-de-prueba-9x7Q')
+    const sent = page.waitForResponse(
+      (r) => r.request().method() !== 'GET' && r.url().includes('/api/v1/auth/password'),
+    )
+    await page.keyboard.press('Enter')
+    expect((await sent).status()).toBe(422)
+
     expect(seen.external).toEqual([])
     await context.close()
   })
