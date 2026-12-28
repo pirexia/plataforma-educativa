@@ -294,6 +294,19 @@ test.describe('CA-E2ECI-37 / CA-E2ECI-38 (REQ-CORE): importación, auditoría y 
       await expect(section.getByRole('status')).toHaveCount(0)
       expect((await branding()).logo_url).toBeNull()
 
+      // SVG (#54, RSEC-OWASP-012): con declaraciones de DTD se rechaza antes de parsear y no se guarda nada.
+      const rejected = await admin.upload('PUT', 'tenant/settings/assets/logo', 422, {
+        file: {
+          name: 'logo.svg',
+          mimeType: 'image/svg+xml',
+          buffer: Buffer.from(
+            '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "aaaaaaaaaa">]><svg xmlns="http://www.w3.org/2000/svg"><text>&a;</text></svg>',
+          ),
+        },
+      })
+      expect(JSON.stringify(rejected)).toContain('core.validation.svg_unrepairable')
+      expect((await branding()).logo_url).toBeNull()
+
       // Subida correcta: el objeto se sirve desde Garage por la URL firmada.
       await input.setInputFiles({
         name: 'logo.png',

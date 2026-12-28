@@ -116,7 +116,7 @@ Actualización parcial. Se aceptan los grupos `regional`, `fiscal` y `branding` 
 `kind ∈ {logo, favicon, login-background}`. Subida `multipart/form-data`, campo `file`.
 
 - **Permiso**: `configuracion` · `actualizar` · `todos`
-- **Validación** (`RSEC-OWASP-012`, `RN-CORE-18`): tipo real por contenido; `logo` acepta `image/svg+xml`, `image/png`, `image/webp` (≤ 1 MB); `favicon` acepta `image/png`, `image/x-icon`, `image/svg+xml` (≤ 256 KB); `login-background` acepta `image/jpeg`, `image/png`, `image/webp` (≤ 3 MB, SVG **no** admitido). SVG saneado antes de almacenar. JPEG, PNG y WebP se recodifican sin metadatos, con un máximo de 4096 px de lado (12 megapíxeles de entrada; `422 core.validation.image_dimensions`).
+- **Validación** (`RSEC-OWASP-012`, `RN-CORE-18`): tipo real por contenido; `logo` acepta `image/svg+xml`, `image/png`, `image/webp` (≤ 1 MB); `favicon` acepta `image/png`, `image/x-icon`, `image/svg+xml` (≤ 256 KB); `login-background` acepta `image/jpeg`, `image/png`, `image/webp` (≤ 3 MB, SVG **no** admitido). SVG saneado antes de almacenar; se rechaza con `422` (`core.validation.svg_unrepairable`) si trae declaraciones de DTD (`<!ENTITY`, `<!ATTLIST`, `<!ELEMENT`), una codificación no compatible con ASCII o entidades sin declarar. JPEG, PNG y WebP se recodifican sin metadatos, con un máximo de 4096 px de lado (12 megapíxeles de entrada; `422 core.validation.image_dimensions`).
 - **Respuesta 200**: `{ "kind": "logo", "url": "https://.../signed?..." }`
 - **Errores**: 401, 403, 404 (`kind` fuera de `{logo, favicon, login-background}`), 413 (excede tamaño), 415 (tipo no admitido), 422 (tipo real distinto del declarado o SVG irreparable), 503 (el almacenamiento no ha guardado el fichero; no cambia el ajuste)
 

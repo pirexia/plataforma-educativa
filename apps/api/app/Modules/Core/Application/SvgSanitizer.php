@@ -32,15 +32,56 @@ final class SvgSanitizer
 
         $output = $document->saveXML($document->documentElement);
 
-        if ($output === false || $output === '') {
+        // La salida va sin DOCTYPE: una entidad que dependiera de un DTD
+        // externo quedaría sin declarar y el fichero guardado no sería XML.
+        if ($output === false || $output === '' || ! $this->isWellFormed($output)) {
             $this->fail();
         }
 
         return $output;
     }
 
+    private function isWellFormed(string $xml): bool
+    {
+        $previousSetting = libxml_use_internal_errors(true);
+        $loaded = @(new DOMDocument)->loadXML($xml, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousSetting);
+
+        return $loaded;
+    }
+
+    /**
+     * Se comprueba **antes** de parsear (#54): libxml procesa el subconjunto
+     * interno del DTD al cargar, y una bomba de entidades de parámetro de
+     * unos cientos de bytes no termina. Para que la comprobación textual no
+     * se esquive con otra codificación, solo se admiten las compatibles con
+     * ASCII (sin NUL, empezando por «<»).
+     */
+    private function assertNoDtdDeclarations(string $raw): void
+    {
+        $text = str_starts_with($raw, "\xEF\xBB\xBF") ? substr($raw, 3) : $raw;
+
+        if (str_contains($text, "\0") || ! str_starts_with(ltrim($text), '<')) {
+            $this->fail();
+        }
+
+        if (preg_match('/^\s*<\?xml\s[^>]*?encoding\s*=\s*["\']([^"\']*)["\']/', $text, $matches) === 1
+            && ! in_array(strtolower($matches[1]), ['utf-8', 'us-ascii', 'iso-8859-1', 'iso-8859-15', 'windows-1252'], true)) {
+            $this->fail();
+        }
+
+        foreach (['<!ENTITY', '<!ATTLIST', '<!ELEMENT'] as $declaration) {
+            if (str_contains($text, $declaration)) {
+                $this->fail();
+            }
+        }
+    }
+
     private function parse(string $raw): DOMDocument
     {
+        $this->assertNoDtdDeclarations($raw);
+
         $previousSetting = libxml_use_internal_errors(true);
         $document = new DOMDocument;
         // Sin LIBXML_NOENT ni LIBXML_DTDLOAD no se expande ni se descarga
@@ -132,7 +173,9 @@ final class SvgSanitizer
             return false;
         }
 
-        $value = trim($value);
+        // Los navegadores ignoran tabuladores y saltos de línea dentro de
+        // una URL (`java&#9;script:`): se quitan antes de mirar el esquema.
+        $value = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', $value));
 
         if ($value === '' || str_starts_with($value, '#')) {
             return false;
