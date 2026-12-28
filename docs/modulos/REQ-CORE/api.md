@@ -116,7 +116,7 @@ Actualización parcial. Se aceptan los grupos `regional`, `fiscal` y `branding` 
 `kind ∈ {logo, favicon, login-background}`. Subida `multipart/form-data`, campo `file`.
 
 - **Permiso**: `configuracion` · `actualizar` · `todos`
-- **Validación** (`RSEC-OWASP-012`, `RN-CORE-18`): tipo real por contenido; `logo` acepta `image/svg+xml`, `image/png`, `image/webp` (≤ 1 MB); `favicon` acepta `image/png`, `image/x-icon`, `image/svg+xml` (≤ 256 KB); `login-background` acepta `image/jpeg`, `image/png`, `image/webp` (≤ 3 MB, SVG **no** admitido). SVG saneado antes de almacenar. JPEG, PNG y WebP se recodifican sin metadatos, con un máximo de 4096 px de lado (12 megapíxeles de entrada; `422 core.validation.image_dimensions`).
+- **Validación** (`RSEC-OWASP-012`, `RN-CORE-18`): tipo real por contenido; `logo` acepta `image/svg+xml`, `image/png`, `image/webp` (≤ 1 MB); `favicon` acepta `image/png`, `image/x-icon`, `image/svg+xml` (≤ 256 KB); `login-background` acepta `image/jpeg`, `image/png`, `image/webp` (≤ 3 MB, SVG **no** admitido). SVG saneado antes de almacenar; se rechaza con `422` (`core.validation.svg_unrepairable`) si trae declaraciones de DTD (`<!ENTITY`, `<!ATTLIST`, `<!ELEMENT`), una codificación no compatible con ASCII o entidades sin declarar. JPEG, PNG y WebP se recodifican sin metadatos, con un máximo de 4096 px de lado (12 megapíxeles de entrada; `422 core.validation.image_dimensions`).
 - **Respuesta 200**: `{ "kind": "logo", "url": "https://.../signed?..." }`
 - **Errores**: 401, 403, 404 (`kind` fuera de `{logo, favicon, login-background}`), 413 (excede tamaño), 415 (tipo no admitido), 422 (tipo real distinto del declarado o SVG irreparable), 503 (el almacenamiento no ha guardado el fichero; no cambia el ajuste)
 
@@ -560,7 +560,7 @@ Descarta un lote no ejecutado y borra su fichero fuente y su informe del bucket.
 | `occurred_at_from`, `occurred_at_to` | Rango sobre `occurred_at`, ISO 8601 con zona, ambos inclusivos; anterior a `1970-01-01` es `422` (#1029). Máximo configurable de ventana. Sufijo `_from`/`_to` de `ADR-038 §5.2` (issue [#266](https://github.com/pirexia/plataforma-educativa/issues/266)); los nombres anteriores `from`/`to` **ya no existen** y, por `ADR-038 §5.2`, se ignoran sin error |
 | `actor_id` | ULID de usuario |
 | `actor_type` | `user\|system\|console\|import\|platform\|anonymous` |
-| `event` | `created\|updated\|deleted\|restored\|read\|exported`, repetible |
+| `event` | `created\|updated\|deleted\|restored\|read\|exported\|login\|logout\|password_reset_requested` (`AuditCatalog::EVENTS`, `ADR-039`), repetible |
 | `auditable_type` | Alias del *morph map* (`user`, `person`, `role`, …), repetible |
 | `auditable_id` | `public_id` de la entidad, para el historial de un registro concreto |
 | `module` | Código de módulo; se resuelve a los alias que ese módulo declara |
@@ -863,6 +863,6 @@ Ninguno nuevo en la correspondencia de `funcional.md §12.6`. Los `409` de regla
 
 ### 14.7 Documentación desincronizada detectada
 
-`§8` (`GET /audit-logs`, parámetro `event`) enumera seis valores; el vocabulario vigente tiene nueve (`datos.md` Parte 0.9, `ADR-039`). No se corrige en esta sección (`funcional.md §14.16`, hallazgo 9).
+`§8` (`GET /audit-logs`, parámetro `event`) enumera seis valores; el vocabulario vigente tiene nueve (`datos.md` Parte 0.9, `ADR-039`). No se corrige en esta sección (`funcional.md §14.16`, hallazgo 9). **Corregido en `§8` el 2026-12-28** (#289).
 
 > Avisos (`REQ-CORE-007`, `1.19a-1`): especificados en `docs/modulos/REQ-COM/` (`api.md §1.1`, `datos.md §1.8`); su traslado aquí está pendiente (`OPEN-COM-01`).
