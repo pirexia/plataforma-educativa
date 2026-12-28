@@ -13,6 +13,7 @@ afterEach(function (): void {
 });
 
 const INF_CODES = [
+    'adaptacion_infantil.actualizar', 'adaptacion_infantil.crear', 'adaptacion_infantil.eliminar', 'adaptacion_infantil.leer', 'adaptacion_infantil.publicar',
     'agenda_infantil.actualizar', 'agenda_infantil.crear', 'agenda_infantil.eliminar', 'agenda_infantil.leer', 'agenda_infantil.publicar',
     'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'ciclo_infantil.leer',
 ];
@@ -26,20 +27,21 @@ function infGrantsOf(string $roleCode): array
         ->map(static fn (PermissionRole $p): string => "{$p->permission_code}:{$p->scope}")->sort()->values()->all();
 }
 
-/** La siembra exacta de `permisos.md §4` hasta `1.18-b`: `docente` y `tutor_grupo`, solo `grupo` (CA-INF-073). */
+/** La siembra exacta de `permisos.md §4` hasta `1.18-d`: `docente` y `tutor_grupo`, solo `grupo` (CA-INF-073). */
 function expectInfSeed(): void
 {
     $cycle = ['ciclo_infantil.actualizar:todos', 'ciclo_infantil.aprobar:todos', 'ciclo_infantil.leer:todos'];
-    $educator = ['agenda_infantil.actualizar:grupo', 'agenda_infantil.crear:grupo', 'agenda_infantil.leer:grupo', 'agenda_infantil.publicar:grupo'];
+    $educator = ['adaptacion_infantil.actualizar:grupo', 'adaptacion_infantil.crear:grupo', 'adaptacion_infantil.leer:grupo', 'adaptacion_infantil.publicar:grupo', 'agenda_infantil.actualizar:grupo', 'agenda_infantil.crear:grupo', 'agenda_infantil.leer:grupo', 'agenda_infantil.publicar:grupo'];
 
     expect(infGrantsOf('administrador_centro'))->toBe([
+        'adaptacion_infantil.actualizar:todos', 'adaptacion_infantil.crear:todos', 'adaptacion_infantil.eliminar:todos', 'adaptacion_infantil.leer:todos', 'adaptacion_infantil.publicar:todos',
         'agenda_infantil.actualizar:todos', 'agenda_infantil.crear:todos', 'agenda_infantil.eliminar:todos', 'agenda_infantil.leer:todos', 'agenda_infantil.publicar:todos', ...$cycle,
     ])
-        ->and(infGrantsOf('direccion'))->toBe(['agenda_infantil.leer:todos', ...$cycle])
+        ->and(infGrantsOf('direccion'))->toBe(['adaptacion_infantil.leer:todos', 'agenda_infantil.leer:todos', ...$cycle])
         ->and(infGrantsOf('secretaria'))->toBe(['ciclo_infantil.leer:todos'])
         ->and(infGrantsOf('docente'))->toBe($educator)
         ->and(infGrantsOf('tutor_grupo'))->toBe($educator)
-        ->and(infGrantsOf('tutor_legal'))->toBe(['agenda_infantil.leer:unidad_familiar']);
+        ->and(infGrantsOf('tutor_legal'))->toBe(['adaptacion_infantil.leer:unidad_familiar', 'agenda_infantil.leer:unidad_familiar']);
 
     foreach (Role::where('is_system', true)->whereNotIn('code', ['administrador_centro', 'direccion', 'secretaria', 'docente', 'tutor_grupo', 'tutor_legal'])->pluck('code') as $code) {
         expect(infGrantsOf($code))->toBe([], $code);
@@ -54,6 +56,11 @@ test('CA-INF-001: tras platform:sync-registry existen el módulo inf y sus permi
     expect(DB::table('modules')->where('code', 'inf')->exists())->toBeTrue()
         ->and($rows->pluck('code')->all())->toBe(INF_CODES)
         ->and($rows->pluck('applicable_scopes', 'code')->all())->toBe([
+            'adaptacion_infantil.actualizar' => ['todos', 'grupo'],
+            'adaptacion_infantil.crear' => ['todos', 'grupo'],
+            'adaptacion_infantil.eliminar' => ['todos'],
+            'adaptacion_infantil.leer' => ['todos', 'grupo', 'unidad_familiar'],
+            'adaptacion_infantil.publicar' => ['todos', 'grupo'],
             'agenda_infantil.actualizar' => ['todos', 'grupo'],
             'agenda_infantil.crear' => ['todos', 'grupo'],
             'agenda_infantil.eliminar' => ['todos'],

@@ -3332,6 +3332,69 @@ components:
       type: string
       enum: ['0-1', '1-2', '2-3']
 
+    InfAdaptationPlanDayInput:
+      type: object
+      additionalProperties: false
+      required: [date, planned_entry, planned_exit]
+      properties:
+        date: { type: string, format: date }
+        planned_entry: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        planned_exit: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+    InfAdaptationPlanCreate:
+      type: object
+      additionalProperties: false
+      required: [enrollment, days]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+        days: { type: array, minItems: 1, maxItems: 60, items: { $ref: '#/components/schemas/InfAdaptationPlanDayInput' } }
+    InfAdaptationPlanPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        notes: { type: [string, 'null'], maxLength: 2000 }
+        days: { type: array, minItems: 1, maxItems: 60, items: { $ref: '#/components/schemas/InfAdaptationPlanDayInput' } }
+    InfAdaptationPlanDayPatch:
+      type: object
+      additionalProperties: false
+      required: [evolution]
+      properties:
+        evolution: { type: [string, 'null'], maxLength: 2000 }
+    InfAdaptationPlanDay:
+      type: object
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        plan_date: { type: string, format: date }
+        planned_entry: { type: string }
+        planned_exit: { type: string }
+        evolution: { type: [string, 'null'] }
+        evolution_recorded_at: { type: [string, 'null'], format: date-time }
+    InfAdaptationPlanHeader:
+      type: object
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        group: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        student: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        status: { type: string, enum: [borrador, publicado] }
+        published_at: { type: [string, 'null'], format: date-time }
+    InfAdaptationPlanSummary:
+      allOf:
+        - { $ref: '#/components/schemas/InfAdaptationPlanHeader' }
+        - type: object
+          properties:
+            first_date: { type: [string, 'null'], format: date }
+            last_date: { type: [string, 'null'], format: date }
+    InfAdaptationPlan:
+      allOf:
+        - { $ref: '#/components/schemas/InfAdaptationPlanHeader' }
+        - type: object
+          properties:
+            enrollment: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' } } }
+            notes: { type: [string, 'null'] }
+            days: { type: array, items: { $ref: '#/components/schemas/InfAdaptationPlanDay' } }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
     InfDailyLogKind:
       type: string
       enum: [comida, descanso, higiene, hito, reposicion]

@@ -446,7 +446,9 @@
         "infant_ratio_record": "Registro diario de ratio de Infantil",
         "infant_cycle_authorization": "Autorización del ciclo de Infantil",
         "infant_daily_log": "Parte diario de Infantil",
-        "infant_daily_log_entry": "Anotación del parte diario de Infantil"
+        "infant_daily_log_entry": "Anotación del parte diario de Infantil",
+        "infant_adaptation_plan": "Plan de adaptación de Infantil",
+        "infant_adaptation_plan_day": "Día del plan de adaptación de Infantil"
       },
       "module": {
         "core": "Centro y usuarios",

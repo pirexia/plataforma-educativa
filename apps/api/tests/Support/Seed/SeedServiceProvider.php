@@ -5,6 +5,7 @@ namespace Tests\Support\Seed;
 use App\Modules\Core\Domain\ModuleCatalog;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Tests\Support\Seed\Blocks\AdaptacionInfantilBlock;
 use Tests\Support\Seed\Blocks\AgendaInfantilBlock;
 use Tests\Support\Seed\Blocks\AlumnadoBlock;
 use Tests\Support\Seed\Blocks\AsistenciaBlock;
@@ -44,7 +45,7 @@ final class SeedServiceProvider extends ServiceProvider
                 $app->make(EstructuraBlock::class), $app->make(InfBlock::class), $app->make(AlumnadoBlock::class),
                 $app->make(FamiliasBlock::class), $app->make(AsistenciaBlock::class),
                 $app->make(CalifBlock::class), $app->make(PuertaBlock::class),
-                $app->make(AgendaInfantilBlock::class),
+                $app->make(AgendaInfantilBlock::class), $app->make(AdaptacionInfantilBlock::class),
             ],
         ));
     }

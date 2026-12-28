@@ -103,6 +103,8 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         // 1.18-b (REQ-INF/datos.md §1.7, funcional.md §13.3.2 punto 12): destino de la FK con curso de
         // `infant_daily_log_entries`; no parcial a propósito, como los demás destinos de FK (`id` ya es único).
         'infant_daily_logs_tenant_year_id_unique',
+        // Ídem para `infant_adaptation_plan_days` (1.18-d).
+        'infant_adaptation_plans_tenant_year_id_unique',
     ];
 
     $tablesWithDeletedAt = collect(DB::select(<<<'SQL'

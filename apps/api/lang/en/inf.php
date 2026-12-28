@@ -8,14 +8,16 @@ return [
         'resources' => [
             'ciclo_infantil' => 'Early childhood education 0-3',
             'agenda_infantil' => 'Infant daily report',
+            'adaptacion_infantil' => 'Infant adaptation plan',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'The stage cannot be unmarked: it has groups with an age band.',
-        'age_band_in_use' => 'The age band cannot be changed or removed: the group already has daily reports.',
+        'age_band_in_use' => 'The age band cannot be changed or removed: the group already has daily reports or adaptation plans.',
         'ratio_exceeded' => 'Group :group_name cannot take more students: capacity :capacity, occupancy :occupancy.',
         'exception_not_open' => 'The exception has already been used or cancelled.',
         'client_ref_reused' => 'This entry identifier has already been used.',
+        'day_has_evolution' => 'A day with recorded progress cannot be removed or moved.',
     ],
     'validation' => [
         'academic_year_not_found' => 'The academic year was not found.',
@@ -59,6 +61,13 @@ return [
         'cursor_invalid' => 'The pagination cursor is not valid.',
         'entries_invalid' => 'Provide between 1 and :max entries.',
         'excluded_not_in_group' => 'An excluded pupil is not in the group on that day.',
+        'days_required' => 'Enter at least one day.',
+        'days_too_many' => 'The plan allows at most :max days.',
+        'time_invalid' => 'Enter a valid time (HH:MM).',
+        'exit_before_entry' => 'The leaving time must be later than the arrival time.',
+        'day_duplicated' => 'Two days have the same date.',
+        'date_outside_academic_year' => 'The date must fall within the academic year.',
+        'plan_exists' => 'The pupil already has an adaptation plan.',
     ],
     'errors' => [
         'read_rate_limited' => 'You have exceeded the query limit. Try again in :minutes minutes.',

@@ -14,11 +14,15 @@
  *   annul <enrollmentPublicId>
  *   delete-log <dailyLogPublicId>
  *   bulk <groupPublicId> <date>
+ *   plan <enrollmentPublicId> <date>
+ *   plan-evolution <dayPublicId>
+ *   plan-days <planPublicId> <date>
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\EducationLevelService;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Inf\Application\AdaptationPlanService;
 use App\Modules\Inf\Application\DailyLogService;
 use App\Modules\Inf\Application\InfantCycleLevelService;
 use App\Modules\Inf\Application\InfantRatioExceptionService;
@@ -26,6 +30,7 @@ use App\Support\Api\ApiException;
 use App\Support\Authorization\PermissionResolver;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -70,6 +75,18 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
                 $actor,
                 app(PermissionResolver::class)->decide($actor, 'agenda_infantil.crear'),
             ),
+            'plan' => app(AdaptationPlanService::class)->create(
+                ['enrollment' => $args[0], 'notes' => null, 'days' => [['date' => $args[1], 'planned_entry' => '09:00', 'planned_exit' => '11:00']]],
+                $actor,
+                app(PermissionResolver::class)->decide($actor, 'adaptacion_infantil.crear'),
+            ),
+            'plan-evolution' => app(AdaptationPlanService::class)->recordEvolution($args[0], ['evolution' => 'Ficticia'], $actor, app(PermissionResolver::class)->decide($actor, 'adaptacion_infantil.actualizar')),
+            'plan-days' => app(AdaptationPlanService::class)->update(
+                $args[0],
+                ['days' => [['date' => $args[1], 'planned_entry' => '09:00', 'planned_exit' => '11:00']]],
+                $actor,
+                app(PermissionResolver::class)->decide($actor, 'adaptacion_infantil.actualizar'),
+            ),
             'enroll' => app(EnrollmentService::class)->create($actor, ['student' => $args[0], 'academic_year' => $args[1], 'course' => $args[2], 'group' => $args[3], 'enrolled_on' => '2026-09-10']),
         };
 
@@ -78,6 +95,8 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
         $first = array_values($e->errors)[0][0]['code'] ?? null;
 
         return ['outcome' => 'api_error', 'status' => $e->status, 'code' => $first];
+    } catch (ModelNotFoundException) {
+        return ['outcome' => 'api_error', 'status' => 404, 'code' => null];
     }
 });
 

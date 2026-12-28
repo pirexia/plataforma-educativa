@@ -436,26 +436,26 @@ final class ProvisionTenantDefaults implements TenantProvisioner
     /**
      * REQ-INF/permisos.md §4 (1.18-a1, `OPEN-INF-23`): concesiones de `ciclo_infantil.*`, todas de ámbito `todos`.
      * `ciclo_infantil.aprobar` (1.18-a2), solo `administrador_centro` y `direccion`. `agenda_infantil.*` (1.18-b): todos para
-     * `administrador_centro`, solo `leer` para `direccion`. `docente` y `tutor_grupo` no reciben ninguno con `todos`
+     * `administrador_centro`, solo `leer` para `direccion`; `adaptacion_infantil.*` (1.18-d), igual. `docente` y `tutor_grupo` no reciben ninguno con `todos`
      * (`ADR-063 §5.4`). La lee también `GrantInfPermissionsCommand`.
      *
      * @var array<string, list<string>>
      */
     public const INF_PERMISSION_GRANTS = [
-        'administrador_centro' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.eliminar', 'agenda_infantil.publicar'],
-        'direccion' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'agenda_infantil.leer'],
+        'administrador_centro' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.eliminar', 'agenda_infantil.publicar', 'adaptacion_infantil.leer', 'adaptacion_infantil.crear', 'adaptacion_infantil.actualizar', 'adaptacion_infantil.eliminar', 'adaptacion_infantil.publicar'],
+        'direccion' => ['ciclo_infantil.leer', 'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'agenda_infantil.leer', 'adaptacion_infantil.leer'],
         'secretaria' => ['ciclo_infantil.leer'],
     ];
 
     /** REQ-INF/permisos.md §4 (1.18-b): el educador de su aula, nunca `todos` (`CA-INF-073`). @var array<string, list<string>> */
     public const INF_PERMISSION_GRUPO_GRANTS = [
-        'docente' => ['agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.publicar'],
-        'tutor_grupo' => ['agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.publicar'],
+        'docente' => ['agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.publicar', 'adaptacion_infantil.leer', 'adaptacion_infantil.crear', 'adaptacion_infantil.actualizar', 'adaptacion_infantil.publicar'],
+        'tutor_grupo' => ['agenda_infantil.leer', 'agenda_infantil.crear', 'agenda_infantil.actualizar', 'agenda_infantil.publicar', 'adaptacion_infantil.leer', 'adaptacion_infantil.crear', 'adaptacion_infantil.actualizar', 'adaptacion_infantil.publicar'],
     ];
 
     /** REQ-INF/permisos.md §4 (1.18-b): `tutor_legal` lee lo publicado de sus hijos. @var array<string, list<string>> */
     public const INF_PERMISSION_UNIDAD_FAMILIAR_GRANTS = [
-        'tutor_legal' => ['agenda_infantil.leer'],
+        'tutor_legal' => ['agenda_infantil.leer', 'adaptacion_infantil.leer'],
     ];
 
     /**

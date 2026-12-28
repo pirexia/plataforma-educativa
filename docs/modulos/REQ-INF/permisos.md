@@ -86,6 +86,8 @@ Los indicadores no son por grupo: mantenerlos exige `informe_desarrollo.actualiz
 
 **Lecturas de `1.18-b`** (implementadas): el detalle y el histórico aplican el conjunto completo de ámbitos con `ScopedQuery` (unión, `ADR-044`): un docente que además es tutor legal ve los partes de su grupo y lo publicado de su hijo, este último como lo ve una familia (sin `client_ref`). Familia: `403` en toda escritura y `404` en el día del grupo.
 
+**`1.18-d`** (implementado): `adaptacion_infantil` usa los resolutores `grupo` (grupo en el que se creó el plan) y `unidad_familiar` (solo `publicado`, vínculo activo sin restricción de `salud`), y está en el mapa cerrado de `AR-10`. Familia: `403` en toda escritura.
+
 **Mapa cerrado de `AR-10`** (ampliación que requiere aprobación expresa del usuario): `agenda_infantil` → `DailyLog` (servicios sancionados `DailyLogService`, `DailyLogReader` y el veto de borrado de matrícula); `informe_desarrollo` → `DevelopmentReport` (`DevelopmentReportService`, `DevelopmentReportReader` y sus vetos); `adaptacion_infantil` → `AdaptationPlan` (`AdaptationPlanService` y su veto). Los nombres de clase son orientativos. Los vetos cuentan del centro entero, sin ámbito de actor. Lo que el test no ve (relaciones, `DB::table`) lo cubren `CA-INF-020` a `-024`, `-047`, `-048`, `-051`, `-061` y `-063`, en listado **y** en detalle.
 
 Reglas que no son permiso y se comprueban además: publicación (`RN-INF-24`, `-48`, `-61`), curso cerrado (`RN-INF-70`), validador distinto del redactor (`RN-INF-47`), inmutabilidad (`RN-INF-49`).

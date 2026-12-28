@@ -8,6 +8,10 @@ return [
     'authorization_expiry_warning_days' => 60,
     // `RN-INF-30` (1.18-b): lecturas auditadas por hora, por centro y usuario.
     'read_rate_limit' => 600,
+    // funcional.md §13.5.2 punto 2 (1.18-d): días por plan de adaptación.
+    'adaptation' => [
+        'max_days' => 60,
+    ],
     'bulk' => [
         // api.md §2: anotaciones por registro masivo.
         'max_entries' => 10,
@@ -15,6 +19,7 @@ return [
     'text' => [
         'detail_max' => 500,
         'day_notes_max' => 2000,
+        'evolution_max' => 2000,
         'justification_max' => 1000,
         'notes_max' => 2000,
     ],

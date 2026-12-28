@@ -186,5 +186,6 @@ return [
         'infant_cycle_levels' => 'early childhood first-cycle mark',
         'infant_groups' => 'early childhood age group',
         'infant_daily_logs' => 'infant daily reports',
+        'infant_adaptation_plans' => 'infant adaptation plans',
     ],
 ];

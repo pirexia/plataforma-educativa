@@ -113,6 +113,13 @@ final class AcademicCatalog
 
     public const DAILY_MILESTONES = ['Hito FICTICIO: apila tres bloques.', 'Hito FICTICIO: nombra un animal del cuento.'];
 
+    public const ADAPTATION_NOTES = ['Plan FICTICIO: incorporación progresiva durante la primera semana.', 'Plan FICTICIO: estancia que se alarga cada día.'];
+
+    public const ADAPTATION_EVOLUTIONS = ['Evolución FICTICIA: juega con los bloques junto a la educadora.', 'Evolución FICTICIA: se despide con calma y explora el aula.', 'Evolución FICTICIA: participa en el corro de canciones.'];
+
+    /** Hora de salida prevista de cada uno de los días del plan (entrada a las 09:00). */
+    public const ADAPTATION_EXITS = ['10:00', '10:30', '11:00', '12:00', '13:00'];
+
     public const INFANT_BANDS = ['I01' => '0-1', 'I12' => '1-2', 'I23' => '2-3'];
 
     /** `RN-SEED-48`: la referencia de las reglas de ratio de la demo dice visiblemente que es ficticia. */

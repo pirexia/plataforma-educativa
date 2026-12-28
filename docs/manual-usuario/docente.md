@@ -57,6 +57,17 @@ Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte dia
 - Cada consulta de un parte queda registrada en la auditoría.
 - **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en el detalle de las anotaciones ni en las observaciones del día. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
 
+## Plan de adaptación de Infantil (0-3)
+
+Si eres tutor o impartes en un grupo de primer ciclo, puedes preparar el plan de adaptación de cada niño: unas notas y, por cada día, la hora de entrada y de salida previstas y, cuando pase, cómo ha ido (la evolución). **Todavía no hay pantalla**: de momento se usa a través de la API.
+
+- Solo ves los planes de tus grupos. Se puede preparar antes del primer día del niño, si su matrícula cubre las fechas. Hay un plan por matrícula y como máximo 60 días, dentro del curso.
+- El plan nace en **borrador** y las familias no lo ven. Al **publicarlo** lo ven entero, **también las notas** y la evolución que anotes después. No se puede despublicar: si lo creaste por error, pide al administrador del centro que lo elimine.
+- La evolución se anota el propio día o después, nunca antes. Puedes corregirla o borrarla. Un día con evolución no se puede quitar ni cambiar de fecha mientras la tenga.
+- El plan se queda en el grupo en que se creó. Si el niño cambia de grupo, el educador nuevo no lo ve; el administrador del centro puede continuarlo o eliminarlo para que se cree otro.
+- Cada consulta de un plan queda registrada en la auditoría.
+- **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en las notas ni en la evolución. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
+
 ## Avisos
 
 La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.

@@ -8,14 +8,16 @@ return [
         'resources' => [
             'ciclo_infantil' => 'Frühkindliche Bildung 0-3',
             'agenda_infantil' => 'Tagesbericht der Krippe',
+            'adaptacion_infantil' => 'Eingewöhnungsplan der Krippe',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'Die Kennzeichnung der Stufe kann nicht entfernt werden: Sie hat Gruppen mit Altersgruppe.',
-        'age_band_in_use' => 'Die Altersstufe kann nicht geändert oder entfernt werden: Für die Gruppe gibt es bereits Tagesberichte.',
+        'age_band_in_use' => 'Die Altersstufe kann nicht geändert oder entfernt werden: Für die Gruppe gibt es bereits Tagesberichte oder Eingewöhnungspläne.',
         'ratio_exceeded' => 'Die Gruppe :group_name kann keine weiteren Schüler aufnehmen: Kapazität :capacity, Belegung :occupancy.',
         'exception_not_open' => 'Die Ausnahme wurde bereits verwendet oder storniert.',
         'client_ref_reused' => 'Diese Eintragskennung wurde bereits verwendet.',
+        'day_has_evolution' => 'Ein Tag mit eingetragenem Verlauf kann nicht entfernt oder verschoben werden.',
     ],
     'validation' => [
         'academic_year_not_found' => 'Das Schuljahr wurde nicht gefunden.',
@@ -59,6 +61,13 @@ return [
         'cursor_invalid' => 'Der Seitenzeiger ist ungültig.',
         'entries_invalid' => 'Geben Sie zwischen 1 und :max Einträge an.',
         'excluded_not_in_group' => 'Ein ausgeschlossenes Kind gehört an diesem Tag nicht zur Gruppe.',
+        'days_required' => 'Geben Sie mindestens einen Tag an.',
+        'days_too_many' => 'Der Plan erlaubt höchstens :max Tage.',
+        'time_invalid' => 'Geben Sie eine gültige Uhrzeit an (HH:MM).',
+        'exit_before_entry' => 'Die Abholzeit muss nach der Ankunftszeit liegen.',
+        'day_duplicated' => 'Zwei Tage haben dasselbe Datum.',
+        'date_outside_academic_year' => 'Das Datum muss innerhalb des Schuljahres liegen.',
+        'plan_exists' => 'Für das Kind gibt es bereits einen Eingewöhnungsplan.',
     ],
     'errors' => [
         'read_rate_limited' => 'Sie haben das Abfragelimit überschritten. Versuchen Sie es in :minutes Minuten erneut.',

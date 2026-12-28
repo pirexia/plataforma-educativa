@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **PROPUESTA** |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **PROPUESTA**. **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **PROPUESTA**, sin preguntas abiertas |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -464,6 +464,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-062** *Dado* un día futuro, *cuando* se anota su evolución, *entonces* `422` (`RN-INF-62`).
 - **CA-INF-063** *Dado* un educador, *entonces* solo alcanza planes de sus grupos, en listado y en detalle (`404` fuera).
 - **CA-INF-064** *Dada* una segunda alta de plan vivo para la misma matrícula, *entonces* `422`.
+- **CA-INF-065** a **-069**, **-134** y los de E2E real **CA-INF-124** a **-133**: en §13.5 (2026-12-28, PROPUESTA).
 
 ### 12.5 Transversales (todas las entregas)
 
@@ -782,6 +783,75 @@ Fuera de este E2E: la simultaneidad (`CA-INF-056`) y el agotamiento del cupo, qu
 | 3 · Flujo, familia, demo y E2E | Envío, validación, devolución, publicación y rectificación; lectura de familia; `CA-INF-043` a `-050`, `-053`, `-056`, `-059`, `-111` y transversales; bloque de demostración; E2E `CA-INF-113` a `-123` con sus sabotajes |
 
 Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se propone partir `-c`; el E2E no se aplaza.
+
+### 13.5 Revisión de vigencia de `1.18-d` (2026-12-28)
+
+> **PROPUESTA**. No cambia el alcance ni ninguna `OPEN-INF` decidida, y **no abre preguntas**. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye la entrada `adaptacion_infantil` en el mapa cerrado de `AR-10`; no amplía ningún contrato de otro módulo. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
+
+#### 13.5.1 Precondiciones
+
+| Precondición | Estado |
+|--------------|--------|
+| `1.18-a1`, `-a2` y `-b` | **Cumplida**: tramo del grupo, vetos, `409 age_band_in_use` (hoy cuenta solo partes) y patrón de ámbitos, bloqueos y auditoría del parte |
+| `1.18-c` | **No hace falta**. Coinciden en tres sitios, y la que llegue segunda se ajusta: el cupo de lectura, el veto del tramo y los recuentos del E2E (puntos 7 y 9, §13.5.4) |
+| Contratos de `alum`, `acad`, `fam_unit`, `curso` y `Core` | **Existen y bastan**: `EnrollmentRoster::dayEntriesByPublicIds()` y `lockForShare()`, `TeachingMembership`, `FamilyMembership` con `'salud'`, fechas del curso en `AcademicYearSummary` y registros de vetos |
+| Dos tablas, los cinco `adaptacion_infantil.*` y `text.evolution_max` | **No existen**: tramo 1. `text.notes_max` ya existe |
+| `OPEN-INF-04`, `-10` y `-23` | **Decididas: A** |
+
+#### 13.5.2 Correcciones de detalle (todas [DERIVADA])
+
+1. **Matrícula aún no iniciada.** El plan se prepara antes del primer día del niño. Con la regla del parte (ocupar plaza hoy), una matrícula a futuro se rechazaría. Se exige que ocupe plaza en el **primer y el último día** del plan, consultando `dayEntriesByPublicIds()` con esas fechas; si no, `422 enrollment_not_active_on_date`. El grupo es el de hoy y debe tener tramo.
+2. **Cambiar el calendario.** `days[]` se empareja por fecha: la que sigue conserva su `public_id` y su evolución, y admite otra hora; las que faltan se borran lógicamente. El punto 1 se comprueba solo sobre las fechas nuevas, para poder corregir el plan de quien ya es baja. Lista vacía, `422 days_required`; más de 60 días (`adaptation.max_days`), `422 days_too_many`; hora mal formada, `422 time_invalid`. El error lleva la posición (`days.1.planned_exit`).
+3. **Evolución.** Se puede corregir, y `null` la borra (texto anotado en el niño equivocado); entonces el día deja de estar protegido. Todo auditado, sin el texto. No se anota un día posterior a la baja.
+4. **Cambio de grupo.** El plan se queda en el grupo en que se creó, como aprueba `permisos.md §3.1`. **Límite conocido**: el educador nuevo no lo alcanza, y si crea otro recibe `422 plan_exists`, sin contenido. Lo continúa el administrador, o lo elimina para que el educador nuevo cree el suyo.
+5. **Fechas del curso.** Se comprueban al escribir. Si después se acortan, los días que queden fuera se conservan. No se valida si un día es lectivo.
+6. **Lecturas.** El listado no lleva `notes`, días ni evolución: solo alumno, grupo, estado, publicación y primer y último día; se ordena por nombre, en memoria, sobre el conjunto ya acotado. El detalle lleva todo, también a la familia, **incluidas las `notes`**, como `day_notes` en el parte; el manual del docente lo advierte. `student` es el `public_id` de la ficha de alumno; uno no alcanzado da lista vacía. Un `group` inexistente o no alcanzado es `404` (#1126).
+7. **Fila `read` y cupo.** `DailyLogReadGuard` está atado al parte: se generaliza, con el **mismo contador**, que cuenta todos los intentos, también los `404`. Sujeto: el plan en el detalle y en las escrituras que devuelven contenido guardado (`PATCH` y publicación), el alumno si se filtra por `student`, el grupo infantil si se filtra por `group` y, sin filtro, una fila por cada grupo de la página. Página vacía sin sujeto: ninguna.
+8. **Orden de bloqueo**, el de `-b`: curso, grupo, grupo infantil y matrícula en `FOR SHARE`; el plan, en `FOR UPDATE`, también al anotar un día. Dos altas simultáneas: el choque de unicidad es `422 plan_exists`, nunca `500`.
+9. **Vetos.** Anular la matrícula, borrar el grupo y cambiar o quitar su tramo: `409` si hay planes vivos del centro. Clave `infant_adaptation_plans` en los textos de dependientes de `alum` y `acad`, en cuatro idiomas.
+10. **Eliminar** el plan borra lógicamente sus días y su evolución; la familia deja de verlo al momento.
+11. **Base de datos.** Alias `infant_adaptation_plan` e `infant_adaptation_plan_day`, sin prefijo `inf.`. Claves foráneas con el curso, incluida la del día a su plan. `CHECK` de longitud (2.000) y de coherencia: publicado con su fecha, y evolución con su fecha y autor.
+12. **Fuera.** Avisos (`-j`), pantallas (`-e1`) y facturación. La advertencia de `RN-INF-23` entra en el manual del docente, con aviso al usuario (`ADR-097`).
+
+#### 13.5.3 Criterios añadidos (Pest)
+
+- **CA-INF-065** *Dada* una matrícula que empieza la semana próxima, *cuando* se crea su plan desde ese día, *entonces* `201`; con un día anterior a la matrícula o posterior a la baja, `422`.
+- **CA-INF-066** *Dado* un día con evolución, *cuando* se quita o se cambia de fecha, *entonces* `409` y nada cambia; cambiar su hora conserva `public_id` y evolución; borrada la evolución, se puede quitar.
+- **CA-INF-067** (`Concurrency`) *Dadas* dos altas simultáneas, *entonces* una `201` y otra `422`; un alta a la vez que la anulación de la matrícula, o una evolución a la vez que se quita su día: solo una prospera. Ningún `500`.
+- **CA-INF-068** *Dado* un alumno que cambia de grupo, *entonces* se cumple el punto 4; eliminado el plan, el educador nuevo puede crear otro.
+- **CA-INF-069** *Dada* una página con planes de dos grupos y sin filtros, *entonces* dos filas `read`, sin nombres ni textos; un `404` consume cupo y no deja fila; un `PATCH` sí la deja; si la fila falla, no salen datos. *Dado* un docente que además es tutor legal, ve los de su grupo y solo lo publicado de su hijo.
+- **CA-INF-134** *Dado* un grupo con planes y sin partes, *entonces* cambiar o quitar su tramo es `409` y su veto de borrado actúa por sí solo; eliminados los planes, no veta.
+
+#### 13.5.4 E2E real de `-d`
+
+Fichero nuevo `apps/web/e2e/inf-adaptation-plan-http-real.spec.ts` (HTTP real, cookie y CSRF), añadido a la invocación `inf-http` de `e2e-real-inf.sh`, que ya exporta las cuentas. `inf-http` suma 9 tests (de 20 a 29) y `demo-http`, 1 (de 16 a 17); si `-c` se mezcla antes, se suman a los suyos. Cada test usa su propio alumno.
+
+| CA | *Dado / cuando / entonces* | Sabotaje que debe hacerlo fallar |
+|----|----------------------------|----------------------------------|
+| **CA-INF-124** (`CA-INF-061`) | *Dado* un plan en borrador, *entonces* la familia recibe `404`, lista vacía y total 0; publicado, `200`; la evolución anotada después le aparece | Quitar `publicado` del resolutor de familia |
+| **CA-INF-125** (`CA-INF-063`) | *Dado* el docente de otro grupo, *entonces* no lo ve en el listado y recibe `404` al leer, crear, cambiar, anotar y publicar | Resolutor `grupo` sin restricción |
+| **CA-INF-126** (`CA-INF-060`, `-062`, `-064`) | *Dados* días repetidos, salida anterior a la entrada, un día fuera del curso, evolución en un día futuro o un segundo plan, *entonces* `422` y nada nuevo | Quitar la comprobación de fecha futura; y, aparte, la de fechas del curso |
+| **CA-INF-127** (`INV-002`) | *Dada* la familia, `403` en toda escritura; dirección lee y recibe `403` al crear; el docente, `403` al eliminar; secretaría, `403` al leer; sin sesión, `401` | Cambiar en la ruta de alta `.crear` por `.leer` |
+| **CA-INF-128** (`INV-001`) | *Dado* el centro B, *entonces* `404` al leer, cambiar, anotar, publicar o borrar un plan de A; no aparece en su listado y A no cambia | El de `CA-INF-088`, solo en local |
+| **CA-INF-129** (`RN-INF-63`) | *Dada* una lectura del detalle y otra de la familia, *entonces* la auditoría que consulta el administrador tiene sus filas `read`, sin nombres ni textos | Quitar `recordRead` del detalle |
+| **CA-INF-130** (`CA-INF-134`) | *Dada* una matrícula con plan, *entonces* anularla y cambiar el tramo del grupo son `409`; eliminado el plan por el administrador, la familia recibe `404` y la matrícula se anula | Quitar el veto de anulación |
+| **CA-INF-131** (`RN-INF-71`) | *Dado* un plan publicado que la familia ve, *cuando* se restringe `salud` en su vínculo, *entonces* `404`; restaurada, `200`; revocado el acceso, `404` | Llamar sin `'salud'`; y, aparte, no exigir vínculo activo |
+| **CA-INF-132** (`CA-INF-065`, `-066`) | *Dada* una matrícula que empieza mañana, *entonces* se crea su plan. *Dado* otro plan con un día ya evaluado, quitar ese día es `409` | Comprobar la plaza a fecha de hoy; y, aparte, no proteger el día |
+| **CA-INF-133** (demo) | *Dado* el centro de demostración, *entonces* un docente de 0-3 ve planes de su grupo y una familia, el publicado de su hijo | Generar todos los planes en borrador |
+
+Fuera de este E2E: la simultaneidad (`CA-INF-067`) y el agotamiento del cupo, que cubre Pest.
+
+#### 13.5.5 Demostración y reparto de tramos de `-d` (sustituye a su fila de §13)
+
+**Bloque de `REQ-SEED`** nuevo, `adaptacion_infantil`, tras `inf`, `alumnado` y `familias`, solo en `demo-concertado`; no depende de `agenda_infantil` ni amplía otro bloque, para no cambiar su huella. En cada grupo 0-3, planes de los primeros días lectivos del curso para varios alumnos, por los servicios y con un docente del grupo como actor: publicados con evolución y alguno en borrador. Textos de catálogo ficticio, sin nada sanitario. Con su verificador.
+
+| Tramo | Contenido |
+|-------|-----------|
+| 1 · Datos, permisos y vetos | Dos tablas y modelos; configuración; permisos, siembra e `inf:grant-permissions`; resolutores y `AR-10`; vetos y tramo. `CA-INF-134` |
+| 2 · *Endpoints* | Alta, cambio, evolución, publicación, baja, listado y detalle, para personal y familia, **con auditoría de lectura y cupo**; OpenAPI y traducciones. `CA-INF-060` a `-069` y transversales |
+| 3 · Demo y E2E | Bloque de demostración; E2E `CA-INF-124` a `-133` con sus sabotajes; manual del docente |
+
+Estimación sin medir. Si el tramo 2 no cabe, se para y se propone partir `-d`; el E2E no se aplaza.
 
 ---
 

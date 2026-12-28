@@ -363,3 +363,80 @@ test('REQ-INF-003 RN-INF-27 RN-INF-29 (#1124): anotar o hacer el masivo mientras
         ->and(infOrphanEntries($s))->toBe(0)
         ->and(infLogCounts($s))->toBe([1, 1]);
 })->with(['entry', 'bulk']);
+
+/** @return array{0: int, 1: int} planes y días vivos del centro */
+function infPlanCounts(array $s): array
+{
+    return app(TenantContext::class)->runFor($s['tenant']->id, fn (): array => [
+        DB::table('infant_adaptation_plans')->whereNull('deleted_at')->count(),
+        DB::table('infant_adaptation_plan_days')->whereNull('deleted_at')->count(),
+    ]);
+}
+
+test('REQ-INF-004 CA-INF-067: de dos altas simultáneas de plan de la misma matrícula, una entra y la otra recibe 422', function (): void {
+    $s = infLogRace('inf-conc-plan');
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // Las dos ven que no hay plan y se paran al insertarlo.
+    $holder->exec('lock table infant_adaptation_plans in share row exclusive mode');
+    $children = [infSpawn($s, 'plan', $s['enrollment'], '2026-10-05'), infSpawn($s, 'plan', $s['enrollment'], '2026-10-05')];
+
+    try {
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    $results = [infCollect($children[0]), infCollect($children[1])];
+    usort($results, static fn (array $a, array $b): int => strcmp($a['outcome'], $b['outcome']));
+
+    expect($results)->toBe([['outcome' => 'api_error', 'status' => 422, 'code' => 'inf.validation.plan_exists'], ['outcome' => 'ok']])
+        ->and(infPlanCounts($s))->toBe([1, 1]);
+});
+
+test('REQ-INF-004 CA-INF-067: alta de plan y anulación de la matrícula a la vez, solo una prospera', function (bool $planFirst): void {
+    $s = infLogRace('inf-conc-plan-annul-'.($planFirst ? 'p' : 'a'));
+    $holder = infPdo();
+    $holder->beginTransaction();
+    $holder->exec('lock table '.($planFirst ? 'infant_adaptation_plans' : 'enrollments').' in share row exclusive mode');
+    $first = $planFirst ? ['plan', $s['enrollment'], '2026-10-05'] : ['annul', $s['enrollment']];
+    $second = $planFirst ? ['annul', $s['enrollment']] : ['plan', $s['enrollment'], '2026-10-05'];
+    $children = [infSpawn($s, ...$first)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, ...$second);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toMatchArray(['outcome' => 'api_error', 'status' => $planFirst ? 409 : 404])
+        ->and(infPlanCounts($s))->toBe($planFirst ? [1, 1] : [0, 0]);
+})->with([true, false]);
+
+test('REQ-INF-004 CA-INF-067: anotar un día mientras se quita, solo una operación prospera', function (bool $evolutionFirst): void {
+    $s = infLogRace('inf-conc-day-'.($evolutionFirst ? 'e' : 'r'));
+    $plan = Inf::send($s, 'POST', '/infant-adaptation-plans', ['enrollment' => $s['enrollment'], 'days' => [['date' => '2026-10-05', 'planned_entry' => '09:00', 'planned_exit' => '11:00']]])->assertCreated();
+    [$id, $day] = [$plan->json('public_id'), $plan->json('days.0.public_id')];
+    $holder = infPdo();
+    $holder->beginTransaction();
+    // La primera se para al escribir el día, ya con el plan `FOR UPDATE`.
+    $holder->exec('lock table infant_adaptation_plan_days in share row exclusive mode');
+    $operations = [['plan-evolution', $day], ['plan-days', $id, '2026-10-06']];
+    [$first, $second] = $evolutionFirst ? $operations : array_reverse($operations);
+    $children = [infSpawn($s, ...$first)];
+
+    try {
+        infWaitBlocked(1, $children);
+        $children[] = infSpawn($s, ...$second);
+        infWaitBlocked(2, $children);
+    } finally {
+        $holder->rollBack();
+    }
+
+    expect(infCollect($children[0]))->toBe(['outcome' => 'ok'])
+        ->and(infCollect($children[1]))->toMatchArray(['outcome' => 'api_error', 'status' => $evolutionFirst ? 409 : 404])
+        ->and(infPlanCounts($s))->toBe([1, 1]);
+})->with([true, false]);
