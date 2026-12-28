@@ -308,6 +308,29 @@ test('REQ-INF-004 RN-INF-70: curso cerrado, la escritura no pasa y la lectura es
     Inf::send($s, 'PATCH', "/infant-adaptation-plans/{$id}", ['notes' => 'x'], $s['teacherA'])->assertNotFound();
 });
 
+test('REQ-INF-004 RN-INF-70 RN-CURSO-33: quien lee un curso cerrado lee el plan y toda escritura es 409', function (): void {
+    $s = infAdaptWorld('inf-ad-closed-read');
+    $plan = infAdaptCreate($s, $s['a'], $s['teacherA'])->assertCreated();
+    $id = $plan->json('public_id');
+    $day = $plan->json('days.0.public_id');
+    CursoTestHelpers::setStatus($s['tenant'], $s['year'], AcademicYearStatus::Cerrado);
+
+    Inf::send($s, 'GET', "/infant-adaptation-plans/{$id}", [], $s['admin'])->assertOk();
+
+    $writes = [
+        ['PATCH', "/infant-adaptation-plans/{$id}", ['notes' => 'x']],
+        ['PATCH', "/infant-adaptation-plan-days/{$day}", ['evolution' => 'x']],
+        ['POST', "/infant-adaptation-plans/{$id}/publication", []],
+        ['DELETE', "/infant-adaptation-plans/{$id}", []],
+    ];
+
+    foreach ($writes as [$method, $path, $body]) {
+        Inf::send($s, $method, $path, $body, $s['admin'])->assertStatus(409)->assertJsonPath('type', 'urn:pge:error:academic-year-closed');
+    }
+
+    infAdaptCreate($s, $s['b'], $s['admin'])->assertStatus(409)->assertJsonPath('type', 'urn:pge:error:academic-year-closed');
+});
+
 test('REQ-INF-004 INV-001: el centro B no lee ni escribe planes de A', function (): void {
     $a = infAdaptWorld('inf-ad-iso-a');
     $plan = infAdaptCreate($a, $a['a'], $a['teacherA'])->assertCreated();

@@ -197,7 +197,7 @@ erDiagram
 
 ## 3. Índices
 
-Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que pone el ayudante (salvo en `infant_cycle_levels` e `infant_groups`, que no lo crean porque el índice de tres columnas ya lo cubre):
+Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que pone el ayudante (salvo en `infant_cycle_levels`, `infant_groups` e `infant_adaptation_plans`, que no lo crean porque el índice de tres columnas ya lo cubre):
 
 | Tabla | Índice | Consulta que lo necesita |
 |-------|--------|--------------------------|
@@ -210,6 +210,7 @@ Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que 
 | `infant_ratio_exceptions` | `(tenant_id, group_id)` | Excepciones vigentes al evaluar el veto |
 | `infant_ratio_records` | el único `(tenant_id, group_id, record_date)` | Histórico por grupo y fechas |
 | `infant_adaptation_plans` | `(tenant_id, group_id)` | Planes del grupo |
+| `infant_adaptation_plans` | `(tenant_id, student_person_id)` | Listado por alumno y lectura de la familia |
 
 El veto de ratio cuenta matrículas activas de un grupo: esa consulta es de `alum` (`EnrollmentRoster` o equivalente) y usa sus índices.
 
@@ -250,7 +251,7 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 
 En el parte (`1.18-b`), el sujeto de la fila `read` es `infant_group` (día e histórico por grupo), `person` (histórico por alumno) o `infant_daily_log` (detalle y respuestas de escritura). Las filas `read` de lectura llevan `purpose` (`inf_daily_log_day`, `inf_daily_log_history`, `inf_development_report`, `inf_adaptation_plan`) y recuentos; nunca nombres ni claves de persona.
 
-En el plan de adaptación (`1.18-d`), el sujeto es `infant_adaptation_plan` (detalle, respuestas de escritura y familia), `person` (listado filtrado por `student`) o `infant_group` (listado por grupo; sin filtro, una fila por cada grupo de la página).
+En el plan de adaptación (`1.18-d`), el sujeto de la fila `read` es: el plan (`infant_adaptation_plan`) en el detalle, también el de la familia, y en las escrituras que devuelven contenido guardado (`PATCH` del plan, `PATCH` de un día y publicación; el alta y la baja no dejan fila `read`); el alumno (`person`) si el listado se filtra por `student`, aunque se filtre también por `group`; el grupo infantil (`infant_group`) si solo se filtra por `group`; y sin filtro, una fila por cada grupo presente en la página. Página vacía sin sujeto: ninguna fila.
 
 ---
 

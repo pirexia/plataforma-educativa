@@ -18,7 +18,8 @@ return new class extends Migration
     {
         TenantMigration::tenantTable('infant_adaptation_plans', function (Blueprint $table): void {
             $table->ulid('public_id')->unique();
-            TenantMigration::tenantForeignId($table, 'academic_year_id', 'academic_years');
+            // Sin índice propio: el único `(tenant_id, academic_year_id, id)` de abajo empieza por esas columnas (#1133).
+            TenantMigration::tenantForeignId($table, 'academic_year_id', 'academic_years', withIndex: false);
             $table->foreignId('enrollment_id');
             $table->foreignId('group_id');
             $table->foreignId('student_person_id');
@@ -43,6 +44,8 @@ return new class extends Migration
             // Destino de la FK de los días, con el curso.
             $table->unique(['tenant_id', 'academic_year_id', 'id'], 'infant_adaptation_plans_tenant_year_id_unique');
             $table->index(['tenant_id', 'group_id'], 'infant_adaptation_plans_tenant_group_idx');
+            // Listado por alumno y lectura de la familia (#1133).
+            $table->index(['tenant_id', 'student_person_id'], 'infant_adaptation_plans_tenant_student_person_idx');
         });
 
         foreach ([
