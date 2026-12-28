@@ -39,8 +39,6 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 | `doc-precheck` | Haiku | Pasada mecánica previa a `doc-reviewer` (existencia, formato de commits, enlaces rotos, paridad de claves de idioma); no lo sustituye en la primera ronda (sí en la segunda, skill `ahorro-de-cuota`, punto 8) |
 | `janitor` | Haiku | `.gitignore`, formateo, commits rutinarios, issues ya clasificados, PR, ramas, entrada de changelog, correcciones textuales de documentación con hallazgo cerrado, filas de métricas (todo en `docs/pendiente/`), retirada de *worktrees* mezclados |
 
-> **Fuera de la cuota de Claude (`ADR-093`).** `infra/tools/nemotron-ask` (Nemotron, NVIDIA, gratuito) lee y resume ficheros y logs largos, tría fallos de CI o E2E y redacta borradores, siempre como pista que la sesión verifica. `explorer`, `triage-ci` y `doc-precheck` lo consultan primero por su cuenta. Protocolo: skill `consulta-nemotron`. Si Nemotron no sirve, `infra/tools/copilot-ask` (Copilot Free, `ADR-095`, con reserva de cuota para el usuario). Ninguno de los dos escribe código ni sustituye a ningún agente de esta tabla.
-
 > **Skills de PR (2026-11-07).** `janitor` lleva cargadas `pr-check` y `espera-ci`; la sesión orquestadora las invoca ella misma. La suite de `pr-check` la lanza siempre `verificador` desde la sesión: un subagente no lanza subagentes.
 
 ## Subagentes que heredan el modelo de la sesión
@@ -51,9 +49,8 @@ Plan **Pro con límite de 5 horas**: el gasto de cuota es una restricción de di
 
 Orden de preferencia para lectura y comprobación, de menos a más cuota de Claude:
 
-1. `infra/tools/nemotron-ask` o `copilot-ask` (fuera de la cuota; skill `consulta-nemotron`).
-2. **Haiku**: `explorer` (buscar, resumir), `triage-ci` (logs), `renovate-triage` (dependencias), `verificador` (ejecutar), `doc-precheck` (mecánico), `traductor` (claves de idioma), `janitor` (trámites).
-3. Sonnet solo si hay que juzgar o escribir código.
+1. **Haiku**: `explorer` (buscar, resumir), `triage-ci` (logs), `renovate-triage` (dependencias), `verificador` (ejecutar), `doc-precheck` (mecánico), `traductor` (claves de idioma), `janitor` (trámites).
+2. Sonnet solo si hay que juzgar o escribir código.
 
 ## Cómo decidir una tarea nueva (o si una puede bajar de modelo)
 

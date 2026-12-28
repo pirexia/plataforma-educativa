@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.29.2** · 2026-12-23 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.30.0** · 2026-12-28 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -67,7 +67,6 @@ Las normas de modelos, delegación y ahorro de cuota viven en dos skills que se 
 | Esperar el CI y mezclar un PR (las mezclas manuales con `--merge` de `RUNBOOK.md §3c` no usan la skill) | `espera-ci` |
 | Lanzar el E2E real | `espera-e2e` |
 | Revisar con Codex | `revision-con-codex` |
-| Consultar Nemotron o Copilot | `consulta-nemotron` |
 | Empezar o cerrar la sesión | `cierre-de-sesion` |
 
 - En local y por Remote Control, `.claude/hooks/require-skills.sh` bloquea las tres primeras si la skill no está cargada (prueba: `.claude/hooks/test-require-skills.sh`). **Los hilos en la nube de un proyecto no ejecutan hooks**: allí solo rige esta tabla.
@@ -77,7 +76,6 @@ Las normas de modelos, delegación y ahorro de cuota viven en dos skills que se 
 
 - Trabaja en **modo auto**.
 - **Revisión con Codex** (`ADR-049`/`050`/`069`, skill `revision-con-codex`): con `ADR-069` (`OPEN-069-01` confirmada por el usuario el 2026-11-02) Codex revisa **primero** y es obligatorio por el proceso en todo paso con código (no entra en §10); lo lanza la sesión solo con `review` y `adversarial-review`; `rescue` prohibido; sin autoridad de bloqueo; un hallazgo contra un ADR vigente se cierra citándolo. Si `OPEN-069-01` dejara de estar confirmada, no se lanza sobre código del proyecto y rige `ADR-050`. Detalle: `docs/proceso/normas-detalle.md#codex`.
-- **Lectura gratuita con Nemotron** (`ADR-093`, skill `consulta-nemotron`): ficheros o logs largos, triaje de fallos y borradores se consultan con `infra/tools/nemotron-ask`; si Nemotron no sirve y compensa, con `infra/tools/copilot-ask` (`ADR-095`, 200 peticiones al mes con 50 de reserva para el usuario). Solo lectura, solo como pista, nunca en lugar de un revisor ni con datos que no sean del repositorio o de `REQ-SEED`).
 - **Restauración de la configuración del 08/10/2026** (etiqueta `config-claude-2026-10-08`): solo si el usuario la pide; procedimiento en `docs/proceso/restauracion-configuracion.md`; `PLAN-IMPLEMENTACION.md` no se restaura entero y la etiqueta no se mueve ni se borra.
 
 ---
