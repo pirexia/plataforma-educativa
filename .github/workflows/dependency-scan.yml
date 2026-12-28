@@ -45,7 +45,7 @@ jobs:
       # La misma acción de instalación y versión de Trivy que usa trivy-action v0.36.0 por dentro.
       - uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514  # v0.2.6
         with:
-          version: v0.70.0
+          version: v0.77.0
 
       - run: .github/scripts/test-escaneo.sh
       - run: .github/scripts/test-fijado.sh
