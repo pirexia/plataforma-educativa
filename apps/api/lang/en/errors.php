@@ -23,6 +23,7 @@ return [
         'ip-not-allowed' => 'Access not allowed',
         // ADR-067 §5.5 (L5): muro de aceptación de las condiciones de uso.
         'terms-acceptance-required' => 'You must accept the terms of use',
+        'mfa-enrollment-required' => 'You must set up your second factor',
     ],
 
     'detail' => [
@@ -37,5 +38,6 @@ return [
         'account-locked' => 'This account is temporarily locked after too many failed attempts. Check your email or try again later.',
         'reauthentication-required' => 'This action requires you to confirm your password and second factor again.',
         'terms-acceptance-required' => 'To continue, accept the terms of use currently in force at the school.',
+        'mfa-enrollment-required' => 'To continue, set up two-step verification for your account.',
     ],
 ];

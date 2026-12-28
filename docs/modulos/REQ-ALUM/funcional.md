@@ -153,6 +153,7 @@ Secretaría indica fecha de baja y motivo (`OPEN-ALUM-12`). La matrícula pasa a
 3. Quien tiene `matricula.actualizar` puede cancelar una solicitud pendiente; queda registrado quién y cuándo.
 4. Una matrícula sin grupo recibe su **primer** grupo con `PATCH` directo, sin solicitud (asignar no es cambiar) [DERIVADA].
 5. **Implementación (`1.15-c` T2a)**: `GroupChangeService`; el cambio de grupo de la matrícula es un método público aditivo de `EnrollmentService` (`moveToGroup`, único camino sancionado, `AR-10`; `update` sigue prohibiéndolo). Bloqueo: curso académico `FOR SHARE` → matrícula `FOR UPDATE` → solicitud `FOR UPDATE`, en el mismo orden para solicitar, aprobar, rechazar y cancelar. `decision_note` es **obligatoria al rechazar** (1-500) y opcional al aprobar y cancelar (si viene, 1-500) [DERIVADA, decisión aprobada]. Anulada la matrícula con una solicitud pendiente, aprobar da `409 enrollment_changed`; rechazar y cancelar siguen siendo posibles.
+6. `reason` y `decision_note` no deben contener datos de salud ni de convivencia: los diálogos de solicitar y decidir lo avisan (#607). No hay control técnico del contenido; la auditoría de lectura o el campo restringido quedan para `1.23b`.
 
 ### 4.5 Lista de clase y exportación
 

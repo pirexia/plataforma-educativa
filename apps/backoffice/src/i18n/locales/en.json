@@ -765,7 +765,8 @@
       "ofTotal": "{count} of {total}",
       "newlyExposed": "Start seeing it",
       "newlyHidden": "Stop seeing it",
-      "notListed": "None, or too many to list",
+      "none": "None",
+      "tooMany": "{count} (too many to list)",
       "byRule": "By the rule “{rule}”",
       "roleFilter": "Only for the roles"
     },

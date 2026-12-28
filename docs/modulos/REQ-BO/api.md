@@ -668,14 +668,16 @@ Respuesta `200`, y **dice lo que de verdad quedó escrito y a quién alcanza**, 
       "rollout_unit": "tenant",
       "exposed_tenants": 23,
       "total_tenants": 210,
-      "newly_exposed": 15,
-      "newly_hidden": 1
+      "newly_exposed_total": 15,
+      "newly_hidden_total": 1,
+      "newly_exposed": ["01J..."],
+      "newly_hidden": ["01J..."]
     }
   }
 }
 ```
 
-> **Estado: el código devuelve además listas `newly_*` truncadas (#1030).** **`impact` devuelve recuentos y no listas**, a diferencia de la vista previa de §2.13, que sí lista `public_id` hasta un umbral. El motivo es la asimetría de uso: la vista previa existe para decidir **antes**, y ahí los identificadores concretos sirven; la respuesta de la escritura existe para confirmar **después**, y quien acaba de exponer a ciento cincuenta centros no va a leer ciento cincuenta ULID. Quien los necesite tiene `GET /tenants/{public_id}/feature-flags`, centro a centro y con el motivo.
+> **`impact` lleva lo mismo que la vista previa de §2.13** (#1030): recuentos totales (`newly_exposed_total`, `newly_hidden_total`) y las listas de `public_id`, que llegan **vacías** por encima de 50. El total distingue «ninguno» de «demasiados». Quien necesite el detalle tiene `GET /tenants/{public_id}/feature-flags`, centro a centro y con el motivo.
 
 **`PUT /feature-flags/{key}/state` — el interruptor**:
 
@@ -722,6 +724,8 @@ La precedencia de `funcional.md §5.11.5` es una propiedad **del conjunto**, no 
   "rollout_unit": "tenant",
   "exposed_tenants": 23,
   "total_tenants": 210,
+  "newly_exposed_total": 2,
+  "newly_hidden_total": 0,
   "newly_exposed": ["01J...", "01J..."],
   "newly_hidden": [],
   "by_rule": { "global": 0, "early_adopters": 8, "percentage": 15, "tenant": 1 },
@@ -747,7 +751,7 @@ La precedencia de `funcional.md §5.11.5` es una propiedad **del conjunto**, no 
 
 > **`matched_by` es la mitad del valor de este *endpoint***. Sin él, un operador ve que un centro tiene un *flag* encendido y no puede saber si es por regla nominal, por cohorte o porque cayó dentro del porcentaje — y acabará adivinando. Es el equivalente, para *flags*, de lo que `REQ-PERM` resolvió con la explicación de permiso efectivo: **decir el resultado sin decir la causa obliga a reproducir el cálculo a mano**.
 >
-> `newly_exposed` y `newly_hidden` listan `public_id` de centros y **se truncan**: por encima de un umbral se devuelve sólo el recuento. Un operador no lee doscientos identificadores, y devolverlos convierte una vista previa en un volcado del inventario.
+> `newly_exposed` y `newly_hidden` listan `public_id` de centros y **se truncan**: por encima de 50 la lista llega vacía y queda el recuento (`*_total`). Un operador no lee doscientos identificadores, y devolverlos convierte una vista previa en un volcado del inventario.
 
 ### 2.14 Y un *endpoint* que vive en la aplicación de los centros
 

@@ -83,7 +83,7 @@ Lista completa: sección 0.5 del documento de requisitos (`INV-001` a `INV-015`)
 | `docs/SETUP-ENTORNO.md` | 1.3.0 |
 | `SYSADMIN.md` | 0.9.10 |
 | `SECURITY.md` | 0.3.21 |
-| `PRIVACY.md` | 0.3.14 |
+| `PRIVACY.md` | 0.3.15 |
 | `RUNBOOK.md` | 0.3.30 |
 | `CONTRIBUTING.md` | 0.3.5 |
 

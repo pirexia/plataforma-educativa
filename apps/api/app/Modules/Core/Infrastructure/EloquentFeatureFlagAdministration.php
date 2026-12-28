@@ -331,7 +331,9 @@ final class EloquentFeatureFlagAdministration implements FeatureFlagAdministrati
             'exposed_tenants' => count($afterExposed),
             'total_tenants' => $tenants->count(),
             // api.md §2.13: "por encima de un umbral se devuelve sólo el
-            // recuento" — el recuento ya viaja en exposed_tenants.
+            // recuento". `*_total` distingue la lista truncada de la vacía (#1030).
+            'newly_exposed_total' => count($newlyExposed),
+            'newly_hidden_total' => count($newlyHidden),
             'newly_exposed' => count($newlyExposed) > self::TENANT_IMPACT_THRESHOLD ? [] : $newlyExposed,
             'newly_hidden' => count($newlyHidden) > self::TENANT_IMPACT_THRESHOLD ? [] : $newlyHidden,
             'by_rule' => $byRule,

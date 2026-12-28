@@ -85,6 +85,8 @@ test.describe('CA-ALUM-072 CA-ALUM-070 CA-ALUM-071 (REQ-ALUM-003): cambios de gr
     page.getByRole('row').filter({ hasText: family })
 
   async function requestIn(dialog: Locator, page: Page, reason: string): Promise<void> {
+    // #607, REQ-ALUM-003: aviso de no escribir datos de categoría especial.
+    await expect(dialog.getByText('No incluya datos de salud ni de convivencia.')).toBeVisible()
     await dialog.getByRole('combobox', { name: 'Grupo de destino' }).click()
     await page.getByRole('option', { name: structure.groupToName }).click()
     await dialog.getByLabel('Motivo').fill(reason)

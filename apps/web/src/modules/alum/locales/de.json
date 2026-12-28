@@ -231,6 +231,7 @@
       "noGroups": "In diesem Jahrgang gibt es keine weiteren Gruppen.",
       "reason": "Grund",
       "reasonHint": "Pflichtfeld, bis zu {max} Zeichen.",
+      "noSensitiveData": "Geben Sie keine Gesundheitsdaten und keine Angaben zum Verhalten im Schulalltag an.",
       "submit": "Antrag senden",
       "requested": "Der Antrag auf Gruppenwechsel wurde gesendet."
     },

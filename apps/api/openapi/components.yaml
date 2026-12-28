@@ -2057,6 +2057,8 @@ components:
         rollout_unit: { type: string, enum: [tenant, user] }
         exposed_tenants: { type: integer }
         total_tenants: { type: integer }
+        newly_exposed_total: { type: integer, description: 'Centros que pasan a estar expuestos, aunque la lista esté truncada.' }
+        newly_hidden_total: { type: integer, description: 'Centros que dejan de estarlo, aunque la lista esté truncada.' }
         newly_exposed: { type: array, items: { $ref: '#/components/schemas/PublicId' } }
         newly_hidden: { type: array, items: { $ref: '#/components/schemas/PublicId' } }
         by_rule:

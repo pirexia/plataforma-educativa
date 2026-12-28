@@ -231,6 +231,7 @@
       "noGroups": "Il n'y a pas d'autre groupe dans ce niveau.",
       "reason": "Motif",
       "reasonHint": "Obligatoire, jusqu'à {max} caractères.",
+      "noSensitiveData": "N’indiquez aucune donnée de santé ni de vie scolaire.",
       "submit": "Envoyer la demande",
       "requested": "La demande de changement de groupe a été envoyée."
     },

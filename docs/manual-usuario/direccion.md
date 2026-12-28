@@ -80,7 +80,7 @@ La Dirección puede leer los planes de adaptación de todos los grupos de 0-3, p
 - **«Aprobar»** abre un diálogo con una nota opcional (hasta 500 caracteres). Al confirmar, la matrícula pasa al grupo de destino. **No puedes aprobar una solicitud que hayas hecho tú**: el servidor la rechaza con un aviso; la decide otra persona con permiso. Si entretanto la matrícula se dio de baja o cambió de grupo, la aprobación falla y no cambia nada.
 - **«Rechazar»** exige una **nota** (obligatoria, hasta 500 caracteres) con el motivo. La solicitud queda «Rechazada» con quién y cuándo.
 
-Quien tiene el permiso de actualizar matrículas puede **«Cancelar»** una solicitud pendiente (también la propia). Una solicitud ya decidida no admite más cambios. El motivo y la nota son texto libre y no se guardan en el registro de cambios de la auditoría.
+Quien tiene el permiso de actualizar matrículas puede **«Cancelar»** una solicitud pendiente (también la propia). Una solicitud ya decidida no admite más cambios. El motivo y la nota son texto libre y no se guardan en el registro de cambios de la auditoría. No incluyas en ellos datos de salud ni de convivencia (el diálogo lo recuerda).
 
 **Con el curso cerrado.** Si el curso seleccionado es de solo lectura, un aviso lo indica y desaparecen **Aprobar, Rechazar y Cancelar**; las solicitudes pendientes se siguen viendo y la lista de clase se puede exportar. **Sin curso resuelto** (ni `?academic_year=` en la dirección ni curso activo) no se ofrece ninguna acción ni la exportación, y la lista de clase y los cambios de grupo avisan de que falta un curso académico: elige uno en el selector de la barra superior.
 

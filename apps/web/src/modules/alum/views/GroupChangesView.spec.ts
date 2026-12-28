@@ -227,6 +227,8 @@ describe('CA-ALUM-070 (RN-ALUM-42, RN-ALUM-43, RN-ALUM-45): aprobar, rechazar y 
     expect(dialog()!.getAttribute('role')).toBe('dialog')
     expect(dialog()!.contains(document.activeElement)).toBe(true)
     expect(dialog()!.textContent).toContain('Lucas Ejemplo Ruiz')
+    // #607: aviso de no escribir datos de categoría especial.
+    expect(dialog()!.textContent).toContain('No incluya datos de salud ni de convivencia.')
 
     await submitForm('alum-group-change-decision')
 

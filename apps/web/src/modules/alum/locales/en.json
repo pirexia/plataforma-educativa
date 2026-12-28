@@ -231,6 +231,7 @@
       "noGroups": "There are no other groups in this course.",
       "reason": "Reason",
       "reasonHint": "Required, up to {max} characters.",
+      "noSensitiveData": "Do not include health data or data on school conduct.",
       "submit": "Send request",
       "requested": "The group change request has been sent."
     },
