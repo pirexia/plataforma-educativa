@@ -8,7 +8,7 @@ Prefijo: `/api/v1`. Todo se ajusta a `ADR-038`: envoltura (`§3`), paginación (
 
 - **Fuera de ámbito, inexistente, de otro centro, dado de baja o no publicado para la familia: `404` idéntico**, sin fila `read` (precedente `RN-ALUM-64`). En escrituras, el `404` va **antes** que cualquier `422`.
 - **Curso cerrado** (`RN-INF-70`, `RN-CURSO-33`): toda lectura que recibe o deduce un curso académico invoca `AcademicYearReadAccess`; sin `curso_historico.leer`, `404` en listado y en detalle. Escritura sobre curso cerrado: `409 urn:pge:error:academic-year-closed` si el actor puede leerlo, `404` si no (precedente #598).
-- **Lectura auditada** (`RN-INF-30`, `-51`, `-63`): los *endpoints* marcados **[lectura auditada]** escriben una fila `read` (`AuditRecorder::recordRead`) **antes** de construir la respuesta, con `purpose` de `datos.md §5`, recuento de registros y `public_id` de los partes/informes/planes devueltos; nunca nombres, textos libres ni valores. Si la escritura falla, `500` sin datos. Cupo por centro y usuario (`inf.read_rate_limit`, `operacion.md §1`): superado, `429 urn:pge:error:too-many-requests` con `Retry-After` y el código `inf.errors.read_rate_limited`. Un `404` no escribe fila ni consume cupo.
+- **Lectura auditada** (`RN-INF-30`, `-51`, `-63`): los *endpoints* marcados **[lectura auditada]** escriben una fila `read` (`AuditRecorder::recordRead`) **antes** de construir la respuesta, con `purpose` de `datos.md §5`, recuento de registros y `public_id` de los partes/informes/planes devueltos; nunca nombres, textos libres ni valores. Si la escritura falla, `500` sin datos. Cupo por centro y usuario (`inf.read_rate_limit`, `operacion.md §1`): superado, `429 urn:pge:error:too-many-requests` con `Retry-After` y el código `inf.errors.read_rate_limited`. Un `404` no escribe fila ni consume cupo; **excepción: en §2 (parte diario) el cupo cuenta todos los intentos**.
 - **Textos libres** (`detail`, `day_notes`, `observation`, `global_comment`, `notes`, `evolution`, `justification`, `reason`): se recortan; sin caracteres de control salvo salto de línea y tabulador; longitud máxima por campo en `config/inf.php` (`operacion.md §1`) **y** `CHECK` en base de datos (`datos.md`). Excedida, `422 inf.validation.text_too_long`; con caracteres no admitidos, `422 inf.validation.text_invalid`.
 - **Referencias** a otras entidades viajan como `public_id` (`ADR-029`): `academic_year`, `education_level`, `group`, `enrollment`, `period`, `indicator`, `scale_value`. Una referencia inexistente, ilegible o de otro centro: `422 inf.validation.<campo>_not_found` en escritura y `404` si es el recurso de la ruta.
 - **Fechas** `AAAA-MM-DD`; horas `HH:MM` en la zona horaria del centro; instantes en ISO 8601 con zona (`TIMESTAMPTZ`).
@@ -115,23 +115,26 @@ El `409` de ratio lleva en `errors.group[0].params` el grupo (`group`, su `publi
 
 ## 2. Parte diario (`1.18-b`)
 
+**Cupo de lectura en esta sección** (`funcional.md §13.3.2`, punto 6): cuenta **todos** los intentos, también los que acaban en `404`, para impedir el sondeo. El `404` sigue sin escribir fila `read`.
+
 Recurso de permisos: `agenda_infantil`. Ámbitos: `todos`, `grupo` (resolutor sobre `group_id` del parte, `permisos.md §3.1`) y `unidad_familiar` (solo partes `publicado` de alumnos con vínculo **activo**). Depende de `OPEN-INF-04` (si = B, esta sección queda bloqueada) y `OPEN-INF-10`.
 
 ### `GET /infant-daily-logs/day` · [lectura auditada, `purpose = inf_daily_log_day`]
 - **Permiso**: `agenda_infantil.leer` · `todos`, `grupo`. Con solo `unidad_familiar`: `404` (la familia no ve grupos).
 - **Parámetros**: `group` (obligatorio, `public_id` del grupo de `acad`), `date` (obligatorio, no futura, `RN-INF-21`).
-- **Respuesta 200**, sin paginar (un grupo infantil está acotado por su ratio): una fila por alumno con matrícula activa en el grupo ese día (`RN-INF-20`), con `enrollment {public_id}`, `student {public_id, display_name, birth_date}` (de `PersonDirectory`), y `daily_log` (el parte completo con `entries[]`) o `null` si aún no existe. **No crea partes**: un `GET` no escribe nada salvo la fila `read`.
+- **Respuesta 200**, sin paginar (un grupo infantil está acotado por su ratio): una fila por alumno (`RN-INF-20`), con `enrollment {public_id}`, `student {public_id, display_name, birth_date}` (`public_id` de la **ficha de alumno**; nombre y nacimiento de `PersonDirectory`), y `daily_log` (el parte completo con `entries[]`) o `null` si aún no existe. **No crea partes**: un `GET` no escribe nada salvo la fila `read`.
+- **Quién sale** (`funcional.md §13.3.2`, punto 2): la unión de los partes ya escritos en ese grupo y fecha y los alumnos que hoy ocupan plaza en el grupo (`occupyingEnrollmentsOfGroup(…, startedOnly: true)`, incluida la baja fechada a futuro; el día de la baja ya no cuenta) sin parte ese día en otro grupo. La misma lista sirve al registro masivo.
 - **Errores**: `404` si el grupo no existe, no es infantil, o no está en el ámbito; `422 inf.validation.date_in_future`.
 
 ### `GET /infant-daily-logs` · [lectura auditada, `purpose = inf_daily_log_history`]
 - **Permiso**: `agenda_infantil.leer` · `todos`, `grupo`, `unidad_familiar`
-- **Parámetros**: `student` (`public_id` de persona del alumno), `group`, `from`, `to`, `status` (solo personal; con `unidad_familiar` se ignora y vale siempre `publicado`), `limit` (defecto 20, máximo 60), `cursor`. Al menos uno de `student` o `group`; sin ninguno, `422 inf.validation.filter_required` [DERIVADA: evita volcar todo el centro de una vez].
+- **Parámetros**: `student` (`public_id` de la **ficha de alumno**, como en `GET /students`; no el de la persona. Uno inexistente o no alcanzado da lista vacía, sin distinguirlos), `group`, `from`, `to`, `status` (solo personal; con `unidad_familiar` se ignora y vale siempre `publicado`), `limit` (defecto 20, máximo 60), `cursor`. Al menos uno de `student` o `group`; sin ninguno, `422 inf.validation.filter_required` [DERIVADA: evita volcar todo el centro de una vez].
 - **Paginación**: **por cursor** (`ADR-038 §4`), orden `log_date` descendente con desempate por `id`: es la tabla de crecimiento continuo del módulo y la familia la recorre como un histórico, sin necesidad de total [DERIVADA, a confirmar contra el criterio objetivo de `§4`].
 - **Respuesta 200**: partes con `entries[]` (histórico, `REQ-INF-003`).
 
 ### `GET /infant-daily-logs/{public_id}` · [lectura auditada, `purpose = inf_daily_log_day`]
 - **Permiso**: `agenda_infantil.leer` · `todos`, `grupo`, `unidad_familiar`
-- **Respuesta 200**: recurso `DailyLog`: `public_id`, `academic_year`, `log_date`, `group {public_id, name}` (el del día, `RN-INF-31`), `enrollment {public_id}`, `student {public_id, display_name}`, `mood`, `day_notes`, `status`, `published_at`, `entries[]` (`public_id`, `kind`, `occurred_at`, los campos de su tipo, `detail`, `client_ref`, `created_at`, `updated_at`), `created_at`, `updated_at`. Para la familia, sin `client_ref` ni autoría [DERIVADA: minimización].
+- **Respuesta 200**: recurso `DailyLog`: `public_id`, `academic_year`, `log_date`, `group {public_id, name}` (el del día, `RN-INF-31`), `enrollment {public_id}`, `student {public_id, display_name}` (`public_id` de la ficha de alumno), `mood`, `day_notes`, `status`, `published_at`, `entries[]` (`public_id`, `kind`, `occurred_at`, los campos de su tipo, `detail`, `client_ref`, `created_at`, `updated_at`), `created_at`, `updated_at`. Para la familia, sin `client_ref` ni autoría [DERIVADA: minimización].
 - **Errores**: `404` (borrador para la familia, `CA-INF-022`; eliminado, `CA-INF-031`; vínculo revocado, `CA-INF-023`).
 
 ### `POST /infant-daily-logs`
@@ -153,7 +156,7 @@ Recurso de permisos: `agenda_infantil`. Ámbitos: `todos`, `grupo` (resolutor so
 - **Permiso**: `agenda_infantil.crear` · `todos`, `grupo`
 - **Cuerpo**: `enrollment`, `date`, `kind` (`comida`, `descanso`, `higiene`, `hito`, `reposicion`), `occurred_at` (opcional), los campos de su tipo (`meal_service`, `meal_amount`; `sleep_minutes`, `sleep_quality`; `hygiene_kind`; `supply_item`), `detail` (opcional; obligatorio en `hito` [DERIVADA: un hito sin texto no dice nada]), `client_ref` (opcional, ULID generado por el cliente).
 - **Comportamiento**: si el parte de esa matrícula y fecha no existe, lo crea en `borrador` en la misma transacción [DERIVADA: la vista del día devuelve partes vacíos sin `public_id` (`§2`, primer *endpoint*), y el cliente anota sin un paso previo; es la vía de «pocos toques», `REQ-INF-003`].
-- **Respuesta 201** con la anotación y `daily_log {public_id, status}`. **Reenvío con el mismo `client_ref`** (`RN-INF-27`, `CA-INF-026`): `200` con la anotación existente y cabecera `Idempotency-Replayed: true`, sin crear nada; si el cuerpo difiere del original, `409 inf.conflict.client_ref_reused`.
+- **Respuesta 201** con la anotación y `daily_log {public_id, status}`. **Reenvío con el mismo `client_ref`** (`RN-INF-27`, `CA-INF-026`): `200` con la anotación existente y cabecera `Idempotency-Replayed: true`, sin crear nada; si el cuerpo difiere del original, `409 inf.conflict.client_ref_reused`. El `client_ref` es único en el centro, también frente a anotaciones borradas: reenviar el de una borrada es el mismo `409` y no la recrea. Si pertenece a un parte fuera de ámbito, el mismo `409`, sin contenido (`funcional.md §13.3.2`, punto 8).
 - **Errores**: `404` (matrícula fuera de ámbito); `422 inf.validation.kind_invalid`, `value_invalid` (en el campo concreto, fuera de su vocabulario, `RN-INF-22`), `field_not_allowed_for_kind`, `field_required_for_kind`, `sleep_minutes_invalid`, `enrollment_not_active_on_date`, `date_in_future`, `client_ref_invalid`.
 
 ### `PATCH /infant-daily-log-entries/{public_id}` · `DELETE /infant-daily-log-entries/{public_id}`
@@ -164,7 +167,7 @@ Recurso de permisos: `agenda_infantil`. Ámbitos: `todos`, `grupo` (resolutor so
 ### `POST /infant-daily-logs/bulk-entries`
 - **Permiso**: `agenda_infantil.crear` · `todos`, `grupo`
 - **Cuerpo**: `group`, `date`, `entries[]` (1 a 10 anotaciones con la forma de `POST /infant-daily-log-entries` sin `enrollment`, `date` ni `client_ref`), `excluded_enrollments[]` (opcional, `public_id`).
-- **Comportamiento** (`RN-INF-26`): aplica las anotaciones a todas las matrículas activas del grupo ese día salvo las excluidas; crea los partes que falten; **todo o nada** en una transacción.
+- **Comportamiento** (`RN-INF-26`): aplica las anotaciones a todos los alumnos de la lista del día (`GET /infant-daily-logs/day`, «Quién sale») salvo los excluidos; crea los partes que falten; **todo o nada** en una transacción.
 - **Respuesta 201**: `{affected: n, excluded: m, daily_logs: [{public_id, enrollment}]}`.
 - **Errores**: `404` (grupo fuera de ámbito); `422` como en el alta individual, con la posición en `errors[].pointer` (`/entries/2/meal_amount`); `422 inf.validation.excluded_not_in_group` si un excluido no es del grupo ese día.
 - **Idempotencia**: **obligatoria** (`Idempotency-Key`, `RN-INF-27`).

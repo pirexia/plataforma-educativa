@@ -209,7 +209,7 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 - **`CA-BOUI-012`** (`REQ-BO-001`) · *Dado* un superadministrador reautenticado, *cuando* da de alta un centro en P-11, *entonces* se crea con `201`, se muestra `provisioning.state` hasta `completado` y aparece en P-10; *y* un doble clic o un reintento tras corte de red **no** crea dos centros (misma `Idempotency-Key`).
 - **`CA-BOUI-013`** (`REQ-BO-001`, `RN-BO-49`) · *Dado* el formulario de alta, *cuando* el `slug` es la etiqueta reservada o ya existe, *entonces* se muestra el error del campo con la clave `bo.tenant.slug_reserved`/`slug_taken` traducida.
 - **`CA-BOUI-014`** · *Dado* cada pantalla de la entrega en los cuatro idiomas, *entonces* no hay claves sin traducir y la paridad de claves pasa.
-- **`CA-BOUI-015`** · *Dado* cada pantalla de la entrega, *cuando* se analiza con la herramienta de accesibilidad que ya use `apps/web` (sin introducir una nueva), *entonces* no hay infracciones WCAG 2.2 AA de nivel serio o crítico. *(Estado: **verificado el 2026-12-28** en `1.6f-a` a `-d`, issue [#932](https://github.com/pirexia/plataforma-educativa/issues/932), con la salvedad del aviso `aria-hidden-focus` con un menú abierto: §4.5.)*
+- **`CA-BOUI-015`** · *Dado* cada pantalla de la entrega, *cuando* se analiza con la herramienta de accesibilidad que ya use `apps/web` (sin introducir una nueva), *entonces* no hay infracciones WCAG 2.2 AA de nivel serio o crítico. *(Estado: **verificado con dos excepciones pendientes de aceptación por el usuario** (`aria-hidden-focus` y `aria-valid-attr-value`, §4.5), 2026-12-28, `1.6f-a` a `-d`, issue [#932](https://github.com/pirexia/plataforma-educativa/issues/932).)*
 
 - **`CA-BOUI-016`** · *Dado* las rutas copiadas de `ADR-096`, *cuando* se ejecuta `sync-ui.mjs --check` en el CI, *entonces* pasa sin deriva y falla en cada caso de la tabla «Verificación» del ADR.
 
@@ -253,10 +253,10 @@ Formato Dado/Cuando/Entonces. Los ID `CA-BOUI-NNN` llevan el `REQ-BO-NNN` que cu
 
 | Regla | Nivel | Dónde | Decisión |
 |---|---|---|---|
-| `aria-hidden-focus` | serio | Los 28 estados con un menú desplegable de la tabla abierto (`reka-ui` oculta el resto de la página con `aria-hidden`) | **No se corrige: se considera falso positivo.** Comprobado en navegador que con `Tab` el foco no sale del menú ni llega a contenido oculto, y que `Escape` lo devuelve al botón. La herramienta sí lo marca como serio |
+| `aria-hidden-focus` | serio | Los 28 estados con un menú desplegable de la tabla abierto (`reka-ui` oculta el resto de la página con `aria-hidden`) | **Excepción pendiente de aceptación por el usuario.** No se corrige: se considera falso positivo. Comprobado en navegador que con `Tab` el foco no sale del menú ni llega a contenido oculto, y que `Escape` lo devuelve al botón. La herramienta sí lo marca como serio |
 | `page-has-heading-one` | moderado (buena práctica) | «No disponible», y los estados con menú abierto | Anotado |
 | `region` | moderado (buena práctica) | Menús en portal, fuera de las regiones de la página | Anotado |
-| `aria-valid-attr-value` | sin determinar (la herramienta lo gradúa crítico) | Grupos de algunos menús de la tabla con `aria-labelledby` sin destino (componente compartido con `apps/web`): el grupo queda sin nombre | Anotado, sin corregir |
+| `aria-valid-attr-value` | sin determinar (la herramienta lo gradúa crítico) | Grupos de algunos menús de la tabla con `aria-labelledby` sin destino (componente compartido con `apps/web`): el grupo queda sin nombre | **Excepción pendiente de aceptación por el usuario.** Sin corregir |
 
 Sin más infracciones; ninguna de contraste en claro ni en oscuro.
 
@@ -264,8 +264,8 @@ Sin más infracciones; ninguna de contraste en claro ni en oscuro.
 
 **Foco: encontrado y corregido** (WCAG 2.4.3):
 
-- El foco caía en `body` al cancelar o completar un panel en línea (transición, clonado, acción sobre un administrador, interruptor de flag, centro piloto), al completar un reintento, una retirada de la lista blanca o una resolución de doble autorización, al quitar una regla o un centro de una selección, y con «Comprobar de nuevo», «Dar de alta otro» y «Reintentar» del segundo factor. Ahora va al botón de origen, al aviso del resultado o al primer campo (`src/layouts/focus.ts`).
-- Acceso, activación, alta del factor, reautenticación y cierre de sesión deshabilitaban el botón al enviar y el navegador le quitaba el foco. Ahora usan `aria-disabled`, como el resto.
+- El foco caía en `body` al cancelar o completar un panel en línea (transición, clonado, acción sobre un administrador, interruptor de flag, centro piloto), al completar un reintento, una retirada de la lista blanca o una resolución de doble autorización, al quitar una regla o un centro de una selección, y con «Comprobar de nuevo», «Dar de alta otro», «Reintentar» del segundo factor (también cuando vuelve a fallar) y «Reintentar» la vista previa de `ModuleChangeForm`. Tras un `409` que retira el formulario de una doble autorización, va al mensaje de error visible. Ahora va al botón de origen, al aviso del resultado o al primer campo (`src/layouts/focus.ts`).
+- Acceso, activación, alta del factor, reautenticación y cierre de sesión deshabilitaban el botón al enviar y el navegador le quitaba el foco. Ahora usan `aria-disabled`, como el resto, y el botón base atenúa ese estado (`aria-disabled:opacity-50`, en `apps/web` y copiado con `sync-ui`).
 
 El diálogo de reautenticación ya atrapaba el foco y lo devolvía al cerrar.
 

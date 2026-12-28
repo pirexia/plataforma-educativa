@@ -120,7 +120,9 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 
 `CHECK` por tipo: los campos de otro tipo, nulos; los obligatorios del propio, presentes. Única parcial: `(tenant_id, client_ref)` donde no es nulo.
 
-**Vocabularios** [DERIVADA; `OPEN-INF-24`]: el documento fija qué se registra, no los valores. Propuesta mínima, a validar con el centro piloto antes de escribir el `CHECK`: ánimo (`contento`, `tranquilo`, `inquieto`, `triste`); servicio (`desayuno`, `media_manana`, `comida`, `merienda`); cantidad (`nada`, `poco`, `mitad`, `casi_todo`, `todo`); calidad del sueño (`bueno`, `regular`, `malo`); artículo (`panales`, `ropa_cambio`, `otro`). Añadir un valor es ampliar un `CHECK` (expand).
+**Claves foráneas con el curso** (`funcional.md §13.3.2`, punto 12): las de grupo, matrícula y parte son compuestas e incluyen `academic_year_id` (`(tenant_id, academic_year_id, …)`). `enrollments` ya tiene el único que hace falta (`enrollments_tenant_year_id_unique`, migración `2026_11_11_100100`).
+
+**Vocabularios** [DERIVADA; `OPEN-INF-24`]: el documento fija qué se registra, no los valores. **Decididos** (`OPEN-INF-36` = A, usuario, 2026-12-28), revisables con el centro piloto: ánimo (`contento`, `tranquilo`, `inquieto`, `triste`); servicio (`desayuno`, `media_manana`, `comida`, `merienda`); cantidad (`nada`, `poco`, `mitad`, `casi_todo`, `todo`); calidad del sueño (`bueno`, `regular`, `malo`); higiene (`panal`, `deposicion`, `control_esfinteres`); artículo (`panales`, `ropa_cambio`, `otro`). Añadir un valor es ampliar un `CHECK` (expand).
 
 ### 1.8 Informe de desarrollo (`1.18-c`)
 
@@ -237,8 +239,8 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 | `InfantRatioException` | `infant_ratio_exception` | `Selective` | `kind`, grupo | `justification` (texto libre), matrícula |
 | `InfantRatioRecord` | `infant_ratio_record` | `Selective` | Recuentos | — |
 | `InfantCycleAuthorization` | `infant_cycle_authorization` | `Full` | Todo salvo `notes` | `notes` |
-| `DailyLog` | `inf.daily_log` | `Selective` | `log_date`, `status`, `published_at` | `mood`, `day_notes`, persona, matrícula |
-| `DailyLogEntry` | `inf.daily_log_entry` | `Selective` | `kind` | **Todo lo demás**: los valores de cuidado de un menor no entran en `audit_logs` |
+| `DailyLog` | `infant_daily_log` | `Selective` | `log_date`, `status`, `published_at` | `mood`, `day_notes`, persona, matrícula |
+| `DailyLogEntry` | `infant_daily_log_entry` | `Selective` | `kind` | **Todo lo demás**: los valores de cuidado de un menor no entran en `audit_logs` |
 | `DevelopmentIndicator` | `inf.development_indicator` | `Full` | Todo | — |
 | `DevelopmentReport` | `inf.development_report` | `Selective` | `kind`, `version`, `status`, marcas de tiempo | Comentario, motivo, persona, matrícula, autores (identificadores) |
 | `DevelopmentReportRating`, `…AreaNote` | `inf.report_rating`, `inf.report_area_note` | `Selective` | Área o indicador | Valoración y observación |

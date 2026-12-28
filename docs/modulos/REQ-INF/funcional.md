@@ -648,7 +648,7 @@ Estimación sin medir. Si el tramo 3 no cabe, no se aplaza el E2E: se para y se 
 | `recordRead`, cupo (`PrlReadGuard`), `Idempotency-Key` con reproductor propio, registros de vetos de `alum` y `acad` | **Existen**; se consumen |
 | `agenda_infantil.*`, las dos tablas y las claves `read_rate_limit`, `text.detail_max`, `text.day_notes_max`, `bulk.max_entries` | **No existen**: tramo 1 |
 | `409 inf.conflict.age_band_in_use` | **No se emite todavía**: tramo 1 |
-| `OPEN-INF-20`, `-23` y `-25` (§14.3) | Sin marca de decididas. Se aplica su recomendación, que ya está en el texto aprobado; la aprobación de esta sección las confirma para `-b` |
+| `OPEN-INF-20`, `-23`, `-24` y `-25` (§14.3) | **Decididas: A**, con la aprobación de esta sección (2026-12-28) |
 | Vocabularios del parte (`OPEN-INF-24`, `datos.md §1.7`) | **Decididos** (`OPEN-INF-36` = A); revisables con el centro piloto |
 
 #### 13.3.2 Correcciones de detalle (todas [DERIVADA])
@@ -664,7 +664,7 @@ Estimación sin medir. Si el tramo 3 no cabe, no se aplaza el E2E: se para y se 
 9. **Masivo.** Su reproductor guarda solo recuentos y `public_id`, y vuelve a comprobar el ámbito al repetir. Escribe por instancia (`AR-15`).
 10. **Vetos.** Anular una matrícula con partes: `409 alum.conflict.has_dependents`, clave `infant_daily_logs`. Borrar un grupo con partes: `409` de `acad`, misma clave. Cambiar o quitar el tramo: `409 age_band_in_use`. Cuentan solo partes vivos, y del centro entero.
 11. **Curso cerrado.** Con `group`, el curso se deduce del grupo (`404` si no es legible); con solo `student`, los partes de cursos no legibles se omiten.
-12. **Base de datos.** Alias `infant_daily_log` e `infant_daily_log_entry`, sin prefijo `inf.`, como los de `-a1` y `-a2`. Las claves foráneas a grupo, matrícula y parte incluyen el curso; si `enrollments` no tiene el único que hace falta (sin comprobar), se para y se pregunta.
+12. **Base de datos.** Alias `infant_daily_log` e `infant_daily_log_entry`, sin prefijo `inf.`, como los de `-a1` y `-a2`. Las claves foráneas a grupo, matrícula y parte incluyen el curso; el único que hace falta en `enrollments` **existe** (`enrollments_tenant_year_id_unique`, migración `2026_11_11_100100`).
 13. **Fuera.** Ningún tipo de aviso (`1.18-j`). La advertencia de `RN-INF-23` se muestra en `-e1`; en `-b` entra solo en el manual del docente, con aviso al usuario (`ADR-097`).
 
 #### 13.3.3 Criterios añadidos (Pest)
@@ -748,11 +748,11 @@ Ninguna se resuelve aquí. La opción **A es siempre la recomendada**. «Decide�
 | `OPEN-INF-17` | Familia e histórico de cursos cerrados (`RN-INF-70`) | **A (Recomendada)**: seguir lo que `REQ-ALUM`/`1.22` decidan para `unidad_familiar`; hasta entonces, regla general (`404` sin `curso_historico.leer`). Impacto: la familia no vería informes de cursos pasados | Usuario, en `1.22` |
 | `OPEN-INF-18` | Traspaso al segundo ciclo | **A (Recomendada)**: diferir; cuando exista, lectura del informe final por el tutor del grupo de destino, auditada | Usuario |
 | `OPEN-INF-19` | Documento adjunto de la autorización y de la excepción de ratio | **A (Recomendada)**: tras `S-2`; hasta entonces «documentada» = justificación escrita y auditada | Usuario |
-| `OPEN-INF-20` | Ventana de cierre del parte | **A (Recomendada)**: sin cierre en `1.18`; revisar con el piloto | Negocio |
+| `OPEN-INF-20` | Ventana de cierre del parte | **A (Recomendada)**: sin cierre en `1.18`; revisar con el piloto | Negocio · **DECIDIDA: A (usuario, 2026-12-28)** |
 | `OPEN-INF-21` | ¿Quien valida puede ser quien redactó? | **A (Recomendada)**: no (`RN-INF-47`). B: sí, en centros pequeños | Usuario |
-| `OPEN-INF-23` | Siembra en roles predefinidos (`permisos.md §4`) | **A (Recomendada)**: la tabla propuesta; sin rol nuevo de «educador» | Usuario |
-| `OPEN-INF-24` | Vocabularios del parte: fijos o configurables por centro | **A (Recomendada)**: fijos y traducidos en `1.18` (un valor configurable por el centro no se traduce solo a la familia alemana). B: configurables con `ADR-062`. Cambiar después es migración | Usuario |
-| `OPEN-INF-25` | ¿Se audita también la lectura de la familia de su propio hijo? | **A (Recomendada)**: sí, una fila por petición, con cupo. B: solo la del personal | Usuario |
+| `OPEN-INF-23` | Siembra en roles predefinidos (`permisos.md §4`) | **A (Recomendada)**: la tabla propuesta; sin rol nuevo de «educador» | Usuario · **DECIDIDA: A (usuario, 2026-12-28)** |
+| `OPEN-INF-24` | Vocabularios del parte: fijos o configurables por centro | **A (Recomendada)**: fijos y traducidos en `1.18` (un valor configurable por el centro no se traduce solo a la familia alemana). B: configurables con `ADR-062`. Cambiar después es migración | Usuario · **DECIDIDA: A (usuario, 2026-12-28)** |
+| `OPEN-INF-25` | ¿Se audita también la lectura de la familia de su propio hijo? | **A (Recomendada)**: sí, una fila por petición, con cupo. B: solo la del personal | Usuario · **DECIDIDA: A (usuario, 2026-12-28)** |
 | `OPEN-INF-26` | El registro diario de ratio (`RN-INF-09`) es la **primera tarea programada** que necesita el planificador, que sigue sin desplegar (#453; `REQ-ALUM/operacion.md §4`) | **A (Recomendada)**: implementar el comando y su entrada en el planificador en `1.18-a` (con test), y que la tarea no corra en servidores hasta que se despliegue #453; el estado de ratio en directo (`GET /infant-ratio-status`) no depende de ella. B: desplegar #453 dentro de `1.18-a` (un tramo más, ámbito ajeno). C: temporizador de systemd que ejecute el comando en el contenedor (`operacion.md §4`) hasta #453. Impacto de A: sin histórico diario de ratio en producción hasta #453 | Usuario (técnico) |
 
 ### 14.4 Abiertas por la revisión de vigencia (2026-12-22)
