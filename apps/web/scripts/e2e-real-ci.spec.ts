@@ -64,6 +64,7 @@ describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
       'acad-timetable',
       'curso-rollover',
       'fam-unit',
+      'auth-pantallas',
       'prl',
       'alum-http',
       'alum-browser',
@@ -274,10 +275,10 @@ describe('ci-e2e-real.yml (CA-E2ECI-14, CA-E2ECI-15, ADR-091 §2)', () => {
       'test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:pdf test:e2e:real:demo',
     )
     expect(grupos[2][3]).toBe(
-      'core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit',
+      'core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit,auth-pantallas',
     )
     expect(grupos[2][4]).toBe(
-      'core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http pdf-pila-real demo-http',
+      'core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit auth-pantallas prl inf-http pdf-pila-real demo-http',
     )
     expect(grupos[3].slice(2, 5)).toEqual(['test:e2e:real', '', 'backoffice'])
     const claves = grupos.slice(0, 3).flatMap((g) => g[4].split(' '))

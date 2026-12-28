@@ -192,12 +192,12 @@ No hay. No se declara `estructura_academica.exportar` (`permisos.md §2.1`).
 | `urn:pge:error:validation` | 422 | `acad.validation.parent_not_found` | Padre **del cuerpo** (`education_level`, `course`) ausente, inexistente, borrado o de otro centro, o de un curso de solo lectura que el usuario no puede leer (sin `curso_historico.leer`; indistinguible de uno inexistente). Un padre **de la ruta** (`/groups/{public_id}/…`) en esa situación es `404`, no este código |
 | `urn:pge:error:validation` | 422 | `acad.validation.parent_immutable` | `PATCH` con padre o curso académico (`RN-ACAD-06`) |
 | `urn:pge:error:validation` | 422 | `acad.validation.subject_not_in_course` | `PUT /groups/{id}/subjects` con una asignatura ajena al curso de etapa (`RN-ACAD-30`) |
-| `urn:pge:error:conflict` | 409 | `acad.conflict.has_dependents` | `RN-ACAD-20`; `params.dependents`. Desde `1.15-b-t1a`, el borrado de un grupo o de un curso de etapa puede incluir además los dependientes que aporten los vetos de otros módulos (`RN-ACAD-21`; p. ej. `enrollments`, `RN-ALUM-26`, y `group_change_requests` en grupos, `RN-ALUM-47`), al final de la lista. Desde `1.11d-a`, el borrado de una etapa con períodos lectivos vivos incluye `academic_periods` en `params.dependents` (`RN-ACAD-61`) |
+| `urn:pge:error:conflict` | 409 | `acad.conflict.has_dependents` | `RN-ACAD-20`; `params.dependents`. Desde `1.15-b-t1a`, el borrado de un grupo o de un curso de etapa puede incluir además los dependientes que aporten los vetos de otros módulos (`RN-ACAD-21`; p. ej. `enrollments`, `RN-ALUM-26` — que veta **aunque `alum` esté desactivado**, #597 —, y `group_change_requests` en grupos, `RN-ALUM-47`), al final de la lista. Desde `1.11d-a`, el borrado de una etapa con períodos lectivos vivos incluye `academic_periods` en `params.dependents` (`RN-ACAD-61`) |
 | `urn:pge:error:not-found` | 404 | — | Recurso inexistente, de otro centro, o de curso cerrado sin `curso_historico.leer` (mismo cuerpo en los tres casos) |
 | `urn:pge:error:academic-year-closed` | 409 | `curso.academic_year_closed` | Lo produce y traduce `curso` (`REQ-CURSO/api.md §4`) |
 | `urn:pge:error:not-found` | 404 | `curso.no_active_year` | Lo produce `curso` |
 
-**Riesgo conocido**: issue #60 (`ValidationErrorFormatter` antepone `core.`). Comprobar en la implementación si sigue reproduciéndose con `acad.*` y `translations.*` (el prefijo final de los códigos comunes depende de #60, `ADR-062 §5.2`); si sí, se resuelve antes de mezclar.
+**Issue #60** (resuelto el 2026-12-28): `ValidationErrorFormatter` da a una regla de clase de un módulo el prefijo de ese módulo; los `code` publicados antes se conservan.
 
 Mensajes de `acad.*` en `lang/{es,en,de,fr}/acad.php`; los de `translations.*`, en el catálogo compartido que cree la implementación de `App\Support\I18n` (`INV-009`, `AR-12`).
 

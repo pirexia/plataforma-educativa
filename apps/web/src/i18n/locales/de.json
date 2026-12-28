@@ -20,6 +20,7 @@
     },
     "userMenu": {
       "trigger": "Benutzermenü",
+      "triggerNamed": "Benutzermenü: {name}",
       "account": "Mein Konto",
       "logout": "Abmelden",
       "language": {

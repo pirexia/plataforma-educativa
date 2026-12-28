@@ -131,7 +131,7 @@ Mismo mecanismo que §2.3, protocolo distinto: cada centro cataloga su propio pr
 | Dato personal | El **vínculo** entre una persona del personal y su docencia/tutoría/reserva; el nombre no se guarda en estas tablas, se resuelve por `UserDirectory` al leer |
 | Qué ve cada pantalla | `{public_id, name}` del profesor: nombre y primer apellido, **nunca el correo**; sin nombre, el texto neutro `acad.staff.unnamed`. Ninguna respuesta incluye el id interno |
 | Usuario borrado | La referencia se conserva (histórico) pero el nombre **no**: se muestra el marcador neutro traducido `acad.staff.removed` («Usuario eliminado»), decisión #446 B-3 (`REQ-PRIV-006`, `ADR-004`). Un usuario inactivo (no borrado) conserva su nombre |
-| Auditoría | Política `Full`: `changes` registra la clave interna `user_id` (pseudónima), no nombre ni documento. Decisión consciente #446 B-1. Hallazgo abierto: `GET /audit-logs` devuelve esas claves internas ([#455](https://github.com/pirexia/plataforma-educativa/issues/455)) |
+| Auditoría | Política `Full`: `changes` registra el `public_id` del usuario (seudónimo), no nombre ni documento (`ADR-102`, #455). Decisión consciente #446 B-1. Las filas anteriores al 2026-12-28 conservan la clave interna |
 | Base legal y plazo | **Pendiente de `OPEN-07`** y de `REQ-PRIV-006`; mientras el centro exista, las filas viven con el tenant. Orden de restauración en `docs/modulos/REQ-ACAD/datos.md §9.6` |
 | Supresión y anonimización | Hoy: borrado lógico de la asignación/tutoría, y un usuario **borrado** deja de mostrar su nombre (marcador `acad.staff.removed`). **La anonimización de `ADR-004` nivel 2 (identificadores irreversibles) es diseño pendiente de `REQ-PRIV-006` y de `OPEN-07`**: no está implementada y este documento no la da por hecha |
 

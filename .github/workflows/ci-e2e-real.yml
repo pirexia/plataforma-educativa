@@ -99,8 +99,8 @@ jobs:
           # (REQ-SEED 1.15b-a; al final, porque exige que no haya centros sin marca).
           - grupo: resto
             ordenes: "test:e2e:real test:e2e:real:prl test:e2e:real:inf test:e2e:real:pdf test:e2e:real:demo"
-            solo: "core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit"
-            claves: "core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit prl inf-http pdf-pila-real demo-http"
+            solo: "core-notificaciones,acad-structure,acad-periods,acad-scales,acad-timetable,curso-rollover,fam-unit,auth-pantallas"
+            claves: "core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit auth-pantallas prl inf-http pdf-pila-real demo-http"
             directorio: apps/web
           # `backoffice`: la SPA de plataforma (apps/backoffice), contra la imagen de producción de su contenedor de estáticos.
           # Sus tests esperados están en apps/backoffice/e2e-real-esperados.json.

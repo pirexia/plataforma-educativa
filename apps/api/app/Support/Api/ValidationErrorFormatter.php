@@ -35,8 +35,7 @@ final class ValidationErrorFormatter
             $index = 0;
 
             foreach ($rules as $rule => $ruleParams) {
-                $ruleName = str_contains($rule, '\\') ? class_basename($rule) : $rule;
-                $code = 'core.validation.'.Str::snake($ruleName);
+                $code = self::codeFor($rule);
                 $message = $messages[$index] ?? $messages[0] ?? $code;
 
                 $errors[$field][] = [
@@ -50,6 +49,27 @@ final class ValidationErrorFormatter
         }
 
         return $errors;
+    }
+
+    /**
+     * El prefijo del `code` es el del módulo que declara la regla (`INV-007`, issue #60): `App\Modules\FamUnit\…` →
+     * `fam_unit.validation.…`. Las reglas de Laravel y las compartidas de `App\Support` son vocabulario de `core`.
+     * Una regla puede fijar su `code` con la constante `VALIDATION_CODE`: es obligatorio para no cambiar un `code` ya
+     * publicado (`ADR-038 §6.3`: cambiarlo es incompatible).
+     */
+    private static function codeFor(string $rule): string
+    {
+        if (! str_contains($rule, '\\')) {
+            return 'core.validation.'.Str::snake($rule);
+        }
+
+        if (defined($rule.'::VALIDATION_CODE')) {
+            return (string) constant($rule.'::VALIDATION_CODE');
+        }
+
+        $module = preg_match('/^App\\\\Modules\\\\([^\\\\]+)\\\\/', $rule, $matches) === 1 ? Str::snake($matches[1]) : 'core';
+
+        return $module.'.validation.'.Str::snake(class_basename($rule));
     }
 
     /**

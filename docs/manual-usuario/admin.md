@@ -251,7 +251,7 @@ En **Administración → Estructura académica** (`/academico/estructura`) defin
 
 **Asignaturas de un grupo.** En la ficha de un grupo, **«Editar asignaturas»** muestra las asignaturas de su curso con casillas: marca las que cursa el grupo y guarda. Crear una asignatura después **no** la añade a los grupos existentes: hay que asignarla.
 
-**Borrar.** **«Borrar»** pide confirmación y es un borrado lógico. **No se puede borrar un elemento que tiene elementos dentro**: una etapa con cursos, un curso con grupos o asignaturas, un grupo con subgrupos o con asignaturas asignadas, una asignatura asignada a algún grupo. La aplicación te lo dice junto al botón y lista lo que lo impide; hay que borrar antes lo de dentro.
+**Borrar.** **«Borrar»** pide confirmación y es un borrado lógico. **No se puede borrar un elemento que tiene elementos dentro**: una etapa con cursos, un curso con grupos o asignaturas, un grupo con subgrupos o con asignaturas asignadas, una asignatura asignada a algún grupo. La aplicación te lo dice junto al botón y lista lo que lo impide; hay que borrar antes lo de dentro. Un grupo o un curso de etapa con matrículas tampoco se puede borrar, aunque el módulo de alumnado esté desactivado.
 
 **Si algo no cuadra.** «El código ya existe» = hay otro elemento vivo con ese código entre los hermanos (un elemento borrado libera su código). «Falta el nombre en el idioma por defecto» = rellena esa entrada. El código y el nombre simple no admiten caracteres de control; el código tampoco saltos de línea.
 
@@ -519,7 +519,7 @@ Tras guardar, la pantalla te muestra los datos que tienes que copiar en la confi
 
 ### Cargar la credencial o el certificado
 
-**Con OIDC**, un proveedor recién creado no puede activarse todavía: primero necesita al menos una credencial de cliente (`client_secret`) vigente, que te da tu propio sistema de identidad. Puedes tener más de una credencial cargada a la vez — útil para rotarla sin cortar el acceso, porque siempre se usa la más reciente. Si le indicas una fecha de caducidad, el sistema te avisa con antelación antes de que caduque.
+**Con OIDC**, un proveedor recién creado no puede activarse todavía: primero necesita al menos una credencial de cliente (`client_secret`) vigente, que te da tu propio sistema de identidad. Puedes tener más de una credencial cargada a la vez — útil para rotarla sin cortar el acceso, porque siempre se usa la más reciente. Si le indicas una fecha de caducidad, la pantalla la marca como «caduca pronto» 30 días antes (el plazo es configurable por quien administra el servidor).
 
 **Con SAML**, el certificado con el que se comprueban las respuestas de tu sistema de identidad se recoge normalmente solo con pegar la URL o el XML de metadatos, y se mantiene al día en solitario si diste la URL (el sistema la revisa periódicamente). Si tu proveedor rota su certificado y prefieres subir el nuevo tú mismo, o si diste el XML pegado y necesitas actualizarlo a mano, puedes cargar un certificado adicional en cualquier momento — al igual que con la credencial OIDC, puedes tener varios vigentes a la vez para no cortar el acceso durante una rotación. Retirar un certificado **no lo anula en tu propio sistema de identidad**: si quieres invalidarlo del todo, también tienes que hacerlo allí. Si tu sistema de identidad exige que las peticiones de acceso vayan firmadas por nosotros (algunos lo exigen, la mayoría no), activa «Firmar peticiones de acceso» en la configuración del proveedor.
 
@@ -558,10 +558,12 @@ Lo que sí ves siempre, aunque el valor esté redactado:
 
 | Lo que ves | Qué significa |
 |------------|----------------|
-| `valor no registrado (identificador)` | El campo identifica directamente a una persona (nombre, documento, fecha de nacimiento, contacto...) y la política del sistema es no duplicarlo en el histórico |
+| `valor no registrado (identificador)` | El campo identifica directamente a una persona (nombre, documento, fecha de nacimiento, contacto...) y la política del sistema es no duplicarlo en el histórico. También aparece cuando un campo enlaza con otro registro que no tiene un código que mostrar |
 | `valor no registrado (categoría especial)` | El campo pertenece a un dato de salud, necesidades educativas especiales o convivencia — nunca se registra su valor, ni aquí ni en ningún otro sitio fuera de su tabla propia y cifrada |
 | `valor no registrado (secreto)` | Contraseñas, códigos de verificación y similares. Nunca se registran, bajo ninguna circunstancia |
 | `valor no registrado (texto largo)` | El valor era demasiado extenso (más de 256 caracteres) para descartar que contuviera datos personales sin clasificar — se prefiere no registrarlo a arriesgarse |
+
+Los campos que enlazan con otro registro (un grupo, un curso, un usuario) muestran su código identificador, no su nombre. Las entradas anteriores al 28 de diciembre de 2026 pueden mostrar un número en su lugar.
 
 ### Qué campos sí muestran el valor completo
 

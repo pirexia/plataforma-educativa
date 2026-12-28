@@ -3,6 +3,7 @@ import { test, expect, request as playwrightRequest, type Page } from '@playwrig
 import { RealSession } from './fixtures/realSession'
 import { totpCodeForStep, totpStep } from './fixtures/totp'
 import { mailLogMark, waitForMailLink } from './fixtures/mailLog'
+import { watchPage } from './fixtures/pageWatch'
 
 /**
  * `docs/proceso/e2e-real-ci.md §9.4`, bloque `-d3` (E2E-CI-d3, tramo 1; `OPEN-E2ECI-16/-17/-18`):
@@ -511,6 +512,9 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
     test('CA-E2ECI-35 invitación: el enlace del correo canjea la cuenta, solo una vez, y la persona inicia sesión', async ({
       page,
     }) => {
+      // CA-AUTH-060 (#69): el flujo entero, sin error de consola ni llamada a un host externo.
+      const seen = watchPage(page)
+
       test.setTimeout(120_000)
       const { email, link } = await invite('invitacion')
       const password = STRONG_PASSWORD('inv')
@@ -547,11 +551,16 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
       })
 
       expect(me.status()).toBe(200)
+      expect(seen.errors).toEqual([])
+      expect(seen.external).toEqual([])
     })
 
     test('CA-E2ECI-35 recuperación: /recuperar envía el enlace, /restablecer/{token} cambia la contraseña y se entra con la nueva', async ({
       page,
     }) => {
+      // CA-AUTH-060 (#69): el flujo entero, sin error de consola ni llamada a un host externo.
+      const seen = watchPage(page)
+
       test.setTimeout(120_000)
       const { email, link } = await invite('recuperacion')
       const oldPassword = STRONG_PASSWORD('old')
@@ -599,11 +608,16 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
 
       expect(await signIn(page, email, newPassword)).toBe(200)
       await expect(page).not.toHaveURL(/\/entrar/)
+      expect(seen.errors).toEqual([])
+      expect(seen.external).toEqual([])
     })
 
     test('CA-E2ECI-35 desbloqueo: cinco fallos bloquean la cuenta, /desbloquear/{token} la libera y la persona entra', async ({
       page,
     }) => {
+      // CA-AUTH-060 (#69): el flujo entero, sin error de consola ni llamada a un host externo.
+      const seen = watchPage(page)
+
       test.setTimeout(240_000)
       const { email, link } = await invite('desbloqueo')
       const password = STRONG_PASSWORD('unl')
@@ -679,6 +693,8 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
 
       expect(await signIn(page, email, password)).toBe(200)
       await expect(page).not.toHaveURL(/\/entrar/)
+      expect(seen.errors).toEqual([])
+      expect(seen.external).toEqual([])
     })
   })
 })

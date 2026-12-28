@@ -80,7 +80,7 @@ Picos previsibles (`RNF-PERF-008`): la publicación de notas concentra lecturas 
 | Boletines en `pendiente` indefinidamente | `worker` sin la cola `calif-pdf`, o servicio `pdf` caído | `core:queue-health`; estado del contenedor `pdf` |
 | Boletín `fallido` con `render_failed` o `resource_missing` | La plantilla o un dato rompe el maquetado (un logotipo rechazado **no** llega aquí: el boletín sale sin él) | `failure_code`; reproducir contra el servicio `pdf` real |
 | El boletín sale sin el logotipo del centro | El motor o la conversión de WebP rechazaron el fichero | Registro `calif.report_card.logo_rejected` del `worker` (solo el id); volver a subir el logotipo y reemitir |
-| Códigos de error con prefijo `core.` | Issue #60 | Comprobar en implementación |
+| Códigos de error con prefijo `core.` | Issue #60 (resuelto el 2026-12-28) | Solo los `code` publicados antes (`core.validation.plain_text`) |
 
 Límite conocido heredado (#597): con `calif` descontratado en un centro, sus vetos no se ejecutan (`funcional.md §9`).
 

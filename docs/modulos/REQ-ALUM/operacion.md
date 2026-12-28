@@ -52,7 +52,7 @@ Sin métricas propias. Cifra de `CA-ALUM-060` (`#382`, `1.15-b` T1b; sobrecoste 
 | Exportación `fallida` con `core.export.generation_failed` | Al ejecutarse, el solicitante ya no tiene `matricula.exportar`, el módulo está descontratado o el curso académico dejó de ser legible para él | Repetir la petición con un usuario con permiso |
 | `429` al pedir la foto de alumnos | Límite de lecturas por centro y usuario (`config/alum.php`, `photo.read_rate_limit`: 300 por hora) | Esperar el `Retry-After`; ajustar solo si el uso legítimo lo exige |
 | Foto no visible | S3 caído o credenciales | §2; la ficha sigue funcionando |
-| Borrado de un grupo o de un curso de etapa sin `409` con `alum` deshabilitado en el centro | El veto de `alum` no se ejecuta con el módulo deshabilitado (`Acad/Application/StructureVetoes.php`, coherente con `RN-CURSO-60`); al reactivarlo pueden quedar matrículas huérfanas (#597) | Sin acción operativa hasta la decisión (propuesta pendiente, ADR); seguimiento en #597 |
+| `409 acad.conflict.has_dependents` con `enrollments` al borrar un grupo o un curso de etapa, con `alum` desactivado en el centro | Es intencionado (#597): las matrículas se conservan y el veto de `alum` se ejecuta siempre (`Acad/Domain/RetainedDataDeletionVeto.php`). Los demás vetos de `alum` y de otros módulos siguen exigiendo el módulo activo | Reactivar `alum` y anular las matrículas, o conservar la estructura |
 | Datos de un menor en `idempotency_keys.response_body` durante 24 h tras el alta | Respuesta `201` de `POST /students` guardada por la idempotencia de `Core` | Conocido, sin acción operativa; la réplica solo llega al usuario que creó la clave (#558) |
 
 ## 7. Impacto en copias de seguridad y restauración
