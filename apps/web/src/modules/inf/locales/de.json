@@ -3,7 +3,9 @@
     "nav": {
       "cycle": "Krippenzyklus (0-3)",
       "daily": "Tagesbuch Krippe 0-3",
-      "adaptation": "Eingewöhnung Krippe 0-3"
+      "adaptation": "Eingewöhnung Krippe 0-3",
+      "reports": "Berichte Frühpädagogik 0-3",
+      "indicators": "Indikatoren Frühpädagogik 0-3"
     },
     "cycle": {
       "title": "Krippe 0-3: Zyklus und Betreuungsschlüssel"
@@ -344,6 +346,70 @@
         "status": "Status",
         "first": "Erster Tag",
         "last": "Letzter Tag",
+        "actions": "Aktionen"
+      }
+    },
+    "area": {
+      "armonia": "Wachsen in Harmonie",
+      "entorno": "Die Umwelt entdecken und erkunden",
+      "comunicacion": "Kommunikation und Darstellung der Wirklichkeit"
+    },
+    "reportStatus": {
+      "borrador": "Entwurf",
+      "pendiente_validacion": "Wartet auf Prüfung",
+      "validado": "Geprüft",
+      "publicado": "Veröffentlicht",
+      "sustituido": "Ersetzt"
+    },
+    "reportKind": {
+      "periodo": "Zeitraumbericht",
+      "final_ciclo": "Abschluss der Stufe"
+    },
+    "indicators": {
+      "title": "Entwicklungsindikatoren",
+      "new": "Neuer Indikator",
+      "editTitle": "Indikator bearbeiten",
+      "formText": "Text des Indikators in jeder Sprache und seine Position in der Liste.",
+      "empty": "In diesem Schuljahr gibt es keine Indikatoren.",
+      "band": "Altersgruppe",
+      "area": "Bereich",
+      "text": "Text des Indikators",
+      "position": "Position",
+      "saved": "Indikator gespeichert.",
+      "delete": {
+        "title": "Indikator löschen",
+        "confirm": "Indikator löschen",
+        "done": "Indikator gelöscht."
+      }
+    },
+    "reports": {
+      "title": "Entwicklungsberichte",
+      "group": "Gruppe",
+      "allGroups": "Alle meine Gruppen",
+      "status": "Status",
+      "allStatuses": "Alle",
+      "period": "Zeitraum",
+      "allPeriods": "Alle",
+      "periodPlaceholder": "Wählen Sie einen Zeitraum",
+      "includeSuperseded": "Ersetzte einbeziehen",
+      "consult": "Anzeigen",
+      "new": "Neuer Bericht",
+      "newText": "Entwicklungsbericht für ein Kind des Schuljahres.",
+      "enrollment": "Kind",
+      "enrollmentPlaceholder": "Wählen Sie ein Kind",
+      "withdrawn": "{name} (abgemeldet)",
+      "kind": "Berichtsart",
+      "create": "Bericht erstellen",
+      "created": "Bericht erstellt.",
+      "open": "Öffnen",
+      "caption": "Entwicklungsberichte des Schuljahres",
+      "empty": "Es gibt keine Berichte.",
+      "columns": {
+        "student": "Kind",
+        "group": "Gruppe",
+        "period": "Zeitraum",
+        "version": "Version",
+        "status": "Status",
         "actions": "Aktionen"
       }
     }

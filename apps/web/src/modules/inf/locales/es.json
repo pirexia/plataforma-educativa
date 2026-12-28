@@ -3,7 +3,9 @@
     "nav": {
       "cycle": "Ciclo de Infantil 0-3",
       "daily": "Agenda de Infantil 0-3",
-      "adaptation": "Adaptación en Infantil 0-3"
+      "adaptation": "Adaptación en Infantil 0-3",
+      "reports": "Informes de Infantil 0-3",
+      "indicators": "Indicadores de Infantil 0-3"
     },
     "cycle": {
       "title": "Infantil 0-3: ciclo y ratio"
@@ -344,6 +346,70 @@
         "status": "Estado",
         "first": "Primer día",
         "last": "Último día",
+        "actions": "Acciones"
+      }
+    },
+    "area": {
+      "armonia": "Crecimiento en armonía",
+      "entorno": "Descubrimiento y exploración del entorno",
+      "comunicacion": "Comunicación y representación de la realidad"
+    },
+    "reportStatus": {
+      "borrador": "Borrador",
+      "pendiente_validacion": "Pendiente de validación",
+      "validado": "Validado",
+      "publicado": "Publicado",
+      "sustituido": "Sustituido"
+    },
+    "reportKind": {
+      "periodo": "De período",
+      "final_ciclo": "Final de ciclo"
+    },
+    "indicators": {
+      "title": "Indicadores de desarrollo",
+      "new": "Nuevo indicador",
+      "editTitle": "Editar indicador",
+      "formText": "Texto del indicador en cada idioma y su posición en la lista.",
+      "empty": "No hay indicadores en este curso.",
+      "band": "Tramo de edad",
+      "area": "Área",
+      "text": "Texto del indicador",
+      "position": "Posición",
+      "saved": "Indicador guardado.",
+      "delete": {
+        "title": "Eliminar el indicador",
+        "confirm": "Eliminar indicador",
+        "done": "Indicador eliminado."
+      }
+    },
+    "reports": {
+      "title": "Informes de desarrollo",
+      "group": "Grupo",
+      "allGroups": "Todos mis grupos",
+      "status": "Estado",
+      "allStatuses": "Todos",
+      "period": "Período",
+      "allPeriods": "Todos",
+      "periodPlaceholder": "Elija un período",
+      "includeSuperseded": "Incluir los sustituidos",
+      "consult": "Consultar",
+      "new": "Nuevo informe",
+      "newText": "Informe de desarrollo de un alumno del curso.",
+      "enrollment": "Alumno",
+      "enrollmentPlaceholder": "Elija un alumno",
+      "withdrawn": "{name} (de baja)",
+      "kind": "Clase de informe",
+      "create": "Crear informe",
+      "created": "Informe creado.",
+      "open": "Abrir",
+      "caption": "Informes de desarrollo del curso",
+      "empty": "No hay informes.",
+      "columns": {
+        "student": "Alumno",
+        "group": "Grupo",
+        "period": "Período",
+        "version": "Versión",
+        "status": "Estado",
         "actions": "Acciones"
       }
     }

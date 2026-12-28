@@ -3,7 +3,9 @@
     "nav": {
       "cycle": "Cycle petite enfance (0-3)",
       "daily": "Carnet de la petite enfance 0-3",
-      "adaptation": "Adaptation petite enfance 0-3"
+      "adaptation": "Adaptation petite enfance 0-3",
+      "reports": "Bilans petite enfance 0-3",
+      "indicators": "Indicateurs petite enfance 0-3"
     },
     "cycle": {
       "title": "Petite enfance 0-3 : cycle et taux d’encadrement"
@@ -344,6 +346,70 @@
         "status": "État",
         "first": "Premier jour",
         "last": "Dernier jour",
+        "actions": "Actions"
+      }
+    },
+    "area": {
+      "armonia": "Grandir en harmonie",
+      "entorno": "Découverte et exploration de l’environnement",
+      "comunicacion": "Communication et représentation de la réalité"
+    },
+    "reportStatus": {
+      "borrador": "Brouillon",
+      "pendiente_validacion": "En attente de validation",
+      "validado": "Validé",
+      "publicado": "Publié",
+      "sustituido": "Remplacé"
+    },
+    "reportKind": {
+      "periodo": "Bilan de période",
+      "final_ciclo": "Fin de cycle"
+    },
+    "indicators": {
+      "title": "Indicateurs de développement",
+      "new": "Nouvel indicateur",
+      "editTitle": "Modifier l’indicateur",
+      "formText": "Texte de l’indicateur dans chaque langue et sa position dans la liste.",
+      "empty": "Aucun indicateur pour cette année scolaire.",
+      "band": "Tranche d’âge",
+      "area": "Domaine",
+      "text": "Texte de l’indicateur",
+      "position": "Position",
+      "saved": "Indicateur enregistré.",
+      "delete": {
+        "title": "Supprimer l’indicateur",
+        "confirm": "Supprimer l’indicateur",
+        "done": "Indicateur supprimé."
+      }
+    },
+    "reports": {
+      "title": "Bilans de développement",
+      "group": "Groupe",
+      "allGroups": "Tous mes groupes",
+      "status": "Statut",
+      "allStatuses": "Tous",
+      "period": "Période",
+      "allPeriods": "Toutes",
+      "periodPlaceholder": "Choisissez une période",
+      "includeSuperseded": "Inclure les bilans remplacés",
+      "consult": "Consulter",
+      "new": "Nouveau bilan",
+      "newText": "Bilan de développement d’un élève de l’année scolaire.",
+      "enrollment": "Élève",
+      "enrollmentPlaceholder": "Choisissez un élève",
+      "withdrawn": "{name} (parti)",
+      "kind": "Type de bilan",
+      "create": "Créer le bilan",
+      "created": "Bilan créé.",
+      "open": "Ouvrir",
+      "caption": "Bilans de développement de l’année scolaire",
+      "empty": "Aucun bilan.",
+      "columns": {
+        "student": "Élève",
+        "group": "Groupe",
+        "period": "Période",
+        "version": "Version",
+        "status": "Statut",
         "actions": "Actions"
       }
     }
