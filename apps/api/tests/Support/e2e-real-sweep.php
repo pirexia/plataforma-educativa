@@ -7,6 +7,8 @@
  *   E2E_ALLOW_DESTRUCTIVE=1 php tests/Support/e2e-real-sweep.php <slug> exists <clave>
  *   E2E_ALLOW_DESTRUCTIVE=1 php tests/Support/e2e-real-sweep.php <slug> sweep        # `alum:purge-orphan-photos` con 8 días más
  *
+ * `sweep` no se limita al centro del `slug`: el comando barre **todos** los centros activos de la base de desarrollo.
+ *
  * El plazo de gracia son días y la fecha de un objeto la pone el almacén, así que `sweep` adelanta el reloj del proceso y
  * ejecuta el trabajo en el propio proceso (cola `sync`) contra el almacén real.
  */
@@ -21,6 +23,7 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 $slug = $argv[1] ?? '';
 $action = $argv[2] ?? '';
@@ -43,6 +46,18 @@ $app->make(Kernel::class)->bootstrap();
 
 if (! $app->environment(['local', 'testing'])) {
     fwrite(STDERR, "e2e-real-sweep aborta: entorno «{$app->environment()}», se esperaba local/testing.\n");
+    exit(2);
+}
+
+// Escribe y borra de verdad: solo contra una base de desarrollo o de test.
+$database = DB::connection()->selectOne('select current_database() as name')->name;
+
+// En `testing` se admiten además las bases por proceso de la suite en paralelo (`plataforma_test_N`, `tests/bootstrap.php`).
+$isDisposable = in_array($database, ['plataforma', 'plataforma_test'], true)
+    || ($app->environment() === 'testing' && preg_match('/^plataforma_test_[0-9]+$/', $database) === 1);
+
+if (! in_array($app->environment(), ['local', 'testing'], true) || ! $isDisposable) {
+    fwrite(STDERR, "e2e-real-sweep aborta: entorno «{$app->environment()}» y base «{$database}», se esperaba local/testing y plataforma/plataforma_test.\n");
     exit(2);
 }
 

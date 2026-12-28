@@ -63,5 +63,7 @@ test.describe('Issue #855 (REQ-CORE-003, INV-012): un worker atiende dos centros
     const rows = await downloadExportCsv(adminA, exported.public_id as string)
 
     expect(rows).toContain(centreA.adminEmail)
+    // INV-001: el usuario importado en el otro centro no aparece.
+    expect(rows).not.toContain(email)
   })
 })

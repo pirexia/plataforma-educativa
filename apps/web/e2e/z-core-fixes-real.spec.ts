@@ -12,6 +12,8 @@ import { browserState, pageAs, closeAll } from './fixtures/alumReal'
  * - #277 (`REQ-CORE-005`): el enlace de descarga lleva `rel="noreferrer noopener"`.
  * - #296 (`REQ-CORE-005`) y #117 (`REQ-AUTH-003`): 429 de las exportaciones y de `/mfa-exemptions`.
  *
+ * Se añaden las cabeceras de seguridad de la API (#704) y el 404 de un centro inexistente con la sesión abierta (#1075).
+ *
  * El nombre empieza por `z-` para correr el último de la suite: agota los límites POR HORA del administrador, que otros specs de `core`
  * también consumen. Los tests de límites van al final del fichero por lo mismo. Un solo acceso.
  *

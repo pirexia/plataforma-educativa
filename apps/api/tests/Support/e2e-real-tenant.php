@@ -15,6 +15,7 @@
  * activos con los roles predefinidos `conserjeria_pas` y `secretaria` (sin MFA) y una contraseña común, cuatro alumnos con faceta
  * `students` y fecha de nacimiento ficticia (11, 9, 5 y 11 años; el cuarto es del navegador de `1.14c-b`, `E2E-1c-2`) y una persona que NO es alumno (`OPEN-FAM-UNIT-52`).
  * El modo `door academico` añade además un alumno con faceta que nunca se añade a una unidad ni se matricula (`ADR-094` D7, E1/E2).
+ * `door academico` deja también un usuario `direccion` para cerrar alertas de entrega (#811).
  * Con `door academico` (1.14c, `REQ-FAM-UNIT-005`, solo el guion de `prl`) deja además un curso académico **activo** que cubre hoy,
  * las etapas `primaria` e `infantil` con su curso y las matrículas (el primero, el segundo y el cuarto en primaria, el tercero en Infantil). Va aparte
  * porque un centro admite un solo curso activo y la suite `fam-unit` (`curso-secretaria-real`) activa el suyo en un centro `door`.

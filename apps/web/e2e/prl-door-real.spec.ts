@@ -22,6 +22,7 @@ import { RealSession } from './fixtures/realSession'
 
 const SLUG = process.env.E2E_A_SLUG ?? 'demo'
 const GRANDPA = { given: 'Abuelo', family: 'Ficticio', document: 'E2EFICT0011', phone: '600555666' }
+// #811: el último test recorre la alerta (abrir, registrar llamada y cerrar) con el rol `direccion`.
 const GRANDPA_NAME = `${GRANDPA.given} ${GRANDPA.family}`
 const PRESENTER = 'Dice llamarse Carlos F. y no figura en la lista (E2E ficticio)'
 

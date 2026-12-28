@@ -35,7 +35,9 @@ describe('tutor sintético del modo alum (issue #796 punto 2)', () => {
 
     expect(navegador).toContain('alum-terms-wall-real')
     const usanTutor = posteriores.filter((f) =>
-      /\b(tutorEmail|tutorGuardian)\b/.test(readFileSync(resolve(__dirname, '../e2e', f), 'utf8')),
+      /\b(tutorEmail|tutorUser|tutorGuardian|E2E_[AB]_TUTOR_(EMAIL|USER))\b/.test(
+        readFileSync(resolve(__dirname, '../e2e', f), 'utf8'),
+      ),
     )
 
     expect(usanTutor).toEqual([])

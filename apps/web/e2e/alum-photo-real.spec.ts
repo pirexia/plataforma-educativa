@@ -14,6 +14,8 @@ import { syntheticPng } from './fixtures/syntheticPng'
  * no expone el host interno ni la clave de objeto en la respuesta de la API, y que sustituir y borrar la foto deja el
  * almacén y la API de acuerdo. El flujo de `alum` no exige consentimiento de imagen en la subida (`RN-ALUM-50`).
  *
+ * El último test (#1052, #606) deja un objeto huérfano y ejecuta `alum:purge-orphan-photos` (`tests/Support/e2e-real-sweep.php`).
+ *
  * Solo con `E2E_REAL_API=1`: `npm run test:e2e:real:alum` (apps/web/scripts/e2e-real-alum.sh) levanta Garage (ADR-076) y prepara
  * los centros sintéticos. La caducidad de la URL firmada no se espera aquí (5 min).
  */
