@@ -87,6 +87,24 @@ describe('MfaRoleRequirementArea', () => {
     )
   })
 
+  it('desactivar la exigencia simula y envía mfa_required=false', async () => {
+    const wrapper = mountArea({ ...role, mfa_required: true })
+    await button(wrapper, 'auth.mfaAdmin.roleRequirement.previewDisable').trigger('click')
+    await flushPromises()
+    expect(String(apiFetchMock.mock.calls[0]![0])).toBe(
+      '/mfa-compliance?role=01J-ROL&mfa_required=false',
+    )
+    expect(wrapper.text()).toContain(
+      i18n.global.t('auth.mfaAdmin.roleRequirement.impactDisable', { count: 7 }),
+    )
+
+    await button(wrapper, 'auth.mfaAdmin.roleRequirement.confirm').trigger('click')
+    await flushPromises()
+    expect(patchCalls()).toEqual([
+      ['/roles/01J-ROL', { method: 'PATCH', body: JSON.stringify({ mfa_required: false }) }],
+    ])
+  })
+
   it('un 403 al confirmar se muestra y no emite updated', async () => {
     const wrapper = mountArea()
     await preview(wrapper)

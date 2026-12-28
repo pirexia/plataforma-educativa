@@ -50,6 +50,7 @@ describe('MfaResetArea', () => {
     await wrapper.setProps({ target })
     expect(wrapper.find('form').exists()).toBe(true)
     expect(wrapper.text()).toContain(i18n.global.t('auth.mfaAdmin.reset.effectWarning'))
+    expect(wrapper.text()).toContain(i18n.global.t('auth.mfaAdmin.reset.reasonWarning'))
   })
 
   it('envía usuario y motivo, confirma y avisa al padre', async () => {
