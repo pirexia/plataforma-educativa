@@ -1,0 +1,1 @@
+**Modelos externos (2026-12-28).** Piloto cerrado: Nemotron y Copilot retirados; Codex sigue (`ADR-069`). Sustituye la línea de «Seguimiento» de `memory.md` sobre ese piloto. Opcional en el equipo local: borrar `NVIDIA_API_KEY` y desinstalar `@github/copilot`.

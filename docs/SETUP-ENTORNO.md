@@ -605,24 +605,6 @@ El token caduca en 90 días. Cuando ocurra, las herramientas de GitHub dejarán 
 | Playwright | Tras el paso 0.5 | |
 | PostgreSQL | Tras el paso 0.8 | **Usuario de solo lectura y nunca contra producción**: dar a un agente capacidad de ejecutar SQL sobre datos de alumnos es un riesgo real |
 
-### 7.3b Nemotron (lectura gratuita, `ADR-093`)
-
-Opcional. Sin la clave, `infra/tools/nemotron-ask` sale con código 4 y Claude sigue sin él.
-
-1. Crea una clave en [build.nvidia.com](https://build.nvidia.com) (cuenta gratuita, uso de prueba).
-2. Añádela a tu entorno, fuera del repositorio: `echo 'export NVIDIA_API_KEY=nvapi-…' >> ~/.bashrc` y abre una terminal nueva. Claude no la lee ni la escribe.
-3. Comprueba: `infra/tools/test-nemotron-ask.sh` (sin red) y `echo hola | infra/tools/nemotron-ask --model lightning -q "Responde: ok" -`.
-
-Solo se envía código del repositorio y salidas con datos de `REQ-SEED`; el guion rechaza secretos por ruta y por contenido.
-
-### 7.3c GitHub Copilot CLI (segunda consulta, `ADR-095`)
-
-Opcional. Sin él, `infra/tools/copilot-ask` sale con código 4 y Claude sigue con Nemotron o por su cuenta.
-
-1. `npm install -g @github/copilot` (Node 22 o superior; método oficial de GitHub).
-2. `copilot login`: abre la dirección que muestra, pega el código y autoriza con tu cuenta. En WSL el token queda en `~/.copilot/config.json`, con permisos 600; no lo copies.
-3. Comprueba la cuota sin gastarla con `gh api /copilot_internal/user`, en `quota_snapshots.chat`, y las pruebas con `infra/tools/test-copilot-ask.sh`.
-
 ### 7.4 Prueba de funcionamiento
 
 #### Qué está cargado

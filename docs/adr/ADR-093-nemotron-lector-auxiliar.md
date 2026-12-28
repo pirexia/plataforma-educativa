@@ -5,6 +5,8 @@
 
 > **Nota de mantenimiento (2026-12-14, misma fecha que el ADR; no cambia la decisión).** La primera llamada real mostró que `nemotron-3-super-120b-a12b` está retirado desde el 2026-10-03 (HTTP 410). El modelo grande de `nemotron-ask` es `nvidia/nemotron-3-ultra-550b-a55b` (`--model ultra`). El contexto de abajo se conserva tal como se aprobó. Detalle en `CHANGELOG.md`.
 
+> **Retirado (2026-12-28, decisión del usuario al cerrar el piloto de `ADR-093`).** Se eliminan los guiones `infra/tools/nemotron-ask` y `copilot-ask`, sus pruebas, la skill `consulta-nemotron` y las consultas de `explorer`, `triage-ci` y `doc-precheck`. Cifras anotadas en trabajo real: 5 consultas a Nemotron (2 respondidas, una errónea; 3 fallidas), 0 de Copilot y ningún ahorro medido; en la nube no hay clave ni CLI. El texto de abajo se conserva como registro. Codex (`ADR-069`) no cambia.
+
 ## Contexto
 
 La cuota de Claude es una restricción de diseño (`CLAUDE.md §2`). Parte de ella se gasta en **leer**: ficheros largos, logs, salidas de CI y de E2E. El usuario propuso un plan de cuatro niveles (Claude orquesta, Copilot Free por CLI, Nemotron por MCP y Codex como implementador) para descargar trabajo en modelos gratuitos.
