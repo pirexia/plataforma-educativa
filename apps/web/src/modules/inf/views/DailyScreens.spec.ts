@@ -50,6 +50,7 @@ const { default: DailyView } = await import('./DailyView.vue')
 const { default: DailyLogView } = await import('./DailyLogView.vue')
 const { default: AdaptationView } = await import('./AdaptationView.vue')
 const { default: BulkPanel } = await import('../components/BulkPanel.vue')
+const { default: PlanDetail } = await import('../components/PlanDetail.vue')
 
 const DOCENTE = [
   'agenda_infantil.leer',
@@ -168,6 +169,8 @@ beforeEach(() => {
   vi.mocked(api.bulkEntries).mockReset().mockResolvedValue({ affected: 1, excluded: 0 })
   vi.mocked(api.createEntry).mockReset()
   vi.mocked(api.publishDailyGroup).mockReset()
+  vi.mocked(api.publishDailyLog).mockReset()
+  vi.mocked(api.deleteDailyLog).mockReset()
 })
 
 afterEach(() => {
@@ -360,4 +363,110 @@ describe('CA-INF-139: nada del anterior', () => {
     expect(text()).not.toContain('Alumno Uno')
     expect(api.getDailyLog).toHaveBeenCalledTimes(1)
   })
+})
+
+describe('#1159: la confirmación y los cambios sin guardar', () => {
+  const confirmButton = (label: string) =>
+    [...document.body.querySelectorAll('[role="alertdialog"] button')].find(
+      (b) => b.textContent?.trim() === label,
+    ) as HTMLButtonElement | undefined
+
+  it.each([
+    ['Publicar parte', 'Publicar'],
+    ['Eliminar parte', 'Eliminar parte'],
+  ])('%s: si la ruta cambia con el diálogo abierto, no se actúa', async (action, confirm) => {
+    session.__setPermissions([...DOCENTE, 'agenda_infantil.eliminar'])
+
+    const router = await open(DailyLogView, '/infantil/agenda/:id', 'infant-daily-log')
+
+    button('Consultar parte')!.click()
+    await flushPromises()
+    button(action)!.click()
+    await flushPromises()
+    await router.push('/infantil/agenda/L2')
+    await flushPromises()
+    confirmButton(confirm)!.click()
+    await flushPromises()
+
+    expect(api.publishDailyLog).not.toHaveBeenCalled()
+    expect(api.deleteDailyLog).not.toHaveBeenCalled()
+  })
+
+  it('tras cambiar de grupo, salir ya no avisa por el masivo descartado', async () => {
+    const router = await open(DailyView, '/infantil/agenda', 'infant-daily')
+    const added = vi.spyOn(window, 'addEventListener')
+    const removed = vi.spyOn(window, 'removeEventListener')
+
+    await consultDay()
+    await wrapper!.findComponent(BulkPanel).find('textarea').setValue('Texto ficticio')
+    await flushPromises()
+
+    expect(added.mock.calls.some(([type]) => type === 'beforeunload')).toBe(true)
+
+    await choose('G2')
+
+    expect(removed.mock.calls.some(([type]) => type === 'beforeunload')).toBe(true)
+
+    await router.push('/x')
+
+    expect(router.currentRoute.value.path).toBe('/x')
+    added.mockRestore()
+    removed.mockRestore()
+  })
+
+  it.each(['grupo', 'consultar'])(
+    'la adaptación pregunta antes de descartar lo editado (%s)',
+    async (how) => {
+      vi.mocked(api.listAdaptationPlans).mockResolvedValue({
+        data: [
+          {
+            public_id: 'P1',
+            academic_year: 'Y1',
+            group: null,
+            student: { public_id: 'S1', display_name: 'Alumno Uno' },
+            status: 'borrador',
+            published_at: null,
+          },
+        ],
+        meta: { ...emptyPage.meta, total: 1 },
+      })
+      vi.mocked(api.getAdaptationPlan).mockResolvedValue({
+        public_id: 'P1',
+        academic_year: 'Y1',
+        group: null,
+        student: { public_id: 'S1', display_name: 'Alumno Uno' },
+        status: 'borrador',
+        published_at: null,
+        enrollment: { public_id: 'E1' },
+        notes: null,
+        days: [],
+      })
+      await open(AdaptationView, '/infantil/adaptacion', 'infant-adaptation')
+
+      const consultPlans = async () => {
+        button('Consultar planes')!
+          .closest('form')!
+          .dispatchEvent(new Event('submit', { cancelable: true }))
+        await flushPromises()
+      }
+
+      await consultPlans()
+      button('Abrir')!.click()
+      await flushPromises()
+      await wrapper!.findComponent(PlanDetail).find('textarea').setValue('Nota sin guardar')
+      await flushPromises()
+
+      if (how === 'grupo') await choose('G2')
+      else await consultPlans()
+
+      expect(text()).toContain('Hay cambios sin guardar')
+
+      confirmButton('Seguir editando')!.click()
+      await flushPromises()
+
+      expect(wrapper!.findComponent(PlanDetail).find('textarea').element.value).toBe(
+        'Nota sin guardar',
+      )
+    },
+  )
 })

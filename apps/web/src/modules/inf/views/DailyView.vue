@@ -77,10 +77,13 @@ const notes = ref('')
 const moodAction = useAction()
 
 const publish = useAction()
+const bulkDirty = ref(false)
+
 /** `CA-INF-139`: nada del grupo o fecha anterior queda, aunque su respuesta llegue tarde. */
 function clear(): void {
   sequence++
   rows.value = null
+  bulkDirty.value = false
   loading.value = false
   readError.value = ''
   publish.reset()
@@ -109,6 +112,7 @@ async function consult(): Promise<void> {
   loading.value = true
   readError.value = ''
   rows.value = null
+  bulkDirty.value = false
 
   try {
     const next = (await getDailyDay(group.value, date.value)).data
@@ -132,6 +136,7 @@ async function reread(): Promise<void> {
   } catch (err) {
     if (current === sequence) {
       rows.value = null
+      bulkDirty.value = false
       readError.value = readErrorText(err, t, 'inf.daily.notFound')
     }
   }
@@ -243,7 +248,6 @@ async function saveMood(): Promise<void> {
 
 // --- Publicar ----------------------------------------------------------------------------------
 
-const bulkDirty = ref(false)
 const { confirm: leaveConfirm } = useUnsaved(
   () =>
     bulkDirty.value ||

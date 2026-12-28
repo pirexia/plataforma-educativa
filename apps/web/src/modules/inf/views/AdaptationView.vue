@@ -100,7 +100,14 @@ watch(group, () => {
 })
 if (selectedId.value) void options.load(selectedId.value)
 
-function consult(): void {
+/** Cambiar de grupo o consultar cierra el plan abierto: con cambios sin guardar, antes se pregunta (#1159). */
+async function changeGroup(value: unknown): Promise<void> {
+  if (await leaving.mayLeave()) group.value = String(value)
+}
+
+async function consult(): Promise<void> {
+  if (!(await leaving.mayLeave())) return
+
   closePlan()
 
   if (queried.value) void table.value?.refresh()
@@ -272,7 +279,7 @@ async function submit(): Promise<void> {
       <form v-else class="flex flex-wrap items-end gap-3" @submit.prevent="consult">
         <div class="flex flex-col gap-1">
           <Label for="inf-plan-group">{{ t('inf.adaptation.group') }}</Label>
-          <Select v-model="group">
+          <Select :model-value="group" @update:model-value="changeGroup">
             <SelectTrigger id="inf-plan-group" class="min-w-40">
               <SelectValue />
             </SelectTrigger>

@@ -246,21 +246,23 @@ async function saveMood(): Promise<void> {
   }
 }
 
+/** El parte que nombra el diálogo se fija antes de confirmar: si la ruta cambia entre tanto, no se actúa (#1159). */
 async function publishLog(): Promise<void> {
+  const id = publicId.value
+  const at = sequence
   const ok = await confirm.ask({
     title: t('inf.daily.publish.oneTitle'),
     description: t('inf.daily.publish.text'),
     confirmLabel: t('inf.daily.publish.confirm'),
   })
 
-  if (!ok) return
+  if (!ok || at !== sequence || id !== publicId.value) return
 
-  const at = sequence
   let next: DailyLog | undefined
 
   if (
     (await publish.run(async () => {
-      next = await publishDailyLog(publicId.value)
+      next = await publishDailyLog(id)
     }, t('inf.daily.publish.oneDone'))) &&
     next &&
     at === sequence
@@ -270,6 +272,8 @@ async function publishLog(): Promise<void> {
 }
 
 async function removeLog(): Promise<void> {
+  const id = publicId.value
+  const at = sequence
   const ok = await confirm.ask({
     title: t('inf.daily.deleteLog.title', { name: log.value?.student?.display_name ?? '' }),
     description: t('inf.daily.deleteLog.text'),
@@ -277,9 +281,9 @@ async function removeLog(): Promise<void> {
     destructive: true,
   })
 
-  if (!ok) return
+  if (!ok || at !== sequence || id !== publicId.value) return
 
-  if (await removal.run(() => deleteDailyLog(publicId.value), t('inf.daily.deleteLog.done'))) {
+  if (await removal.run(() => deleteDailyLog(id), t('inf.daily.deleteLog.done'))) {
     mood.value = log.value?.mood ?? ''
     notes.value = log.value?.day_notes ?? ''
     await router.push({ name: 'infant-daily' })
