@@ -93,18 +93,6 @@ test('un tenant no ve las suscripciones de otro', function (): void {
 // privilegio completo, es la conexión del backoffice) — sólo se
 // comprueba `plataforma_app`.
 
-// Un `QueryException` deja la transacción `pgsql` de `DatabaseTransactions`
-// abortada hasta el `ROLLBACK` del test entero: cualquier comprobación
-// que necesite seguir usando esa conexión DESPUÉS de una operación que
-// se espera que falle tiene que aislarla en su propio `SAVEPOINT`
-// (`DB::connection('pgsql')->transaction()` anidado dentro de la
-// transacción de nivel de test), o el resto del test vería
-// "current transaction is aborted" en la siguiente sentencia.
-function expectPgsqlQueryToThrow(Closure $callback): void
-{
-    expect(fn () => DB::connection('pgsql')->transaction($callback))->toThrow(QueryException::class);
-}
-
 test('CA-BO-030: plataforma_app no puede escribir enabled en module_subscriptions', function (): void {
     if (! DB::connection('pgsql_owner')->table('modules')->where('code', 'REQ-TEST-MOD')->exists()) {
         DB::connection('pgsql_owner')->table('modules')->insert(['code' => 'REQ-TEST-MOD', 'name_key' => 'modules.test', 'phase' => '1']);
@@ -158,7 +146,7 @@ test('CA-BO-031: plataforma_app no puede insertar en module_subscriptions, y sí
     $context->enter($tenant->id);
 
     // La lista de columnas concedidas está completa: settings/updated_at/
-    // updated_by/deleted_at siguen escribibles por el camino normal de
+    // updated_by siguen escribibles por el camino normal de
     // la aplicación (`ModulesController::updateSettings()`, REQ-CORE).
     DB::table('module_subscriptions')->where('id', $subscriptionId)->update(['settings' => json_encode(['x' => 1])]);
     $settings = DB::table('module_subscriptions')->select('settings')->where('id', $subscriptionId)->value('settings');
@@ -235,4 +223,14 @@ test('CA-BO-147: plataforma_app no puede leer reason de module_subscriptions, y 
         ->and($row->enabled)->toBeTrue();
 
     DB::connection('pgsql_platform')->table('module_subscriptions')->where('id', $subscriptionId)->delete();
+});
+
+// Issue #222: ningún camino de un centro borra ni restaura suscripciones; `deleted_at` no es escribible.
+test('issue #222: plataforma_app no puede escribir deleted_at de module_subscriptions', function (): void {
+    $privilege = DB::connection('pgsql_owner')->selectOne(
+        "select has_column_privilege('plataforma_app', 'module_subscriptions', 'deleted_at', 'UPDATE') as deleted_at,
+                has_column_privilege('plataforma_app', 'module_subscriptions', 'settings', 'UPDATE') as settings"
+    );
+
+    expect($privilege->deleted_at)->toBeFalse()->and($privilege->settings)->toBeTrue();
 });

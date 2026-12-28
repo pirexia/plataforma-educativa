@@ -385,3 +385,29 @@ test('#902 REQ-BO-001: el clon reintentado no duplica, y la misma clave sobre ot
     expect(Tenant::query()->where('slug', $slug)->count())->toBe(1);
     expect(Tenant::query()->where('slug', $slug)->value('public_id'))->toBe($first->json('public_id') ?? $first->json('data.public_id'));
 });
+
+// Issue #219 (INV-001, `aislamiento-tenant`): `cloneModuleSubscriptions()` escribe por `pgsql_platform`
+// (`BYPASSRLS`), así que ahí solo queda el scope de Eloquent. Este test es su única red.
+test('issue #219: clonar suscripciones solo lee del origen y solo escribe en el destino', function (): void {
+    [$source, $target, $other] = Tenant::factory()->count(3)->create()->all();
+    $codes = DB::connection('pgsql_platform')->table('modules')->orderBy('code')->limit(2)->pluck('code')->all();
+
+    $insert = fn (int $tenantId, string $code) => DB::connection('pgsql_platform')->table('module_subscriptions')->insert([
+        'tenant_id' => $tenantId, 'public_id' => (string) Str::ulid(), 'module_code' => $code, 'enabled' => true, 'settings' => '{}',
+    ]);
+    $snapshot = fn (int $tenantId): array => DB::connection('pgsql_platform')->table('module_subscriptions')
+        ->where('tenant_id', $tenantId)->orderBy('module_code')->get(['module_code', 'enabled', 'reason', 'updated_at'])
+        ->map(fn ($row) => (array) $row)->all();
+
+    $insert($source->id, $codes[0]);
+    $insert($other->id, $codes[1]);
+    $sourceBefore = $snapshot($source->id);
+    $otherBefore = $snapshot($other->id);
+
+    $job = new CloneTenant($source->public_id, $target->public_id, new TenantAdministrator('admin@example.com', 'Nuevo', 'Administrador'));
+    (new ReflectionMethod($job, 'cloneModuleSubscriptions'))->invoke($job, app(TenantContext::class), $source->id, $target->id);
+
+    expect(array_column($snapshot($target->id), 'module_code'))->toBe([$codes[0]]);
+    expect($snapshot($source->id))->toBe($sourceBefore);
+    expect($snapshot($other->id))->toBe($otherBefore);
+});

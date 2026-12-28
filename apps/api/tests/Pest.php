@@ -13,8 +13,10 @@ use App\Modules\Core\Domain\TenantProvisioner;
 use App\Modules\Core\Infrastructure\TenantSettingsCache;
 use App\Support\Tenancy\Tenant;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PragmaRX\Google2FA\Google2FA;
@@ -1024,4 +1026,16 @@ function buildSamlMetadataXml(
           </md:IDPSSODescriptor>
         </md:EntityDescriptor>
         XML;
+}
+
+// Un `QueryException` deja la transacción `pgsql` de `DatabaseTransactions`
+// abortada hasta el `ROLLBACK` del test entero: cualquier comprobación
+// que necesite seguir usando esa conexión DESPUÉS de una operación que
+// se espera que falle tiene que aislarla en su propio `SAVEPOINT`
+// (`DB::connection('pgsql')->transaction()` anidado dentro de la
+// transacción de nivel de test), o el resto del test vería
+// "current transaction is aborted" en la siguiente sentencia.
+function expectPgsqlQueryToThrow(Closure $callback): void
+{
+    expect(fn () => DB::connection('pgsql')->transaction($callback))->toThrow(QueryException::class);
 }
