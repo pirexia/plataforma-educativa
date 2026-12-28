@@ -1,7 +1,9 @@
 {
   "inf": {
     "nav": {
-      "cycle": "Krippenzyklus (0-3)"
+      "cycle": "Krippenzyklus (0-3)",
+      "daily": "Tagesbuch Krippe 0-3",
+      "adaptation": "Eingewöhnung Krippe 0-3"
     },
     "cycle": {
       "title": "Krippe 0-3: Zyklus und Betreuungsschlüssel"
@@ -156,6 +158,189 @@
         "valid_from": "Gültig ab",
         "valid_until": "Gültig bis (optional)",
         "notes": "Anmerkungen (optional)"
+      }
+    },
+    "leave": {
+      "title": "Es gibt ungespeicherte Änderungen",
+      "text": "Wenn Sie die Seite verlassen, gehen sie verloren.",
+      "confirm": "Ohne Speichern verlassen",
+      "stay": "Weiter bearbeiten"
+    },
+    "noGroupAccess": {
+      "title": "Sie können keine Gruppe auswählen",
+      "text": "Diese Seite ist für das Personal der Krippe bestimmt."
+    },
+    "freeTextWarning": "Tragen Sie keine Gesundheitsangaben ein (Krankheiten, Symptome, Medikamente, Allergien oder andere Gesundheitsdaten). Die Familie kann diesen Text lesen.",
+    "publication": {
+      "borrador": "Entwurf",
+      "publicado": "Veröffentlicht"
+    },
+    "kind": {
+      "comida": "Mahlzeit",
+      "descanso": "Ruhezeit",
+      "higiene": "Hygiene",
+      "hito": "Entwicklungsschritt",
+      "reposicion": "Nachschub"
+    },
+    "mealService": {
+      "desayuno": "Frühstück",
+      "media_manana": "Zweites Frühstück",
+      "comida": "Mittagessen",
+      "merienda": "Nachmittagsimbiss"
+    },
+    "mealAmount": {
+      "nada": "Nichts",
+      "poco": "Wenig",
+      "mitad": "Die Hälfte",
+      "casi_todo": "Fast alles",
+      "todo": "Alles"
+    },
+    "sleepQuality": {
+      "bueno": "Gut geschlafen",
+      "regular": "Mäßig geschlafen",
+      "malo": "Schlecht geschlafen"
+    },
+    "hygieneKind": {
+      "panal": "Windelwechsel",
+      "deposicion": "Stuhlgang",
+      "control_esfinteres": "Sauberkeitserziehung"
+    },
+    "supplyItem": {
+      "panales": "Windeln",
+      "ropa_cambio": "Wechselkleidung",
+      "otro": "Sonstiges"
+    },
+    "mood": {
+      "sin_indicar": "Keine Angabe",
+      "contento": "Fröhlich",
+      "tranquilo": "Ruhig",
+      "inquieto": "Unruhig",
+      "triste": "Traurig"
+    },
+    "daily": {
+      "title": "Tagesbuch",
+      "logTitle": "Tagesbericht",
+      "group": "Gruppe",
+      "groupPlaceholder": "Gruppe wählen",
+      "date": "Datum",
+      "consult": "Tag abrufen",
+      "consultLog": "Bericht abrufen",
+      "notFound": "Diese Gruppe kann nicht angezeigt werden: Sie ist keine Krippengruppe mit Altersstufe oder nicht Ihnen zugeordnet.",
+      "logNotFound": "Dieser Bericht kann nicht angezeigt werden: Er existiert nicht oder ist nicht Ihnen zugeordnet.",
+      "empty": "An diesem Datum sind keine Kinder in der Gruppe.",
+      "caption": "Tagesbuch der Gruppe am {date}",
+      "columns": {
+        "student": "Kind",
+        "log": "Bericht"
+      },
+      "add": "Eintragen",
+      "open": "Bericht öffnen",
+      "addMood": "Stimmung und Notizen",
+      "minutes": "{count} Min.",
+      "entryTitle": "Eintrag für {name}",
+      "moodTitle": "Stimmung von {name}",
+      "entryText": "Der Eintrag wird im Tagesbericht gespeichert.",
+      "saved": "Gespeichert.",
+      "saveMood": "Stimmung und Notizen speichern",
+      "entries": "Einträge",
+      "noEntries": "Es gibt keine Einträge.",
+      "addEntry": "Eintrag hinzufügen",
+      "editEntry": "Eintrag korrigieren",
+      "publishedNote": "Der Bericht ist bereits veröffentlicht: Die Familie sieht Ihre Einträge sofort.",
+      "fields": {
+        "kind": "Art des Eintrags",
+        "meal_service": "Mahlzeit",
+        "meal_amount": "Menge",
+        "sleep_minutes": "Schlafminuten",
+        "sleep_quality": "Schlafqualität",
+        "hygiene_kind": "Hygiene",
+        "supply_item": "Was mitzubringen ist",
+        "occurred_at": "Uhrzeit (optional)",
+        "detail": "Einzelheiten (optional)",
+        "detailRequired": "Einzelheiten",
+        "mood": "Stimmung",
+        "day_notes": "Beobachtungen des Tages"
+      },
+      "bulk": {
+        "title": "Eintrag für die ganze Gruppe",
+        "students": "Einbezogene Kinder",
+        "submit": "Eintragen ({count})",
+        "done": "Eintrag für {count} Kinder gespeichert."
+      },
+      "publish": {
+        "one": "Bericht veröffentlichen",
+        "group": "Gruppe veröffentlichen",
+        "title": "Tagesberichte veröffentlichen",
+        "oneTitle": "Bericht veröffentlichen",
+        "text": "Die Familie wird den Bericht sehen.",
+        "confirm": "Veröffentlichen",
+        "done": "Veröffentlichte Berichte: {count}.",
+        "oneDone": "Bericht veröffentlicht."
+      },
+      "deleteEntry": {
+        "title": "Eintrag löschen",
+        "confirm": "Eintrag löschen",
+        "done": "Eintrag gelöscht."
+      },
+      "deleteLog": {
+        "action": "Bericht löschen",
+        "title": "Bericht von {name} löschen",
+        "text": "Der Bericht und seine Einträge werden gelöscht.",
+        "confirm": "Bericht löschen",
+        "done": "Bericht gelöscht."
+      },
+      "history": {
+        "title": "Verlauf",
+        "consult": "Verlauf anzeigen",
+        "empty": "Es gibt keine früheren Berichte.",
+        "more": "Mehr anzeigen"
+      }
+    },
+    "adaptation": {
+      "title": "Eingewöhnungspläne",
+      "group": "Gruppe",
+      "allGroups": "Alle meine Gruppen",
+      "consult": "Pläne abrufen",
+      "new": "Neuer Plan",
+      "newText": "Eingewöhnungsplan für eine Anmeldung des Schuljahres.",
+      "enrollment": "Kind",
+      "enrollmentPlaceholder": "Kind wählen",
+      "notes": "Bemerkungen (optional)",
+      "calendar": "Zeitplan",
+      "date": "Tag",
+      "entry": "Ankunft",
+      "exit": "Abholung",
+      "addDay": "Tag hinzufügen",
+      "removeDay": "Tag entfernen",
+      "created": "Plan angelegt.",
+      "saved": "Plan gespeichert.",
+      "saveCalendar": "Zeitplan speichern",
+      "evolutionTitle": "Verlauf",
+      "evolution": "Verlauf am {date}",
+      "saveEvolution": "Verlauf speichern",
+      "evolutionSaved": "Verlauf gespeichert.",
+      "publish": "Plan veröffentlichen",
+      "publishTitle": "Plan veröffentlichen",
+      "publishText": "Die Familie wird den Plan mit Bemerkungen und Verlauf sehen.",
+      "publishConfirm": "Veröffentlichen",
+      "published": "Plan veröffentlicht.",
+      "publishedNote": "Der Plan ist bereits veröffentlicht: Die Familie sieht Änderungen sofort.",
+      "delete": "Plan löschen",
+      "deleteTitle": "Plan von {name} löschen",
+      "deleteText": "Der Plan steht danach nicht mehr zur Verfügung.",
+      "deleted": "Plan gelöscht.",
+      "planOf": "Plan von {name}",
+      "open": "Öffnen",
+      "notFound": "Dieser Plan kann nicht angezeigt werden: Er existiert nicht oder ist nicht Ihnen zugeordnet.",
+      "caption": "Eingewöhnungspläne des Schuljahres",
+      "empty": "Es gibt keine Pläne.",
+      "columns": {
+        "student": "Kind",
+        "group": "Gruppe",
+        "status": "Status",
+        "first": "Erster Tag",
+        "last": "Letzter Tag",
+        "actions": "Aktionen"
       }
     }
   }

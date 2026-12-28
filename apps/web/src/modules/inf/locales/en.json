@@ -1,7 +1,9 @@
 {
   "inf": {
     "nav": {
-      "cycle": "Early years cycle (0-3)"
+      "cycle": "Early years cycle (0-3)",
+      "daily": "Early years daybook (0-3)",
+      "adaptation": "Settling-in (0-3)"
     },
     "cycle": {
       "title": "Early years 0-3: cycle and ratio"
@@ -156,6 +158,189 @@
         "valid_from": "Valid from",
         "valid_until": "Valid until (optional)",
         "notes": "Notes (optional)"
+      }
+    },
+    "leave": {
+      "title": "You have unsaved changes",
+      "text": "If you leave, they will be lost.",
+      "confirm": "Leave without saving",
+      "stay": "Keep editing"
+    },
+    "noGroupAccess": {
+      "title": "You cannot choose a group",
+      "text": "This screen is for early years staff."
+    },
+    "freeTextWarning": "Do not write health information (illnesses, symptoms, medication, allergies or other health data). The family can read this text.",
+    "publication": {
+      "borrador": "Draft",
+      "publicado": "Published"
+    },
+    "kind": {
+      "comida": "Meal",
+      "descanso": "Rest",
+      "higiene": "Hygiene",
+      "hito": "Milestone",
+      "reposicion": "Supplies needed"
+    },
+    "mealService": {
+      "desayuno": "Breakfast",
+      "media_manana": "Morning snack",
+      "comida": "Lunch",
+      "merienda": "Afternoon snack"
+    },
+    "mealAmount": {
+      "nada": "Nothing",
+      "poco": "A little",
+      "mitad": "Half",
+      "casi_todo": "Almost all",
+      "todo": "All of it"
+    },
+    "sleepQuality": {
+      "bueno": "Slept well",
+      "regular": "Restless",
+      "malo": "Slept badly"
+    },
+    "hygieneKind": {
+      "panal": "Nappy change",
+      "deposicion": "Bowel movement",
+      "control_esfinteres": "Toilet training"
+    },
+    "supplyItem": {
+      "panales": "Nappies",
+      "ropa_cambio": "Change of clothes",
+      "otro": "Other"
+    },
+    "mood": {
+      "sin_indicar": "Not stated",
+      "contento": "Happy",
+      "tranquilo": "Calm",
+      "inquieto": "Unsettled",
+      "triste": "Sad"
+    },
+    "daily": {
+      "title": "Daybook",
+      "logTitle": "Daily record",
+      "group": "Group",
+      "groupPlaceholder": "Choose a group",
+      "date": "Date",
+      "consult": "View the day",
+      "consultLog": "View record",
+      "notFound": "This group cannot be shown: it is not a 0-3 group with an age band, or you are not responsible for it.",
+      "logNotFound": "This record cannot be shown: it does not exist or you are not responsible for it.",
+      "empty": "There are no children in the group on that date.",
+      "caption": "Group daybook on {date}",
+      "columns": {
+        "student": "Child",
+        "log": "Record"
+      },
+      "add": "Add",
+      "open": "Open record",
+      "addMood": "Mood and notes",
+      "minutes": "{count} min",
+      "entryTitle": "Entry for {name}",
+      "moodTitle": "Mood of {name}",
+      "entryText": "It is saved in the daily record.",
+      "saved": "Saved.",
+      "saveMood": "Save mood and notes",
+      "entries": "Entries",
+      "noEntries": "There are no entries.",
+      "addEntry": "Add entry",
+      "editEntry": "Correct entry",
+      "publishedNote": "This record is already published: the family sees what you add immediately.",
+      "fields": {
+        "kind": "Type of entry",
+        "meal_service": "Meal time",
+        "meal_amount": "Amount",
+        "sleep_minutes": "Minutes of sleep",
+        "sleep_quality": "Quality of rest",
+        "hygiene_kind": "Hygiene",
+        "supply_item": "What to bring",
+        "occurred_at": "Time (optional)",
+        "detail": "Detail (optional)",
+        "detailRequired": "Detail",
+        "mood": "Mood",
+        "day_notes": "Notes about the day"
+      },
+      "bulk": {
+        "title": "Record for the whole group",
+        "students": "Children included",
+        "submit": "Record ({count})",
+        "done": "Entry recorded for {count} children."
+      },
+      "publish": {
+        "one": "Publish record",
+        "group": "Publish the group",
+        "title": "Publish the day’s records",
+        "oneTitle": "Publish the record",
+        "text": "The family will see it.",
+        "confirm": "Publish",
+        "done": "Records published: {count}.",
+        "oneDone": "Record published."
+      },
+      "deleteEntry": {
+        "title": "Delete the entry",
+        "confirm": "Delete entry",
+        "done": "Entry deleted."
+      },
+      "deleteLog": {
+        "action": "Delete record",
+        "title": "Delete the record of {name}",
+        "text": "The record and its entries are deleted.",
+        "confirm": "Delete record",
+        "done": "Record deleted."
+      },
+      "history": {
+        "title": "History",
+        "consult": "View history",
+        "empty": "There are no earlier records.",
+        "more": "Show more"
+      }
+    },
+    "adaptation": {
+      "title": "Settling-in plans",
+      "group": "Group",
+      "allGroups": "All my groups",
+      "consult": "View plans",
+      "new": "New plan",
+      "newText": "Settling-in plan for an enrolment of the year.",
+      "enrollment": "Child",
+      "enrollmentPlaceholder": "Choose a child",
+      "notes": "Notes (optional)",
+      "calendar": "Schedule",
+      "date": "Day",
+      "entry": "Arrival",
+      "exit": "Departure",
+      "addDay": "Add day",
+      "removeDay": "Remove day",
+      "created": "Plan created.",
+      "saved": "Plan saved.",
+      "saveCalendar": "Save schedule",
+      "evolutionTitle": "Progress",
+      "evolution": "Progress on {date}",
+      "saveEvolution": "Save progress",
+      "evolutionSaved": "Progress saved.",
+      "publish": "Publish plan",
+      "publishTitle": "Publish the plan",
+      "publishText": "The family will see it, including notes and progress.",
+      "publishConfirm": "Publish",
+      "published": "Plan published.",
+      "publishedNote": "This plan is already published: the family sees your changes immediately.",
+      "delete": "Delete plan",
+      "deleteTitle": "Delete the plan of {name}",
+      "deleteText": "The plan will no longer be available.",
+      "deleted": "Plan deleted.",
+      "planOf": "Plan of {name}",
+      "open": "Open",
+      "notFound": "This plan cannot be shown: it does not exist or you are not responsible for it.",
+      "caption": "Settling-in plans of the year",
+      "empty": "There are no plans.",
+      "columns": {
+        "student": "Child",
+        "group": "Group",
+        "status": "Status",
+        "first": "First day",
+        "last": "Last day",
+        "actions": "Actions"
       }
     }
   }

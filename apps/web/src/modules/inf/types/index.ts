@@ -97,3 +97,108 @@ export interface AuthorizationInput {
   valid_until: string | null
   notes: string | null
 }
+
+// --- Parte diario (`api.md §2`, 1.18-e1b, `REQ-INF-003`) ----------------------------------------
+
+export const ENTRY_KINDS = ['comida', 'descanso', 'higiene', 'hito', 'reposicion'] as const
+export const MEAL_SERVICES = ['desayuno', 'media_manana', 'comida', 'merienda'] as const
+export const MEAL_AMOUNTS = ['nada', 'poco', 'mitad', 'casi_todo', 'todo'] as const
+export const SLEEP_QUALITIES = ['bueno', 'regular', 'malo'] as const
+export const HYGIENE_KINDS = ['panal', 'deposicion', 'control_esfinteres'] as const
+export const SUPPLY_ITEMS = ['panales', 'ropa_cambio', 'otro'] as const
+export const MOODS = ['contento', 'tranquilo', 'inquieto', 'triste'] as const
+
+export type EntryKind = (typeof ENTRY_KINDS)[number]
+export type Mood = (typeof MOODS)[number]
+export type PublicationStatus = 'borrador' | 'publicado'
+
+/** Lo editable de una anotación; `null` en los campos que no son de su tipo. */
+export interface EntryFields {
+  occurred_at: string | null
+  meal_service: string | null
+  meal_amount: string | null
+  sleep_minutes: number | null
+  sleep_quality: string | null
+  hygiene_kind: string | null
+  supply_item: string | null
+  detail: string | null
+}
+
+export interface EntryInput extends EntryFields {
+  kind: EntryKind
+}
+
+export interface DailyEntry extends EntryInput {
+  public_id: PublicId
+  client_ref?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface StudentRef {
+  public_id: PublicId
+  display_name: string
+}
+
+export interface DailyLog {
+  public_id: PublicId
+  academic_year: PublicId | null
+  log_date: string
+  group: { public_id: PublicId; name: string } | null
+  enrollment: { public_id: PublicId } | null
+  student: StudentRef | null
+  mood: Mood | null
+  day_notes: string | null
+  status: PublicationStatus
+  published_at: string | null
+  entries: DailyEntry[]
+}
+
+export interface DayRow {
+  enrollment: { public_id: PublicId }
+  student: StudentRef
+  daily_log: DailyLog | null
+}
+
+export interface DailyHistory {
+  data: DailyLog[]
+  meta: { next_cursor: string | null; has_more: boolean }
+}
+
+export type CreatedEntry = DailyEntry & {
+  daily_log: { public_id: PublicId; status: PublicationStatus }
+}
+
+// --- Adaptación (`api.md §4`, 1.18-e1b, `REQ-INF-004`) -------------------------------------------
+
+export interface PlanSummary {
+  public_id: PublicId
+  academic_year: PublicId | null
+  group: { public_id: PublicId; name: string } | null
+  student: StudentRef | null
+  status: PublicationStatus
+  published_at: string | null
+  first_date?: string | null
+  last_date?: string | null
+}
+
+export interface PlanDay {
+  public_id: PublicId
+  plan_date: string
+  planned_entry: string
+  planned_exit: string
+  evolution: string | null
+  evolution_recorded_at: string | null
+}
+
+export interface AdaptationPlan extends PlanSummary {
+  enrollment: { public_id: PublicId } | null
+  notes: string | null
+  days: PlanDay[]
+}
+
+export interface PlanDayInput {
+  date: string
+  planned_entry: string
+  planned_exit: string
+}

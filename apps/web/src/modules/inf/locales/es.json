@@ -1,7 +1,9 @@
 {
   "inf": {
     "nav": {
-      "cycle": "Ciclo de Infantil 0-3"
+      "cycle": "Ciclo de Infantil 0-3",
+      "daily": "Agenda de Infantil 0-3",
+      "adaptation": "Adaptación en Infantil 0-3"
     },
     "cycle": {
       "title": "Infantil 0-3: ciclo y ratio"
@@ -156,6 +158,189 @@
         "valid_from": "Válida desde",
         "valid_until": "Válida hasta (opcional)",
         "notes": "Observaciones (opcional)"
+      }
+    },
+    "leave": {
+      "title": "Hay cambios sin guardar",
+      "text": "Si sale, se perderán.",
+      "confirm": "Salir sin guardar",
+      "stay": "Seguir editando"
+    },
+    "noGroupAccess": {
+      "title": "No puede elegir un grupo",
+      "text": "Esta pantalla es para el personal de Infantil 0-3."
+    },
+    "freeTextWarning": "No escriba información sanitaria (enfermedades, síntomas, medicación, alergias u otros datos de salud). La familia puede leer este texto.",
+    "publication": {
+      "borrador": "Borrador",
+      "publicado": "Publicado"
+    },
+    "kind": {
+      "comida": "Comida",
+      "descanso": "Descanso",
+      "higiene": "Higiene",
+      "hito": "Hito",
+      "reposicion": "Reposición"
+    },
+    "mealService": {
+      "desayuno": "Desayuno",
+      "media_manana": "Media mañana",
+      "comida": "Almuerzo",
+      "merienda": "Merienda"
+    },
+    "mealAmount": {
+      "nada": "Nada",
+      "poco": "Poco",
+      "mitad": "La mitad",
+      "casi_todo": "Casi todo",
+      "todo": "Todo"
+    },
+    "sleepQuality": {
+      "bueno": "Buen descanso",
+      "regular": "Descanso regular",
+      "malo": "Mal descanso"
+    },
+    "hygieneKind": {
+      "panal": "Cambio de pañal",
+      "deposicion": "Deposición",
+      "control_esfinteres": "Control de esfínteres"
+    },
+    "supplyItem": {
+      "panales": "Pañales",
+      "ropa_cambio": "Ropa de cambio",
+      "otro": "Otro"
+    },
+    "mood": {
+      "sin_indicar": "Sin indicar",
+      "contento": "Contento",
+      "tranquilo": "Tranquilo",
+      "inquieto": "Inquieto",
+      "triste": "Triste"
+    },
+    "daily": {
+      "title": "Agenda del día",
+      "logTitle": "Parte diario",
+      "group": "Grupo",
+      "groupPlaceholder": "Elija un grupo",
+      "date": "Fecha",
+      "consult": "Consultar el día",
+      "consultLog": "Consultar parte",
+      "notFound": "No se puede mostrar este grupo: no es un grupo de Infantil 0-3 con tramo o no está a su cargo.",
+      "logNotFound": "No se puede mostrar este parte: no existe o no está a su cargo.",
+      "empty": "No hay alumnos en el grupo esa fecha.",
+      "caption": "Agenda del grupo el {date}",
+      "columns": {
+        "student": "Alumno",
+        "log": "Parte"
+      },
+      "add": "Anotar",
+      "open": "Abrir parte",
+      "addMood": "Ánimo y notas",
+      "minutes": "{count} min",
+      "entryTitle": "Anotación de {name}",
+      "moodTitle": "Ánimo de {name}",
+      "entryText": "Se guarda en el parte del día.",
+      "saved": "Guardado.",
+      "saveMood": "Guardar ánimo y notas",
+      "entries": "Anotaciones",
+      "noEntries": "No hay anotaciones.",
+      "addEntry": "Añadir anotación",
+      "editEntry": "Corregir anotación",
+      "publishedNote": "El parte ya está publicado: lo que anote lo ve la familia al momento.",
+      "fields": {
+        "kind": "Tipo de anotación",
+        "meal_service": "Toma",
+        "meal_amount": "Cantidad",
+        "sleep_minutes": "Minutos de sueño",
+        "sleep_quality": "Calidad del descanso",
+        "hygiene_kind": "Higiene",
+        "supply_item": "Qué hay que traer",
+        "occurred_at": "Hora (opcional)",
+        "detail": "Detalle (opcional)",
+        "detailRequired": "Detalle",
+        "mood": "Ánimo",
+        "day_notes": "Observaciones del día"
+      },
+      "bulk": {
+        "title": "Registro para todo el grupo",
+        "students": "Alumnos incluidos",
+        "submit": "Registrar ({count})",
+        "done": "Anotación registrada para {count} alumnos."
+      },
+      "publish": {
+        "one": "Publicar parte",
+        "group": "Publicar el grupo",
+        "title": "Publicar los partes del día",
+        "oneTitle": "Publicar el parte",
+        "text": "La familia lo verá.",
+        "confirm": "Publicar",
+        "done": "Partes publicados: {count}.",
+        "oneDone": "Parte publicado."
+      },
+      "deleteEntry": {
+        "title": "Eliminar la anotación",
+        "confirm": "Eliminar anotación",
+        "done": "Anotación eliminada."
+      },
+      "deleteLog": {
+        "action": "Eliminar parte",
+        "title": "Eliminar el parte de {name}",
+        "text": "Se eliminan el parte y sus anotaciones.",
+        "confirm": "Eliminar parte",
+        "done": "Parte eliminado."
+      },
+      "history": {
+        "title": "Histórico",
+        "consult": "Ver histórico",
+        "empty": "No hay partes anteriores.",
+        "more": "Ver más"
+      }
+    },
+    "adaptation": {
+      "title": "Planes de adaptación",
+      "group": "Grupo",
+      "allGroups": "Todos mis grupos",
+      "consult": "Consultar planes",
+      "new": "Nuevo plan",
+      "newText": "Plan de adaptación de una matrícula del curso.",
+      "enrollment": "Alumno",
+      "enrollmentPlaceholder": "Elija un alumno",
+      "notes": "Observaciones (opcional)",
+      "calendar": "Calendario",
+      "date": "Día",
+      "entry": "Entrada",
+      "exit": "Salida",
+      "addDay": "Añadir día",
+      "removeDay": "Quitar día",
+      "created": "Plan creado.",
+      "saved": "Plan guardado.",
+      "saveCalendar": "Guardar calendario",
+      "evolutionTitle": "Evolución",
+      "evolution": "Evolución del {date}",
+      "saveEvolution": "Guardar evolución",
+      "evolutionSaved": "Evolución guardada.",
+      "publish": "Publicar plan",
+      "publishTitle": "Publicar el plan",
+      "publishText": "La familia lo verá, con las observaciones y la evolución.",
+      "publishConfirm": "Publicar",
+      "published": "Plan publicado.",
+      "publishedNote": "El plan ya está publicado: lo que cambie lo ve la familia al momento.",
+      "delete": "Eliminar plan",
+      "deleteTitle": "Eliminar el plan de {name}",
+      "deleteText": "El plan dejará de estar disponible.",
+      "deleted": "Plan eliminado.",
+      "planOf": "Plan de {name}",
+      "open": "Abrir",
+      "notFound": "No se puede mostrar este plan: no existe o no está a su cargo.",
+      "caption": "Planes de adaptación del curso",
+      "empty": "No hay planes.",
+      "columns": {
+        "student": "Alumno",
+        "group": "Grupo",
+        "status": "Estado",
+        "first": "Primer día",
+        "last": "Último día",
+        "actions": "Acciones"
       }
     }
   }

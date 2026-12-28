@@ -21,8 +21,21 @@ describe('registro de inf (AR-11, ADR-053)', () => {
     expect(route.meta.academicYearScoped).toBe(true)
   })
 
+  it('las rutas de agenda y adaptación exigen su permiso de lectura (1.18-e1b)', () => {
+    const permissionsOf = (name: string) =>
+      router.getRoutes().find((candidate) => candidate.name === name)!.meta.permissions
+
+    expect(permissionsOf('infant-daily')).toEqual(['agenda_infantil.leer'])
+    expect(permissionsOf('infant-daily-log')).toEqual(['agenda_infantil.leer'])
+    expect(permissionsOf('infant-adaptation')).toEqual(['adaptacion_infantil.leer'])
+  })
+
   it('CA-INF-080: sin permisos de inf no hay entrada; con la lectura del ciclo, sí', () => {
-    expect(ids(['alumno.leer', 'agenda_infantil.leer'])).toEqual([])
+    expect(ids(['alumno.leer'])).toEqual([])
+    expect(ids(['agenda_infantil.leer', 'adaptacion_infantil.leer']).sort()).toEqual([
+      'inf.adaptation',
+      'inf.daily',
+    ])
     expect(ids(['ciclo_infantil.leer'])).toEqual(['inf.cycle'])
   })
 })

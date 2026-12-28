@@ -1,7 +1,9 @@
 {
   "inf": {
     "nav": {
-      "cycle": "Cycle petite enfance (0-3)"
+      "cycle": "Cycle petite enfance (0-3)",
+      "daily": "Carnet de la petite enfance 0-3",
+      "adaptation": "Adaptation petite enfance 0-3"
     },
     "cycle": {
       "title": "Petite enfance 0-3 : cycle et taux d’encadrement"
@@ -156,6 +158,189 @@
         "valid_from": "Valable à partir du",
         "valid_until": "Valable jusqu’au (facultatif)",
         "notes": "Remarques (facultatif)"
+      }
+    },
+    "leave": {
+      "title": "Des modifications ne sont pas enregistrées",
+      "text": "Si vous quittez la page, elles seront perdues.",
+      "confirm": "Quitter sans enregistrer",
+      "stay": "Continuer la saisie"
+    },
+    "noGroupAccess": {
+      "title": "Vous ne pouvez pas choisir de groupe",
+      "text": "Cet écran est destiné au personnel de la petite enfance."
+    },
+    "freeTextWarning": "N’indiquez aucune information de santé (maladies, symptômes, médicaments, allergies ou autres données de santé). La famille peut lire ce texte.",
+    "publication": {
+      "borrador": "Brouillon",
+      "publicado": "Publié"
+    },
+    "kind": {
+      "comida": "Repas",
+      "descanso": "Repos",
+      "higiene": "Hygiène",
+      "hito": "Étape marquante",
+      "reposicion": "Réapprovisionnement"
+    },
+    "mealService": {
+      "desayuno": "Petit-déjeuner",
+      "media_manana": "Collation du matin",
+      "comida": "Déjeuner",
+      "merienda": "Goûter"
+    },
+    "mealAmount": {
+      "nada": "Rien",
+      "poco": "Un peu",
+      "mitad": "La moitié",
+      "casi_todo": "Presque tout",
+      "todo": "Tout"
+    },
+    "sleepQuality": {
+      "bueno": "Bon sommeil",
+      "regular": "Sommeil moyen",
+      "malo": "Mauvais sommeil"
+    },
+    "hygieneKind": {
+      "panal": "Change de couche",
+      "deposicion": "Selles",
+      "control_esfinteres": "Apprentissage de la propreté"
+    },
+    "supplyItem": {
+      "panales": "Couches",
+      "ropa_cambio": "Vêtements de rechange",
+      "otro": "Autre"
+    },
+    "mood": {
+      "sin_indicar": "Non précisé",
+      "contento": "Content",
+      "tranquilo": "Calme",
+      "inquieto": "Agité",
+      "triste": "Triste"
+    },
+    "daily": {
+      "title": "Carnet du jour",
+      "logTitle": "Fiche du jour",
+      "group": "Groupe",
+      "groupPlaceholder": "Choisissez un groupe",
+      "date": "Date",
+      "consult": "Consulter la journée",
+      "consultLog": "Consulter la fiche",
+      "notFound": "Ce groupe ne peut pas être affiché : ce n’est pas un groupe 0-3 avec une tranche d’âge ou vous n’en avez pas la charge.",
+      "logNotFound": "Cette fiche ne peut pas être affichée : elle n’existe pas ou vous n’en avez pas la charge.",
+      "empty": "Aucun enfant dans le groupe à cette date.",
+      "caption": "Carnet du groupe du {date}",
+      "columns": {
+        "student": "Enfant",
+        "log": "Fiche"
+      },
+      "add": "Noter",
+      "open": "Ouvrir la fiche",
+      "addMood": "Humeur et notes",
+      "minutes": "{count} min",
+      "entryTitle": "Note pour {name}",
+      "moodTitle": "Humeur de {name}",
+      "entryText": "Elle est enregistrée dans la fiche du jour.",
+      "saved": "Enregistré.",
+      "saveMood": "Enregistrer l’humeur et les notes",
+      "entries": "Notes du jour",
+      "noEntries": "Aucune note.",
+      "addEntry": "Ajouter une note",
+      "editEntry": "Corriger la note",
+      "publishedNote": "La fiche est déjà publiée : la famille voit immédiatement ce que vous ajoutez.",
+      "fields": {
+        "kind": "Type de note",
+        "meal_service": "Moment du repas",
+        "meal_amount": "Quantité",
+        "sleep_minutes": "Minutes de sommeil",
+        "sleep_quality": "Qualité du repos",
+        "hygiene_kind": "Hygiène",
+        "supply_item": "À apporter",
+        "occurred_at": "Heure (facultative)",
+        "detail": "Précision (facultative)",
+        "detailRequired": "Précision",
+        "mood": "Humeur",
+        "day_notes": "Observations du jour"
+      },
+      "bulk": {
+        "title": "Saisie pour tout le groupe",
+        "students": "Enfants concernés",
+        "submit": "Enregistrer ({count})",
+        "done": "Note enregistrée pour {count} enfants."
+      },
+      "publish": {
+        "one": "Publier la fiche",
+        "group": "Publier le groupe",
+        "title": "Publier les fiches du jour",
+        "oneTitle": "Publier la fiche",
+        "text": "La famille la verra.",
+        "confirm": "Publier",
+        "done": "Fiches publiées : {count}.",
+        "oneDone": "Fiche publiée."
+      },
+      "deleteEntry": {
+        "title": "Supprimer la note",
+        "confirm": "Supprimer la note",
+        "done": "Note supprimée."
+      },
+      "deleteLog": {
+        "action": "Supprimer la fiche",
+        "title": "Supprimer la fiche de {name}",
+        "text": "La fiche et ses notes sont supprimées.",
+        "confirm": "Supprimer la fiche",
+        "done": "Fiche supprimée."
+      },
+      "history": {
+        "title": "Historique",
+        "consult": "Voir l’historique",
+        "empty": "Aucune fiche antérieure.",
+        "more": "Voir plus"
+      }
+    },
+    "adaptation": {
+      "title": "Plans d’adaptation",
+      "group": "Groupe",
+      "allGroups": "Tous mes groupes",
+      "consult": "Consulter les plans",
+      "new": "Nouveau plan",
+      "newText": "Plan d’adaptation pour une inscription de l’année.",
+      "enrollment": "Enfant",
+      "enrollmentPlaceholder": "Choisissez un enfant",
+      "notes": "Observations (facultatives)",
+      "calendar": "Calendrier",
+      "date": "Jour",
+      "entry": "Arrivée",
+      "exit": "Départ",
+      "addDay": "Ajouter un jour",
+      "removeDay": "Retirer le jour",
+      "created": "Plan créé.",
+      "saved": "Plan enregistré.",
+      "saveCalendar": "Enregistrer le calendrier",
+      "evolutionTitle": "Évolution",
+      "evolution": "Évolution du {date}",
+      "saveEvolution": "Enregistrer l’évolution",
+      "evolutionSaved": "Évolution enregistrée.",
+      "publish": "Publier le plan",
+      "publishTitle": "Publier le plan",
+      "publishText": "La famille le verra, avec les observations et l’évolution.",
+      "publishConfirm": "Publier",
+      "published": "Plan publié.",
+      "publishedNote": "Le plan est déjà publié : la famille voit immédiatement vos modifications.",
+      "delete": "Supprimer le plan",
+      "deleteTitle": "Supprimer le plan de {name}",
+      "deleteText": "Le plan ne sera plus disponible.",
+      "deleted": "Plan supprimé.",
+      "planOf": "Plan de {name}",
+      "open": "Ouvrir",
+      "notFound": "Ce plan ne peut pas être affiché : il n’existe pas ou vous n’en avez pas la charge.",
+      "caption": "Plans d’adaptation de l’année",
+      "empty": "Aucun plan.",
+      "columns": {
+        "student": "Enfant",
+        "group": "Groupe",
+        "status": "État",
+        "first": "Premier jour",
+        "last": "Dernier jour",
+        "actions": "Actions"
       }
     }
   }

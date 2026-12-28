@@ -16,25 +16,7 @@ import type {
   RatioRule,
   RatioStatusRow,
 } from '../types'
-
-function query(params: object): string {
-  const search = new URLSearchParams()
-
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== '') search.set(key, String(value))
-  }
-
-  const text = search.toString()
-
-  return text ? `?${text}` : ''
-}
-
-const id = (value: PublicId): string => encodeURIComponent(value)
-
-const send = <T>(url: string, method: 'POST' | 'PATCH', body: unknown, headers?: HeadersInit) =>
-  apiFetch<T>(url, { method, body: JSON.stringify(body), ...(headers ? { headers } : {}) })
-
-const remove = (url: string) => apiFetch<void>(url, { method: 'DELETE' })
+import { id, query, remove, send } from './shared'
 
 interface List<T> {
   data: T[]
