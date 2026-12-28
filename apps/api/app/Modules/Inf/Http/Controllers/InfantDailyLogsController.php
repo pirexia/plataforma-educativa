@@ -6,6 +6,7 @@ use App\Modules\Inf\Application\DailyLogService;
 use App\Modules\Inf\Http\Requests\BulkDailyLogEntriesRequest;
 use App\Modules\Inf\Http\Requests\DailyLogDayRequest;
 use App\Modules\Inf\Http\Requests\DailyLogGroupPublicationRequest;
+use App\Modules\Inf\Http\Requests\DailyLogHistoryRequest;
 use App\Modules\Inf\Http\Requests\StoreDailyLogEntryRequest;
 use App\Modules\Inf\Http\Requests\StoreDailyLogRequest;
 use App\Modules\Inf\Http\Requests\UpdateDailyLogRequest;
@@ -14,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-/** REQ-INF/api.md §2 (1.18-b, `REQ-INF-003`): parte diario del personal. Permisos `agenda_infantil.*` con ámbito. */
+/** REQ-INF/api.md §2 (1.18-b, `REQ-INF-003`): parte diario (personal y lecturas de familia). Permisos `agenda_infantil.*` con ámbito. */
 class InfantDailyLogsController extends InfController
 {
     public function __construct(private readonly DailyLogService $service) {}
@@ -27,6 +28,18 @@ class InfantDailyLogsController extends InfController
             $this->actor($request),
             $this->decision($request),
         )]);
+    }
+
+    public function index(DailyLogHistoryRequest $request): JsonResponse
+    {
+        $result = $this->service->history($request->filters(), $request->cursorValue(), $request->integer('limit', 20), $this->actor($request), $this->decision($request));
+
+        return response()->json(['data' => $result['rows'], 'meta' => ['next_cursor' => $result['next_cursor'], 'has_more' => $result['has_more']]]);
+    }
+
+    public function show(Request $request, string $publicId): JsonResponse
+    {
+        return response()->json($this->service->show($publicId, $this->actor($request), $this->decision($request)));
     }
 
     public function store(StoreDailyLogRequest $request): JsonResponse

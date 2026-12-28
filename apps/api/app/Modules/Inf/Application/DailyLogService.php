@@ -9,6 +9,7 @@ use App\Modules\Acad\Domain\TeachingMembership;
 use App\Modules\Alum\Domain\EnrollmentDayEntry;
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\RosterEntry;
+use App\Modules\Alum\Domain\StudentDirectory;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Modules\Inf\Domain\Models\DailyLog;
@@ -19,14 +20,15 @@ use App\Support\Api\ValidationErrorBag;
 use App\Support\Authorization\PermissionDecision;
 use App\Support\Authorization\Scope;
 use App\Support\Authorization\ScopedQuery;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * REQ-INF/api.md §2, funcional.md §5.2, §13.3 (1.18-b, `REQ-INF-003`): parte diario del **personal** (día del grupo, parte,
- * anotaciones, masivo y publicación). Fichero sancionado de `AR-10` para `agenda_infantil`: las filas existentes se buscan
+ * REQ-INF/api.md §2, funcional.md §5.2, §13.3 (1.18-b, `REQ-INF-003`): parte diario del personal (día del grupo, parte,
+ * anotaciones, masivo y publicación) y sus lecturas, también las de la familia (detalle e histórico). Fichero sancionado de `AR-10` para `agenda_infantil`: las filas existentes se buscan
  * con `ScopedQuery`; el grupo destino de un alta se comprueba con la pertenencia docente. Lo no alcanzado es `404`.
  *
  * Bloqueos de toda escritura (§13.3.2 punto 4), en `FOR SHARE` y antes de leer: curso → grupo de `acad` → tramo
@@ -47,6 +49,9 @@ final class DailyLogService
         private readonly DailyLogReader $reader,
         private readonly DailyLogReadGuard $guard,
         private readonly DailyLogPresenter $presenter,
+        private readonly StudentDirectory $students,
+        private readonly DailyLogCursor $cursor,
+        private readonly TenantContext $tenant,
     ) {}
 
     /**
@@ -82,12 +87,146 @@ final class DailyLogService
             <=> [mb_strtolower($b['student']['display_name']), $b['enrollment']['public_id']]);
 
         // `RN-INF-30`: la fila, antes de devolver. El sujeto es el grupo infantil.
-        $this->guard->record('infant_group', (int) $band->id, (string) $band->public_id, $date, array_values(array_map(
+        $this->guard->record('infant_group', (int) $band->id, (string) $band->public_id, ['date' => $date], array_values(array_map(
             static fn (DailyLog $log): string => (string) $log->public_id,
             $logs,
         )), count($rows));
 
         return $rows;
+    }
+
+    /**
+     * Detalle de un parte para el personal y la familia (`RN-INF-24`, `-71`): el conjunto de ámbitos completo, así que un
+     * borrador, un parte eliminado o un vínculo que no alcanza son `404`. Cupo antes de buscar; fila `read` antes de devolver.
+     *
+     * @return array<string, mixed>
+     */
+    public function show(string $publicId, User $actor, PermissionDecision $decision): array
+    {
+        $this->guard->limit();
+        $log = $this->scopedQuery->constrain(DailyLog::query()->with('entries'), self::RESOURCE, $decision, $actor)
+            ->where('public_id', $publicId)->firstOrFail();
+        $this->years->forRow((int) $log->academic_year_id, $actor);
+        $presented = $this->presenter->many([$log], $this->staffIds([(int) $log->id], $actor, $decision))[0];
+        $this->recordLogRead($log);
+
+        return $presented;
+    }
+
+    /**
+     * Histórico por cursor `(log_date, id)` descendente, por alumno (ficha) o por grupo. La familia solo ve lo publicado de
+     * sus hijos (su resolutor); el filtro `status` solo cuenta para el personal. Un alumno desconocido o no alcanzado da lista
+     * vacía.
+     *
+     * @param  array{student: ?string, group: ?string, from: ?string, to: ?string, status: ?string}  $filters
+     * @return array{rows: list<array<string, mixed>>, next_cursor: ?string, has_more: bool}
+     */
+    public function history(array $filters, ?string $cursor, int $limit, User $actor, PermissionDecision $decision): array
+    {
+        $this->guard->limit();
+        $query = $this->scopedQuery->constrain(DailyLog::query()->with('entries'), self::RESOURCE, $decision, $actor);
+        $band = null;
+        $personId = null;
+
+        if ($filters['group'] !== null) {
+            $group = $this->groups->findByPublicId($filters['group']) ?? throw ApiException::notFound();
+            $this->years->forRow($group->academicYearId, $actor);
+            $band = InfantGroup::query()->where('group_id', $group->id)->first() ?? throw ApiException::notFound();
+            $query->where('group_id', $group->id);
+        } else {
+            // §13.3.2 punto 11: los partes de cursos que el actor no puede leer se omiten.
+            $query->whereIn('academic_year_id', array_values(array_filter(
+                $this->reader->academicYearIds(),
+                fn (int $yearId): bool => $this->years->isReadable($yearId, $actor),
+            )));
+        }
+
+        if ($filters['student'] !== null) {
+            $personId = $this->students->personIdOfStudent($filters['student']);
+            $query->where('student_person_id', $personId ?? 0);
+        }
+
+        if ($filters['from'] !== null) {
+            $query->whereDate('log_date', '>=', $filters['from']);
+        }
+
+        if ($filters['to'] !== null) {
+            $query->whereDate('log_date', '<=', $filters['to']);
+        }
+
+        $familyOnly = array_filter($decision->scopes, static fn (Scope $s): bool => $s !== Scope::UnidadFamiliar) === [];
+
+        if ($filters['status'] !== null && ! $familyOnly) {
+            $query->where('status', $filters['status']);
+        }
+
+        $fingerprint = $this->cursor->fingerprint($filters);
+
+        if ($cursor !== null) {
+            [$date, $id] = $this->cursor->decode($cursor, $fingerprint, $this->tenant->tenantId());
+
+            $query->where(function (Builder $q) use ($date, $id): void {
+                $q->whereDate('log_date', '<', $date)
+                    ->orWhere(fn (Builder $same) => $same->whereDate('log_date', $date)->where('id', '<', $id));
+            });
+        }
+
+        $found = $query->orderByDesc('log_date')->orderByDesc('id')->limit($limit + 1)->get();
+        $hasMore = $found->count() > $limit;
+        $page = array_values($found->take($limit)->all());
+        $rows = $this->presenter->many($page, $this->staffIds(array_map(static fn (DailyLog $l): int => (int) $l->id, $page), $actor, $decision));
+
+        $this->recordHistoryRead($band, $filters['student'] === null ? null : $personId, $page);
+        $last = $page === [] ? null : $page[count($page) - 1];
+
+        return [
+            'rows' => $rows,
+            'next_cursor' => $hasMore && $last !== null
+                ? $this->cursor->encode($last->log_date->format('Y-m-d'), (int) $last->id, $fingerprint, $this->tenant->tenantId())
+                : null,
+            'has_more' => $hasMore,
+        ];
+    }
+
+    /**
+     * `RN-INF-30`, §13.3.2 punto 7: sujeto, el alumno si se filtra por él y, si no, el grupo. Sin grupo, una lista vacía no
+     * devuelve nada de nadie (no hay sujeto que anotar).
+     *
+     * @param  list<DailyLog>  $page
+     */
+    private function recordHistoryRead(?InfantGroup $band, ?int $personId, array $page): void
+    {
+        $dates = array_map(static fn (DailyLog $l): string => $l->log_date->format('Y-m-d'), $page);
+        $context = $dates === [] ? [] : ['from' => min($dates), 'to' => max($dates)];
+        $ids = array_map(static fn (DailyLog $l): string => (string) $l->public_id, $page);
+        $students = count(array_unique(array_map(static fn (DailyLog $l): int => (int) $l->student_person_id, $page)));
+
+        if ($personId !== null && $page !== []) {
+            $publicId = $this->people->refsByIds([$personId])[$personId]->publicId ?? null;
+            $this->guard->record('person', $personId, $publicId, $context, $ids, $students, DailyLogReadGuard::PURPOSE_HISTORY);
+        } elseif ($band !== null) {
+            $this->guard->record('infant_group', (int) $band->id, (string) $band->public_id, $context, $ids, $students, DailyLogReadGuard::PURPOSE_HISTORY);
+        }
+    }
+
+    /**
+     * De esos partes, los que el actor alcanza como **personal**; el resto se le presentan como a la familia.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private function staffIds(array $ids, User $actor, PermissionDecision $decision): array
+    {
+        $staff = array_values(array_filter($decision->scopes, static fn (Scope $s): bool => $s !== Scope::UnidadFamiliar));
+
+        if ($ids === [] || $staff === []) {
+            return [];
+        }
+
+        $query = $this->scopedQuery->constrain(DailyLog::query()->whereIn('id', $ids), self::RESOURCE,
+            new PermissionDecision($decision->code, true, $staff, $decision->sources), $actor);
+
+        return array_values(array_map('intval', $query->pluck('id')->all()));
     }
 
     /**
@@ -604,7 +743,7 @@ final class DailyLogService
 
     private function recordLogRead(DailyLog $log): void
     {
-        $this->guard->record('infant_daily_log', (int) $log->id, (string) $log->public_id, $log->log_date->format('Y-m-d'), [(string) $log->public_id], 1);
+        $this->guard->record('infant_daily_log', (int) $log->id, (string) $log->public_id, ['date' => $log->log_date->format('Y-m-d')], [(string) $log->public_id], 1);
     }
 
     private function markPublished(DailyLog $log, User $actor): void

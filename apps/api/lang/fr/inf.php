@@ -55,6 +55,8 @@ return [
         'sleep_minutes_invalid' => 'Les minutes de repos doivent être comprises entre 0 et 1440.',
         'client_ref_invalid' => 'L’identifiant de l’annotation n’est pas valide.',
         'field_not_editable' => 'Cette donnée ne peut pas être modifiée.',
+        'filter_required' => 'Indiquez un élève ou un groupe.',
+        'cursor_invalid' => 'Le curseur de pagination n’est pas valide.',
         'entries_invalid' => 'Indiquez entre 1 et :max annotations.',
         'excluded_not_in_group' => 'Un élève exclu ne fait pas partie du groupe ce jour-là.',
     ],

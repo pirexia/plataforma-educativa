@@ -55,6 +55,8 @@ return [
         'sleep_minutes_invalid' => 'Rest minutes must be between 0 and 1440.',
         'client_ref_invalid' => 'The entry identifier is not valid.',
         'field_not_editable' => 'This field cannot be changed.',
+        'filter_required' => 'Specify a student or a group.',
+        'cursor_invalid' => 'The pagination cursor is not valid.',
         'entries_invalid' => 'Provide between 1 and :max entries.',
         'excluded_not_in_group' => 'An excluded pupil is not in the group on that day.',
     ],

@@ -17,6 +17,8 @@ final class DailyLogReadGuard
 {
     public const PURPOSE_DAY = 'inf_daily_log_day';
 
+    public const PURPOSE_HISTORY = 'inf_daily_log_history';
+
     private const DECAY_SECONDS = 3600;
 
     public function __construct(
@@ -38,13 +40,14 @@ final class DailyLogReadGuard
     }
 
     /**
-     * La fila `read`: finalidad, recuentos y fecha; los `public_id` de los partes solo si caben en `audit.max_value_length`.
+     * La fila `read`: finalidad, recuentos y fechas; los `public_id` de los partes solo si caben en `audit.max_value_length`.
      *
      * @param  list<string>  $logPublicIds
+     * @param  array<string, string>  $dates  `date` (día) o `from`/`to` (histórico)
      */
-    public function record(string $alias, int $id, string $publicId, string $date, array $logPublicIds, int $students): void
+    public function record(string $alias, int $id, ?string $publicId, array $dates, array $logPublicIds, int $students, string $purpose = self::PURPOSE_DAY): void
     {
-        $context = ['purpose' => self::PURPOSE_DAY, 'entries' => count($logPublicIds), 'students' => $students, 'date' => $date];
+        $context = ['purpose' => $purpose, 'entries' => count($logPublicIds), 'students' => $students] + $dates;
         $withIds = $context + ['logs' => $logPublicIds];
 
         $this->audit->recordRead(

@@ -54,9 +54,11 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::patch('/infant-cycle-authorizations/{publicId}', [InfantCycleAuthorizationsController::class, 'update'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.cycle-authorizations.update');
     Route::delete('/infant-cycle-authorizations/{publicId}', [InfantCycleAuthorizationsController::class, 'destroy'])->middleware('permission:ciclo_infantil.actualizar')->name('inf.cycle-authorizations.destroy');
 
-    // REQ-INF/api.md §2 (1.18-b): parte diario del personal. El masivo exige `Idempotency-Key` (tras `permission:`, que deja
-    // la decisión que usa el reproductor). La lectura de familia y el histórico son del tramo 3.
+    // REQ-INF/api.md §2 (1.18-b): parte diario; el detalle y el histórico los lee también la familia (ámbito `unidad_familiar`).
+    // El masivo exige `Idempotency-Key` (tras `permission:`, que deja la decisión que usa el reproductor).
     Route::get('/infant-daily-logs/day', [InfantDailyLogsController::class, 'day'])->middleware('permission:agenda_infantil.leer')->name('inf.daily-logs.day');
+    Route::get('/infant-daily-logs', [InfantDailyLogsController::class, 'index'])->middleware('permission:agenda_infantil.leer')->name('inf.daily-logs.index');
+    Route::get('/infant-daily-logs/{publicId}', [InfantDailyLogsController::class, 'show'])->middleware('permission:agenda_infantil.leer')->name('inf.daily-logs.show');
     Route::post('/infant-daily-logs', [InfantDailyLogsController::class, 'store'])->middleware('permission:agenda_infantil.crear')->name('inf.daily-logs.store');
     Route::post('/infant-daily-logs/bulk-entries', [InfantDailyLogsController::class, 'bulk'])->middleware(['permission:agenda_infantil.crear', 'idempotent:inf.daily-logs.bulk'])->name('inf.daily-logs.bulk');
     Route::post('/infant-daily-logs/group-publication', [InfantDailyLogsController::class, 'publishGroup'])->middleware('permission:agenda_infantil.publicar')->name('inf.daily-logs.group-publication');

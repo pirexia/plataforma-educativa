@@ -12,7 +12,7 @@ use App\Modules\Inf\Domain\Models\DailyLogEntry;
 use Carbon\CarbonImmutable;
 
 /**
- * REQ-INF/api.md §2 (1.18-b, `REQ-INF-003`): forma del parte y de sus anotaciones para el **personal**. Solo `public_id`;
+ * REQ-INF/api.md §2 (1.18-b, `REQ-INF-003`): forma del parte y de sus anotaciones (personal y familia). Solo `public_id`;
  * nombres por `PersonDirectory`. No autoriza ni audita: lo hace quien llama.
  */
 final class DailyLogPresenter
@@ -39,11 +39,43 @@ final class DailyLogPresenter
     }
 
     /**
+     * Varios partes (detalle e histórico) con sus alumnos en un solo lote. Los que no estén en `$staffIds` se presentan como
+     * a la familia (sin `client_ref`, api.md §2).
+     *
+     * @param  list<DailyLog>  $logs
+     * @param  list<int>  $staffIds
+     * @return list<array<string, mixed>>
+     */
+    public function many(array $logs, array $staffIds): array
+    {
+        if ($logs === []) {
+            return [];
+        }
+
+        $enrollments = $this->roster->entriesByIds(array_values(array_unique(array_map(static fn (DailyLog $l): int => (int) $l->enrollment_id, $logs))));
+        $publicIds = array_values(array_map(static fn ($e): string => $e->publicId, $enrollments));
+        // Persona y ficha no dependen de la fecha: vale cualquiera del lote.
+        $students = [];
+
+        foreach ($publicIds === [] ? [] : $this->roster->dayEntriesByPublicIds($publicIds, CarbonImmutable::createFromFormat('!Y-m-d', $logs[0]->log_date->format('Y-m-d'))) as $student) {
+            $students[$student->enrollmentId] = $student;
+        }
+
+        $names = $this->people->refsByIds(array_values(array_map(static fn (EnrollmentDayEntry $s): int => $s->studentPersonId, $students)));
+
+        return array_map(function (DailyLog $log) use ($students, $names, $staffIds): array {
+            $student = $students[(int) $log->enrollment_id] ?? null;
+
+            return $this->logWith($log, $student, $student === null ? '' : ($names[$student->studentPersonId]->displayName ?? ''), ! in_array((int) $log->id, $staffIds, true));
+        }, $logs);
+    }
+
+    /**
      * Como `log()` con la matrícula y el nombre ya resueltos (lista del día, sin una consulta por fila).
      *
      * @return array<string, mixed>
      */
-    public function logWith(DailyLog $log, ?EnrollmentDayEntry $student, string $name): array
+    public function logWith(DailyLog $log, ?EnrollmentDayEntry $student, string $name, bool $family = false): array
     {
         $group = $this->groups->findById((int) $log->group_id);
 
@@ -60,7 +92,7 @@ final class DailyLogPresenter
             'published_at' => $log->published_at,
             'entries' => $log->entries
                 ->sortBy(static fn (DailyLogEntry $e): array => [$e->occurred_at === null ? 1 : 0, (string) $e->occurred_at, (int) $e->id])
-                ->map(fn (DailyLogEntry $e): array => $this->entry($e))->values()->all(),
+                ->map(fn (DailyLogEntry $e): array => $this->entry($e, $family))->values()->all(),
             'created_at' => $log->created_at,
             'updated_at' => $log->updated_at,
         ];
@@ -69,9 +101,9 @@ final class DailyLogPresenter
     /**
      * @return array<string, mixed>
      */
-    public function entry(DailyLogEntry $entry): array
+    public function entry(DailyLogEntry $entry, bool $family = false): array
     {
-        return [
+        $data = [
             'public_id' => $entry->public_id,
             'kind' => $entry->kind,
             'occurred_at' => $entry->occurred_at === null ? null : substr((string) $entry->occurred_at, 0, 5),
@@ -86,5 +118,12 @@ final class DailyLogPresenter
             'created_at' => $entry->created_at,
             'updated_at' => $entry->updated_at,
         ];
+
+        // La familia no recibe `client_ref` ni autoría (minimización, api.md §2).
+        if ($family) {
+            unset($data['client_ref']);
+        }
+
+        return $data;
     }
 }

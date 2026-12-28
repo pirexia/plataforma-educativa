@@ -55,6 +55,8 @@ return [
         'sleep_minutes_invalid' => 'Die Ruheminuten müssen zwischen 0 und 1440 liegen.',
         'client_ref_invalid' => 'Die Eintragskennung ist ungültig.',
         'field_not_editable' => 'Diese Angabe kann nicht geändert werden.',
+        'filter_required' => 'Geben Sie ein Kind oder eine Gruppe an.',
+        'cursor_invalid' => 'Der Seitenzeiger ist ungültig.',
         'entries_invalid' => 'Geben Sie zwischen 1 und :max Einträge an.',
         'excluded_not_in_group' => 'Ein ausgeschlossenes Kind gehört an diesem Tag nicht zur Gruppe.',
     ],

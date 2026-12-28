@@ -106,6 +106,13 @@ final class AcademicCatalog
     public const WEEKDAYS = 5;
 
     /** Tramo de cada curso de primer ciclo (`inf`, `ADR-020`). */
+    /** Bloque `agenda_infantil`: textos ficticios del parte, sin información sanitaria (`RN-INF-23`). */
+    public const DAILY_MOODS = ['contento', 'tranquilo', 'inquieto', 'triste'];
+
+    public const DAILY_NOTES = ['Texto FICTICIO: mañana de juego libre en el aula.', 'Texto FICTICIO: paseo por el patio y cuento.'];
+
+    public const DAILY_MILESTONES = ['Hito FICTICIO: apila tres bloques.', 'Hito FICTICIO: nombra un animal del cuento.'];
+
     public const INFANT_BANDS = ['I01' => '0-1', 'I12' => '1-2', 'I23' => '2-3'];
 
     /** `RN-SEED-48`: la referencia de las reglas de ratio de la demo dice visiblemente que es ficticia. */

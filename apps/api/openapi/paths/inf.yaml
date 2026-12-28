@@ -548,6 +548,39 @@ paths:
         '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
 
   /api/v1/infant-daily-logs:
+    get:
+      operationId: listInfantDailyLogs
+      summary: Histórico por alumno o grupo
+      description: >
+        Permiso `agenda_infantil.leer` (`todos`, `grupo`, `unidad_familiar`). Exige `student` o `group`. La familia solo ve lo
+        publicado de sus hijos (`status` se ignora) y sin `client_ref`. Lectura auditada y con cupo. Cursor, `log_date`
+        descendente.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: student, in: query, description: '`public_id` de la ficha de alumno.', schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: group, in: query, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: status, in: query, description: Solo personal., schema: { type: string, enum: [borrador, publicado] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 60, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '../components.yaml#/components/schemas/InfDailyLog' } }
+                  meta: { type: object, required: [next_cursor, has_more], properties: { next_cursor: { type: [string, 'null'] }, has_more: { type: boolean } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
     post:
       operationId: createInfantDailyLog
       summary: Crea un parte en borrador
@@ -573,6 +606,26 @@ paths:
         '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
 
   /api/v1/infant-daily-logs/{publicId}:
+    get:
+      operationId: getInfantDailyLog
+      summary: Detalle de un parte
+      description: >
+        Permiso `agenda_infantil.leer` (`todos`, `grupo`, `unidad_familiar`). Borrador (familia), eliminado o fuera de ámbito,
+        `404`. La familia lo recibe sin `client_ref`. Lectura auditada y con cupo.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLog' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
     patch:
       operationId: updateInfantDailyLog
       summary: Cambia ánimo u observaciones

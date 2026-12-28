@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\AuditLog;
+use App\Models\Role;
 use App\Models\User;
+use App\Modules\Inf\Domain\Models\DailyLogEntry;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +12,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadApiHelpers;
 use Tests\Support\AcadTimetableHelpers as Tt;
 use Tests\Support\AlumTestHelpers as Alum;
+use Tests\Support\FamUnitTestHelpers as Fam;
 use Tests\Support\InfTestHelpers as Inf;
 
 // REQ-INF-003 (1.18-b, tramo 2), funcional.md §13.3, api.md §2: endpoints de personal del parte diario. CA-INF-020, -021,
@@ -341,4 +344,169 @@ test('RN-INF-30: si la fila read no se puede escribir, no sale ningún dato', fu
 
     $response = infDayView($s, $s['groupA'], $s['teacherA'])->assertStatus(500);
     expect($response->getContent())->not->toContain('Alfa')->not->toContain($s['a']);
+});
+
+// Tramo 3: detalle, histórico y lectura de familia (CA-INF-022 a -024, -029, -031, -037, -038).
+
+/** Unidad familiar, tutor (con el rol `tutor_legal`) y vínculo con el alumno de esa matrícula. */
+function infGuardian(array $s, string $enrollment, ?User $tutor = null): array
+{
+    $personId = app(TenantContext::class)->runFor($s['tenant']->id, fn (): string => DB::table('enrollments as e')
+        ->join('students as st', 'st.id', '=', 'e.student_id')->join('people as p', 'p.id', '=', 'st.person_id')
+        ->where('e.public_id', $enrollment)->value('p.public_id'));
+    $person = Alum::person($s['tenant'], $personId);
+    $unit = Fam::unitId($s['tenant'], $s['admin'], 'U'.Str::random(5));
+    Fam::addStudent($s['tenant'], $s['admin'], $unit, $person)->assertCreated();
+    $tutor ??= Alum::userWithScopes($s['tenant'], $s['admin'], 'tutor_'.Str::lower(Str::random(5)), ['agenda_infantil.leer' => 'unidad_familiar']);
+    $guardian = Fam::guardian($s['tenant'], $s['admin'], $tutor, $unit)->assertCreated()->json('public_id');
+    $link = Fam::link($s['tenant'], $s['admin'], $guardian, $person)->assertCreated()->json('public_id');
+
+    return ['tutor' => $tutor, 'link' => $link];
+}
+
+function infStudentOf(array $s, string $enrollment): string
+{
+    return app(TenantContext::class)->runFor($s['tenant']->id, fn (): string => DB::table('enrollments as e')
+        ->join('students as st', 'st.id', '=', 'e.student_id')->where('e.public_id', $enrollment)->value('st.public_id'));
+}
+
+function infHistory(array $s, string $query, User $user): TestResponse
+{
+    return Inf::send($s, 'GET', "/infant-daily-logs?{$query}", [], $user);
+}
+
+test('CA-INF-022 CA-INF-023 CA-INF-024 CA-INF-031: la familia solo lee lo publicado de su hijo, sin client_ref, y no escribe', function (): void {
+    $s = infApiWorld('inf-api-family');
+    $sibling = Inf::enroll($s, $s['groupA'], 'Gamma');
+    $body = infEntryBody($s['a'], ['client_ref' => (string) Str::ulid()]);
+    $log = Inf::send($s, 'POST', '/infant-daily-log-entries', $body, $s['teacherA'])->assertCreated()->json('daily_log.public_id');
+    $other = Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($sibling), $s['teacherA'])->assertCreated()->json('daily_log.public_id');
+    ['tutor' => $family, 'link' => $link] = infGuardian($s, $s['a']);
+    $student = infStudentOf($s, $s['a']);
+
+    Inf::send($s, 'GET', "/infant-daily-logs/{$log}", [], $family)->assertNotFound();
+    expect(infHistory($s, "student={$student}", $family)->assertOk()->json('data'))->toBe([])
+        ->and(infHistory($s, "student={$student}&status=borrador", $family)->assertOk()->json('data'))->toBe([]);
+
+    Inf::send($s, 'POST', '/infant-daily-logs/group-publication', ['group' => $s['groupA'], 'date' => INF_DAY], $s['teacherA'])->assertOk();
+
+    $detail = Inf::send($s, 'GET', "/infant-daily-logs/{$log}", [], $family)->assertOk()->assertJsonPath('status', 'publicado');
+    expect($detail->json('entries.0'))->not->toHaveKey('client_ref')
+        ->and($detail->json('student.public_id'))->toBe($student);
+    Inf::send($s, 'GET', "/infant-daily-logs/{$log}", [], $s['teacherA'])->assertOk()->assertJsonPath('entries.0.client_ref', $body['client_ref']);
+    Inf::send($s, 'GET', "/infant-daily-logs/{$other}", [], $family)->assertNotFound();
+    expect(collect(infHistory($s, "student={$student}", $family)->json('data'))->pluck('public_id')->all())->toBe([$log])
+        ->and(collect(infHistory($s, "group={$s['groupA']}", $family)->assertOk()->json('data'))->pluck('public_id')->all())->toBe([$log])
+        ->and(infHistory($s, 'student='.infStudentOf($s, $sibling), $family)->json('data'))->toBe([]);
+
+    Inf::send($s, 'POST', '/infant-daily-logs', ['enrollment' => $s['a'], 'date' => '2026-10-16'], $family)->assertForbidden();
+    Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($s['a']), $family)->assertForbidden();
+    Inf::send($s, 'PATCH', "/infant-daily-logs/{$log}", ['mood' => 'triste'], $family)->assertForbidden();
+    Inf::send($s, 'POST', "/infant-daily-logs/{$log}/publication", [], $family)->assertForbidden();
+    Inf::send($s, 'DELETE', "/infant-daily-logs/{$log}", [], $family)->assertForbidden();
+    infDayView($s, $s['groupA'], $family)->assertNotFound();
+
+    $stranger = infGuardian($s, $s['b'])['tutor'];
+    Inf::send($s, 'GET', "/infant-daily-logs/{$log}", [], $stranger)->assertNotFound();
+    Fam::call($s['tenant'], $s['admin'], 'post', "/guardian-links/{$link}/revocation", ['reason' => 'resolucion_judicial'])->assertOk();
+    Inf::send($s, 'GET', "/infant-daily-logs/{$log}", [], $family)->assertNotFound();
+    expect(infHistory($s, "student={$student}", $family)->json('data'))->toBe([]);
+
+    Inf::send($s, 'DELETE', "/infant-daily-logs/{$other}")->assertNoContent();
+    Inf::send($s, 'GET', "/infant-daily-logs/{$other}")->assertNotFound();
+});
+
+test('CA-INF-037: sin la categoría salud no hay partes; un docente que además es tutor ve su grupo y solo lo publicado de su hijo', function (): void {
+    $s = infApiWorld('inf-api-both');
+    $mine = Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($s['a']), $s['teacherA'])->assertCreated()->json('daily_log.public_id');
+    $child = Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($s['b']), $s['teacherB'])->assertCreated()->json('daily_log.public_id');
+    $teacher = AcadApiHelpers::userWithScopes($s['tenant'], $s['admin'], 'docente_madre', ['agenda_infantil.leer' => 'grupo']);
+    app(TenantContext::class)->runFor($s['tenant']->id, fn () => $teacher->roles()->attach(Role::query()->where('code', 'tutor_legal')->value('id')));
+    Tt::send($s['tenant'], $s['admin'], 'PUT', "/groups/{$s['groupA']}/tutors", ['tutors' => [$teacher->public_id]])->assertOk();
+    ['link' => $link] = infGuardian($s, $s['b'], $teacher);
+
+    Inf::send($s, 'GET', "/infant-daily-logs/{$mine}", [], $teacher)->assertOk();
+    Inf::send($s, 'GET', "/infant-daily-logs/{$child}", [], $teacher)->assertNotFound();
+    Inf::send($s, 'POST', "/infant-daily-logs/{$child}/publication", [], $s['teacherB'])->assertOk();
+    $view = Inf::send($s, 'GET', "/infant-daily-logs/{$child}", [], $teacher)->assertOk();
+    expect($view->json('entries.0'))->not->toHaveKey('client_ref');
+
+    Fam::call($s['tenant'], $s['admin'], 'patch', "/guardian-links/{$link}", ['restricted_categories' => ['salud']])->assertOk();
+    Inf::send($s, 'GET', "/infant-daily-logs/{$child}", [], $teacher)->assertNotFound();
+});
+
+test('REQ-INF-003: el histórico pagina por cursor en orden descendente, exige filtro y no cruza de centro', function (): void {
+    $s = infApiWorld('inf-api-history');
+
+    foreach (['2026-10-15', '2026-10-16', INF_DAY] as $date) {
+        Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($s['a'], [], $date), $s['teacherA'])->assertCreated();
+    }
+
+    $student = infStudentOf($s, $s['a']);
+    $first = infHistory($s, "student={$student}&limit=2", $s['teacherA'])->assertOk()->assertJsonPath('meta.has_more', true);
+    $next = infHistory($s, "student={$student}&limit=2&cursor=".urlencode((string) $first->json('meta.next_cursor')), $s['teacherA'])->assertOk()->assertJsonPath('meta.has_more', false);
+
+    expect(collect($first->json('data'))->pluck('log_date')->all())->toBe([INF_DAY, '2026-10-16'])
+        ->and(collect($next->json('data'))->pluck('log_date')->all())->toBe(['2026-10-15'])
+        ->and(infHistory($s, "group={$s['groupA']}&from=2026-10-16&to=2026-10-16", $s['teacherA'])->json('data'))->toHaveCount(1)
+        ->and(infHistory($s, "group={$s['groupA']}&status=publicado", $s['teacherA'])->json('data'))->toBe([])
+        ->and(infHistory($s, "student={$student}", $s['teacherB'])->assertOk()->json('data'))->toBe([])
+        ->and(infHistory($s, 'student=01ARZ3NDEKTSV4RRFFQ69G5FAV', $s['teacherA'])->assertOk()->json('data'))->toBe([]);
+
+    infHistory($s, 'limit=2', $s['teacherA'])->assertStatus(422)->assertJsonPath('errors.student.0.code', 'inf.validation.filter_required');
+    infHistory($s, "student={$student}&limit=61", $s['teacherA'])->assertStatus(422);
+    infHistory($s, "student={$student}&cursor=".urlencode((string) $first->json('meta.next_cursor')), $s['teacherA'])->assertOk();
+    infHistory($s, "group={$s['groupA']}&cursor=".urlencode((string) $first->json('meta.next_cursor')), $s['teacherA'])->assertStatus(422)->assertJsonPath('errors.cursor.0.code', 'inf.validation.cursor_invalid');
+    infHistory($s, "group={$s['groupPri']}", $s['admin'])->assertNotFound();
+
+    $b = infApiWorld('inf-api-history-b');
+    infHistory($b, "group={$s['groupA']}", $b['admin'])->assertNotFound();
+    expect(infHistory($b, "student={$student}", $b['admin'])->assertOk()->json('data'))->toBe([]);
+});
+
+test('CA-INF-029 CA-INF-038 RN-INF-30: detalle e histórico dejan fila read con su finalidad y sin nombres; cupo y fallo cierran', function (): void {
+    $s = infApiWorld('inf-api-read-t3');
+    $log = Inf::send($s, 'POST', '/infant-daily-log-entries', infEntryBody($s['a'], ['detail' => 'Detalle ficticio']), $s['teacherA'])->assertCreated()->json('daily_log.public_id');
+    $student = infStudentOf($s, $s['a']);
+
+    Inf::send($s, 'GET', "/infant-daily-logs/{$log}", [], $s['teacherA'])->assertOk();
+    infHistory($s, "group={$s['groupA']}", $s['teacherA'])->assertOk();
+    infHistory($s, "student={$student}", $s['teacherA'])->assertOk();
+
+    $all = [Alum::audit($s['tenant'], 'infant_daily_log', 'read'), Alum::audit($s['tenant'], 'infant_group', 'read'), Alum::audit($s['tenant'], 'person', 'read')];
+    expect($all[0])->toHaveCount(1)->and($all[1])->toHaveCount(1)->and($all[2])->toHaveCount(1)
+        ->and(json_encode($all, JSON_THROW_ON_ERROR))->toContain('inf_daily_log_history')->toContain($log)->not->toContain('Alfa')->not->toContain('ficticio');
+
+    config(['inf.read_rate_limit' => 3]);
+    foreach (["/infant-daily-logs/{$log}", "/infant-daily-logs?student={$student}"] as $path) {
+        $limited = Inf::send($s, 'GET', $path, [], $s['teacherA'])->assertStatus(429);
+        expect($limited->headers->get('Retry-After'))->not->toBeNull()->and($limited->getContent())->not->toContain('Alfa');
+    }
+
+    config(['inf.read_rate_limit' => 1000]);
+    AuditLog::creating(static function (AuditLog $row): void {
+        if ($row->event === 'read') {
+            throw new RuntimeException('sin rastro');
+        }
+    });
+
+    foreach (["/infant-daily-logs/{$log}", "/infant-daily-logs?student={$student}"] as $path) {
+        $response = Inf::send($s, 'GET', $path, [], $s['teacherA'])->assertStatus(500);
+        expect($response->getContent())->not->toContain('Alfa')->not->toContain('ficticio');
+    }
+});
+
+test('CA-INF-025 RN-INF-26: un fallo a mitad del masivo no deja ni partes ni anotaciones', function (): void {
+    $s = infApiWorld('inf-api-atomic');
+    Inf::enroll($s, $s['groupA'], 'Gamma');
+    $count = 0;
+    DailyLogEntry::creating(static function () use (&$count): void {
+        if (++$count === 2) {
+            throw new RuntimeException('fallo a mitad');
+        }
+    });
+
+    infBulk($s, $s['groupA'], ['entries' => [['kind' => 'higiene', 'hygiene_kind' => 'panal']]], $s['teacherA'])->assertStatus(500);
+
+    expect($count)->toBe(2)->and(infCount($s, 'infant_daily_logs'))->toBe(0)->and(infCount($s, 'infant_daily_log_entries'))->toBe(0);
 });

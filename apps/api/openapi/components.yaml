@@ -3355,11 +3355,11 @@ components:
       allOf:
         - { $ref: '#/components/schemas/InfDailyLogEntryFields' }
         - type: object
-          required: [public_id, kind, client_ref, created_at, updated_at]
+          required: [public_id, kind, created_at, updated_at]
           properties:
             public_id: { $ref: '#/components/schemas/PublicId' }
             kind: { $ref: '#/components/schemas/InfDailyLogKind' }
-            client_ref: { type: [string, 'null'] }
+            client_ref: { type: [string, 'null'], description: No se envía a la familia. }
             created_at: { type: string, format: date-time }
             updated_at: { type: string, format: date-time }
 

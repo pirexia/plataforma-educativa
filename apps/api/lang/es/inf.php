@@ -55,6 +55,8 @@ return [
         'sleep_minutes_invalid' => 'Los minutos de descanso deben estar entre 0 y 1440.',
         'client_ref_invalid' => 'El identificador de la anotación no es válido.',
         'field_not_editable' => 'Este dato no se puede cambiar.',
+        'filter_required' => 'Indica un alumno o un grupo.',
+        'cursor_invalid' => 'El cursor de paginación no es válido.',
         'entries_invalid' => 'Indica entre 1 y :max anotaciones.',
         'excluded_not_in_group' => 'Algún alumno excluido no es del grupo ese día.',
     ],
