@@ -74,7 +74,6 @@ Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cad
 3. **Redactar**: marca el valor de cada indicador (o «Sin valorar»), escribe las observaciones y el comentario y pulsa **Guardar**. No se guarda solo. Si dos personas cambian el mismo campo, queda lo último guardado.
 4. **Enviar a validación**: guarda antes. Se te dice cuántos indicadores quedan sin valorar; se puede enviar igualmente, pero hacen falta las tres observaciones.
 
-
 - Solo ves los informes de tus grupos. Hay un informe por niño, período y clase.
 - El informe nace en **borrador**. Cuando esté completo (las tres áreas con observación) lo **envías a validación**; desde entonces no lo puedes cambiar. Dirección lo valida o te lo devuelve con un motivo.
 - No puede validarlo quien lo redactó, quien lo envió ni quien haya escrito en él.

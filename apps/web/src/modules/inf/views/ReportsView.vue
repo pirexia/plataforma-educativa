@@ -154,12 +154,16 @@ const leaving = useUnsaved(() => creating.value && enrollment.value !== '')
 
 function openCreate(): void {
   create.reset()
-  formGroup.value = group.value === ALL ? '' : group.value
+  const next = group.value === ALL ? '' : group.value
+  // Si el grupo cambia, ya lo carga el `watch`: no pedirlo dos veces (#1180).
+  const unchanged = next === formGroup.value
+
+  formGroup.value = next
   enrollment.value = ''
   kind.value = 'periodo'
   formPeriod.value = ''
   creating.value = true
-  void loadGroup()
+  if (unchanged) void loadGroup()
 }
 
 async function loadGroup(): Promise<void> {
