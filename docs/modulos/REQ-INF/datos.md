@@ -150,7 +150,7 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 | `status` | `text` | No | `CHECK (status IN ('borrador','pendiente_validacion','validado','publicado','sustituido'))` |
 | `global_comment` | `text` | Sí | |
 | `return_reason` | `text` | Sí | Motivo de la última devolución |
-| `authored_by`, `validated_by`, `published_by` | `bigint` | Sí | |
+| `authored_by`, `submitted_by`, `validated_by`, `published_by` | `bigint` | Sí | `submitted_by`: quien lo envió a validación (`funcional.md §13.4.2`, punto 7) |
 | `submitted_at`, `validated_at`, `published_at` | `timestamptz` | Sí | Coherentes con `status` (`CHECK`) |
 
 Únicas: `(tenant_id, enrollment_id, academic_period_id, kind, version)` con `NULLS NOT DISTINCT` (el período es nulo en `final_ciclo`); y, parcial, una sola fila en `publicado` por `(tenant_id, enrollment_id, academic_period_id, kind)`, también `NULLS NOT DISTINCT`.
@@ -244,9 +244,9 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 | `InfantCycleAuthorization` | `infant_cycle_authorization` | `Full` | Todo salvo `notes` | `notes` |
 | `DailyLog` | `infant_daily_log` | `Selective` | `log_date`, `status`, `published_at` | `mood`, `day_notes`, persona, matrícula |
 | `DailyLogEntry` | `infant_daily_log_entry` | `Selective` | `kind` | **Todo lo demás**: los valores de cuidado de un menor no entran en `audit_logs` |
-| `DevelopmentIndicator` | `inf.development_indicator` | `Full` | Todo | — |
-| `DevelopmentReport` | `inf.development_report` | `Selective` | `kind`, `version`, `status`, marcas de tiempo | Comentario, motivo, persona, matrícula, autores (identificadores) |
-| `DevelopmentReportRating`, `…AreaNote` | `inf.report_rating`, `inf.report_area_note` | `Selective` | Área o indicador | Valoración y observación |
+| `DevelopmentIndicator` | `infant_development_indicator` | `Full` | Todo | — |
+| `DevelopmentReport` | `infant_development_report` | `Selective` | `kind`, `version`, `status`, marcas de tiempo | Comentario, motivo, persona, matrícula, autores (identificadores) |
+| `DevelopmentReportRating`, `…AreaNote` | `infant_development_report_rating`, `infant_development_report_area_note` | `Selective` | Área o indicador | Valoración y observación |
 | `AdaptationPlan`, `AdaptationPlanDay` | `infant_adaptation_plan`, `infant_adaptation_plan_day` | `Selective` | Fechas, horas, estado, publicación | `notes`, `evolution`, persona |
 
 En el parte (`1.18-b`), el sujeto de la fila `read` es `infant_group` (día e histórico por grupo), `person` (histórico por alumno) o `infant_daily_log` (detalle y respuestas de escritura). Las filas `read` de lectura llevan `purpose` (`inf_daily_log_day`, `inf_daily_log_history`, `inf_development_report`, `inf_adaptation_plan`) y recuentos; nunca nombres ni claves de persona.

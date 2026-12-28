@@ -448,7 +448,11 @@
         "infant_daily_log": "Infant daily report",
         "infant_daily_log_entry": "Infant daily report entry",
         "infant_adaptation_plan": "Infant adaptation plan",
-        "infant_adaptation_plan_day": "Infant adaptation plan day"
+        "infant_adaptation_plan_day": "Infant adaptation plan day",
+        "infant_development_indicator": "Infant development indicator",
+        "infant_development_report": "Infant development report",
+        "infant_development_report_rating": "Development report rating",
+        "infant_development_report_area_note": "Development report observation"
       },
       "module": {
         "core": "School and users",

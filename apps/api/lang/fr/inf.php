@@ -9,11 +9,12 @@ return [
             'ciclo_infantil' => 'Petite enfance 0-3',
             'agenda_infantil' => 'Cahier de liaison de la petite enfance',
             'adaptacion_infantil' => 'Plan d’adaptation de la petite enfance',
+            'informe_desarrollo' => 'Bilan de développement de la petite enfance',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'Impossible de retirer le marquage du niveau : il comporte des groupes avec une tranche d\'âge.',
-        'age_band_in_use' => 'Impossible de modifier ou de retirer la tranche d’âge : le groupe a déjà des comptes rendus quotidiens ou des plans d’adaptation.',
+        'age_band_in_use' => 'La tranche d’âge ne peut être ni modifiée ni retirée : le groupe a déjà des comptes rendus quotidiens, des bilans de développement ou des plans d’adaptation.',
         'ratio_exceeded' => 'Le groupe :group_name ne peut pas accueillir plus d’élèves : capacité :capacity, effectif :occupancy.',
         'exception_not_open' => 'La dérogation a déjà été utilisée ou annulée.',
         'client_ref_reused' => 'Cet identifiant d’annotation a déjà été utilisé.',

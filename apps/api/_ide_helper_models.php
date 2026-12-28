@@ -5285,3 +5285,78 @@ namespace App\Modules\Core\Domain\Models{
 	#[\AllowDynamicProperties]
 	class IdeHelperNotificationTenantDefault {}
 }
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.8, §5 (1.18-c, `REQ-INF-002`). Indicador de desarrollo. ADR-035 `Full`: catálogo del centro, sin datos
+ * personales. Escrituras por instancia (AR-15).
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentIndicator withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDevelopmentIndicator {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.8, §5 (1.18-c, `REQ-INF-002`). Informe de desarrollo. ADR-035 `Selective`: clase, versión, estado y
+ * marcas de tiempo; comentario, motivo, persona, matrícula y autores no entran en `audit_logs`. Publicado o sustituido es
+ * inmutable, también en el motor (`RN-INF-49`). Recurso `informe_desarrollo`, con ámbito: solo lo consultan los ficheros
+ * sancionados de `AR-10`. Escrituras por instancia (AR-15).
+ *
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DevelopmentReportAreaNote> $areaNotes
+ * @property-read int|null $area_notes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DevelopmentReportRating> $ratings
+ * @property-read int|null $ratings_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDevelopmentReport {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.8, §5 (1.18-c). Observación de un área. ADR-035 `Selective`: el área, nunca el texto. Se alcanza por
+ * su informe. Escrituras por instancia (AR-15).
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportAreaNote withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDevelopmentReportAreaNote {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.8, §5 (1.18-c). Valoración de un indicador. ADR-035 `Selective`: el indicador, nunca el valor.
+ *
+ * Se alcanza por su informe. Escrituras por instancia (AR-15).
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReportRating withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDevelopmentReportRating {}
+}

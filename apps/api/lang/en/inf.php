@@ -9,11 +9,12 @@ return [
             'ciclo_infantil' => 'Early childhood education 0-3',
             'agenda_infantil' => 'Infant daily report',
             'adaptacion_infantil' => 'Infant adaptation plan',
+            'informe_desarrollo' => 'Infant development report',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'The stage cannot be unmarked: it has groups with an age band.',
-        'age_band_in_use' => 'The age band cannot be changed or removed: the group already has daily reports or adaptation plans.',
+        'age_band_in_use' => 'The age band cannot be changed or removed: the group already has daily reports, development reports or adaptation plans.',
         'ratio_exceeded' => 'Group :group_name cannot take more students: capacity :capacity, occupancy :occupancy.',
         'exception_not_open' => 'The exception has already been used or cancelled.',
         'client_ref_reused' => 'This entry identifier has already been used.',

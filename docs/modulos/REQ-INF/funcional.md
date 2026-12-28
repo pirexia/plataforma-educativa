@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **PROPUESTA**. **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **PROPUESTA**, sin preguntas abiertas |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-37` y en `OPEN-INF-21`). **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **PROPUESTA**, sin preguntas abiertas |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -210,9 +210,9 @@ Todas se validan en servidor (`INV-010`).
 - **RN-INF-42** Indicador: área, tramo, texto traducible (`ADR-062`) y posición; por curso académico (`OPEN-INF-08`).
 - **RN-INF-43** Las valoraciones usan valores de **una** escala de `acad` elegida para el ciclo en ese curso (`OPEN-INF-09`); un valor de otra escala, `422`.
 - **RN-INF-44** Un informe por matrícula, período y clase (`periodo` o `final_ciclo`), más sus versiones. Solo valora indicadores del tramo del grupo del alumno.
-- **RN-INF-45** Transiciones: `borrador → pendiente_validacion → validado → publicado`; `pendiente_validacion → borrador` (devolución con motivo). Cualquier otra, `409`.
+- **RN-INF-45** Transiciones: `borrador → pendiente_validacion → validado → publicado`; `pendiente_validacion → borrador` y `validado → borrador` (devolución con motivo, `OPEN-INF-37` = A). Cualquier otra, `409`.
 - **RN-INF-46** Solo se edita en `borrador`. Enviar a validación exige observación en las tres áreas [DERIVADA: «observaciones cualitativas del tutor por área»].
-- **RN-INF-47** Quien valida no puede ser quien lo redactó (`OPEN-INF-21`, propuesta; precedente `RN-ALUM-44`).
+- **RN-INF-47** Quien valida no puede ser quien lo redactó ni quien lo envió (`OPEN-INF-21` = A; precedente `RN-ALUM-44`).
 - **RN-INF-48** La familia solo alcanza informes `publicado` vigentes (no sustituidos): un informe no publicado no aparece ni en listado ni en detalle ni en recuentos (criterio 2 del documento).
 - **RN-INF-49** Un informe `publicado` es inmutable: ni edición ni borrado, por ningún permiso. La rectificación crea la versión `n+1` enlazada; al publicarse, la anterior queda `sustituido` y se conserva (`REQ-INF-002`, «histórico íntegro e inmutable»).
 - **RN-INF-50** Los textos libres del informe son contenido del educador: no se traducen automáticamente (la emisión en el idioma del destinatario de `ADR-021` alcanza a la plantilla, las áreas, los indicadores traducibles y los valores de escala; `1.18-g`).
@@ -455,7 +455,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-052** *Dada* cualquier lectura de informe, *entonces* fila `read` antes de devolver y sin valores (`RN-INF-51`).
 - **CA-INF-053** *Dado* un informe publicado, *entonces* la respuesta identifica quién lo redactó, validó y publicó, y cuándo (`RN-INF-52`).
 - **CA-INF-054** *Dado* un período con informes, *cuando* `acad` intenta borrarlo, *entonces* `409`.
-- **CA-INF-055** a **-059**, **-110**, **-111** y los de E2E real **CA-INF-113** a **-123**: en §13.4 (2026-12-28, PROPUESTA).
+- **CA-INF-055** a **-059**, **-110**, **-111** y los de E2E real **CA-INF-113** a **-123**: en §13.4 (2026-12-28, aprobada).
 
 ### 12.4 `1.18-d` Adaptación
 
@@ -724,7 +724,7 @@ Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se p
 | Auditoría de lectura | `recordRead` **existe**; el cupo (`DailyLogReadGuard`) está atado al parte: se generaliza, con el mismo contador |
 | Idioma del destinatario | `PersonDirectory::localesByPersonIds()` **existe**, pero lo necesita el PDF (`-g`). En `-c` la API responde en el idioma de quien la llama, con el respaldo de `ADR-062` |
 | Cuatro tablas, `development_scale_id`, los seis `informe_desarrollo.*`, `text.observation_max` y `text.global_comment_max` | **No existen**: tramo 1 |
-| `OPEN-INF-08` a `-11`, y `-21` (validador distinto del redactor, §14.3) | Las primeras, **decididas: A** (2026-11-14). `-21`, **sin decidir**: se aplica A al aprobar esta sección |
+| `OPEN-INF-08` a `-11`, y `-21` (validador distinto del redactor, §14.3) | Las primeras, **decididas: A** (2026-11-14). `-21`, **decidida: A** al aprobarse esta sección |
 
 #### 13.4.2 Correcciones de detalle (todas [DERIVADA])
 

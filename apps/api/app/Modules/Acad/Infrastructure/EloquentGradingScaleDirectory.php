@@ -106,6 +106,7 @@ final class EloquentGradingScaleDirectory implements GradingScaleDirectory
             $scale->decimals,
             $scale->passing_min_value === null ? null : (string) $scale->passing_min_value,
             array_values($values->all()),
+            array_map('strval', (array) $scale->name_translations),
         );
     }
 }

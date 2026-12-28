@@ -69,5 +69,6 @@ return [
         'infant_ratio_exception' => "dérogation au taux d'encadrement de la petite enfance",
         'infant_daily_logs' => 'comptes rendus quotidiens de la petite enfance',
         'infant_adaptation_plans' => 'plans d’adaptation de la petite enfance',
+        'infant_development_reports' => 'bilans de développement de la petite enfance',
     ],
 ];

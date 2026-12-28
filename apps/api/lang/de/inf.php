@@ -9,11 +9,12 @@ return [
             'ciclo_infantil' => 'Frühkindliche Bildung 0-3',
             'agenda_infantil' => 'Tagesbericht der Krippe',
             'adaptacion_infantil' => 'Eingewöhnungsplan der Krippe',
+            'informe_desarrollo' => 'Entwicklungsbericht der Krippe',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'Die Kennzeichnung der Stufe kann nicht entfernt werden: Sie hat Gruppen mit Altersgruppe.',
-        'age_band_in_use' => 'Die Altersstufe kann nicht geändert oder entfernt werden: Für die Gruppe gibt es bereits Tagesberichte oder Eingewöhnungspläne.',
+        'age_band_in_use' => 'Die Altersgruppe kann weder geändert noch entfernt werden: Die Gruppe hat bereits Tagesberichte, Entwicklungsberichte oder Eingewöhnungspläne.',
         'ratio_exceeded' => 'Die Gruppe :group_name kann keine weiteren Schüler aufnehmen: Kapazität :capacity, Belegung :occupancy.',
         'exception_not_open' => 'Die Ausnahme wurde bereits verwendet oder storniert.',
         'client_ref_reused' => 'Diese Eintragskennung wurde bereits verwendet.',

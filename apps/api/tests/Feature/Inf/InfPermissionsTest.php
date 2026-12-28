@@ -16,6 +16,7 @@ const INF_CODES = [
     'adaptacion_infantil.actualizar', 'adaptacion_infantil.crear', 'adaptacion_infantil.eliminar', 'adaptacion_infantil.leer', 'adaptacion_infantil.publicar',
     'agenda_infantil.actualizar', 'agenda_infantil.crear', 'agenda_infantil.eliminar', 'agenda_infantil.leer', 'agenda_infantil.publicar',
     'ciclo_infantil.actualizar', 'ciclo_infantil.aprobar', 'ciclo_infantil.leer',
+    'informe_desarrollo.actualizar', 'informe_desarrollo.aprobar', 'informe_desarrollo.crear', 'informe_desarrollo.eliminar', 'informe_desarrollo.leer', 'informe_desarrollo.publicar',
 ];
 
 /** @return list<string> `código:ámbito` de `inf` de un rol del centro en curso */
@@ -27,21 +28,24 @@ function infGrantsOf(string $roleCode): array
         ->map(static fn (PermissionRole $p): string => "{$p->permission_code}:{$p->scope}")->sort()->values()->all();
 }
 
-/** La siembra exacta de `permisos.md §4` hasta `1.18-d`: `docente` y `tutor_grupo`, solo `grupo` (CA-INF-073). */
+/** La siembra exacta de `permisos.md §4` hasta `1.18-c`: `docente` y `tutor_grupo`, solo `grupo` (CA-INF-073). */
 function expectInfSeed(): void
 {
     $cycle = ['ciclo_infantil.actualizar:todos', 'ciclo_infantil.aprobar:todos', 'ciclo_infantil.leer:todos'];
     $educator = ['adaptacion_infantil.actualizar:grupo', 'adaptacion_infantil.crear:grupo', 'adaptacion_infantil.leer:grupo', 'adaptacion_infantil.publicar:grupo', 'agenda_infantil.actualizar:grupo', 'agenda_infantil.crear:grupo', 'agenda_infantil.leer:grupo', 'agenda_infantil.publicar:grupo'];
+    $writer = [...$educator, 'informe_desarrollo.actualizar:grupo', 'informe_desarrollo.crear:grupo', 'informe_desarrollo.leer:grupo'];
 
     expect(infGrantsOf('administrador_centro'))->toBe([
         'adaptacion_infantil.actualizar:todos', 'adaptacion_infantil.crear:todos', 'adaptacion_infantil.eliminar:todos', 'adaptacion_infantil.leer:todos', 'adaptacion_infantil.publicar:todos',
         'agenda_infantil.actualizar:todos', 'agenda_infantil.crear:todos', 'agenda_infantil.eliminar:todos', 'agenda_infantil.leer:todos', 'agenda_infantil.publicar:todos', ...$cycle,
+        'informe_desarrollo.actualizar:todos', 'informe_desarrollo.aprobar:todos', 'informe_desarrollo.crear:todos', 'informe_desarrollo.eliminar:todos', 'informe_desarrollo.leer:todos', 'informe_desarrollo.publicar:todos',
     ])
-        ->and(infGrantsOf('direccion'))->toBe(['adaptacion_infantil.leer:todos', 'agenda_infantil.leer:todos', ...$cycle])
+        ->and(infGrantsOf('direccion'))->toBe(['adaptacion_infantil.leer:todos', 'agenda_infantil.leer:todos', ...$cycle,
+            'informe_desarrollo.actualizar:todos', 'informe_desarrollo.aprobar:todos', 'informe_desarrollo.eliminar:todos', 'informe_desarrollo.leer:todos', 'informe_desarrollo.publicar:todos'])
         ->and(infGrantsOf('secretaria'))->toBe(['ciclo_infantil.leer:todos'])
-        ->and(infGrantsOf('docente'))->toBe($educator)
-        ->and(infGrantsOf('tutor_grupo'))->toBe($educator)
-        ->and(infGrantsOf('tutor_legal'))->toBe(['adaptacion_infantil.leer:unidad_familiar', 'agenda_infantil.leer:unidad_familiar']);
+        ->and(infGrantsOf('docente'))->toBe($writer)
+        ->and(infGrantsOf('tutor_grupo'))->toBe($writer)
+        ->and(infGrantsOf('tutor_legal'))->toBe(['adaptacion_infantil.leer:unidad_familiar', 'agenda_infantil.leer:unidad_familiar', 'informe_desarrollo.leer:unidad_familiar']);
 
     foreach (Role::where('is_system', true)->whereNotIn('code', ['administrador_centro', 'direccion', 'secretaria', 'docente', 'tutor_grupo', 'tutor_legal'])->pluck('code') as $code) {
         expect(infGrantsOf($code))->toBe([], $code);
@@ -69,6 +73,12 @@ test('CA-INF-001: tras platform:sync-registry existen el módulo inf y sus permi
             'ciclo_infantil.actualizar' => ['todos'],
             'ciclo_infantil.aprobar' => ['todos'],
             'ciclo_infantil.leer' => ['todos'],
+            'informe_desarrollo.actualizar' => ['todos', 'grupo'],
+            'informe_desarrollo.aprobar' => ['todos'],
+            'informe_desarrollo.crear' => ['todos', 'grupo'],
+            'informe_desarrollo.eliminar' => ['todos'],
+            'informe_desarrollo.leer' => ['todos', 'grupo', 'unidad_familiar'],
+            'informe_desarrollo.publicar' => ['todos'],
         ])
         ->and($rows->contains(fn (Permission $p): bool => $p->is_special_category))->toBeFalse();
 });

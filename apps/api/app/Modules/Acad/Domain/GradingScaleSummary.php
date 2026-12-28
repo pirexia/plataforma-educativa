@@ -24,6 +24,8 @@ final readonly class GradingScaleSummary
         public ?int $decimals,
         public ?string $passingMinValue,
         public array $values,
+        /** @var array<string, string> REQ-INF/funcional.md §13.4.2 punto 1 (1.18-c; aditivo). */
+        public array $nameTranslations = [],
     ) {}
 
     /**
