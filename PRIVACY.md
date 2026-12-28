@@ -252,6 +252,15 @@ Son datos personales de menores, no de categoría especial (afirmación de traba
 - El boletín es un PDF que se guarda en el almacén privado bajo el prefijo del centro y se sirve con URL firmada de caducidad corta. Los PDF huérfanos se barren; los citados por una fila no se borran.
 - Retención y supresión: sin plazo implementado (`REQ-PRIV-006`, §5).
 
+### 2.18 Parte diario del primer ciclo de Infantil (0-3) (`REQ-INF-003`, paso 1.18-b)
+
+Datos diarios de menores (comida, descanso, higiene, hitos, reposición de material y estado de ánimo), con vocabulario cerrado y algún texto libre del educador. Se tratan como dato ordinario delicado, no como categoría especial (`OPEN-INF-04` = A, **pendiente de validación jurídica**). La **base legal y los plazos de conservación están pendientes** (`OPEN-INF-16`, con `REQ-PRIV-006`); es condición previa a cargar datos reales.
+
+- El personal ve y escribe solo los partes de sus grupos, o todos según su rol. La familia ve solo los partes publicados de los alumnos con los que tiene vínculo activo, y nada si el vínculo restringe la categoría `salud`.
+- Los textos libres (`detail`, `day_notes`) no son el lugar para datos de salud, NEAE o convivencia, aunque el sistema no puede impedirlo. Su valor no se copia al registro de auditoría.
+- Cada lectura que devuelve partes queda en el registro de auditoría (quién, cuándo y de qué alumno o grupo, sin copiar el contenido) y tiene un cupo por usuario y centro. Si el rastro no se puede escribir, no se entregan los datos.
+- Un parte erróneo se elimina con borrado lógico y la familia deja de verlo al momento. Sin plazo de supresión implementado (`REQ-PRIV-006`, §5).
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:

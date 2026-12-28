@@ -48,6 +48,15 @@ Cada consulta de faltas y retrasos queda registrada en la auditoría del centro:
 
 Si tu perfil lo incluye, en **Informes de asistencia** (`/asistencia/informes`) eliges un **grupo** y un intervalo de fechas (o un período lectivo, si puedes consultarlos) y pulsas **Ver informe**. Ves una fila por alumno con las faltas sin justificar, las justificadas y los retrasos, y el número de pases en que figura, **separando el pase diario y el de sesión** (no se suman). Solo cuentan los pases que alcanzas por tu perfil: con ámbito de clase, los de tu asignatura. Pulsa el nombre de un alumno para abrir su **ficha de asistencia**, con sus marcas por fecha («Sin justificar» o «Justificada», siempre en texto). **Justificar** una falta o retirar la justificación no está en el perfil docente por defecto: lo hacen secretaría, dirección y la tutoría del grupo. La ficha del alumno tiene la dirección `/asistencia/alumno/:enrollment`. Las **alertas** de faltas sin justificar están en `/asistencia/alertas`, pero con ámbito de clase la lista sale vacía: no las ves.
 
+## Parte diario de Infantil (0-3)
+
+Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte diario de cada niño: ánimo, observaciones del día y anotaciones de comida, descanso, higiene, hitos y reposición. **Todavía no hay pantalla**: de momento se usa a través de la API; las pantallas llegarán en una entrega posterior.
+
+- Solo ves los partes de tus grupos. Puedes anotar a un alumno o a todo el grupo a la vez, excluyendo a quien no corresponda; no se admiten fechas futuras.
+- Un parte nace en **borrador** y las familias no lo ven. Al **publicarlo** (uno o todos los del grupo y día) pasan a verlo; lo que anotes después también les llega. No se puede despublicar: si creaste un parte por error, pide al administrador del centro que lo elimine.
+- Cada consulta de un parte queda registrada en la auditoría.
+- **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en el detalle de las anotaciones ni en las observaciones del día. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
+
 ## Avisos
 
 La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`). En **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos; los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1 y -a2, CA-INF-085 a -095) contra la API real: `inf-ratio-http-real.spec.ts` (HTTP real
-# con cookie de sesión y CSRF, sin navegador). Prepara DOS centros sintéticos con `inf`, `alum` y `fam_unit` contratados y personal
+# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1, -a2 y -b, CA-INF-085 a -099 y -104 a -108) contra la API real: `inf-ratio-http-real.spec.ts` e
+# `inf-daily-log-http-real.spec.ts` (HTTP real con cookie de sesión y CSRF, sin navegador). Prepara DOS centros sintéticos con `inf`, `alum` y `fam_unit` contratados y personal
 # con los roles predefinidos (apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf), lanza Playwright con sus credenciales y
 # los retira al terminar, también si falla (mismo método y garantías que `e2e-real-alum.sh`: solo contenedores de desarrollo, solo
 # centros con la marca del script, solo datos sintéticos). No usa S3.
@@ -72,6 +72,11 @@ prepare() {
   export "E2E_${prefix}_SECRETARIA_EMAIL=$(printf '%s' "$json" | field secretaria_email)"
   export "E2E_${prefix}_DIRECCION_EMAIL=$(printf '%s' "$json" | field direccion_email)"
   export "E2E_${prefix}_DOCENTE_EMAIL=$(printf '%s' "$json" | field docente_email)"
+  export "E2E_${prefix}_DOCENTE_USER=$(printf '%s' "$json" | field docente_user)"
+  export "E2E_${prefix}_DOCENTE2_EMAIL=$(printf '%s' "$json" | field docente2_email)"
+  export "E2E_${prefix}_DOCENTE2_USER=$(printf '%s' "$json" | field docente2_user)"
+  export "E2E_${prefix}_TUTOR_EMAIL=$(printf '%s' "$json" | field tutor_email)"
+  export "E2E_${prefix}_TUTOR_USER=$(printf '%s' "$json" | field tutor_user)"
 }
 
 inicio=$SECONDS
@@ -81,4 +86,4 @@ e2e_tiempo_emitir inf setup "$inicio"
 export E2E_REAL_API=1
 
 # El código de salida de Playwright es el del guion; el informe lleva la clave `inf-http` (lib/e2e-informe.sh).
-e2e_tiempo_medir inf playwright e2e_playwright inf-http e2e/inf-ratio-http-real.spec.ts --workers=1 "$@"
+e2e_tiempo_medir inf playwright e2e_playwright inf-http e2e/inf-ratio-http-real.spec.ts e2e/inf-daily-log-http-real.spec.ts --workers=1 "$@"

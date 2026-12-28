@@ -7,12 +7,15 @@ return [
     'permissions' => [
         'resources' => [
             'ciclo_infantil' => 'Ciclo de Infantil 0-3',
+            'agenda_infantil' => 'Parte diario de Infantil',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'No se puede desmarcar la etapa: tiene grupos con tramo de edad.',
+        'age_band_in_use' => 'No se puede cambiar ni quitar el tramo de edad: el grupo ya tiene partes diarios.',
         'ratio_exceeded' => 'El grupo :group_name no admite más alumnos: capacidad :capacity, ocupación :occupancy.',
         'exception_not_open' => 'La excepción ya está consumida o anulada.',
+        'client_ref_reused' => 'Este identificador de anotación ya se ha usado.',
     ],
     'validation' => [
         'academic_year_not_found' => 'No se ha encontrado el curso académico.',
@@ -39,5 +42,25 @@ return [
         'state_invalid' => 'El estado no es válido.',
         'justification_required' => 'La justificación es obligatoria.',
         'group_not_banded' => 'El grupo no tiene tramo de edad.',
+        'date_invalid' => 'Indica una fecha válida.',
+        'enrollment_not_found' => 'No se ha encontrado la matrícula.',
+        'daily_log_exists' => 'Ya existe un parte de este alumno en esa fecha.',
+        'enrollment_not_active_on_date' => 'El alumno no tiene matrícula activa en un grupo de Infantil en esa fecha.',
+        'mood_invalid' => 'El estado de ánimo no es válido.',
+        'no_changes' => 'No se ha indicado ningún cambio.',
+        'kind_invalid' => 'El tipo de anotación no es válido.',
+        'value_invalid' => 'El valor no es válido.',
+        'field_not_allowed_for_kind' => 'Este dato no corresponde a este tipo de anotación.',
+        'field_required_for_kind' => 'Este dato es obligatorio para este tipo de anotación.',
+        'sleep_minutes_invalid' => 'Los minutos de descanso deben estar entre 0 y 1440.',
+        'client_ref_invalid' => 'El identificador de la anotación no es válido.',
+        'field_not_editable' => 'Este dato no se puede cambiar.',
+        'filter_required' => 'Indica un alumno o un grupo.',
+        'cursor_invalid' => 'El cursor de paginación no es válido.',
+        'entries_invalid' => 'Indica entre 1 y :max anotaciones.',
+        'excluded_not_in_group' => 'Algún alumno excluido no es del grupo ese día.',
+    ],
+    'errors' => [
+        'read_rate_limited' => 'Has superado el límite de consultas. Vuelve a intentarlo en :minutes minutos.',
     ],
 ];

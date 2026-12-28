@@ -28,6 +28,10 @@ Si el centro ha fijado un umbral, los tutores legales reciben un aviso cuando su
 
 La pantalla para consultar la asistencia desde la aplicación de familias llega con el paso `1.22`. Hasta entonces, este manual no describe ninguna pantalla de asistencia para familias.
 
+## Parte diario de Infantil (0-3)
+
+El centro puede publicar un parte diario de su hijo o hija (comida, descanso, higiene, hitos, reposición de material y ánimo). Solo puede ver los partes **publicados** de los niños de los que es tutor con el acceso activo. Si su vínculo con el alumno tiene restringida la información de salud, no verá ningún parte suyo. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.
+
 ## Avisos
 
 La **campana** de la cabecera muestra cuántos avisos tiene sin leer. Al pulsarla se abre **Avisos**, donde puede abrir cada aviso (queda marcado como leído), marcar uno o marcarlos todos. En **Preferencias de avisos** (menú «Mi cuenta») elige si los avisos de servicio educativo y de administración de la plataforma le llegan además por correo o por notificación push (la notificación push todavía no se envía). Los de seguridad de la cuenta, urgentes y de obligación contractual o legal no se pueden desactivar. En la aplicación se muestran siempre.

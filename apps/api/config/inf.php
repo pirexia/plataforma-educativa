@@ -6,7 +6,15 @@
 return [
     // `RN-INF-10`: días antes del fin desde los que la autorización administrativa está `proxima_a_caducar`.
     'authorization_expiry_warning_days' => 60,
+    // `RN-INF-30` (1.18-b): lecturas auditadas por hora, por centro y usuario.
+    'read_rate_limit' => 600,
+    'bulk' => [
+        // api.md §2: anotaciones por registro masivo.
+        'max_entries' => 10,
+    ],
     'text' => [
+        'detail_max' => 500,
+        'day_notes_max' => 2000,
         'justification_max' => 1000,
         'notes_max' => 2000,
     ],

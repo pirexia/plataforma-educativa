@@ -184,5 +184,6 @@ return [
         'competency_catalogs' => 'catálogos de competencias',
         'infant_cycle_levels' => 'marca de primer ciclo de Infantil',
         'infant_groups' => 'tramo de edad de Infantil',
+        'infant_daily_logs' => 'partes diarios de Infantil',
     ],
 ];

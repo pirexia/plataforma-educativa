@@ -67,5 +67,6 @@ return [
         'competency_results' => 'competency ratings',
         'attendance_marks' => 'attendance marks',
         'infant_ratio_exception' => 'infant ratio exception',
+        'infant_daily_logs' => 'infant daily reports',
     ],
 ];

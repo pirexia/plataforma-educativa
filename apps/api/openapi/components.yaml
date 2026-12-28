@@ -3330,6 +3330,138 @@ components:
       type: string
       enum: ['0-1', '1-2', '2-3']
 
+    InfDailyLogKind:
+      type: string
+      enum: [comida, descanso, higiene, hito, reposicion]
+
+    InfDailyLogMood:
+      type: [string, 'null']
+      enum: [contento, tranquilo, inquieto, triste, null]
+
+    InfDailyLogEntryFields:
+      type: object
+      description: 'REQ-INF/datos.md §1.7: cada tipo exige sus campos y deja nulos los de los demás; `hito` exige `detail`.'
+      properties:
+        occurred_at: { type: [string, 'null'], pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        meal_service: { type: [string, 'null'], enum: [desayuno, media_manana, comida, merienda, null] }
+        meal_amount: { type: [string, 'null'], enum: [nada, poco, mitad, casi_todo, todo, null] }
+        sleep_minutes: { type: [integer, 'null'], minimum: 0, maximum: 1440 }
+        sleep_quality: { type: [string, 'null'], enum: [bueno, regular, malo, null] }
+        hygiene_kind: { type: [string, 'null'], enum: [panal, deposicion, control_esfinteres, null] }
+        supply_item: { type: [string, 'null'], enum: [panales, ropa_cambio, otro, null] }
+        detail: { type: [string, 'null'], maxLength: 500, description: Sin información sanitaria (RN-INF-23). }
+
+    InfDailyLogEntry:
+      allOf:
+        - { $ref: '#/components/schemas/InfDailyLogEntryFields' }
+        - type: object
+          required: [public_id, kind, created_at, updated_at]
+          properties:
+            public_id: { $ref: '#/components/schemas/PublicId' }
+            kind: { $ref: '#/components/schemas/InfDailyLogKind' }
+            client_ref: { type: [string, 'null'], description: No se envía a la familia. }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    InfDailyLogEntrySaved:
+      allOf:
+        - { $ref: '#/components/schemas/InfDailyLogEntry' }
+        - type: object
+          required: [daily_log]
+          properties:
+            daily_log: { type: object, required: [public_id, status], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, status: { type: string, enum: [borrador, publicado] } } }
+
+    InfDailyLogEntryNew:
+      allOf:
+        - { $ref: '#/components/schemas/InfDailyLogEntryFields' }
+        - type: object
+          required: [kind]
+          properties:
+            kind: { $ref: '#/components/schemas/InfDailyLogKind' }
+
+    InfDailyLogEntryCreate:
+      allOf:
+        - { $ref: '#/components/schemas/InfDailyLogEntryNew' }
+        - type: object
+          required: [enrollment, date]
+          properties:
+            enrollment: { $ref: '#/components/schemas/PublicId' }
+            date: { type: string, format: date }
+            client_ref: { $ref: '#/components/schemas/PublicId' }
+
+    InfDailyLogEntryPatch:
+      description: Al menos un campo; `kind` no es editable.
+      allOf:
+        - { $ref: '#/components/schemas/InfDailyLogEntryFields' }
+
+    InfDailyLog:
+      type: object
+      required: [public_id, academic_year, log_date, group, enrollment, student, mood, day_notes, status, published_at, entries, created_at, updated_at]
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        academic_year: { $ref: '#/components/schemas/PublicId' }
+        log_date: { type: string, format: date }
+        group: { type: [object, 'null'], required: [public_id, name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
+        enrollment: { type: [object, 'null'], required: [public_id], properties: { public_id: { $ref: '#/components/schemas/PublicId' } } }
+        student: { type: [object, 'null'], required: [public_id, display_name], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
+        mood: { $ref: '#/components/schemas/InfDailyLogMood' }
+        day_notes: { type: [string, 'null'], maxLength: 2000 }
+        status: { type: string, enum: [borrador, publicado] }
+        published_at: { type: [string, 'null'], format: date-time }
+        entries: { type: array, items: { $ref: '#/components/schemas/InfDailyLogEntry' } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    InfDailyLogDayRow:
+      type: object
+      required: [enrollment, student, daily_log]
+      properties:
+        enrollment: { type: object, required: [public_id], properties: { public_id: { $ref: '#/components/schemas/PublicId' } } }
+        student: { type: object, required: [public_id, display_name, birth_date], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string }, birth_date: { type: [string, 'null'], format: date } } }
+        daily_log: { oneOf: [{ $ref: '#/components/schemas/InfDailyLog' }, { type: 'null' }] }
+
+    InfDailyLogCreate:
+      type: object
+      required: [enrollment, date]
+      properties:
+        enrollment: { $ref: '#/components/schemas/PublicId' }
+        date: { type: string, format: date }
+        mood: { $ref: '#/components/schemas/InfDailyLogMood' }
+        day_notes: { type: [string, 'null'], maxLength: 2000 }
+
+    InfDailyLogPatch:
+      type: object
+      minProperties: 1
+      properties:
+        mood: { $ref: '#/components/schemas/InfDailyLogMood' }
+        day_notes: { type: [string, 'null'], maxLength: 2000 }
+
+    InfDailyLogGroupDate:
+      type: object
+      required: [group, date]
+      properties:
+        group: { $ref: '#/components/schemas/PublicId' }
+        date: { type: string, format: date }
+
+    InfDailyLogBulk:
+      allOf:
+        - { $ref: '#/components/schemas/InfDailyLogGroupDate' }
+        - type: object
+          required: [entries]
+          properties:
+            entries: { type: array, minItems: 1, maxItems: 10, items: { $ref: '#/components/schemas/InfDailyLogEntryNew' } }
+            excluded_enrollments: { type: array, items: { $ref: '#/components/schemas/PublicId' } }
+
+    InfDailyLogBulkResult:
+      type: object
+      required: [affected, excluded, daily_logs]
+      properties:
+        affected: { type: integer, minimum: 0 }
+        excluded: { type: integer, minimum: 0 }
+        daily_logs:
+          type: array
+          items: { type: object, required: [public_id, enrollment], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, enrollment: { $ref: '#/components/schemas/PublicId' } } }
+
     InfCycleLevel:
       type: object
       description: 'REQ-INF/api.md §1.1 (1.18-a1). `development_scale` es `null` hasta 1.18-c.'

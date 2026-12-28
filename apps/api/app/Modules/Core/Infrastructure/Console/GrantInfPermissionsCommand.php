@@ -12,8 +12,8 @@ use App\Support\Tenancy\Tenant;
 use Illuminate\Console\Command;
 
 /**
- * REQ-INF/permisos.md §4 (1.18-a1): siembra de los permisos de `inf` en los centros que ya existían (misma forma que
- * `calif:grant-permissions`). Concede exactamente `ProvisionTenantDefaults::INF_PERMISSION_GRANTS` a los roles predefinidos
+ * REQ-INF/permisos.md §4 (1.18-a1 y 1.18-b): siembra de los permisos de `inf` en los centros que ya existían (misma forma que
+ * `calif:grant-permissions`). Concede exactamente las concesiones `ProvisionTenantDefaults::INF_*` a los roles predefinidos
  * que no tengan **esa concesión** (una previa con otro ámbito no se toca) y **no toca roles personalizados**. Idempotente;
  * escritura por el modelo (auditada). Si falta o está retirado algún permiso no concede nada (issue #387). Solo centros
  * `Activo`. Se vuelve a ejecutar tras cada entrega que declare permisos nuevos.
@@ -30,7 +30,7 @@ class GrantInfPermissionsCommand extends Command
 
     public function handle(): int
     {
-        $required = collect(ProvisionTenantDefaults::INF_PERMISSION_GRANTS)->flatten()->unique()->values()->all();
+        $required = collect([...array_values(ProvisionTenantDefaults::INF_PERMISSION_GRANTS), ...array_values(ProvisionTenantDefaults::INF_PERMISSION_GRUPO_GRANTS), ...array_values(ProvisionTenantDefaults::INF_PERMISSION_UNIDAD_FAMILIAR_GRANTS)])->flatten()->unique()->values()->all();
         $retired = $this->retiredPermissionCodes($required);
         $missing = array_values(array_diff($required, $this->registeredPermissionCodes($required), $retired));
 
@@ -50,7 +50,7 @@ class GrantInfPermissionsCommand extends Command
 
         $this->eachTenant(function (Tenant $tenant): void {
             AuditActor::actingAs('console', function () use ($tenant): void {
-                foreach (['todos' => ProvisionTenantDefaults::INF_PERMISSION_GRANTS] as $scope => $grants) {
+                foreach (['todos' => ProvisionTenantDefaults::INF_PERMISSION_GRANTS, 'grupo' => ProvisionTenantDefaults::INF_PERMISSION_GRUPO_GRANTS, 'unidad_familiar' => ProvisionTenantDefaults::INF_PERMISSION_UNIDAD_FAMILIAR_GRANTS] as $scope => $grants) {
                     foreach ($grants as $roleCode => $permissionCodes) {
                         $role = Role::query()->where('code', $roleCode)->first();
 

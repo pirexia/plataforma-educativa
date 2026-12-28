@@ -6,15 +6,20 @@ use App\Modules\Acad\Domain\StructureDeletionVetoRegistry;
 use App\Modules\Alum\Domain\EnrollmentPlacementContributionRegistry;
 use App\Modules\Alum\Domain\EnrollmentVetoCase;
 use App\Modules\Alum\Domain\EnrollmentVetoRegistry;
+use App\Modules\Inf\Application\DailyLogScopeService;
+use App\Modules\Inf\Domain\Models\DailyLog;
+use App\Modules\Inf\Domain\Models\DailyLogEntry;
 use App\Modules\Inf\Domain\Models\InfantCycleAuthorization;
 use App\Modules\Inf\Domain\Models\InfantCycleLevel;
 use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioException;
 use App\Modules\Inf\Domain\Models\InfantRatioRecord;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
+use App\Modules\Inf\Http\DailyLogBulkIdempotencyReplayer;
 use App\Modules\Inf\Http\InfantRatioExceptionIdempotencyReplayer;
 use App\Modules\Inf\Infrastructure\Console\RecordDailyRatiosCommand;
 use App\Support\Audit\AuditTypeRegistry;
+use App\Support\Authorization\ScopeResolverRegistry;
 use App\Support\Modules\DeclaresModuleRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -22,7 +27,7 @@ use Illuminate\Support\ServiceProvider;
 /**
  * ADR-056 §3.5 (generado por `php artisan make:module`): descubierto por ModuleServiceProviderDiscovery, sin registro a
  * mano. REQ-INF/funcional.md §8 (`OPEN-INF-02`): no esencial; depende de `curso`, `acad`, `alum` y `fam_unit`. Permisos de
- * `permisos.md §2`, entregas `1.18-a1` y `-a2` (`ciclo_infantil.aprobar`).
+ * `permisos.md §2`, entregas `1.18-a1`, `-a2` (`ciclo_infantil.aprobar`) y `-b` (`agenda_infantil.*`).
  */
 class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegistry
 {
@@ -30,6 +35,10 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
     {
         // La justificación es texto libre que puede citar a un menor: la idempotencia guarda solo una referencia.
         $this->app->bind('idempotency.replayer.inf.ratio-exceptions.store', InfantRatioExceptionIdempotencyReplayer::class);
+        // Del masivo del parte solo se guardan recuentos y `public_id` (§13.3.2 punto 9).
+        $this->app->bind('idempotency.replayer.inf.daily-logs.bulk', DailyLogBulkIdempotencyReplayer::class);
+        // Memoiza por petición (`ADR-044 §4.7`: nunca entre peticiones).
+        $this->app->scoped(DailyLogScopeService::class);
     }
 
     public function boot(): void
@@ -48,6 +57,9 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
             'infant_ratio_exception' => InfantRatioException::class,
             'infant_ratio_record' => InfantRatioRecord::class,
             'infant_cycle_authorization' => InfantCycleAuthorization::class,
+            // Sin prefijo `inf.`, como los anteriores (§13.3.2 punto 12).
+            'infant_daily_log' => DailyLog::class,
+            'infant_daily_log_entry' => DailyLogEntry::class,
         ];
         Relation::enforceMorphMap($morphMap);
         // #490: alias de auditoría que declara el módulo.
@@ -57,6 +69,7 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $structureVetoes = $this->app->make(StructureDeletionVetoRegistry::class);
         $structureVetoes->register(new InfantCycleLevelStructureDeletionVeto);
         $structureVetoes->register(new InfantGroupStructureDeletionVeto);
+        $structureVetoes->register(new InfantDailyLogStructureDeletionVeto);
 
         // `RN-INF-06`: veto de ratio sobre el alta, la asignación y el cambio de grupo de `alum` (`OPEN-INF-06`).
         $enrollmentVetoes = $this->app->make(EnrollmentVetoRegistry::class);
@@ -64,6 +77,12 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
         $enrollmentVetoes->register(new InfantRatioEnrollmentVeto(EnrollmentVetoCase::GroupChange));
         // `CA-INF-101` (1.18-a2): una matrícula que consumió una excepción no se anula.
         $enrollmentVetoes->register(new InfantRatioExceptionEnrollmentVeto);
+        // `CA-INF-032` (1.18-b): una matrícula con partes no se anula.
+        $enrollmentVetoes->register(new InfantDailyLogEnrollmentVeto);
+
+        $resolvers = $this->app->make(ScopeResolverRegistry::class);
+        $resolvers->register(new InfantDailyLogGroupScopeResolver);
+        $resolvers->register(new InfantDailyLogFamilyScopeResolver);
 
         // §13.2.2 punto 2: consumo de la excepción tras guardar la matrícula.
         $this->app->make(EnrollmentPlacementContributionRegistry::class)->register(new InfantRatioPlacementContribution);
@@ -82,13 +101,31 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
 
     public function declaredPermissions(): array
     {
-        return array_map(static fn (string $action): array => [
-            'code' => "ciclo_infantil.{$action}",
-            'resource' => 'ciclo_infantil',
-            'action' => $action,
-            'is_special_category' => false,
-            'resource_label_key' => 'inf.permissions.resources.ciclo_infantil',
-            'applicable_scopes' => ['todos'],
-        ], ['leer', 'actualizar', 'aprobar']);
+        $permissions = [
+            'ciclo_infantil' => ['leer' => ['todos'], 'actualizar' => ['todos'], 'aprobar' => ['todos']],
+            'agenda_infantil' => [
+                'leer' => ['todos', 'grupo', 'unidad_familiar'],
+                'crear' => ['todos', 'grupo'],
+                'actualizar' => ['todos', 'grupo'],
+                'eliminar' => ['todos'],
+                'publicar' => ['todos', 'grupo'],
+            ],
+        ];
+        $declared = [];
+
+        foreach ($permissions as $resource => $actions) {
+            foreach ($actions as $action => $scopes) {
+                $declared[] = [
+                    'code' => "{$resource}.{$action}",
+                    'resource' => $resource,
+                    'action' => $action,
+                    'is_special_category' => false,
+                    'resource_label_key' => "inf.permissions.resources.{$resource}",
+                    'applicable_scopes' => $scopes,
+                ];
+            }
+        }
+
+        return $declared;
     }
 }

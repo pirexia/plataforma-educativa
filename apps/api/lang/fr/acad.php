@@ -185,5 +185,6 @@ return [
         'competency_catalogs' => 'catalogues de compétences',
         'infant_cycle_levels' => 'marquage de premier cycle de la petite enfance',
         'infant_groups' => 'tranche d\'âge de la petite enfance',
+        'infant_daily_logs' => 'comptes rendus quotidiens de la petite enfance',
     ],
 ];

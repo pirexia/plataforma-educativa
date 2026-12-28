@@ -62,6 +62,8 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
 
 La lanza el servicio `scheduler` (#453; en un servidor, tras arrancar `scheduler.service`, sin probar todavía). Además se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy).
 
+El parte diario (`1.18-b`) no añade tareas ni trabajos en cola. Su bloque de demostración (`agenda_infantil`, `REQ-SEED`) solo existe fuera de `production`.
+
 Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de parte o informe) esperan a `1.18-j` y al motor de `ADR-079`.
 
 ## 5. Métricas y alertas

@@ -48,6 +48,8 @@ use App\Modules\FamUnit\Domain\Models\GuardianStudentLink;
 use App\Modules\FamUnit\Domain\Models\ImageConsentDecision;
 use App\Modules\FamUnit\Domain\Models\PickupAuthorization;
 use App\Modules\FamUnit\Domain\Models\PickupPhoto;
+use App\Modules\Inf\Application\DailyLogService;
+use App\Modules\Inf\Domain\Models\DailyLog;
 use App\Support\Authorization\ScopedQuery;
 use Tests\Support\ArchitectureModules;
 use Tests\Support\PhpScanner;
@@ -176,6 +178,18 @@ function scopedResourceMap(): array
                 'Modules/Alum/Infrastructure/EnrollmentStructureDeletionVeto.php',
                 'Modules/Alum/Application/GroupChangeService.php',
                 'Modules/Alum/Infrastructure/GroupChangeRequestStructureDeletionVeto.php',
+            ],
+        ],
+        // 1.18-b (REQ-INF/permisos.md §3.1, ampliación del mapa aprobada con funcional.md §13.3): `agenda_infantil.leer`,
+        // `.crear`, `.actualizar` y `.publicar` admiten `grupo` (y `leer`, `unidad_familiar`). Solo `DailyLog`; las
+        // anotaciones se alcanzan por su parte. Sancionados: el lector (vetos de grupo, resolutores y lista del día), el veto
+        // de anulación y, desde el tramo 2, el servicio del personal (acota con `ScopedQuery`).
+        'agenda_infantil' => [
+            'models' => [DailyLog::class],
+            'files' => [
+                'Modules/Inf/Application/DailyLogReader.php',
+                'Modules/Inf/Infrastructure/InfantDailyLogEnrollmentVeto.php',
+                'Modules/Inf/Application/DailyLogService.php',
             ],
         ],
         // 1.13-a2 (REQ-ACAD/asistencia.md §7.2, `OPEN-ACAD-56` = A, la especificación pide la ampliación del mapa y la aprobó el
@@ -319,7 +333,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'agenda_infantil', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {
@@ -360,6 +374,10 @@ foreach ([EloquentAuditQuery::class, GenerateAuditLogExport::class, EloquentExpo
         ->expect($sanctionedClass)
         ->toUse(ScopedQuery::class);
 }
+
+arch('AR-10 CA-056-11 REQ-INF-003: el servicio sancionado del parte diario usa ScopedQuery')
+    ->expect(DailyLogService::class)
+    ->toUse(ScopedQuery::class);
 
 arch('AR-10 CA-056-11 CA-ACAD-139: el fichero sancionado de reservas usa ScopedQuery')
     ->expect(FacilityBookingService::class)

@@ -67,5 +67,6 @@ return [
         'competency_results' => 'évaluations de compétences',
         'attendance_marks' => "marques d'assiduité",
         'infant_ratio_exception' => "dérogation au taux d'encadrement de la petite enfance",
+        'infant_daily_logs' => 'comptes rendus quotidiens de la petite enfance',
     ],
 ];

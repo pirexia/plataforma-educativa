@@ -7,12 +7,15 @@ return [
     'permissions' => [
         'resources' => [
             'ciclo_infantil' => 'Petite enfance 0-3',
+            'agenda_infantil' => 'Cahier de liaison de la petite enfance',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'Impossible de retirer le marquage du niveau : il comporte des groupes avec une tranche d\'âge.',
+        'age_band_in_use' => 'Impossible de modifier ou de retirer la tranche d’âge : le groupe a déjà des comptes rendus quotidiens.',
         'ratio_exceeded' => 'Le groupe :group_name ne peut pas accueillir plus d’élèves : capacité :capacity, effectif :occupancy.',
         'exception_not_open' => 'La dérogation a déjà été utilisée ou annulée.',
+        'client_ref_reused' => 'Cet identifiant d’annotation a déjà été utilisé.',
     ],
     'validation' => [
         'academic_year_not_found' => 'L\'année scolaire est introuvable.',
@@ -39,5 +42,25 @@ return [
         'state_invalid' => 'L’état n’est pas valide.',
         'justification_required' => 'La justification est obligatoire.',
         'group_not_banded' => "Le groupe n'a pas de tranche d'âge.",
+        'date_invalid' => 'Indiquez une date valide.',
+        'enrollment_not_found' => 'L’inscription est introuvable.',
+        'daily_log_exists' => 'Un compte rendu existe déjà pour cet élève à cette date.',
+        'enrollment_not_active_on_date' => 'L’élève n’a pas d’inscription active dans un groupe de la petite enfance à cette date.',
+        'mood_invalid' => 'L’humeur n’est pas valide.',
+        'no_changes' => 'Aucune modification n’a été indiquée.',
+        'kind_invalid' => 'Le type d’annotation n’est pas valide.',
+        'value_invalid' => 'La valeur n’est pas valide.',
+        'field_not_allowed_for_kind' => 'Cette donnée ne correspond pas à ce type d’annotation.',
+        'field_required_for_kind' => 'Cette donnée est obligatoire pour ce type d’annotation.',
+        'sleep_minutes_invalid' => 'Les minutes de repos doivent être comprises entre 0 et 1440.',
+        'client_ref_invalid' => 'L’identifiant de l’annotation n’est pas valide.',
+        'field_not_editable' => 'Cette donnée ne peut pas être modifiée.',
+        'filter_required' => 'Indiquez un élève ou un groupe.',
+        'cursor_invalid' => 'Le curseur de pagination n’est pas valide.',
+        'entries_invalid' => 'Indiquez entre 1 et :max annotations.',
+        'excluded_not_in_group' => 'Un élève exclu ne fait pas partie du groupe ce jour-là.',
+    ],
+    'errors' => [
+        'read_rate_limited' => 'Vous avez dépassé la limite de consultations. Réessayez dans :minutes minutes.',
     ],
 ];

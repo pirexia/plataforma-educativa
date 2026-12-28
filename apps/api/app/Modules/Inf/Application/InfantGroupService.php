@@ -13,13 +13,15 @@ use Illuminate\Support\Facades\DB;
  * REQ-INF/funcional.md §4.1, §5.1 (`RN-INF-03`), 1.18-a1: tramo de cada grupo.
  *
  * Bloqueos: curso (`FOR SHARE`) → grupo de `acad` (`FOR SHARE`, contra su borrado) → marca de la etapa (`FOR SHARE`, contra
- * desmarcarla). `RN-INF-12` (`409 age_band_in_use`) se aplica desde `1.18-b`: hoy no existen partes, informes ni planes.
+ * desmarcarla). `RN-INF-12` (`409 age_band_in_use`, 1.18-b): con partes vivos en el grupo no se cambia ni se quita el tramo.
+ * La fila del tramo va `FOR UPDATE`: quien escriba partes debe tomarla `FOR SHARE` antes (§13.3.2 punto 4).
  */
 final class InfantGroupService
 {
     public function __construct(
         private readonly InfYears $years,
         private readonly GroupDirectory $groups,
+        private readonly DailyLogReader $dailyLogs,
     ) {}
 
     /**
@@ -79,6 +81,11 @@ final class InfantGroupService
         return DB::transaction(function () use ($found, $ageBand): InfantGroup {
             $this->years->lockForShare((int) $found->academic_year_id);
             $row = InfantGroup::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($row->age_band !== $ageBand) {
+                $this->assertBandNotInUse($row);
+            }
+
             $row->fill(['age_band' => $ageBand])->save();
 
             return $row;
@@ -91,7 +98,16 @@ final class InfantGroupService
 
         DB::transaction(function () use ($found): void {
             $this->years->lockForShare((int) $found->academic_year_id);
-            InfantGroup::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail()->delete();
+            $row = InfantGroup::query()->whereKey($found->getKey())->lockForUpdate()->firstOrFail();
+            $this->assertBandNotInUse($row);
+            $row->delete();
         });
+    }
+
+    private function assertBandNotInUse(InfantGroup $row): void
+    {
+        if ($this->dailyLogs->liveCountOfGroup((int) $row->group_id) > 0) {
+            throw InfErrors::conflict('inf.conflict.age_band_in_use');
+        }
     }
 }

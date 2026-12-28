@@ -407,6 +407,75 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
     expect((await teacher.send('GET', 'student-movements')).status()).toBe(403)
   })
 
+  test('CA-INF-109 (REQ-INF-003): un docente del 0-3 ve un día con partes y una familia, los publicados de su hijo', async () => {
+    test.setTimeout(180_000)
+    const year = await activeYear(adminA)
+    const groups = (await all(adminA, `infant-groups?academic_year=${year}`)).map(
+      (row) => row.group.public_id as string,
+    )
+    const logs: any[] = []
+
+    for (const candidate of groups) {
+      // Histórico por cursor: una sola página basta (`all` pagina por número).
+      const found = (
+        await adminA.json(
+          'GET',
+          `infant-daily-logs?group=${candidate}&status=publicado&limit=60`,
+          200,
+        )
+      ).data as any[]
+      logs.push(...found)
+    }
+
+    expect(logs.length, 'ningún grupo 0-3 con partes publicados').toBeGreaterThan(0)
+    const group = logs[0].group.public_id as string
+
+    const tutor = (await all(adminA, `groups/${group}/tutors`))[0]
+    const teacher = await login(CONCERTADO, await accountOf(adminA, tutor.public_id))
+    const day = (
+      await teacher.json(
+        'GET',
+        `infant-daily-logs/day?group=${group}&date=${logs[0].log_date}`,
+        200,
+      )
+    ).data as any[]
+    expect(day.filter((row) => row.daily_log !== null).length).toBeGreaterThan(0)
+
+    // Alguna familia con cuenta activa de un alumno del 0-3.
+    let parent: RealSession | null = null
+    let student = ''
+
+    for (const log of logs) {
+      const person = (await adminA.json('GET', `students/${log.student.public_id}`, 200)).person
+        .public_id as string
+
+      for (const link of await all(
+        adminA,
+        `guardian-links?student_person=${person}&status=activo`,
+      )) {
+        const user = (await adminA.json('GET', `guardians/${link.guardian}`, 200)).user
+        const account = await adminA.json('GET', `users/${user}`, 200)
+
+        if (account.status === 'activo') {
+          parent = await login(CONCERTADO, (account.email as string).split('.')[0] as string)
+          student = log.student.public_id as string
+          break
+        }
+      }
+
+      if (parent !== null) {
+        break
+      }
+    }
+
+    expect(parent, 'ninguna familia activa en el 0-3').not.toBeNull()
+
+    const mine = (await parent!.json('GET', `infant-daily-logs?student=${student}`, 200))
+      .data as any[]
+    expect(mine.length).toBeGreaterThan(0)
+    expect(mine.every((log) => log.status === 'publicado')).toBe(true)
+  })
+
   test('CA-SEED-045, -046: purgar un centro exige confirmarlo y no toca a los demás', async ({
     request,
   }) => {

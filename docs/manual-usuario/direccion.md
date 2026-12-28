@@ -63,6 +63,10 @@ La pantalla **«Salida autónoma: edades mínimas»** muestra una fila por etapa
 
 Dirección puede **consultar** las autorizaciones en la ficha de familia, pero no registrarlas ni retirarlas: eso lo hace secretaría (ver su manual).
 
+## Parte diario de Infantil (0-3)
+
+La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.
+
 ## Alumnado y cambios de grupo
 
 **Qué ves.** Por defecto, la Dirección consulta el alumnado (**Alumnado**, `/alumnado`, con la ficha de cada alumno: datos personales con el documento enmascarado, fotografía y matrículas) y las **Listas de clase** (`/alumnado/listas`), que además puede **exportar** en CSV (se genera en segundo plano y el enlace de descarga caduca). No da de alta ni corrige alumnos ni matrículas: eso es de Secretaría.

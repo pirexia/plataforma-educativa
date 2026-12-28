@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`) |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **PROPUESTA** |
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -455,6 +455,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-052** *Dada* cualquier lectura de informe, *entonces* fila `read` antes de devolver y sin valores (`RN-INF-51`).
 - **CA-INF-053** *Dado* un informe publicado, *entonces* la respuesta identifica quién lo redactó, validó y publicó, y cuándo (`RN-INF-52`).
 - **CA-INF-054** *Dado* un período con informes, *cuando* `acad` intenta borrarlo, *entonces* `409`.
+- **CA-INF-055** a **-059**, **-110**, **-111** y los de E2E real **CA-INF-113** a **-123**: en §13.4 (2026-12-28, PROPUESTA).
 
 ### 12.4 `1.18-d` Adaptación
 
@@ -708,6 +709,80 @@ Fuera de este E2E: la simultaneidad (`CA-INF-035`) y el agotamiento del cupo, qu
 
 Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se propone partir `-b`; el E2E no se aplaza.
 
+### 13.4 Revisión de vigencia de `1.18-c` (2026-12-28)
+
+> **PROPUESTA**, pendiente de aprobación del usuario. No cambia el alcance ni ninguna `OPEN-INF` decidida; lo que exige decidir está en §14.7. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye la ampliación de `acad` (§13.4.2, punto 1; `ADR-048`), la entrada `informe_desarrollo` en el mapa cerrado de `AR-10` y la opción A de `OPEN-INF-21`. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
+
+#### 13.4.1 Precondiciones
+
+| Precondición | Estado |
+|--------------|--------|
+| `1.18-a1`, `-a2` y `-b` | **Cumplida**: tablas, vetos, `config/inf.php` y `409 age_band_in_use` existen; este último cuenta hoy solo partes |
+| Escalas y períodos de `acad` (`GradingScaleDirectory`, `AcademicPeriodDirectory` y sus registros de vetos) | **Existen**, pero sus resúmenes no llevan el **nombre**, que la API del informe devuelve (punto 1) |
+| Resolutores | **Existe el patrón** del parte (`DailyLogScopeService`); los de `informe_desarrollo`, tramo 1. Familia **sin** la categoría `salud` (`permisos.md §3.1`) |
+| Auditoría de lectura | `recordRead` **existe**; el cupo (`DailyLogReadGuard`) está atado al parte: se generaliza, con el mismo contador |
+| Idioma del destinatario | `PersonDirectory::localesByPersonIds()` **existe**, pero lo necesita el PDF (`-g`). En `-c` la API responde en el idioma de quien la llama, con el respaldo de `ADR-062` |
+| Cuatro tablas, `development_scale_id`, los seis `informe_desarrollo.*`, `text.observation_max` y `text.global_comment_max` | **No existen**: tramo 1 |
+| `OPEN-INF-08` a `-11`, y `-21` (validador distinto del redactor, §14.3) | Las primeras, **decididas: A** (2026-11-14). `-21`, **sin decidir**: se aplica A al aprobar esta sección |
+
+#### 13.4.2 Correcciones de detalle (todas [DERIVADA])
+
+1. **`acad`, aditivo.** Nombre traducible en `AcademicPeriodSummary` y `GradingScaleSummary`. Además, la clave `infant_development_reports` en la lista cerrada de dependientes de `acad` y en los textos de `acad` y `alum`, en cuatro idiomas: sin ella el `409` no dice el motivo.
+2. **Escala y período.** La escala debe ser `cualitativa`, viva y del mismo curso: otra es `422 scale_not_qualitative` (`RN-INF-40`; precedente `RN-CALIF-71`). No se exponen rangos ni si un valor aprueba. Cambiar la escala del ciclo no altera los informes ya creados, que guardan la suya. El período debe ser de la **etapa del grupo**, no solo del curso: `422 period_not_in_level`.
+3. **Unicidad.** Matrícula, período, clase y versión son únicos solo **entre filas vivas**; si no, un borrador eliminado impediría crear otro. El choque es `422 report_exists`, nunca `500`.
+4. **Publicar una rectificación.** En una transacción y con ambas filas bloqueadas, primero la anterior pasa a `sustituido` y después la nueva a `publicado`: lo exige el índice único del publicado.
+5. **Inmutabilidad en base de datos.** El disparador cubre también las valoraciones y observaciones de un informe `publicado` o `sustituido`, y exime al rol propietario (purga y retención), como el de curso cerrado. Lo revisa `db-reviewer`.
+6. **Indicadores.** `409 indicator_in_use` al cambiar el texto si está valorado en cualquier informe que no sea `borrador`, incluido el `sustituido`. Fuera de `borrador`, el informe muestra solo los indicadores valorados: uno añadido después no lo altera (precedente `RN-CALIF-97`). **Límite conocido**: `acad` deja corregir las etiquetas de la escala y los nombres de período; un informe publicado mostraría los nuevos (criterio de `calif`).
+7. **Redactor.** `authored_by` es quien crea la versión y se guarda también quien la envía (`submitted_by`). Ninguno de los dos valida: dirección puede editar y enviar, y si no se validaría a sí misma.
+8. **Fila `read`.** Sujeto: el informe en el detalle, el alumno si se filtra por `student`, el grupo infantil si se filtra por `group` y, sin filtro, una fila por cada grupo presente en la página. Página vacía sin sujeto: ninguna. También la dejan las escrituras que devuelven contenido guardado. El cupo cuenta **todos** los intentos, también los `404`, como en `-b`.
+9. **Listado.** `student` es el `public_id` de la ficha de alumno. Un `group` inexistente o no alcanzado es `404` (#1126). El nombre vive en `Core`: se ordena en memoria, sobre el conjunto ya acotado.
+10. **Vetos.** Borrar o cambiar de tipo un período, borrar la escala o alterar sus valores, anular la matrícula, borrar el grupo y cambiar su tramo: `409` si hay informes vivos del centro. La escala tampoco se borra si la usa el ciclo. Cambiar las fechas del período se admite.
+11. **Alumno de baja o cambiado de grupo.** Se puede crear y terminar el informe de quien estuvo matriculado. El grupo es el que conste al crearlo; la rectificación conserva grupo, tramo y escala. **Orden de bloqueo**: curso, grupo, grupo infantil, matrícula, escala y período en `FOR SHARE`; el informe, en `FOR UPDATE`.
+12. **Base de datos.** Alias de auditoría sin prefijo `inf.`, como en `-a` y `-b`. Claves foráneas con el curso; `db-reviewer` confirma que existen los únicos que necesitan en períodos y escalas (no comprobado). Longitud máxima, con `CHECK`, del motivo de devolución (1.000) y del texto de indicador (500 por idioma).
+13. **Límite y fuera.** Los informes a medias de un curso que se cierra quedan bloqueados hasta reabrirlo; `inf` no impide el cierre ni avisa, y no se añade regla. Fuera: PDF y firma (`-g`), avisos (`-j`) y pantallas (`-e2`). La advertencia de `RN-INF-23` entra en el manual del docente, con aviso al usuario (`ADR-097`).
+
+#### 13.4.3 Criterios añadidos (Pest)
+
+- **CA-INF-055** *Dada* una escala numérica, mixta o de otro curso, o un período de otra etapa, *cuando* se usan, *entonces* `422` y no se guarda nada.
+- **CA-INF-056** (`Concurrency`) *Dadas* dos altas simultáneas del mismo informe, *entonces* una `201` y otra `422`; *dadas* dos publicaciones simultáneas, una sola prospera; *dada* un alta a la vez que la anulación de la matrícula, solo una prospera. Ningún `500`. Eliminado un borrador, se puede crear otro.
+- **CA-INF-057** *Dado* un informe publicado, *cuando* se añade un indicador a su tramo, *entonces* el informe no cambia; cambiar el texto de uno valorado, `409`, también si solo lo usa un `sustituido`. *Dado* un ciclo que cambia de escala, los informes ya creados conservan la suya y esa escala no se puede borrar.
+- **CA-INF-058** *Dado* un informe publicado o sustituido, *cuando* el rol de aplicación modifica o borra el informe, una valoración o una observación, *entonces* el motor lo rechaza, salvo el paso de publicado a sustituido.
+- **CA-INF-059** *Dada* dirección que envió un informe redactado por otra persona, *cuando* lo valida, *entonces* `403`.
+- **CA-INF-110** *Dada* una página con informes de dos grupos y sin filtros, *entonces* dos filas `read`; un `404` consume cupo y no deja fila; un `PATCH` sí la deja.
+- **CA-INF-111** *Dado* un tutor con la categoría `salud` restringida, *entonces* ve el informe publicado; *dado* un docente que además es tutor legal, ve los de su grupo y solo lo publicado de su hijo.
+
+#### 13.4.4 E2E real de `-c`
+
+Fichero nuevo `apps/web/e2e/inf-development-report-http-real.spec.ts` (HTTP real, cookie y CSRF), en la misma invocación `inf-http` de `e2e-real-inf.sh`, que ya exporta las cuentas. Crea por la API la escala, el período y los indicadores. `inf-http` pasa de 20 a 30 y `demo-http` de 16 a 17. El único tutor legal del centro lo usa antes el *spec* de `-b`, que le revoca un acceso: este usa otro alumno, debe funcionar también lanzado solo y revoca al final.
+
+| CA | *Dado / cuando / entonces* | Sabotaje que debe hacerlo fallar |
+|----|----------------------------|----------------------------------|
+| **CA-INF-113** (`CA-INF-047`, `-048`, `-053`) | *Dado* un informe que redacta el educador, valida dirección y se publica, *entonces* la familia recibe `404`, lista vacía y total 0 hasta publicarlo, y después `200` con los tres autores; con el acceso revocado, `404` | Quitar `publicado` del resolutor de familia; y, aparte, no exigir vínculo activo |
+| **CA-INF-114** (`CA-INF-045`, `-059`) | *Dada* dirección que envió el informe, *entonces* validarlo es `403`; otra persona con permiso puede | Quitar la comprobación de quien envía |
+| **CA-INF-115** (`CA-INF-043`, `-044`, `-046`) | *Dado* un informe sin una observación, enviarlo es `422`; publicarlo sin validar, `409`; devolverlo sin motivo, `422`, y con motivo vuelve a `borrador` | Admitir publicar desde `pendiente_validacion`; y, aparte, no exigir las tres áreas |
+| **CA-INF-116** (`CA-INF-049`, `-050`) | *Dado* un informe publicado, *entonces* el administrador recibe `409` al editarlo y al borrarlo; rectificado y publicado, la familia ve solo la versión 2 y el personal, ambas | No pasar la anterior a `sustituido` (fallará el índice único); y, aparte, quitar la comprobación de estado al editar |
+| **CA-INF-117** (`CA-INF-051`) | *Dado* el docente de otro grupo, *entonces* no lo ve en el listado y recibe `404` al leer, crear, editar, enviar y rectificar | Resolutor `grupo` sin restricción |
+| **CA-INF-118** (`INV-002`) | *Dada* la familia, `403` en toda escritura; el docente, `403` al validar, publicar y escribir indicadores; secretaría, `403` al leer; sin sesión, `401` | Cambiar en la ruta de validar `.aprobar` por `.leer` |
+| **CA-INF-119** (`INV-001`) | *Dado* el centro B, *entonces* `404` al leer, cambiar, publicar o borrar un informe de A, y A no cambia | El de `CA-INF-088`, solo en local |
+| **CA-INF-120** (`CA-INF-040` a `-042`, `-055`) | *Dada* una escala numérica, un indicador de otro tramo o un valor de otra escala, *entonces* `422`; un indicador con texto en alemán sale en alemán a quien lo pide así | Quitar la comprobación de tramo; y, aparte, la de tipo de escala |
+| **CA-INF-121** (`CA-INF-052`) | *Dada* una lectura del detalle y otra de la familia, *entonces* la auditoría que consulta el administrador tiene su fila `read`, sin nombres ni textos | Quitar `recordRead` del detalle |
+| **CA-INF-122** (`CA-INF-054`) | *Dado* un informe, *entonces* borrar su período, anular la matrícula y cambiar el tramo del grupo son `409`; eliminado el borrador, la matrícula se anula | Quitar el veto de período |
+| **CA-INF-123** (demo) | *Dado* el centro de demostración, *entonces* un docente de 0-3 ve informes de su grupo y una familia, el publicado de su hijo | Generar todos los informes en borrador |
+
+Fuera de este E2E: la simultaneidad (`CA-INF-056`) y el agotamiento del cupo, que cubre Pest.
+
+#### 13.4.5 Demostración y reparto de tramos de `-c` (sustituye a su fila de §13)
+
+**Bloque de `REQ-SEED`** nuevo, `informes_infantil`, tras `estructura`, `inf`, `alumnado` y `familias`, solo en `demo-concertado`. No se amplían `inf` ni `agenda_infantil`: cambiaría su huella. Escala e indicadores del ciclo y un informe del primer período por alumno, por los servicios, con un docente del grupo y dirección como actores: publicados, con alguno en borrador y alguno pendiente de validar. Textos de catálogo ficticio, sin nada sanitario. Con su verificador.
+
+| Tramo | Contenido |
+|-------|-----------|
+| 1 · Datos, permisos y vetos | Ampliación de `acad`; cuatro tablas, `development_scale_id`, disparador y modelos; configuración; permisos, siembra e `inf:grant-permissions`; resolutores y `AR-10`; vetos. `CA-INF-054`, `-058` |
+| 2 · Redacción | Escala del ciclo, indicadores, informe en borrador y valoraciones, listado y detalle, **con su auditoría de lectura y cupo**; OpenAPI y traducciones. `CA-INF-040` a `-042`, `-051`, `-052`, `-055`, `-057`, `-110` |
+| 3 · Flujo, familia, demo y E2E | Envío, validación, devolución, publicación y rectificación; lectura de familia; `CA-INF-043` a `-050`, `-053`, `-056`, `-059`, `-111` y transversales; bloque de demostración; E2E `CA-INF-113` a `-123` con sus sabotajes |
+
+Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se propone partir `-c`; el E2E no se aplaza.
+
 ---
 
 ## 14. Preguntas abiertas
@@ -781,6 +856,14 @@ Todas decididas con la opción A (usuario, 2026-12-22). `-27` a `-30` se aplican
 | ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
 |----|----------|----------|-------------------------|---------|--------|
 | `OPEN-INF-36` | ¿Se dan por buenos los valores que el educador podrá elegir en el parte? La especificación pedía validarlos antes con el centro piloto. Ánimo: contento, tranquilo, inquieto, triste. Servicio: desayuno, media mañana, comida, merienda. Cantidad: nada, poco, mitad, casi todo, todo. Sueño: bueno, regular, malo. Higiene: pañal, deposición, control de esfínteres. Reposición: pañales, ropa de cambio, otro | **A (Recomendada)**: usar esta lista ahora y ajustarla cuando la vea el centro piloto. B: esperar a que el centro piloto la valide | Con A se empieza ya. Añadir un valor después es sencillo; quitar o cambiar uno ya usado obliga a convertir los partes guardados, pero hasta el piloto solo hay datos de prueba. Con B la lista nace validada y `1.18-b` queda parada hasta entonces | `-b`, tramo 1 | **Decidida: A** (usuario, 2026-12-28) |
+
+### 14.7 Abierta por la revisión de vigencia de `1.18-c` (2026-12-28)
+
+Aprobar §13.4 decide además `OPEN-INF-21` (§14.3) con la opción A: quien redacta o envía un informe no puede validarlo. Consecuencia: un centro necesita al menos dos personas para publicar un informe.
+
+| ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
+|----|----------|----------|-------------------------|---------|--------|
+| `OPEN-INF-37` | Si dirección ya ha validado un informe y, antes de publicarlo, alguien ve un error, ¿se puede devolver al educador para corregirlo? La regla aprobada (`RN-INF-45`) solo permite devolverlo **antes** de validar | **A (Recomendada)**: sí. Quien puede validar puede también devolver un informe validado, con motivo; vuelve a borrador y repite la validación. B: no, se queda la regla actual | Con A se corrige sin que la familia vea el error; añade un paso a `RN-INF-45` y no toca las tablas. Con B, un informe validado no se puede editar, devolver ni borrar: la única salida es publicarlo con el error y rectificarlo después, y la versión errónea queda guardada para siempre | `-c`, tramo 3 | Usuario |
 
 ---
 
