@@ -554,12 +554,30 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
       expect(seen.errors).toEqual([])
       expect(seen.external).toEqual([])
 
-      // CA-AUTH-176 (REQ-AUTH-003, #1147): esta persona no tiene ningún rol; la pantalla de MFA dice que falta el permiso.
+      // CA-AUTH-176 (REQ-AUTH-003, #1147): con un rol que solo lee MFA, la pantalla dice que falta el permiso para los roles.
       // Va aquí, tras comprobar la consola (el 403 deja su propio error), y sin gastar otro acceso del límite por minuto.
-      await page.goto('/administracion/mfa')
-      await expect(page.locator('h1 + p[role="alert"]')).toHaveText(
-        'No tienes permiso para esta acción.',
-      )
+      const role = await admin.json('POST', 'roles', 201, {
+        code: `e2e_solo_mfa_${Date.now()}`,
+        name: `E2E solo MFA ${Date.now()}`,
+      })
+
+      try {
+        // Con `mfa.leer` la ruta deja entrar, pero sin `rol.leer` el selector de roles recibe 403.
+        await admin.json('PUT', `roles/${role.public_id}/permissions`, 200, {
+          permissions: [{ code: 'mfa.leer', effect: 'allow', scope: 'todos' }],
+        })
+        await admin.json('PUT', `users/${createdUsers.at(-1)}/roles`, 200, {
+          role_ids: [role.public_id],
+        })
+
+        await page.goto('/administracion/mfa')
+        await expect(page.locator('h1 + p[role="alert"]')).toHaveText(
+          'No tienes permiso para esta acción.',
+        )
+      } finally {
+        await admin.send('PUT', `users/${createdUsers.at(-1)}/roles`, { role_ids: [] })
+        await admin.send('DELETE', `roles/${role.public_id}`)
+      }
     })
 
     test('CA-E2ECI-35 recuperación: /recuperar envía el enlace, /restablecer/{token} cambia la contraseña y se entra con la nueva', async ({
