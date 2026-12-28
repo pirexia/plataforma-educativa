@@ -421,7 +421,7 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
 
     async function startGoogle(): Promise<void> {
       await page.goto('/entrar')
-      await page.getByRole('button', { name: 'Continuar con Google' }).click()
+      await page.getByRole('button', { name: 'Google', exact: true }).click()
       await expect(page.getByRole('heading', { name: 'Proveedor de identidad simulado' })).toBeVisible()
     }
 
