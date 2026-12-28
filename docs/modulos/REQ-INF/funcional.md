@@ -937,6 +937,8 @@ Estimación sin medir. Si un tramo no cabe, se para y se dice; el E2E no se apla
 
 > **APROBADA** (usuario, 2026-12-28; `OPEN-INF-38` = A). No cambia el alcance ni ninguna `OPEN-INF` decidida; abre una pregunta, `OPEN-INF-38` (§14.8), que se aplica aquí con la opción A. Donde difiere de §10 o de su fila de §13, prevalece esta sección al aprobarse. Aprobarla incluye **partir la entrega** en `1.18-e2a` y `1.18-e2b` (§13.7.5). **Clasificación del paso: crítico**, en las dos (pantallas que leen y escriben datos personales de menores; con la opción A, además, cambia un *endpoint* que los lee). Contraste por lectura del código, sin ejecutar nada.
 
+> **Implementado `1.18-e2a`** (2026-12-28): `/infantil/indicadores`, `/infantil/informes` (filtros y alta) y `/infantil/informes/:id` (lectura, redacción, guardado, envío y eliminación), E2E `CA-INF-157` a `-161`. El informe recién creado pasa al detalle en memoria. Pendiente `-e2b` (bandeja, validar, devolver, publicar, rectificar y versiones).
+
 #### 13.7.1 Precondiciones
 
 | Precondición | Estado |

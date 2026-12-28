@@ -355,7 +355,8 @@ if (selectedId.value) void load(selectedId.value)
             <Label for="inf-ind-position">{{ t('inf.indicators.position') }}</Label>
             <Input
               id="inf-ind-position"
-              v-model="position"
+              :model-value="position"
+              @update:model-value="position = String($event)"
               type="number"
               min="1"
               step="1"

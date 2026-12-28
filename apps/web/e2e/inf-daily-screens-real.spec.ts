@@ -13,6 +13,7 @@ import {
   ulid,
   type YearInfo,
 } from './fixtures/alumReal'
+import { choose, pick } from './fixtures/rekaPick'
 
 /**
  * `REQ-INF-003`, `REQ-INF-004` (`1.18-e1b`, `docs/modulos/REQ-INF/funcional.md §13.6.4`): pantallas de agenda, parte y adaptación en
@@ -134,38 +135,6 @@ test.describe('CA-INF-144..150 (REQ-INF-003, REQ-INF-004): pantallas del día y 
   }
 
   // --- Ayudas de pantalla -------------------------------------------------------------------------
-
-  /**
-   * Con la lista larga (grupos acumulados), Reka convierte el desplazamiento en más altura del
-   * desplegable y las opciones se mueven bajo el puntero; el salto de `scrollIntoView` de Playwright
-   * no llega a asentarse. Se desplaza a pasos, como un dedo, hasta que la opción queda dentro.
-   */
-  const pick = async (page: Page, name: string, action: 'click' | 'tap') => {
-    const option = page.getByRole('option', { name, exact: true })
-
-    await option.evaluate(async (el) => {
-      const view = el.closest('[data-reka-select-viewport]') as HTMLElement
-      const frame = () => new Promise((done) => requestAnimationFrame(done))
-      let still = 0
-
-      for (let step = 0; step < 500 && still < 5; step++) {
-        const item = el.getBoundingClientRect()
-        const box = view.getBoundingClientRect()
-        const delta =
-          item.bottom > box.bottom ? item.bottom - box.bottom : Math.min(0, item.top - box.top)
-
-        still = Math.abs(delta) < 1 ? still + 1 : 0
-        if (still === 0) view.scrollTop += Math.sign(delta) * Math.min(Math.abs(delta), 80)
-        await frame()
-      }
-    })
-    await option[action]()
-  }
-
-  const choose = async (page: Page, combobox: string, option: string) => {
-    await page.getByRole('combobox', { name: combobox, exact: true }).click()
-    await pick(page, option, 'click')
-  }
 
   const consultDay = async (page: Page, groupName: string) => {
     await choose(page, 'Grupo', groupName)
