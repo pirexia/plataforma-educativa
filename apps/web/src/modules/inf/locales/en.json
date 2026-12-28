@@ -1,0 +1,162 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Early years cycle (0-3)"
+    },
+    "cycle": {
+      "title": "Early years 0-3: cycle and ratio"
+    },
+    "readOnly": "Closed academic year: read only.",
+    "noYear": "There is no active academic year.",
+    "errors": {
+      "unexpected": "The operation could not be completed. Please try again.",
+      "retryAfter": "Wait {seconds} s before trying again."
+    },
+    "common": {
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "close": "Close"
+    },
+    "band": {
+      "0-1": "0 to 1 year",
+      "1-2": "1 to 2 years",
+      "2-3": "2 to 3 years"
+    },
+    "levels": {
+      "title": "First cycle stages",
+      "empty": "No stage is marked as first cycle.",
+      "stage": "Early years stage",
+      "stagePlaceholder": "Choose a stage",
+      "cutoff": "Age cut-off date",
+      "newCutoff": "Cut-off date for the new stage",
+      "scale": "Report scale",
+      "noScale": "No scale",
+      "mark": "Mark as first cycle",
+      "marked": "Stage marked.",
+      "saved": "Stage saved.",
+      "unmarkShort": "Remove mark",
+      "unmarkTitle": "Remove {name} from the first cycle",
+      "unmarkText": "The stage will no longer accept age bands or ratio control.",
+      "unmark": "Remove {name}",
+      "unmarked": "Mark removed.",
+      "needStructure": "To mark a stage you also need permission to view the academic structure."
+    },
+    "groups": {
+      "title": "Age band of each group",
+      "empty": "There are no groups in the marked stages.",
+      "bandOf": "Age band of {name}",
+      "noBand": "No age band",
+      "saved": "Age band of {name} saved."
+    },
+    "rules": {
+      "title": "Maximum pupils per group",
+      "max": "Maximum per group",
+      "reference": "Legal reference",
+      "summary": "Maximum {max} per group",
+      "none": "No maximum defined.",
+      "saved": "Maximum saved: {band}.",
+      "removed": "Maximum deleted: {band}."
+    },
+    "status": {
+      "title": "Ratio status",
+      "caption": "Ratio status by group",
+      "empty": "There are no first cycle groups.",
+      "authorization": "Administrative authorisation: {state}",
+      "noAuthorization": "not recorded",
+      "columns": {
+        "group": "Group",
+        "band": "Age band",
+        "occupancy": "Places taken",
+        "capacity": "Capacity",
+        "exceptions": "Open exceptions",
+        "state": "Status"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Not controlled",
+      "con_plazas": "Places available",
+      "completo": "Full",
+      "excedido": "Over capacity"
+    },
+    "authorizationState": {
+      "no_iniciada": "Not started",
+      "vigente": "In force",
+      "proxima_a_caducar": "Expiring soon",
+      "caducada": "Expired"
+    },
+    "exceptions": {
+      "title": "Ratio exceptions",
+      "caption": "Ratio exceptions for the year",
+      "empty": "There are no exceptions.",
+      "group": "Exception group",
+      "groupPlaceholder": "Choose a group",
+      "justification": "Justification",
+      "privacyWarning": "Do not include names of children or other people, or any information about their health.",
+      "grant": "Grant exception",
+      "granted": "Exception granted.",
+      "cancel": "Cancel exception",
+      "cancelTitle": "Cancel the exception for {name}",
+      "cancelText": "The granted place will no longer be available.",
+      "reason": "Reason for cancellation",
+      "confirmCancel": "Cancel the exception",
+      "cancelled": "Exception cancelled.",
+      "columns": {
+        "group": "Group",
+        "state": "Status",
+        "justification": "Justification",
+        "grantedBy": "Granted by",
+        "grantedAt": "Granted on",
+        "actions": "Actions"
+      }
+    },
+    "exceptionState": {
+      "vigente": "Open",
+      "consumida": "Used",
+      "anulada": "Cancelled"
+    },
+    "records": {
+      "title": "Daily ratio record",
+      "caption": "Daily ratio record",
+      "empty": "There are no records.",
+      "group": "Record group",
+      "allGroups": "All groups",
+      "filter": "Days",
+      "allDays": "All",
+      "onlyExceeded": "Only over capacity",
+      "onlyWithin": "Only within the maximum",
+      "yes": "Over capacity",
+      "no": "Within the maximum",
+      "columns": {
+        "date": "Date",
+        "group": "Group",
+        "enrolled": "Enrolled",
+        "max": "Maximum",
+        "exceptions": "Exception places",
+        "exceeded": "Result"
+      }
+    },
+    "authorization": {
+      "title": "Administrative authorisation",
+      "description": "Details of the authorisation that allows the first cycle to be taught.",
+      "empty": "No authorisation has been recorded.",
+      "add": "Record authorisation",
+      "editTitle": "Edit authorisation",
+      "saved": "Authorisation saved.",
+      "deleted": "Authorisation deleted.",
+      "deleteTitle": "Delete authorisation {reference}",
+      "deleteText": "The authorisation will no longer count towards the cycle status.",
+      "delete": "Delete {reference}",
+      "from": "From {date}",
+      "until": "Until {date}",
+      "fields": {
+        "reference": "Reference or file number",
+        "issuing_body": "Issuing body",
+        "valid_from": "Valid from",
+        "valid_until": "Valid until (optional)",
+        "notes": "Notes (optional)"
+      }
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Ciclo de Infantil 0-3"
+    },
+    "cycle": {
+      "title": "Infantil 0-3: ciclo y ratio"
+    },
+    "readOnly": "Curso académico cerrado: solo lectura.",
+    "noYear": "No hay ningún curso académico activo.",
+    "errors": {
+      "unexpected": "No se ha podido completar la operación. Inténtelo de nuevo.",
+      "retryAfter": "Espere {seconds} s antes de volver a intentarlo."
+    },
+    "common": {
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "close": "Cerrar"
+    },
+    "band": {
+      "0-1": "De 0 a 1 año",
+      "1-2": "De 1 a 2 años",
+      "2-3": "De 2 a 3 años"
+    },
+    "levels": {
+      "title": "Etapas del primer ciclo",
+      "empty": "Ninguna etapa está marcada como primer ciclo.",
+      "stage": "Etapa de Infantil",
+      "stagePlaceholder": "Elija una etapa",
+      "cutoff": "Fecha de corte de edad",
+      "newCutoff": "Fecha de corte de la nueva etapa",
+      "scale": "Escala de los informes",
+      "noScale": "Sin escala",
+      "mark": "Marcar como primer ciclo",
+      "marked": "Etapa marcada.",
+      "saved": "Etapa guardada.",
+      "unmarkShort": "Quitar marca",
+      "unmarkTitle": "Quitar {name} del primer ciclo",
+      "unmarkText": "La etapa dejará de admitir tramos de edad y control de ratio.",
+      "unmark": "Quitar {name}",
+      "unmarked": "Marca quitada.",
+      "needStructure": "Para marcar una etapa necesita también permiso para ver la estructura académica."
+    },
+    "groups": {
+      "title": "Tramo de edad de cada grupo",
+      "empty": "No hay grupos en las etapas marcadas.",
+      "bandOf": "Tramo de {name}",
+      "noBand": "Sin tramo",
+      "saved": "Tramo de {name} guardado."
+    },
+    "rules": {
+      "title": "Máximo de alumnos por grupo",
+      "max": "Máximo por grupo",
+      "reference": "Referencia normativa",
+      "summary": "Máximo {max} por grupo",
+      "none": "Sin máximo definido.",
+      "saved": "Máximo guardado: {band}.",
+      "removed": "Máximo eliminado: {band}."
+    },
+    "status": {
+      "title": "Estado de ratio",
+      "caption": "Estado de ratio por grupo",
+      "empty": "No hay grupos de primer ciclo.",
+      "authorization": "Autorización administrativa: {state}",
+      "noAuthorization": "sin registrar",
+      "columns": {
+        "group": "Grupo",
+        "band": "Tramo",
+        "occupancy": "Plazas ocupadas",
+        "capacity": "Capacidad",
+        "exceptions": "Excepciones vigentes",
+        "state": "Estado"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Sin control",
+      "con_plazas": "Con plazas",
+      "completo": "Completo",
+      "excedido": "Excedido"
+    },
+    "authorizationState": {
+      "no_iniciada": "No iniciada",
+      "vigente": "Vigente",
+      "proxima_a_caducar": "Próxima a caducar",
+      "caducada": "Caducada"
+    },
+    "exceptions": {
+      "title": "Excepciones de ratio",
+      "caption": "Excepciones de ratio del curso",
+      "empty": "No hay excepciones.",
+      "group": "Grupo de la excepción",
+      "groupPlaceholder": "Elija un grupo",
+      "justification": "Justificación",
+      "privacyWarning": "No incluya nombres de menores ni de otras personas, ni datos sobre su salud.",
+      "grant": "Conceder excepción",
+      "granted": "Excepción concedida.",
+      "cancel": "Anular",
+      "cancelTitle": "Anular la excepción de {name}",
+      "cancelText": "La plaza concedida deja de estar disponible.",
+      "reason": "Motivo de la anulación",
+      "confirmCancel": "Anular excepción",
+      "cancelled": "Excepción anulada.",
+      "columns": {
+        "group": "Grupo",
+        "state": "Estado",
+        "justification": "Justificación",
+        "grantedBy": "Concedida por",
+        "grantedAt": "Concedida el",
+        "actions": "Acciones"
+      }
+    },
+    "exceptionState": {
+      "vigente": "Vigente",
+      "consumida": "Consumida",
+      "anulada": "Anulada"
+    },
+    "records": {
+      "title": "Registro diario de ratio",
+      "caption": "Registro diario de ratio",
+      "empty": "No hay registros.",
+      "group": "Grupo del registro",
+      "allGroups": "Todos los grupos",
+      "filter": "Días",
+      "allDays": "Todos",
+      "onlyExceeded": "Solo excedidos",
+      "onlyWithin": "Solo dentro del máximo",
+      "yes": "Excedido",
+      "no": "Dentro del máximo",
+      "columns": {
+        "date": "Fecha",
+        "group": "Grupo",
+        "enrolled": "Matriculados",
+        "max": "Máximo",
+        "exceptions": "Plazas por excepción",
+        "exceeded": "Resultado"
+      }
+    },
+    "authorization": {
+      "title": "Autorización administrativa",
+      "description": "Datos de la autorización que permite impartir el primer ciclo.",
+      "empty": "No hay ninguna autorización registrada.",
+      "add": "Registrar autorización",
+      "editTitle": "Editar autorización",
+      "saved": "Autorización guardada.",
+      "deleted": "Autorización eliminada.",
+      "deleteTitle": "Eliminar la autorización {reference}",
+      "deleteText": "La autorización dejará de contar para el estado del ciclo.",
+      "delete": "Eliminar {reference}",
+      "from": "Desde el {date}",
+      "until": "Hasta el {date}",
+      "fields": {
+        "reference": "Referencia o expediente",
+        "issuing_body": "Organismo que la concede",
+        "valid_from": "Válida desde",
+        "valid_until": "Válida hasta (opcional)",
+        "notes": "Observaciones (opcional)"
+      }
+    }
+  }
+}

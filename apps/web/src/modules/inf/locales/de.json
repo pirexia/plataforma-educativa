@@ -1,0 +1,162 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Krippenzyklus (0-3)"
+    },
+    "cycle": {
+      "title": "Krippe 0-3: Zyklus und Betreuungsschlüssel"
+    },
+    "readOnly": "Abgeschlossenes Schuljahr: nur Lesezugriff.",
+    "noYear": "Es gibt kein aktives Schuljahr.",
+    "errors": {
+      "unexpected": "Der Vorgang konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+      "retryAfter": "Warten Sie {seconds} s, bevor Sie es erneut versuchen."
+    },
+    "common": {
+      "save": "Speichern",
+      "delete": "Löschen",
+      "edit": "Bearbeiten",
+      "cancel": "Abbrechen",
+      "close": "Schließen"
+    },
+    "band": {
+      "0-1": "0 bis 1 Jahr",
+      "1-2": "1 bis 2 Jahre",
+      "2-3": "2 bis 3 Jahre"
+    },
+    "levels": {
+      "title": "Stufen des ersten Zyklus",
+      "empty": "Keine Stufe ist als erster Zyklus gekennzeichnet.",
+      "stage": "Vorschulstufe",
+      "stagePlaceholder": "Stufe wählen",
+      "cutoff": "Stichtag für das Alter",
+      "newCutoff": "Stichtag der neuen Stufe",
+      "scale": "Skala der Berichte",
+      "noScale": "Keine Skala",
+      "mark": "Als ersten Zyklus kennzeichnen",
+      "marked": "Stufe gekennzeichnet.",
+      "saved": "Stufe gespeichert.",
+      "unmarkShort": "Kennzeichnung entfernen",
+      "unmarkTitle": "{name} aus dem ersten Zyklus entfernen",
+      "unmarkText": "Die Stufe lässt dann keine Altersgruppen und keine Kontrolle des Betreuungsschlüssels mehr zu.",
+      "unmark": "{name} entfernen",
+      "unmarked": "Kennzeichnung entfernt.",
+      "needStructure": "Zum Kennzeichnen einer Stufe benötigen Sie außerdem die Berechtigung, die akademische Struktur anzusehen."
+    },
+    "groups": {
+      "title": "Altersgruppe jeder Klasse",
+      "empty": "In den gekennzeichneten Stufen gibt es keine Gruppen.",
+      "bandOf": "Altersgruppe von {name}",
+      "noBand": "Ohne Altersgruppe",
+      "saved": "Altersgruppe von {name} gespeichert."
+    },
+    "rules": {
+      "title": "Höchstzahl der Kinder pro Gruppe",
+      "max": "Höchstzahl pro Gruppe",
+      "reference": "Rechtsgrundlage",
+      "summary": "Höchstens {max} pro Gruppe",
+      "none": "Keine Höchstzahl festgelegt.",
+      "saved": "Höchstzahl gespeichert: {band}.",
+      "removed": "Höchstzahl gelöscht: {band}."
+    },
+    "status": {
+      "title": "Stand des Betreuungsschlüssels",
+      "caption": "Stand des Betreuungsschlüssels je Gruppe",
+      "empty": "Es gibt keine Gruppen des ersten Zyklus.",
+      "authorization": "Behördliche Genehmigung: {state}",
+      "noAuthorization": "nicht erfasst",
+      "columns": {
+        "group": "Gruppe",
+        "band": "Altersgruppe",
+        "occupancy": "Belegte Plätze",
+        "capacity": "Kapazität",
+        "exceptions": "Gültige Ausnahmen",
+        "state": "Status"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Ohne Kontrolle",
+      "con_plazas": "Plätze frei",
+      "completo": "Voll",
+      "excedido": "Überschritten"
+    },
+    "authorizationState": {
+      "no_iniciada": "Noch nicht begonnen",
+      "vigente": "Gültig",
+      "proxima_a_caducar": "Läuft bald ab",
+      "caducada": "Abgelaufen"
+    },
+    "exceptions": {
+      "title": "Ausnahmen vom Betreuungsschlüssel",
+      "caption": "Ausnahmen im Schuljahr",
+      "empty": "Es gibt keine Ausnahmen.",
+      "group": "Gruppe der Ausnahme",
+      "groupPlaceholder": "Gruppe wählen",
+      "justification": "Begründung",
+      "privacyWarning": "Geben Sie keine Namen von Kindern oder anderen Personen und keine Angaben zu ihrer Gesundheit an.",
+      "grant": "Ausnahme gewähren",
+      "granted": "Ausnahme gewährt.",
+      "cancel": "Aufheben",
+      "cancelTitle": "Ausnahme für {name} aufheben",
+      "cancelText": "Der gewährte Platz steht dann nicht mehr zur Verfügung.",
+      "reason": "Grund der Aufhebung",
+      "confirmCancel": "Ausnahme aufheben",
+      "cancelled": "Ausnahme aufgehoben.",
+      "columns": {
+        "group": "Gruppe",
+        "state": "Status",
+        "justification": "Begründung",
+        "grantedBy": "Gewährt von",
+        "grantedAt": "Gewährt am",
+        "actions": "Aktionen"
+      }
+    },
+    "exceptionState": {
+      "vigente": "Gültig",
+      "consumida": "Verbraucht",
+      "anulada": "Aufgehoben"
+    },
+    "records": {
+      "title": "Tägliches Protokoll des Betreuungsschlüssels",
+      "caption": "Tägliches Protokoll",
+      "empty": "Es gibt keine Einträge.",
+      "group": "Gruppe des Protokolls",
+      "allGroups": "Alle Gruppen",
+      "filter": "Tage",
+      "allDays": "Alle",
+      "onlyExceeded": "Nur überschrittene",
+      "onlyWithin": "Nur innerhalb der Höchstzahl",
+      "yes": "Überschritten",
+      "no": "Innerhalb der Höchstzahl",
+      "columns": {
+        "date": "Datum",
+        "group": "Gruppe",
+        "enrolled": "Angemeldet",
+        "max": "Höchstzahl",
+        "exceptions": "Ausnahmeplätze",
+        "exceeded": "Ergebnis"
+      }
+    },
+    "authorization": {
+      "title": "Behördliche Genehmigung",
+      "description": "Angaben zur Genehmigung für den Betrieb des ersten Zyklus.",
+      "empty": "Es ist keine Genehmigung erfasst.",
+      "add": "Genehmigung erfassen",
+      "editTitle": "Genehmigung bearbeiten",
+      "saved": "Genehmigung gespeichert.",
+      "deleted": "Genehmigung gelöscht.",
+      "deleteTitle": "Genehmigung {reference} löschen",
+      "deleteText": "Die Genehmigung zählt dann nicht mehr für den Stand des Zyklus.",
+      "delete": "{reference} löschen",
+      "from": "Ab {date}",
+      "until": "Bis {date}",
+      "fields": {
+        "reference": "Aktenzeichen",
+        "issuing_body": "Ausstellende Behörde",
+        "valid_from": "Gültig ab",
+        "valid_until": "Gültig bis (optional)",
+        "notes": "Anmerkungen (optional)"
+      }
+    }
+  }
+}

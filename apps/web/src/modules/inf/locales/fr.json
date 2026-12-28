@@ -1,0 +1,162 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Cycle petite enfance (0-3)"
+    },
+    "cycle": {
+      "title": "Petite enfance 0-3 : cycle et taux d’encadrement"
+    },
+    "readOnly": "Année scolaire clôturée : lecture seule.",
+    "noYear": "Aucune année scolaire active.",
+    "errors": {
+      "unexpected": "L’opération n’a pas pu être effectuée. Veuillez réessayer.",
+      "retryAfter": "Patientez {seconds} s avant de réessayer."
+    },
+    "common": {
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "edit": "Modifier",
+      "cancel": "Annuler",
+      "close": "Fermer"
+    },
+    "band": {
+      "0-1": "De 0 à 1 an",
+      "1-2": "De 1 à 2 ans",
+      "2-3": "De 2 à 3 ans"
+    },
+    "levels": {
+      "title": "Niveaux du premier cycle",
+      "empty": "Aucun niveau n’est marqué comme premier cycle.",
+      "stage": "Niveau de petite enfance",
+      "stagePlaceholder": "Choisissez un niveau",
+      "cutoff": "Date limite d’âge",
+      "newCutoff": "Date limite du nouveau niveau",
+      "scale": "Échelle des bilans",
+      "noScale": "Sans échelle",
+      "mark": "Marquer comme premier cycle",
+      "marked": "Niveau marqué.",
+      "saved": "Niveau enregistré.",
+      "unmarkShort": "Retirer le marquage",
+      "unmarkTitle": "Retirer {name} du premier cycle",
+      "unmarkText": "Le niveau n’acceptera plus de tranches d’âge ni de contrôle du taux d’encadrement.",
+      "unmark": "Retirer {name}",
+      "unmarked": "Marquage retiré.",
+      "needStructure": "Pour marquer un niveau, vous devez aussi pouvoir consulter la structure académique."
+    },
+    "groups": {
+      "title": "Tranche d’âge de chaque groupe",
+      "empty": "Aucun groupe dans les niveaux marqués.",
+      "bandOf": "Tranche d’âge de {name}",
+      "noBand": "Sans tranche d’âge",
+      "saved": "Tranche d’âge de {name} enregistrée."
+    },
+    "rules": {
+      "title": "Nombre maximal d’élèves par groupe",
+      "max": "Maximum par groupe",
+      "reference": "Référence réglementaire",
+      "summary": "Maximum {max} par groupe",
+      "none": "Aucun maximum défini.",
+      "saved": "Maximum enregistré : {band}.",
+      "removed": "Maximum supprimé : {band}."
+    },
+    "status": {
+      "title": "État du taux d’encadrement",
+      "caption": "État du taux d’encadrement par groupe",
+      "empty": "Aucun groupe de premier cycle.",
+      "authorization": "Autorisation administrative : {state}",
+      "noAuthorization": "non enregistrée",
+      "columns": {
+        "group": "Groupe",
+        "band": "Tranche d’âge",
+        "occupancy": "Places occupées",
+        "capacity": "Capacité",
+        "exceptions": "Dérogations en cours",
+        "state": "État"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Sans contrôle",
+      "con_plazas": "Places disponibles",
+      "completo": "Complet",
+      "excedido": "Dépassé"
+    },
+    "authorizationState": {
+      "no_iniciada": "Non commencée",
+      "vigente": "En vigueur",
+      "proxima_a_caducar": "Expire bientôt",
+      "caducada": "Expirée"
+    },
+    "exceptions": {
+      "title": "Dérogations au taux d’encadrement",
+      "caption": "Dérogations de l’année",
+      "empty": "Aucune dérogation.",
+      "group": "Groupe de la dérogation",
+      "groupPlaceholder": "Choisissez un groupe",
+      "justification": "Justification",
+      "privacyWarning": "N’indiquez aucun nom d’enfant ou d’autre personne, ni aucune donnée sur leur santé.",
+      "grant": "Accorder une dérogation",
+      "granted": "Dérogation accordée.",
+      "cancel": "Annuler",
+      "cancelTitle": "Annuler la dérogation de {name}",
+      "cancelText": "La place accordée ne sera plus disponible.",
+      "reason": "Motif de l’annulation",
+      "confirmCancel": "Annuler la dérogation",
+      "cancelled": "Dérogation annulée.",
+      "columns": {
+        "group": "Groupe",
+        "state": "État",
+        "justification": "Justification",
+        "grantedBy": "Accordée par",
+        "grantedAt": "Accordée le",
+        "actions": "Actions"
+      }
+    },
+    "exceptionState": {
+      "vigente": "En cours",
+      "consumida": "Utilisée",
+      "anulada": "Annulée"
+    },
+    "records": {
+      "title": "Registre quotidien du taux d’encadrement",
+      "caption": "Registre quotidien",
+      "empty": "Aucun enregistrement.",
+      "group": "Groupe du registre",
+      "allGroups": "Tous les groupes",
+      "filter": "Jours",
+      "allDays": "Tous",
+      "onlyExceeded": "Dépassés uniquement",
+      "onlyWithin": "Dans la limite uniquement",
+      "yes": "Dépassé",
+      "no": "Dans la limite",
+      "columns": {
+        "date": "Date",
+        "group": "Groupe",
+        "enrolled": "Inscrits",
+        "max": "Maximum",
+        "exceptions": "Places par dérogation",
+        "exceeded": "Résultat"
+      }
+    },
+    "authorization": {
+      "title": "Autorisation administrative",
+      "description": "Informations sur l’autorisation d’ouvrir le premier cycle.",
+      "empty": "Aucune autorisation enregistrée.",
+      "add": "Enregistrer une autorisation",
+      "editTitle": "Modifier l’autorisation",
+      "saved": "Autorisation enregistrée.",
+      "deleted": "Autorisation supprimée.",
+      "deleteTitle": "Supprimer l’autorisation {reference}",
+      "deleteText": "L’autorisation ne sera plus prise en compte pour l’état du cycle.",
+      "delete": "Supprimer {reference}",
+      "from": "À partir du {date}",
+      "until": "Jusqu’au {date}",
+      "fields": {
+        "reference": "Référence ou numéro de dossier",
+        "issuing_body": "Organisme délivrant",
+        "valid_from": "Valable à partir du",
+        "valid_until": "Valable jusqu’au (facultatif)",
+        "notes": "Remarques (facultatif)"
+      }
+    }
+  }
+}
