@@ -60,5 +60,17 @@ export const updateReport = (publicId: PublicId, body: ReportChanges) =>
 export const submitReport = (publicId: PublicId) =>
   send<Report>(`/infant-development-reports/${id(publicId)}/submission`, 'POST', {})
 
+const act = (publicId: PublicId, action: string, body: Record<string, unknown> = {}) =>
+  send<Report>(`/infant-development-reports/${id(publicId)}/${action}`, 'POST', body)
+
+export const validateReport = (publicId: PublicId) => act(publicId, 'validation')
+
+export const returnReport = (publicId: PublicId, reason: string) =>
+  act(publicId, 'return', { reason })
+
+export const publishReport = (publicId: PublicId) => act(publicId, 'publication')
+
+export const rectifyReport = (publicId: PublicId) => act(publicId, 'rectification')
+
 export const deleteReport = (publicId: PublicId) =>
   remove(`/infant-development-reports/${id(publicId)}`)

@@ -1,5 +1,5 @@
 /**
- * `CA-INF-151` a `-155` (`REQ-INF-002`, `1.18-e2a`): lecturas auditadas solo por acción, solo viaja lo cambiado, acciones según
+ * `CA-INF-151` a `-155` (`REQ-INF-002`, `1.18-e2a` y `-e2b`): lecturas auditadas solo por acción, solo viaja lo cambiado, acciones según
  * estado y permiso, aviso a quien valida y nada del informe anterior. Datos ficticios (`REQ-SEED-005`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -279,5 +279,150 @@ describe('informes de Infantil 0-3 (REQ-INF-002)', () => {
     await flushPromises()
 
     expect(text()).not.toContain('Alumno Ficticio Uno')
+  })
+
+  const DIRECCION = [
+    'informe_desarrollo.leer',
+    'informe_desarrollo.actualizar',
+    'informe_desarrollo.aprobar',
+    'informe_desarrollo.publicar',
+    'informe_desarrollo.eliminar',
+    'ciclo_infantil.leer',
+  ]
+  const version = (public_id: string, number: number, status: Report['status']) => ({
+    public_id,
+    version: number,
+    status,
+    published_at: null,
+  })
+  const openReport = async (extra: Partial<Report>, permissions = DIRECCION) => {
+    session.__setPermissions(permissions)
+    vi.mocked(api.getReport).mockResolvedValue(reportOf('A', 'Alumno Ficticio Uno', extra))
+    await open(ReportView, 'infant-report')
+    await consultReport()
+  }
+
+  it('CA-INF-151: la bandeja sale de un botón, sobre todos los grupos y sin petición al montar', async () => {
+    session.__setPermissions(DIRECCION)
+    vi.mocked(api.listReports).mockResolvedValue({
+      data: [],
+      meta: { current_page: 1, per_page: 25, total: 0, last_page: 1 },
+    } as never)
+    await open(ReportsView, 'infant-reports')
+
+    expect(api.listReports).not.toHaveBeenCalled()
+
+    await press('Por publicar')
+
+    expect(api.listReports).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'validado', academic_year: 'Y1' }),
+    )
+    expect(vi.mocked(api.listReports).mock.calls[0]![0]).not.toHaveProperty('group')
+  })
+
+  it('CA-INF-156: la lista marca el informe devuelto', async () => {
+    session.__setPermissions(DIRECCION)
+    vi.mocked(api.listReports).mockResolvedValue({
+      data: [{ ...reportOf('A', 'Alumno Ficticio Uno'), returned: true }],
+      meta: { current_page: 1, per_page: 25, total: 1, last_page: 1 },
+    } as never)
+    await open(ReportsView, 'infant-reports')
+    await press('Consultar')
+
+    expect(document.body.querySelector('[data-slot="inf-returned"]')?.textContent).toContain(
+      'Devuelto',
+    )
+  })
+
+  it('CA-INF-153: quien está excluido ve el motivo en lugar de «Validar»', async () => {
+    await openReport({ status: 'pendiente_validacion', validation_excluded: true })
+
+    expect(button('Validar')).toBeUndefined()
+    expect(button('Devolver')).toBeDefined()
+    expect(text()).toContain('No puede validar este informe')
+  })
+
+  it('CA-INF-151: validar pinta la respuesta sin otra lectura y ofrece publicar', async () => {
+    vi.mocked(api.validateReport).mockResolvedValue(
+      reportOf('A', 'Alumno Ficticio Uno', { status: 'validado' }),
+    )
+    await openReport({ status: 'pendiente_validacion', validation_excluded: false })
+    await press('Validar')
+
+    expect(button('Publicar')).toBeDefined()
+    expect(api.getReport).toHaveBeenCalledTimes(1)
+  })
+
+  it('CA-INF-152: devolver exige motivo y lo envía; con un 422 no se pierde', async () => {
+    vi.mocked(api.returnReport).mockRejectedValueOnce(
+      new ApiError('422', 422, { detail: 'No se ha podido devolver.' }, new Headers()),
+    )
+    await openReport({ status: 'validado' })
+    await press('Devolver')
+
+    expect(button('Devolver al docente')!.disabled).toBe(true)
+
+    await write('#inf-return-reason', 'Motivo ficticio')
+    await press('Devolver al docente')
+
+    expect(api.returnReport).toHaveBeenCalledWith('A', 'Motivo ficticio')
+    expect(text()).toContain('No se ha podido devolver.')
+    expect(document.body.querySelector<HTMLTextAreaElement>('#inf-return-reason')!.value).toBe(
+      'Motivo ficticio',
+    )
+  })
+
+  it('CA-INF-153: publicar pide confirmación, y sin permiso no se ofrece', async () => {
+    await openReport({ status: 'validado' })
+    await press('Publicar')
+
+    expect(text()).toContain('La familia lo verá')
+
+    await press('Cancelar')
+
+    expect(api.publishReport).not.toHaveBeenCalled()
+
+    wrapper!.unmount()
+    document.body.innerHTML = ''
+    await openReport({ status: 'validado' }, DOCENTE)
+
+    for (const label of ['Validar', 'Devolver', 'Publicar', 'Eliminar']) {
+      expect(button(label)).toBeUndefined()
+    }
+  })
+
+  it('CA-INF-153: rectificar solo el publicado vigente sin otra versión por encima', async () => {
+    const published = { status: 'publicado' as const, versions: [version('A', 1, 'publicado')] }
+
+    await openReport(published, DOCENTE)
+    expect(button('Rectificar')).toBeDefined()
+
+    wrapper!.unmount()
+    document.body.innerHTML = ''
+    await openReport(
+      { ...published, versions: [...published.versions, version('B', 2, 'borrador')] },
+      DOCENTE,
+    )
+    expect(button('Rectificar')).toBeUndefined()
+
+    wrapper!.unmount()
+    document.body.innerHTML = ''
+    setWritable(false)
+    await openReport(published, DOCENTE)
+    expect(button('Rectificar')).toBeUndefined()
+  })
+
+  it('CA-INF-155: un sustituido lo dice y enlaza a la versión vigente', async () => {
+    await openReport(
+      {
+        status: 'sustituido',
+        versions: [version('A', 1, 'sustituido'), version('B', 2, 'publicado')],
+      },
+      DOCENTE,
+    )
+
+    const link = document.body.querySelector('[data-slot="inf-superseded"] a')
+
+    expect(link?.getAttribute('href')).toBe('/r/B')
   })
 })
