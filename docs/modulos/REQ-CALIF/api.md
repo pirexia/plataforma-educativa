@@ -166,7 +166,7 @@ La rejilla de la SPA (`1.16-e2`) usa estos dos *endpoints* sin cambios: el `PUT`
 | `GET /report-card-runs` · `GET /report-card-runs/{public_id}` | `boletin.leer` · `todos`, `grupo` | Estado y recuentos para el progreso; la SPA consulta periódicamente |
 | `GET /report-cards` | `boletin.leer` · `todos`, `grupo`, `unidad_familiar` | Filtros `academic_year`, `group_evaluation`, `student`, `status`, `locale`. Es el «historial de boletines por alumno y curso» de `REQ-CALIF-002`. Para `unidad_familiar`: solo `generado` de evaluaciones publicadas y emitidos después de su último cierre (`OPEN-CALIF-34` = A) |
 | `GET /report-cards/{public_id}` | Ídem | Metadatos: evaluación, alumno, idioma, estado, páginas, tamaño, fecha. **Nunca** `object_key` |
-| `GET /report-cards/{public_id}/download` (L) | Ídem | `200` con `{url, expires_at}`: URL firmada de caducidad corta, misma forma que `GET /students/{id}/photo` (`ADR-013`). Cupo de 300 por hora por centro y usuario, contando todos los intentos (`429` con `Retry-After`, `calif.errors.download_rate_limited`) `409 calif.conflict.report_card_not_ready` si no está `generado` ni `sustituido` (`unidad_familiar` solo alcanza `generado`) |
+| `GET /report-cards/{public_id}/download` (L) | Ídem | `200` con `{url, expires_at}`: URL firmada de caducidad corta, misma forma que `GET /students/{id}/photo` (`ADR-013`). Cupo de 300 por hora por centro y usuario, contando todos los intentos (`429` con `Retry-After`, `calif.errors.download_rate_limited`). `409 calif.conflict.report_card_not_ready` si no está `generado` ni `sustituido` (`unidad_familiar` solo alcanza `generado`) |
 
 ## 5. Endpoints de `1.17-b` (condicionados)
 

@@ -14,7 +14,7 @@ Ninguna nueva en `1.16`. `calif.competency_templates.path` y `.test_path` (`conf
 | `calif.report_cards.stale_run_minutes` | 120 (implementado) | Emisión sin progreso que se da por huérfana |
 | `calif.report_cards.orphan_grace_hours` | 24 (implementado) | Edad mínima de un PDF sin fila para borrarlo |
 | `calif.report_cards.download_rate_limit` | 300 en 3.600 s (implementado) | Descargas de boletines por centro y usuario |
-| `calif.report_cards.slow_logo_seconds` | 30 (implementado) | En el último intento, un fallo que tarde esto o más quita el logotipo |
+| `calif.report_cards.slow_logo_seconds` | 30 (implementado) | En el último intento, si el servicio `pdf` no responde y tarda esto o más en fallar, se reintenta sin logotipo |
 
 La cola (`calif-pdf`), los intentos (5) y las esperas (30, 60, 120, 300 y 300 s) son constantes de `GenerateReportCard`, no configuración.
 
@@ -57,7 +57,7 @@ Ningún dato del módulo sale a un tercero salvo el aviso de `1.17-b`, que no ll
 
 **Compatibilidad entre versiones** (`CLAUDE.md §9`): un trabajo encolado por la versión anterior se resuelve con la plantilla vigente porque su carga son identificadores. Un cambio de plantilla **no** altera boletines ya emitidos.
 
-**Emisión huérfana** [DERIVADA, lección de `RN-CURSO-85`]: si el `worker` muere, una emisión puede quedar `en_curso` y bloquear nuevas emisiones del grupo (`RN-CALIF-50`). El comando `calif:cancel-stale-report-card-runs` marca `fallida` la que lleve más de `stale_run_minutes` sin progreso, salvo que aún tenga trabajos en la cola `calif-pdf` (solo se puede saber con la cola `database`): esa espera turno. Si ya no le quedan boletines `pendiente`, la cierra con su resultado. Si el encolado falla en la propia petición, la emisión queda `fallida` en el acto (`failure_code` `enqueue_failed`).
+**Emisión huérfana** [DERIVADA, lección de `RN-CURSO-85`]: si el `worker` muere, una emisión puede quedar `en_curso` y bloquear nuevas emisiones del grupo (`RN-CALIF-50`). El comando `calif:cancel-stale-report-card-runs` marca `fallida` la que lleve más de `stale_run_minutes` sin progreso, salvo que aún tenga trabajos en la cola `calif-pdf` (solo se puede saber con la cola `database`): esa espera turno. Si ya no le quedan boletines `pendiente`, la cierra con su resultado. Si el encolado falla en la propia petición, las emisiones sin encolar quedan `fallida` en el acto y sus boletines `pendiente`, `fallido` con `failure_code` `enqueue_failed`.
 
 ## 5. Métricas y alertas
 
@@ -153,7 +153,7 @@ Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las 
 - **Servicio `pdf`** (paso `P`) levantado y el `worker` en la red `plataforma-pdf`, con `PDF_RENDERER_URL`.
 - **Cola `calif-pdf`** en `compose.yaml` y `infra/quadlet/worker.container` (§4). Reiniciar el `worker` tras desplegar.
 - **Tareas programadas** (§4): las ejecuta el planificador (#453, desplegable desde #1054; `SYSADMIN.md`).
-- **Reversión**: imagen anterior sin `migrate:rollback`. Los trabajos `calif-pdf` pendientes quedan sin consumidor y la emisión sin terminar: vaciar la cola `calif-pdf` y esperar (`calif:cancel-stale-report-card-runs` solo anula las de más de `stale_run_minutes` sin progreso y sin trabajos en la cola).
+- **Reversión**: imagen anterior sin `migrate:rollback`. Los trabajos `calif-pdf` pendientes quedan sin consumidor y la emisión sin terminar: vaciar la cola `calif-pdf` (la imagen a la que se vuelve no cierra necesariamente la emisión).
 - **Antes de datos reales**: validación jurídica del aviso de documento no oficial (`OPEN-CALIF-33`) y medición del boletín real (`CA-CALIF-063`, `infra/containers/pdf/herramientas/medir.py --plantilla`).
 
 ## 15. Despliegue de `1.16-c2` (valoración por competencias)

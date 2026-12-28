@@ -32,9 +32,6 @@ class GenerateReportCard implements ShouldQueue
 
     public int $tries = 5;
 
-    /** #1154: en el último intento caben dos renders; menor que el `retry_after` (180 s) de la conexión. */
-    public int $timeout = 170;
-
     public function __construct(
         public readonly int $tenantId,
         public readonly int $reportCardId,
