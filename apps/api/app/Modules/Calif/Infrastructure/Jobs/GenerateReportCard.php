@@ -28,13 +28,15 @@ class GenerateReportCard implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
+    public const QUEUE = 'calif-pdf';
+
     public int $tries = 5;
 
     public function __construct(
         public readonly int $tenantId,
         public readonly int $reportCardId,
     ) {
-        $this->onQueue('calif-pdf');
+        $this->onQueue(self::QUEUE);
     }
 
     /** @return list<int> segundos */
@@ -47,7 +49,7 @@ class GenerateReportCard implements ShouldQueue
     {
         $this->assertTenant($tenant);
 
-        AuditActor::actingAs('system', fn () => $generator->generate($this->reportCardId));
+        AuditActor::actingAs('system', fn () => $generator->generate($this->reportCardId, $this->attempts() >= $this->tries));
     }
 
     public function failed(Throwable $exception): void

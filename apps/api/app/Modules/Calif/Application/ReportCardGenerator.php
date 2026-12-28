@@ -9,6 +9,7 @@ use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
 use App\Support\Modules\ModuleAvailability;
 use App\Support\Pdf\PdfRenderer;
+use App\Support\Pdf\PdfRendererUnavailable;
 use App\Support\Pdf\PdfRenderingFailed;
 use App\Support\Pdf\PdfResourceMissing;
 use App\Support\Pdf\RenderedPdf;
@@ -34,7 +35,7 @@ final class ReportCardGenerator
         private readonly ModuleAvailability $modules,
     ) {}
 
-    public function generate(int $cardId): void
+    public function generate(int $cardId, bool $lastAttempt = false): void
     {
         $card = ReportCard::query()->whereKey($cardId)->first();
 
@@ -58,7 +59,7 @@ final class ReportCardGenerator
         $this->runs->markStarted((int) $card->report_card_run_id);
 
         try {
-            $this->produce($card);
+            $this->produce($card, $lastAttempt);
         } catch (ReportCardUnavailable $e) {
             $this->fail($cardId, $e->reason);
         } catch (PdfRenderingFailed) {
@@ -99,7 +100,7 @@ final class ReportCardGenerator
         return $year !== null && ! $year->isReadOnly();
     }
 
-    private function produce(ReportCard $card): void
+    private function produce(ReportCard $card, bool $lastAttempt): void
     {
         if (! $this->modules->isEnabled('calif')) {
             throw new ReportCardUnavailable('module_disabled');
@@ -109,7 +110,7 @@ final class ReportCardGenerator
         $this->assertStillClosed($evaluation, $evaluation->closed_at?->getTimestamp());
         $closedAt = $evaluation->closed_at?->getTimestamp();
 
-        $pdf = $this->render($card, $evaluation);
+        $pdf = $this->render($card, $evaluation, $lastAttempt);
         $key = $this->objects->put(ReportCardService::AREA, $pdf->bytes, 'pdf');
         $stored = false;
 
@@ -127,15 +128,22 @@ final class ReportCardGenerator
         }
     }
 
-    /** Si el motor rechaza el documento con logotipo, se maqueta sin él: el boletín sale con el nombre (`RN-CALIF-53`). */
-    private function render(ReportCard $card, GroupEvaluation $evaluation): RenderedPdf
+    /**
+     * Si el motor rechaza el documento con logotipo, se maqueta sin él: el boletín sale con el nombre (`RN-CALIF-53`).
+     * También en el último intento, si el fallo tardó como un tiempo agotado (un SVG que no acaba, #1061); un servicio
+     * caído falla enseguida y no quita el logotipo.
+     */
+    private function render(ReportCard $card, GroupEvaluation $evaluation, bool $lastAttempt): RenderedPdf
     {
         $document = $this->builder->build($card, $evaluation);
+        $startedAt = microtime(true);
 
         try {
             return $this->renderer->render($document);
-        } catch (PdfRenderingFailed|PdfResourceMissing $e) {
-            if ($document->assets === []) {
+        } catch (PdfRenderingFailed|PdfResourceMissing|PdfRendererUnavailable $e) {
+            $slow = $lastAttempt && microtime(true) - $startedAt >= (int) config('calif.report_cards.slow_logo_seconds', 30);
+
+            if ($document->assets === [] || ($e instanceof PdfRendererUnavailable && ! $slow)) {
                 throw $e;
             }
 

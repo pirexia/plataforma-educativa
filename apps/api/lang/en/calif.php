@@ -89,5 +89,6 @@ return [
     ],
     'errors' => [
         'write_rate_limited' => 'You have made too many changes. Try again in :minutes minutes.',
+        'download_rate_limited' => 'You have downloaded too many report cards. Try again in :minutes minutes.',
     ],
 ];

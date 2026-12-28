@@ -89,5 +89,6 @@ return [
     ],
     'errors' => [
         'write_rate_limited' => 'Vous avez effectué trop de modifications. Réessayez dans :minutes minutes.',
+        'download_rate_limited' => 'Vous avez téléchargé trop de bulletins. Réessayez dans :minutes minutes.',
     ],
 ];

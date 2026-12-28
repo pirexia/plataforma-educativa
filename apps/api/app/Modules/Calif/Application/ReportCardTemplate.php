@@ -19,6 +19,9 @@ final class ReportCardTemplate
     /** Tope de píxeles del servicio: se comprueban las dimensiones antes de decodificar. */
     private const MAX_LOGO_PIXELS = 12_000_000;
 
+    /** Lado mayor del PNG que sale de un WebP: se imprime pequeño y se recodifica por cada boletín (#1061). */
+    private const MAX_LOGO_SIDE = 1000;
+
     private const LOGO_NAMES = ['image/svg+xml' => 'logo.svg', 'image/png' => 'logo.png'];
 
     /**
@@ -66,6 +69,13 @@ final class ReportCardTemplate
         }
 
         imagepalettetotruecolor($image);
+        $side = max($size[0], $size[1]);
+
+        if ($side > self::MAX_LOGO_SIDE) {
+            $scaled = imagescale($image, max(1, intdiv($size[0] * self::MAX_LOGO_SIDE, $side)), max(1, intdiv($size[1] * self::MAX_LOGO_SIDE, $side)));
+            $image = $scaled === false ? $image : $scaled;
+        }
+
         imagealphablending($image, false);
         imagesavealpha($image, true);
         ob_start();

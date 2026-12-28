@@ -2,8 +2,11 @@
 
 use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Calif\Application\ReportCardGenerator;
+use App\Modules\Calif\Application\ReportCardRunService;
+use App\Modules\Calif\Application\ReportCardTemplate;
 use App\Modules\Calif\Infrastructure\Jobs\GenerateReportCard;
 use App\Modules\Calif\Infrastructure\Jobs\PurgeOrphanReportCards;
+use App\Modules\Core\Domain\CentreLogo;
 use App\Modules\Core\Domain\Models\TenantSetting;
 use App\Modules\Core\Domain\UserDirectory;
 use App\Modules\Core\Infrastructure\TenantSettingsCache;
@@ -15,6 +18,7 @@ use App\Support\Pdf\PdfRendererUnavailable;
 use App\Support\Pdf\PdfRenderingFailed;
 use App\Support\Pdf\RenderedPdf;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
@@ -450,6 +454,104 @@ test('P7 CA-CALIF-050: el comando anula la emisión sin progreso y deja emitir o
         ->and(array_unique(array_column(emissionCards($s), 'failure_code')))->toBe(['run_stale']);
     emit($s)->assertStatus(202);
 });
+
+test('#1061: la descarga tiene cupo por usuario, cuenta también los 404 y responde 429 con Retry-After', function (): void {
+    $s = emissionWorld('calif-em-limit');
+    config(['calif.report_cards.download_rate_limit.attempts' => 2]);
+    $path = '/report-cards/01ARZ3NDEKTSV4RRFFQ69G5FAV/download';
+
+    Calif::send($s, 'GET', $path)->assertNotFound();
+    Calif::send($s, 'GET', $path)->assertNotFound();
+    $response = Calif::send($s, 'GET', $path)->assertStatus(429);
+
+    expect((int) $response->headers->get('Retry-After'))->toBeGreaterThan(0);
+});
+
+test('#1061: un logotipo WebP grande se reduce antes de pasarlo al motor', function (): void {
+    $image = imagecreatetruecolor(3000, 1500);
+    ob_start();
+    imagewebp($image);
+    $webp = (string) ob_get_clean();
+
+    $document = app(ReportCardTemplate::class)->document('es-ES', [
+        'centre' => 'Colegio Ficticio', 'student' => 'Alumno Ficticio', 'course' => 'Segundo', 'group' => '2A',
+        'evaluation' => 'Final', 'rows' => [], 'tutors' => [], 'footer' => '',
+    ], new CentreLogo($webp, 'image/webp'));
+
+    expect(ImageFixtures::size($document->assets['logo.png']->content))->toBe([1000, 500]);
+});
+
+test('#1061 P7: el comando respeta la emisión con trabajos en la cola y la anula cuando ya no quedan', function (): void {
+    $s = emissionWorld('calif-em-queued');
+    config(['queue.default' => 'database']);
+    emit($s)->assertStatus(202);
+    DB::table('jobs')->where('queue', 'default')->delete();
+    $this->travel(3)->hours();
+
+    Calif::as($s, fn () => app(ReportCardRunService::class)->cancelStale(CarbonImmutable::now()->subHours(2)));
+    expect(emissionRun($s)->status)->toBe('pendiente');
+
+    DB::table('jobs')->delete();
+    Calif::as($s, fn () => app(ReportCardRunService::class)->cancelStale(CarbonImmutable::now()->subHours(2)));
+    expect(emissionRun($s)->status)->toBe('fallida');
+});
+
+test('#1061 P7: sin boletines pendientes, el comando cierra la emisión con su resultado y no la marca fallida', function (): void {
+    $s = emissionWorld('calif-em-closed');
+    Bus::fake([GenerateReportCard::class]);
+    emit($s)->assertStatus(202);
+    Calif::as($s, fn () => DB::table('report_cards')->update(['status' => 'fallido', 'failure_code' => 'render_failed']));
+    $this->travel(3)->hours();
+
+    $cancelled = Calif::as($s, fn () => app(ReportCardRunService::class)->cancelStale(CarbonImmutable::now()->subHours(2)));
+
+    expect($cancelled)->toBe(0)
+        ->and(emissionRun($s)->status)->toBe('fallida')
+        ->and(emissionRun($s)->failed)->toBe(2)
+        ->and(array_unique(array_column(emissionCards($s), 'failure_code')))->toBe(['render_failed']);
+});
+
+test('#1061: si el encolado falla, la emisión queda fallida y el grupo puede volver a emitir', function (): void {
+    $s = emissionWorld('calif-em-enqueue');
+    Bus::shouldReceive('batch')->once()->andThrow(new RuntimeException('cola caída'));
+
+    emit($s)->assertStatus(500);
+
+    expect(emissionRun($s)->status)->toBe('fallida')
+        ->and(array_unique(array_column(emissionCards($s), 'failure_code')))->toBe(['enqueue_failed']);
+
+    Bus::fake();
+    emit($s)->assertStatus(202);
+});
+
+test('#1061: en el último intento, un logotipo que agota el tiempo del servicio se quita', function (int $threshold, bool $lastAttempt, bool $generated): void {
+    $s = emissionWorld('calif-em-slowlogo');
+    emissionLogo($s, ImageFixtures::svg(), 'svg');
+    Bus::fake();
+    emit($s)->assertStatus(202);
+    config(['calif.report_cards.slow_logo_seconds' => $threshold]);
+    $renderer = new class implements PdfRenderer
+    {
+        public function render(PdfDocument $document): RenderedPdf
+        {
+            return $document->assets === [] ? (new FakePdfRenderer)->render($document) : throw new PdfRendererUnavailable('unreachable');
+        }
+    };
+    app()->instance(PdfRenderer::class, $renderer);
+    $card = (int) emissionCards($s)[0]->id;
+    $run = fn () => Calif::as($s, fn () => app(ReportCardGenerator::class)->generate($card, $lastAttempt));
+
+    if ($generated) {
+        $run();
+        expect(emissionCards($s)[0]->status)->toBe('generado');
+    } else {
+        expect($run)->toThrow(PdfRendererUnavailable::class);
+    }
+})->with([
+    'último intento y fallo lento' => [0, true, true],
+    'intento intermedio' => [0, false, false],
+    'servicio caído: falla enseguida' => [30, true, false],
+]);
 
 test('CA-CALIF-091 P4 INV-001: el barrido borra solo el PDF sin fila y con más de 24 horas, y solo en su centro', function (): void {
     $s = emissionWorld('calif-em-sweep');

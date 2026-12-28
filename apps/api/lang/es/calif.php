@@ -89,5 +89,6 @@ return [
     ],
     'errors' => [
         'write_rate_limited' => 'Has hecho demasiados cambios. Vuelve a intentarlo en :minutes minutos.',
+        'download_rate_limited' => 'Has descargado demasiados boletines. Vuelve a intentarlo en :minutes minutos.',
     ],
 ];
