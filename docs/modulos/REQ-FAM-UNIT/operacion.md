@@ -286,3 +286,10 @@ Tres migraciones *expand*, aditivas y reversibles (`down()` no se niega con dato
 2. **Herramientas de red del navegador y del equipo del centro** (pestaña de red, extensiones, proxies corporativos con inspección TLS): ven la URL completa. No se puede controlar desde el servidor. Solo ve el documento quien ya lo tecleó, pero quedaría fuera del registro de auditoría de la plataforma.
 3. **Mensajes de excepción con parámetros**: el mensaje de una `QueryException` incluye la consulta con sus valores enlazados, y `ProblemResponseFactory` registra el mensaje de toda excepción no controlada. Si una consulta por documento fallara con un `500`, el número podría llegar al registro de la aplicación. No se ha reproducido; se vigila al revisar los `500` de este endpoint.
 4. **Acción pendiente**: al preparar el primer despliegue real, anotar aquí quién es responsable de (1) y confirmar que `--accesslog` sigue sin activarse en `traefik.container`. Si el centro exige que quede garantizado por regla activa y no por ausencia, la salida es una decisión nueva: ruta `POST` de búsqueda (el cuerpo no se registra en ninguna de las capas anteriores). No se aplica ahora, por decisión del usuario (2026-11-05; queda registrada en el issue #511).
+
+## 15. Protección en la base de datos de la autorización de salida autónoma (issue #857)
+
+- **Despliegue**: `php artisan migrate --database=pgsql_owner` (migración `2026_12_29_100100`). Aditiva, no toca filas, sin variables, colas ni permisos nuevos. `lock_timeout` de 5 s: si salta, falla sin efecto y se reintenta.
+- **Compatibilidad**: la aplicación anterior solo escribe la retirada sobre autorizaciones vigentes y no borra filas, así que convive con el esquema nuevo.
+- **Reversión**: `php artisan migrate:rollback --database=pgsql_owner --step=1`, mientras sea la última migración aplicada. Quita el disparador y la función y devuelve el `GRANT DELETE`.
+- **Síntomas**: `23001` al modificar una autorización retirada o una columna protegida; `42501` al intentar un `DELETE` con `plataforma_app` o `plataforma_platform`.
