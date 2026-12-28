@@ -10,6 +10,7 @@ import type { FeatureFlagDetail, FlagStatus } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { useFormSubmit } from '../tenants/useFormSubmit'
 
@@ -21,6 +22,7 @@ const form = ref<HTMLFormElement | null>(null)
 const open = ref(false)
 const reason = ref('')
 const notice = ref<FlagStatus | null>(null)
+const noticeBox = ref<HTMLElement | null>(null)
 const target = computed<FlagStatus>(() =>
   props.flag.status === 'activo' ? 'forced_off' : 'activo',
 )
@@ -33,6 +35,11 @@ async function start(): Promise<void> {
   reset()
   await nextTick()
   document.getElementById('flag-state-reason')?.focus()
+}
+
+async function cancel(): Promise<void> {
+  open.value = false
+  await focusWhenRendered(byTestId('flag-state-toggle'))
 }
 
 async function submit(): Promise<void> {
@@ -51,6 +58,7 @@ async function submit(): Promise<void> {
     open.value = false
     notice.value = status
     emit('changed')
+    await focusWhenRendered(() => noticeBox.value)
   })
 }
 </script>
@@ -68,7 +76,13 @@ async function submit(): Promise<void> {
     >
       {{ t(`flags.state.actions.${target}`) }}
     </Button>
-    <p role="status" class="text-sm" data-testid="flag-state-notice">
+    <p
+      ref="noticeBox"
+      role="status"
+      tabindex="-1"
+      class="text-sm outline-none"
+      data-testid="flag-state-notice"
+    >
       {{ notice ? t(`flags.state.done.${notice}`) : '' }}
     </p>
     <form
@@ -97,7 +111,7 @@ async function submit(): Promise<void> {
         <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">
           {{ t(`flags.state.actions.${target}`) }}
         </Button>
-        <Button type="button" variant="outline" class="min-h-11" @click="open = false">
+        <Button type="button" variant="outline" class="min-h-11" @click="cancel">
           {{ t('common.cancel') }}
         </Button>
       </div>

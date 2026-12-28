@@ -11,6 +11,7 @@ import { fieldErrors, genericErrorMessage } from '@/api/problem'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/i18n'
+import { byTestId, focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import QrCode from './QrCode.vue'
 
@@ -29,6 +30,12 @@ const secret = computed(() =>
   factor.value === null ? '' : (new URL(factor.value.otpauth_uri).searchParams.get('secret') ?? ''),
 )
 
+async function retry(): Promise<void> {
+  await start()
+  // Si vuelve a fallar, el botón de reintento se ha vuelto a pintar: el foco vuelve a él.
+  await focusWhenRendered(() => document.getElementById('enrol-code') ?? byTestId('enrol-retry')())
+}
+
 async function start(): Promise<void> {
   formError.value = null
 
@@ -42,7 +49,7 @@ async function start(): Promise<void> {
 onMounted(start)
 
 async function confirm(): Promise<void> {
-  if (factor.value === null) {
+  if (factor.value === null || busy.value) {
     return
   }
 
@@ -117,13 +124,21 @@ async function finish(): Promise<void> {
           />
         </FormField>
         <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
-        <Button type="submit" class="min-h-11" :disabled="busy">{{ t('enrol.confirm') }}</Button>
+        <Button type="submit" class="min-h-11" :aria-disabled="busy || undefined">{{
+          t('enrol.confirm')
+        }}</Button>
       </form>
     </template>
 
     <template v-else>
       <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
-      <Button v-if="formError" variant="outline" class="min-h-11" @click="start">
+      <Button
+        v-if="formError"
+        variant="outline"
+        class="min-h-11"
+        data-testid="enrol-retry"
+        @click="retry"
+      >
         {{ t('shell.states.error.retry') }}
       </Button>
       <p v-else role="status">{{ t('shell.states.loading') }}</p>

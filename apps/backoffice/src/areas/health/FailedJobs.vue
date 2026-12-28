@@ -19,6 +19,7 @@ import {
   type DataTableFilter,
 } from '@/data-table'
 import { useT } from '@/i18n'
+import { focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { can } from '@/session/session'
 import { formatDateTime } from '../tenants/format'
@@ -36,6 +37,7 @@ const applied = shallowRef<FailedJobFilters>({})
 const target = shallowRef<FailedJob | null>(null)
 const reason = ref('')
 const notice = ref<string | null>(null)
+const noticeBox = ref<HTMLElement | null>(null)
 const { busy, errors, formError, focusInvalid, reset, run } = useFormSubmit()
 let opener: HTMLElement | null = null
 
@@ -116,6 +118,7 @@ async function submit(): Promise<void> {
       notice.value = t('failedJobs.retried')
       emit('jobs', jobs)
       await table.value?.refresh()
+      await focusWhenRendered(() => noticeBox.value)
     },
     (cause) => {
       // `404`: ya no está (alguien lo reintentó antes). La lista que se ve no es la real.
@@ -124,6 +127,7 @@ async function submit(): Promise<void> {
         notice.value = t('failedJobs.gone')
         formError.value = null
         void table.value?.refresh()
+        void focusWhenRendered(() => noticeBox.value)
       }
     },
   )
@@ -133,7 +137,15 @@ async function submit(): Promise<void> {
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="failed-jobs-title">
     <h2 id="failed-jobs-title" class="font-semibold">{{ t('failedJobs.title') }}</h2>
-    <p role="status" class="text-sm" data-testid="retry-notice">{{ notice }}</p>
+    <p
+      ref="noticeBox"
+      role="status"
+      tabindex="-1"
+      class="text-sm outline-none"
+      data-testid="retry-notice"
+    >
+      {{ notice }}
+    </p>
 
     <form
       class="flex flex-wrap items-end gap-3"

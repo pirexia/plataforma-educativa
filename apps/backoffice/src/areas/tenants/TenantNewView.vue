@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/i18n'
+import { focusWhenRendered } from '@/layouts/focus'
 import FormField from '@/layouts/FormField.vue'
 import { AUTONOMOUS_COMMUNITIES, DOMAIN_LOCALES } from './catalog'
 
@@ -152,6 +153,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 function checkAgain(): void {
   formError.value = null
   schedulePoll(true)
+  void focusWhenRendered(() => createdHeading.value)
 }
 
 function another(): void {
@@ -159,6 +161,7 @@ function another(): void {
   Object.assign(form, emptyForm())
   created.value = null
   formError.value = null
+  void focusWhenRendered(() => document.getElementById('tenant-name'))
 }
 </script>
 
