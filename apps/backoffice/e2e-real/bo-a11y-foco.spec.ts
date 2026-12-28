@@ -48,6 +48,20 @@ test('CA-BOUI-015 (REQ-BO-007): un envío fallido en el acceso no deja el foco e
   await press(submit)
   await expect(page.locator('#login-email')).toHaveAttribute('aria-invalid', 'true')
   await expect(submit).toBeFocused()
+
+  // Mientras envía, el botón sigue enfocado y se ve atenuado (la respuesta se retiene).
+  let release = () => {}
+
+  await page.route('**/api/platform/v1/auth/session', async (route) => {
+    await new Promise<void>((resolve) => (release = resolve))
+    await route.continue()
+  })
+  await press(submit)
+  await expect(submit).toHaveAttribute('aria-disabled', 'true')
+  await expect(submit).toHaveCSS('opacity', '0.5')
+  await expect(submit).toBeFocused()
+  release()
+  await expect(submit).not.toHaveAttribute('aria-disabled')
   await expectNoHorizontalScroll(page, 'acceso')
 })
 

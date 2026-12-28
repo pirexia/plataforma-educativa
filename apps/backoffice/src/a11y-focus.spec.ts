@@ -4,6 +4,8 @@ import { flushPromises, type DOMWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import { clearSelection, setSelected } from '@/areas/modules/selection'
+import { buttonVariants } from '@/components/ui/button'
+import { requestReauthentication } from '@/session/reauthentication'
 import {
   emptyPage,
   fakeApi,
@@ -463,5 +465,169 @@ describe('vista previa de módulos (REQ-BO-002, CA-BOUI-015)', () => {
     await retry.trigger('click')
     await flushPromises()
     focused(body, '#module-form-title')
+  })
+})
+
+/** Deja colgada la respuesta de una escritura; `release` la completa con un `401`. */
+function hang(path: string) {
+  let release = () => {}
+  const real = globalThis.fetch
+
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const response = await real(url, init)
+
+    if (url.endsWith(path) && init?.method !== undefined && init.method !== 'GET') {
+      await new Promise<void>((resolve) => (release = resolve))
+    }
+
+    return response
+  })
+
+  return () => release()
+}
+
+/** Envía dos veces seguidas y devuelve el botón, aún en vuelo. */
+async function sendTwice(form: Omit<DOMWrapper<Element>, 'exists'>) {
+  await form.trigger('submit')
+  await form.trigger('submit')
+  await flushPromises()
+
+  return form.get('button[type="submit"]')
+}
+
+describe('CA-BOUI-015 · mientras envía, `aria-disabled` y sin doble envío (REQ-BO-007)', () => {
+  it('el botón con `aria-disabled` tiene indicador visual', () => {
+    expect(buttonVariants()).toContain('aria-disabled:opacity-50')
+  })
+
+  it('código del segundo factor', async () => {
+    const fake = api({
+      'GET /me': [401],
+      'POST /auth/session': [200, { mfa_required: true }],
+      'POST /auth/session/mfa': [401],
+    })
+    const release = hang('/auth/session/mfa')
+    const { body } = await mountApp('/entrar')
+
+    await fill(body, { 'login-email': 'admin@example.com', 'login-password': 'x' })
+    await body.get('main form').trigger('submit')
+    await flushPromises()
+    await fill(body, { 'login-code': '123456' })
+
+    const button = await sendTwice(body.get('main form'))
+
+    expect(button.attributes('aria-disabled')).toBe('true')
+    release()
+    await flushPromises()
+    expect(fake.of('POST /auth/session/mfa')).toHaveLength(1)
+  })
+
+  it('activación de la cuenta', async () => {
+    const fake = api({ 'POST /admin-invitation-redemptions': [410] })
+    const release = hang('/admin-invitation-redemptions')
+    const { body } = await mountApp('/activar/x')
+    const button = await sendTwice(body.get('main form'))
+
+    expect(button.attributes('aria-disabled')).toBe('true')
+    release()
+    await flushPromises()
+    expect(fake.of('POST /admin-invitation-redemptions')).toHaveLength(1)
+  })
+
+  it('alta del segundo factor', async () => {
+    const fake = api({
+      'GET /me': [200, meBody({ mfa_enrolled: false, capabilities: CAPS })],
+      'POST /mfa/factors': [
+        201,
+        { public_id: 'F1', otpauth_uri: 'otpauth://totp/x?secret=JBSWY3DPEHPK3PXP' },
+      ],
+      'POST /mfa/factors/F1/confirm': [500],
+    })
+    const release = hang('/mfa/factors/F1/confirm')
+    const { body } = await mountApp('/segundo-factor')
+
+    await fill(body, { 'enrol-code': '123456' })
+
+    const button = await sendTwice(body.get('main form'))
+
+    expect(button.attributes('aria-disabled')).toBe('true')
+    release()
+    await flushPromises()
+    expect(fake.of('POST /mfa/factors/F1/confirm')).toHaveLength(1)
+  })
+
+  it('reautenticación', async () => {
+    const fake = api({ 'GET /tenants': [200, emptyPage], 'POST /auth/reauthenticate': [401] })
+    const release = hang('/auth/reauthenticate')
+    const { body } = await mountApp('/centros')
+
+    void requestReauthentication()
+    await flushPromises()
+    await fill(body, { 'reauth-password': 'x', 'reauth-code': '123456' })
+
+    const button = await sendTwice(body.get(`${testId('reauth-dialog')} form`))
+
+    expect(button.attributes('aria-disabled')).toBe('true')
+    release()
+    await flushPromises()
+    expect(fake.of('POST /auth/reauthenticate')).toHaveLength(1)
+  })
+
+  it('cierre de sesión', async () => {
+    const fake = api({ 'GET /tenants': [200, emptyPage], 'DELETE /auth/session': [500] })
+    const release = hang('/auth/session')
+    const { body } = await mountApp('/centros')
+    const signOut = body.findAll('header button').find((b) => b.text() === 'Cerrar sesión')!
+
+    await signOut.trigger('click')
+    await signOut.trigger('click')
+    await flushPromises()
+    expect(signOut.attributes('aria-disabled')).toBe('true')
+    release()
+    await flushPromises()
+    expect(fake.of('DELETE /auth/session')).toHaveLength(1)
+  })
+})
+
+describe('CA-BOUI-015 · el foco no cae en body tras un fallo (REQ-BO-007)', () => {
+  it('si el reintento del factor vuelve a fallar, el foco queda en el botón de reintento', async () => {
+    api({
+      'GET /me': [200, meBody({ mfa_enrolled: false, capabilities: CAPS })],
+      'POST /mfa/factors': [500],
+    })
+    const { body } = await mountApp('/segundo-factor')
+
+    await activate(body, testId('enrol-retry'))
+    focused(body, testId('enrol-retry'))
+  })
+
+  it('tras un 409 que retira el formulario, el foco va al mensaje de error visible', async () => {
+    const item = {
+      public_id: '01AUTH',
+      action: 'tenant.eliminar',
+      payload: {},
+      reason: 'Motivo sintético',
+      requested_by: '01ADMIN',
+      requested_at: '2026-12-22T10:00:00Z',
+      expires_at: '2026-12-23T10:00:00Z',
+      status: 'pendiente',
+      approved_at: null,
+      resolution_reason: null,
+      executed_at: null,
+      execution_error: null,
+    }
+
+    api({
+      'GET /dual-authorizations/01AUTH': [
+        [200, item],
+        [200, { ...item, status: 'caducada' }],
+      ],
+      'POST /dual-authorizations/01AUTH/approval': [409, { detail: 'La solicitud ha caducado.' }],
+    })
+    const { body } = await mountApp('/autorizaciones/01AUTH')
+
+    await send(body, testId('resolution-form'))
+    expect(body.find(testId('resolution-form')).exists()).toBe(false)
+    expect(document.activeElement!.textContent!.trim()).toBe('La solicitud ha caducado.')
   })
 })

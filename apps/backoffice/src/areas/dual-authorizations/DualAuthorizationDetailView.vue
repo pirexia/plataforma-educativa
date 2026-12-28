@@ -58,6 +58,7 @@ async function loadTenant(value: DualAuthorization): Promise<void> {
 }
 const notice = ref<string | null>(null)
 const noticeBox = ref<HTMLElement | null>(null)
+const errorBox = ref<HTMLElement | null>(null)
 const { busy, errors, formError, focusInvalid, reset, run } = useFormSubmit()
 
 const publicId = computed(() =>
@@ -181,8 +182,8 @@ async function resolve(kind: 'approve' | 'reject'): Promise<void> {
     // Con un `409` el estado que se ve puede no ser ya el real (resuelta, caducada o fallida).
     (cause) => {
       if ((cause as { status?: number }).status === 409) {
-        // Si al releer desaparecen los botones, el foco va al título y no a `body`.
-        void load().then(() => focusWhenRendered(() => (canResolve.value ? null : noticeBox.value)))
+        // Si al releer desaparecen los botones, el foco va al mensaje de error visible y no a `body`.
+        void load().then(() => focusWhenRendered(() => (canResolve.value ? null : errorBox.value)))
       }
     },
   )
@@ -218,7 +219,15 @@ async function resolve(kind: 'approve' | 'reject'): Promise<void> {
           >{{ JSON.stringify(authorization.payload, null, 2) }}</pre>
       </section>
       <p ref="noticeBox" role="status" tabindex="-1" class="text-sm outline-none">{{ notice }}</p>
-      <p v-if="formError" role="alert" class="text-destructive text-sm">{{ formError }}</p>
+      <p
+        v-if="formError"
+        ref="errorBox"
+        role="alert"
+        tabindex="-1"
+        class="text-destructive text-sm"
+      >
+        {{ formError }}
+      </p>
       <form
         v-if="canResolve"
         ref="form"
