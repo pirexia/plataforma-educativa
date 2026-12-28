@@ -2,6 +2,8 @@
 
 > Documento vivo, se amplía en cada fase con las pantallas que existan. Hoy cubre lo que ya tiene código detrás: el registro de auditoría (paso 0.9), las cuentas bloqueadas y el tiempo de sesión (paso 1.2), la autenticación en dos pasos por rol (paso 1.3), el correo como segundo factor, las excepciones temporales y la pantalla mínima de administración de MFA (paso 1.3b), la navegación, el panel de inicio, el selector de idioma y el control de modo de color (paso 1.8), el manejo común de las tablas de datos (paso 1.9), los usuarios y las invitaciones, con la exportación de usuarios y los diálogos de confirmación (paso 1.9b), la importación de usuarios con el catálogo de tipos de documento (paso 1.9c), la pantalla de auditoría y el listado de roles (paso 1.9d), y la configuración del centro, los activos de marca, los módulos contratados y el perfil propio (paso 1.9e), los cursos académicos con su ciclo de vida (paso 1.10), la estructura académica con los períodos lectivos y las escalas de calificación (pasos 1.11-b, 1.11d-a y 1.11d-b), y las familias, la revocación de vínculos y las condiciones de uso (paso 1.14-d). El resto de secciones del manual de Administrador de Centro llegan con el último sub-paso de las pantallas pendientes de `REQ-CORE` (**1.9f**, `OPEN-CORE-30`); el editor de roles y la matriz de permisos llegan con `REQ-PERM` (paso **1.5b**, posterior a 1.9) — el núcleo de autorización granular ya está implementado desde 1.5, pero solo por API, sin interfaz todavía.
 
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+
 ## Navegación y panel de inicio
 
 Al entrar, ves el panel de inicio (`/`): un saludo con tu nombre y el del centro, un aviso si tienes pendiente activar el segundo factor de acceso (con el enlace directo para hacerlo), y tus accesos directos — las pantallas del menú marcadas como tales, o un mensaje si todavía no tienes ninguna disponible.
@@ -355,7 +357,7 @@ Estas pantallas (`REQ-ACAD-002`, pasos `1.12-a` y `1.12-b`) preparan y componen 
 
 ## Mi perfil
 
-En el menú de usuario, **Mi cuenta → Perfil** (`/cuenta/perfil`) está disponible para **cualquier persona con sesión**, sin ningún permiso especial. Muestra tu nombre completo y tu **correo de acceso** (que no se cambia desde aquí; si necesitas cambiarlo, contacta con el centro) y te deja modificar tu **correo de contacto** y tu **teléfono de contacto**. Dejar un campo vacío lo borra. Tu idioma no se cambia aquí sino con el selector de idioma del menú de usuario. Si el servidor rechaza un dato, el mensaje aparece bajo el campo.
+En el menú lateral, en la sección de cuenta, **Perfil** (`/cuenta/perfil`) está disponible para **cualquier persona con sesión**, sin ningún permiso especial. Muestra tu nombre completo y tu **correo de acceso** (que no se cambia desde aquí; si necesitas cambiarlo, contacta con el centro) y te deja modificar tu **correo de contacto** y tu **teléfono de contacto**. Dejar un campo vacío lo borra. Tu idioma no se cambia aquí sino con el selector de idioma del menú de usuario. Si el servidor rechaza un dato, el mensaje aparece bajo el campo.
 
 ## Roles del centro
 
@@ -432,7 +434,7 @@ Tras 5 intentos fallidos de inicio de sesión seguidos, el sistema bloquea la cu
 
 ### Cómo consultarlas y desbloquear una cuenta
 
-El listado de cuentas bloqueadas se filtra por estado (vigente o ya levantado) y se puede buscar por correo. Cada fila muestra desde cuándo está bloqueada, cuántos intentos fallidos la provocaron, y si ya se levantó, cómo (por la propia persona, por caducidad del plazo, o por un administrador). Levantar un bloqueo desde aquí tiene efecto inmediato: la persona puede volver a intentar iniciar sesión con su contraseña de siempre en el momento en que lo haces, sin esperar ningún correo.
+**Todavía no hay pantalla** para esto: la aplicación solo lo ofrece por la API (`GET /api/v1/account-lockouts` y `DELETE /api/v1/account-lockouts/{public_id}`, con permiso propio). Mientras no exista, lo normal es que la persona use el enlace del correo o espere a que el bloqueo caduque.
 
 ## Tiempo de sesión del centro
 

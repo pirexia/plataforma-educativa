@@ -2,6 +2,8 @@
 
 > Documento vivo, se amplía en cada fase con las pantallas que existan. Hoy cubre lo único que una familia tiene a su disposición: el **muro de condiciones de uso** (`REQ-FAM-UNIT-003`, paso `1.14-c`). El resto de pantallas de familia (comunicaciones, consentimientos, calendario…) se documentarán con cada módulo.
 
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+
 ## Idioma de la pantalla de acceso
 
 Antes de iniciar sesión puedes elegir el idioma con el selector del pie de la pantalla de acceso, cada idioma en su propia lengua. Solo aparecen los idiomas que el centro tiene activos, y si el centro tiene uno solo el selector no se muestra. La aplicación recuerda tu elección en ese navegador; al iniciar sesión se aplica la preferencia de tu cuenta, o el idioma por defecto del centro si el tuyo ya no está activo.
