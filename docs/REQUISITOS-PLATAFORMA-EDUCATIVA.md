@@ -3,8 +3,6 @@
 | Campo | Valor |
 |-------|-------|
 | **Versión** | 3.2.51 |
-| 3.2.51 | 2026-12-28 | Product Owner | Solo el índice de la §18: `ADR-093` y `ADR-095` retirados (cierre del piloto de modelos externos). Sin cambios de requisitos. |
-| 3.2.50 | 2026-12-25 | Product Owner | Solo el índice de la §18: alta de `ADR-101` (`ACEPTADA`; columnas de último uso, #142). |
 | **Fecha** | 2026-12-28 |
 | **Estado** | Borrador consolidado — pendiente de aprobación |
 | **Autor** | Product Owner |
@@ -3404,6 +3402,8 @@ Se mantendrá una matriz de trazabilidad (generada automáticamente desde las re
 | 3.2.47 | 2026-12-23 | Product Owner | `REQ-SEED-005`: la convención de documentos de identidad ficticios pasa a pasaporte para la generalidad y un grupo pequeño de DNI/NIE con dígito de control inválido (`OPEN-SEED-03` = A). |
 | 3.2.48 | 2026-12-24 | Product Owner | Solo el índice de la §18: alta de `ADR-099` (`ACEPTADA`; recogida sin tutor vinculado, #879). |
 | 3.2.49 | 2026-12-24 | Product Owner | Solo el índice de la §18: alta de `ADR-100` (`ACEPTADA`; rol de purga, #457). |
+| 3.2.50 | 2026-12-25 | Product Owner | Solo el índice de la §18: alta de `ADR-101` (`ACEPTADA`; columnas de último uso, #142). |
+| 3.2.51 | 2026-12-28 | Product Owner | Solo el índice de la §18: `ADR-093` y `ADR-095` retirados (cierre del piloto de modelos externos). Sin cambios de requisitos. |
 | 3.2.45 | 2026-12-22 | Product Owner | Solo el índice de la §18: alta de `ADR-097` (`ACEPTADA`; traducción de textos legales con aviso al usuario). Sin cambios de requisitos. |
 | 3.2.44 | 2026-12-22 | Product Owner | Solo el índice de la §18: `ADR-084` redactado y `ACEPTADO` (paso de lista sin conexión). Sin cambios de requisitos. |
 | 3.2.43 | 2026-12-22 | Product Owner | Solo el índice de la §18: alta de `ADR-096` (`ACEPTADA`; código de interfaz compartido del backoffice, `1.6f`). Sin cambios de requisitos. |

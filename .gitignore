@@ -116,4 +116,3 @@ apps/landing/.wrangler/
 apps/landing/tools/images/masters/
 apps/landing/tools/images/node_modules/
 
-infra/tools/.test-tmp.*
