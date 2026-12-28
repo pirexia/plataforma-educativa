@@ -9,6 +9,7 @@
  * Uso (dentro del contenedor de la API, que es quien tiene la base):
  *   php tests/Support/e2e-real-tenant.php setup  [slug] [door [academico]]   # imprime una línea JSON
  *   php tests/Support/e2e-real-tenant.php teardown [slug]
+ *   php tests/Support/e2e-real-tenant.php module [slug] <código> on|off   # activa o desactiva un módulo ya contratado (#597)
  *
  * Con `door` (1.14b-b, `REQ-PRL-004`, `apps/web/scripts/e2e-real-prl.sh`) el centro contrata además `fam_unit`, `alum` y `prl`
  * (`prl` depende de `fam_unit` y `alum`; `acad` ya se contrata en todo modo y `curso` es esencial) y deja dos usuarios sintéticos
@@ -111,8 +112,8 @@ $inf = ($argv[3] ?? '') === 'inf';
 $alum = $inf || ($argv[3] ?? '') === 'alum';
 $showcase = ($argv[3] ?? '') === 'showcase';
 
-if (! in_array($mode, ['setup', 'teardown'], true) || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $slug) !== 1) {
-    fwrite(STDERR, "Uso: php tests/Support/e2e-real-tenant.php setup|teardown [slug] (slug: minúsculas, dígitos y guiones, hasta 40)\n");
+if (! in_array($mode, ['setup', 'teardown', 'module'], true) || preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $slug) !== 1) {
+    fwrite(STDERR, "Uso: php tests/Support/e2e-real-tenant.php setup|teardown|module [slug] (slug: minúsculas, dígitos y guiones, hasta 40)\n");
     exit(2);
 }
 
@@ -171,6 +172,31 @@ if ($mode === 'teardown') {
     $platform->table('tenants')->where('slug', $slug)->delete();
     Cache::forget("tenant-resolution:{$slug}");
     echo json_encode(['outcome' => 'removed', 'slug' => $slug, 'tenant_id' => (int) $existing->id]), "\n";
+    exit(0);
+}
+
+if ($mode === 'module') {
+    [$code, $state] = [$argv[3] ?? '', $argv[4] ?? ''];
+
+    if (preg_match('/^[a-z_]{2,40}$/', $code) !== 1 || ! in_array($state, ['on', 'off'], true)
+        || $existing === null || $existing->name !== E2E_TENANT_MARK) {
+        fwrite(STDERR, "module aborta: uso «module <slug> <código> on|off» sobre un centro creado por este script.\n");
+        exit(2);
+    }
+
+    $changed = app(TenantContext::class)->runFor((int) $existing->id, function () use ($code, $state): int {
+        $changed = ModuleSubscription::on('pgsql_platform')->where('module_code', $code)->update(['enabled' => $state === 'on']);
+        Cache::forget("modules:{$code}:enabled");
+
+        return $changed;
+    });
+
+    if ($changed !== 1) {
+        fwrite(STDERR, "module aborta: el centro no tiene contratado «{$code}».\n");
+        exit(2);
+    }
+
+    echo json_encode(['outcome' => 'module', 'code' => $code, 'enabled' => $state === 'on']), "\n";
     exit(0);
 }
 

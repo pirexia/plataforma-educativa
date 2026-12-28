@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\ModuleSubscription;
 use App\Modules\Alum\Domain\Models\Enrollment;
+use App\Support\Modules\ModuleAvailability;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AcadApiHelpers as Api;
 
@@ -105,4 +108,28 @@ test('INV-001 RN-ALUM-26: una matrícula de otro centro no veta el borrado de un
     vetoClearOwnChildren($tenantA, $adminA, $treeA);
 
     vetoDeleteJson($tenantA, $adminA, "/groups/{$treeA['group']}")->assertNoContent();
+});
+
+test('#597 RN-ALUM-26 RN-ACAD-21: con `alum` desactivado en el centro, el grupo y el curso con matrículas siguen sin poder borrarse', function (): void {
+    [$tenant, $admin, $tree, $ids] = vetoSetup('alum-veto-disabled');
+    vetoClearOwnChildren($tenant, $admin, $tree);
+    $enrollment = vetoEnroll($tenant, $ids, withGroup: true);
+
+    app(TenantContext::class)->runFor($tenant->id, function (): void {
+        ModuleSubscription::on('pgsql_platform')->where('module_code', 'alum')->update(['enabled' => false]);
+        Cache::forget('modules:alum:enabled');
+    });
+    expect(app(TenantContext::class)->runFor($tenant->id, fn (): bool => app(ModuleAvailability::class)->isEnabled('alum')))->toBeFalse();
+
+    foreach (["/groups/{$tree['group']}", "/courses/{$tree['course']}"] as $path) {
+        $response = vetoDeleteJson($tenant, $admin, $path)->assertStatus(409);
+
+        expect($response->json('errors.dependents.0.params.dependents'))->toContain('enrollments');
+    }
+
+    expect(Api::row($tenant, 'groups', $tree['group'])->deleted_at)->toBeNull();
+
+    // Sin matrículas vivas, la estructura se borra con el módulo desactivado.
+    app(TenantContext::class)->runFor($tenant->id, fn () => $enrollment->delete());
+    vetoDeleteJson($tenant, $admin, "/groups/{$tree['group']}")->assertNoContent();
 });

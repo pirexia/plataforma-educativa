@@ -8,7 +8,7 @@ use App\Modules\Curso\Domain\ModuleScopedContribution;
  * RN-ACAD-21 (`OPEN-ACAD-13` = A), forma de `RN-CURSO-30`: veto de borrado que
  * registra un módulo con referencias a grupos o cursos de etapa (p. ej. `ALUM`,
  * `RN-ALUM-26`). `acad` solo lo ejecuta si el módulo dueño está contratado
- * (`RN-CURSO-60`, vía `moduleCode()`).
+ * (`RN-CURSO-60`, vía `moduleCode()`), salvo que sea un `RetainedDataDeletionVeto`.
  *
  * Se ejecuta dentro de la transacción del borrado, con la fila de `acad`
  * bloqueada: **debe ser acotado** y **no puede bloquear filas de otros

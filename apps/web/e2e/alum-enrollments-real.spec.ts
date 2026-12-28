@@ -7,6 +7,8 @@ import {
   type APIRequestContext,
   type APIResponse,
 } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { resolveContainerRuntime } from '../scripts/container-runtime'
 
 /**
  * `docs/modulos/REQ-ALUM/funcional.md §11.3` y `§11.4` (1.15-b): matrícula y exportación **contra la API real en ejecución** (HTTP
@@ -22,6 +24,28 @@ import {
  */
 const API = process.env.E2E_API_URL ?? 'http://127.0.0.1:8000/api/v1'
 const BASE_DOMAIN = process.env.E2E_BASE_DOMAIN ?? 'plataforma.test'
+
+const API_CONTAINER = process.env.API_CONTAINER ?? 'plataforma-api'
+
+/** Activa o desactiva `alum` en el centro A (soporte de pruebas: en la API del centro no hay esa acción). */
+function setAlumModule(state: 'on' | 'off'): void {
+  execFileSync(
+    resolveContainerRuntime(),
+    [
+      'exec',
+      '-e',
+      'E2E_ALLOW_DESTRUCTIVE=1',
+      API_CONTAINER,
+      'php',
+      'tests/Support/e2e-real-tenant.php',
+      'module',
+      process.env.E2E_A_SLUG ?? '',
+      'alum',
+      state,
+    ],
+    { timeout: 60_000 },
+  )
+}
 
 interface Centre {
   slug: string
@@ -240,6 +264,25 @@ test.describe('REQ-ALUM-002 (1.15-b): matrícula y exportación contra la API re
     enrollmentTwo = (await admin.json('POST', 'enrollments', 201, { data: enroll(1, groupB) }))
       .public_id as string
     await admin.json('POST', 'enrollments', 201, { data: enroll(2, null) })
+  })
+
+  test('#597 RN-ALUM-26: con alum desactivado, el grupo y el curso con matrículas siguen sin poder borrarse', async () => {
+    setAlumModule('off')
+
+    try {
+      // El módulo está de verdad desactivado: sus endpoints dejan de responder.
+      expect((await admin.send('GET', `enrollments?academic_year=${year}`)).status()).toBe(403)
+
+      for (const path of [`groups/${groupA}`, `courses/${course}`]) {
+        const response = await admin.send('DELETE', path)
+        expect(response.status(), await response.text()).toBe(409)
+        expect(JSON.stringify(await response.json())).toContain('enrollments')
+      }
+    } finally {
+      setAlumModule('on')
+    }
+
+    expect((await admin.send('GET', `groups/${groupA}`)).status()).toBe(200)
   })
 
   test('CA-ALUM-040 CA-ALUM-016: lista de clase por grupo y por estado, y detalle', async () => {
