@@ -9,8 +9,8 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * REQ-INF/funcional.md `RN-INF-30`, §13.3.2 puntos 6 y 7 (1.18-b, `REQ-INF-003`; patrón `PrlReadGuard`): toda respuesta que
- * devuelve contenido guardado de un parte deja una fila `read` **sin valores** antes de devolverlo (si falla, no sale nada) y
+ * REQ-INF/funcional.md `RN-INF-30`, §13.3.2 puntos 6 y 7 (1.18-b, `REQ-INF-003`; patrón `PrlReadGuard`), y §13.5.2 punto 7
+ * (1.18-d, con el **mismo contador**): toda respuesta que devuelve contenido guardado de un parte o de un plan deja una fila `read` **sin valores** antes de devolverlo (si falla, no sale nada) y
  * consume un cupo por centro y usuario (`429` con `Retry-After`), que cuenta **todos** los intentos, también los `404`.
  */
 final class DailyLogReadGuard
@@ -18,6 +18,8 @@ final class DailyLogReadGuard
     public const PURPOSE_DAY = 'inf_daily_log_day';
 
     public const PURPOSE_HISTORY = 'inf_daily_log_history';
+
+    public const PURPOSE_ADAPTATION = 'inf_adaptation_plan';
 
     private const DECAY_SECONDS = 3600;
 
@@ -47,8 +49,26 @@ final class DailyLogReadGuard
      */
     public function record(string $alias, int $id, ?string $publicId, array $dates, array $logPublicIds, int $students, string $purpose = self::PURPOSE_DAY): void
     {
-        $context = ['purpose' => $purpose, 'entries' => count($logPublicIds), 'students' => $students] + $dates;
-        $withIds = $context + ['logs' => $logPublicIds];
+        $this->write($alias, $id, $publicId, ['purpose' => $purpose, 'entries' => count($logPublicIds), 'students' => $students] + $dates, 'logs', $logPublicIds);
+    }
+
+    /**
+     * La fila `read` del plan de adaptación (`RN-INF-63`, §13.5.2 punto 7): mismo cupo, finalidad y recuentos.
+     *
+     * @param  list<string>  $planPublicIds
+     */
+    public function recordPlans(string $alias, int $id, ?string $publicId, array $planPublicIds, int $students): void
+    {
+        $this->write($alias, $id, $publicId, ['purpose' => self::PURPOSE_ADAPTATION, 'plans' => count($planPublicIds), 'students' => $students], 'plan_ids', $planPublicIds);
+    }
+
+    /**
+     * @param  array<string, string|int>  $context
+     * @param  list<string>  $ids
+     */
+    private function write(string $alias, int $id, ?string $publicId, array $context, string $idsKey, array $ids): void
+    {
+        $withIds = $context + [$idsKey => $ids];
 
         $this->audit->recordRead(
             $alias,

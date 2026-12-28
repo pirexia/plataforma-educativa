@@ -10,6 +10,7 @@
 // ordena antes de `resolve-tenant` (500 real).
 
 use App\Http\Middleware\RequireAuthenticatedUser;
+use App\Modules\Inf\Http\Controllers\InfantAdaptationPlansController;
 use App\Modules\Inf\Http\Controllers\InfantCycleAuthorizationsController;
 use App\Modules\Inf\Http\Controllers\InfantCycleLevelsController;
 use App\Modules\Inf\Http\Controllers\InfantDailyLogsController;
@@ -68,4 +69,13 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::post('/infant-daily-log-entries', [InfantDailyLogsController::class, 'storeEntry'])->middleware('permission:agenda_infantil.crear')->name('inf.daily-log-entries.store');
     Route::patch('/infant-daily-log-entries/{publicId}', [InfantDailyLogsController::class, 'updateEntry'])->middleware('permission:agenda_infantil.actualizar')->name('inf.daily-log-entries.update');
     Route::delete('/infant-daily-log-entries/{publicId}', [InfantDailyLogsController::class, 'destroyEntry'])->middleware('permission:agenda_infantil.actualizar')->name('inf.daily-log-entries.destroy');
+
+    // REQ-INF/api.md §4 (1.18-d): plan de adaptación; el listado y el detalle los lee también la familia.
+    Route::get('/infant-adaptation-plans', [InfantAdaptationPlansController::class, 'index'])->middleware('permission:adaptacion_infantil.leer')->name('inf.adaptation-plans.index');
+    Route::post('/infant-adaptation-plans', [InfantAdaptationPlansController::class, 'store'])->middleware('permission:adaptacion_infantil.crear')->name('inf.adaptation-plans.store');
+    Route::get('/infant-adaptation-plans/{publicId}', [InfantAdaptationPlansController::class, 'show'])->middleware('permission:adaptacion_infantil.leer')->name('inf.adaptation-plans.show');
+    Route::patch('/infant-adaptation-plans/{publicId}', [InfantAdaptationPlansController::class, 'update'])->middleware('permission:adaptacion_infantil.actualizar')->name('inf.adaptation-plans.update');
+    Route::delete('/infant-adaptation-plans/{publicId}', [InfantAdaptationPlansController::class, 'destroy'])->middleware('permission:adaptacion_infantil.eliminar')->name('inf.adaptation-plans.destroy');
+    Route::post('/infant-adaptation-plans/{publicId}/publication', [InfantAdaptationPlansController::class, 'publish'])->middleware('permission:adaptacion_infantil.publicar')->name('inf.adaptation-plans.publish');
+    Route::patch('/infant-adaptation-plan-days/{publicId}', [InfantAdaptationPlansController::class, 'updateDay'])->middleware('permission:adaptacion_infantil.actualizar')->name('inf.adaptation-plan-days.update');
 });

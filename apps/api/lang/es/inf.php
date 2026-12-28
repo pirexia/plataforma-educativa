@@ -17,6 +17,7 @@ return [
         'ratio_exceeded' => 'El grupo :group_name no admite más alumnos: capacidad :capacity, ocupación :occupancy.',
         'exception_not_open' => 'La excepción ya está consumida o anulada.',
         'client_ref_reused' => 'Este identificador de anotación ya se ha usado.',
+        'day_has_evolution' => 'No se puede quitar ni cambiar de fecha un día con evolución anotada.',
     ],
     'validation' => [
         'academic_year_not_found' => 'No se ha encontrado el curso académico.',
@@ -60,6 +61,13 @@ return [
         'cursor_invalid' => 'El cursor de paginación no es válido.',
         'entries_invalid' => 'Indica entre 1 y :max anotaciones.',
         'excluded_not_in_group' => 'Algún alumno excluido no es del grupo ese día.',
+        'days_required' => 'Indica al menos un día.',
+        'days_too_many' => 'El plan admite como máximo :max días.',
+        'time_invalid' => 'Indica una hora válida (HH:MM).',
+        'exit_before_entry' => 'La hora de salida debe ser posterior a la de entrada.',
+        'day_duplicated' => 'Hay dos días con la misma fecha.',
+        'date_outside_academic_year' => 'La fecha debe estar dentro del curso académico.',
+        'plan_exists' => 'El alumno ya tiene un plan de adaptación.',
     ],
     'errors' => [
         'read_rate_limited' => 'Has superado el límite de consultas. Vuelve a intentarlo en :minutes minutos.',

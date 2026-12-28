@@ -48,6 +48,7 @@ use App\Modules\FamUnit\Domain\Models\GuardianStudentLink;
 use App\Modules\FamUnit\Domain\Models\ImageConsentDecision;
 use App\Modules\FamUnit\Domain\Models\PickupAuthorization;
 use App\Modules\FamUnit\Domain\Models\PickupPhoto;
+use App\Modules\Inf\Application\AdaptationPlanService;
 use App\Modules\Inf\Application\DailyLogService;
 use App\Modules\Inf\Domain\Models\AdaptationPlan;
 use App\Modules\Inf\Domain\Models\DailyLog;
@@ -198,6 +199,7 @@ function scopedResourceMap(): array
             'models' => [AdaptationPlan::class],
             'files' => [
                 'Modules/Inf/Application/AdaptationPlanReader.php',
+                'Modules/Inf/Application/AdaptationPlanService.php',
                 'Modules/Inf/Infrastructure/InfantAdaptationEnrollmentVeto.php',
             ],
         ],
@@ -383,6 +385,10 @@ foreach ([EloquentAuditQuery::class, GenerateAuditLogExport::class, EloquentExpo
         ->expect($sanctionedClass)
         ->toUse(ScopedQuery::class);
 }
+
+arch('AR-10 CA-056-11 REQ-INF-004: el servicio sancionado del plan de adaptación usa ScopedQuery')
+    ->expect(AdaptationPlanService::class)
+    ->toUse(ScopedQuery::class);
 
 arch('AR-10 CA-056-11 REQ-INF-003: el servicio sancionado del parte diario usa ScopedQuery')
     ->expect(DailyLogService::class)

@@ -40,6 +40,7 @@ tags:
   - name: Calif / Evaluación
   - name: Inf / Ciclo
   - name: Inf / Parte diario
+  - name: Inf / Adaptación
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -671,3 +672,11 @@ paths:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-log-entries"
   /api/v1/infant-daily-log-entries/{publicId}:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-log-entries~1{publicId}"
+  /api/v1/infant-adaptation-plans:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-adaptation-plans"
+  /api/v1/infant-adaptation-plans/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-adaptation-plans~1{publicId}"
+  /api/v1/infant-adaptation-plans/{publicId}/publication:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-adaptation-plans~1{publicId}~1publication"
+  /api/v1/infant-adaptation-plan-days/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-adaptation-plan-days~1{publicId}"

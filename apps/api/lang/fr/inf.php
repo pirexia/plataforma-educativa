@@ -17,6 +17,7 @@ return [
         'ratio_exceeded' => 'Le groupe :group_name ne peut pas accueillir plus d’élèves : capacité :capacity, effectif :occupancy.',
         'exception_not_open' => 'La dérogation a déjà été utilisée ou annulée.',
         'client_ref_reused' => 'Cet identifiant d’annotation a déjà été utilisé.',
+        'day_has_evolution' => 'Un jour dont l’évolution est notée ne peut pas être supprimé ni déplacé.',
     ],
     'validation' => [
         'academic_year_not_found' => 'L\'année scolaire est introuvable.',
@@ -60,6 +61,13 @@ return [
         'cursor_invalid' => 'Le curseur de pagination n’est pas valide.',
         'entries_invalid' => 'Indiquez entre 1 et :max annotations.',
         'excluded_not_in_group' => 'Un élève exclu ne fait pas partie du groupe ce jour-là.',
+        'days_required' => 'Indiquez au moins un jour.',
+        'days_too_many' => 'Le plan admet au maximum :max jours.',
+        'time_invalid' => 'Indiquez une heure valide (HH:MM).',
+        'exit_before_entry' => 'L’heure de départ doit être postérieure à l’heure d’arrivée.',
+        'day_duplicated' => 'Deux jours ont la même date.',
+        'date_outside_academic_year' => 'La date doit être comprise dans l’année scolaire.',
+        'plan_exists' => 'L’élève a déjà un plan d’adaptation.',
     ],
     'errors' => [
         'read_rate_limited' => 'Vous avez dépassé la limite de consultations. Réessayez dans :minutes minutes.',
