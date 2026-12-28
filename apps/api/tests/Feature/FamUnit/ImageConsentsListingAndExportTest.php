@@ -144,7 +144,7 @@ test('CA-FAM-UNIT-061 RN-CORE-86: el informe exige consentimiento_imagen.exporta
 
     $id = Fam::call($f['tenant'], $exporter, 'post', '/image-consents/exports')->assertStatus(202)->json('public_id');
     Fam::call($f['tenant'], $exporter, 'get', "/data-exports/{$id}")->assertOk()->assertJsonPath('kind', 'image_consents');
-    Fam::call($f['tenant'], $f['admin'], 'get', "/data-exports/{$id}")->assertForbidden();
+    Fam::call($f['tenant'], $f['admin'], 'get', "/data-exports/{$id}")->assertNotFound();
 
     // El permiso de exportar no admite unidad_familiar (permisos.md §2.1): conceder ese ámbito es 422.
     resetSessionState();

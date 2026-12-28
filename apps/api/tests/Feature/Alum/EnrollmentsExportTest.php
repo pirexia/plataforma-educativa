@@ -124,7 +124,7 @@ test('CA-ALUM-042 RN-ALUM-64 RN-CORE-86: sin matricula.exportar es 403 (también
 
     $id = exportRequest($s, ['group' => $s['api']['group']], $exporter)->assertStatus(202)->json('public_id');
     Alum::call($s['tenant'], $exporter, 'get', "/data-exports/{$id}")->assertOk()->assertJsonPath('kind', 'alum_enrollments');
-    Alum::call($s['tenant'], $s['admin'], 'get', "/data-exports/{$id}")->assertForbidden();
+    Alum::call($s['tenant'], $s['admin'], 'get', "/data-exports/{$id}")->assertNotFound();
 
     $listed = Alum::call($s['tenant'], $s['admin'], 'get', "/enrollments?academic_year={$s['year']->public_id}&group={$s['api']['group']}")->assertOk()->json('data');
     $exported = array_column(array_slice(enrollmentExportRows($s['tenant'], $id), 1), 0);

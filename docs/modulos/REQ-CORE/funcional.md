@@ -2668,7 +2668,7 @@ Vitest salvo los marcados **[Playwright]** o **[Pest]**. Cada test cita su ID (`
 
 #### `GET /data-exports/{id}`
 
-- **`CA-CORE-229`** [Pest] [`RN-CORE-86`, S3] · **Dado** una exportación `kind = users` solicitada por un usuario con `usuario.exportar` y sin `auditoria.exportar`, **cuando** él mismo pide su estado, **entonces** `200`/`409` según su estado (no `403`); **y dado** una `kind = audit_logs` y un solicitante que ha perdido `auditoria.exportar`, `403`; **y** otro usuario del mismo centro con el permiso recibe `403` (no es el solicitante).
+- **`CA-CORE-229`** [Pest] [`RN-CORE-86`, S3] · **Dado** una exportación `kind = users` solicitada por un usuario con `usuario.exportar` y sin `auditoria.exportar`, **cuando** él mismo pide su estado, **entonces** `200`/`409` según su estado (no `403`); **y dado** una `kind = audit_logs` y un solicitante que ha perdido `auditoria.exportar`, `403`; **y** otro usuario del mismo centro, tenga o no el permiso, recibe `404` (no es el solicitante; issue #297, decisión del usuario del 2026-12-28: no se revela que el `public_id` existe).
 - **`CA-CORE-230`** [Pest] [`RN-CORE-86`, S4, `OPEN-CORE-39`] · **Dado** una exportación `fallida` con `error_code`, **cuando** su solicitante pide el estado, **entonces** `200` con `status: "fallida"`, `error_code` y `download_url: null`; **y** una `pendiente` sigue respondiendo `409`. **[Vitest]** Con esa respuesta real simulada, el componente de 1.9 pasa al estado de fallo con el mensaje traducido de `error_code` sin esperar a la duración máxima.
 
 #### Invitaciones

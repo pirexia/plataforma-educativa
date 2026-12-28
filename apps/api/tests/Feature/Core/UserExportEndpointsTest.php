@@ -402,10 +402,10 @@ test('CA-CORE-229: GET /data-exports/{id} se autoriza por kind y solo para el so
 
     resetSessionState();
 
-    // Otro usuario con el permiso, pero no el solicitante: 403.
+    // Otro usuario con el permiso, pero no el solicitante: 404, como si no existiera (#297).
     test()->actingAs($otherUsers)
         ->getJson(coreApiUrl($tenant->slug, "/data-exports/{$id}"))
-        ->assertForbidden();
+        ->assertNotFound();
 
     resetSessionState();
 

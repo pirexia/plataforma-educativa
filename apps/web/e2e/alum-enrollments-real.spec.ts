@@ -372,6 +372,8 @@ test.describe('REQ-ALUM-002 (1.15-b): matrícula y exportación contra la API re
 
     // CA-ALUM-018b: la exportación de otro centro no existe.
     expect((await adminB.send('GET', `data-exports/${exportId}`)).status()).toBe(404)
+    // #297: tampoco para otra persona del mismo centro que no la pidió.
+    expect((await tutor.send('GET', `data-exports/${exportId}`)).status()).toBe(404)
 
     // El trabajo corre en el worker, escribe en Garage y la URL firmada se descarga desde el host (ADR-076 §2.3).
     const csv = await downloadExportCsv(admin, exportId)
