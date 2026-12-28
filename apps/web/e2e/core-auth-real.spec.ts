@@ -29,7 +29,7 @@ import { watchPage } from './fixtures/pageWatch'
  *   invitación (`/activar/{token}`), de recuperación (`/recuperar` → `/restablecer/{token}`) y de desbloqueo (`/desbloquear/{token}`);
  *   cada flujo, con un usuario propio y desechable, se completa por pantalla y la persona inicia sesión.
  * - `CA-E2ECI-63` (`REQ-AUTH-002`, #141): acceso con Google contra el proveedor simulado de desarrollo; el `302` del callback
- *   vuelve al origen de la SPA.
+ *   vuelve al origen de la SPA (`e2e-real-ci.md §9.8`).
  *
  * - `CA-E2ECI-36` (A-13, `OPEN-E2ECI-18` = A, tramo 3): Google y SSO institucional no son viables en E2E real (informe en
  *   `docs/proceso/e2e-real-ci.md §9.8`); `/administracion/sso` se cubre solo en listado y validación del formulario.
@@ -439,7 +439,7 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
     expect(me.status()).toBe(200)
   })
 
-  test('CA-E2ECI-36: /administracion/sso en listado y validación del formulario (Google y SSO institucional no son viables en E2E real)', async ({
+  test('CA-E2ECI-36: /administracion/sso en listado y validación del formulario (Google real y SSO institucional no son viables en E2E real)', async ({
     page,
   }) => {
     test.setTimeout(120_000)
