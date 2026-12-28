@@ -212,7 +212,7 @@ Todas se validan en servidor (`INV-010`).
 - **RN-INF-44** Un informe por matrícula, período y clase (`periodo` o `final_ciclo`), más sus versiones. Solo valora indicadores del tramo del grupo del alumno.
 - **RN-INF-45** Transiciones: `borrador → pendiente_validacion → validado → publicado`; `pendiente_validacion → borrador` y `validado → borrador` (devolución con motivo, `OPEN-INF-37` = A). Cualquier otra, `409`.
 - **RN-INF-46** Solo se edita en `borrador`. Enviar a validación exige observación en las tres áreas [DERIVADA: «observaciones cualitativas del tutor por área»].
-- **RN-INF-47** Quien valida no puede ser quien lo redactó ni quien lo envió (`OPEN-INF-21` = A; precedente `RN-ALUM-44`).
+- **RN-INF-47** Quien valida no puede ser quien lo redactó ni quien lo envió (`OPEN-INF-21` = A; precedente `RN-ALUM-44`), ni quien haya editado el contenido de la versión o del que copia (§13.4.2, punto 14; confirmada por el usuario el 2026-12-28).
 - **RN-INF-48** La familia solo alcanza informes `publicado` vigentes (no sustituidos): un informe no publicado no aparece ni en listado ni en detalle ni en recuentos (criterio 2 del documento).
 - **RN-INF-49** Un informe `publicado` es inmutable: ni edición ni borrado, por ningún permiso. La rectificación crea la versión `n+1` enlazada; al publicarse, la anterior queda `sustituido` y se conserva (`REQ-INF-002`, «histórico íntegro e inmutable»).
 - **RN-INF-50** Los textos libres del informe son contenido del educador: no se traducen automáticamente (la emisión en el idioma del destinatario de `ADR-021` alcanza a la plantilla, las áreas, los indicadores traducibles y los valores de escala; `1.18-g`).
@@ -1052,7 +1052,7 @@ Ninguna se resuelve aquí. La opción **A es siempre la recomendada**. «Decide�
 | `OPEN-INF-18` | Traspaso al segundo ciclo | **A (Recomendada)**: diferir; cuando exista, lectura del informe final por el tutor del grupo de destino, auditada | Usuario |
 | `OPEN-INF-19` | Documento adjunto de la autorización y de la excepción de ratio | **A (Recomendada)**: tras `S-2`; hasta entonces «documentada» = justificación escrita y auditada | Usuario |
 | `OPEN-INF-20` | Ventana de cierre del parte | **A (Recomendada)**: sin cierre en `1.18`; revisar con el piloto | Negocio · **DECIDIDA: A (usuario, 2026-12-28)** |
-| `OPEN-INF-21` | ¿Quien valida puede ser quien redactó? | **A (Recomendada)**: no (`RN-INF-47`). B: sí, en centros pequeños | Usuario |
+| `OPEN-INF-21` | ¿Quien valida puede ser quien redactó? | **A (Recomendada)**: no (`RN-INF-47`). B: sí, en centros pequeños. **Decidida: A** (usuario, 2026-12-28) | Usuario |
 | `OPEN-INF-23` | Siembra en roles predefinidos (`permisos.md §4`) | **A (Recomendada)**: la tabla propuesta; sin rol nuevo de «educador» | Usuario · **DECIDIDA: A (usuario, 2026-12-28)** |
 | `OPEN-INF-24` | Vocabularios del parte: fijos o configurables por centro | **A (Recomendada)**: fijos y traducidos en `1.18` (un valor configurable por el centro no se traduce solo a la familia alemana). B: configurables con `ADR-062`. Cambiar después es migración | Usuario · **DECIDIDA: A (usuario, 2026-12-28)** |
 | `OPEN-INF-25` | ¿Se audita también la lectura de la familia de su propio hijo? | **A (Recomendada)**: sí, una fila por petición, con cupo. B: solo la del personal | Usuario · **DECIDIDA: A (usuario, 2026-12-28)** |
