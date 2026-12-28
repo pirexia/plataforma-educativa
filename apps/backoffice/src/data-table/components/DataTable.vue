@@ -303,15 +303,35 @@ const showEmpty = computed(
     !(filterError.value && !hasActiveFilters.value),
 )
 
+const root = ref<HTMLElement | null>(null)
+
+/**
+ * WCAG 2.4.3 (#330): tras una acción por fila la vista repite la consulta y la fila, con el botón que tenía el foco, puede
+ * desaparecer. Si el foco ha quedado en `body`, vuelve a la tabla; si está en otro sitio, no se toca.
+ */
+async function refresh(): Promise<void> {
+  await controller.refresh()
+  await nextTick()
+
+  if (document.activeElement === null || document.activeElement === document.body) {
+    root.value?.focus({ preventScroll: true })
+  }
+}
+
 defineExpose({
   /** Repite la última consulta (`refresh()` de `MfaComplianceArea`, `CA-CORE-187`). */
-  refresh: (): Promise<void> => controller.refresh(),
+  refresh,
   focusSearch: (): void => toolbar.value?.focusSearch(),
 })
 </script>
 
 <template>
-  <section data-slot="data-table" class="flex flex-col gap-3">
+  <section
+    ref="root"
+    data-slot="data-table"
+    tabindex="-1"
+    class="focus-visible:ring-ring/50 flex flex-col gap-3 rounded-md outline-none focus-visible:ring-3"
+  >
     <DataTableToolbar
       ref="toolbar"
       :columns="props.columns"
