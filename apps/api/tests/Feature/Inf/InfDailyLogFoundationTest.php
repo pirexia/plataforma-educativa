@@ -255,3 +255,11 @@ test('CA-INF-022 CA-INF-023 CA-INF-037 RN-INF-24: unidad_familiar solo alcanza l
     expect(infVisible($s, $tutor, DailyLog::class))->toBe([])
         ->and(infVisible($s, $tutor, DailyLogEntry::class))->toBe([]);
 });
+
+test('REQ-INF-003 (#1123): las FK del parte a usuarios y a matrícula tienen índice del lado hijo', function (): void {
+    $indexes = collect(DB::connection('pgsql_owner')->select("SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'infant_daily_logs'"))
+        ->pluck('indexdef', 'indexname');
+
+    expect($indexes['infant_daily_logs_tenant_published_by_idx'] ?? '')->toContain('(tenant_id, published_by)')
+        ->and($indexes['infant_daily_logs_tenant_year_enrollment_idx'] ?? '')->toContain('(tenant_id, academic_year_id, enrollment_id)');
+});
