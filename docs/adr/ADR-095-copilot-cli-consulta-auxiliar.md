@@ -4,6 +4,8 @@
 **Fecha**: 2026-12-15
 **Sustituye en parte a**: `ADR-093`, solo en la alternativa descartada «Copilot como nivel propio». Lo demás de `ADR-093` sigue vigente.
 
+> **Retirado (2026-12-28, decisión del usuario al cerrar el piloto de `ADR-093`).** Se eliminan los guiones `infra/tools/nemotron-ask` y `copilot-ask`, sus pruebas, la skill `consulta-nemotron` y las consultas de `explorer`, `triage-ci` y `doc-precheck`. Cifras anotadas en trabajo real: 5 consultas a Nemotron (2 respondidas, una errónea; 3 fallidas), 0 de Copilot y ningún ahorro medido; en la nube no hay clave ni CLI. El texto de abajo se conserva como registro. Codex (`ADR-069`) no cambia.
+
 ## Contexto
 
 `ADR-093` descartó Copilot porque no estaba instalado, se suponía un tope de 50 peticiones al mes y su papel (revisar el diff) ya lo cubre Codex. El 2026-12-14 el usuario pidió instalarlo y usarlo siempre que ahorre tokens de Claude.

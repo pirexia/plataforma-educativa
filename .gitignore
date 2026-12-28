@@ -116,6 +116,3 @@ apps/landing/.wrangler/
 apps/landing/tools/images/masters/
 apps/landing/tools/images/node_modules/
 
-# Ficheros temporales de consultas a nemotron-ask y copilot-ask (ADR-093, ADR-095)
-/.tmp-consulta*
-infra/tools/.test-tmp.*
