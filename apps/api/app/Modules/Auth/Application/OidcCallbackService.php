@@ -226,6 +226,7 @@ final class OidcCallbackService
             if ($pendingMatch) {
                 $this->mfaChallenges->stashPendingSsoMatch(
                     $request,
+                    $user,
                     $identityProvider->id,
                     $identity->providerUserId,
                     $identity->email,

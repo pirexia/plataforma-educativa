@@ -235,6 +235,7 @@ final class GoogleOAuthCallbackService
             if ($pendingFusion) {
                 $this->mfaChallenges->stashPendingFederatedLink(
                     $request,
+                    $user,
                     $identity->providerUserId,
                     $identity->email,
                     $identity->emailVerified,

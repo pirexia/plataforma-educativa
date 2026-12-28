@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Tests\Support\TestPasswordHash;
 
 // funcional.md §E.4, §E.4.2, §E.4.6, api.md §E.2-§E.4. Login con Google:
 // descubrimiento, arranque, callback y fusión de cuentas (REQ-AUTH-002, 1.4).
@@ -738,4 +739,36 @@ test('CA-AUTH-236: con AUTH_OAUTH_DRIVER=none, el flujo responde 422/estado_no_v
     withSessionCookie($cookie)
         ->deleteJson(coreApiUrl($tenant->slug, "/auth/identities/{$publicId}"), ['current_password' => $password])
         ->assertNoContent();
+});
+
+test('REQ-AUTH-002/003: un vínculo pendiente de otra persona en el mismo navegador no se aplica a quien supera el segundo factor', function (): void {
+    Queue::fake();
+    [$tenant, $victim] = provisionActiveUser('goog-pend', ['email' => 'pend-a@example.com']);
+    createConfirmedTotpFactor($tenant, $victim);
+
+    [$url, $beginCookie] = beginFakeGoogleFlow($tenant->slug);
+    $callback = completeFakeGoogleFlow($url, $beginCookie, fakeGoogleClaims([
+        'sub' => 'sub-pend-a', 'email' => 'pend-a@example.com', 'email_verified' => '1',
+    ]));
+    expect(oauthCallbackResultCode($callback))->toBe('segundo_factor');
+
+    // Otra persona, sin cerrar el navegador, entra con contraseña y supera su segundo factor.
+    resetSessionState();
+    $password = 'Cl4v3-Correcta-2026!';
+    $second = app(TenantContext::class)->runFor($tenant->id, fn () => User::factory()->for(Person::factory()->create())->create([
+        'email' => 'pend-b@example.com', 'password' => TestPasswordHash::of($password), 'status' => UserStatus::Activo,
+    ]));
+    $secret = createConfirmedTotpFactor($tenant, $second);
+
+    $login = withSessionCookie(sessionCookieValue($callback))
+        ->postJson(coreApiUrl($tenant->slug, '/auth/session'), ['email' => 'pend-b@example.com', 'password' => $password]);
+    $login->assertStatus(202);
+
+    withSessionCookie(sessionCookieValue($login))
+        ->postJson(coreApiUrl($tenant->slug, '/auth/mfa-verifications'), ['code' => currentTotpCode($secret)])
+        ->assertOk();
+
+    app(TenantContext::class)->runFor($tenant->id, function (): void {
+        expect(UserIdentity::query()->count())->toBe(0);
+    });
 });

@@ -321,6 +321,7 @@ final class SamlAcsService
             if ($pendingMatch) {
                 $this->mfaChallenges->stashPendingSsoMatch(
                     $request,
+                    $user,
                     $provider->id,
                     $identity->nameId,
                     $identity->email ?? '',

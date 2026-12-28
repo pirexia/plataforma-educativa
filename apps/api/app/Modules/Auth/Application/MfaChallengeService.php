@@ -82,10 +82,11 @@ final class MfaChallengeService
      * abrió. Lo llama `GoogleOAuthCallbackService` cuando la resolución
      * es la rama b (fusión) y hace falta segundo factor.
      */
-    public function stashPendingFederatedLink(Request $request, string $subject, string $email, bool $emailVerified): void
+    public function stashPendingFederatedLink(Request $request, User $user, string $subject, string $email, bool $emailVerified): void
     {
         $request->session()->put(self::PENDING_FEDERATED_LINK_SESSION_KEY, [
             'kind' => 'google_fusion',
+            'user_id' => $user->id,
             'subject' => $subject,
             'email' => $email,
             'email_verified' => $emailVerified,
@@ -98,10 +99,11 @@ final class MfaChallengeService
      * emparejamiento candidato no se escribe hasta que el segundo factor
      * se supere, mismo criterio que la fusión de Google.
      */
-    public function stashPendingSsoMatch(Request $request, int $identityProviderId, string $subject, string $email, bool $emailVerified): void
+    public function stashPendingSsoMatch(Request $request, User $user, int $identityProviderId, string $subject, string $email, bool $emailVerified): void
     {
         $request->session()->put(self::PENDING_FEDERATED_LINK_SESSION_KEY, [
             'kind' => 'sso_match',
+            'user_id' => $user->id,
             'identity_provider_id' => $identityProviderId,
             'subject' => $subject,
             'email' => $email,
@@ -142,6 +144,10 @@ final class MfaChallengeService
             $attributes['code_expires_at'] = now()->addMinutes($codeTtlMinutes);
             $attributes['deliveries'] = 1;
         }
+
+        // Un solo desafío vivo por sesión (datos.md §C.5): si en el mismo navegador quedó otro abandonado, se cierra.
+        MfaChallenge::query()->where('session_id', $attributes['session_id'])->whereNull('consumed_at')->get()
+            ->each(fn (MfaChallenge $previous) => $previous->update(['consumed_at' => now()]));
 
         $challenge = MfaChallenge::create($attributes);
 
@@ -338,6 +344,11 @@ final class MfaChallengeService
 
             $pendingLink = $request->session()->pull(self::PENDING_FEDERATED_LINK_SESSION_KEY);
             $identityId = $request->session()->pull(self::LOGIN_IDENTITY_SESSION_KEY);
+
+            // El pendiente es de quien abrió aquel flujo: si en el mismo navegador supera el desafío otra cuenta, se descarta.
+            if (($pendingLink['user_id'] ?? null) !== $user->id) {
+                $pendingLink = null;
+            }
 
             if (is_array($pendingLink) && ($pendingLink['kind'] ?? null) === 'sso_match') {
                 $provider = $this->identityProviders->findById((int) ($pendingLink['identity_provider_id'] ?? 0));

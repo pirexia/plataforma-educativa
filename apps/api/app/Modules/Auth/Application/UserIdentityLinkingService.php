@@ -95,7 +95,7 @@ final class UserIdentityLinkingService
             return;
         }
 
-        UserIdentity::query()->whereKey($identityId)->where('user_id', $user->id)->first()?->update(['last_login_at' => now()]);
+        UserIdentity::query()->whereKey($identityId)->where('user_id', $user->id)->first()?->updateQuietly(['last_login_at' => now()]); // sin eventos: aún no hay actor y `updated_by` quedaría a null
     }
 
     /**
