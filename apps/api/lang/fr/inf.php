@@ -13,7 +13,7 @@ return [
         ],
     ],
     'forbidden' => [
-        'self_validation' => 'Vous ne pouvez pas valider un rapport que vous avez rédigé ou envoyé.',
+        'self_validation' => 'Vous ne pouvez pas valider un rapport que vous avez rédigé, envoyé ou modifié.',
     ],
     'conflict' => [
         'report_invalid_transition' => 'Le rapport n\'autorise pas cette action dans son état actuel.',
