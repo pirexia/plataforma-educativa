@@ -130,7 +130,9 @@ Recurso de permisos: `agenda_infantil`. Ámbitos: `todos`, `grupo` (resolutor so
 - **Permiso**: `agenda_infantil.leer` · `todos`, `grupo`, `unidad_familiar`
 - **Parámetros**: `student` (`public_id` de la **ficha de alumno**, como en `GET /students`; no el de la persona. Uno inexistente o no alcanzado da lista vacía, sin distinguirlos), `group`, `from`, `to`, `status` (solo personal; con `unidad_familiar` se ignora y vale siempre `publicado`), `limit` (defecto 20, máximo 60), `cursor`. Al menos uno de `student` o `group`; sin ninguno, `422 inf.validation.filter_required` [DERIVADA: evita volcar todo el centro de una vez].
 - **Paginación**: **por cursor** (`ADR-038 §4`), orden `log_date` descendente con desempate por `id`: es la tabla de crecimiento continuo del módulo y la familia la recorre como un histórico, sin necesidad de total [DERIVADA, a confirmar contra el criterio objetivo de `§4`].
-- **Respuesta 200**: partes con `entries[]` (histórico, `REQ-INF-003`).
+- **Respuesta 200**: `{data: [parte con entries[]], meta: {next_cursor, has_more}}` (histórico, `REQ-INF-003`). La familia los recibe sin `client_ref`. Un cursor con otros filtros, de otro centro o ilegible es `422 inf.validation.cursor_invalid`.
+- **Errores**: `404` si `group` no existe, no es infantil o su curso no es legible.
+- **Fila `read`** (`RN-INF-30`): sujeto, el alumno (alias `person`) si se filtra por `student`, también junto a `group`; si no, el grupo infantil. Sin `group`, una lista vacía no tiene sujeto y no la escribe.
 
 ### `GET /infant-daily-logs/{public_id}` · [lectura auditada, `purpose = inf_daily_log_day`]
 - **Permiso**: `agenda_infantil.leer` · `todos`, `grupo`, `unidad_familiar`
@@ -140,6 +142,7 @@ Recurso de permisos: `agenda_infantil`. Ámbitos: `todos`, `grupo` (resolutor so
 ### `POST /infant-daily-logs`
 - **Permiso**: `agenda_infantil.crear` · `todos`, `grupo`
 - **Cuerpo**: `enrollment`, `date`, `mood` (opcional), `day_notes` (opcional).
+- **Códigos comunes a las escrituras del parte**: `422 inf.validation.date_invalid` (`date` ausente o no es `AAAA-MM-DD`) y `enrollment_not_found` (`enrollment` ausente o sin forma de `public_id`; una matrícula inexistente o ajena es `404`).
 - **Respuesta 201** + `Location`. El `group_id` se fija con el grupo de la matrícula ese día.
 - **Errores**: `404` si la matrícula no está en el ámbito; `422 inf.validation.daily_log_exists` (`RN-INF-20`, protege también el reintento), `enrollment_not_active_on_date`, `date_in_future`, `mood_invalid`.
 
@@ -169,7 +172,7 @@ Recurso de permisos: `agenda_infantil`. Ámbitos: `todos`, `grupo` (resolutor so
 - **Cuerpo**: `group`, `date`, `entries[]` (1 a 10 anotaciones con la forma de `POST /infant-daily-log-entries` sin `enrollment`, `date` ni `client_ref`), `excluded_enrollments[]` (opcional, `public_id`).
 - **Comportamiento** (`RN-INF-26`): aplica las anotaciones a todos los alumnos de la lista del día (`GET /infant-daily-logs/day`, «Quién sale») salvo los excluidos; crea los partes que falten; **todo o nada** en una transacción.
 - **Respuesta 201**: `{affected: n, excluded: m, daily_logs: [{public_id, enrollment}]}`.
-- **Errores**: `404` (grupo fuera de ámbito); `422` como en el alta individual, con la posición en `errors[].pointer` (`/entries/2/meal_amount`); `422 inf.validation.excluded_not_in_group` si un excluido no es del grupo ese día.
+- **Errores**: `404` (grupo fuera de ámbito); `422` como en el alta individual, con la posición en la clave del error (`errors["entries.2.meal_amount"]`); `422 inf.validation.entries_invalid` (ninguna anotación o más de `inf.bulk.max_entries`) y `excluded_not_in_group` si un excluido no es del grupo ese día.
 - **Idempotencia**: **obligatoria** (`Idempotency-Key`, `RN-INF-27`).
 
 ### `POST /infant-daily-logs/{public_id}/publication`

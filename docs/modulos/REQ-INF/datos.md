@@ -246,7 +246,7 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 | `DevelopmentReportRating`, `…AreaNote` | `inf.report_rating`, `inf.report_area_note` | `Selective` | Área o indicador | Valoración y observación |
 | `AdaptationPlan`, `AdaptationPlanDay` | `inf.adaptation_plan`, `inf.adaptation_plan_day` | `Selective` | Fechas, horas, estado | `notes`, `evolution`, persona |
 
-Las filas `read` de lectura llevan `purpose` (`inf_daily_log_day`, `inf_daily_log_history`, `inf_development_report`, `inf_adaptation_plan`) y recuentos; nunca nombres ni claves de persona.
+En el parte (`1.18-b`), el sujeto de la fila `read` es `infant_group` (día e histórico por grupo), `person` (histórico por alumno) o `infant_daily_log` (detalle y respuestas de escritura). Las filas `read` de lectura llevan `purpose` (`inf_daily_log_day`, `inf_daily_log_history`, `inf_development_report`, `inf_adaptation_plan`) y recuentos; nunca nombres ni claves de persona.
 
 ---
 
