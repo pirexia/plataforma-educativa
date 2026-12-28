@@ -22,15 +22,43 @@ function legacyBlockingCheckMigrations(): array
     ];
 }
 
-/** Un `ADD CONSTRAINT … CHECK` que sigue a un `DROP CONSTRAINT` (amplía o corrige) sin `NOT VALID`. */
+/**
+ * Un cambio de `CHECK` (hay `DROP CONSTRAINT`) en el que algún `ADD CONSTRAINT … CHECK` no lleva su propio
+ * `NOT VALID`, o no hay `VALIDATE CONSTRAINT`. Los comentarios no cuentan. Límite: un `CHECK` nuevo sin `DROP`
+ * previo y la transacción que envuelva la migración no se detectan (los mira `db-reviewer`).
+ */
 function hasBlockingCheckChange(string $source): bool
 {
-    // Solo `up()`: el `down()` de una reversión no se ejecuta en un despliegue normal.
-    $up = preg_split('/function\s+down\s*\(/', $source)[0];
+    $code = implode('', array_map(
+        fn (PhpToken $token): string => $token->is([T_COMMENT, T_DOC_COMMENT]) ? ' ' : $token->text,
+        PhpToken::tokenize($source),
+    ));
 
-    return preg_match('/DROP CONSTRAINT/i', $up) === 1
-        && preg_match('/ADD CONSTRAINT\b[^;]*?\bCHECK\b/is', $up) === 1
-        && preg_match('/NOT VALID/i', $up) !== 1;
+    // Solo `up()`: el `down()` de una reversión no se ejecuta en un despliegue normal.
+    $up = preg_split('/function\s+down\s*\(/', $code)[0];
+
+    if (preg_match('/DROP CONSTRAINT/i', $up) !== 1) {
+        return false;
+    }
+
+    $changes = 0;
+
+    foreach (preg_split('/(?=ADD CONSTRAINT)/i', $up) as $chunk) {
+        // La sentencia termina en `;` o donde empieza la siguiente llamada a `statement(`.
+        $sentence = preg_split('/;|statement\s*\(/i', $chunk)[0];
+
+        if (preg_match('/^ADD CONSTRAINT\b.*\bCHECK\b/is', $sentence) !== 1) {
+            continue;
+        }
+
+        $changes++;
+
+        if (preg_match('/NOT VALID/i', $sentence) !== 1) {
+            return true;
+        }
+    }
+
+    return $changes > 0 && preg_match('/VALIDATE CONSTRAINT/i', $up) !== 1;
 }
 
 test('issue #245: ninguna migración nueva cambia un CHECK sin NOT VALID', function (): void {
@@ -52,9 +80,14 @@ test('issue #245: ninguna migración nueva cambia un CHECK sin NOT VALID', funct
 });
 
 test('issue #245: la detección reconoce el patrón bloqueante y deja pasar el correcto', function (): void {
-    $blocking = 'DROP CONSTRAINT c; ALTER TABLE t ADD CONSTRAINT c CHECK (a > 0)';
+    $php = fn (string $sql): string => "<?php\n// NOT VALID en un comentario no cuenta\n\$x = \"$sql\";";
+    $drop = 'ALTER TABLE t DROP CONSTRAINT c; ';
+    $add = 'ALTER TABLE t ADD CONSTRAINT c CHECK (a > 0)';
+    $validate = '; ALTER TABLE t VALIDATE CONSTRAINT c';
 
-    expect(hasBlockingCheckChange($blocking))->toBeTrue();
-    expect(hasBlockingCheckChange($blocking.' NOT VALID'))->toBeFalse();
-    expect(hasBlockingCheckChange('ALTER TABLE t ADD CONSTRAINT c CHECK (a > 0)'))->toBeFalse();
+    expect(hasBlockingCheckChange($php($drop.$add)))->toBeTrue();
+    expect(hasBlockingCheckChange($php($drop.$add.' NOT VALID')))->toBeTrue();
+    expect(hasBlockingCheckChange($php($drop.$add.' NOT VALID; '.$add.$validate)))->toBeTrue();
+    expect(hasBlockingCheckChange($php($drop.$add.' NOT VALID'.$validate)))->toBeFalse();
+    expect(hasBlockingCheckChange($php($add)))->toBeFalse();
 });

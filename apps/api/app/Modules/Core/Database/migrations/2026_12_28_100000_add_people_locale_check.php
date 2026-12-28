@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
  * defecto `es-ES` ya lo puso `2026_08_19_100600`; faltaba que el motor rechazara cualquier otra cadena.
  *
  * Expand puro y compatible con la versión anterior, que ya valida los cuatro idiomas en el servidor.
+ * La normalización es irreversible (`down()` solo quita el `CHECK`) y, al ir por SQL, no deja fila de auditoría.
  * `$withinTransaction = false` para que `NOT VALID` y `VALIDATE CONSTRAINT` no compartan el lock
  * `ACCESS EXCLUSIVE`; es idempotente (`DROP CONSTRAINT IF EXISTS`) si hay que reintentarla.
  */

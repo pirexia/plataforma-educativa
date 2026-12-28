@@ -93,18 +93,6 @@ test('un tenant no ve las suscripciones de otro', function (): void {
 // privilegio completo, es la conexión del backoffice) — sólo se
 // comprueba `plataforma_app`.
 
-// Un `QueryException` deja la transacción `pgsql` de `DatabaseTransactions`
-// abortada hasta el `ROLLBACK` del test entero: cualquier comprobación
-// que necesite seguir usando esa conexión DESPUÉS de una operación que
-// se espera que falle tiene que aislarla en su propio `SAVEPOINT`
-// (`DB::connection('pgsql')->transaction()` anidado dentro de la
-// transacción de nivel de test), o el resto del test vería
-// "current transaction is aborted" en la siguiente sentencia.
-function expectPgsqlQueryToThrow(Closure $callback): void
-{
-    expect(fn () => DB::connection('pgsql')->transaction($callback))->toThrow(QueryException::class);
-}
-
 test('CA-BO-030: plataforma_app no puede escribir enabled en module_subscriptions', function (): void {
     if (! DB::connection('pgsql_owner')->table('modules')->where('code', 'REQ-TEST-MOD')->exists()) {
         DB::connection('pgsql_owner')->table('modules')->insert(['code' => 'REQ-TEST-MOD', 'name_key' => 'modules.test', 'phase' => '1']);

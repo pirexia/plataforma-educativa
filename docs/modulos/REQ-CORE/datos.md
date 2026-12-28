@@ -5,6 +5,8 @@
 > **Estado**: los otros cuatro documentos del módulo (`funcional.md`, `api.md`, `permisos.md`, `operacion.md`) se escribieron en el paso **1.1**, **implementado y cerrado** (PR [#56](https://github.com/pirexia/plataforma-educativa/pull/56)). La parte de `audit_logs` de este fichero es de 0.9 y no se ha reescrito.
 
 > **El paso 1.1 no altera ninguna tabla de 0.8.** Todas sus migraciones son aditivas: cuatro tablas nuevas y ningún `ALTER` sobre `people`, `users`, `roles`, `permission_role`, `module_subscriptions` ni `audit_logs`. La única excepción propuesta es la normalización de `people.locale` de `'es'` a `'es-ES'`, que es *expand* y está condicionada a la decisión pendiente descrita en `funcional.md` §10 (observación final).
+>
+> **Issue #145 (2026-12-28)**: `people.locale` tiene ya `CHECK (locale IN ('es-ES','en','de','fr'))` (`2026_12_28_100000`).
 
 ---
 
