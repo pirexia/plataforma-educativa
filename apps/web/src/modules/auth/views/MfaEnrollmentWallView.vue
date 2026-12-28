@@ -32,7 +32,7 @@ import type { MfaMethod } from '../types'
 
 const t = useT()
 const router = useRouter()
-const { activeWall } = useSession()
+const { user } = useSession()
 
 const checkingSession = ref(true)
 const errorMessage = ref<string | null>(null)
@@ -55,9 +55,9 @@ onMounted(async () => {
     // Cumple de sobra (o nunca estuvo obligado): el muro no es para él.
     if (!status.mfa.enforced) {
       await reloadSession({ fresh: true })
-      // #428: si `GET /me` sigue exigiendo el alta aunque `GET /mfa` diga que no, manda `/me` (es lo que aplica el
-      // *guard*): se deja el alta y se avisa, en vez de navegar para volver aquí.
-      if (activeWall.value === 'mfa-enrollment') {
+      // #428: si `GET /me` sigue declarando el muro (`session_walls`) aunque `GET /mfa` diga que no, manda `/me` (es
+      // lo que aplica el *guard*): se deja el alta y se avisa, en vez de navegar para volver aquí.
+      if (user.value?.session_walls?.includes('mfa-enrollment')) {
         errorMessage.value = t('auth.common.unexpectedError')
         return
       }

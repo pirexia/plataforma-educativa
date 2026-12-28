@@ -581,7 +581,7 @@ async function save(): Promise<void> {
 
     if (isHolder.value) {
       // Su propio menú y su propia posesión pueden haber cambiado (`ADR-053 §6`).
-      await Promise.all([reloadSession(), refreshMine()])
+      await Promise.all([reloadSession({ fresh: true }), refreshMine()])
     }
   } catch (err) {
     await handleSaveError(err, sentCodes)
