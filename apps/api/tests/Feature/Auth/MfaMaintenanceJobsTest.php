@@ -4,6 +4,8 @@ use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserStatus;
+use App\Modules\Auth\Domain\AccountLockService;
+use App\Modules\Auth\Domain\Models\AccountLockout;
 use App\Modules\Auth\Domain\Models\MfaChallenge;
 use App\Modules\Auth\Domain\Models\MfaFactor;
 use App\Modules\Auth\Domain\Models\UserMfaObligation;
@@ -231,4 +233,40 @@ test('CA-AUTH-175: el tope de entregas por desafío se lee de la configuración,
     withSessionCookie($cookie)
         ->postJson(coreApiUrl($tenant->slug, '/auth/mfa-challenges'), ['method' => 'email'])
         ->assertStatus(429);
+});
+
+// #203: PurgeUnlockTokens no llama a runFor(); el centro lo restaura la cola (ADR-033 §8).
+test('REQ-AUTH-001 (#203): auth:purge-maintenance borra los tokens de desbloqueo vencidos de cada centro', function (): void {
+    [$tenantA, $userA] = provisionActiveUser('purge-203-a');
+    [$tenantB, $userB] = provisionActiveUser('purge-203-b');
+
+    foreach ([[$tenantA, $userA], [$tenantB, $userB]] as [$tenant, $user]) {
+        app(TenantContext::class)->runFor($tenant->id, function () use ($user): void {
+            app(AccountLockService::class)->lock($user->email, $user, 5);
+            DB::table('account_lockouts')->update([
+                'unlock_token_hash' => hash('sha256', 'x'.$user->id),
+                'unlock_token_expires_at' => now()->subMinute(),
+            ]);
+        });
+    }
+
+    // Con la cola de base de datos, el trabajo se ejecuta sin el contexto del comando: con `sync`
+    // heredaría el `runFor` de quien lo despacha y no probaría la restauración del centro.
+    config(['queue.default' => 'database']);
+    Artisan::call('auth:purge-maintenance');
+    Artisan::call('queue:work', [
+        'connection' => 'database',
+        '--queue' => 'auth-maintenance',
+        '--stop-when-empty' => true,
+        '--sleep' => 0,
+        '--memory' => 1024,
+    ]);
+    expect(DB::table('jobs')->count())->toBe(0);
+
+    foreach ([$tenantA, $tenantB] as $tenant) {
+        app(TenantContext::class)->runFor($tenant->id, function (): void {
+            expect(AccountLockout::query()->count())->toBe(1)
+                ->and(AccountLockout::query()->whereNotNull('unlock_token_hash')->count())->toBe(0);
+        });
+    }
 });
