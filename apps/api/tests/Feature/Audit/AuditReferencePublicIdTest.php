@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\AuditLog;
+use App\Modules\Acad\Domain\Models\Group;
+use App\Modules\Curso\Domain\Models\YearRolloverItem;
+use App\Support\Audit\AuditChangeBuilder;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AcadApiHelpers as Api;
@@ -40,4 +43,26 @@ test('#455 INV-003: GET /audit-logs devuelve el public_id y no la clave interna'
         ->assertOk();
 
     expect($response->json('data.0.changes.course_id.to'))->toBe($tree['course']);
+});
+
+test('#455 ADR-102: una referencia sin clave foránea, inexistente o de otro centro se redacta como identificador y la transacción sigue', function (): void {
+    [$tenant] = Api::setup('audit-fk-redact');
+    [, $foreignAdmin] = Api::setup('audit-fk-otro');
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($foreignAdmin): void {
+        DB::transaction(function () use ($foreignAdmin): void {
+            $builder = app(AuditChangeBuilder::class);
+
+            // `year_rollover_items.source_id` es polimórfica: `bigint` sin clave foránea.
+            $polymorphic = $builder->build(new YearRolloverItem, ['source_id' => [null, 5]]);
+            // La fila de otro centro no se ve (RLS).
+            $foreign = $builder->build(new Group, ['created_by' => [null, $foreignAdmin->id]]);
+
+            foreach ([$polymorphic['source_id'], $foreign['created_by']] as $entry) {
+                expect($entry)->toEqual(['redacted' => 'identifier', 'from_empty' => true, 'to_empty' => false]);
+            }
+
+            expect(DB::table('users')->count())->toBeGreaterThan(0);
+        });
+    });
 });

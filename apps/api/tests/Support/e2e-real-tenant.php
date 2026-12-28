@@ -179,7 +179,8 @@ if ($mode === 'module') {
     [$code, $state] = [$argv[3] ?? '', $argv[4] ?? ''];
 
     if (preg_match('/^[a-z_]{2,40}$/', $code) !== 1 || ! in_array($state, ['on', 'off'], true)
-        || $existing === null || $existing->name !== E2E_TENANT_MARK) {
+        || $existing === null || $existing->name !== E2E_TENANT_MARK
+        || ! $platform->table('users')->where('tenant_id', $existing->id)->where('email', E2E_ADMIN_EMAIL)->exists()) {
         fwrite(STDERR, "module aborta: uso «module <slug> <código> on|off» sobre un centro creado por este script.\n");
         exit(2);
     }

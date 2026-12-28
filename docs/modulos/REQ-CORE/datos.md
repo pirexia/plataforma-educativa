@@ -93,7 +93,7 @@ Los cuatro motivos de redacción, en el orden exacto en que se evalúan (`AuditC
 |--------|--------|--------------------|
 | `secret` | El atributo está en `auditSecretAttributes()` del modelo, o su nombre encaja con `config('audit.secret_attribute_patterns')` (`*password*`, `*token*`, `*secret*`, `*_key`, `*totp*`, `*recovery_code*`) | No lleva `from_empty`/`to_empty` — ni siquiera se insinúa si había algo antes |
 | `special` | El modelo declara política `Redacted` (categoría especial: salud, NEAE, convivencia) | Sí |
-| `identifier` | El modelo declara política `Selective` y el atributo no está en su lista de inclusión (`auditRecordedAttributes()`) — fallo en cerrado | Sí |
+| `identifier` | El modelo declara política `Selective` y el atributo no está en su lista de inclusión (`auditRecordedAttributes()`) — fallo en cerrado. También, con cualquier política que registre valores, una referencia interna sin `public_id` obtenible (`ADR-102`) | Sí |
 | `oversized` | El valor codificado en JSON supera `config('audit.max_value_length')` (256 por defecto). Nunca se trunca | Sí |
 
 `from_empty`/`to_empty` son `true` cuando el valor anterior/nuevo es `null` o cadena vacía. Permiten responder "¿se rellenó/borró este campo?" sin conservar el valor.

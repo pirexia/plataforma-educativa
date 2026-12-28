@@ -2,6 +2,7 @@
 
 namespace App\Support\Audit;
 
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  * en la misma conexión y transacción del modelo, así que rigen su RLS y sus permisos, y los encontrados se recuerdan
  * (las escrituras masivas repiten curso, año y autor): `id` y `public_id` no cambian ni se reutilizan. Solo se consulta
  * una tabla si el rol de la conexión puede leer `id` y `public_id`: una consulta denegada abortaría la transacción de
- * negocio.
+ * negocio. Un `REVOKE` posterior exige reiniciar los procesos (el despliegue ya lo hace).
  */
 final class AuditReferenceResolver
 {
@@ -44,7 +45,7 @@ final class AuditReferenceResolver
 
     private const MAX_REMEMBERED = 10000;
 
-    /** @var array<string, string> "conexión|tabla|id" => public_id */
+    /** @var array<string, string> "conexión|centro|tabla|id" => public_id */
     private array $publicIds = [];
 
     public function isReference(Model $model, string $attribute): bool
@@ -63,7 +64,10 @@ final class AuditReferenceResolver
             return null;
         }
 
-        $key = ($model->getConnectionName() ?? DB::getDefaultConnection()).'|'.$target.'|'.(int) $value;
+        // El centro forma parte de la clave: un valor recordado no pasa por la RLS.
+        $tenant = app(TenantContext::class);
+        $key = ($model->getConnectionName() ?? DB::getDefaultConnection()).'|'
+            .($tenant->hasTenant() ? $tenant->tenantId() : '-').'|'.$target.'|'.(int) $value;
 
         if (isset($this->publicIds[$key])) {
             return $this->publicIds[$key];
