@@ -239,6 +239,8 @@ Recurso de permisos: `adaptacion_infantil`. Ámbitos como el parte; la familia s
 | `POST /infant-adaptation-plans/{public_id}/publication` | `adaptacion_infantil.publicar` · `todos`, `grupo` | `borrador → publicado`; repetido, `200` sin cambios |
 | `DELETE /infant-adaptation-plans/{public_id}` | `adaptacion_infantil.eliminar` · `todos` | `204` (borrado lógico) |
 
+**Implementado en `1.18-d`** (detalle en `funcional.md §13.5.2`): el listado no lleva `notes`, días ni evolución (alumno, grupo, estado, publicación y primer y último día, ordenado por nombre); el detalle lleva todo, también a la familia. El alta exige que la matrícula ocupe plaza el primer y el último día del plan (`422 inf.validation.enrollment_not_active_on_date`) y admite como máximo `inf.adaptation.max_days` (60) días (`days_required`, `days_too_many`, `time_invalid`, con la posición en la clave del error). `PATCH` de un día con `evolution: null` la borra. Comparte el cupo de lectura del parte diario (`429`). Errores de ámbito, `404`.
+
 ---
 
 ## 5. Paginación, filtrado y ordenación

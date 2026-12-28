@@ -606,6 +606,10 @@ En la ficha de una unidad familiar (**Familias**, `/familias`), el Administrador
 
 Los educadores anotan el día de cada niño de su grupo y lo publican para las familias. Como Administrador de Centro puede leer los partes de todos los grupos y es el único rol que trae por defecto el permiso para **eliminar** un parte creado por error (`agenda_infantil.eliminar`): la eliminación es un borrado lógico y la familia deja de verlo al momento. No existe despublicar. Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para el parte diario; llegarán en una entrega posterior.
 
+## Plan de adaptación de Infantil (0-3)
+
+Como Administrador de Centro puede leer, preparar, cambiar y publicar los planes de adaptación de todos los grupos, y es el único rol que trae por defecto el permiso para **eliminarlos** (`adaptacion_infantil.eliminar`): la eliminación es un borrado lógico del plan, sus días y su evolución, y la familia deja de verlo al momento. Mientras una matrícula tenga plan no se puede anular, ni borrar el grupo o cambiar su tramo de edad. **Todavía no hay pantallas**.
+
 ## Avisos del centro
 
 **Avisos del centro** (`/administracion/avisos`): nombre visible del remitente de los correos (si se deja vacío, el del centro), dirección de respuesta y valores por defecto de correo y notificación push para quien no haya elegido sus preferencias. Cambiar un valor por defecto no afecta a quien ya eligió el suyo. La notificación push todavía no se envía.

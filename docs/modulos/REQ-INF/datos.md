@@ -167,6 +167,8 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 
 `infant_adaptation_plan_days`: `academic_year_id`, `plan_id`, `plan_date date`, `planned_entry time`, `planned_exit time` (`CHECK (planned_exit > planned_entry)`), `evolution text` nulo, `evolution_recorded_at timestamptz` nulo, `evolution_recorded_by bigint` nulo. Única: `(tenant_id, plan_id, plan_date)` entre filas vivas.
 
+Implementadas en `1.18-d` con RLS, `public_id`, claves foráneas compuestas con el curso (la del día, hacia su plan) y `CHECK` de coherencia: `publicado` con su fecha, y `evolution` (máximo 2.000) con su fecha y autor (`funcional.md §13.5.2`, punto 11).
+
 ---
 
 ## 2. Relaciones
@@ -244,9 +246,11 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 | `DevelopmentIndicator` | `inf.development_indicator` | `Full` | Todo | — |
 | `DevelopmentReport` | `inf.development_report` | `Selective` | `kind`, `version`, `status`, marcas de tiempo | Comentario, motivo, persona, matrícula, autores (identificadores) |
 | `DevelopmentReportRating`, `…AreaNote` | `inf.report_rating`, `inf.report_area_note` | `Selective` | Área o indicador | Valoración y observación |
-| `AdaptationPlan`, `AdaptationPlanDay` | `inf.adaptation_plan`, `inf.adaptation_plan_day` | `Selective` | Fechas, horas, estado | `notes`, `evolution`, persona |
+| `AdaptationPlan`, `AdaptationPlanDay` | `infant_adaptation_plan`, `infant_adaptation_plan_day` | `Selective` | Fechas, horas, estado, publicación | `notes`, `evolution`, persona |
 
 En el parte (`1.18-b`), el sujeto de la fila `read` es `infant_group` (día e histórico por grupo), `person` (histórico por alumno) o `infant_daily_log` (detalle y respuestas de escritura). Las filas `read` de lectura llevan `purpose` (`inf_daily_log_day`, `inf_daily_log_history`, `inf_development_report`, `inf_adaptation_plan`) y recuentos; nunca nombres ni claves de persona.
+
+En el plan de adaptación (`1.18-d`), el sujeto es `infant_adaptation_plan` (detalle, respuestas de escritura y familia), `person` (listado filtrado por `student`) o `infant_group` (listado por grupo; sin filtro, una fila por cada grupo de la página).
 
 ---
 

@@ -476,6 +476,66 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
     expect(mine.every((log) => log.status === 'publicado')).toBe(true)
   })
 
+  test('CA-INF-133 (REQ-INF-004): un docente del 0-3 ve planes de su grupo y una familia, el publicado de su hijo', async () => {
+    test.setTimeout(180_000)
+    const year = await activeYear(adminA)
+    const published = await all(
+      adminA,
+      `infant-adaptation-plans?academic_year=${year}&status=publicado`,
+    )
+    expect(published.length, 'ningún plan de adaptación publicado').toBeGreaterThan(0)
+
+    const group = published[0].group.public_id as string
+    const tutor = (await all(adminA, `groups/${group}/tutors`))[0]
+    const teacher = await login(CONCERTADO, await accountOf(adminA, tutor.public_id))
+    const mineOfGroup = await all(
+      teacher,
+      `infant-adaptation-plans?academic_year=${year}&group=${group}`,
+    )
+    expect(mineOfGroup.length).toBeGreaterThan(0)
+
+    // Alguna familia con cuenta activa de un alumno con plan publicado.
+    let parent: RealSession | null = null
+    let student = ''
+    let plan = ''
+
+    for (const row of published) {
+      const person = (await adminA.json('GET', `students/${row.student.public_id}`, 200)).person
+        .public_id as string
+
+      for (const link of await all(
+        adminA,
+        `guardian-links?student_person=${person}&status=activo`,
+      )) {
+        const user = (await adminA.json('GET', `guardians/${link.guardian}`, 200)).user
+        const account = await adminA.json('GET', `users/${user}`, 200)
+
+        if (account.status === 'activo') {
+          parent = await login(CONCERTADO, (account.email as string).split('.')[0] as string)
+          student = row.student.public_id as string
+          plan = row.public_id as string
+          break
+        }
+      }
+
+      if (parent !== null) {
+        break
+      }
+    }
+
+    expect(parent, 'ninguna familia activa con plan publicado').not.toBeNull()
+
+    const own = await all(
+      parent!,
+      `infant-adaptation-plans?academic_year=${year}&student=${student}`,
+    )
+    expect(own.map((row) => row.public_id)).toEqual([plan])
+
+    const detail = await parent!.json('GET', `infant-adaptation-plans/${plan}`, 200)
+    expect(detail.status).toBe('publicado')
+    expect(detail.days.some((day: any) => day.evolution !== null)).toBe(true)
+  })
+
   test('CA-SEED-045, -046: purgar un centro exige confirmarlo y no toca a los demás', async ({
     request,
   }) => {

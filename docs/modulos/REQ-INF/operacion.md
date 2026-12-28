@@ -14,6 +14,7 @@
 | `text.day_notes_max`, `text.evolution_max`, `text.notes_max` | 2.000 | Observaciones del día, evolución de adaptación, notas | [DERIVADA] |
 | `text.observation_max`, `text.global_comment_max` | 4.000 | Observación por área y comentario global del informe | [DERIVADA] |
 | `text.justification_max` | 1.000 | Justificación y anulación de excepciones de ratio | [DERIVADA] |
+| `adaptation.max_days` | 60 | Días por plan de adaptación (`funcional.md §13.5.2`, punto 2) | [DERIVADA] |
 | `bulk.max_entries` | 10 | Anotaciones por registro masivo (`api.md §2`) | [DERIVADA] |
 
 Las longitudes se repiten como `CHECK` en base de datos (`datos.md`); si se cambian aquí, se cambia el `CHECK` con una migración (*expand*: ampliar antes de que la aplicación acepte más).
@@ -63,6 +64,8 @@ Orden por entrega, con la pila parada solo lo que exige el procedimiento general
 La lanza el servicio `scheduler` (#453; en un servidor, tras arrancar `scheduler.service`, sin probar todavía). Además se puede lanzar a mano con `podman exec plataforma-api php artisan inf:record-daily-ratios` (solo anota el día de hoy).
 
 El parte diario (`1.18-b`) no añade tareas ni trabajos en cola. Su bloque de demostración (`agenda_infantil`, `REQ-SEED`) solo existe fuera de `production`.
+
+El plan de adaptación (`1.18-d`) tampoco añade tareas ni trabajos en cola. Su bloque de demostración (`adaptacion_infantil`, `REQ-SEED`) solo existe fuera de `production`.
 
 Sin otras tareas. Los avisos (autorización próxima a caducar, publicación de parte o informe) esperan a `1.18-j` y al motor de `ADR-079`.
 

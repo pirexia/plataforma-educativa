@@ -261,6 +261,15 @@ Datos diarios de menores (comida, descanso, higiene, hitos, reposición de mater
 - Cada lectura que devuelve partes queda en el registro de auditoría (quién, cuándo y de qué alumno o grupo, sin copiar el contenido) y tiene un cupo por usuario y centro. Si el rastro no se puede escribir, no se entregan los datos.
 - Un parte erróneo se elimina con borrado lógico y la familia deja de verlo al momento. Sin plazo de supresión implementado (`REQ-PRIV-006`, §5).
 
+### 2.19 Plan de adaptación del primer ciclo de Infantil (0-3) (`REQ-INF-004`, paso 1.18-d)
+
+Calendario de entradas y salidas de un menor en sus primeros días, con notas y evolución en texto libre del educador. Se trata como dato ordinario delicado, no como categoría especial (mismo criterio que §2.18, `OPEN-INF-04` = A, **pendiente de validación jurídica**). La **base legal y los plazos de conservación están pendientes** (`OPEN-INF-16`, con `REQ-PRIV-006`); es condición previa a cargar datos reales.
+
+- El personal ve y escribe solo los planes de sus grupos, o todos según su rol. La familia ve solo los planes publicados de los alumnos con los que tiene vínculo activo, incluidas las notas, y nada si el vínculo restringe la categoría `salud`.
+- Las notas y la evolución no son el lugar para datos de salud, NEAE o convivencia, aunque el sistema no puede impedirlo. Su valor no se copia al registro de auditoría.
+- Cada lectura que devuelve un plan o un listado queda en el registro de auditoría (quién, cuándo y de qué alumno, grupo o plan, sin copiar el contenido) y comparte con el parte diario el cupo por usuario y centro. Si el rastro no se puede escribir, no se entregan los datos.
+- Un plan erróneo se elimina con borrado lógico (con sus días y su evolución) y la familia deja de verlo al momento. Sin plazo de supresión implementado (`REQ-PRIV-006`, §5).
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:
