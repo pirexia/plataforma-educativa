@@ -96,6 +96,11 @@ RUN apt-get purge -y linux-libc-dev \
 # redundante de todos modos. El chequeo de salud real lo llevan las
 # unidades Quadlet (HealthCmd=, ADR-037 §6.2) y compose.prodlike.yaml en
 # el banco de pruebas local — la orquestación, no la imagen.
+# #710: la imagen base apunta el almacenamiento de Caddy a /data y /config, que www-data no puede escribir, y cada
+# arranque dejaba un aviso y un error en el diario. La API no gestiona certificados (el TLS lo termina Traefik), así que
+# ese almacenamiento es efímero.
+ENV XDG_DATA_HOME=/tmp/caddy/data XDG_CONFIG_HOME=/tmp/caddy/config
+
 EXPOSE 8000
 
 USER www-data
