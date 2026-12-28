@@ -14,6 +14,8 @@ return [
         ],
     ],
     'conflict' => [
+        'report_card_not_validatable' => 'The report card cannot be validated.',
+        'reauthentication_required' => 'Sign in again to validate the report card.',
         'already_closed' => 'The evaluation is already closed.',
         'not_closed' => 'The evaluation is not closed.',
         'missing_grades' => ':missing grades are missing. Confirm the closure to continue.',
@@ -45,6 +47,9 @@ return [
         'unofficial_notice' => 'Information document issued by the school. It has no official status and does not replace the official assessment documents.',
     ],
     'validation' => [
+        'boolean_required' => 'The value must be yes or no.',
+        'statement_version_outdated' => 'The validation text has changed. Reload the page and read it again.',
+        'report_cards_invalid' => 'Provide between 1 and :max report cards, without duplicates.',
         'catalog_exists' => 'There is already a competency catalogue for this stage.',
         'scale_not_qualitative' => 'The scale of a competency catalogue must be qualitative.',
         'code_taken' => 'There is already an item with this code.',

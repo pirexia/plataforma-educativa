@@ -32,6 +32,7 @@ class ReportCard extends TenantModel implements Auditable
         'enrollment_id',
         'locale',
         'status',
+        'validation_required',
         'sha256',
         'size_bytes',
         'page_count',
@@ -56,6 +57,7 @@ class ReportCard extends TenantModel implements Auditable
         'enrollment_id',
         'locale',
         'status',
+        'validation_required',
         'object_key',
         'sha256',
         'size_bytes',
@@ -69,6 +71,7 @@ class ReportCard extends TenantModel implements Auditable
 
     /** @var array<string, string> */
     protected $casts = [
+        'validation_required' => 'boolean',
         'size_bytes' => 'integer',
         'page_count' => 'integer',
         'generated_at' => 'datetime',

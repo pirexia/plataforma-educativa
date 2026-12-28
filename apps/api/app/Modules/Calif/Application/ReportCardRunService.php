@@ -9,6 +9,7 @@ use App\Modules\Alum\Domain\RosterEntry;
 use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\ReportCard;
 use App\Modules\Calif\Domain\Models\ReportCardRun;
+use App\Modules\Calif\Domain\Models\ReportCardSettings;
 use App\Modules\Calif\Infrastructure\Jobs\GenerateReportCard;
 use App\Modules\Core\Domain\PersonDirectory;
 use App\Modules\Core\Domain\TenantSettingsReader;
@@ -184,6 +185,9 @@ final class ReportCardRunService
         $default = $this->settings->defaultLocale();
         $active = array_values(array_unique([...$this->settings->activeLocales(), $default]));
 
+        // P2: instantánea; cambiar el ajuste solo afecta a emisiones posteriores.
+        $validationRequired = (bool) ReportCardSettings::query()->first()?->tutor_validation_required;
+
         $run = ReportCardRun::create([
             'academic_year_id' => $evaluation->academic_year_id,
             'group_evaluation_id' => $evaluation->id,
@@ -211,6 +215,7 @@ final class ReportCardRunService
                     'enrollment_id' => $entry->enrollmentId,
                     'locale' => $locale,
                     'status' => 'pendiente',
+                    'validation_required' => $validationRequired,
                 ])->id;
             }
         }

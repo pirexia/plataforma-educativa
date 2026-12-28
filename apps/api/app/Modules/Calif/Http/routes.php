@@ -23,6 +23,7 @@ use App\Modules\Calif\Http\Controllers\GroupEvaluationsController;
 use App\Modules\Calif\Http\Controllers\ReportCardRunsController;
 use App\Modules\Calif\Http\Controllers\ReportCardsController;
 use App\Modules\Calif\Http\Controllers\ReportCardSettingsController;
+use App\Modules\Calif\Http\Controllers\ReportCardValidationsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->group(function (): void {
@@ -64,6 +65,9 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:calif'])->gr
     Route::get('/report-cards', [ReportCardsController::class, 'index'])->middleware('permission:boletin.leer')->name('calif.report-cards.index');
     Route::get('/report-cards/{publicId}', [ReportCardsController::class, 'show'])->middleware('permission:boletin.leer')->name('calif.report-cards.show');
     Route::get('/report-cards/{publicId}/download', [ReportCardsController::class, 'download'])->middleware('permission:boletin.leer')->name('calif.report-cards.download');
+    // boletines-1.17-b.md §6 (1.17-b1): validación. Sin `Idempotency-Key`: una por boletín y usuario.
+    Route::post('/report-cards/{publicId}/validation', [ReportCardValidationsController::class, 'store'])->middleware('permission:boletin.firmar')->name('calif.report-card-validations.store');
+    Route::post('/group-evaluations/{publicId}/report-card-validations', [ReportCardValidationsController::class, 'storeBatch'])->middleware('permission:boletin.firmar')->name('calif.report-card-validations.batch');
     // competencias-1.16-c.md §7 (1.16-c1): catálogo de competencias y plantillas. El catálogo usa
     // `configuracion_evaluacion` (§8). Sin `Idempotency-Key`: idempotencia natural.
     Route::get('/competency-templates', [CompetencyTemplatesController::class, 'index'])->middleware('permission:configuracion_evaluacion.leer')->name('calif.competency-templates.index');

@@ -57,6 +57,10 @@
 - **P12. Cuándo se avisa** (`-b2`). Cuando el boletín **pasa a ser visible** para la familia: al publicar, al terminar una emisión de una evaluación ya publicada o al validar después de publicar. Un aviso por tutor legal y alumno en cada publicación, aunque haya varios idiomas o se reemita; publicar de nuevo tras reabrir vuelve a avisar.
 - **P13. Destinatarios** (`-b2`). Vínculo **activo** y representante legal, con usuario no retirado, releídos al ejecutar el trabajo; si la evaluación ya no está publicada, no se avisa. Sin `fam_unit` contratado, nadie. El fallo del aviso no revierte la publicación y su registro no lleva nombres.
 
+- **P14. Vía de acceso de la sesión** **[DERIVADA]** (2026-12-28). `identification_method` sale de la sesión: el inicio de sesión guarda `pge_login_method` (`local`, `google`, `sso`) y `auth` lo expone a `calif` por el contrato `Auth\Domain\SessionLoginMethod` (`INV-007`). Una sesión abierta antes del despliegue no lo tiene: validar responde `409 calif.conflict.reauthentication_required` (volver a iniciar sesión) y no se registra ningún método inventado.
+- **P15. Calidad y evidencia** **[DERIVADA]** (2026-12-28). `acting_as` es `tutor_grupo` si quien valida tutoriza el grupo, aunque tenga además `todos`; si no, `administracion`. `evidence_sha256` resume en JSON el centro y las columnas de la fila (salvo `id` y la propia huella), con el instante en UTC al segundo.
+- **P16. Ajuste sin pie** **[DERIVADA]** (2026-12-28). `footer_translations` sigue `NOT NULL` y sin admitir `{}` (`ADR-062 §5.8`, `AR-16`): si la fila nace solo con el ajuste de validación, se guarda el idioma principal del centro vacío, que se lee como «sin pie».
+
 ## 5. Datos
 
 **`report_card_settings`** (ampliación): `tutor_validation_required boolean NOT NULL DEFAULT false`.

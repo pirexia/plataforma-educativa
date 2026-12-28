@@ -23,7 +23,7 @@ test('REQ-CALIF-002 api.md §4: sin ajustes el pie está vacío; el primer PATCH
     });
     $patch = fn (array $body) => Calif::send($s, 'PATCH', '/report-card-settings', $body);
 
-    Calif::send($s, 'GET', '/report-card-settings')->assertOk()->assertExactJson(['footer' => null, 'footer_translations' => [], 'updated_at' => null]);
+    Calif::send($s, 'GET', '/report-card-settings')->assertOk()->assertExactJson(['footer' => null, 'footer_translations' => [], 'tutor_validation_required' => false, 'updated_at' => null]);
     $patch([])->assertOk()->assertJsonPath('footer', null);
     expect(Calif::as($s, fn (): int => DB::table('report_card_settings')->count()))->toBe(0);
 

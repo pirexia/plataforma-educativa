@@ -3911,10 +3911,11 @@ components:
     CalifReportCardSettings:
       type: object
       description: 'REQ-CALIF/api.md §4 (1.17-a). Ajustes del boletín del centro. Sin pie guardado: `footer` nulo y `footer_translations` vacío.'
-      required: [footer, footer_translations, updated_at]
+      required: [footer, footer_translations, tutor_validation_required, updated_at]
       properties:
         footer: { type: [string, 'null'], readOnly: true }
         footer_translations: { type: object, additionalProperties: { type: string, maxLength: 500 }, description: 'Claves de idioma (`es-ES`, `en`, `de`, `fr`). Texto plano.' }
+        tutor_validation_required: { type: boolean, description: 'Las emisiones posteriores exigen validación (RN-CALIF-59).' }
         updated_at: { type: [string, 'null'], format: date-time }
 
     CalifReportCardSettingsPatch:
@@ -3922,6 +3923,33 @@ components:
       description: 'Fusión por idioma: una cadena cambia ese idioma, `null` lo quita. El idioma por defecto del centro no se puede quitar (ADR-062 §5.2).'
       properties:
         footer_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
+        tutor_validation_required: { type: boolean }
+
+    CalifReportCardValidationCreate:
+      type: object
+      required: [statement_version]
+      properties:
+        statement_version: { type: string, enum: ['1'], description: 'Versión del texto de la acción que se ha aceptado.' }
+    CalifReportCardValidationBatchCreate:
+      type: object
+      required: [statement_version, report_cards]
+      properties:
+        statement_version: { type: string, enum: ['1'] }
+        report_cards: { type: array, minItems: 1, maxItems: 100, uniqueItems: true, items: { $ref: '#/components/schemas/PublicId' } }
+    CalifReportCardValidation:
+      type: object
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        report_card: { $ref: '#/components/schemas/PublicId' }
+        acting_as: { type: string, enum: [tutor_grupo, administracion] }
+        statement_version: { type: string }
+        locale: { type: string, enum: [es-ES, en, de, fr] }
+        validated_at: { type: string, format: date-time }
+    CalifReportCardValidationBatch:
+      type: object
+      properties:
+        validated: { type: integer }
+        already_validated: { type: integer }
 
     CalifGradingScaleAssignment:
       type: object

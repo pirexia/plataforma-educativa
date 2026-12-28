@@ -4573,6 +4573,7 @@ namespace App\Modules\Calif\Domain\Models{
  * @property string $status
  * @property string|null $object_key
  * @property string|null $sha256
+ * @property bool $validation_required
  * @property int|null $size_bytes
  * @property int|null $page_count
  * @property \Illuminate\Support\Carbon|null $generated_at
@@ -4666,6 +4667,7 @@ namespace App\Modules\Calif\Domain\Models{
 /**
  * @property int $id
  * @property int $tenant_id
+ * @property bool $tutor_validation_required
  * @property string $public_id
  * @property array<array-key, mixed> $footer_translations
  * @property int|null $created_by
@@ -4692,6 +4694,36 @@ namespace App\Modules\Calif\Domain\Models{
  */
 	#[\AllowDynamicProperties]
 	class IdeHelperReportCardSettings {}
+}
+
+namespace App\Modules\Calif\Domain\Models{
+/**
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $report_card_id
+ * @property int $user_id
+ * @property int $person_id
+ * @property string $acting_as
+ * @property string $sha256
+ * @property string $level
+ * @property string $statement_version
+ * @property string $locale
+ * @property string $identification_method
+ * @property bool $reauthenticated
+ * @property string|null $ip_address
+ * @property string|null $user_agent
+ * @property string|null $request_id
+ * @property string $evidence_sha256
+ * @property \Illuminate\Support\Carbon $occurred_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardValidation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardValidation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReportCardValidation query()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperReportCardValidation {}
 }
 
 namespace App\Modules\Calif\Domain\Models{
