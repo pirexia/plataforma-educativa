@@ -52,6 +52,10 @@ final class ProblemResponseFactory
 
         $requestId = app(RequestId::class)->current();
 
+        if ($status === 404) {
+            NotFoundAttemptLog::record($request, $requestId);
+        }
+
         $body = array_filter([
             'type' => "urn:pge:error:{$type}",
             'title' => $e instanceof ApiException && $e->titleKey !== null ? __($e->titleKey) : __("errors.title.{$type}"),

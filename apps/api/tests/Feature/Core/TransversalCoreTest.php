@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\AuditLog;
+use App\Support\Api\NotFoundAttemptLog;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * funcional.md §9 "Transversales". CA-CORE-071/072/073 están cubiertos
@@ -107,6 +110,48 @@ test('CA-CORE-073: pedir por public_id un recurso de otro tenant devuelve 404, n
     test()->actingAs($adminA)
         ->getJson(coreApiUrl($tenantA->slug, "/users/{$foreignUserId}"))
         ->assertStatus(404);
+});
+
+// CA-CORE-300 (#258, REQ-CORE-008 criterio 1)
+test('CA-CORE-300 CA-CORE-073 INV-001 INV-013: todo 404 por identificador se apunta en el log con su request_id, centro y usuario; sin identificador, no', function (): void {
+    [$tenantA, $adminA] = provisionCoreTenant('transversal-300-a');
+    [$tenantB, $adminB] = provisionCoreTenant('transversal-300-b');
+
+    $entries = [];
+    Log::listen(function (MessageLogged $event) use (&$entries): void {
+        if ($event->message === NotFoundAttemptLog::MESSAGE) {
+            $entries[] = [$event->level, $event->context];
+        }
+    });
+
+    $response = test()->actingAs($adminA)
+        ->getJson(coreApiUrl($tenantA->slug, "/users/{$adminB->public_id}?token=secreto"))
+        ->assertStatus(404);
+
+    expect($entries)->toHaveCount(1)
+        ->and($entries[0])->toBe(['notice', [
+            'request_id' => $response->headers->get('X-Request-Id'),
+            'method' => 'GET',
+            'route' => 'api/v1/users/{publicId}',
+            'identifiers' => ['publicId' => $adminB->public_id],
+            'tenant_id' => $tenantA->id,
+            'user' => $adminA->public_id,
+        ]]);
+
+    // Ruta inexistente y parámetro que no es un identificador: nada que apuntar.
+    test()->actingAs($adminA)->getJson(coreApiUrl($tenantA->slug, '/no-existe'))->assertStatus(404);
+    test()->actingAs($adminA)->getJson(coreApiUrl($tenantA->slug, '/users/secreto'))->assertStatus(404);
+    // La clave de consulta la elige el cliente: un salto de línea o un dato personal en ella no llega al log.
+    test()->actingAs($adminA)
+        ->getJson(coreApiUrl($tenantA->slug, "/users/{$adminB->public_id}?x%0Afalso={$adminB->public_id}&juan%40example.com={$adminB->public_id}&academic_year={$adminB->public_id}"))
+        ->assertStatus(404);
+    expect($entries)->toHaveCount(2)
+        ->and(array_keys($entries[1][1]['identifiers']))->toBe(['academic_year', 'publicId']);
+
+    // Respuesta que no es 404.
+    test()->actingAs($adminA)->getJson(coreApiUrl($tenantA->slug, "/users/{$adminA->public_id}"))->assertOk();
+
+    expect($entries)->toHaveCount(2);
 });
 
 // CA-CORE-075
