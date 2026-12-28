@@ -98,10 +98,14 @@ async function onLogout(): Promise<void> {
         type="button"
         variant="ghost"
         class="min-h-11 min-w-11 gap-2"
-        :aria-label="t('shell.userMenu.trigger')"
+        :aria-label="
+          !props.minimal && displayName
+            ? t('shell.userMenu.triggerNamed', { name: displayName })
+            : t('shell.userMenu.trigger')
+        "
       >
         <CircleUser class="size-5" aria-hidden="true" />
-        <!-- Por debajo de 640 px no cabe junto a la campana (WCAG 1.4.10): el nombre sigue dentro del menú. -->
+        <!-- El nombre accesible incluye el texto visible (WCAG 2.5.3). Por debajo de 640 px no cabe junto a la campana (WCAG 1.4.10): el nombre sigue dentro del menú. -->
         <span
           v-if="!props.minimal"
           class="hidden max-w-32 truncate sm:inline"

@@ -20,6 +20,7 @@
     },
     "userMenu": {
       "trigger": "Menú de usuario",
+      "triggerNamed": "Menú de usuario: {name}",
       "account": "Mi cuenta",
       "logout": "Cerrar sesión",
       "language": {
