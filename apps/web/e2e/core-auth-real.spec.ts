@@ -84,6 +84,18 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
     expect(me.status()).toBe(401)
   })
 
+  test('CA-AUTH-176 (REQ-AUTH-003, #1147): sin permiso de roles, /administracion/mfa dice que falta el permiso', async ({
+    page,
+  }) => {
+    await fillLogin(page, MARTA_EMAIL, MFA_PASSWORD)
+    await expect(page).not.toHaveURL(/\/entrar/)
+    await page.goto('/administracion/mfa')
+
+    await expect(page.locator('h1 + p[role="alert"]')).toHaveText(
+      'No tienes permiso para esta acción.',
+    )
+  })
+
   test('CA-E2ECI-33: usuario obligado a MFA: muro, alta de TOTP, reentrada con segundo factor y restablecimiento por el administrador', async ({
     page,
     browser,

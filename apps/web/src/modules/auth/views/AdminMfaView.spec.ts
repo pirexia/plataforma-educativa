@@ -66,7 +66,7 @@ describe('AdminMfaView', () => {
     await flushPromises()
 
     expect(pushMock).not.toHaveBeenCalled()
-    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.find('[role="alert"]').text()).toBe(i18n.global.t('auth.mfaAdmin.forbidden'))
     expect(wrapper.findComponent({ name: 'MfaExemptionsArea' }).exists()).toBe(true)
   })
 
