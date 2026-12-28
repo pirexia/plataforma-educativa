@@ -377,7 +377,7 @@ Ninguna de estas purgas toca `audit_logs`: la retención del registro de auditor
 
 **Lo que 1.9 no toca, pero afecta a pasos posteriores** (`funcional.md §13.14.3`):
 
-- **`data_exports.kind`**: cada *endpoint* de exportación nuevo (p. ej. `usuario.exportar`, sin *endpoint* hoy) añade su valor al `CHECK` por *expand* (A.4). Ninguno en 1.9. Su fichero tiene **esquema fijo por recurso** definido en servidor (`OPEN-CORE-23`, opción A): la configuración de columnas del navegador no viaja ni se guarda en `data_exports`.
+- **`data_exports.kind`**: cada *endpoint* de exportación nuevo (p. ej. `users`, de `POST /users/exports`, `1.9b`) añade su valor al `CHECK` por *expand* (A.4). Ninguno en 1.9. Su fichero tiene **esquema fijo por recurso** definido en servidor (`OPEN-CORE-23`, opción A): la configuración de columnas del navegador no viaja ni se guarda en `data_exports`.
 - **Orden de las filas del fichero**: el esquema fijo por recurso incluye también el orden de las filas; la solicitud no lleva `sort` y `data_exports.filters` nunca lo guarda (`ADR-054 §8.1`).
 - **`data_exports.filters` con política de auditoría `Full`** (`ADR-054 §9`, sustituye la alternativa que aquí quedaba abierta): el `created` automático copia `filters` entero en `audit_logs.changes` (inmutable, dos años), así que un filtro de texto libre `q` guardado aquí llevaría un dato personal a `audit_logs`, contra `ADR-035 §1`, y el tope de 256 caracteres de `ADR-035 §5` no lo atrapa. **Regla**: ningún texto libre introducido por un usuario llega a `audit_logs` a través de `data_exports`. En concreto:
   - **Ningún *endpoint* de exportación acepta `q`** (`422` con código propio del recurso, `funcional.md` `RN-CORE-58`). `data_exports.filters` nunca contiene `q`.

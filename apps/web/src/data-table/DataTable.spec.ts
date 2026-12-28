@@ -941,3 +941,32 @@ describe('CA-CORE-201 (OPEN-CORE-27, INV-009, issue #90): valor vacío común', 
     },
   )
 })
+
+describe('#330 (WCAG 2.4.3): refresh() no deja el foco en body', () => {
+  async function refreshOf(wrapper: VueWrapper): Promise<void> {
+    await (wrapper.vm as unknown as { refresh: () => Promise<void> }).refresh()
+    await flushPromises()
+  }
+
+  it('si el foco se había perdido, vuelve a la tabla', async () => {
+    const wrapper = mountTable(vi.fn().mockResolvedValue(pageOf(people(2))))
+    await flushPromises()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+
+    await refreshOf(wrapper)
+
+    expect(document.activeElement).toBe(wrapper.element)
+  })
+
+  it('si el foco está en otro control, no lo mueve', async () => {
+    const outside = document.body.appendChild(document.createElement('button'))
+    const wrapper = mountTable(vi.fn().mockResolvedValue(pageOf(people(2))))
+    await flushPromises()
+    outside.focus()
+
+    await refreshOf(wrapper)
+
+    expect(document.activeElement).toBe(outside)
+    outside.remove()
+  })
+})

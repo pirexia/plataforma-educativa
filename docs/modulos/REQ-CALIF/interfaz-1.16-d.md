@@ -204,12 +204,12 @@ Errores: `422 weights_must_sum_100` (junto a la suma), `name_invalid`, `weight_i
 - **CA-CALIF-097** — *Dada* una fila de matrícula inactiva con nota, *entonces* se ve en modo texto con «Baja en el grupo» y nunca viaja en el `PUT`.
 - **CA-CALIF-098** — *Dado* solo el teclado, *entonces* se califica una clase completa, se guarda y se llega al error; `Tab` nunca queda atrapado.
 - **CA-CALIF-099** — *Dado* un ancho de 320 px, *entonces* las cuatro pantallas se usan sin desplazamiento horizontal de página y con objetivos de 44 px.
-- **CA-CALIF-100** — *Dado* un alumno con notas en dos cursos, *cuando* secretaría abre su historial desde la ficha, *entonces* ve ambos con nombres legibles y ningún identificador, y se hace una sola petición de historial.
-- **CA-CALIF-101** — *Dada* cualquiera de las cuatro pantallas tras usarla, *entonces* `localStorage`, `sessionStorage`, la URL y el título no contienen nombres, notas ni comentarios.
-- **CA-CALIF-102** — *Dado* un curso cerrado, *entonces* no hay ninguna acción de escritura y las consultas funcionan.
-- **CA-CALIF-103** *(según `OPEN-CALIF-52`)* — *Dado* un tutor legal, *entonces* no ve ningún enlace a estas pantallas y la URL directa da «sin permiso».
-- **CA-CALIF-104** *(si `OPEN-CALIF-51`)* — *Dados* los campos de §3, *entonces* `writable` y `can_approve` coinciden con lo que aceptan el `PUT` y el cierre para administrador, docente, tutor, docente y tutor a la vez, y dirección; los campos anteriores no cambian; y el número de consultas del listado no crece con las filas.
-- **CA-CALIF-105** *(si `OPEN-CALIF-50`)* — *Dado* el test de arquitectura de `RN-CORE-53`, *entonces* la lista de rejillas es exactamente la matriz de roles y `GradingGrid.vue`, y una tercera no aprobada falla.
+- **CA-CALIF-170** — *Dado* un alumno con notas en dos cursos, *cuando* secretaría abre su historial desde la ficha, *entonces* ve ambos con nombres legibles y ningún identificador, y se hace una sola petición de historial.
+- **CA-CALIF-171** — *Dada* cualquiera de las cuatro pantallas tras usarla, *entonces* `localStorage`, `sessionStorage`, la URL y el título no contienen nombres, notas ni comentarios.
+- **CA-CALIF-172** — *Dado* un curso cerrado, *entonces* no hay ninguna acción de escritura y las consultas funcionan.
+- **CA-CALIF-173** *(según `OPEN-CALIF-52`)* — *Dado* un tutor legal, *entonces* no ve ningún enlace a estas pantallas y la URL directa da «sin permiso».
+- **CA-CALIF-174** *(si `OPEN-CALIF-51`)* — *Dados* los campos de §3, *entonces* `writable` y `can_approve` coinciden con lo que aceptan el `PUT` y el cierre para administrador, docente, tutor, docente y tutor a la vez, y dirección; los campos anteriores no cambian; y el número de consultas del listado no crece con las filas.
+- **CA-CALIF-175** *(si `OPEN-CALIF-50`)* — *Dado* el test de arquitectura de `RN-CORE-53`, *entonces* la lista de rejillas es exactamente la matriz de roles y `GradingGrid.vue`, y una tercera no aprobada falla.
 
 ## 9. Pruebas y reparto
 
@@ -231,10 +231,10 @@ Fichero propuesto: `apps/web/e2e/alum-calificaciones-pantalla-real.spec.ts`, en 
 | E6 | Administración cierra por API mientras el docente edita | 093 | Vaciar la rejilla al recibir el `409` |
 | E7 | Docente y tutor: edita la suya, lee las ajenas; «Cerrar» solo en su tutoría | 085, 089 | Ignorar `writable` y `can_approve` |
 | E8 | Tutor: cierre con ausencias; dirección publica; tutor reabre con motivo | 084, 086, 087 | Enviar `confirm_missing: true` a la primera |
-| E9 | Secretaría: ficha → historial con nombres; tutor legal sin acceso | 100, 103 | Pintar el identificador; quitar el permiso de la ruta |
+| E9 | Secretaría: ficha → historial con nombres; tutor legal sin acceso | 170, 173 | Pintar el identificador; quitar el permiso de la ruta |
 | E10 | A 320 px y solo con teclado: calificar y guardar | 098, 099 | Fijar un ancho mínimo a la tabla; impedir el `Tab` |
 
-Cada rotura se ejecuta, se comprueba el fallo y se revierte; se anota en el informe. Los demás criterios van en Vitest (080, 083, 094, 097, 101, 102, 105) y Pest (104).
+Cada rotura se ejecuta, se comprueba el fallo y se revierte; se anota en el informe. Los demás criterios van en Vitest (080, 083, 094, 097, 171, 172, 175) y Pest (174).
 
 ### 9.2 Tramos de `implementer` (tres, secuenciales)
 

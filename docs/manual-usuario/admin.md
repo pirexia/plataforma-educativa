@@ -23,7 +23,7 @@ En **Mis sesiones** (`/cuenta/sesiones`, desde el menú de usuario) ves los disp
 
 ## Tablas de datos: filtrar, ordenar, elegir columnas y exportar
 
-Todas las listas de la aplicación (hoy, el cumplimiento de segundo factor de `/administracion/mfa`; después, usuarios, invitaciones o auditoría) se manejan igual. Esta sección es común a los manuales de todos los perfiles.
+Todas las listas de la aplicación (usuarios, invitaciones, auditoría o el cumplimiento de segundo factor, entre otras) se manejan igual. Esta sección es común a los manuales de todos los perfiles.
 
 - **Filtrar**. Encima de la lista hay una barra de herramientas. Los filtros de varias opciones (por ejemplo, el estado) son menús con casillas: marcas todas las que quieras y se muestran las filas que cumplan **cualquiera** de ellas. Los filtros por fechas tienen un «desde» y un «hasta», ambos inclusivos. Si hay un campo de búsqueda, la lista se actualiza cuando dejas de escribir, no con cada tecla. «Limpiar filtros» aparece en cuanto hay alguno activo y devuelve la lista completa. Si un filtro no es válido (por ejemplo, un rango de fechas demasiado largo), la aplicación te lo dice junto a los filtros y **sigue mostrando los resultados anteriores, avisándote de que el filtro no se ha aplicado**: nunca te muestra como filtrada una lista que no lo está.
 - **Ordenar**. Pulsa el nombre de una columna ordenable: primero ascendente, luego descendente, y una tercera pulsación quita el orden (vuelve al orden habitual de la lista). Solo se ordena por una columna a la vez. En el móvil, donde no hay cabeceras, el orden se elige con el botón «Ordenar».

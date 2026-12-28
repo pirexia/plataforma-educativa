@@ -1,6 +1,6 @@
 # REQ-CORE · Operación
 
-> Paso **1.1**. Complementa `SYSADMIN.md`; lo que aquí se describe es específico de este módulo.
+> Paso **1.1** y ampliaciones posteriores. Complementa `SYSADMIN.md`; lo que aquí se describe es específico de este módulo.
 
 ---
 

@@ -40,7 +40,7 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
   })
 
   it.each(['calif-grading', 'calif-academic-record', 'calif-competency-results'])(
-    'CA-CALIF-103 CA-CALIF-154: %s exige `evaluacion.leer` (que un tutor legal no tiene) y no está en el menú',
+    'CA-CALIF-173 CA-CALIF-154: %s exige `evaluacion.leer` (que un tutor legal no tiene) y no está en el menú',
     (name) => {
       const route = router.getRoutes().find((candidate) => candidate.name === name)!
 

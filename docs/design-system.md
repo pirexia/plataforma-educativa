@@ -631,7 +631,7 @@ El componente de tabla de datos (`apps/web/src/data-table/`, `docs/modulos/REQ-C
 
 ### 12.3c Paso 1.9b: `alert-dialog` (`OPEN-CORE-42` = A)
 
-Primer componente nuevo desde 1.8. `docs/modulos/REQ-CORE/funcional.md §14.14`, `RN-CORE-64`: un único componente de aplicación de confirmación de acciones destructivas o masivas (`src/components/ConfirmDialog.vue` + `useConfirm.ts`) sobre `alert-dialog` de shadcn-vue (Reka UI, ya instalada: sin dependencia nueva), que sustituye a `window.confirm` y a las confirmaciones en línea.
+Primer componente nuevo desde 1.8. `docs/modulos/REQ-CORE/funcional.md §14.14`, `RN-CORE-64`: un único componente de aplicación de confirmación de acciones destructivas o masivas (`src/components/ConfirmDialog.vue` + `useConfirm.ts`) sobre `alert-dialog` de shadcn-vue (Reka UI, ya instalada: sin dependencia nueva), que sustituye a `window.confirm` y a las confirmaciones en línea en las pantallas migradas en `1.9b`-`1.9f` (`AdminSsoProviderView.vue` conserva `window.confirm` en la retirada de secretos y certificados).
 
 Vendorizado **sin la CLI** (mismo motivo y mismo procedimiento que §12.3: el JSON del registro `reka-nova/alert-dialog.json` se escribió a mano en `src/components/ui/alert-dialog/`). Adaptaciones sobre el código del registro:
 
