@@ -4,6 +4,10 @@ namespace App\Modules\Core\Application;
 
 use App\Modules\Core\Domain\Models\TenantSetting;
 use App\Support\Api\ApiException;
+use App\Support\Files\ImageRejectedException;
+use App\Support\Files\ImageRejection;
+use App\Support\Files\ImageSanitizer;
+use App\Support\Files\ImageUploadPolicy;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,8 +53,15 @@ final class UploadBrandingAsset
         'image/jpeg' => 'jpg',
     ];
 
+    /** Píxeles de entrada admitidos (contra bombas de descompresión) y lado máximo de la imagen guardada. */
+    // 12 MP como las fotografías: `memory_limit` (256M) está dimensionado para dos copias de eso en `gd` (#1127).
+    private const MAX_INPUT_PIXELS = 12_000_000;
+
+    private const MAX_SIDE = 4096;
+
     public function __construct(
         private readonly SvgSanitizer $svgSanitizer,
+        private readonly ImageSanitizer $imageSanitizer,
     ) {}
 
     public function upload(UploadedFile $file, BrandingAssetKind $kind, TenantSetting $settings, string $tenantPublicId): string
@@ -62,20 +73,19 @@ final class UploadBrandingAsset
         $this->assertAllowedType($realMime, $kind);
         $this->assertDeclaredMatchesReal($file, $realMime);
 
-        $content = file_get_contents($file->getRealPath());
+        // #491, ADR-068 §5.3: un mapa de bits se recodifica (sin EXIF, XMP, IPTC ni perfiles). SVG se sanea; ICO se guarda tal cual.
+        if (in_array($realMime, ImageUploadPolicy::SUPPORTED_TYPES, true)) {
+            $content = $this->reencode($file, $kind, $realMime);
+        } else {
+            $content = file_get_contents($file->getRealPath());
 
-        if ($content === false) {
-            throw ApiException::validation([
-                'file' => [[
-                    'code' => 'core.validation.file_type_mismatch',
-                    'message' => __('core.validation.file_type_mismatch'),
-                    'params' => [],
-                ]],
-            ]);
-        }
+            if ($content === false) {
+                throw $this->invalidFile('core.validation.file_type_mismatch');
+            }
 
-        if ($realMime === 'image/svg+xml') {
-            $content = $this->svgSanitizer->sanitize($content);
+            if ($realMime === 'image/svg+xml') {
+                $content = $this->svgSanitizer->sanitize($content);
+            }
         }
 
         $extension = self::MIME_TO_EXTENSION[$realMime] ?? 'bin';
@@ -95,6 +105,29 @@ final class UploadBrandingAsset
         $settings->{$kind->settingsColumn()} = $objectKey;
 
         return $objectKey;
+    }
+
+    private function reencode(UploadedFile $file, BrandingAssetKind $kind, string $realMime): string
+    {
+        $policy = new ImageUploadPolicy([$realMime], $kind->maxSizeBytes(), self::MAX_INPUT_PIXELS, self::MAX_SIDE);
+
+        try {
+            return $this->imageSanitizer->sanitize((string) $file->getRealPath(), null, $policy)->contents;
+        } catch (ImageRejectedException $e) {
+            throw match ($e->reason) {
+                ImageRejection::TooLarge => ApiException::payloadTooLarge(),
+                ImageRejection::UnsupportedType => ApiException::unsupportedMediaType(),
+                ImageRejection::TypeMismatch => $this->invalidFile('core.validation.file_type_mismatch'),
+                ImageRejection::Dimensions => $this->invalidFile('core.validation.image_dimensions'),
+            };
+        }
+    }
+
+    private function invalidFile(string $code): ApiException
+    {
+        return ApiException::validation([
+            'file' => [['code' => $code, 'message' => __($code), 'params' => []]],
+        ]);
     }
 
     private function assertSize(UploadedFile $file, BrandingAssetKind $kind): void
@@ -130,13 +163,7 @@ final class UploadBrandingAsset
         }
 
         if (! in_array($realMime, self::EXTENSION_TO_MIME[$extension], true)) {
-            throw ApiException::validation([
-                'file' => [[
-                    'code' => 'core.validation.file_type_mismatch',
-                    'message' => __('core.validation.file_type_mismatch'),
-                    'params' => [],
-                ]],
-            ]);
+            throw $this->invalidFile('core.validation.file_type_mismatch');
         }
     }
 }

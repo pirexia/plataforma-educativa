@@ -37,7 +37,7 @@ import type { EducationLevel } from '../types'
 const t = useT()
 const { can } = usePermissions()
 const { stageLabel, regimeLabel } = useLabels()
-const { urlYear, selectedId, noActive, readOnly, writable } = useAcademicYear()
+const { urlYear, selectedId, noActive, pending, readOnly, writable } = useAcademicYear()
 
 const STAGES = ['infantil', 'primaria', 'eso', 'bachillerato', 'fp', 'universidad']
 const REGIMES = ['publico', 'privado', 'concertado']
@@ -178,7 +178,7 @@ function openCreate(): void {
     />
 
     <DataTable
-      v-else
+      v-else-if="!pending"
       :key="urlYear ?? 'active'"
       ref="table"
       table-id="acad.education_levels"

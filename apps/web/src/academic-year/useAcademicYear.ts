@@ -124,6 +124,16 @@ export function useAcademicYear() {
       fromUrl.value === null &&
       active.value === null,
   )
+  /**
+   * Sin parámetro ni ficha y con las opciones aún sin cargar: no se sabe si hay curso activo, así que un listado por curso
+   * espera en vez de pedir y recibir `404 curso.no_active_year` (#815). Si las opciones fallan, se pide igualmente.
+   */
+  const pending = computed(
+    () =>
+      pinned.value === null &&
+      fromUrl.value === null &&
+      (status.value === 'idle' || status.value === 'loading'),
+  )
   const isPinned = computed(() => pinned.value !== null)
   /**
    * `RN-ACAD-42`: solo se escribe en `planificacion`/`activo`. Mientras el curso
@@ -150,6 +160,7 @@ export function useAcademicYear() {
     /** `?academic_year=` tal cual, para las llamadas a la API (omitido ⇒ activo en servidor). */
     urlYear: fromUrl,
     noActive,
+    pending,
     isPinned,
     readOnly,
     writable,

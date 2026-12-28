@@ -37,7 +37,7 @@ import type { GradingScale } from '../types'
 const t = useT()
 const { can } = usePermissions()
 const { scaleTypeLabel } = useLabels()
-const { urlYear, selectedId, noActive, readOnly, writable } = useAcademicYear()
+const { urlYear, selectedId, noActive, pending, readOnly, writable } = useAcademicYear()
 
 /** `404 curso.no_active_year` del listado: también es el estado de `RN-ACAD-40`. */
 const serverNoActive = ref(false)
@@ -168,7 +168,7 @@ const newTarget = computed(() => ({
     />
 
     <DataTable
-      v-else
+      v-else-if="!pending"
       :key="urlYear ?? 'active'"
       table-id="acad.grading_scales"
       :caption="t('acad.scales.caption')"

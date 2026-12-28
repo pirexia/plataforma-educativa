@@ -233,11 +233,11 @@ const itemClass = 'min-h-8 [@media(any-pointer:coarse)]:min-h-11'
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>{{ t(filter.labelKey) }}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             :model-value="singleValue(filter as DataTableEnumFilter)"
             @update:model-value="(value) => setSingle(filter as DataTableEnumFilter, String(value))"
           >
+            <DropdownMenuLabel>{{ t(filter.labelKey) }}</DropdownMenuLabel>
             <DropdownMenuRadioItem value="" :class="itemClass">{{
               t('dataTable.filters.all')
             }}</DropdownMenuRadioItem>
@@ -372,13 +372,13 @@ const itemClass = 'min-h-8 [@media(any-pointer:coarse)]:min-h-11'
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>{{ t(filter.labelKey) }}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             :model-value="props.filterValues[filter.id] ?? ''"
             @update:model-value="
               (value) => setBoolean(filter as DataTableBooleanFilter, String(value))
             "
           >
+            <DropdownMenuLabel>{{ t(filter.labelKey) }}</DropdownMenuLabel>
             <DropdownMenuRadioItem value="" :class="itemClass">{{
               t('dataTable.filters.all')
             }}</DropdownMenuRadioItem>
@@ -401,8 +401,8 @@ const itemClass = 'min-h-8 [@media(any-pointer:coarse)]:min-h-11'
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        <DropdownMenuLabel>{{ t('dataTable.sort.cardsColumn') }}</DropdownMenuLabel>
         <DropdownMenuRadioGroup :model-value="sortColumn" @update:model-value="chooseSortColumn">
+          <DropdownMenuLabel>{{ t('dataTable.sort.cardsColumn') }}</DropdownMenuLabel>
           <DropdownMenuRadioItem value="" :class="itemClass">{{
             t('dataTable.sort.none')
           }}</DropdownMenuRadioItem>
@@ -416,11 +416,11 @@ const itemClass = 'min-h-8 [@media(any-pointer:coarse)]:min-h-11'
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{{ t('dataTable.sort.cardsDirection') }}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           :model-value="sortDirection"
           @update:model-value="chooseSortDirection"
         >
+          <DropdownMenuLabel>{{ t('dataTable.sort.cardsDirection') }}</DropdownMenuLabel>
           <DropdownMenuRadioItem value="asc" :class="itemClass" :disabled="sortColumn === ''">{{
             t('dataTable.sort.directionAscending')
           }}</DropdownMenuRadioItem>

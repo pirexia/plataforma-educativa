@@ -52,6 +52,7 @@ return [
         'role_not_found' => 'Uno de los roles indicados no existe en este centro.',
         'role_permission_exceeds_own' => 'No puedes asignar un rol que concede permisos que tú no tienes.',
         'file_type_mismatch' => 'El tipo real del archivo no coincide con el declarado.',
+        'image_dimensions' => 'La imagen no se puede leer o supera las dimensiones máximas.',
         'svg_unrepairable' => 'El SVG no se puede sanear de forma segura.',
         'empty_string_not_allowed' => 'Para vaciar este campo, envía null en vez de una cadena vacía.',
         'query_boolean_invalid' => 'El valor debe ser «true» o «false».',

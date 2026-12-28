@@ -167,6 +167,11 @@ test.describe('CA-E2ECI-42 (REQ-CORE, REQ-CURSO): listados de usuarios y de curs
     expect((await emails())[0]).toBe(pendingEmail)
     noQueryOrCursor(page)
 
+    // #1112: cada grupo del menú «filas por página» tiene nombre accesible (su `aria-labelledby` apunta a un rótulo).
+    await page.getByRole('button', { name: /por página/ }).click()
+    await expect(page.getByRole('group', { name: 'Filas por página' })).toBeVisible()
+    await page.keyboard.press('Escape')
+
     // Recargar conserva el orden y el filtro (están en la URL).
     await page.getByRole('searchbox', { name: 'Buscar' }).fill('')
     await page.reload()
