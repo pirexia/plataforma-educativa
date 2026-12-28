@@ -12,7 +12,7 @@ use App\Support\Tenancy\Tenant;
 use Illuminate\Console\Command;
 
 /**
- * REQ-INF/permisos.md §4 (1.18-a1 y 1.18-b): siembra de los permisos de `inf` en los centros que ya existían (misma forma que
+ * REQ-INF/permisos.md §4 (1.18-a1, -b y -d): siembra de los permisos de `inf` en los centros que ya existían (misma forma que
  * `calif:grant-permissions`). Concede exactamente las concesiones `ProvisionTenantDefaults::INF_*` a los roles predefinidos
  * que no tengan **esa concesión** (una previa con otro ámbito no se toca) y **no toca roles personalizados**. Idempotente;
  * escritura por el modelo (auditada). Si falta o está retirado algún permiso no concede nada (issue #387). Solo centros

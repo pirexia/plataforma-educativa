@@ -8,11 +8,12 @@ return [
         'resources' => [
             'ciclo_infantil' => 'Ciclo de Infantil 0-3',
             'agenda_infantil' => 'Parte diario de Infantil',
+            'adaptacion_infantil' => 'Plan de adaptación de Infantil',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'No se puede desmarcar la etapa: tiene grupos con tramo de edad.',
-        'age_band_in_use' => 'No se puede cambiar ni quitar el tramo de edad: el grupo ya tiene partes diarios.',
+        'age_band_in_use' => 'No se puede cambiar ni quitar el tramo de edad: el grupo ya tiene partes diarios o planes de adaptación.',
         'ratio_exceeded' => 'El grupo :group_name no admite más alumnos: capacidad :capacity, ocupación :occupancy.',
         'exception_not_open' => 'La excepción ya está consumida o anulada.',
         'client_ref_reused' => 'Este identificador de anotación ya se ha usado.',

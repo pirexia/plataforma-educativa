@@ -446,7 +446,9 @@
         "infant_ratio_record": "Täglicher Eintrag zum Betreuungsschlüssel",
         "infant_cycle_authorization": "Genehmigung der frühkindlichen Bildung",
         "infant_daily_log": "Tagesbericht der Krippe",
-        "infant_daily_log_entry": "Eintrag im Tagesbericht der Krippe"
+        "infant_daily_log_entry": "Eintrag im Tagesbericht der Krippe",
+        "infant_adaptation_plan": "Eingewöhnungsplan der Krippe",
+        "infant_adaptation_plan_day": "Tag des Eingewöhnungsplans der Krippe"
       },
       "module": {
         "core": "Schule und Benutzer",

@@ -446,7 +446,9 @@
         "infant_ratio_record": "Early years daily ratio record",
         "infant_cycle_authorization": "Early years cycle authorisation",
         "infant_daily_log": "Infant daily report",
-        "infant_daily_log_entry": "Infant daily report entry"
+        "infant_daily_log_entry": "Infant daily report entry",
+        "infant_adaptation_plan": "Infant adaptation plan",
+        "infant_adaptation_plan_day": "Infant adaptation plan day"
       },
       "module": {
         "core": "School and users",

@@ -446,7 +446,9 @@
         "infant_ratio_record": "Relevé quotidien du taux d’encadrement",
         "infant_cycle_authorization": "Autorisation du cycle de la petite enfance",
         "infant_daily_log": "Compte rendu quotidien de la petite enfance",
-        "infant_daily_log_entry": "Saisie du compte rendu quotidien de la petite enfance"
+        "infant_daily_log_entry": "Saisie du compte rendu quotidien de la petite enfance",
+        "infant_adaptation_plan": "Plan d’adaptation de la petite enfance",
+        "infant_adaptation_plan_day": "Jour du plan d’adaptation de la petite enfance"
       },
       "module": {
         "core": "Établissement et utilisateurs",

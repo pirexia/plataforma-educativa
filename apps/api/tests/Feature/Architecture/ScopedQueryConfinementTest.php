@@ -49,6 +49,7 @@ use App\Modules\FamUnit\Domain\Models\ImageConsentDecision;
 use App\Modules\FamUnit\Domain\Models\PickupAuthorization;
 use App\Modules\FamUnit\Domain\Models\PickupPhoto;
 use App\Modules\Inf\Application\DailyLogService;
+use App\Modules\Inf\Domain\Models\AdaptationPlan;
 use App\Modules\Inf\Domain\Models\DailyLog;
 use App\Support\Authorization\ScopedQuery;
 use Tests\Support\ArchitectureModules;
@@ -192,6 +193,14 @@ function scopedResourceMap(): array
                 'Modules/Inf/Application/DailyLogService.php',
             ],
         ],
+        // 1.18-d (funcional.md §13.5): plan de adaptación; los días se alcanzan por su plan.
+        'adaptacion_infantil' => [
+            'models' => [AdaptationPlan::class],
+            'files' => [
+                'Modules/Inf/Application/AdaptationPlanReader.php',
+                'Modules/Inf/Infrastructure/InfantAdaptationEnrollmentVeto.php',
+            ],
+        ],
         // 1.13-a2 (REQ-ACAD/asistencia.md §7.2, `OPEN-ACAD-56` = A, la especificación pide la ampliación del mapa y la aprobó el
         // usuario el 2026-11-14): `asistencia.leer`, `.crear`, `.actualizar` y `.eliminar` admiten `grupo` y `clase`. Dos modelos
         // (`AttendanceRoll` y `AttendanceMark`, que hereda el alcance de su pase); `1.13-b` T1 añade `AttendanceAlert` (se alcanza por `grupo` y `todos`, `RN-ACAD-192`) y el ámbito `unidad_familiar` sobre marcas (`RN-ACAD-182`). Ficheros sancionados de T1: el servicio de
@@ -333,7 +342,7 @@ test('AR-10 CA-056-11 CA-056-15: cada recurso del mapa sigue teniendo un permiso
     $stale = array_values(array_diff(array_keys(scopedResourceMap()), array_keys($scoped)));
 
     expect($stale)->toBe([], 'entradas del mapa de AR-10 que ya no hacen falta, retirarlas: '.implode(', ', $stale))
-        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'agenda_infantil', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
+        ->and(array_keys(scopedResourceMap()))->toBe(['auditoria', 'reservas', 'familia', 'vinculo_tutor', 'consentimiento_imagen', 'autorizado_recogida', 'alumno', 'matricula', 'agenda_infantil', 'adaptacion_infantil', 'asistencia', 'evaluacion', 'calificacion', 'evaluacion_competencias', 'boletin']);
 });
 
 test('AR-10 CA-056-11: ningún fichero de app/ fuera de los sancionados hace una consulta estática sobre el modelo de un recurso con ámbito', function (): void {

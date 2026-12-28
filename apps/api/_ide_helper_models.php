@@ -4905,6 +4905,107 @@ namespace App\Modules\Inf\Domain\Models{
 
 namespace App\Modules\Inf\Domain\Models{
 /**
+ * REQ-INF/datos.md §1.9, §5 (1.18-d, `REQ-INF-004`). Plan de adaptación. ADR-035 `Selective`: se registran estado y
+ * publicación; las notas, la persona y la matrícula no entran en `audit_logs`. Escrituras por instancia (AR-15). Recurso
+ * `adaptacion_infantil`, con ámbito: solo lo consultan los ficheros sancionados de `AR-10`.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $enrollment_id
+ * @property int $group_id
+ * @property int $student_person_id
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property int|null $published_by
+ * @property string|null $notes
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\AdaptationPlanDay> $days
+ * @property-read int|null $days_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan wherePublishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan wherePublishedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereStudentPersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlan withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAdaptationPlan {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.9, §5 (1.18-d, `REQ-INF-004`). Día de un plan. ADR-035 `Selective`: fecha y horas; **la evolución de
+ * un menor no entra en `audit_logs`**. Su alcance es el del plan. Escrituras por instancia.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $plan_id
+ * @property \Illuminate\Support\Carbon $plan_date
+ * @property string $planned_entry
+ * @property string $planned_exit
+ * @property string|null $evolution
+ * @property \Illuminate\Support\Carbon|null $evolution_recorded_at
+ * @property int|null $evolution_recorded_by
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereEvolution($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereEvolutionRecordedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereEvolutionRecordedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay wherePlanDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay wherePlanId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay wherePlannedEntry($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay wherePlannedExit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AdaptationPlanDay withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAdaptationPlanDay {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
  * REQ-INF/datos.md §1.7, §5 (1.18-b, `REQ-INF-003`). Parte diario. ADR-035 `Selective`: se registran fecha, estado y
  * publicación; el ánimo, las observaciones, la persona y la matrícula no entran en `audit_logs`. Escrituras por instancia
  * (AR-15). Recurso `agenda_infantil`, con ámbito: solo lo consultan los ficheros sancionados de `AR-10`.
