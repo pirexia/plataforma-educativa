@@ -235,12 +235,14 @@ final class GoogleOAuthCallbackService
             if ($pendingFusion) {
                 $this->mfaChallenges->stashPendingFederatedLink(
                     $request,
+                    $user,
                     $identity->providerUserId,
                     $identity->email,
                     $identity->emailVerified,
                 );
             }
 
+            $this->mfaChallenges->stashLoginIdentity($request, $link?->id);
             $this->mfaChallenges->open($request, $user, LoginMethod::Google);
 
             return OAuthCallbackResult::outcome(OAuthCallbackOutcome::SegundoFactor);
@@ -258,16 +260,20 @@ final class GoogleOAuthCallbackService
         // sesión — mismo orden que MfaChallengeService::verify() ya
         // establece para la fusión diferida por MFA (link() antes que
         // establish()), por consistencia dentro del propio paso.
-        $result = DB::transaction(function () use ($request, $user, $localEmail, $pendingFusion, $identity) {
+        $result = DB::transaction(function () use ($request, $user, $localEmail, $pendingFusion, $identity, $link) {
+            $identityId = $link?->id;
+
             if ($pendingFusion) {
-                $this->identityLinking->link(
+                $identityId = $this->identityLinking->link(
                     $user,
                     $identity->providerUserId,
                     $identity->email,
                     $identity->emailVerified,
                     LinkMethod::FusionAutomatica,
-                );
+                )->id;
             }
+
+            $this->identityLinking->recordLogin($user, $identityId);
 
             return $this->establisher->establish(
                 $request,

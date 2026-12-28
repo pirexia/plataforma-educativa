@@ -226,7 +226,8 @@ test('CA-AUTH-286/287/288/289: el emparejamiento crea un único vínculo, ningun
         $identities = UserIdentity::query()->where('user_id', $user->id)->get();
         expect($identities)->toHaveCount(1)
             ->and($identities->first()->link_method->value)->toBe('emparejamiento_sso')
-            ->and($identities->first()->identity_provider_id)->not->toBeNull();
+            ->and($identities->first()->identity_provider_id)->not->toBeNull()
+            ->and($identities->first()->last_login_at)->not->toBeNull(); // #1095
 
         // CA-AUTH-287: ninguna fila nueva en people/users.
         expect(Person::query()->count())->toBe($countsBefore['people'])

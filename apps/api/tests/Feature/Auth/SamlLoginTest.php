@@ -135,6 +135,7 @@ test('CA-AUTH-354: con factor TOTP confirmado, el login SAML no crea sesión y a
         $identities = UserIdentity::query()->where('user_id', $user->id)->get();
         expect($identities)->toHaveCount(1)
             ->and($identities->first()->link_method->value)->toBe('emparejamiento_sso');
+        expect(UserIdentity::query()->value('last_login_at'))->not->toBeNull(); // #1095
     });
 });
 

@@ -54,6 +54,8 @@ final class MfaChallengeService
      */
     private const PENDING_FEDERATED_LINK_SESSION_KEY = 'pge_oauth_pending_link';
 
+    private const LOGIN_IDENTITY_SESSION_KEY = 'pge_federated_login_identity';
+
     public function __construct(
         private readonly MfaVerifier $totpVerifier,
         private readonly TenantSettingsReader $settings,
@@ -65,16 +67,26 @@ final class MfaChallengeService
     ) {}
 
     /**
+     * Vínculo con el que se entra, para anotar `last_login_at` al superar el segundo factor (#1095). Todo callback
+     * federado lo sobrescribe (también con `null`) antes de abrir el desafío.
+     */
+    public function stashLoginIdentity(Request $request, ?int $identityId): void
+    {
+        $request->session()->put(self::LOGIN_IDENTITY_SESSION_KEY, $identityId);
+    }
+
+    /**
      * REQ-AUTH-002 (1.4). Deja constancia, en el mismo *payload* de
      * sesión que ya guarda `state`/PKCE, de que este desafío —si se
      * supera— debe fusionar la cuenta con la identidad de Google que lo
      * abrió. Lo llama `GoogleOAuthCallbackService` cuando la resolución
      * es la rama b (fusión) y hace falta segundo factor.
      */
-    public function stashPendingFederatedLink(Request $request, string $subject, string $email, bool $emailVerified): void
+    public function stashPendingFederatedLink(Request $request, User $user, string $subject, string $email, bool $emailVerified): void
     {
         $request->session()->put(self::PENDING_FEDERATED_LINK_SESSION_KEY, [
             'kind' => 'google_fusion',
+            'user_id' => $user->id,
             'subject' => $subject,
             'email' => $email,
             'email_verified' => $emailVerified,
@@ -87,10 +99,11 @@ final class MfaChallengeService
      * emparejamiento candidato no se escribe hasta que el segundo factor
      * se supere, mismo criterio que la fusión de Google.
      */
-    public function stashPendingSsoMatch(Request $request, int $identityProviderId, string $subject, string $email, bool $emailVerified): void
+    public function stashPendingSsoMatch(Request $request, User $user, int $identityProviderId, string $subject, string $email, bool $emailVerified): void
     {
         $request->session()->put(self::PENDING_FEDERATED_LINK_SESSION_KEY, [
             'kind' => 'sso_match',
+            'user_id' => $user->id,
             'identity_provider_id' => $identityProviderId,
             'subject' => $subject,
             'email' => $email,
@@ -131,6 +144,10 @@ final class MfaChallengeService
             $attributes['code_expires_at'] = now()->addMinutes($codeTtlMinutes);
             $attributes['deliveries'] = 1;
         }
+
+        // Un solo desafío vivo por sesión (datos.md §C.5): si en el mismo navegador quedó otro abandonado, se cierra.
+        MfaChallenge::query()->where('session_id', $attributes['session_id'])->whereNull('consumed_at')->get()
+            ->each(fn (MfaChallenge $previous) => $previous->update(['consumed_at' => now()]));
 
         $challenge = MfaChallenge::create($attributes);
 
@@ -326,6 +343,12 @@ final class MfaChallengeService
             $challenge->save();
 
             $pendingLink = $request->session()->pull(self::PENDING_FEDERATED_LINK_SESSION_KEY);
+            $identityId = $request->session()->pull(self::LOGIN_IDENTITY_SESSION_KEY);
+
+            // El pendiente es de quien abrió aquel flujo: si en el mismo navegador supera el desafío otra cuenta, se descarta.
+            if (($pendingLink['user_id'] ?? null) !== $user->id) {
+                $pendingLink = null;
+            }
 
             if (is_array($pendingLink) && ($pendingLink['kind'] ?? null) === 'sso_match') {
                 $provider = $this->identityProviders->findById((int) ($pendingLink['identity_provider_id'] ?? 0));
@@ -337,22 +360,27 @@ final class MfaChallengeService
                 // se empareja — el titular sigue entrando con su
                 // contraseña la próxima vez (RN-AUTH-96).
                 if ($provider !== null) {
-                    $this->identityLinking->linkViaSso(
+                    $identityId = $this->identityLinking->linkViaSso(
                         $user,
                         $provider,
                         (string) ($pendingLink['subject'] ?? ''),
                         (string) ($pendingLink['email'] ?? ''),
                         ($pendingLink['email_verified'] ?? false) === true,
-                    );
+                    )->id;
                 }
             } elseif (is_array($pendingLink)) {
-                $this->identityLinking->link(
+                $identityId = $this->identityLinking->link(
                     $user,
                     (string) ($pendingLink['subject'] ?? ''),
                     (string) ($pendingLink['email'] ?? ''),
                     ($pendingLink['email_verified'] ?? false) === true,
                     LinkMethod::FusionAutomatica,
-                );
+                )->id;
+            }
+
+            // Un desafío local no toca vínculos aunque la sesión guarde uno de un intento federado anterior.
+            if (in_array($loginMethod, [LoginMethod::Google, LoginMethod::Sso], true)) {
+                $this->identityLinking->recordLogin($user, $identityId);
             }
 
             if ($recoveryRow !== null) {
