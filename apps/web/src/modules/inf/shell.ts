@@ -77,6 +77,18 @@ export const shell: ModuleShell = {
         academicYearScoped: true,
       },
     },
+    {
+      path: '/infantil/informes/:id',
+      name: 'infant-report',
+      component: () => import('./views/ReportView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['informe_desarrollo.leer'],
+        titleKey: 'inf.report.title',
+        breadcrumbParent: 'infant-reports',
+        academicYearScoped: true,
+      },
+    },
   ],
   navigation: [
     {

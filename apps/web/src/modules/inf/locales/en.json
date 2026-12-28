@@ -412,6 +412,42 @@
         "status": "Status",
         "actions": "Actions"
       }
+    },
+    "report": {
+      "title": "Development report",
+      "consult": "View report",
+      "notFound": "This report cannot be shown: it does not exist or it is not yours to look after.",
+      "version": "Version {version}",
+      "authoredBy": "Written by {name}",
+      "validatedBy": "Validated by {name}",
+      "publishedBy": "Published by {name}",
+      "returnReason": "Returned for this reason: {reason}",
+      "edit": "Edit the draft",
+      "unrated": "Not assessed",
+      "noRatings": "There are no assessed indicators in this area.",
+      "observation": "Observation: {area}",
+      "comment": "Overall comment",
+      "saved": "Report saved.",
+      "saveFirst": "Save your changes before sending.",
+      "approver": {
+        "title": "Edit the draft",
+        "text": "Whoever writes in a report, or sends it, cannot validate it later. Someone else will have to validate it.",
+        "confirm": "I understand, continue"
+      },
+      "submit": {
+        "action": "Send for validation",
+        "title": "Send the report of {name}",
+        "text": "Indicators not assessed: {count}. Once sent, you will not be able to edit it.",
+        "confirm": "Send",
+        "done": "Report sent for validation."
+      },
+      "delete": {
+        "action": "Delete draft",
+        "title": "Delete the draft of {name}",
+        "text": "What has been written will be lost.",
+        "confirm": "Delete draft",
+        "done": "Draft deleted."
+      }
     }
   }
 }

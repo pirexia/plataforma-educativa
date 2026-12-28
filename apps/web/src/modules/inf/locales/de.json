@@ -412,6 +412,42 @@
         "status": "Status",
         "actions": "Aktionen"
       }
+    },
+    "report": {
+      "title": "Entwicklungsbericht",
+      "consult": "Bericht anzeigen",
+      "notFound": "Dieser Bericht kann nicht angezeigt werden: Er existiert nicht oder liegt nicht in Ihrer Zuständigkeit.",
+      "version": "Version {version}",
+      "authoredBy": "Verfasst von {name}",
+      "validatedBy": "Geprüft von {name}",
+      "publishedBy": "Veröffentlicht von {name}",
+      "returnReason": "Aus folgendem Grund zurückgegeben: {reason}",
+      "edit": "Entwurf bearbeiten",
+      "unrated": "Nicht bewertet",
+      "noRatings": "In diesem Bereich gibt es keine bewerteten Indikatoren.",
+      "observation": "Beobachtung: {area}",
+      "comment": "Gesamtkommentar",
+      "saved": "Bericht gespeichert.",
+      "saveFirst": "Speichern Sie die Änderungen vor dem Senden.",
+      "approver": {
+        "title": "Entwurf bearbeiten",
+        "text": "Wer in einem Bericht schreibt oder ihn sendet, kann ihn später nicht prüfen. Eine andere Person muss ihn prüfen.",
+        "confirm": "Verstanden, fortfahren"
+      },
+      "submit": {
+        "action": "Zur Prüfung senden",
+        "title": "Bericht von {name} senden",
+        "text": "Nicht bewertete Indikatoren: {count}. Nach dem Senden können Sie ihn nicht mehr bearbeiten.",
+        "confirm": "Senden",
+        "done": "Bericht zur Prüfung gesendet."
+      },
+      "delete": {
+        "action": "Entwurf löschen",
+        "title": "Entwurf von {name} löschen",
+        "text": "Das Geschriebene geht verloren.",
+        "confirm": "Entwurf löschen",
+        "done": "Entwurf gelöscht."
+      }
     }
   }
 }

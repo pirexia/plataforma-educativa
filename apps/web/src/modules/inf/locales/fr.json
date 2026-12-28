@@ -412,6 +412,42 @@
         "status": "Statut",
         "actions": "Actions"
       }
+    },
+    "report": {
+      "title": "Bilan de développement",
+      "consult": "Consulter le bilan",
+      "notFound": "Ce bilan ne peut pas être affiché : il n’existe pas ou il ne relève pas de vous.",
+      "version": "Version {version}",
+      "authoredBy": "Rédigé par {name}",
+      "validatedBy": "Validé par {name}",
+      "publishedBy": "Publié par {name}",
+      "returnReason": "Renvoyé pour le motif suivant : {reason}",
+      "edit": "Modifier le brouillon",
+      "unrated": "Non évalué",
+      "noRatings": "Aucun indicateur évalué dans ce domaine.",
+      "observation": "Observation : {area}",
+      "comment": "Commentaire global",
+      "saved": "Bilan enregistré.",
+      "saveFirst": "Enregistrez les modifications avant d’envoyer.",
+      "approver": {
+        "title": "Modifier le brouillon",
+        "text": "La personne qui écrit dans un bilan, ou qui l’envoie, ne pourra pas le valider ensuite. Une autre personne devra le valider.",
+        "confirm": "J’ai compris, continuer"
+      },
+      "submit": {
+        "action": "Envoyer pour validation",
+        "title": "Envoyer le bilan de {name}",
+        "text": "Indicateurs non évalués : {count}. Une fois envoyé, vous ne pourrez plus le modifier.",
+        "confirm": "Envoyer",
+        "done": "Bilan envoyé pour validation."
+      },
+      "delete": {
+        "action": "Supprimer le brouillon",
+        "title": "Supprimer le brouillon de {name}",
+        "text": "Le texte saisi sera perdu.",
+        "confirm": "Supprimer le brouillon",
+        "done": "Brouillon supprimé."
+      }
     }
   }
 }
