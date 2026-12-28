@@ -120,6 +120,29 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     }
   })
 
+  test('CA-E2ECI-62 (#704, #1075, RSEC-OWASP-005, INV-001): la API manda las cabeceras de seguridad y un centro inexistente es 404 con la sesión abierta', async () => {
+    const expected = {
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'no-referrer',
+      'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+    }
+    const found = await admin.send('GET', 'me')
+    const missing = await admin.send('GET', `users/${UNKNOWN_ID}`)
+    // #1075: las mismas cookies contra un centro que no existe respondían 500 al guardar la sesión.
+    const nowhere = await admin.send('GET', 'me', undefined, {
+      Host: `no-existe-e2e.${new URL(BASE_URL).hostname.split('.').slice(1).join('.')}:8000`,
+    })
+
+    expect(found.status()).toBe(200)
+    expect(missing.status()).toBe(404)
+    expect(nowhere.status(), await nowhere.text()).toBe(404)
+
+    for (const response of [found, missing, nowhere]) {
+      expect(response.headers()).toMatchObject(expected)
+    }
+  })
+
   /**
    * La SPA servida por https, como en producción tras el proxy TLS: `https://<centro>` entrega la SPA de desarrollo y `/api/v1` reenvía a
    * la API real. De las respuestas solo se cambia `VITE_API_URL` en el código servido; las de la API llegan intactas.
