@@ -606,9 +606,13 @@ En **Configuración de evaluación**, bloque **Competencias**, cada etapa puede 
 
 En la ficha de una unidad familiar (**Familias**, `/familias`), el Administrador de Centro es el único rol que trae por defecto los permisos de **revocar** y **levantar la revocación** de un vínculo tutor ↔ alumno (`REQ-FAM-UNIT-002`), porque tienen consecuencias legales; puede delegarlos en un rol propio. **«Revocar»** pide confirmación, registra el motivo **«Resolución judicial»** (no se guarda el detalle de la resolución) y retira al tutor el acceso a ese alumno de inmediato, sin tocar el resto de la unidad. **Si ese tutor había firmado una autorización de salida autónoma del alumno, también queda retirada en ese momento, y levantar la revocación después no la devuelve:** hay que registrar una autorización nueva (lo mismo ocurre si se le quita la representación legal o se da de baja el vínculo). La fila revocada se distingue por el texto **«Revocado»**, no solo por un color. El resto del trabajo con familias (altas, vínculos, consentimientos de imagen) lo describe el manual de la Secretaría (`docs/manual-usuario/secretaria.md`).
 
+## Ciclo y ratio de Infantil (0-3)
+
+Menú **Administración → Ciclo de Infantil 0-3**. El Administrador de Centro tiene todos los permisos del ciclo: etapas, tramos, máximos, excepciones, registro diario y autorización. Los pasos son los del manual de Dirección.
+
 ## Parte diario de Infantil (0-3)
 
-Los educadores anotan el día de cada niño de su grupo y lo publican para las familias. Como Administrador de Centro puede leer los partes de todos los grupos y es el único rol que trae por defecto el permiso para **eliminar** un parte creado por error (`agenda_infantil.eliminar`): la eliminación es un borrado lógico y la familia deja de verlo al momento. No existe despublicar. Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para el parte diario; llegarán en una entrega posterior.
+Los educadores anotan el día de cada niño de su grupo y lo publican para las familias. Como Administrador de Centro puede leer los partes de todos los grupos y es el único rol que trae por defecto el permiso para **eliminar** un parte creado por error (`agenda_infantil.eliminar`): la eliminación es un borrado lógico y la familia deja de verlo al momento. No existe despublicar. Cada lectura queda registrada en la auditoría. La pantalla es **Agenda de Infantil 0-3**, con los mismos pasos que describe el manual del docente; para eliminar un parte, ábrelo, pulsa **Consultar parte** y **Eliminar parte**.
 
 ## Informe de desarrollo de Infantil (0-3)
 
@@ -616,7 +620,7 @@ Como Administrador de Centro tiene todos los permisos `informe_desarrollo.*`, in
 
 ## Plan de adaptación de Infantil (0-3)
 
-Como Administrador de Centro puede leer, preparar, cambiar y publicar los planes de adaptación de todos los grupos, y es el único rol que trae por defecto el permiso para **eliminarlos** (`adaptacion_infantil.eliminar`): la eliminación es un borrado lógico del plan, sus días y su evolución, y la familia deja de verlo al momento. Mientras una matrícula tenga plan no se puede anular, ni borrar el grupo o cambiar su tramo de edad. **Todavía no hay pantallas**.
+Como Administrador de Centro puede leer, preparar, cambiar y publicar los planes de adaptación de todos los grupos, y es el único rol que trae por defecto el permiso para **eliminarlos** (`adaptacion_infantil.eliminar`): la eliminación es un borrado lógico del plan, sus días y su evolución, y la familia deja de verlo al momento. Mientras una matrícula tenga plan no se puede anular, ni borrar el grupo o cambiar su tramo de edad. La pantalla es **Adaptación en Infantil 0-3**: **Consultar planes**, **Abrir** y, al final del plan, **Eliminar plan**.
 
 ## Avisos del centro
 

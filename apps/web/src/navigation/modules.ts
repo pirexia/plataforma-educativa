@@ -16,6 +16,7 @@ import { shell as alumShell } from '@/modules/alum/shell'
 import { shell as prlShell } from '@/modules/prl/shell'
 import { shell as asistenciaShell } from '@/modules/asistencia/shell'
 import { shell as califShell } from '@/modules/calif/shell'
+import { shell as infShell } from '@/modules/inf/shell'
 import type { ModuleShell } from './types'
 
 export const moduleShells: readonly ModuleShell[] = [
@@ -28,4 +29,5 @@ export const moduleShells: readonly ModuleShell[] = [
   alumShell,
   asistenciaShell,
   califShell,
+  infShell,
 ]

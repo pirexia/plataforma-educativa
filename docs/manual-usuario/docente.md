@@ -52,9 +52,15 @@ Si tu perfil lo incluye, en **Informes de asistencia** (`/asistencia/informes`) 
 
 ## Parte diario de Infantil (0-3)
 
-Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte diario de cada niño: ánimo, observaciones del día y anotaciones de comida, descanso, higiene, hitos y reposición. **Todavía no hay pantalla**: de momento se usa a través de la API; las pantallas llegarán en una entrega posterior.
+Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte diario de cada niño: ánimo, observaciones del día y anotaciones de comida, descanso, higiene, hitos y reposición. Entra por **Agenda de Infantil 0-3** (menú de inicio y accesos directos); está pensada para tableta y móvil.
 
-- Solo ves los partes de tus grupos. Puedes anotar a un alumno o a todo el grupo a la vez, excluyendo a quien no corresponda; no se admiten fechas futuras.
+1. Elige el **grupo** y la **fecha** (no puede ser futura) y pulsa **Consultar el día**. Nada se carga solo, porque cada consulta queda registrada. En la lista pueden aparecer grupos de Infantil que no son tuyos o sin tramo de edad: al consultarlos verás un aviso de que no se pueden mostrar.
+2. **Registro para todo el grupo:** elige el tipo y sus valores con los botones, desmarca a quien no corresponda y pulsa **Registrar**.
+3. **Un alumno:** pulsa **Anotar** en la casilla del tipo, o **Ánimo y notas** si aún no tiene parte.
+4. **Publicar el grupo** publica todos los partes en borrador del día, tras confirmarlo.
+5. **Abrir parte** lleva al parte de un alumno (pulsa **Consultar parte**): ahí cambias ánimo y observaciones, corriges o eliminas anotaciones, publicas y, con **Ver histórico**, ves los partes anteriores.
+
+- Solo ves los partes de tus grupos.
 - Un parte nace en **borrador** y las familias no lo ven. Al **publicarlo** (uno o todos los del grupo y día) pasan a verlo; lo que anotes después también les llega. No se puede despublicar: si creaste un parte por error, pide al administrador del centro que lo elimine.
 - Cada consulta de un parte queda registrada en la auditoría.
 - **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en el detalle de las anotaciones ni en las observaciones del día. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
@@ -72,7 +78,7 @@ Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cad
 
 ## Plan de adaptación de Infantil (0-3)
 
-Si eres tutor o impartes en un grupo de primer ciclo, puedes preparar el plan de adaptación de cada niño: unas notas y, por cada día, la hora de entrada y de salida previstas y, cuando pase, cómo ha ido (la evolución). **Todavía no hay pantalla**: de momento se usa a través de la API.
+Si eres tutor o impartes en un grupo de primer ciclo, puedes preparar el plan de adaptación de cada niño: unas notas y, por cada día, la hora de entrada y de salida previstas y, cuando pase, cómo ha ido (la evolución). Entra por **Adaptación en Infantil 0-3**: elige un grupo (o todos los tuyos) y pulsa **Consultar planes**; **Abrir** muestra el plan. Con **Nuevo plan** eliges el grupo y el alumno, escribes las notas y añades cada día con su entrada y salida. En el plan abierto se guarda el calendario, se anota la evolución de cada día ya llegado y se publica.
 
 - Solo ves los planes de tus grupos. Se puede preparar antes del primer día del niño, si su matrícula cubre las fechas. Hay un plan por matrícula y como máximo 60 días, dentro del curso.
 - El plan nace en **borrador** y las familias no lo ven. Al **publicarlo** lo ven entero, **también las notas** y la evolución que anotes después. No se puede despublicar: si lo creaste por error, pide al administrador del centro que lo elimine.

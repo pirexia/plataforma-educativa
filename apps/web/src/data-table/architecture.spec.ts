@@ -393,6 +393,7 @@ interface EditGridEntry {
 const APPROVED_EDIT_GRIDS = [
   'modules/core/components/roles/RolePermissionMatrix.vue',
   'modules/calif/components/GradingGrid.vue',
+  'modules/inf/components/DailyLogGrid.vue',
 ] as const
 
 const EDIT_GRIDS: readonly EditGridEntry[] = [
@@ -405,6 +406,11 @@ const EDIT_GRIDS: readonly EditGridEntry[] = [
     path: 'modules/calif/components/GradingGrid.vue',
     spec: 'REQ-CALIF/interfaz-1.16-d.md §6 (rejilla de calificación y notas por elemento)',
     approval: 'OPEN-CALIF-50 = A, aprobada expresamente por el usuario el 2026-12-23',
+  },
+  {
+    path: 'modules/inf/components/DailyLogGrid.vue',
+    spec: 'REQ-INF/funcional.md §13.6.2 punto 5 (rejilla alumno × anotación del parte diario)',
+    approval: 'OPEN-INF-22 = A y §13.6, aprobadas expresamente por el usuario el 2026-12-28',
   },
 ]
 
@@ -617,13 +623,14 @@ describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): casos fijos de la lista 
   it('una entrada de la lista que ya no importa @/components/ui/table hace fallar la comprobación', () => {
     const problems = checkEditGridList(EDIT_GRIDS, APPROVED_EDIT_GRIDS, () => false)
 
-    expect(problems).toHaveLength(2)
+    expect(problems).toHaveLength(3)
     expect(problems[0]).toContain('RolePermissionMatrix.vue')
     expect(problems[1]).toContain('GradingGrid.vue')
+    expect(problems[2]).toContain('DailyLogGrid.vue')
   })
 
   it('una entrada aprobada que desaparece de la lista también hace fallar la comprobación', () => {
-    expect(checkEditGridList([], APPROVED_EDIT_GRIDS, () => true)).toHaveLength(2)
+    expect(checkEditGridList([], APPROVED_EDIT_GRIDS, () => true)).toHaveLength(3)
   })
 
   it('una rejilla listada no puede importar TanStack ni contener un <table crudo', () => {
@@ -659,6 +666,7 @@ describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): barrido de src/', () => 
     expect(APPROVED_EDIT_GRIDS).toEqual([
       'modules/core/components/roles/RolePermissionMatrix.vue',
       'modules/calif/components/GradingGrid.vue',
+      'modules/inf/components/DailyLogGrid.vue',
     ])
   })
 

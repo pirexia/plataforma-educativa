@@ -1,0 +1,347 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Ciclo de Infantil 0-3",
+      "daily": "Agenda de Infantil 0-3",
+      "adaptation": "Adaptación en Infantil 0-3"
+    },
+    "cycle": {
+      "title": "Infantil 0-3: ciclo y ratio"
+    },
+    "readOnly": "Curso académico cerrado: solo lectura.",
+    "noYear": "No hay ningún curso académico activo.",
+    "errors": {
+      "unexpected": "No se ha podido completar la operación. Inténtelo de nuevo.",
+      "retryAfter": "Espere {seconds} s antes de volver a intentarlo."
+    },
+    "common": {
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "close": "Cerrar"
+    },
+    "band": {
+      "0-1": "De 0 a 1 año",
+      "1-2": "De 1 a 2 años",
+      "2-3": "De 2 a 3 años"
+    },
+    "levels": {
+      "title": "Etapas del primer ciclo",
+      "empty": "Ninguna etapa está marcada como primer ciclo.",
+      "stage": "Etapa de Infantil",
+      "stagePlaceholder": "Elija una etapa",
+      "cutoff": "Fecha de corte de edad",
+      "newCutoff": "Fecha de corte de la nueva etapa",
+      "scale": "Escala de los informes",
+      "noScale": "Sin escala",
+      "mark": "Marcar como primer ciclo",
+      "marked": "Etapa marcada.",
+      "saved": "Etapa guardada.",
+      "unmarkShort": "Quitar marca",
+      "unmarkTitle": "Quitar {name} del primer ciclo",
+      "unmarkText": "La etapa dejará de admitir tramos de edad y control de ratio.",
+      "unmark": "Quitar {name}",
+      "unmarked": "Marca quitada.",
+      "needStructure": "Para marcar una etapa necesita también permiso para ver la estructura académica."
+    },
+    "groups": {
+      "title": "Tramo de edad de cada grupo",
+      "empty": "No hay grupos en las etapas marcadas.",
+      "bandOf": "Tramo de {name}",
+      "noBand": "Sin tramo",
+      "saved": "Tramo de {name} guardado."
+    },
+    "rules": {
+      "title": "Máximo de alumnos por grupo",
+      "max": "Máximo por grupo",
+      "reference": "Referencia normativa",
+      "summary": "Máximo {max} por grupo",
+      "none": "Sin máximo definido.",
+      "saved": "Máximo guardado: {band}.",
+      "removed": "Máximo eliminado: {band}."
+    },
+    "status": {
+      "title": "Estado de ratio",
+      "caption": "Estado de ratio por grupo",
+      "empty": "No hay grupos de primer ciclo.",
+      "authorization": "Autorización administrativa: {state}",
+      "noAuthorization": "sin registrar",
+      "columns": {
+        "group": "Grupo",
+        "band": "Tramo",
+        "occupancy": "Plazas ocupadas",
+        "capacity": "Capacidad",
+        "exceptions": "Excepciones vigentes",
+        "state": "Estado"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Sin control",
+      "con_plazas": "Con plazas",
+      "completo": "Completo",
+      "excedido": "Excedido"
+    },
+    "authorizationState": {
+      "no_iniciada": "No iniciada",
+      "vigente": "Vigente",
+      "proxima_a_caducar": "Próxima a caducar",
+      "caducada": "Caducada"
+    },
+    "exceptions": {
+      "title": "Excepciones de ratio",
+      "caption": "Excepciones de ratio del curso",
+      "empty": "No hay excepciones.",
+      "group": "Grupo de la excepción",
+      "groupPlaceholder": "Elija un grupo",
+      "justification": "Justificación",
+      "privacyWarning": "No incluya nombres de menores ni de otras personas, ni datos sobre su salud.",
+      "grant": "Conceder excepción",
+      "granted": "Excepción concedida.",
+      "cancel": "Anular",
+      "cancelTitle": "Anular la excepción de {name}",
+      "cancelText": "La plaza concedida deja de estar disponible.",
+      "reason": "Motivo de la anulación",
+      "confirmCancel": "Anular excepción",
+      "cancelled": "Excepción anulada.",
+      "columns": {
+        "group": "Grupo",
+        "state": "Estado",
+        "justification": "Justificación",
+        "grantedBy": "Concedida por",
+        "grantedAt": "Concedida el",
+        "actions": "Acciones"
+      }
+    },
+    "exceptionState": {
+      "vigente": "Vigente",
+      "consumida": "Consumida",
+      "anulada": "Anulada"
+    },
+    "records": {
+      "title": "Registro diario de ratio",
+      "caption": "Registro diario de ratio",
+      "empty": "No hay registros.",
+      "group": "Grupo del registro",
+      "allGroups": "Todos los grupos",
+      "filter": "Días",
+      "allDays": "Todos",
+      "onlyExceeded": "Solo excedidos",
+      "onlyWithin": "Solo dentro del máximo",
+      "yes": "Excedido",
+      "no": "Dentro del máximo",
+      "columns": {
+        "date": "Fecha",
+        "group": "Grupo",
+        "enrolled": "Matriculados",
+        "max": "Máximo",
+        "exceptions": "Plazas por excepción",
+        "exceeded": "Resultado"
+      }
+    },
+    "authorization": {
+      "title": "Autorización administrativa",
+      "description": "Datos de la autorización que permite impartir el primer ciclo.",
+      "empty": "No hay ninguna autorización registrada.",
+      "add": "Registrar autorización",
+      "editTitle": "Editar autorización",
+      "saved": "Autorización guardada.",
+      "deleted": "Autorización eliminada.",
+      "deleteTitle": "Eliminar la autorización {reference}",
+      "deleteText": "La autorización dejará de contar para el estado del ciclo.",
+      "delete": "Eliminar {reference}",
+      "from": "Desde el {date}",
+      "until": "Hasta el {date}",
+      "fields": {
+        "reference": "Referencia o expediente",
+        "issuing_body": "Organismo que la concede",
+        "valid_from": "Válida desde",
+        "valid_until": "Válida hasta (opcional)",
+        "notes": "Observaciones (opcional)"
+      }
+    },
+    "leave": {
+      "title": "Hay cambios sin guardar",
+      "text": "Si sale, se perderán.",
+      "confirm": "Salir sin guardar",
+      "stay": "Seguir editando"
+    },
+    "noGroupAccess": {
+      "title": "No puede elegir un grupo",
+      "text": "Esta pantalla es para el personal de Infantil 0-3."
+    },
+    "freeTextWarning": "No escriba información sanitaria (enfermedades, síntomas, medicación, alergias u otros datos de salud). La familia puede leer este texto.",
+    "publication": {
+      "borrador": "Borrador",
+      "publicado": "Publicado"
+    },
+    "kind": {
+      "comida": "Comida",
+      "descanso": "Descanso",
+      "higiene": "Higiene",
+      "hito": "Hito",
+      "reposicion": "Reposición"
+    },
+    "mealService": {
+      "desayuno": "Desayuno",
+      "media_manana": "Media mañana",
+      "comida": "Almuerzo",
+      "merienda": "Merienda"
+    },
+    "mealAmount": {
+      "nada": "Nada",
+      "poco": "Poco",
+      "mitad": "La mitad",
+      "casi_todo": "Casi todo",
+      "todo": "Todo"
+    },
+    "sleepQuality": {
+      "bueno": "Buen descanso",
+      "regular": "Descanso regular",
+      "malo": "Mal descanso"
+    },
+    "hygieneKind": {
+      "panal": "Cambio de pañal",
+      "deposicion": "Deposición",
+      "control_esfinteres": "Control de esfínteres"
+    },
+    "supplyItem": {
+      "panales": "Pañales",
+      "ropa_cambio": "Ropa de cambio",
+      "otro": "Otro"
+    },
+    "mood": {
+      "sin_indicar": "Sin indicar",
+      "contento": "Contento",
+      "tranquilo": "Tranquilo",
+      "inquieto": "Inquieto",
+      "triste": "Triste"
+    },
+    "daily": {
+      "title": "Agenda del día",
+      "logTitle": "Parte diario",
+      "group": "Grupo",
+      "groupPlaceholder": "Elija un grupo",
+      "date": "Fecha",
+      "consult": "Consultar el día",
+      "consultLog": "Consultar parte",
+      "notFound": "No se puede mostrar este grupo: no es un grupo de Infantil 0-3 con tramo o no está a su cargo.",
+      "logNotFound": "No se puede mostrar este parte: no existe o no está a su cargo.",
+      "empty": "No hay alumnos en el grupo esa fecha.",
+      "caption": "Agenda del grupo el {date}",
+      "columns": {
+        "student": "Alumno",
+        "log": "Parte"
+      },
+      "add": "Anotar",
+      "open": "Abrir parte",
+      "addMood": "Ánimo y notas",
+      "minutes": "{count} min",
+      "entryTitle": "Anotación de {name}",
+      "moodTitle": "Ánimo de {name}",
+      "entryText": "Se guarda en el parte del día.",
+      "saved": "Guardado.",
+      "saveMood": "Guardar ánimo y notas",
+      "entries": "Anotaciones",
+      "noEntries": "No hay anotaciones.",
+      "addEntry": "Añadir anotación",
+      "editEntry": "Corregir anotación",
+      "publishedNote": "El parte ya está publicado: lo que anote lo ve la familia al momento.",
+      "fields": {
+        "kind": "Tipo de anotación",
+        "meal_service": "Toma",
+        "meal_amount": "Cantidad",
+        "sleep_minutes": "Minutos de sueño",
+        "sleep_quality": "Calidad del descanso",
+        "hygiene_kind": "Higiene",
+        "supply_item": "Qué hay que traer",
+        "occurred_at": "Hora (opcional)",
+        "detail": "Detalle (opcional)",
+        "detailRequired": "Detalle",
+        "mood": "Ánimo",
+        "day_notes": "Observaciones del día"
+      },
+      "bulk": {
+        "title": "Registro para todo el grupo",
+        "students": "Alumnos incluidos",
+        "submit": "Registrar ({count})",
+        "done": "Anotación registrada para {count} alumnos."
+      },
+      "publish": {
+        "one": "Publicar parte",
+        "group": "Publicar el grupo",
+        "title": "Publicar los partes del día",
+        "oneTitle": "Publicar el parte",
+        "text": "La familia lo verá.",
+        "confirm": "Publicar",
+        "done": "Partes publicados: {count}.",
+        "oneDone": "Parte publicado."
+      },
+      "deleteEntry": {
+        "title": "Eliminar la anotación",
+        "confirm": "Eliminar anotación",
+        "done": "Anotación eliminada."
+      },
+      "deleteLog": {
+        "action": "Eliminar parte",
+        "title": "Eliminar el parte de {name}",
+        "text": "Se eliminan el parte y sus anotaciones.",
+        "confirm": "Eliminar parte",
+        "done": "Parte eliminado."
+      },
+      "history": {
+        "title": "Histórico",
+        "consult": "Ver histórico",
+        "empty": "No hay partes anteriores.",
+        "more": "Ver más"
+      }
+    },
+    "adaptation": {
+      "title": "Planes de adaptación",
+      "group": "Grupo",
+      "allGroups": "Todos mis grupos",
+      "consult": "Consultar planes",
+      "new": "Nuevo plan",
+      "newText": "Plan de adaptación de una matrícula del curso.",
+      "enrollment": "Alumno",
+      "enrollmentPlaceholder": "Elija un alumno",
+      "notes": "Observaciones (opcional)",
+      "calendar": "Calendario",
+      "date": "Día",
+      "entry": "Entrada",
+      "exit": "Salida",
+      "addDay": "Añadir día",
+      "removeDay": "Quitar día",
+      "created": "Plan creado.",
+      "saved": "Plan guardado.",
+      "saveCalendar": "Guardar calendario",
+      "evolutionTitle": "Evolución",
+      "evolution": "Evolución del {date}",
+      "saveEvolution": "Guardar evolución",
+      "evolutionSaved": "Evolución guardada.",
+      "publish": "Publicar plan",
+      "publishTitle": "Publicar el plan",
+      "publishText": "La familia lo verá, con las observaciones y la evolución.",
+      "publishConfirm": "Publicar",
+      "published": "Plan publicado.",
+      "publishedNote": "El plan ya está publicado: lo que cambie lo ve la familia al momento.",
+      "delete": "Eliminar plan",
+      "deleteTitle": "Eliminar el plan de {name}",
+      "deleteText": "El plan dejará de estar disponible.",
+      "deleted": "Plan eliminado.",
+      "planOf": "Plan de {name}",
+      "open": "Abrir",
+      "notFound": "No se puede mostrar este plan: no existe o no está a su cargo.",
+      "caption": "Planes de adaptación del curso",
+      "empty": "No hay planes.",
+      "columns": {
+        "student": "Alumno",
+        "group": "Grupo",
+        "status": "Estado",
+        "first": "Primer día",
+        "last": "Último día",
+        "actions": "Acciones"
+      }
+    }
+  }
+}
