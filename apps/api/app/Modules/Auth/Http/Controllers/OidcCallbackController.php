@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Http\Controllers;
 
 use App\Modules\Auth\Application\OidcCallbackService;
+use App\Modules\Auth\Http\SpaRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -37,10 +38,10 @@ class OidcCallbackController extends Controller
         }
 
         if ($result->outcome === null) {
-            return redirect()->to(self::SUCCESS_PATH);
+            return SpaRedirect::to($request, self::SUCCESS_PATH);
         }
 
-        return redirect()->to(self::RESULT_SCREEN_PATH.'?resultado='.$result->outcome->value);
+        return SpaRedirect::to($request, self::RESULT_SCREEN_PATH.'?resultado='.$result->outcome->value);
     }
 
     private function queueDeviceCookie(string $rawValue): void

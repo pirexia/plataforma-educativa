@@ -54,6 +54,8 @@
             PasswordPolicyEnvironmentGuard (operacion.md §2.1), aunque sea
             más lento (200-400 ms por operación, operacion.md §8).
         -->
+        <!-- Issue #141: compose.yaml lo fija para desarrollo; los tests parten del 302 relativo de producción. -->
+        <env name="AUTH_SPA_DEV_PORT" value="" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
         <env name="BROADCAST_CONNECTION" value="null" force="true"/>
         <!--

@@ -1114,6 +1114,8 @@ Un segundo `IdentityProvider` (`funcional.md §E.7.2`), **`FakeIdentityProvider`
 3. **El resto del flujo es el de verdad**: el mismo `state`, el mismo PKCE, el mismo *callback*, la misma resolución de identidad, la misma fusión, el mismo `MfaPolicy`. Lo único simulado es de dónde salen los *claims*.
 4. Es también lo que usan los tests: **`RN-AUTH-87` se prueba de verdad** —con `email_verified` a `false` y a `true`— sin depender de una cuenta de Google real, que es algo que en un test no debe existir jamás.
 
+**Orígenes separados en desarrollo (issue #141).** La SPA (`:5173`) y la API (`:8000`) no comparten origen en `compose.yaml`, así que el `302` relativo del *callback* aterrizaba en la API. `AUTH_SPA_DEV_PORT=5173` hace que los *callbacks* de Google, OIDC y SAML redirijan al mismo host de la petición en ese puerto (`SpaRedirect`), solo en `local`/`testing`. En producción y *staging* no se define y el `302` sigue siendo relativo (`RN-AUTH-93`). E2E: `CA-E2ECI-63`.
+
 ### E.10.3 Las dos barreras que impiden que llegue a producción
 
 1. **Guarda de arranque**: `AUTH_OAUTH_DRIVER=fake` fuera de `local`/`testing` **aborta la aplicación**, en todos los entornos (`§E.2.1`).
