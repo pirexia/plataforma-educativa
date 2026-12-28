@@ -4,7 +4,7 @@
 # `ensure_pdf`: deja el servicio de PDF listo para `pdf-pila-real` y para los boletines de `e2e-real-alum.sh`. Crea la red interna `plataforma-pdf` si no existe (externa,
 # nunca se destruye, ADR-028), levanta `pdf` (perfil `full`) y espera a que responda `/healthz` dentro de su contenedor. No toca
 # `worker`: si no está en la red, la suite tiene que fallar, no arreglarlo. En el CI la imagen llega construida con caché.
-# Variables: CONTAINER_RUNTIME (podman; alias CONTAINER_CLI, ADR-080 §5), API_CONTAINER, PDF_CONTAINER (plataforma-pdf).
+# Variables: CONTAINER_RUNTIME (podman; ADR-080 §5), API_CONTAINER, PDF_CONTAINER (plataforma-pdf).
 ensure_pdf() {
   # shellcheck source=../../../../infra/lib/container-runtime.sh
   source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/infra/lib/container-runtime.sh"

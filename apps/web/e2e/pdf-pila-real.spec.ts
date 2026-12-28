@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 
-const runtime = process.env.CONTAINER_RUNTIME || process.env.CONTAINER_CLI || 'podman'
+const runtime = process.env.CONTAINER_RUNTIME || 'podman'
 const api = process.env.API_CONTAINER || 'plataforma-api'
 const worker = process.env.WORKER_CONTAINER || 'plataforma-worker'
 const pdf = process.env.PDF_CONTAINER || 'plataforma-pdf'
