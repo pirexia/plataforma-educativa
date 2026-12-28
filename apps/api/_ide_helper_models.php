@@ -5365,6 +5365,7 @@ namespace App\Modules\Inf\Domain\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property array<array-key, mixed> $content_editor_ids
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DevelopmentReportAreaNote> $areaNotes
  * @property-read int|null $area_notes_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DevelopmentReportRating> $ratings
@@ -5376,6 +5377,7 @@ namespace App\Modules\Inf\Domain\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereAcademicPeriodId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereAcademicYearId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereAuthoredBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereContentEditorIds($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereCreatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DevelopmentReport whereDeletedAt($value)

@@ -284,6 +284,15 @@ test.describe('CA-INF-113..122 (REQ-INF-002): informe de desarrollo por HTTP rea
     await act(direccion, id, 'validation', 403)
     expect((await teacher.json('GET', `${reports}/${id}`, 200)).status).toBe('pendiente_validacion')
     expect((await act(admin, id, 'validation')).status).toBe('validado')
+
+    // #1149: tampoco valida quien escribió contenido sin crear ni enviar, ni tras devolverlo.
+    await act(admin, id, 'return', 200, { reason: 'Motivo ficticio' })
+    await direccion.json('PATCH', `${reports}/${id}`, 200, {
+      global_comment: 'Comentario ficticio de dirección',
+    })
+    await act(teacher, id, 'submission')
+    await act(direccion, id, 'validation', 403)
+    expect((await act(admin, id, 'validation')).status).toBe('validado')
   })
 
   test('CA-INF-115 (CA-INF-043, -044, -046): sin una observación no se envía, sin validar no se publica y devolver exige motivo', async () => {

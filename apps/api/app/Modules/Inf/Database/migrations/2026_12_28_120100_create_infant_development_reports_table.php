@@ -34,6 +34,8 @@ return new class extends Migration
             $table->foreignId('submitted_by')->nullable();
             $table->foreignId('validated_by')->nullable();
             $table->foreignId('published_by')->nullable();
+            // #1149: usuarios que han escrito el contenido de la versión (o de la que copia): ninguno la valida.
+            $table->jsonb('content_editor_ids')->default('[]');
             $table->timestampTz('submitted_at')->nullable();
             $table->timestampTz('validated_at')->nullable();
             $table->timestampTz('published_at')->nullable();
@@ -93,6 +95,7 @@ return new class extends Migration
             'published' => "status NOT IN ('publicado', 'sustituido') OR (published_at IS NOT NULL AND published_by IS NOT NULL)",
             'global_comment_length' => 'char_length(global_comment) <= 4000',
             'return_reason_length' => 'char_length(return_reason) <= 1000',
+            'content_editors' => "jsonb_typeof(content_editor_ids) = 'array'",
         ] as $name => $check) {
             DB::connection('pgsql_owner')->statement("ALTER TABLE infant_development_reports ADD CONSTRAINT infant_development_reports_{$name}_check CHECK ({$check})");
         }

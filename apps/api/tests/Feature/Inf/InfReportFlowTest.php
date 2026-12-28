@@ -2,12 +2,14 @@
 
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Curso\Domain\AcademicYearStatus;
 use App\Modules\Inf\Domain\Models\DevelopmentReport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AcadApiHelpers;
 use Tests\Support\AlumTestHelpers as Alum;
+use Tests\Support\CursoTestHelpers;
 use Tests\Support\FamUnitTestHelpers as Fam;
 use Tests\Support\InfReportHelpers as Rep;
 use Tests\Support\InfTestHelpers as Inf;
@@ -33,9 +35,9 @@ function infFlowWorld(string $slug): array
     return $s;
 }
 
-function infFlowDraft(array $s, string $enrollment, ?User $teacher = null): string
+function infFlowDraft(array $s, string $enrollment, ?User $teacher = null, array $body = []): string
 {
-    $report = infDevCreate($s, $enrollment, $teacher ?? $s['teacherA'])->assertCreated()->json('public_id');
+    $report = infDevCreate($s, $enrollment, $teacher ?? $s['teacherA'], $body)->assertCreated()->json('public_id');
     infDevPatch($s, $report, [
         'ratings' => [['indicator' => $s['indicator'], 'scale_value' => $s['values'][2]]],
         'area_notes' => array_map(static fn (string $area): array => ['area' => $area, 'observation' => "Observación ficticia {$area}"], ['armonia', 'entorno', 'comunicacion']),
@@ -99,6 +101,92 @@ test('CA-INF-044 CA-INF-045 CA-INF-059 RN-INF-47: ni quien redactó ni quien env
     infFlow($s, $report, 'validation', $s['director2'])->assertStatus(403);
     infFlow($s, $report, 'validation', $teacher)->assertStatus(403);
     infFlow($s, $report, 'validation', $s['director'])->assertOk()->assertJsonPath('return_reason', null);
+});
+
+test('CA-INF-045 RN-INF-47 #1149: quien escribe valoraciones, observaciones o comentario no valida, ni tras una devolución', function (array $body): void {
+    $s = infFlowWorld('inf-flow-editors');
+    $report = infFlowDraft($s, $s['a']);
+    $body = $body === ['ratings'] ? ['ratings' => [['indicator' => $s['indicator'], 'scale_value' => $s['values'][1]]]] : $body;
+    infDevPatch($s, $report, $body, $s['director'])->assertOk();
+    infFlow($s, $report, 'submission', $s['teacherA'])->assertOk();
+    infFlow($s, $report, 'validation', $s['director'])->assertStatus(403)->assertJsonPath('detail', __('inf.forbidden.self_validation'));
+
+    // La devolución borra `submitted_by`, pero no quién escribió.
+    infFlow($s, $report, 'return', $s['director2'], ['reason' => 'Motivo ficticio'])->assertOk();
+    infFlow($s, $report, 'submission', $s['teacherA'])->assertOk();
+    infFlow($s, $report, 'validation', $s['director'])->assertStatus(403);
+    expect(infFlowStatus($s, $report))->toBe('pendiente_validacion');
+    infFlow($s, $report, 'validation', $s['director2'])->assertOk()->assertJsonPath('status', 'validado');
+})->with([
+    'valoraciones' => [['ratings']],
+    'observaciones' => [['area_notes' => [['area' => 'entorno', 'observation' => 'Observación ficticia']]]],
+    'comentario' => [['global_comment' => 'Comentario ficticio']],
+]);
+
+test('CA-INF-045 RN-INF-47 RN-INF-49 #1149: en la rectificación no validan el autor ni los editores del contenido copiado', function (): void {
+    $s = infFlowWorld('inf-flow-editors-copy');
+    $third = AcadApiHelpers::userWithScopes($s['tenant'], $s['admin'], 'direccion_informes_3', [
+        'informe_desarrollo.leer' => 'todos', 'informe_desarrollo.aprobar' => 'todos',
+    ]);
+    $report = infFlowDraft($s, $s['a']);
+    infDevPatch($s, $report, ['global_comment' => 'Comentario ficticio'], $s['director'])->assertOk();
+    infFlow($s, $report, 'submission', $s['teacherA'])->assertOk();
+    infFlow($s, $report, 'validation', $s['director2'])->assertOk();
+    infFlow($s, $report, 'publication', $s['director2'])->assertOk();
+
+    // Rectifica `admin`: ni él es la educadora ni escribió la versión 1.
+    $copy = infFlow($s, $report, 'rectification', $s['admin'])->assertCreated()->json('public_id');
+    infFlow($s, $copy, 'submission', $s['director2'])->assertOk();
+
+    foreach ([$s['teacherA'], $s['director'], $s['admin'], $s['director2']] as $user) {
+        infFlow($s, $copy, 'validation', $user)->assertStatus(403);
+    }
+
+    infFlow($s, $copy, 'validation', $third)->assertOk()->assertJsonPath('status', 'validado');
+});
+
+test('REQ-INF-002 RN-INF-70 RN-CURSO-33 #1150: en un curso cerrado toda escritura de informes e indicadores es 409', function (): void {
+    $s = infFlowWorld('inf-flow-closed');
+    // Cada transición se intenta desde su estado de partida: así el 409 es del curso y no de la transición.
+    $final = ['kind' => 'final_ciclo', 'period' => null];
+    $draft = infFlowDraft($s, $s['a']);
+    $pending = infFlowDraft($s, $s['a'], null, $final);
+    infFlow($s, $pending, 'submission', $s['teacherA'])->assertOk();
+    $validated = infFlowDraft($s, $s['b'], $s['teacherB']);
+    infFlow($s, $validated, 'submission', $s['teacherB'])->assertOk();
+    infFlow($s, $validated, 'validation', $s['director'])->assertOk();
+    $published = infFlowDraft($s, $s['b'], $s['teacherB'], $final);
+    infFlow($s, $published, 'submission', $s['teacherB'])->assertOk();
+    infFlow($s, $published, 'validation', $s['director'])->assertOk();
+    infFlow($s, $published, 'publication', $s['director'])->assertOk();
+    // Sin valorar: borrar el valorado sería `409` por las valoraciones, no por el curso.
+    $unused = infDevIndicator($s, ['position' => 2])->assertCreated()->json('public_id');
+    $newcomer = Inf::enroll($s, $s['groupA'], 'Gamma');
+    CursoTestHelpers::setStatus($s['tenant'], $s['year'], AcademicYearStatus::Cerrado);
+
+    Inf::send($s, 'GET', "/infant-development-reports/{$draft}")->assertOk();
+
+    $writes = [
+        ['PATCH', "/infant-development-reports/{$draft}", ['global_comment' => 'x']],
+        ['DELETE', "/infant-development-reports/{$draft}", []],
+        ['POST', "/infant-development-reports/{$draft}/submission", []],
+        ['POST', "/infant-development-reports/{$pending}/validation", []],
+        ['POST', "/infant-development-reports/{$pending}/return", ['reason' => 'x']],
+        ['POST', "/infant-development-reports/{$validated}/publication", []],
+        ['POST', "/infant-development-reports/{$published}/rectification", []],
+        ['PATCH', "/infant-development-indicators/{$unused}", ['position' => 4]],
+        ['DELETE', "/infant-development-indicators/{$unused}", []],
+    ];
+
+    foreach ($writes as [$method, $path, $body]) {
+        $response = Inf::send($s, $method, $path, $body);
+        expect([$method, $path, $response->status(), $response->json('type')])
+            ->toBe([$method, $path, 409, 'urn:pge:error:academic-year-closed']);
+    }
+
+    foreach ([infDevCreate($s, $newcomer), infDevIndicator($s, ['position' => 3])] as $response) {
+        $response->assertStatus(409)->assertJsonPath('type', 'urn:pge:error:academic-year-closed');
+    }
 });
 
 test('CA-INF-046 RN-INF-45: publicar sin validar y cualquier otra transición son 409 y no cambian nada', function (): void {

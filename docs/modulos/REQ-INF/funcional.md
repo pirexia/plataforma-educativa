@@ -741,6 +741,7 @@ Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se p
 11. **Alumno de baja o cambiado de grupo.** Se puede crear y terminar el informe de quien estuvo matriculado. El grupo es el que conste al crearlo; la rectificación conserva grupo, tramo y escala. **Orden de bloqueo**: curso, grupo, grupo infantil, matrícula, escala y período en `FOR SHARE`; el informe, en `FOR UPDATE`.
 12. **Base de datos.** Alias de auditoría sin prefijo `inf.`, como en `-a` y `-b`. Claves foráneas con el curso; `db-reviewer` confirma que existen los únicos que necesitan en períodos y escalas (no comprobado). Longitud máxima, con `CHECK`, del motivo de devolución (1.000) y del texto de indicador (500 por idioma).
 13. **Límite y fuera.** Los informes a medias de un curso que se cierra quedan bloqueados hasta reabrirlo; `inf` no impide el cierre ni avisa, y no se añade regla. Fuera: PDF y firma (`-g`), avisos (`-j`) y pantallas (`-e2`). La advertencia de `RN-INF-23` entra en el manual del docente, con aviso al usuario (`ADR-097`).
+14. **Editores del contenido** [DERIVADA, **pendiente de confirmación del usuario**] (#1149). Tampoco valida quien haya escrito contenido en la versión (`PATCH` de valoraciones, observaciones o comentario), aunque no la creara ni la enviara y aunque después se devolviera. La rectificación hereda los editores y el redactor de la versión que copia. Sin esto, dirección podría escribir el informe y validarlo ella misma.
 
 #### 13.4.3 Criterios añadidos (Pest)
 

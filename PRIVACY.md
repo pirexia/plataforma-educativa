@@ -276,7 +276,7 @@ Evaluación cualitativa de un menor: valoraciones por indicador, observaciones p
 
 - El personal ve los informes de sus grupos, o todos según su rol. La familia ve solo el informe **publicado vigente** de los alumnos con vínculo activo, con el nombre de quien lo redactó, validó y publicó; antes de publicarlo no aparece ni en recuentos.
 - Las observaciones y el comentario no son el lugar para datos de salud, NEAE o convivencia, aunque el sistema no puede impedirlo. Su valor, y el motivo de devolución, no se copian al registro de auditoría.
-- Cada lectura de un informe o de un listado, también la de la familia y las escrituras que devuelven contenido, queda en la auditoría antes de entregar los datos y comparte cupo con el parte diario.
+- Cada lectura de un informe o de un listado, también la de la familia y las escrituras que devuelven contenido (el alta de un borrador no deja fila `read`), queda en la auditoría antes de entregar los datos y comparte cupo con el parte diario.
 - Un informe publicado es inmutable (también en la base de datos): se rectifica con una versión nueva y la anterior se conserva. Solo un borrador se elimina (borrado lógico). Sin plazo de supresión implementado (`REQ-PRIV-006`, §5).
 
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla

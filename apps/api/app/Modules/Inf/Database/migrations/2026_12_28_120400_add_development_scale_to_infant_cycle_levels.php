@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * REQ-INF/datos.md §1.1, funcional.md §13.4 (1.18-c, `OPEN-INF-09`): escala de los informes del ciclo. Fase *expand*:
- * columna nula sobre una tabla que puede tener filas, con la FK validada aparte (`NOT VALID` + `VALIDATE`).
+ * columna nula sobre una tabla que puede tener filas. `NOT VALID` + `VALIDATE` van en la misma transacción que el
+ * `ADD COLUMN`, así que NO reducen el bloqueo (dura hasta el commit) y el índice no es `CONCURRENTLY`: se admite porque
+ * `infant_cycle_levels` tiene muy pocas filas por centro. En una tabla grande, `$withinTransaction = false` (#1148).
  */
 return new class extends Migration
 {

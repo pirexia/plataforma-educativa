@@ -17,7 +17,7 @@ Todas con `TenantMigration::tenantTable()` (RLS `ENABLE` + `FORCE`, `tenant_id` 
 | `academic_year_id` | `bigint` | No | Curso académico |
 | `education_level_id` | `bigint` | No | FK de tres columnas a `education_levels (tenant_id, academic_year_id, id)` |
 | `age_cutoff_date` | `date` | No | Fecha de corte de edad (`RN-INF-02`) |
-| `development_scale_id` | `bigint` | Sí | **Añadida por una migración de `1.18-c`** (*expand*): escala de `acad` con la que se valoran los informes del ciclo en ese curso (`RN-INF-43`, `OPEN-INF-09`). FK a la tabla de escalas de `acad` [nombre exacto sin verificar]. Nula hasta que dirección la elige; sin ella, crear un informe es `422 scale_not_configured` (`api.md §3.2`) |
+| `development_scale_id` | `bigint` | Sí | **Añadida por una migración de `1.18-c`** (*expand*): escala de `acad` con la que se valoran los informes del ciclo en ese curso (`RN-INF-43`, `OPEN-INF-09`). FK `(tenant_id, academic_year_id, development_scale_id)` a `grading_scales`. Nula hasta que dirección la elige; sin ella, crear un informe es `422 scale_not_configured` (`api.md §3.2`) |
 
 Única: `(tenant_id, education_level_id)` entre filas vivas.
 
@@ -151,9 +151,10 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 | `global_comment` | `text` | Sí | |
 | `return_reason` | `text` | Sí | Motivo de la última devolución |
 | `authored_by`, `submitted_by`, `validated_by`, `published_by` | `bigint` | Sí | `submitted_by`: quien lo envió a validación (`funcional.md §13.4.2`, punto 7) |
+| `content_editor_ids` | `jsonb` | No | Lista (`CHECK` de tipo `array`, por defecto `[]`) de usuarios que han escrito contenido en la versión; la rectificación hereda la del original más su `authored_by`. Ninguno valida (`funcional.md §13.4.2`, punto 14, [DERIVADA] pendiente de confirmación). Sin FK por ser lista |
 | `submitted_at`, `validated_at`, `published_at` | `timestamptz` | Sí | Coherentes con `status` (`CHECK`) |
 
-Únicas: `(tenant_id, enrollment_id, academic_period_id, kind, version)` con `NULLS NOT DISTINCT` (el período es nulo en `final_ciclo`); y, parcial, una sola fila en `publicado` por `(tenant_id, enrollment_id, academic_period_id, kind)`, también `NULLS NOT DISTINCT`.
+Únicas **entre filas vivas** (`deleted_at IS NULL`): `(tenant_id, enrollment_id, academic_period_id, kind, version)` con `NULLS NOT DISTINCT` (el período es nulo en `final_ciclo`); y, parcial, una sola fila en `publicado` por `(tenant_id, enrollment_id, academic_period_id, kind)`, también `NULLS NOT DISTINCT`.
 
 **Inmutabilidad** (`RN-INF-49`): además de la regla de servicio, una barrera en base de datos que rechace cambiar el contenido o borrar una fila en `publicado` o `sustituido` (la única transición admitida es `publicado → sustituido`). Mecanismo exacto (disparador propio de `inf` o permisos de columna): lo propone `implementer` y lo revisa `db-reviewer`; no es un disparador de `academic_year_write_guard`.
 
@@ -206,6 +207,8 @@ Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que 
 | `infant_daily_log_entries` | `(tenant_id, daily_log_id)` | Anotaciones de un parte |
 | `infant_development_reports` | `(tenant_id, group_id, academic_period_id, status)` | Informes del grupo en un período y bandeja de validación |
 | `infant_development_reports` | `(tenant_id, student_person_id)` | Lectura de la familia e histórico del alumno |
+| `infant_development_reports` | `(tenant_id, academic_period_id)` | Veto de período |
+| `infant_development_reports` | `(tenant_id, grading_scale_id)` | Veto de escala |
 | `infant_development_indicators` | `(tenant_id, academic_year_id, age_band, area, position)` | Formulario del informe |
 | `infant_ratio_exceptions` | `(tenant_id, group_id)` | Excepciones vigentes al evaluar el veto |
 | `infant_ratio_records` | el único `(tenant_id, group_id, record_date)` | Histórico por grupo y fechas |
@@ -245,7 +248,7 @@ Todos los modelos: `TenantModel` (o `AppendOnlyModel`), `Auditable`, escrituras 
 | `DailyLog` | `infant_daily_log` | `Selective` | `log_date`, `status`, `published_at` | `mood`, `day_notes`, persona, matrícula |
 | `DailyLogEntry` | `infant_daily_log_entry` | `Selective` | `kind` | **Todo lo demás**: los valores de cuidado de un menor no entran en `audit_logs` |
 | `DevelopmentIndicator` | `infant_development_indicator` | `Full` | Todo | — |
-| `DevelopmentReport` | `infant_development_report` | `Selective` | `kind`, `version`, `status`, marcas de tiempo | Comentario, motivo, persona, matrícula, autores (identificadores) |
+| `DevelopmentReport` | `infant_development_report` | `Selective` | `kind`, `version`, `status`, marcas de tiempo | Comentario, motivo, persona, matrícula, autores y editores (identificadores) |
 | `DevelopmentReportRating`, `…AreaNote` | `infant_development_report_rating`, `infant_development_report_area_note` | `Selective` | Área o indicador | Valoración y observación |
 | `AdaptationPlan`, `AdaptationPlanDay` | `infant_adaptation_plan`, `infant_adaptation_plan_day` | `Selective` | Fechas, horas, estado, publicación | `notes`, `evolution`, persona |
 

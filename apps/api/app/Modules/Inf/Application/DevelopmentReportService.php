@@ -223,6 +223,8 @@ final class DevelopmentReportService
                 $report->global_comment = $comment;
             }
 
+            // #1149: quien escribe contenido no lo valida; la devolución no lo olvida.
+            $report->content_editor_ids = $this->editors($report, (int) $actor->id);
             $report->save();
 
             return $this->read($report, $actor, $decision);
@@ -256,7 +258,7 @@ final class DevelopmentReportService
     }
 
     /**
-     * `pendiente_validacion → validado`. No valida quien lo redactó ni quien lo envió (`RN-INF-47`).
+     * `pendiente_validacion → validado`. No valida quien lo redactó, lo envió o escribió su contenido (`RN-INF-47`, #1149).
      *
      * @return array<string, mixed>
      */
@@ -265,7 +267,9 @@ final class DevelopmentReportService
         return $this->transition($publicId, $actor, $decision, function (DevelopmentReport $report) use ($actor): void {
             $this->assertStatus($report, DevelopmentReport::STATUS_PENDING);
 
-            if (in_array((int) $actor->id, [(int) $report->authored_by, (int) $report->submitted_by], true)) {
+            $involved = [...$this->editors($report), (int) $report->authored_by, (int) $report->submitted_by];
+
+            if (in_array((int) $actor->id, $involved, true)) {
                 throw ApiException::forbidden('inf.forbidden.self_validation');
             }
 
@@ -363,6 +367,8 @@ final class DevelopmentReportService
                     'status' => DevelopmentReport::STATUS_DRAFT,
                     'global_comment' => $report->global_comment,
                     'authored_by' => (int) $actor->id,
+                    // El contenido copiado conserva a sus editores y a su autor original.
+                    'content_editor_ids' => $this->editors($report, (int) $report->authored_by),
                 ]);
 
                 foreach ($report->ratings()->orderBy('indicator_id')->get() as $rating) {
@@ -403,6 +409,22 @@ final class DevelopmentReportService
 
             return $this->read($report, $actor, $decision);
         });
+    }
+
+    /**
+     * Editores del contenido de la versión, más `$userId` si se indica.
+     *
+     * @return list<int>
+     */
+    private function editors(DevelopmentReport $report, ?int $userId = null): array
+    {
+        $ids = array_map(intval(...), $report->content_editor_ids ?? []);
+
+        if ($userId !== null && $userId > 0) {
+            $ids[] = $userId;
+        }
+
+        return array_values(array_unique($ids));
     }
 
     private function assertStatus(DevelopmentReport $report, string ...$allowed): void
