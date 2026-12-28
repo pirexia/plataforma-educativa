@@ -6,7 +6,7 @@
 #   - las imágenes "prod" (construidas aquí en local con `podman build
 #     --target prod`, no descargadas de GHCR) arrancan de verdad;
 #   - Traefik enruta /api/* a la API y /* a la SPA;
-#   - la SPA compilada con VITE_API_URL=/api habla con la API por el
+#   - la SPA compilada con VITE_API_URL=/api/v1 habla con la API por el
 #     mismo origen, sin CORS, exactamente como en staging/producción.
 #
 # Uso:

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:csp": "playwright test -c playwright.csp.config.ts",
     "test:e2e:real": "bash scripts/e2e-real-api.sh",
     "test:e2e:real:prl": "bash scripts/e2e-real-prl.sh",
     "test:e2e:real:alum": "bash scripts/e2e-real-alum.sh",
