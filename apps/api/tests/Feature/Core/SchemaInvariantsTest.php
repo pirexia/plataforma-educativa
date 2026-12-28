@@ -100,6 +100,9 @@ test('toda restricción única sobre tabla con borrado lógico es parcial, salvo
         // 1.14-b (REQ-FAM-UNIT/datos.md §1.8, ADR-066 §5.5): la numeración de versiones de un texto legal es correlativa por
         // centro y tipo y no se reutiliza nunca, ni tras borrar un borrador: único no parcial a propósito.
         'terms_versions_tenant_kind_number_unique',
+        // 1.18-b (REQ-INF/datos.md §1.7, funcional.md §13.3.2 punto 12): destino de la FK con curso de
+        // `infant_daily_log_entries`; no parcial a propósito, como los demás destinos de FK (`id` ya es único).
+        'infant_daily_logs_tenant_year_id_unique',
     ];
 
     $tablesWithDeletedAt = collect(DB::select(<<<'SQL'

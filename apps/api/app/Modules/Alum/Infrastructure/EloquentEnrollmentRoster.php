@@ -4,6 +4,7 @@ namespace App\Modules\Alum\Infrastructure;
 
 use App\Modules\Alum\Application\EnrollmentService;
 use App\Modules\Alum\Application\StudentService;
+use App\Modules\Alum\Domain\EnrollmentDayEntry;
 use App\Modules\Alum\Domain\EnrollmentRoster;
 use App\Modules\Alum\Domain\Models\Enrollment;
 use App\Modules\Alum\Domain\RosterEntry;
@@ -78,6 +79,42 @@ final class EloquentEnrollmentRoster implements EnrollmentRoster
 
         foreach ($this->resolve(null, array_values(array_unique($publicIds))) as $entry) {
             $entries[$entry->publicId] = $entry;
+        }
+
+        return $entries;
+    }
+
+    public function dayEntriesByPublicIds(array $publicIds, CarbonImmutable $date): array
+    {
+        if (! $this->modules->isEnabled('alum') || $publicIds === []) {
+            return [];
+        }
+
+        $enrollments = $this->enrollments->aliveByKeys(null, array_values(array_unique($publicIds)));
+        $students = $enrollments->isEmpty() ? [] : $this->students->byIds(array_values($enrollments->map(static fn (Enrollment $e): int => (int) $e->student_id)->unique()->all()));
+        $day = $date->toDateString();
+        $entries = [];
+
+        foreach ($enrollments as $enrollment) {
+            $student = $students[(int) $enrollment->student_id] ?? null;
+
+            if ($student === null || $student->trashed()) {
+                continue;
+            }
+
+            $occupies = $enrollment->enrolled_on->toDateString() <= $day
+                && ($enrollment->status === 'activa'
+                    || ($enrollment->status === 'baja' && $enrollment->withdrawn_on !== null && $enrollment->withdrawn_on->toDateString() > $day));
+
+            $entries[(string) $enrollment->public_id] = new EnrollmentDayEntry(
+                (int) $enrollment->id,
+                (string) $enrollment->public_id,
+                (int) $enrollment->academic_year_id,
+                $enrollment->group_id === null ? null : (int) $enrollment->group_id,
+                $occupies,
+                (int) $student->person_id,
+                (string) $student->public_id,
+            );
         }
 
         return $entries;

@@ -4905,6 +4905,119 @@ namespace App\Modules\Inf\Domain\Models{
 
 namespace App\Modules\Inf\Domain\Models{
 /**
+ * REQ-INF/datos.md §1.7, §5 (1.18-b, `REQ-INF-003`). Parte diario. ADR-035 `Selective`: se registran fecha, estado y
+ * publicación; el ánimo, las observaciones, la persona y la matrícula no entran en `audit_logs`. Escrituras por instancia
+ * (AR-15). Recurso `agenda_infantil`, con ámbito: solo lo consultan los ficheros sancionados de `AR-10`.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $enrollment_id
+ * @property int $group_id
+ * @property int $student_person_id
+ * @property \Illuminate\Support\Carbon $log_date
+ * @property string|null $mood
+ * @property string|null $day_notes
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property int|null $published_by
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Inf\Domain\Models\DailyLogEntry> $entries
+ * @property-read int|null $entries_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereDayNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereEnrollmentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereLogDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereMood($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog wherePublishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog wherePublishedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereStudentPersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLog withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDailyLog {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
+ * REQ-INF/datos.md §1.7, §5 (1.18-b, `REQ-INF-003`). Anotación de un parte. ADR-035 `Selective`: solo se registra el tipo;
+ * **los valores de cuidado de un menor no entran en `audit_logs`**. Su alcance es el del parte. Escrituras por instancia.
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property int $academic_year_id
+ * @property int $daily_log_id
+ * @property string $kind
+ * @property string|null $occurred_at
+ * @property string|null $meal_service
+ * @property string|null $meal_amount
+ * @property int|null $sleep_minutes
+ * @property string|null $sleep_quality
+ * @property string|null $hygiene_kind
+ * @property string|null $supply_item
+ * @property string|null $detail
+ * @property string|null $client_ref
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereAcademicYearId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereClientRef($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereDailyLogId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereDetail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereHygieneKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereMealAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereMealService($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereOccurredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry wherePublicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereSleepMinutes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereSleepQuality($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereSupplyItem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyLogEntry withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDailyLogEntry {}
+}
+
+namespace App\Modules\Inf\Domain\Models{
+/**
  * REQ-INF/datos.md §1.6, §5 (1.18-a2, `REQ-INF-001`, `RN-INF-10`). Autorización administrativa del ciclo; el estado se
  * calcula (`AuthorizationState`), no se guarda. ADR-035 `Full` salvo `notes` (texto libre). Borrado lógico.
  *

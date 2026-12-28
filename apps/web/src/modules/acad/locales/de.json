@@ -71,7 +71,8 @@
       "grades": "Noten",
       "competency_catalogs": "Kompetenzkataloge",
       "infant_cycle_levels": "Stufen des ersten Kindergartenzyklus",
-      "infant_groups": "Kindergartengruppen"
+      "infant_groups": "Kindergartengruppen",
+      "infant_daily_logs": "Tagesberichte der Krippe"
     },
     "structure": {
       "title": "Akademische Struktur",

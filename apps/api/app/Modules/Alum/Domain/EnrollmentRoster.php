@@ -56,6 +56,17 @@ interface EnrollmentRoster
     public function entriesByPublicIds(array $publicIds): array;
 
     /**
+     * REQ-INF/funcional.md §13.3.2 punto 1 (1.18-b, `ADR-048`, método aditivo): de las matrículas **vivas** de esos `public_id`,
+     * curso académico, grupo actual, si ocupan plaza en `$date` (misma vara que `occupyingEnrollmentsOfGroup()` con
+     * `$startedOnly`: ya iniciada y `activa`, o `baja` con `withdrawn_on` posterior), persona y `public_id` de la ficha. Sin
+     * nombres. Los inexistentes, de otro centro o de alumnos borrados no aparecen. Una consulta por lote. Falla en cerrado.
+     *
+     * @param  list<string>  $publicIds
+     * @return array<string, EnrollmentDayEntry> por `public_id` de matrícula
+     */
+    public function dayEntriesByPublicIds(array $publicIds, CarbonImmutable $date): array;
+
+    /**
      * REQ-CALIF (issue #975): bloquea `FOR SHARE` las matrículas vivas de esos `public_id` hasta el final de la transacción en
      * curso, para que no se anulen mientras el consumidor escribe sobre ellas. Se llama **antes** de leer la lista, que así
      * refleja lo ya confirmado. Los inexistentes o anulados no se bloquean.

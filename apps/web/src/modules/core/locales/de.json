@@ -444,7 +444,9 @@
         "infant_ratio_rule": "Höchstbetreuungsschlüssel",
         "infant_ratio_exception": "Ausnahme vom Betreuungsschlüssel",
         "infant_ratio_record": "Täglicher Eintrag zum Betreuungsschlüssel",
-        "infant_cycle_authorization": "Genehmigung der frühkindlichen Bildung"
+        "infant_cycle_authorization": "Genehmigung der frühkindlichen Bildung",
+        "infant_daily_log": "Tagesbericht der Krippe",
+        "infant_daily_log_entry": "Eintrag im Tagesbericht der Krippe"
       },
       "module": {
         "core": "Schule und Benutzer",

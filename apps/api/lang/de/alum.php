@@ -67,5 +67,6 @@ return [
         'competency_results' => 'Kompetenzbewertungen',
         'attendance_marks' => 'Anwesenheitsmarkierungen',
         'infant_ratio_exception' => 'Ausnahme vom Betreuungsschlüssel im Kleinkindbereich',
+        'infant_daily_logs' => 'Tagesberichte der Krippe',
     ],
 ];

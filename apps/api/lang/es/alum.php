@@ -67,5 +67,6 @@ return [
         'competency_results' => 'valoraciones de competencias',
         'attendance_marks' => 'marcas de asistencia',
         'infant_ratio_exception' => 'excepción de ratio de Infantil',
+        'infant_daily_logs' => 'partes diarios de Infantil',
     ],
 ];

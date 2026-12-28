@@ -7,10 +7,12 @@ return [
     'permissions' => [
         'resources' => [
             'ciclo_infantil' => 'Frühkindliche Bildung 0-3',
+            'agenda_infantil' => 'Tagesbericht der Krippe',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'Die Kennzeichnung der Stufe kann nicht entfernt werden: Sie hat Gruppen mit Altersgruppe.',
+        'age_band_in_use' => 'Die Altersstufe kann nicht geändert oder entfernt werden: Für die Gruppe gibt es bereits Tagesberichte.',
         'ratio_exceeded' => 'Die Gruppe :group_name kann keine weiteren Schüler aufnehmen: Kapazität :capacity, Belegung :occupancy.',
         'exception_not_open' => 'Die Ausnahme wurde bereits verwendet oder storniert.',
     ],

@@ -7,10 +7,12 @@ return [
     'permissions' => [
         'resources' => [
             'ciclo_infantil' => 'Ciclo de Infantil 0-3',
+            'agenda_infantil' => 'Parte diario de Infantil',
         ],
     ],
     'conflict' => [
         'level_has_groups' => 'No se puede desmarcar la etapa: tiene grupos con tramo de edad.',
+        'age_band_in_use' => 'No se puede cambiar ni quitar el tramo de edad: el grupo ya tiene partes diarios.',
         'ratio_exceeded' => 'El grupo :group_name no admite más alumnos: capacidad :capacity, ocupación :occupancy.',
         'exception_not_open' => 'La excepción ya está consumida o anulada.',
     ],

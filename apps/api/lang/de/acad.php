@@ -185,5 +185,6 @@ return [
         'competency_catalogs' => 'Kompetenzkataloge',
         'infant_cycle_levels' => 'Kennzeichnung als erster Zyklus der frühkindlichen Bildung',
         'infant_groups' => 'Altersgruppe der frühkindlichen Bildung',
+        'infant_daily_logs' => 'Tagesberichte der Krippe',
     ],
 ];
