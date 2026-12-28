@@ -48,7 +48,7 @@ prepare_vite_api_url "$SLUG" || exit 2
 # `E2E_ONLY` no vacío: una suite o una lista de suites separadas por comas (E2E-CI-c3: el job `resto` del CI ejecuta seis de las
 # siete). Cada elemento debe estar en la lista cerrada; un elemento vacío o desconocido se rechaza antes de tocar nada (un typo
 # no puede salir en verde sin haber ejecutado la suite).
-E2E_SUITES_VALIDAS=(core core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit)
+E2E_SUITES_VALIDAS=(core core-notificaciones acad-structure acad-periods acad-scales acad-timetable curso-rollover fam-unit auth-pantallas)
 if [[ -n "${E2E_ONLY:-}" ]]; then
   # Forma estricta: nombres separados por una coma, sin elementos vacíos (`read` descartaría una coma final sin avisar).
   _error=""
@@ -65,7 +65,7 @@ if [[ -n "${E2E_ONLY:-}" ]]; then
     done
   fi
   if [[ -n "$_error" ]]; then
-    echo "E2E_ONLY no válido: «${E2E_ONLY}» (${_error}). Valores, solos o separados por comas: core, core-notificaciones, acad-structure, acad-periods, acad-scales, acad-timetable, curso-rollover, fam-unit." >&2
+    echo "E2E_ONLY no válido: «${E2E_ONLY}» (${_error}). Valores, solos o separados por comas: core, core-notificaciones, acad-structure, acad-periods, acad-scales, acad-timetable, curso-rollover, fam-unit, auth-pantallas." >&2
     exit 2
   fi
 fi
@@ -221,6 +221,8 @@ suite curso-rollover - e2e/curso-edit-reopen-real.spec.ts e2e/curso-rollover.spe
 # Su endpoint de firma es 127.0.0.1:3900, alcanzable desde el navegador y desde el host.
 # CA-E2ECI-62 (fam-unit-z-rate-limit-real, #927): 429 del freno del módulo (#470); corre el último (nombre) y deja frenado al administrador.
 suite fam-unit door e2e/curso-secretaria-real.spec.ts e2e/fam-unit-pickup-real.spec.ts e2e/fam-unit-shell-real.spec.ts e2e/fam-unit-z-rate-limit-real.spec.ts -g "CA-FAM-UNIT-142|CA-E2ECI-39|CA-E2ECI-40|CA-E2ECI-41|CA-E2ECI-42b|CA-E2ECI-62" --workers=1 "$@"
+# REQ-AUTH (#69), CA-AUTH-060 a -062: las seis pantallas de acceso. Centro propio: cambia la marca y gasta dos accesos.
+suite auth-pantallas - e2e/auth-screens-real.spec.ts --workers=1 "$@"
 
 if ((${#fallidas[@]} > 0)); then
   echo "E2E real: suites con fallo: ${fallidas[*]}." >&2
