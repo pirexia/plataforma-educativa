@@ -262,7 +262,7 @@ test('CA-CALIF-056 RN-CALIF-55 P2 P3: servicio no disponible reintenta; render r
     [$a, $b] = emissionCards($s);
     $job = new GenerateReportCard($s['tenant']->id, $a->id);
 
-    expect($job->tries)->toBe(5)->and($job->backoff())->toBe([30, 60, 120, 300, 300])->and($job->queue)->toBe('calif-pdf');
+    expect($job->tries)->toBe(5)->and($job->timeout)->toBe(170)->and($job->backoff())->toBe([30, 60, 120, 300, 300])->and($job->queue)->toBe('calif-pdf');
 
     emissionRenderer(fn () => throw new PdfRendererUnavailable('unreachable'));
     expect(fn () => runReportCardJob($s, $a->id))->toThrow(PdfRendererUnavailable::class)

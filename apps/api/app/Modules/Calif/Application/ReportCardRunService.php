@@ -246,8 +246,15 @@ final class ReportCardRunService
         try {
             foreach ($runs as $run) {
                 DB::transaction(function () use ($run): void {
-                    if ($this->isRunWritable((int) $run->id)) {
-                        $this->fail(ReportCardRun::query()->whereKey($run->getKey())->lockForUpdate()->firstOrFail(), 'enqueue_failed');
+                    if (! $this->isRunWritable((int) $run->id)) {
+                        return;
+                    }
+
+                    $locked = ReportCardRun::query()->whereKey($run->getKey())->lockForUpdate()->firstOrFail();
+
+                    // #1155: si el lote llegó a encolarse y ya terminó, se respeta su resultado.
+                    if (in_array($locked->status, self::OPEN_STATUSES, true)) {
+                        $this->fail($locked, 'enqueue_failed');
                     }
                 });
             }
