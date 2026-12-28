@@ -52,6 +52,8 @@ const impact: FlagImpact = {
   rollout_unit: 'tenant',
   exposed_tenants: 2,
   total_tenants: 5,
+  newly_exposed_total: 1,
+  newly_hidden_total: 0,
   newly_exposed: ['01TENANT'],
   newly_hidden: [],
   by_rule: { global: 0, tenant: 0, early_adopters: 2, percentage: 0 },

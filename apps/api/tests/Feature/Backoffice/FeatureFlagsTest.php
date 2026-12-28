@@ -264,6 +264,24 @@ test('CA-BO-083: el reparto por porcentaje es estable y monótono al subir el po
     expect($exposedAt40->count())->toBeGreaterThanOrEqual($exposedAt10->count());
 });
 
+// #1030, api.md §2.13: la lista truncada no se confunde con «ninguno».
+test('REQ-BO-005: la vista previa da el total aunque vacíe la lista por encima de 50 centros', function (): void {
+    boAllowCurrentTestIp();
+    [$admin, $secret] = boCreateEnrolledAdmin('operaciones');
+    Tenant::factory()->count(51)->create()->each(fn (Tenant $t) => contractFlagModule($t));
+    $this->actingAs($admin, 'platform');
+
+    $response = boSensitiveClient($admin, $secret)->postJson('http://'.boPlatformHost().'/api/platform/v1/feature-flags/bo_test.alpha/rules/preview', [
+        'rules' => [['scope_type' => 'global']],
+    ]);
+
+    $response->assertOk();
+    $impact = $response->json('data') ?? $response->json();
+    expect($impact['newly_exposed_total'])->toBeGreaterThanOrEqual(51)
+        ->and($impact['newly_exposed'])->toBe([])
+        ->and($impact['newly_hidden_total'])->toBe(0);
+});
+
 // CA-BO-084
 test('CA-BO-084: dos flags al mismo porcentaje no exponen exactamente al mismo conjunto', function (): void {
     $tenants = Tenant::factory()->count(30)->create();

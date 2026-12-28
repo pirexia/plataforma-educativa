@@ -231,6 +231,7 @@
       "noGroups": "No hay otros grupos en este curso.",
       "reason": "Motivo",
       "reasonHint": "Obligatorio, hasta {max} caracteres.",
+      "noSensitiveData": "No incluya datos de salud ni de convivencia.",
       "submit": "Enviar solicitud",
       "requested": "La solicitud de cambio de grupo se ha enviado."
     },

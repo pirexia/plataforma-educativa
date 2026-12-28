@@ -79,6 +79,8 @@ test('CA-BOUI-040, CA-BOUI-041 y CA-BOUI-042 (REQ-BO-005): reglas completas, int
   await page.getByTestId('rules-preview').click()
   await expect(page.getByTestId('impact-roles')).toHaveText('docente')
   await expect(page.getByTestId('impact-exposed')).toBeVisible()
+  // #1030: sin reglas previas no se oculta a nadie, y no se confunde con «demasiados».
+  await expect(page.getByTestId('impact-newly-hidden')).toHaveText('Ninguno')
   expect(await rulesOf(page)).toEqual([])
 
   await page.locator('#flag-rules-reason').fill('  Piloto sintético de E2E  ')

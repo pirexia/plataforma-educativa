@@ -146,6 +146,7 @@ async function submit(): Promise<void> {
                 ? t('alum.groupChanges.noteHintRequired', { max: MAX_NOTE })
                 : t('alum.groupChanges.noteHintOptional', { max: MAX_NOTE })
             }}
+            {{ t('alum.groupChange.noSensitiveData') }}
           </p>
           <FieldErrors id="alum-gcd-note-errors" :messages="noteErrors" />
         </div>

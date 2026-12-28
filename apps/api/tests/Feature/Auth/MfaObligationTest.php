@@ -172,6 +172,9 @@ test('CA-AUTH-129: gracia vencida responde el muro en cualquier endpoint salvo l
         ->assertStatus(403);
 
     expect($blocked->json('type'))->toBe('urn:pge:error:mfa-enrollment-required');
+    // #488, INV-009: `title` y `detail` traducidos, nunca la clave.
+    expect($blocked->json('title'))->not->toStartWith('errors.')->not->toBeEmpty();
+    expect($blocked->json('detail'))->not->toStartWith('errors.')->not->toBeEmpty();
 
     // CA-AUTH-132: obligado, sin factor, no puede "desactivar" nada —
     // pero si tuviera un factor, no podría desactivarlo (409). Aquí se
