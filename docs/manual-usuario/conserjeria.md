@@ -2,6 +2,8 @@
 
 > Entrega de alumnos en la puerta (`REQ-PRL-004`, pasos `1.14b-b`, `1.14b-c2`, `1.14b-d1` y `1.14c-b`). Para el personal de conserjería y para quien tenga permisos de entrega de menores. La sección equivalente, desde el punto de vista de dirección, está en `docs/manual-usuario/direccion.md` («Conserjería: entrega de alumnos en la puerta»). **Capturas de pantalla: pendientes** (no se han podido generar; se añadirán con el centro `demo`). **Idiomas**: este manual está solo en castellano; algunos textos de seguridad de la pantalla están todavía solo en castellano hasta que una persona los traduzca.
 
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+
 ## Qué es la puerta de entrega de menores
 
 Es la pantalla **Conserjería** (`/conserjeria`, en el menú lateral). Sirve para decidir, en la puerta, **a quién se puede entregar un alumno** y dejar constancia de ello. El sistema calcula, a la hora de la consulta, la **lista de personas que pueden recoger a ese alumno ahora** (tutores con acceso vigente y personas autorizadas, incluida una autorización «solo hoy»). La regla de oro:
