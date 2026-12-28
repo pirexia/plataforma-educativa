@@ -12,6 +12,7 @@ const calls: string[] = []
 const getMfaStatus = vi.fn()
 const logout = vi.fn()
 const reloadSession = vi.fn()
+const activeWall = { value: null as string | null }
 
 vi.mock('../api', () => ({
   getMfaStatus: (...args: unknown[]) => getMfaStatus(...args),
@@ -20,6 +21,7 @@ vi.mock('../api', () => ({
 
 vi.mock('@/session/useSession', () => ({
   reloadSession: (...args: unknown[]) => reloadSession(...args),
+  useSession: () => ({ activeWall }),
 }))
 
 const { default: MfaEnrollmentWallView } = await import('./MfaEnrollmentWallView.vue')
@@ -62,6 +64,7 @@ beforeEach(() => {
   getMfaStatus.mockReset()
   logout.mockReset()
   reloadSession.mockReset()
+  activeWall.value = null
   reloadSession.mockImplementation(async () => {
     calls.push('reload')
   })
@@ -91,6 +94,21 @@ describe('MfaEnrollmentWallView — recarga de sesión antes de salir (#427)', (
 
     expect(calls).toEqual(['reload', 'push:mfa-security'])
     expect(router.currentRoute.value.name).toBe('mfa-security')
+  })
+
+  it('#428: si tras recargar /me sigue exigiendo el alta, no navega y avisa', async () => {
+    getMfaStatus.mockResolvedValue({
+      mfa: { enforced: false, obligated: true },
+      allowed_methods: ['totp'],
+    })
+    reloadSession.mockImplementation(async () => {
+      activeWall.value = 'mfa-enrollment'
+    })
+
+    const { wrapper, router } = await mountWall()
+
+    expect(router.currentRoute.value.name).toBe('mfa-enrollment-wall')
+    expect(wrapper.get('[role="alert"]').text()).toBe(i18n.global.t('auth.common.unexpectedError'))
   })
 
   it('continueToApp recarga la sesión y solo después navega a home', async () => {

@@ -162,8 +162,15 @@ export function ensureSessionLoaded(): Promise<void> {
 /**
  * `RN-CORE-26`, `ADR-053 §6`: recarga deduplicada — varias llamadas
  * concurrentes comparten la misma petición en vuelo.
+ *
+ * `fresh` (#428): tras crear o cambiar la sesión, una petición ya en vuelo
+ * salió con la sesión anterior; se espera y se pide otra.
  */
-export function reloadSession(): Promise<void> {
+export function reloadSession(options: { fresh?: boolean } = {}): Promise<void> {
+  if (options.fresh && inFlight) {
+    return inFlight.then(() => reloadSession())
+  }
+
   if (!inFlight) {
     inFlight = fetchMe().finally(() => {
       inFlight = null

@@ -32,7 +32,7 @@ const errorMessage = computed(() => (errorKey.value === null ? null : t(errorKey
 
 async function leaveWall(): Promise<void> {
   // La sesión se recarga antes de navegar: sin ello el estado seguiría trayendo el muro y el *guard* devolvería aquí.
-  await reloadSession()
+  await reloadSession({ fresh: true })
   await router.push({ name: 'home' })
 }
 
