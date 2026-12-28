@@ -414,7 +414,7 @@ describe('#1159: la confirmación y los cambios sin guardar', () => {
     removed.mockRestore()
   })
 
-  it.each(['grupo', 'consultar'])(
+  it.each(['grupo', 'consultar', 'plan nuevo'])(
     'la adaptación pregunta antes de descartar lo editado (%s)',
     async (how) => {
       vi.mocked(api.listAdaptationPlans).mockResolvedValue({
@@ -457,7 +457,12 @@ describe('#1159: la confirmación y los cambios sin guardar', () => {
       await flushPromises()
 
       if (how === 'grupo') await choose('G2')
-      else await consultPlans()
+      else if (how === 'consultar') await consultPlans()
+      else {
+        // #1166
+        button('Nuevo plan')!.click()
+        await flushPromises()
+      }
 
       expect(text()).toContain('Hay cambios sin guardar')
 

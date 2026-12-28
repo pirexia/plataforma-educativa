@@ -46,6 +46,8 @@
       "needStructure": "Pour marquer un niveau, vous devez aussi pouvoir consulter la structure académique."
     },
     "groups": {
+      "removeTitle": "Laisser {name} sans tranche d’âge",
+      "removeText": "Le groupe n’aura plus de contrôle du taux d’encadrement.",
       "title": "Tranche d’âge de chaque groupe",
       "empty": "Aucun groupe dans les niveaux marqués.",
       "bandOf": "Tranche d’âge de {name}",
@@ -53,6 +55,8 @@
       "saved": "Tranche d’âge de {name} enregistrée."
     },
     "rules": {
+      "removeTitle": "Supprimer le maximum : {band}",
+      "removeText": "Les groupes de cette tranche d’âge n’auront plus de contrôle du taux d’encadrement.",
       "title": "Nombre maximal d’élèves par groupe",
       "max": "Maximum par groupe",
       "reference": "Référence réglementaire",

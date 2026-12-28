@@ -46,6 +46,8 @@
       "needStructure": "Para marcar una etapa necesita también permiso para ver la estructura académica."
     },
     "groups": {
+      "removeTitle": "Dejar {name} sin tramo",
+      "removeText": "El grupo se quedará sin control de ratio.",
       "title": "Tramo de edad de cada grupo",
       "empty": "No hay grupos en las etapas marcadas.",
       "bandOf": "Tramo de {name}",
@@ -53,6 +55,8 @@
       "saved": "Tramo de {name} guardado."
     },
     "rules": {
+      "removeTitle": "Eliminar el máximo: {band}",
+      "removeText": "Los grupos de ese tramo se quedarán sin control de ratio.",
       "title": "Máximo de alumnos por grupo",
       "max": "Máximo por grupo",
       "reference": "Referencia normativa",

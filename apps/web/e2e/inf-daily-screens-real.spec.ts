@@ -449,7 +449,17 @@ test.describe('CA-INF-144..150 (REQ-INF-003, REQ-INF-004): pantallas del día y 
     await page.getByRole('alertdialog').getByRole('button', { name: 'Publicar' }).click()
     await expect(page.getByTestId('inf-plan-publish-message')).toContainText('Plan publicado')
 
+    // #1166: con cambios sin guardar, «Nuevo plan» pregunta antes de descartarlos.
     await plan.getByLabel(/^Evolución del/).fill('Se queda tranquilo, ficticio')
+    await page.getByRole('button', { name: 'Nuevo plan' }).click()
+
+    const leave = page.getByRole('alertdialog')
+
+    await expect(leave).toContainText('Hay cambios sin guardar')
+    await leave.getByRole('button', { name: 'Seguir editando' }).click()
+    await expect(leave).toBeHidden()
+    await expect(dialog).toBeHidden()
+    await expect(plan.getByLabel(/^Evolución del/)).toHaveValue('Se queda tranquilo, ficticio')
     await plan.getByRole('button', { name: /^Guardar evolución/ }).click()
     await expect(page.getByTestId('inf-evolution-message')).toContainText('Evolución guardada')
 
