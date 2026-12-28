@@ -15,6 +15,7 @@ use App\Modules\Inf\Domain\Models\InfantGroup;
 use App\Modules\Inf\Domain\Models\InfantRatioException;
 use App\Modules\Inf\Domain\Models\InfantRatioRecord;
 use App\Modules\Inf\Domain\Models\InfantRatioRule;
+use App\Modules\Inf\Http\DailyLogBulkIdempotencyReplayer;
 use App\Modules\Inf\Http\InfantRatioExceptionIdempotencyReplayer;
 use App\Modules\Inf\Infrastructure\Console\RecordDailyRatiosCommand;
 use App\Support\Audit\AuditTypeRegistry;
@@ -34,6 +35,8 @@ class InfServiceProvider extends ServiceProvider implements DeclaresModuleRegist
     {
         // La justificación es texto libre que puede citar a un menor: la idempotencia guarda solo una referencia.
         $this->app->bind('idempotency.replayer.inf.ratio-exceptions.store', InfantRatioExceptionIdempotencyReplayer::class);
+        // Del masivo del parte solo se guardan recuentos y `public_id` (§13.3.2 punto 9).
+        $this->app->bind('idempotency.replayer.inf.daily-logs.bulk', DailyLogBulkIdempotencyReplayer::class);
         // Memoiza por petición (`ADR-044 §4.7`: nunca entre peticiones).
         $this->app->scoped(DailyLogScopeService::class);
     }

@@ -522,3 +522,244 @@ paths:
         '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
         '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+
+  # REQ-INF-003 (paso 1.18-b), docs/modulos/REQ-INF/api.md §2: parte diario del personal. Todo lo no alcanzado es `404`.
+  /api/v1/infant-daily-logs/day:
+    get:
+      operationId: getInfantDailyLogDay
+      summary: Día del grupo
+      description: >
+        Permiso `agenda_infantil.leer` (`todos`, `grupo`). Una fila por alumno; no crea partes. Lectura auditada y con cupo.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: group, in: query, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+        - { name: date, in: query, required: true, description: No futura en la zona horaria del centro., schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { type: array, items: { $ref: '../components.yaml#/components/schemas/InfDailyLogDayRow' } } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-daily-logs:
+    post:
+      operationId: createInfantDailyLog
+      summary: Crea un parte en borrador
+      description: >
+        Permiso `agenda_infantil.crear`. RN-INF-20, -21. Curso cerrado legible, `409 academic-year-closed`.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogCreate' }
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLog' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/infant-daily-logs/{publicId}:
+    patch:
+      operationId: updateInfantDailyLog
+      summary: Cambia ánimo u observaciones
+      description: >
+        Permiso `agenda_infantil.actualizar`. Admitido en `publicado`. Lectura auditada y con cupo.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogPatch' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLog' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+    delete:
+      operationId: deleteInfantDailyLog
+      summary: Elimina un parte y sus anotaciones
+      description: >
+        Permiso `agenda_infantil.eliminar` (solo `todos`). Borrado lógico, RN-INF-29.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '204': { description: Eliminado }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+
+  /api/v1/infant-daily-logs/{publicId}/publication:
+    post:
+      operationId: publishInfantDailyLog
+      summary: Publica un parte
+      description: >
+        Permiso `agenda_infantil.publicar`. Repetirlo no cambia nada. Lectura auditada y con cupo.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLog' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-daily-logs/group-publication:
+    post:
+      operationId: publishInfantDailyLogsOfGroup
+      summary: Publica los borradores de un grupo y día
+      description: >
+        Permiso `agenda_infantil.publicar`. RN-INF-25.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogGroupDate' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { type: object, required: [published], properties: { published: { type: integer, minimum: 0 } } }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/infant-daily-logs/bulk-entries:
+    post:
+      operationId: createInfantDailyLogEntriesInBulk
+      summary: Anota a todo el grupo
+      description: >
+        Permiso `agenda_infantil.crear`. Todo o nada (RN-INF-26). Errores de una anotación en `entries.<posición>.<campo>`. `Idempotency-Key` obligatoria.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { $ref: '../components.yaml#/components/parameters/IdempotencyKeyHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogBulk' }
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogBulkResult' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '400': { description: Falta la `Idempotency-Key` o no es un ULID., content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+
+  /api/v1/infant-daily-log-entries:
+    post:
+      operationId: createInfantDailyLogEntry
+      summary: Anota a un alumno
+      description: >
+        Permiso `agenda_infantil.crear`. Crea el parte en borrador si falta. Reenviar el mismo `client_ref` responde `200` con `Idempotency-Replayed`; con otro cuerpo, borrada o fuera de alcance, `409 inf.conflict.client_ref_reused`.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogEntryCreate' }
+      responses:
+        '200':
+          description: Reenvío del mismo `client_ref`
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogEntrySaved' }
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogEntrySaved' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-daily-log-entries/{publicId}:
+    patch:
+      operationId: updateInfantDailyLogEntry
+      summary: Corrige una anotación
+      description: >
+        Permiso `agenda_infantil.actualizar`. `kind` no se cambia. Lectura auditada y con cupo.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogEntryPatch' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDailyLogEntry' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-30`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+    delete:
+      operationId: deleteInfantDailyLogEntry
+      summary: Elimina una anotación
+      description: >
+        Permiso `agenda_infantil.actualizar`. Borrado lógico.
+      tags: ['Inf / Parte diario']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '204': { description: Eliminada }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }

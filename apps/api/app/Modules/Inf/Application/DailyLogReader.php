@@ -4,11 +4,12 @@ namespace App\Modules\Inf\Application;
 
 use App\Modules\Inf\Domain\Models\DailyLog;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
- * REQ-INF/permisos.md §3.1 (1.18-b, `REQ-INF-003`): fichero sancionado de `AR-10` para `agenda_infantil`. En el tramo 1,
- * lo que necesitan los vetos y los resolutores: **sin ámbito de actor** (cuentan el centro entero) y solo partes vivos.
- * Las lecturas con ámbito (`ScopedQuery`) llegan con los *endpoints*.
+ * REQ-INF/permisos.md §3.1 (1.18-b, `REQ-INF-003`): fichero sancionado de `AR-10` para `agenda_infantil`. Vetos,
+ * resolutores y lista del día: **sin ámbito de actor** (cuentan el centro entero o un grupo ya autorizado por quien llama) y
+ * solo partes vivos. Las consultas acotadas por ámbito (`ScopedQuery`) están en `DailyLogService`.
  */
 final class DailyLogReader
 {
@@ -44,5 +45,29 @@ final class DailyLogReader
     public function publishedIdsOfStudents(array $personIds): Builder
     {
         return DailyLog::query()->whereIn('student_person_id', $personIds)->where('status', DailyLog::STATUS_PUBLISHED)->select('id');
+    }
+
+    /** Parte vivo de una matrícula en una fecha (`RN-INF-20`), sin ámbito de actor: el llamador comprueba el alcance. */
+    public function ofEnrollmentOn(int $enrollmentId, string $date): ?DailyLog
+    {
+        return DailyLog::query()->where('enrollment_id', $enrollmentId)->whereDate('log_date', $date)->first();
+    }
+
+    /** @return Collection<int, DailyLog> partes vivos de un grupo en una fecha, con sus anotaciones */
+    public function ofGroupOn(int $groupId, string $date): Collection
+    {
+        return DailyLog::query()->with('entries')->where('group_id', $groupId)->whereDate('log_date', $date)->orderBy('id')->get();
+    }
+
+    /**
+     * De esas matrículas, las que tienen parte vivo esa fecha **en otro grupo** (§13.3.2 punto 2).
+     *
+     * @param  list<int>  $enrollmentIds
+     * @return list<int>
+     */
+    public function enrollmentIdsWithLogInOtherGroup(array $enrollmentIds, int $groupId, string $date): array
+    {
+        return array_values(array_map('intval', DailyLog::query()->whereIn('enrollment_id', $enrollmentIds)->whereDate('log_date', $date)
+            ->where('group_id', '!=', $groupId)->pluck('enrollment_id')->all()));
     }
 }

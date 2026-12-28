@@ -39,6 +39,7 @@ tags:
     description: Boletines de calificaciones (REQ-CALIF-002).
   - name: Calif / Evaluación
   - name: Inf / Ciclo
+  - name: Inf / Parte diario
   - name: FamUnit / Unidades familiares
   - name: FamUnit / Tutores
   - name: FamUnit / Vínculos
@@ -654,3 +655,19 @@ paths:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-authorizations"
   /api/v1/infant-cycle-authorizations/{publicId}:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-cycle-authorizations~1{publicId}"
+  /api/v1/infant-daily-logs/day:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-logs~1day"
+  /api/v1/infant-daily-logs:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-logs"
+  /api/v1/infant-daily-logs/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-logs~1{publicId}"
+  /api/v1/infant-daily-logs/{publicId}/publication:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-logs~1{publicId}~1publication"
+  /api/v1/infant-daily-logs/group-publication:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-logs~1group-publication"
+  /api/v1/infant-daily-logs/bulk-entries:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-logs~1bulk-entries"
+  /api/v1/infant-daily-log-entries:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-log-entries"
+  /api/v1/infant-daily-log-entries/{publicId}:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-daily-log-entries~1{publicId}"

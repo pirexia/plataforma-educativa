@@ -10,14 +10,18 @@
  *   delete-level <levelPublicId>
  *   enroll <studentPublicId> <academicYearPublicId> <coursePublicId> <groupPublicId>
  *   cancel-exception <exceptionPublicId>
+ *   entry <enrollmentPublicId> <date>
+ *   annul <enrollmentPublicId>
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\EducationLevelService;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Inf\Application\DailyLogService;
 use App\Modules\Inf\Application\InfantCycleLevelService;
 use App\Modules\Inf\Application\InfantRatioExceptionService;
 use App\Support\Api\ApiException;
+use App\Support\Authorization\PermissionResolver;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Auth;
@@ -52,6 +56,12 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
             'mark' => app(InfantCycleLevelService::class)->create(['academic_year' => $args[0], 'education_level' => $args[1], 'age_cutoff_date' => '2026-12-31'], $actor),
             'delete-level' => app(EducationLevelService::class)->delete($args[0], $actor),
             'cancel-exception' => app(InfantRatioExceptionService::class)->cancel($args[0], 'Motivo ficticio', $actor),
+            'annul' => app(EnrollmentService::class)->annul($actor, $args[0]),
+            'entry' => app(DailyLogService::class)->addEntry(
+                ['enrollment' => $args[0], 'date' => $args[1], 'client_ref' => null, 'fields' => ['kind' => 'higiene', 'hygiene_kind' => 'panal', 'occurred_at' => null, 'detail' => null]],
+                $actor,
+                app(PermissionResolver::class)->decide($actor, 'agenda_infantil.crear'),
+            ),
             'enroll' => app(EnrollmentService::class)->create($actor, ['student' => $args[0], 'academic_year' => $args[1], 'course' => $args[2], 'group' => $args[3], 'enrolled_on' => '2026-09-10']),
         };
 
