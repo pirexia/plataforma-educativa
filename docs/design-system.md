@@ -698,7 +698,7 @@ Los tests existentes de `REQ-AUTH` (`CA-AUTH-061`/`062`/`063` y los de cada vist
 
 ## 16. Seguridad y operación
 
-- **CSP**: todo el tema se aplica por CSSOM (`style.setProperty`, y los `:style` de Vue, que también lo son); ningún `<style>` generado (`RN-DS-04`, `RN-DS-14`); ningún `<script>` en línea en `index.html` (§9.2). Compatible con `style-src` sin `'unsafe-inline'`.
+- **CSP**: todo el tema se aplica por CSSOM (`style.setProperty`, y los `:style` de Vue, que también lo son); el tema no genera ningún `<style>` (`RN-DS-04`, `RN-DS-14`; el único de la SPA lo inyecta `SelectViewport` de Reka UI y la CSP de #677 lo admite por su hash); ningún `<script>` en línea en `index.html` (§9.2). Compatible con `style-src` sin `'unsafe-inline'`.
 - **Datos en `localStorage`**: dos colores públicos y una preferencia de modo. Ninguna credencial, ninguna URL firmada, ningún dato personal (`ADR-025` no se ve afectado).
 - **Carga sobre la API**: una petición anónima a `GET /tenant/branding` por carga de la SPA (antes, una por pantalla pública montada): igual o menor. El endpoint ya está limitado por IP (`429`), que la capa B trata como `unavailable`.
 - Sin variables de entorno, colas, tareas programadas ni migraciones.

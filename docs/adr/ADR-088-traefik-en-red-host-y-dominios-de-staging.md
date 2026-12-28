@@ -36,7 +36,7 @@ Sigue vigente de `ADR-028`: Traefik descubre los *backends* por el socket de Pod
 
 ### 2.3 · Sustituciones de `install.sh`: lista cerrada
 
-Se admite el mismo `sed` de `ADR-037 §6.1` con esta lista **cerrada** de *tokens*: `__TAG__`, `__TENANCY_BASE_DOMAIN__`, `__TENANCY_BASE_DOMAIN_ESCAPED__`, `__TRAEFIK_IMAGE__`, `__ACME_EMAIL__`, `__ACME_CA_SERVER__`, `__TRAEFIK_ENV_FILE__`, `__ENV_DIR__`, `__POSTGRES_INIT_DIR__`, `__BACKOFFICE_HOST__`, `__BACKOFFICE_ALLOWED_IPS__`, `__TENANT_ALLOWED_IPS__`. Reglas:
+Se admite el mismo `sed` de `ADR-037 §6.1` con esta lista **cerrada** de *tokens*: `__TAG__`, `__TENANCY_BASE_DOMAIN__`, `__TENANCY_BASE_DOMAIN_ESCAPED__`, `__TRAEFIK_IMAGE__`, `__ACME_EMAIL__`, `__ACME_CA_SERVER__`, `__TRAEFIK_ENV_FILE__`, `__ENV_DIR__`, `__POSTGRES_INIT_DIR__`, `__BACKOFFICE_HOST__`, `__BACKOFFICE_ALLOWED_IPS__`, `__TENANT_ALLOWED_IPS__`, `__WEB_CSP_IMG_ORIGINS__` (#677, con validación y prueba). Reglas:
 
 - Sigue sin haber sistema de plantillado: ni condicionales, ni bucles, ni *includes* dentro de las unidades. La única lógica es la exclusión de una unidad opcional entera (`mailpit.container`, `ADR-087`).
 - Cada *token* se valida en `install-lib.sh` antes de sustituirlo, y `test-install-env.sh` comprueba que no queda ninguno sin sustituir (hoy lo hace: `grep '__[A-Z_]*__'`).
