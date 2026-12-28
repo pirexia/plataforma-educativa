@@ -216,6 +216,10 @@ test.describe('CA-E2ECI-37 (REQ-AUTH, REQ-CORE): cuenta propia, usuarios y ajust
     await held[1]!()
     await expect(others).toHaveCount(1)
     await expect(revokeButton(0)).toBeDisabled()
+    // #330 (WCAG 2.4.3): la fila con el foco ha desaparecido; el foco vuelve a la tabla, no a `body`.
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-slot') ?? null))
+      .toBe('data-table')
 
     // La primera no llega a enviarse: se recarga y esa sesión sigue abierta para «cerrar las demás».
     await page.reload()

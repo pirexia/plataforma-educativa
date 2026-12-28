@@ -1,5 +1,5 @@
 /**
- * `interfaz-1.16-d.md §7`, `§8` (`REQ-CALIF-001`, `1.16-d2`): `CA-CALIF-100` a `-102` del historial académico. Datos
+ * `interfaz-1.16-d.md §7`, `§8` (`REQ-CALIF-001`, `1.16-d2`): `CA-CALIF-170` a `-172` del historial académico. Datos
  * ficticios (`REQ-SEED-005`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -128,7 +128,7 @@ afterEach(() => {
 })
 
 describe('historial académico (interfaz-1.16-d.md §7)', () => {
-  it('CA-CALIF-100: dos cursos con nombres legibles, ningún identificador y una sola petición', async () => {
+  it('CA-CALIF-170: dos cursos con nombres legibles, ningún identificador y una sola petición', async () => {
     const { wrapper } = await open()
     const text = wrapper.text()
 
@@ -155,7 +155,7 @@ describe('historial académico (interfaz-1.16-d.md §7)', () => {
     expect(api.getAcademicRecord).toHaveBeenCalledWith('01STUDENTFICTICIO', undefined)
   })
 
-  it('CA-CALIF-101: ni el almacenamiento, ni la URL, ni el título contienen nombres, notas o comentarios', async () => {
+  it('CA-CALIF-171: ni el almacenamiento, ni la URL, ni el título contienen nombres, notas o comentarios', async () => {
     const { router } = await open()
     const stored = JSON.stringify([window.localStorage, window.sessionStorage, document.title])
 
@@ -166,7 +166,7 @@ describe('historial académico (interfaz-1.16-d.md §7)', () => {
     expect(router.currentRoute.value.fullPath).toBe(URL)
   })
 
-  it('CA-CALIF-102: es de solo lectura, sin ningún control de escritura', async () => {
+  it('CA-CALIF-172: es de solo lectura, sin ningún control de escritura', async () => {
     const { wrapper } = await open()
 
     expect(wrapper.findAll('input, textarea, select')).toHaveLength(0)
@@ -181,7 +181,7 @@ describe('historial académico (interfaz-1.16-d.md §7)', () => {
     expect(wrapper.text()).toContain('Pueden faltar cursos cerrados')
   })
 
-  it('CA-CALIF-103: sin `calificacion.leer` no se pide nada y se muestra «sin permiso»', async () => {
+  it('CA-CALIF-173: sin `calificacion.leer` no se pide nada y se muestra «sin permiso»', async () => {
     const { wrapper } = await open(['evaluacion.leer'])
 
     expect(api.getAcademicRecord).not.toHaveBeenCalled()

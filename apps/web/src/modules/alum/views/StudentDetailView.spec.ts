@@ -571,7 +571,7 @@ describe('enlace al historial académico (REQ-CALIF-001, interfaz-1.16-d.md §7)
   const link = (wrapper: VueWrapper) =>
     wrapper.findAll('a').find((a) => a.text() === 'Historial académico')
 
-  it('CA-CALIF-100: con el permiso de la ruta de destino enlaza al historial del alumno', async () => {
+  it('CA-CALIF-170: con el permiso de la ruta de destino enlaza al historial del alumno', async () => {
     session.__setPermissions([...ALL, 'evaluacion.leer'])
 
     const { wrapper } = await open()
@@ -579,7 +579,7 @@ describe('enlace al historial académico (REQ-CALIF-001, interfaz-1.16-d.md §7)
     expect(link(wrapper)!.attributes('href')).toBe('/evaluacion/alumnos/S1')
   })
 
-  it('CA-CALIF-103: sin ese permiso (tutor legal, o `calif` sin contratar) no hay enlace', async () => {
+  it('CA-CALIF-173: sin ese permiso (tutor legal, o `calif` sin contratar) no hay enlace', async () => {
     session.__setPermissions([...ALL, 'calificacion.leer'])
 
     const { wrapper } = await open()

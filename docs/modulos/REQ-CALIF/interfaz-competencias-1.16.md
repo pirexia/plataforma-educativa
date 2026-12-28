@@ -133,7 +133,7 @@ Quien solo tiene `.leer` (docentes y secretaría, según la siembra actual) ve e
 
 ## 7. Criterios de aceptación
 
-Numeración desde `140`: `competencias-1.16-c.md` e `interfaz-1.16-d.md` **usan los dos `CA-CALIF-100` a `-105`** para cosas distintas (§10).
+Numeración desde `140`. (`interfaz-1.16-d.md` usaba `CA-CALIF-100` a `-105`, ya de `competencias-1.16-c.md`; desde #1070 son `-170` a `-175`.)
 
 **`1.16-e1`**
 
@@ -211,6 +211,6 @@ Con 25 alumnos y 8 competencias son 200 desplegables por evaluación. **Solo afe
 
 ### Para la sesión (fuera del ámbito de este documento)
 
-- **Identificadores repetidos**: `CA-CALIF-100` a `-105` significan cosas distintas en `competencias-1.16-c.md §11` y en `interfaz-1.16-d.md §8`, y hay tests que ya los citan. Hay que decidir cómo se distinguen (`INV-015`).
+- **Identificadores repetidos** (resuelto, #1070): los `CA-CALIF-100` a `-105` de `interfaz-1.16-d.md` pasaron a `-170` a `-175`; los de `competencias-1.16-c.md` no cambian.
 - Que `OPEN-CALIF-60`, `CA-CALIF-140` a `-159` y el nombre `1.16-e` están libres se ha comprobado leyendo `funcional.md`, `api.md`, `permisos.md`, `competencias-1.16-c.md`, `interfaz-1.16-d.md` y `boletines-1.17.md`, no el resto del repositorio: confirmarlo con `grep`.
 

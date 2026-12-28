@@ -398,7 +398,7 @@ Sección de navegación y bloques del panel de inicio: «Evaluaciones» va en `i
 >
 > **`1.16-d1` implementada** (2026-12-23): los campos de `api.md §3.4`, el módulo web `calif` y las pantallas `calif-config` y `calif-group-evaluations`. 
 >
-> **`1.16-d2` implementada** (2026-12-24): `calif-grading` (rejilla y elementos ponderados), `calif-academic-record` y el enlace «Historial académico» en la ficha del alumno (por nombre de ruta, visible con `evaluacion.leer`). E2E E1 a E10; los dos cursos de `CA-CALIF-100` se prueban en Vitest, porque la API solo crea períodos de evaluación en el curso activo.
+> **`1.16-d2` implementada** (2026-12-24): `calif-grading` (rejilla y elementos ponderados), `calif-academic-record` y el enlace «Historial académico» en la ficha del alumno (por nombre de ruta, visible con `evaluacion.leer`). E2E E1 a E10; los dos cursos de `CA-CALIF-170` se prueban en Vitest, porque la API solo crea períodos de evaluación en el curso activo.
 >
 > **`1.16-e1` implementada** (2026-12-24, `interfaz-competencias-1.16.md`): bloque «Competencias» en `calif-config` y pantalla `calif-competency-catalog`, sin cambios de API. E2E K1 a K6.
 >

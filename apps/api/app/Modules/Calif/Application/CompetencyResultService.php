@@ -235,7 +235,7 @@ final class CompetencyResultService
         }
 
         $reachedGroups = $read->isUnrestricted() ? null : ($read->hasScope(Scope::Grupo) ? $this->scope->groupIdsOf($actor) : []);
-        // Mismo número de consultas con una fila que con muchas (`CA-CALIF-104`).
+        // Mismo número de consultas con una fila que con muchas (`CA-CALIF-174`).
         $evaluated = CompetencyResult::query()->whereIn('group_evaluation_id', array_keys($available))->distinct()->pluck('group_evaluation_id')->map(fn ($id): int => (int) $id)->all();
         $configuredLevels = CompetencyCatalog::query()->whereNotNull('grading_scale_id')->pluck('education_level_id')->map(fn ($id): int => (int) $id)->all();
         $levels = $this->evaluations->educationLevelsOfPeriods(array_values(array_unique(array_map(static fn (GroupEvaluation $e): int => (int) $e->evaluation_period_id, $evaluations))));

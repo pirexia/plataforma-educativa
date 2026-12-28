@@ -71,7 +71,7 @@ const actions = useActions()
 const publicId = computed(() => String(route.params.publicId))
 
 /**
- * `interfaz-1.16-d.md §7` (`CA-CALIF-100`, `-103`): enlace al historial de `calif` **por nombre de ruta**, sin importar su
+ * `interfaz-1.16-d.md §7` (`CA-CALIF-170`, `-173`): enlace al historial de `calif` **por nombre de ruta**, sin importar su
  * código (`INV-007`). Visible solo con los permisos que declara la ruta destino; con `calif` sin contratar sus permisos son
  * inertes y no llegan en `/me.permissions`.
  */

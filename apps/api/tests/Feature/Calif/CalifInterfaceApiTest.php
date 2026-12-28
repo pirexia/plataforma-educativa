@@ -8,7 +8,7 @@ use Tests\Support\AlumTestHelpers as Alum;
 use Tests\Support\CalifTestHelpers as Calif;
 use Tests\Support\FamUnitTestHelpers as Fam;
 
-// REQ-CALIF-001 (1.16-d1), interfaz-1.16-d.md §3 (H1 a H5, `OPEN-CALIF-51` = A); CA-CALIF-104 (parte de API);
+// REQ-CALIF-001 (1.16-d1), interfaz-1.16-d.md §3 (H1 a H5, `OPEN-CALIF-51` = A); CA-CALIF-174 (parte de API);
 // RN-CALIF-09, -26, -34, -35, -37; INV-001, INV-002, INV-015.
 
 afterEach(function (): void {
@@ -52,7 +52,7 @@ function califSubjectFlags(array $detail): array
     )->all();
 }
 
-test('CA-CALIF-104 RN-CALIF-09 RN-CALIF-34 INV-002: readable, writable y can_approve coinciden con la rejilla, el PUT y el cierre para cada actor', function (): void {
+test('CA-CALIF-174 RN-CALIF-09 RN-CALIF-34 INV-002: readable, writable y can_approve coinciden con la rejilla, el PUT y el cierre para cada actor', function (): void {
     $s = califInterfaceWorld('calif-iface-flags');
     $none = ['readable' => false, 'writable' => false];
     $read = ['readable' => true, 'writable' => false];
@@ -124,7 +124,7 @@ test('CA-CALIF-104 RN-CALIF-09 RN-CALIF-34 INV-002: readable, writable y can_app
     }
 });
 
-test('CA-CALIF-104 RN-CALIF-26 RN-CALIF-35: con unidad_familiar, readable solo cuando la rejilla daría la fila de su alumno', function (): void {
+test('CA-CALIF-174 RN-CALIF-26 RN-CALIF-35: con unidad_familiar, readable solo cuando la rejilla daría la fila de su alumno', function (): void {
     $s = califInterfaceWorld('calif-iface-family');
     Calif::grades($s);
     $unit = Fam::unitId($s['tenant'], $s['admin'], 'U1');
@@ -174,7 +174,7 @@ test('REQ-CALIF-001 interfaz-1.16-d.md H1 H3: listado, detalle y apertura dan no
     expect($groupName)->toBeString()->not->toBe('');
 });
 
-test('CA-CALIF-104: el número de consultas del listado no crece con las filas', function (): void {
+test('CA-CALIF-174: el número de consultas del listado no crece con las filas', function (): void {
     $s = califInterfaceWorld('calif-iface-queries');
     $tutor = califActor($s, 'tutora', ['tutor']);
     Tt::send($s['tenant'], $s['admin'], 'PUT', "/groups/{$s['api']['group']}/tutors", ['tutors' => [$tutor->public_id]])->assertOk();

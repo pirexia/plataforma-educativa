@@ -1,6 +1,6 @@
 /**
  * `interfaz-1.16-d.md §4`, `§8` (`REQ-CALIF-001`, `1.16-d1`): `CA-CALIF-081` (abrir todos y repetir), `-082` (etapa sin
- * escala), `-083` (selectores degradados) y `-102` (curso cerrado).
+ * escala), `-083` (selectores degradados) y `-172` (curso cerrado).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
@@ -180,7 +180,7 @@ describe('CA-CALIF-083 (REQ-CALIF-001): sin configuracion_academica.leer', () =>
   })
 })
 
-describe('CA-CALIF-102 (REQ-CALIF-001): curso cerrado', () => {
+describe('CA-CALIF-172 (REQ-CALIF-001): curso cerrado', () => {
   it('solo consulta: ningún botón de escritura', async () => {
     vi.mocked(cursoApi.listSelectableAcademicYears).mockResolvedValue({
       data: [year('Y1', '2024-2025', 'cerrado')],

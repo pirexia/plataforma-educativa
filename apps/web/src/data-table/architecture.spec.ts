@@ -654,7 +654,7 @@ describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): casos fijos de la lista 
 describe('CA-PERM-129 (RN-CORE-53 modificada, §20.12): barrido de src/', () => {
   const fileByPath = new Map(FILES.map((file) => [file.path, file] as const))
 
-  it('CA-CALIF-105: la lista de rejillas de edición es exactamente la constante aprobada', () => {
+  it('CA-CALIF-175: la lista de rejillas de edición es exactamente la constante aprobada', () => {
     expect(EDIT_GRIDS.map((entry) => entry.path)).toEqual([...APPROVED_EDIT_GRIDS])
     expect(APPROVED_EDIT_GRIDS).toEqual([
       'modules/core/components/roles/RolePermissionMatrix.vue',

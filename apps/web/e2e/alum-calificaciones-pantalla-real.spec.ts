@@ -41,8 +41,8 @@ import {
  *
  * Historial (`interfaz-1.16-d.md §7`):
  *
- * - **E9** (`CA-CALIF-100`, `-103`): secretaría va de la ficha al historial y ve nombres; el tutor legal no tiene enlace y la
- *   URL directa da «sin permiso». Los **dos cursos** de `CA-CALIF-100` los cubre Vitest: la API solo crea períodos de
+ * - **E9** (`CA-CALIF-170`, `-173`): secretaría va de la ficha al historial y ve nombres; el tutor legal no tiene enlace y la
+ *   URL directa da «sin permiso». Los **dos cursos** de `CA-CALIF-170` los cubre Vitest: la API solo crea períodos de
  *   evaluación en el curso activo.
  *
  * Cada actor entra una sola vez (límite de 10 por minuto).
@@ -664,7 +664,7 @@ test.describe
     }
   })
 
-  test('E9 CA-CALIF-100 CA-CALIF-103: secretaría va de la ficha al historial con nombres; el tutor legal no entra', async ({
+  test('E9 CA-CALIF-170 CA-CALIF-173: secretaría va de la ficha al historial con nombres; el tutor legal no entra', async ({
     browser,
   }) => {
     // El historial solo trae evaluaciones cerradas.

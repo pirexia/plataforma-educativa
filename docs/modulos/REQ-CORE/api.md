@@ -1,6 +1,6 @@
 # REQ-CORE · API
 
-> Alcance: paso **1.1**. La frontera de qué entra y qué no está en `funcional.md` §1. Prefijo `/api/v1`, resolución de tenant por host antes de cualquier consulta (`ADR-033 §2`).
+> Alcance: paso **1.1**, con las ampliaciones posteriores marcadas en cada sección. La frontera de qué entra y qué no está en `funcional.md` §1. Prefijo `/api/v1`, resolución de tenant por host antes de cualquier consulta (`ADR-033 §2`).
 >
 > **Enmienda por `ADR-067`** (ACEPTADA, 2026-10-28; **implementada en `1.14-c`**): campo `session_walls` en `GET /me` (§3).
 >

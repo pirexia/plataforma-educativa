@@ -1,7 +1,7 @@
 /**
  * `interfaz-1.16-d.md §5`, `§8` (`REQ-CALIF-001`, `1.16-d1`): `CA-CALIF-084` (nombres sin pedir períodos sin permiso),
- * `-085` (`can_approve`), `-086` (cierre con ausencias en dos pasos), `-087` (reapertura con motivo), `-101` (nada en el
- * almacenamiento ni en el título) y `-102` (curso cerrado sin escritura).
+ * `-085` (`can_approve`), `-086` (cierre con ausencias en dos pasos), `-087` (reapertura con motivo), `-171` (nada en el
+ * almacenamiento ni en el título) y `-172` (curso cerrado sin escritura).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
@@ -232,7 +232,7 @@ describe('CA-CALIF-087 (REQ-CALIF-001): reapertura con motivo', () => {
   })
 })
 
-describe('CA-CALIF-101 y -102 (REQ-CALIF-001)', () => {
+describe('CA-CALIF-171 y -172 (REQ-CALIF-001)', () => {
   it('no guarda nombres en el navegador ni en la URL ni en el título', async () => {
     await open()
 

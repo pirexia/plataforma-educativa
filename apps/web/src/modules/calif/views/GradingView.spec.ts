@@ -1,5 +1,5 @@
 /**
- * `interfaz-1.16-d.md §6`, `§8` (`REQ-CALIF-001`, `1.16-d2`): `CA-CALIF-088` a `-098`, `-101` y `-102` de la rejilla de
+ * `interfaz-1.16-d.md §6`, `§8` (`REQ-CALIF-001`, `1.16-d2`): `CA-CALIF-088` a `-098`, `-171` y `-172` de la rejilla de
  * calificación. Datos ficticios (`REQ-SEED-005`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -429,7 +429,7 @@ describe('rejilla de calificación (interfaz-1.16-d.md §6)', () => {
     expect(api.putGrades).not.toHaveBeenCalled()
   })
 
-  it('CA-CALIF-101: nada en el almacenamiento, la URL ni el título', async () => {
+  it('CA-CALIF-171: nada en el almacenamiento, la URL ni el título', async () => {
     const { router } = await open()
 
     await type(input(1), '7')
@@ -442,7 +442,7 @@ describe('rejilla de calificación (interfaz-1.16-d.md §6)', () => {
     )
   })
 
-  it('CA-CALIF-102: en un curso cerrado no hay ninguna acción de escritura', async () => {
+  it('CA-CALIF-172: en un curso cerrado no hay ninguna acción de escritura', async () => {
     vi.mocked(cursoApi.listSelectableAcademicYears).mockResolvedValue({
       data: [year('Y1', '2025-2026', 'cerrado')],
     } as never)
