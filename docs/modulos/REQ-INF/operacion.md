@@ -105,7 +105,7 @@ Tablas de tenant ordinarias: entran en PITR y en la exportación lógica por ten
 >
 > **`1.18-e1b` (implementada, 2026-12-28)**: `inf-browser` pasa a 11 tests en dos ficheros: se añade `inf-daily-screens-real.spec.ts` (`CA-INF-144` a `-150`); en total cubre `CA-INF-140` a `-150`.
 >
-> **`1.18-e2b` (implementada, 2026-12-28)**: `inf-browser` pasa a 22 tests en cuatro ficheros: se añade `inf-report-review-screens-real.spec.ts` (`CA-INF-162` a `-167`). Entre las 23:00 y las 24:00 UTC el navegador (UTC) y el centro (`Europe/Madrid`) están en días distintos y `CA-INF-149` y `-150` fallan; se evita con `TZ=Europe/Madrid`.
+> **`1.18-e2b` (implementada, 2026-12-28)**: `inf-browser` pasa a 22 tests en cuatro ficheros: se añade `inf-report-review-screens-real.spec.ts` (`CA-INF-162` a `-167`).
 
 > **`1.18-e2a` (implementada, 2026-12-28)**: `inf-browser` pasa a 16 tests en tres ficheros: se añade `inf-report-writing-screens-real.spec.ts` (`CA-INF-157` a `-161`). Fuera de la nube se lanza con Podman; en la nube, con `CONTAINER_RUNTIME=docker`.
 
