@@ -615,7 +615,8 @@ test.describe
     })
     const page = await context.newPage()
     const noHorizontalScroll = () =>
-      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+      // Contra 320 y no `innerWidth`: en móvil emulado el viewport crece con el contenido y nunca fallaría (#1072).
+      page.evaluate(() => document.documentElement.scrollWidth <= 320)
 
     try {
       await page.goto('/evaluacion/grupos')

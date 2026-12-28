@@ -53,7 +53,10 @@ test('CA-BOUI-011 y CA-BOUI-013 (REQ-BO-001): filtros por estado y búsqueda; sl
 
   // #933, `api.md §3.3`: valor inválido 422, 25 por página y `provisioning` filtra de verdad.
   expect((await api(page, 'GET', '/tenants?status=borrado')).status).toBe(422)
-  expect((await api(page, 'GET', '/tenants?per_page=101')).status).toBe(422)
+  const tooMany = await api(page, 'GET', '/tenants?per_page=101')
+  expect(tooMany.status).toBe(422)
+  // #1113 (INV-009): el mensaje nombra el campo traducido, no `per page`.
+  expect(JSON.stringify(tooMany.body)).toContain('filas por página')
   expect((await api(page, 'GET', '/tenants')).body).toMatchObject({ meta: { per_page: 25 } })
   expect((await api(page, 'GET', `/tenants?q=${slug}&provisioning=en_curso`)).body).toMatchObject({
     data: [],
