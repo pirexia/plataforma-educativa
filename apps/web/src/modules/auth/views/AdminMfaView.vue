@@ -56,7 +56,8 @@ onMounted(async () => {
       await router.push({ name: 'login' })
       return
     }
-    rolesError.value = t('auth.common.unexpectedError')
+    rolesError.value =
+      apiErrorStatus(err) === 403 ? t('auth.mfaAdmin.forbidden') : t('auth.common.unexpectedError')
   } finally {
     loadingRoles.value = false
   }
