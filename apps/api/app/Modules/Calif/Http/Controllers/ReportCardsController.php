@@ -2,6 +2,7 @@
 
 namespace App\Modules\Calif\Http\Controllers;
 
+use App\Modules\Calif\Application\ReportCardDownloadRateLimit;
 use App\Modules\Calif\Application\ReportCardService;
 use App\Modules\Calif\Http\Requests\IndexReportCardsRequest;
 use App\Modules\Calif\Http\Resources\ReportCardPresenter;
@@ -33,8 +34,10 @@ class ReportCardsController extends CalifController
         return response()->json($presenter->cards([$service->find($publicId, $this->actor($request), $this->decision($request))])[0]);
     }
 
-    public function download(Request $request, string $publicId, ReportCardService $service): JsonResponse
+    public function download(Request $request, string $publicId, ReportCardService $service, ReportCardDownloadRateLimit $limit): JsonResponse
     {
+        $limit->hit((int) $this->actor($request)->id);
+
         return response()->json($service->download($publicId, $this->actor($request), $this->decision($request)));
     }
 }

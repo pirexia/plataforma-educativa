@@ -25,6 +25,7 @@ use Illuminate\Bus\Batch;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * REQ-CALIF/funcional.md §4.7, `RN-CALIF-09`, `-50` a `-52`, P6 a P8 (1.17-a, `REQ-CALIF-002`): emisiones de boletines.
@@ -104,9 +105,16 @@ final class ReportCardRunService
             return $planned;
         });
 
-        // Tras confirmar: el trabajo lee las filas. Si el encolado fallara, la emisión la anula el comando de huérfanas.
-        foreach ($planned as $item) {
-            $this->dispatch($item['run'], $item['cards']);
+        // Tras confirmar: el trabajo lee las filas. Si el encolado falla, las emisiones sin encolar quedan `fallida` para
+        // no bloquear el grupo (#1061).
+        foreach ($planned as $index => $item) {
+            try {
+                $this->dispatch($item['run'], $item['cards']);
+            } catch (Throwable $e) {
+                $this->abortUnqueued(array_column(array_slice($planned, $index), 'run'));
+
+                throw $e;
+            }
         }
 
         return array_column($planned, 'run');
@@ -221,7 +229,7 @@ final class ReportCardRunService
         // `onQueue` en el lote: el `bulk` del driver `database` ignora la cola de cada trabajo (P3: un fallo no lo cancela).
         $batch = Bus::batch(array_map(static fn (int $id): GenerateReportCard => new GenerateReportCard($tenantId, $id), $cardIds))
             ->name('calif.report_cards')
-            ->onQueue('calif-pdf')
+            ->onQueue(GenerateReportCard::QUEUE)
             ->allowFailures()
             ->finally(static function (Batch $batch) use ($runId): void {
                 app(ReportCardRunService::class)->refresh($runId);
@@ -230,6 +238,47 @@ final class ReportCardRunService
 
         $run->batch_id = $batch->id;
         $run->save();
+    }
+
+    /** @param  list<ReportCardRun>  $runs  Si esto también falla, quedan para el comando de huérfanas. */
+    private function abortUnqueued(array $runs): void
+    {
+        try {
+            foreach ($runs as $run) {
+                DB::transaction(function () use ($run): void {
+                    if ($this->isRunWritable((int) $run->id)) {
+                        $this->fail(ReportCardRun::query()->whereKey($run->getKey())->lockForUpdate()->firstOrFail(), 'enqueue_failed');
+                    }
+                });
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** Boletines `pendiente` a `fallido` y emisión `fallida`. Dentro de una transacción, con la emisión bloqueada. */
+    private function fail(ReportCardRun $run, string $code): void
+    {
+        foreach (ReportCard::query()->where('report_card_run_id', $run->id)->where('status', 'pendiente')->lockForUpdate()->get() as $card) {
+            $card->fill(['status' => 'fallido', 'failure_code' => $code])->save();
+        }
+
+        $this->recount($run);
+        $run->fill(['status' => 'fallida', 'finished_at' => now()])->save();
+    }
+
+    /** Con la cola `database`: si queda algún trabajo del lote, la emisión espera turno, no está huérfana (#1061). */
+    private function hasQueuedJobs(?string $batchId): bool
+    {
+        if ($batchId === null || $batchId === '' || config('queue.default') !== 'database') {
+            return false;
+        }
+
+        return DB::connection(config('queue.connections.database.connection'))
+            ->table((string) config('queue.connections.database.table', 'jobs'))
+            ->where('queue', GenerateReportCard::QUEUE)
+            ->where('payload', 'like', "%{$batchId}%")
+            ->exists();
     }
 
     /** La primera vez que un trabajo de la emisión empieza. */
@@ -300,7 +349,8 @@ final class ReportCardRunService
 
     /**
      * P7, operacion.md §4: anula las emisiones sin progreso desde antes de `$before`; sus boletines `pendiente` quedan
-     * `fallido` y los trabajos que lleguen tarde no generan nada. Un curso de solo lectura no se toca.
+     * `fallido` y los trabajos que lleguen tarde no generan nada. No se anula la que aún tiene trabajos en la cola, y la
+     * que ya no tiene boletines pendientes se cierra con su resultado. Un curso de solo lectura no se toca.
      *
      * @return int emisiones anuladas
      */
@@ -309,6 +359,16 @@ final class ReportCardRunService
         $cancelled = 0;
 
         foreach (ReportCardRun::query()->whereIn('status', self::OPEN_STATUSES)->where('updated_at', '<', $before)->orderBy('id')->get() as $stale) {
+            if (! ReportCard::query()->where('report_card_run_id', $stale->id)->where('status', 'pendiente')->exists()) {
+                $this->refresh((int) $stale->id);
+
+                continue;
+            }
+
+            if ($this->hasQueuedJobs($stale->batch_id)) {
+                continue;
+            }
+
             $batchId = DB::transaction(function () use ($stale, $before): ?string {
                 $year = $this->sharedLock->lockForShareById((int) $stale->academic_year_id);
 
@@ -322,12 +382,7 @@ final class ReportCardRunService
                     return null;
                 }
 
-                foreach (ReportCard::query()->where('report_card_run_id', $run->id)->where('status', 'pendiente')->lockForUpdate()->get() as $card) {
-                    $card->fill(['status' => 'fallido', 'failure_code' => 'run_stale'])->save();
-                }
-
-                $this->recount($run);
-                $run->fill(['status' => 'fallida', 'finished_at' => now()])->save();
+                $this->fail($run, 'run_stale');
 
                 return (string) $run->batch_id;
             });

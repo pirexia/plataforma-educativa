@@ -89,5 +89,6 @@ return [
     ],
     'errors' => [
         'write_rate_limited' => 'Sie haben zu viele Änderungen vorgenommen. Versuchen Sie es in :minutes Minuten erneut.',
+        'download_rate_limited' => 'Sie haben zu viele Zeugnisse heruntergeladen. Versuchen Sie es in :minutes Minuten erneut.',
     ],
 ];

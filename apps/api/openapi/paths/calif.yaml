@@ -1070,6 +1070,7 @@ paths:
       summary: URL firmada del PDF
       description: >
         Permiso `boletin.leer`. URL de caducidad corta; deja una fila de auditoría de lectura. RN-CALIF-57.
+        Cupo de 300 descargas por hora, por centro y usuario, contando todos los intentos (`429` con `Retry-After`).
       tags: ['Calif / Boletines']
       security: [{ SessionCookie: [] }]
       parameters:
@@ -1084,3 +1085,4 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `calif` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '409': { description: '`report_card_not_ready`.', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '429': { $ref: '../components.yaml#/components/responses/TooManyRequests' }
