@@ -1458,7 +1458,7 @@ paths:
       operationId: getDataExport
       summary: Estado y descarga de una exportación (primitiva compartida)
       description: |
-        Solo el solicitante puede consultarla, además del permiso de exportar del recurso
+        Solo el solicitante puede consultarla (cualquier otro recibe `404`, #297), además del permiso de exportar del recurso
         exportado, resuelto por `kind` con una correspondencia cerrada en código (`RN-CORE-86`,
         S3 de 1.9b): `audit_logs` → `auditoria.exportar`, `users` → `usuario.exportar`,
         `image_consents` → `consentimiento_imagen.exportar` (informe de consentimientos de imagen de `fam_unit`,
