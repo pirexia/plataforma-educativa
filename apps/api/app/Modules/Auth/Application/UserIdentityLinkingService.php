@@ -86,6 +86,19 @@ final class UserIdentityLinkingService
     }
 
     /**
+     * `datos.md §E.2`: «último acceso completado con este vínculo». Solo se llama al crear la sesión (#1095). No genera
+     * auditoría: la columna es de uso (`ADR-101`) y el acceso ya queda auditado como `login`.
+     */
+    public function recordLogin(User $user, ?int $identityId): void
+    {
+        if ($identityId === null) {
+            return;
+        }
+
+        UserIdentity::query()->whereKey($identityId)->where('user_id', $user->id)->first()?->updateQuietly(['last_login_at' => now()]); // sin eventos: aún no hay actor y `updated_by` quedaría a null
+    }
+
+    /**
      * `RN-AUTH-109`: escribe la fila de `user_identities` y nada más —
      * ni contraseña, ni estado, ni correo, ni persona, ni roles, ni
      * idioma, ni un solo ajuste. `email_verified_at_link` es telemetría

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Tests\Support\TestPasswordHash;
 
 // funcional.md §E.4, §E.4.2, §E.4.6, api.md §E.2-§E.4. Login con Google:
 // descubrimiento, arranque, callback y fusión de cuentas (REQ-AUTH-002, 1.4).
@@ -121,8 +122,31 @@ test('CA-AUTH-205: repetir el mismo code y state responde estado_no_valido la se
     expect(oauthCallbackResultCode($second))->toBe('estado_no_valido');
 
     app(TenantContext::class)->runFor($tenant->id, function () use ($user): void {
-        expect(UserIdentity::query()->where('user_id', $user->id)->count())->toBe(1);
+        expect(UserIdentity::query()->where('user_id', $user->id)->count())->toBe(1)
+            ->and(UserIdentity::query()->where('user_id', $user->id)->value('last_login_at'))->not->toBeNull(); // #1095
     });
+});
+
+test('REQ-AUTH-002 (#1095): con un vínculo ya existente y segundo factor, last_login_at se anota solo al superarlo', function (): void {
+    Queue::fake();
+    [$tenant, $user] = provisionActiveUser('goog-1095', ['email' => 'mfa-1095@example.com']);
+    $claims = fakeGoogleClaims(['sub' => 'sub-1095', 'email' => 'mfa-1095@example.com', 'email_verified' => '1']);
+    loginWithFakeGoogleFor($tenant->slug, $claims);
+    resetSessionState();
+
+    $secret = createConfirmedTotpFactor($tenant, $user);
+    $lastLogin = fn () => app(TenantContext::class)->runFor($tenant->id, fn () => UserIdentity::query()->where('user_id', $user->id)->value('last_login_at'));
+    app(TenantContext::class)->runFor($tenant->id, fn () => DB::table('user_identities')->update(['last_login_at' => null]));
+
+    [$url, $beginCookie] = beginFakeGoogleFlow($tenant->slug);
+    $callback = completeFakeGoogleFlow($url, $beginCookie, $claims);
+    expect(oauthCallbackResultCode($callback))->toBe('segundo_factor')->and($lastLogin())->toBeNull();
+
+    withSessionCookie(sessionCookieValue($callback))
+        ->postJson(coreApiUrl($tenant->slug, '/auth/mfa-verifications'), ['code' => currentTotpCode($secret)])
+        ->assertOk();
+
+    expect($lastLogin())->not->toBeNull();
 });
 
 // CA-AUTH-206
@@ -200,6 +224,7 @@ test('CA-AUTH-208: fusión automática crea un solo vínculo, inicia sesión y n
         $identities = UserIdentity::query()->where('user_id', $user->id)->get();
         expect($identities)->toHaveCount(1);
         expect($identities->first()->link_method)->toBe(LinkMethod::FusionAutomatica);
+        expect($identities->first()->last_login_at)->not->toBeNull(); // #1095
 
         $fresh = User::query()->find($user->id);
         expect($fresh->only(['password', 'status', 'email', 'person_id']))->toBe($before);
@@ -316,6 +341,8 @@ test('CA-AUTH-212: un usuario ya vinculado que cambia su correo en Google sigue 
         'sub' => $sub, 'email' => 'original-212@example.com', 'email_verified' => '1',
     ]));
 
+    app(TenantContext::class)->runFor($tenant->id, fn () => DB::table('user_identities')->update(['last_login_at' => null]));
+
     // Mismo sub, correo distinto en Google — RN-AUTH-86: el correo ya no
     // importa una vez hay vínculo.
     $secondCookie = loginWithFakeGoogleFor($tenant->slug, fakeGoogleClaims([
@@ -404,6 +431,7 @@ test('CA-AUTH-216/CA-AUTH-217: con TOTP confirmado, el callback abre desafío y 
     app(TenantContext::class)->runFor($tenant->id, function () use ($user): void {
         expect(UserIdentity::query()->where('user_id', $user->id)->count())->toBe(1);
         expect(LoginAttempt::query()->where('outcome', 'exito')->where('method', 'google')->count())->toBe(1);
+        expect(UserIdentity::query()->where('user_id', $user->id)->value('last_login_at'))->not->toBeNull(); // #1095
     });
 });
 
@@ -711,4 +739,36 @@ test('CA-AUTH-236: con AUTH_OAUTH_DRIVER=none, el flujo responde 422/estado_no_v
     withSessionCookie($cookie)
         ->deleteJson(coreApiUrl($tenant->slug, "/auth/identities/{$publicId}"), ['current_password' => $password])
         ->assertNoContent();
+});
+
+test('REQ-AUTH-002/003: un vínculo pendiente de otra persona en el mismo navegador no se aplica a quien supera el segundo factor', function (): void {
+    Queue::fake();
+    [$tenant, $victim] = provisionActiveUser('goog-pend', ['email' => 'pend-a@example.com']);
+    createConfirmedTotpFactor($tenant, $victim);
+
+    [$url, $beginCookie] = beginFakeGoogleFlow($tenant->slug);
+    $callback = completeFakeGoogleFlow($url, $beginCookie, fakeGoogleClaims([
+        'sub' => 'sub-pend-a', 'email' => 'pend-a@example.com', 'email_verified' => '1',
+    ]));
+    expect(oauthCallbackResultCode($callback))->toBe('segundo_factor');
+
+    // Otra persona, sin cerrar el navegador, entra con contraseña y supera su segundo factor.
+    resetSessionState();
+    $password = 'Cl4v3-Correcta-2026!';
+    $second = app(TenantContext::class)->runFor($tenant->id, fn () => User::factory()->for(Person::factory()->create())->create([
+        'email' => 'pend-b@example.com', 'password' => TestPasswordHash::of($password), 'status' => UserStatus::Activo,
+    ]));
+    $secret = createConfirmedTotpFactor($tenant, $second);
+
+    $login = withSessionCookie(sessionCookieValue($callback))
+        ->postJson(coreApiUrl($tenant->slug, '/auth/session'), ['email' => 'pend-b@example.com', 'password' => $password]);
+    $login->assertStatus(202);
+
+    withSessionCookie(sessionCookieValue($login))
+        ->postJson(coreApiUrl($tenant->slug, '/auth/mfa-verifications'), ['code' => currentTotpCode($secret)])
+        ->assertOk();
+
+    app(TenantContext::class)->runFor($tenant->id, function (): void {
+        expect(UserIdentity::query()->count())->toBe(0);
+    });
 });

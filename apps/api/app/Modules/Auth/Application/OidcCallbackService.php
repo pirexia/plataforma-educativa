@@ -226,6 +226,7 @@ final class OidcCallbackService
             if ($pendingMatch) {
                 $this->mfaChallenges->stashPendingSsoMatch(
                     $request,
+                    $user,
                     $identityProvider->id,
                     $identity->providerUserId,
                     $identity->email,
@@ -233,6 +234,7 @@ final class OidcCallbackService
                 );
             }
 
+            $this->mfaChallenges->stashLoginIdentity($request, $link?->id);
             $this->mfaChallenges->open($request, $user, LoginMethod::Sso);
 
             return OAuthCallbackResult::outcome(OAuthCallbackOutcome::SegundoFactor);
@@ -242,16 +244,20 @@ final class OidcCallbackService
 
         // Paso 13, RN-AUTH-109: el emparejamiento escribe solo la fila de
         // user_identities, en la misma transacción que crea la sesión.
-        $result = DB::transaction(function () use ($request, $user, $localEmail, $pendingMatch, $identityProvider, $identity) {
+        $result = DB::transaction(function () use ($request, $user, $localEmail, $pendingMatch, $identityProvider, $identity, $link) {
+            $identityId = $link?->id;
+
             if ($pendingMatch) {
-                $this->identityLinking->linkViaSso(
+                $identityId = $this->identityLinking->linkViaSso(
                     $user,
                     $identityProvider,
                     $identity->providerUserId,
                     $identity->email,
                     $identity->emailVerified,
-                );
+                )->id;
             }
+
+            $this->identityLinking->recordLogin($user, $identityId);
 
             return $this->establisher->establish(
                 $request,
