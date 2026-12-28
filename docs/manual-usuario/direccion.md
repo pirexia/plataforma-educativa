@@ -81,7 +81,7 @@ La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no 
 
 ## Informe de desarrollo de Infantil (0-3)
 
-La Dirección elige la escala cualitativa de los informes en cada etapa de primer ciclo, mantiene los indicadores por área y tramo de edad y **valida, devuelve y publica** los informes. También puede **editar, enviar y eliminar** informes en borrador y **eliminar** indicadores que no estén valorados. **Todavía no hay pantallas**: se usa a través de la API.
+La Dirección elige la escala cualitativa de los informes en cada etapa de primer ciclo, mantiene los indicadores por área y tramo de edad y **valida, devuelve y publica** los informes. También puede **editar, enviar y eliminar** informes en borrador y **eliminar** indicadores que no estén valorados. La escala se elige en la pantalla del ciclo; los indicadores y los informes **todavía no tienen pantallas** y se usan a través de la API.
 
 - Un informe pendiente se **valida** o se **devuelve** con un motivo; uno validado y sin publicar también se puede devolver. No puedes validar un informe que hayas redactado o enviado tú, ni uno en el que hayas escrito valoraciones, observaciones o el comentario (tampoco su rectificación).
 - Al **publicar**, la familia lo ve con los nombres de quien lo redactó, validó y publicó. No hay firma digital.

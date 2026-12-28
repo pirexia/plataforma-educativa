@@ -112,7 +112,7 @@ El `public_id` de la ruta es el de `infant_groups`, no el del grupo de `acad`. R
 | `PATCH /grading-scales/{public_id}` que cambia la escala o quita o altera valores (`acad`) | Veto si hay informes vivos con la escala (añadir valores se admite) | `409 acad.conflict.change_blocked` |
 | `DELETE /enrollments/{public_id}` (`alum`, anulación) | Veto si hay partes, informes, planes o un consumo de excepción (`REQ-ALUM §7.2`) | `409 alum.conflict.has_dependents` |
 
-El `409` de ratio lleva en `errors.group[0].params` el grupo (`group`, su `public_id`, y `group_name`), la capacidad (`capacity`) y la ocupación (`occupancy`), nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): la clave `inf.errors.ratio_exceeded` vive en las traducciones de `inf` y la SPA la resuelve por el código. Con `inf` no contratado, ninguno de estos vetos actúa (`funcional.md §9`). Las rutas de `acad` (`/education-levels`, `/groups`, `/academic-periods`) existen (comprobado en `Acad/Http/routes.php`, 2026-12-22). El registro de vetos de `alum` emite `inf.conflict.ratio_exceeded` desde `1.18-a1` (`OPEN-INF-27` = A). El consumo de la excepción y el veto de anulación por ese consumo llegan con `1.18-a2`.
+El `409` de ratio lleva en `errors.group[0].params` el grupo (`group`, su `public_id`, y `group_name`), la capacidad (`capacity`) y la ocupación (`occupancy`), nunca nombres de alumnos. El texto traducido del motivo lo muestra la pantalla de `alum` (`CA-INF-083`): el mensaje llega ya traducido del servidor (`funcional.md §13.6.1`).
 
 ---
 
