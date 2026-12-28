@@ -164,11 +164,6 @@ jobs:
             -v dbname=plataforma_test \
             -f infra/containers/postgres/init/01-tenancy.sql.tpl
 
-      # ADR-060 §4.1: una base por proceso de Pest (plataforma_test_1..N),
-      # clon de plataforma_test. Va ANTES de arrancar `artisan serve` (paso
-      # siguiente): CREATE DATABASE ... TEMPLATE falla si la plantilla tiene
-      # conexiones abiertas, y `serve` deja una contra plataforma_test. El
-      # número de bases es el de procesos de `composer test` (PEST_PROCESOS).
       # #1141: deja en el log de PostgreSQL las consultas de más de 30 s y las esperas de bloqueo (solo datos de prueba).
       - name: Registrar consultas lentas y esperas de bloqueo
         env:
@@ -179,6 +174,11 @@ jobs:
             -c "ALTER SYSTEM SET log_lock_waits = on" \
             -c "SELECT pg_reload_conf()"
 
+      # ADR-060 §4.1: una base por proceso de Pest (plataforma_test_1..N),
+      # clon de plataforma_test. Va ANTES de arrancar `artisan serve` (paso
+      # siguiente): CREATE DATABASE ... TEMPLATE falla si la plantilla tiene
+      # conexiones abiertas, y `serve` deja una contra plataforma_test. El
+      # número de bases es el de procesos de `composer test` (PEST_PROCESOS).
       - name: Crear las bases de la suite en paralelo (ADR-060)
         working-directory: .
         env:
@@ -237,10 +237,6 @@ jobs:
           PEST_SHARD: ${{ matrix.shard }}
         run: composer ${{ matrix.script }}
 
-  # Agregador: conserva el nombre «Tests (Pest)» como resultado único y fiable
-  # (puede estar marcado como required en develop). Un job saltado o cancelado
-  # cuenta como fallo: un check required daría por bueno un job «skipped».
-
       # #1141: si el shard falla o se corta por tiempo, qué estaba haciendo la base (una consulta colgada no llega al log).
       - name: Diagnóstico de la base si el shard no termina bien
         if: failure() || cancelled()
@@ -254,7 +250,9 @@ jobs:
             ORDER BY query_start" || true
           docker logs "${{ job.services.postgres.id }}" 2>&1 | grep -E "duration:|still waiting|deadlock" | tail -n 50 || true
 
-
+  # Agregador: conserva el nombre «Tests (Pest)» como resultado único y fiable
+  # (puede estar marcado como required en develop). Un job saltado o cancelado
+  # cuenta como fallo: un check required daría por bueno un job «skipped».
   test:
     name: Tests (Pest)
     runs-on: ubuntu-26.04
