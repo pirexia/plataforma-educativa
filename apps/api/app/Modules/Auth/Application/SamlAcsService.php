@@ -328,6 +328,7 @@ final class SamlAcsService
                 );
             }
 
+            $this->mfaChallenges->stashLoginIdentity($request, $link?->id);
             $this->mfaChallenges->open($request, $user, LoginMethod::Sso);
 
             return OAuthCallbackResult::outcome(OAuthCallbackOutcome::SegundoFactor);
@@ -337,16 +338,20 @@ final class SamlAcsService
 
         // RN-AUTH-109: el emparejamiento escribe solo la fila de
         // user_identities, en la misma transacción que crea la sesión.
-        $result = DB::transaction(function () use ($request, $user, $localEmail, $pendingMatch, $provider, $identity) {
+        $result = DB::transaction(function () use ($request, $user, $localEmail, $pendingMatch, $provider, $identity, $link) {
+            $identityId = $link?->id;
+
             if ($pendingMatch) {
-                $this->identityLinking->linkViaSso(
+                $identityId = $this->identityLinking->linkViaSso(
                     $user,
                     $provider,
                     $identity->nameId,
                     $identity->email ?? '',
                     false,
-                );
+                )->id;
             }
+
+            $this->identityLinking->recordLogin($user, $identityId);
 
             return $this->establisher->establish(
                 $request,
