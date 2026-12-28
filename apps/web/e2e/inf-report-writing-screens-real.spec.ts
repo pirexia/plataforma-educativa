@@ -3,6 +3,14 @@ import { test, expect, type Page } from '@playwright/test'
 import { RealSession } from './fixtures/realSession'
 import { expectNoWcagViolations } from './fixtures/a11y'
 import {
+  consultReport,
+  draft,
+  openReports,
+  rating,
+  reports,
+  reportWorld,
+} from './fixtures/infReportWorld'
+import {
   BASE_URL,
   browserState,
   centreA,
@@ -10,7 +18,6 @@ import {
   ensureActiveYear,
   pageAs,
   tag,
-  ulid,
   type YearInfo,
 } from './fixtures/alumReal'
 import { choose } from './fixtures/rekaPick'
@@ -61,115 +68,7 @@ test.describe('CA-INF-157..161 (REQ-INF-002): indicadores y redacción del infor
     )
   })
 
-  const post = async (
-    session: RealSession,
-    path: string,
-    data: Record<string, unknown>,
-  ): Promise<string> => (await session.json('POST', path, 201, data)).public_id as string
-
-  const reports = 'infant-development-reports'
-  const plusDays = (from: string, days: number): string =>
-    new Date(Date.parse(`${from}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
-
-  /** Etapa 0-3 con escala, período e indicador, grupo del docente y grupo del segundo docente, con un alumno cada uno. */
-  const world = async (label: string) => {
-    const levelId = await post(admin, 'education-levels', {
-      academic_year: year.id,
-      code: `W${label}`,
-      name_translations: { 'es-ES': `Etapa ficticia ${label}` },
-      stage: 'infantil',
-      regime: 'privado',
-    })
-    const courseId = await post(admin, 'courses', {
-      education_level: levelId,
-      code: `CW${label}`,
-      name_translations: { 'es-ES': `Curso ficticio ${label}` },
-    })
-    const cycle = await post(direccion, 'infant-cycle-levels', {
-      academic_year: year.id,
-      education_level: levelId,
-      age_cutoff_date: year.startsOn,
-    })
-    const scale = await post(admin, 'grading-scales', {
-      academic_year: year.id,
-      code: `EW${label}`,
-      name_translations: { 'es-ES': `Escala ficticia ${label}` },
-      scale_type: 'cualitativa',
-      values: ['Iniciado', 'En proceso', 'Conseguido'].map((text, i) => ({
-        code: `V${i}`,
-        label_translations: { 'es-ES': text },
-        is_passing: i > 0,
-      })),
-    })
-
-    await direccion.json('PATCH', `infant-cycle-levels/${cycle}`, 200, { development_scale: scale })
-
-    const periodName = `Trimestre ficticio ${label}`
-    const period = await post(admin, 'academic-periods', {
-      education_level: levelId,
-      period_type: 'trimestre',
-      name_translations: { 'es-ES': periodName },
-      starts_on: year.startsOn,
-      ends_on: plusDays(year.startsOn, 90),
-    })
-    const indicatorText = `Indicador ficticio ${label}`
-    const indicator = await post(direccion, 'infant-development-indicators', {
-      academic_year: year.id,
-      area: 'armonia',
-      age_band: '0-1',
-      position: 1,
-      text: { 'es-ES': indicatorText },
-    })
-    const values = (await admin.json('GET', `grading-scales/${scale}`, 200)).values.map(
-      (value: any) => value.public_id as string,
-    )
-
-    const group = async (code: string, tutor: string) => {
-      const name = `Grupo ficticio ${code}${label}`
-      const id = await post(admin, 'groups', { course: courseId, code: `${code}${label}`, name })
-
-      await post(direccion, 'infant-groups', { group: id, age_band: '0-1' })
-      await admin.json('PUT', `groups/${id}/tutors`, 200, { tutors: [tutor] })
-
-      const student = await admin.json(
-        'POST',
-        'students',
-        201,
-        { given_name: 'Peque', family_name_1: `Ficticio${code}${label}`, birth_date: '2025-03-01' },
-        { 'Idempotency-Key': ulid() },
-      )
-      const enrollment = await post(secretaria, 'enrollments', {
-        student: student.public_id,
-        academic_year: year.id,
-        course: courseId,
-        group: id,
-        enrolled_on: year.startsOn,
-      })
-
-      return { id, name, kid: student.display_name as string, enrollment }
-    }
-    const mine = await group('A', centreA.docenteUser)
-    const theirs = await group('B', process.env.E2E_A_DOCENTE2_USER ?? '')
-
-    return { period, periodName, indicator, indicatorText, values, mine, theirs }
-  }
-
-  type World = Awaited<ReturnType<typeof world>>
-
-  const draft = async (session: RealSession, s: World, group: World['mine']): Promise<string> => {
-    const id = await post(session, reports, {
-      enrollment: group.enrollment,
-      kind: 'periodo',
-      period: s.period,
-    })
-
-    await session.json('PATCH', `${reports}/${id}`, 200, {
-      ratings: [{ indicator: s.indicator, scale_value: s.values[1] }],
-      area_notes: [{ area: 'armonia', observation: 'Observación ficticia' }],
-    })
-
-    return id
-  }
+  const world = (label: string) => reportWorld({ admin, secretaria, direccion, year }, label)
 
   // --- Ayudas de pantalla -------------------------------------------------------------------------
 
@@ -180,29 +79,12 @@ test.describe('CA-INF-157..161 (REQ-INF-002): indicadores y redacción del infor
     ).toBeVisible({ timeout: 30_000 })
   }
 
-  const openReports = async (page: Page) => {
-    await page.goto('/infantil/informes')
-    await expect(page.getByRole('button', { name: 'Consultar', exact: true })).toBeVisible({
-      timeout: 30_000,
-    })
-  }
-
   const indicatorRow = (page: Page, text: string) =>
     page.locator('[data-slot="inf-indicator"]').filter({ hasText: text })
 
   const indicators = async (): Promise<any[]> =>
     (await direccion.json('GET', `infant-development-indicators?academic_year=${year.id}`, 200))
       .data as any[]
-
-  const consultReport = async (page: Page, id: string) => {
-    await page.goto(`/infantil/informes/${id}`)
-    await page.getByRole('button', { name: 'Consultar informe' }).click()
-  }
-
-  const rating = (page: Page, indicator: string, value: string) =>
-    page
-      .getByRole('radiogroup', { name: indicator, exact: true })
-      .getByRole('radio', { name: value, exact: true })
 
   test('CA-INF-157 (REQ-INF-002): dirección crea, corrige y borra indicadores; el docente los ve sin acciones', async ({
     browser,

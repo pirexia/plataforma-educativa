@@ -73,6 +73,8 @@ Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cad
 2. **Nuevo informe**: elige grupo, alumno (también los de baja), clase (de período o final de ciclo) y período, y pulsa **Crear informe**. El centro debe tener elegida la escala de los informes de esa etapa; si no, verás el motivo.
 3. **Redactar**: marca el valor de cada indicador (o «Sin valorar»), escribe las observaciones y el comentario y pulsa **Guardar**. No se guarda solo. Si dos personas cambian el mismo campo, queda lo último guardado.
 4. **Enviar a validación**: guarda antes. Se te dice cuántos indicadores quedan sin valorar; se puede enviar igualmente, pero hacen falta las tres observaciones.
+5. **Si te lo devuelven**: en la lista el borrador aparece marcado como **Devuelto** hasta que lo vuelves a enviar; al abrirlo se ve el motivo.
+6. **Rectificar** un informe publicado (el vigente): pulsa **Rectificar**, se abre un borrador con la versión siguiente y repite el proceso. Las versiones se listan al final del informe; la anterior pasa a **Sustituido** cuando se publica la nueva.
 
 - Solo ves los informes de tus grupos. Hay un informe por niño, período y clase.
 - El informe nace en **borrador**. Cuando esté completo (las tres áreas con observación) lo **envías a validación**; desde entonces no lo puedes cambiar. Dirección lo valida o te lo devuelve con un motivo.

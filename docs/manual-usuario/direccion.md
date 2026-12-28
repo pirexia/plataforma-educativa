@@ -87,9 +87,12 @@ La Dirección elige la escala cualitativa de los informes en cada etapa de prime
 
 - **Indicadores**: **Administración → Indicadores de Infantil 0-3**. Se listan por tramo y área. **Nuevo indicador** pide tramo, área, texto en cada idioma activo y posición (un número); **Editar** cambia el texto y la posición y **Eliminar** lo quita. Un indicador ya valorado no se puede borrar ni, si el informe se envió, cambiar de texto.
 - **Informes**: **Informes de Infantil 0-3** (menú de inicio). Filtra, pulsa **Consultar**, **Abrir** y **Consultar informe**. No crea ni rectifica informes. Un borrador se ve en lectura; si pulsa **Editar el borrador** (se le advierte) y escribe, o si lo envía, **ya no podrá validarlo**. **Eliminar borrador** solo está en borradores.
-- **Validar, devolver, publicar y rectificar todavía no tienen pantalla**: se usan a través de la API.
+- **Bandeja**: en la misma pantalla, **Por validar** y **Por publicar** listan los informes pendientes de todos los grupos. No hay contador ni aviso: hay que pulsarlos.
+- **Validar y devolver**: abre el informe. Si puede validarlo, verá **Validar**; si lo redactó, envió o editó, verá el motivo en su lugar. **Devolver** (desde pendiente o validado) pide un motivo, sin nombres ni datos de salud, que el docente lee al abrir el borrador.
+- **Publicar**: solo un informe validado; pide confirmación porque la familia lo verá y ya no se podrá editar ni borrar.
+- **Versiones**: si hay varias, se listan al final del informe. Un informe sustituido lo dice y enlaza a la versión vigente. **Rectificar** lo hace el docente, no la Dirección.
 
-- Un informe pendiente se **valida** o se **devuelve** con un motivo; uno validado y sin publicar también se puede devolver. No puedes validar un informe que hayas redactado o enviado tú, ni uno en el que hayas escrito valoraciones, observaciones o el comentario (tampoco su rectificación).
+- Un informe pendiente se **valida** o se **devuelve** con un motivo; uno validado y sin publicar también se puede devolver. No puedes validar un informe que hayas redactado, enviado o editado (valoraciones, observaciones o comentario), tampoco su rectificación.
 - Al **publicar**, la familia lo ve con los nombres de quien lo redactó, validó y publicó. No hay firma digital.
 - Un informe publicado no se edita ni se borra; se rectifica con una versión nueva y la anterior se conserva.
 - No puedes cambiar el texto de un indicador ya usado en un informe enviado, ni borrar el período, la escala o una matrícula con informes.
