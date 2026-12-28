@@ -5,7 +5,7 @@
 #   1. Levanta `garage` (perfil `full`) y ejecuta `infra/garage/init.sh` (idempotente: layout, clave y bucket).
 #   2. Si `api` o `worker` no están configurados contra Garage con `FILESYSTEM_DISK=s3` (el perfil reducido usa el disco
 #      local, ADR-030), los recrea con esa configuración. No toca `postgres`, `redis` ni `web`.
-# Variables: CONTAINER_RUNTIME (podman; alias CONTAINER_CLI, ADR-080 §5), API_CONTAINER (plataforma-api), WORKER_CONTAINER (plataforma-worker).
+# Variables: CONTAINER_RUNTIME (podman; ADR-080 §5), API_CONTAINER (plataforma-api), WORKER_CONTAINER (plataforma-worker).
 # Requiere `.env` en la raíz con las variables GARAGE_* y `apps/api/.env`. Solo datos sintéticos (ADR-030).
 ensure_garage() {
   # shellcheck source=../../../../infra/lib/container-runtime.sh

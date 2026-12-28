@@ -63,7 +63,7 @@ async function submitCredentials() {
     // previo dio 401, o `clearSession()` tras un logout) y
     // `ensureSessionLoaded()` no lo repite: sin recargar, el *guard* devuelve
     // a `/entrar`. La sesión la define `GET /me` (`RN-CORE-26`).
-    await reloadSession()
+    await reloadSession({ fresh: true })
 
     // RN-CORE-28, CA-CORE-090/091: solo se acepta un `redirect` que
     // resuelva a una ruta `app` registrada; en cualquier otro caso, `/`.

@@ -4,7 +4,7 @@ use Symfony\Component\Process\Process;
 
 /**
  * ADR-080 §5 (runtime de contenedores, nivel 1; paso 0.10e-b) y CS-03: `infra/lib/container-runtime.sh` resuelve y valida
- * `CONTAINER_RUNTIME` (alias `CONTAINER_CLI`) con lista cerrada `podman`/`docker`. La prueba solo carga el lib: no ejecuta
+ * `CONTAINER_RUNTIME` con lista cerrada `podman`/`docker`. La prueba solo carga el lib: no ejecuta
  * ningún runtime.
  */
 beforeEach(function (): void {
@@ -14,7 +14,7 @@ beforeEach(function (): void {
 });
 
 /**
- * @param  array<string, string>  $env  variables a fijar; CONTAINER_RUNTIME y CONTAINER_CLI heredadas se quitan siempre
+ * @param  array<string, string>  $env  variables a fijar; CONTAINER_RUNTIME y CONTAINER_CLI (alias retirado, #755) heredadas se quitan siempre
  * @return array{0: int, 1: string, 2: string} código, stdout, stderr
  */
 function runContainerRuntimeLib(array $env): array
@@ -42,24 +42,10 @@ test('ADR-080 §5 CS-03: CONTAINER_RUNTIME=docker usa docker', function (): void
     expect($code)->toBe(0)->and($out)->toBe('docker');
 });
 
-test('ADR-080 §5 CS-03: solo CONTAINER_CLI=docker (alias de respaldo) usa docker', function (): void {
+test('ADR-080 §5 CS-03: el alias retirado CONTAINER_CLI ya no se lee (#755)', function (): void {
     [$code, $out] = runContainerRuntimeLib(['CONTAINER_CLI' => 'docker']);
 
-    expect($code)->toBe(0)->and($out)->toBe('docker');
-});
-
-test('ADR-080 §5 CS-03: CONTAINER_RUNTIME y CONTAINER_CLI iguales valen', function (): void {
-    [$code, $out] = runContainerRuntimeLib(['CONTAINER_RUNTIME' => 'podman', 'CONTAINER_CLI' => 'podman']);
-
     expect($code)->toBe(0)->and($out)->toBe('podman');
-});
-
-test('ADR-080 §5 CS-03: CONTAINER_RUNTIME y CONTAINER_CLI distintos abortan', function (): void {
-    [$code, $out, $stderr] = runContainerRuntimeLib(['CONTAINER_RUNTIME' => 'podman', 'CONTAINER_CLI' => 'docker']);
-
-    expect($code)->not->toBe(0)
-        ->and($out)->toBe('')
-        ->and($stderr)->toContain('CONTAINER_RUNTIME')->toContain('CONTAINER_CLI');
 });
 
 test('ADR-080 §5 CS-03: un valor fuera de la lista cerrada aborta nombrando la variable', function (string $value, string $variable): void {
@@ -72,6 +58,5 @@ test('ADR-080 §5 CS-03: un valor fuera de la lista cerrada aborta nombrando la 
 })->with(function (): Generator {
     foreach (['rm', 'podman; ls', '  ', 'Docker', 'nerdctl', '$(id)', '/usr/bin/podman'] as $value) {
         yield "CONTAINER_RUNTIME «{$value}»" => [$value, 'CONTAINER_RUNTIME'];
-        yield "CONTAINER_CLI «{$value}»" => [$value, 'CONTAINER_CLI'];
     }
 });

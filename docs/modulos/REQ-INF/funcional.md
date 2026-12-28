@@ -7,7 +7,7 @@
 | Fase | 1 · paso **1.18** del plan (bloque E, Evaluación) |
 | Depende de | Documento (3.2.30): `ACAD, CALIF, ALUM, FIN, SALUD`. **Propuesta** (`OPEN-INF-02`): `depends_on: ['curso', 'acad', 'alum', 'fam_unit']`. `CALIF` (pasos `1.16`/`1.17`), `FIN` y `SALUD` (fase 2) **no están implementados**: ver §0.2 C1 |
 | Esencial | `essential: false` (depende de módulos no esenciales, `ADR-045`) |
-| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas), **`1.18-c`** y **`1.18-d`** implementadas (2026-12-28, API sin pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-37` y en `OPEN-INF-21`). **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **aprobada** (usuario, 2026-12-28) |
+| Estado | **APROBADO** (2026-11-14, el usuario): `1.18` acotado a `§1.1` (`OPEN-INF-01` = A), con `OPEN-INF-01` a `-11` y `-22` decididas. **`1.18-a1` implementada** (2026-12-22) y **`1.18-a2` implementada** (2026-12-23) y **`1.18-b` implementada** (2026-12-28, API sin pantallas), **`1.18-c`** y **`1.18-d`** implementadas (2026-12-28, API sin pantallas), **`1.18-e1a`** y **`1.18-e1b`** implementadas (2026-12-28, pantallas); las demás entregas, pendientes. Siguen abiertas `OPEN-INF-12` (solo bloquea `-f`) y `ADR-085` (sin escribir; solo bloquea `-h`). **Condición antes de datos reales**: validación jurídica de `OPEN-INF-04`, `-11` y `-16`. **Revisión de vigencia de `1.18-a1`** (2026-12-22): §13.1 y §14.4, **aprobada** (usuario, 2026-12-22, opción A en `OPEN-INF-27` a `-32`). **Revisión de vigencia de `1.18-a2`** (2026-12-23): §13.2 y §14.5, **aprobada** (usuario, 2026-12-23, opción A en `OPEN-INF-33` a `-35`). **Revisión de vigencia de `1.18-b`** (2026-12-28): §13.3 y §14.6, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-36`). **Revisión de vigencia de `1.18-c`** (2026-12-28): §13.4 y §14.7, **aprobada** (usuario, 2026-12-28, opción A en `OPEN-INF-37` y en `OPEN-INF-21`). **Revisión de vigencia de `1.18-d`** (2026-12-28): §13.5, **aprobada** (usuario, 2026-12-28). **Revisión de vigencia de `1.18-e1`** (2026-12-28): §13.6, **aprobada** (usuario, 2026-12-28)|
 | Clasificación del paso: crítico | Todas las entregas. Ver §2 |
 | Decisiones vinculantes de partida | `ADR-004`, `ADR-013`, `ADR-015`, `ADR-016` (excepción del 0-3 privado), `ADR-020`, `ADR-021`, `ADR-029`, `ADR-032`, `ADR-033`, `ADR-034`, `ADR-035`, `ADR-038`, `ADR-044` (enmendado por `ADR-063`), `ADR-045`, `ADR-048`, `ADR-053`, `ADR-054`, `ADR-056`, `ADR-057`, `ADR-062`, `ADR-063 §5.4`, `ADR-066`, `ADR-068`, `ADR-069 §4.2`, `ADR-076`. En estado **PROPUESTA**, no vinculantes todavía: `ADR-078` (PDF), `ADR-079` (notificaciones), `ADR-082` (firma) |
 
@@ -483,6 +483,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-082** *Dado* un informe, *cuando* el educador lo redacta y envía, dirección lo valida y publica, *entonces* la familia lo obtiene por la API real y antes no (E2E real, criterio 2 del documento).
 - **CA-INF-083** *Dado* un grupo lleno, *cuando* secretaría matricula desde la pantalla de `alum`, *entonces* ve el motivo traducido del rechazo por ratio (E2E real, criterio 1).
 - **CA-INF-084** Las pantallas cumplen WCAG 2.2 AA (foco, nombres accesibles de los botones de valor, contraste) y no disparan lecturas auditadas por montaje.
+- La revisión de vigencia de `-e1` (§13.6, aprobada) añade `CA-INF-135` a `-150`.
 
 Criterios 3 (PDF en alemán) y 4 (bloqueo de foto sin consentimiento) del documento: pertenecen a `1.18-g` y `1.18-f`; **no** se dan por cubiertos en estas entregas.
 
@@ -741,7 +742,7 @@ Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se p
 11. **Alumno de baja o cambiado de grupo.** Se puede crear y terminar el informe de quien estuvo matriculado. El grupo es el que conste al crearlo; la rectificación conserva grupo, tramo y escala. **Orden de bloqueo**: curso, grupo, grupo infantil, matrícula, escala y período en `FOR SHARE`; el informe, en `FOR UPDATE`.
 12. **Base de datos.** Alias de auditoría sin prefijo `inf.`, como en `-a` y `-b`. Claves foráneas con el curso; `db-reviewer` confirma que existen los únicos que necesitan en períodos y escalas (no comprobado). Longitud máxima, con `CHECK`, del motivo de devolución (1.000) y del texto de indicador (500 por idioma).
 13. **Límite y fuera.** Los informes a medias de un curso que se cierra quedan bloqueados hasta reabrirlo; `inf` no impide el cierre ni avisa, y no se añade regla. Fuera: PDF y firma (`-g`), avisos (`-j`) y pantallas (`-e2`). La advertencia de `RN-INF-23` entra en el manual del docente, con aviso al usuario (`ADR-097`).
-14. **Editores del contenido** [DERIVADA, **pendiente de confirmación del usuario**] (#1149). Tampoco valida quien haya escrito contenido en la versión (`PATCH` de valoraciones, observaciones o comentario), aunque no la creara ni la enviara y aunque después se devolviera. La rectificación hereda los editores y el redactor de la versión que copia. Sin esto, dirección podría escribir el informe y validarlo ella misma.
+14. **Editores del contenido** [DERIVADA, **confirmada por el usuario (2026-12-28)**] (#1149). Tampoco valida quien haya escrito contenido en la versión (`PATCH` de valoraciones, observaciones o comentario), aunque no la creara ni la enviara y aunque después se devolviera. La rectificación hereda los editores y el redactor de la versión que copia. Sin esto, dirección podría escribir el informe y validarlo ella misma.
 
 #### 13.4.3 Criterios añadidos (Pest)
 
@@ -853,6 +854,84 @@ Fuera de este E2E: la simultaneidad (`CA-INF-067`) y el agotamiento del cupo, qu
 | 3 · Demo y E2E | Bloque de demostración; E2E `CA-INF-124` a `-133` con sus sabotajes; manual del docente |
 
 Estimación sin medir. Si el tramo 2 no cabe, se para y se propone partir `-d`; el E2E no se aplaza.
+
+### 13.6 Revisión de vigencia de `1.18-e1` (2026-12-28)
+
+> **APROBADA** (usuario, 2026-12-28). No cambia el alcance ni ninguna `OPEN-INF` decidida, y **no abre preguntas**. Donde difiere de §10 o de su fila de §13, prevalece esta sección al aprobarse. Aprobarla incluye **partir la entrega** en `1.18-e1a` y `1.18-e1b` (§13.6.5) y nombrar la rejilla en la lista cerrada de `RN-CORE-53`. **Clasificación del paso: crítico** (pantallas que leen y escriben datos personales de menores). Contraste por lectura del código, sin ejecutar nada.
+
+> **Implementado `1.18-e1a`** (2026-12-28): pantalla `/infantil/ciclo` y rechazo por ratio en el alta de `alum` (sin cambios en `alum`). El bloque del panel se omite: la portada no pinta los `dashboardBlocks` de ningún módulo (#261). La tabla de estado de ratio lleva búsqueda por nombre de grupo. Pendiente `-e1b` (agenda y adaptación).
+
+> **Implementado `1.18-e1b`** (2026-12-28): `/infantil/agenda`, `/infantil/agenda/:id` y `/infantil/adaptacion` (el detalle del plan va en la misma ruta), rejilla `DailyLogGrid.vue` y E2E `CA-INF-144` a `-150`. El alta de un plan ofrece las matrículas activas del grupo (requiere `matricula.leer`).
+
+#### 13.6.1 Precondiciones
+
+| Precondición | Estado |
+|--------------|--------|
+| API de ciclo, ratio, parte y adaptación | **Existe y basta**: `-e1` no añade ni cambia *endpoints*, permisos ni tablas |
+| Módulo web `inf`, sus rutas y sus textos | **No existen** |
+| Tablas, diálogos, curso académico, `ApiError`, axe | **Existen**. Ni dependencia ni componente base nuevos |
+| Rejilla de edición (`OPEN-INF-22` = A) | **Aprobada, sin nombrar**: `architecture.spec.ts` admite hoy dos ficheros |
+| Bloques del panel (#261) | **El tipo existe** (`dashboardBlocks`) y ningún módulo leído lo usa. No se ha comprobado que la portada los pinte: lo hace el tramo 1; si no, se omite y se anota (§10) |
+| Rechazo por ratio en `alum` | **Sin cambios previstos**: el alta de matrícula ya muestra bajo «Grupo» el mensaje traducido del servidor. Falta su E2E |
+| E2E de navegador de `inf` | **No existe**: `e2e-real-inf.sh` solo lanza `inf-http` |
+
+#### 13.6.2 Correcciones de detalle (todas [DERIVADA])
+
+1. **Menú.** El registro de navegación es plano, sin entradas hijas, y sus secciones están cerradas. En vez de una entrada con hijas hay tres: agenda (con acceso directo) y adaptación en `inicio`, y ciclo en `administracion`. Las tres nombran «Infantil 0-3».
+2. **Familias.** `tutor_legal` tiene `agenda_infantil.leer` y `adaptacion_infantil.leer`, y el menú no distingue ámbitos: verá esas dos entradas antes de `1.22`. Se mantiene el permiso aprobado en §10. Sin `estructura_academica.leer` ni `ciclo_infantil.leer` no se puede elegir grupo, y las pantallas de agenda y adaptación muestran un aviso, sin pedir nada a la API. **Límite conocido** hasta `1.22`.
+3. **Elegir grupo.** Con `ciclo_infantil.leer`, por los grupos con tramo. El docente no lo tiene: grupos de las etapas de Infantil de régimen privado, por la API de `acad`. **Límite conocido**: puede ver grupos que no son suyos o sin tramo; al consultarlos, el `404` se explica con un texto que cubre ambos casos, sin distinguirlos.
+4. **Lecturas auditadas.** Nada se pide al montar, al cambiar fecha o grupo, al recuperar el foco ni por sondeo: hay un botón para consultar, también al abrir `/infantil/agenda/:id` por su dirección, y otro para el histórico. Tras escribir se pinta la respuesta. El masivo y la publicación del grupo no devuelven los partes: releen el día **una vez**, como parte de la acción. `429`: aviso con la espera de `Retry-After`, sin reintento automático.
+5. **Rejilla**: `modules/inf/components/DailyLogGrid.vue`, con el patrón de `GradingGrid.vue`: tabla de controles y, por debajo de `md`, tarjetas; una sola presentación en el DOM. `CA-CALIF-175` y `CA-PERM-129` pasan de dos ficheros a tres. La nota en `RN-CORE-53` se escribe fuera de esta carpeta.
+6. **Pocos toques.** Fecha de hoy por defecto; la del centro la decide el servidor. El masivo parte de todos los alumnos marcados y se desmarca al excluido. El alumno sin parte se anota desde el día: su parte aún no tiene dirección propia.
+7. **Publicar** pide confirmación y dice que la familia lo verá. En un parte ya publicado, un aviso visible recuerda que lo anotado se ve al momento (`RN-INF-28`).
+8. **Reintentos.** `client_ref` por anotación e `Idempotency-Key` por masivo y por excepción se conservan al reintentar el mismo contenido, y cambian si cambia el contenido.
+9. **Ciclo.** Etapas y fecha de corte, tramos, máximos con su referencia, estado de ratio, registro diario, excepciones y autorización. Incluye la **escala del ciclo** (API desde `-c`, la necesita `-e2`): solo se puede elegir con `configuracion_academica.leer`. Sin permiso de escritura, todo en lectura.
+10. **Adaptación.** Lista, detalle, alta desde una matrícula del curso (también futura), calendario, evolución y publicación. Quitar un día con evolución muestra el `409` del servidor. Eliminar parte o plan, solo con su permiso.
+11. **Advertencias.** Los textos libres llevan la de `RN-INF-23` y la justificación de la excepción, la de §13.2.2. Son textos de privacidad: se traducen con aviso al usuario (`ADR-097`).
+12. **Datos de personas** nunca en la dirección, el título ni el almacenamiento del navegador; solo `public_id`. Al cambiar de grupo, fecha o parte se descarta lo anterior. Curso cerrado: sin acciones de escritura. Salir con cambios sin guardar pide confirmación.
+13. **Fuera.** Indicadores e informes (`-e2`), familia (`1.22`), fotos y uso sin conexión.
+
+#### 13.6.3 Criterios añadidos (Vitest)
+
+- **CA-INF-135** *Dada* cualquier pantalla de agenda o adaptación, *cuando* se monta, cambia de grupo o fecha o recupera el foco, *entonces* no hay petición auditada; tras un masivo, una sola relectura.
+- **CA-INF-136** *Dado* un fallo de red, *cuando* se reintenta igual, *entonces* viaja la misma clave; con otro contenido, una nueva.
+- **CA-INF-137** *Dado* cada permiso de escritura ausente, o un curso cerrado, *entonces* su acción no aparece; sin forma de elegir grupo, solo el aviso y ninguna petición.
+- **CA-INF-138** *Dado* un `404`, `409`, `422` o `429`, *entonces* se ve su motivo junto a la acción y no se pierde lo escrito.
+- **CA-INF-139** *Dado* un cambio de grupo o de parte, *entonces* no queda en pantalla nada del anterior, aunque su respuesta llegue tarde.
+
+#### 13.6.4 E2E real de `-e1` (Playwright)
+
+Dos ficheros nuevos, `inf-cycle-screens-real.spec.ts` (`-e1a`) e `inf-daily-screens-real.spec.ts` (`-e1b`), en una segunda invocación `inf-browser` de `e2e-real-inf.sh`, tras `inf-http`, como en `alum`. Hay que preparar la dirección de la API para Vite, que el guion hoy no hace, y añadir la clave a `e2e-real-esperados.json` y al grupo `resto` de `ci-e2e-real.yml`. `inf-browser` empieza con 4 tests y llega a 11; `inf-http` y `demo-http` no cambian. Cada test usa su propio grupo y cada actor entra una vez.
+
+| CA | *Dado / cuando / entonces* | Sabotaje que debe hacerlo fallar |
+|----|----------------------------|----------------------------------|
+| **CA-INF-140** (`-e1a`) | *Dada* dirección, *cuando* marca la etapa, da tramo y máximo a un grupo y registra la autorización, *entonces* la API lo refleja y se ve el estado de ratio | No enviar el máximo al guardar |
+| **CA-INF-141** (`CA-INF-080`, `-e1a`) | *Dada* secretaría, *entonces* ve el ciclo sin acciones y no la agenda; el docente no ve el ciclo ni puede montarlo por su dirección | Vaciar `meta.permissions` de `/infantil/ciclo` |
+| **CA-INF-142** (`CA-INF-083`, `-e1a`) | *Dado* un grupo lleno, *cuando* secretaría matricula desde `alum`, *entonces* ve el motivo y no hay matrícula; concedida una excepción en pantalla, la matrícula entra | No pintar en `alum` el error de «Grupo» |
+| **CA-INF-143** (`CA-INF-084`, `-e1a`) | *Dado* el ciclo, *entonces* axe no da infracciones A/AA, se guarda un máximo solo con teclado, el foco vuelve al botón al cerrar y a 320 px no hay desplazamiento horizontal | Quitar el nombre accesible de un botón; y, aparte, un ancho fijo de 400 px |
+| **CA-INF-144** (`CA-INF-081`, `-e1b`) | *Dado* el docente a 768 px y táctil, *cuando* registra la comida de todos menos uno y publica, *entonces* lo logra sin teclado; por la API, el excluido no la tiene | No enviar los excluidos |
+| **CA-INF-145** (`-e1b`) | *Dado* un parte, *cuando* se anota, se corrige y se borra una anotación, *entonces* la pantalla y la API coinciden, y el histórico lo muestra al pedirlo | No enviar la corrección |
+| **CA-INF-146** (`CA-INF-135`, `-e1b`) | *Dado* un docente que abre agenda, parte y adaptación, *entonces* no sale ninguna lectura auditada hasta pulsar el botón | Pedir el día al montar |
+| **CA-INF-147** (`INV-002`, `-e1b`) | *Dado* el docente de otro grupo, *cuando* consulta el día o abre un parte ajeno, *entonces* ve el texto del `404` y ningún nombre de alumno | Conservar en pantalla los datos del grupo anterior tras el `404` |
+| **CA-INF-148** (`CA-INF-137`, `-e1b`) | *Dada* dirección, *entonces* ve el día sin acciones de escritura; *dada* la familia, solo el aviso y ninguna petición a `inf` | Mostrar el masivo sin mirar el permiso; y, aparte, quitar el aviso |
+| **CA-INF-149** (`-e1b`) | *Dada* una matrícula, *cuando* el docente crea su plan, lo publica y anota la evolución de hoy, *entonces* la API lo refleja y quitar ese día muestra el motivo | No enviar la evolución |
+| **CA-INF-150** (`CA-INF-084`, `-e1b`) | *Dadas* agenda con datos, parte y adaptación, *entonces* lo mismo que `CA-INF-143`; con puntero grueso, los botones de valor miden al menos 44 px, y su estado no depende solo del color | Quitar el nombre del alumno del botón; aparte, ancho fijo de 400 px; aparte, botones de 32 px |
+
+Fuera de este E2E, en Vitest: el agotamiento del cupo, los reintentos y los cuatro idiomas (`CA-INF-075`).
+
+#### 13.6.5 Reparto de tramos (sustituye a su fila de §13)
+
+**No cabe en tres tramos**: son cuatro pantallas, una rejilla y once E2E de navegador con sus sabotajes. Se parte, sin cambiar el alcance; `-e1b` va tras `-e1a`, y `-e2` solo necesita `-e1a`.
+
+| Entrega y tramo | Contenido |
+|-----------------|-----------|
+| `-e1a` · 1 | Módulo, cliente de la API, entrada de ciclo; etapas, tramos, máximos, escala y estado de ratio |
+| `-e1a` · 2 | Excepciones, registro diario, autorización y bloque del panel; invocación `inf-browser`; `CA-INF-140` a `-143`; manual de dirección y secretaría |
+| `-e1b` · 1 | Entrada de agenda, elección de grupo, día, rejilla y tarjetas, masivo y publicación; `CA-INF-135` a `-139` |
+| `-e1b` · 2 | Parte e histórico; adaptación completa, con los mismos criterios |
+| `-e1b` · 3 | E2E `CA-INF-144` a `-150` con sus sabotajes; manual del docente |
+
+Estimación sin medir. Si un tramo no cabe, se para y se dice; el E2E no se aplaza.
 
 ---
 

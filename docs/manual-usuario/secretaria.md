@@ -124,6 +124,10 @@ Las condiciones de uso las publica la administración del centro (`REQ-FAM-UNIT-
 
 **Almacenamiento de ficheros.** La fotografía y la descarga de la exportación dependen del almacenamiento de ficheros del centro. Si no está disponible, la ficha y la lista se siguen mostrando, pero subir la fotografía falla sin guardar nada; avisa a quien administra el sistema.
 
+### Ratio de Infantil (0-3)
+
+En **Administración → Ciclo de Infantil 0-3** puede consultar el estado de ratio, las excepciones y el registro diario, sin cambiarlos. Si al matricular en un grupo de Infantil aparece bajo «Grupo» que **no admite más alumnos**, el grupo está completo: elija otro o pida a dirección que conceda una excepción de ratio y vuelva a pulsar «Matricular».
+
 ## Asistencia: justificar faltas e informes
 
 Cada consulta de faltas y retrasos queda registrada en la auditoría del centro: quién y cuándo, sin copiar las marcas.

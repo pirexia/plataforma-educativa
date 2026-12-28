@@ -1,0 +1,347 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Cycle petite enfance (0-3)",
+      "daily": "Carnet de la petite enfance 0-3",
+      "adaptation": "Adaptation petite enfance 0-3"
+    },
+    "cycle": {
+      "title": "Petite enfance 0-3 : cycle et taux d’encadrement"
+    },
+    "readOnly": "Année scolaire clôturée : lecture seule.",
+    "noYear": "Aucune année scolaire active.",
+    "errors": {
+      "unexpected": "L’opération n’a pas pu être effectuée. Veuillez réessayer.",
+      "retryAfter": "Patientez {seconds} s avant de réessayer."
+    },
+    "common": {
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "edit": "Modifier",
+      "cancel": "Annuler",
+      "close": "Fermer"
+    },
+    "band": {
+      "0-1": "De 0 à 1 an",
+      "1-2": "De 1 à 2 ans",
+      "2-3": "De 2 à 3 ans"
+    },
+    "levels": {
+      "title": "Niveaux du premier cycle",
+      "empty": "Aucun niveau n’est marqué comme premier cycle.",
+      "stage": "Niveau de petite enfance",
+      "stagePlaceholder": "Choisissez un niveau",
+      "cutoff": "Date limite d’âge",
+      "newCutoff": "Date limite du nouveau niveau",
+      "scale": "Échelle des bilans",
+      "noScale": "Sans échelle",
+      "mark": "Marquer comme premier cycle",
+      "marked": "Niveau marqué.",
+      "saved": "Niveau enregistré.",
+      "unmarkShort": "Retirer le marquage",
+      "unmarkTitle": "Retirer {name} du premier cycle",
+      "unmarkText": "Le niveau n’acceptera plus de tranches d’âge ni de contrôle du taux d’encadrement.",
+      "unmark": "Retirer {name}",
+      "unmarked": "Marquage retiré.",
+      "needStructure": "Pour marquer un niveau, vous devez aussi pouvoir consulter la structure académique."
+    },
+    "groups": {
+      "title": "Tranche d’âge de chaque groupe",
+      "empty": "Aucun groupe dans les niveaux marqués.",
+      "bandOf": "Tranche d’âge de {name}",
+      "noBand": "Sans tranche d’âge",
+      "saved": "Tranche d’âge de {name} enregistrée."
+    },
+    "rules": {
+      "title": "Nombre maximal d’élèves par groupe",
+      "max": "Maximum par groupe",
+      "reference": "Référence réglementaire",
+      "summary": "Maximum {max} par groupe",
+      "none": "Aucun maximum défini.",
+      "saved": "Maximum enregistré : {band}.",
+      "removed": "Maximum supprimé : {band}."
+    },
+    "status": {
+      "title": "État du taux d’encadrement",
+      "caption": "État du taux d’encadrement par groupe",
+      "empty": "Aucun groupe de premier cycle.",
+      "authorization": "Autorisation administrative : {state}",
+      "noAuthorization": "non enregistrée",
+      "columns": {
+        "group": "Groupe",
+        "band": "Tranche d’âge",
+        "occupancy": "Places occupées",
+        "capacity": "Capacité",
+        "exceptions": "Dérogations en cours",
+        "state": "État"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Sans contrôle",
+      "con_plazas": "Places disponibles",
+      "completo": "Complet",
+      "excedido": "Dépassé"
+    },
+    "authorizationState": {
+      "no_iniciada": "Non commencée",
+      "vigente": "En vigueur",
+      "proxima_a_caducar": "Expire bientôt",
+      "caducada": "Expirée"
+    },
+    "exceptions": {
+      "title": "Dérogations au taux d’encadrement",
+      "caption": "Dérogations de l’année",
+      "empty": "Aucune dérogation.",
+      "group": "Groupe de la dérogation",
+      "groupPlaceholder": "Choisissez un groupe",
+      "justification": "Justification",
+      "privacyWarning": "N’indiquez aucun nom d’enfant ou d’autre personne, ni aucune donnée sur leur santé.",
+      "grant": "Accorder une dérogation",
+      "granted": "Dérogation accordée.",
+      "cancel": "Annuler",
+      "cancelTitle": "Annuler la dérogation de {name}",
+      "cancelText": "La place accordée ne sera plus disponible.",
+      "reason": "Motif de l’annulation",
+      "confirmCancel": "Annuler la dérogation",
+      "cancelled": "Dérogation annulée.",
+      "columns": {
+        "group": "Groupe",
+        "state": "État",
+        "justification": "Justification",
+        "grantedBy": "Accordée par",
+        "grantedAt": "Accordée le",
+        "actions": "Actions"
+      }
+    },
+    "exceptionState": {
+      "vigente": "En cours",
+      "consumida": "Utilisée",
+      "anulada": "Annulée"
+    },
+    "records": {
+      "title": "Registre quotidien du taux d’encadrement",
+      "caption": "Registre quotidien",
+      "empty": "Aucun enregistrement.",
+      "group": "Groupe du registre",
+      "allGroups": "Tous les groupes",
+      "filter": "Jours",
+      "allDays": "Tous",
+      "onlyExceeded": "Dépassés uniquement",
+      "onlyWithin": "Dans la limite uniquement",
+      "yes": "Dépassé",
+      "no": "Dans la limite",
+      "columns": {
+        "date": "Date",
+        "group": "Groupe",
+        "enrolled": "Inscrits",
+        "max": "Maximum",
+        "exceptions": "Places par dérogation",
+        "exceeded": "Résultat"
+      }
+    },
+    "authorization": {
+      "title": "Autorisation administrative",
+      "description": "Informations sur l’autorisation d’ouvrir le premier cycle.",
+      "empty": "Aucune autorisation enregistrée.",
+      "add": "Enregistrer une autorisation",
+      "editTitle": "Modifier l’autorisation",
+      "saved": "Autorisation enregistrée.",
+      "deleted": "Autorisation supprimée.",
+      "deleteTitle": "Supprimer l’autorisation {reference}",
+      "deleteText": "L’autorisation ne sera plus prise en compte pour l’état du cycle.",
+      "delete": "Supprimer {reference}",
+      "from": "À partir du {date}",
+      "until": "Jusqu’au {date}",
+      "fields": {
+        "reference": "Référence ou numéro de dossier",
+        "issuing_body": "Organisme délivrant",
+        "valid_from": "Valable à partir du",
+        "valid_until": "Valable jusqu’au (facultatif)",
+        "notes": "Remarques (facultatif)"
+      }
+    },
+    "leave": {
+      "title": "Des modifications ne sont pas enregistrées",
+      "text": "Si vous quittez la page, elles seront perdues.",
+      "confirm": "Quitter sans enregistrer",
+      "stay": "Continuer la saisie"
+    },
+    "noGroupAccess": {
+      "title": "Vous ne pouvez pas choisir de groupe",
+      "text": "Cet écran est destiné au personnel de la petite enfance."
+    },
+    "freeTextWarning": "N’indiquez aucune information de santé (maladies, symptômes, médicaments, allergies ou autres données de santé). La famille peut lire ce texte.",
+    "publication": {
+      "borrador": "Brouillon",
+      "publicado": "Publié"
+    },
+    "kind": {
+      "comida": "Repas",
+      "descanso": "Repos",
+      "higiene": "Hygiène",
+      "hito": "Étape marquante",
+      "reposicion": "Réapprovisionnement"
+    },
+    "mealService": {
+      "desayuno": "Petit-déjeuner",
+      "media_manana": "Collation du matin",
+      "comida": "Déjeuner",
+      "merienda": "Goûter"
+    },
+    "mealAmount": {
+      "nada": "Rien",
+      "poco": "Un peu",
+      "mitad": "La moitié",
+      "casi_todo": "Presque tout",
+      "todo": "Tout"
+    },
+    "sleepQuality": {
+      "bueno": "Bon sommeil",
+      "regular": "Sommeil moyen",
+      "malo": "Mauvais sommeil"
+    },
+    "hygieneKind": {
+      "panal": "Change de couche",
+      "deposicion": "Selles",
+      "control_esfinteres": "Apprentissage de la propreté"
+    },
+    "supplyItem": {
+      "panales": "Couches",
+      "ropa_cambio": "Vêtements de rechange",
+      "otro": "Autre"
+    },
+    "mood": {
+      "sin_indicar": "Non précisé",
+      "contento": "Content",
+      "tranquilo": "Calme",
+      "inquieto": "Agité",
+      "triste": "Triste"
+    },
+    "daily": {
+      "title": "Carnet du jour",
+      "logTitle": "Fiche du jour",
+      "group": "Groupe",
+      "groupPlaceholder": "Choisissez un groupe",
+      "date": "Date",
+      "consult": "Consulter la journée",
+      "consultLog": "Consulter la fiche",
+      "notFound": "Ce groupe ne peut pas être affiché : ce n’est pas un groupe 0-3 avec une tranche d’âge ou vous n’en avez pas la charge.",
+      "logNotFound": "Cette fiche ne peut pas être affichée : elle n’existe pas ou vous n’en avez pas la charge.",
+      "empty": "Aucun enfant dans le groupe à cette date.",
+      "caption": "Carnet du groupe du {date}",
+      "columns": {
+        "student": "Enfant",
+        "log": "Fiche"
+      },
+      "add": "Noter",
+      "open": "Ouvrir la fiche",
+      "addMood": "Humeur et notes",
+      "minutes": "{count} min",
+      "entryTitle": "Note pour {name}",
+      "moodTitle": "Humeur de {name}",
+      "entryText": "Elle est enregistrée dans la fiche du jour.",
+      "saved": "Enregistré.",
+      "saveMood": "Enregistrer l’humeur et les notes",
+      "entries": "Notes du jour",
+      "noEntries": "Aucune note.",
+      "addEntry": "Ajouter une note",
+      "editEntry": "Corriger la note",
+      "publishedNote": "La fiche est déjà publiée : la famille voit immédiatement ce que vous ajoutez.",
+      "fields": {
+        "kind": "Type de note",
+        "meal_service": "Moment du repas",
+        "meal_amount": "Quantité",
+        "sleep_minutes": "Minutes de sommeil",
+        "sleep_quality": "Qualité du repos",
+        "hygiene_kind": "Hygiène",
+        "supply_item": "À apporter",
+        "occurred_at": "Heure (facultative)",
+        "detail": "Précision (facultative)",
+        "detailRequired": "Précision",
+        "mood": "Humeur",
+        "day_notes": "Observations du jour"
+      },
+      "bulk": {
+        "title": "Saisie pour tout le groupe",
+        "students": "Enfants concernés",
+        "submit": "Enregistrer ({count})",
+        "done": "Note enregistrée pour {count} enfants."
+      },
+      "publish": {
+        "one": "Publier la fiche",
+        "group": "Publier le groupe",
+        "title": "Publier les fiches du jour",
+        "oneTitle": "Publier la fiche",
+        "text": "La famille la verra.",
+        "confirm": "Publier",
+        "done": "Fiches publiées : {count}.",
+        "oneDone": "Fiche publiée."
+      },
+      "deleteEntry": {
+        "title": "Supprimer la note",
+        "confirm": "Supprimer la note",
+        "done": "Note supprimée."
+      },
+      "deleteLog": {
+        "action": "Supprimer la fiche",
+        "title": "Supprimer la fiche de {name}",
+        "text": "La fiche et ses notes sont supprimées.",
+        "confirm": "Supprimer la fiche",
+        "done": "Fiche supprimée."
+      },
+      "history": {
+        "title": "Historique",
+        "consult": "Voir l’historique",
+        "empty": "Aucune fiche antérieure.",
+        "more": "Voir plus"
+      }
+    },
+    "adaptation": {
+      "title": "Plans d’adaptation",
+      "group": "Groupe",
+      "allGroups": "Tous mes groupes",
+      "consult": "Consulter les plans",
+      "new": "Nouveau plan",
+      "newText": "Plan d’adaptation pour une inscription de l’année.",
+      "enrollment": "Enfant",
+      "enrollmentPlaceholder": "Choisissez un enfant",
+      "notes": "Observations (facultatives)",
+      "calendar": "Calendrier",
+      "date": "Jour",
+      "entry": "Arrivée",
+      "exit": "Départ",
+      "addDay": "Ajouter un jour",
+      "removeDay": "Retirer le jour",
+      "created": "Plan créé.",
+      "saved": "Plan enregistré.",
+      "saveCalendar": "Enregistrer le calendrier",
+      "evolutionTitle": "Évolution",
+      "evolution": "Évolution du {date}",
+      "saveEvolution": "Enregistrer l’évolution",
+      "evolutionSaved": "Évolution enregistrée.",
+      "publish": "Publier le plan",
+      "publishTitle": "Publier le plan",
+      "publishText": "La famille le verra, avec les observations et l’évolution.",
+      "publishConfirm": "Publier",
+      "published": "Plan publié.",
+      "publishedNote": "Le plan est déjà publié : la famille voit immédiatement vos modifications.",
+      "delete": "Supprimer le plan",
+      "deleteTitle": "Supprimer le plan de {name}",
+      "deleteText": "Le plan ne sera plus disponible.",
+      "deleted": "Plan supprimé.",
+      "planOf": "Plan de {name}",
+      "open": "Ouvrir",
+      "notFound": "Ce plan ne peut pas être affiché : il n’existe pas ou vous n’en avez pas la charge.",
+      "caption": "Plans d’adaptation de l’année",
+      "empty": "Aucun plan.",
+      "columns": {
+        "student": "Enfant",
+        "group": "Groupe",
+        "status": "État",
+        "first": "Premier jour",
+        "last": "Dernier jour",
+        "actions": "Actions"
+      }
+    }
+  }
+}

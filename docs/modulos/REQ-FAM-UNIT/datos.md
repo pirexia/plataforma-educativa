@@ -364,6 +364,8 @@ Ninguna tabla nueva se purga en `1.14b`. Plazos: catálogo de `1.23b` (`OPEN-FAM
 - **Modelo** `AutonomousExitAuthorization` (`TenantModel`, `Auditable`, `Selective`: códigos, fechas y ids; `withdrawal_notes` redactado), alias `autonomous_exit_authorization` en el *morph map* de `fam_unit` (ampliación de lista como `L10`).
 - **Retirada**: `UPDATE` por instancia (nunca masivo, `AR-15`). Sin *endpoint* de borrado: la autorización es evidencia de las salidas que la referencian (FK `NO ACTION` desde `student_movements`).
 
+**Protección en el motor** (issue #857, migración `2026_12_29_100100`, `RN-PRL-23`): `plataforma_app` y `plataforma_platform` no tienen `DELETE`; el disparador `autonomous_exit_authorizations_evidence_immutable` rechaza (`23001`) cualquier cambio de una fila retirada, también al propietario, y en una vigente el cambio de `tenant_id`, `public_id`, `student_person_id`, `guardian_student_link_id`, `terms_version_id`, `channel` o `recorded_by`. La reversión quita el disparador y devuelve el `GRANT`; no toca filas.
+
 #### 8.10.2 `fam_unit` · `autonomous_exit_age_rules` (tabla nueva)
 
 | Columna | Tipo | Nulo | Descripción |

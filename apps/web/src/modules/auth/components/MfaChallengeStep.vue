@@ -144,7 +144,7 @@ async function submitChallenge() {
     stopTicking()
     // #427: la sesión se acaba de crear; el estado previo (`anonymous`) no se
     // repite solo en el *guard*, así que se recarga `GET /me` antes de navegar.
-    await reloadSession()
+    await reloadSession({ fresh: true })
     await router.push({ name: 'home' })
   } catch (err) {
     const status = apiErrorStatus(err)

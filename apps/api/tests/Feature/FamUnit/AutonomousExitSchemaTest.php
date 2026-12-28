@@ -253,3 +253,46 @@ test('datos.md §8.10.1 §8.10.2: el down() de las tablas nuevas se niega mientr
         $platform->table('autonomous_exit_age_rules')->where('tenant_id', $tenant->id)->delete();
     }
 });
+
+test('CA-PRL-053 RN-PRL-23 datos.md §8.10.1 (#857): el motor no deja borrar una autorización, ni tocar una retirada, ni cambiar de alumno, tutor o texto una vigente', function (): void {
+    $f = autonomousExitFamily('ae-evidencia');
+
+    // Todo en la transacción del test, con el rol de la aplicación; cada intento en un savepoint que se deshace.
+    app(TenantContext::class)->runFor($f['tenant']->id, function () use ($f): void {
+        $table = fn () => DB::table('autonomous_exit_authorizations');
+        $table()->insert($row = autonomousExitRow($f));
+        $attempt = function (Closure $write) use ($table, $row): ?string {
+            DB::beginTransaction();
+
+            try {
+                $write($table()->where('public_id', $row['public_id']));
+
+                return null;
+            } catch (QueryException $e) {
+                return (string) $e->errorInfo[0];
+            } finally {
+                DB::rollBack();
+            }
+        };
+
+        expect($attempt(fn ($q) => $q->delete()))->toBe('42501');
+
+        foreach (['student_person_id', 'guardian_student_link_id', 'terms_version_id', 'recorded_by'] as $column) {
+            expect($attempt(fn ($q) => $q->update([$column => DB::raw("{$column} + 1")])))->toBe('23001', $column);
+        }
+
+        // La vigencia y la retirada de una autorización viva siguen permitidas.
+        $withdraw = ['withdrawn_at' => now(), 'withdrawn_by' => $f['admin']->id];
+        expect($attempt(fn ($q) => $q->update(['valid_until' => '2027-06-30'])))->toBeNull()
+            ->and($attempt(fn ($q) => $q->update($withdraw)))->toBeNull();
+
+        $table()->where('public_id', $row['public_id'])->update($withdraw);
+
+        expect($attempt(fn ($q) => $q->update(['withdrawn_at' => null, 'withdrawn_by' => null])))->toBe('23001')
+            ->and($attempt(fn ($q) => $q->update(['valid_until' => '2030-01-01'])))->toBe('23001');
+    });
+
+    foreach (['plataforma_app', 'plataforma_platform'] as $role) {
+        expect((bool) DB::connection('pgsql_owner')->selectOne("SELECT has_table_privilege(?, 'autonomous_exit_authorizations', 'DELETE') AS ok", [$role])->ok)->toBeFalse($role);
+    }
+});

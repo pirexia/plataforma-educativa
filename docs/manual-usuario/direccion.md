@@ -67,13 +67,25 @@ La pantalla **«Salida autónoma: edades mínimas»** muestra una fila por etapa
 
 Dirección puede **consultar** las autorizaciones en la ficha de familia, pero no registrarlas ni retirarlas: eso lo hace secretaría (ver su manual).
 
+## Ciclo y ratio de Infantil (0-3)
+
+Menú **Administración → Ciclo de Infantil 0-3** (permiso de lectura del ciclo). Trabaja sobre el curso académico elegido; en un curso cerrado todo es de solo lectura, salvo la autorización administrativa, que no depende del curso.
+
+1. **Etapas del primer ciclo**: marque una etapa de Infantil de régimen privado e indique la fecha de corte de edad. La escala de los informes se elige aquí si puede ver las escalas.
+2. **Tramo de cada grupo**: 0-1, 1-2 o 2-3 años.
+3. **Máximo de alumnos por grupo**: uno por tramo, con su referencia normativa. El sistema no trae valores por defecto.
+4. **Estado de ratio**: plazas ocupadas, capacidad y estado de cada grupo (se puede buscar por nombre) y estado de la autorización.
+5. **Excepciones de ratio**: conceda una plaza más a un grupo, con justificación, o anule una no usada. No escriba en ella nombres de menores ni de otras personas, ni datos sobre su salud.
+6. **Registro diario de ratio**: solo lectura, con filtro por grupo y por días excedidos.
+7. **Autorización administrativa**: registre, edite o elimine la autorización del ciclo. Una caducada avisa, pero no bloquea nada.
+
 ## Parte diario de Infantil (0-3)
 
-La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.
+La Dirección puede leer los partes diarios de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Si un parte se ha creado por error, lo elimina el Administrador de Centro (deja de verlo la familia al momento; no existe despublicar). Cada lectura queda registrada en la auditoría. Se consultan en **Agenda de Infantil 0-3**: elija grupo (los que tienen tramo) y fecha y pulse **Consultar el día**; **Abrir parte** muestra el detalle y el histórico.
 
 ## Informe de desarrollo de Infantil (0-3)
 
-La Dirección elige la escala cualitativa de los informes en cada etapa de primer ciclo, mantiene los indicadores por área y tramo de edad y **valida, devuelve y publica** los informes. También puede **editar, enviar y eliminar** informes en borrador y **eliminar** indicadores que no estén valorados. **Todavía no hay pantallas**: se usa a través de la API.
+La Dirección elige la escala cualitativa de los informes en cada etapa de primer ciclo, mantiene los indicadores por área y tramo de edad y **valida, devuelve y publica** los informes. También puede **editar, enviar y eliminar** informes en borrador y **eliminar** indicadores que no estén valorados. La escala se elige en la pantalla del ciclo; los indicadores y los informes **todavía no tienen pantallas** y se usan a través de la API.
 
 - Un informe pendiente se **valida** o se **devuelve** con un motivo; uno validado y sin publicar también se puede devolver. No puedes validar un informe que hayas redactado o enviado tú, ni uno en el que hayas escrito valoraciones, observaciones o el comentario (tampoco su rectificación).
 - Al **publicar**, la familia lo ve con los nombres de quien lo redactó, validó y publicó. No hay firma digital.
@@ -83,7 +95,7 @@ La Dirección elige la escala cualitativa de los informes en cada etapa de prime
 
 ## Plan de adaptación de Infantil (0-3)
 
-La Dirección puede leer los planes de adaptación de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Los preparan los educadores; uno creado por error lo elimina el Administrador de Centro. Cada lectura queda registrada en la auditoría. **Todavía no hay pantallas** para consultarlo.
+La Dirección puede leer los planes de adaptación de todos los grupos de 0-3, pero no crearlos, cambiarlos, publicarlos ni eliminarlos. Los preparan los educadores; uno creado por error lo elimina el Administrador de Centro. Cada lectura queda registrada en la auditoría. Se consultan en **Adaptación en Infantil 0-3**, con **Consultar planes** y **Abrir**.
 
 ## Alumnado y cambios de grupo
 

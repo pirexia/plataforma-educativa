@@ -1,0 +1,347 @@
+{
+  "inf": {
+    "nav": {
+      "cycle": "Early years cycle (0-3)",
+      "daily": "Early years daybook (0-3)",
+      "adaptation": "Settling-in (0-3)"
+    },
+    "cycle": {
+      "title": "Early years 0-3: cycle and ratio"
+    },
+    "readOnly": "Closed academic year: read only.",
+    "noYear": "There is no active academic year.",
+    "errors": {
+      "unexpected": "The operation could not be completed. Please try again.",
+      "retryAfter": "Wait {seconds} s before trying again."
+    },
+    "common": {
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "close": "Close"
+    },
+    "band": {
+      "0-1": "0 to 1 year",
+      "1-2": "1 to 2 years",
+      "2-3": "2 to 3 years"
+    },
+    "levels": {
+      "title": "First cycle stages",
+      "empty": "No stage is marked as first cycle.",
+      "stage": "Early years stage",
+      "stagePlaceholder": "Choose a stage",
+      "cutoff": "Age cut-off date",
+      "newCutoff": "Cut-off date for the new stage",
+      "scale": "Report scale",
+      "noScale": "No scale",
+      "mark": "Mark as first cycle",
+      "marked": "Stage marked.",
+      "saved": "Stage saved.",
+      "unmarkShort": "Remove mark",
+      "unmarkTitle": "Remove {name} from the first cycle",
+      "unmarkText": "The stage will no longer accept age bands or ratio control.",
+      "unmark": "Remove {name}",
+      "unmarked": "Mark removed.",
+      "needStructure": "To mark a stage you also need permission to view the academic structure."
+    },
+    "groups": {
+      "title": "Age band of each group",
+      "empty": "There are no groups in the marked stages.",
+      "bandOf": "Age band of {name}",
+      "noBand": "No age band",
+      "saved": "Age band of {name} saved."
+    },
+    "rules": {
+      "title": "Maximum pupils per group",
+      "max": "Maximum per group",
+      "reference": "Legal reference",
+      "summary": "Maximum {max} per group",
+      "none": "No maximum defined.",
+      "saved": "Maximum saved: {band}.",
+      "removed": "Maximum deleted: {band}."
+    },
+    "status": {
+      "title": "Ratio status",
+      "caption": "Ratio status by group",
+      "empty": "There are no first cycle groups.",
+      "authorization": "Administrative authorisation: {state}",
+      "noAuthorization": "not recorded",
+      "columns": {
+        "group": "Group",
+        "band": "Age band",
+        "occupancy": "Places taken",
+        "capacity": "Capacity",
+        "exceptions": "Open exceptions",
+        "state": "Status"
+      }
+    },
+    "ratioState": {
+      "sin_control": "Not controlled",
+      "con_plazas": "Places available",
+      "completo": "Full",
+      "excedido": "Over capacity"
+    },
+    "authorizationState": {
+      "no_iniciada": "Not started",
+      "vigente": "In force",
+      "proxima_a_caducar": "Expiring soon",
+      "caducada": "Expired"
+    },
+    "exceptions": {
+      "title": "Ratio exceptions",
+      "caption": "Ratio exceptions for the year",
+      "empty": "There are no exceptions.",
+      "group": "Exception group",
+      "groupPlaceholder": "Choose a group",
+      "justification": "Justification",
+      "privacyWarning": "Do not include names of children or other people, or any information about their health.",
+      "grant": "Grant exception",
+      "granted": "Exception granted.",
+      "cancel": "Cancel exception",
+      "cancelTitle": "Cancel the exception for {name}",
+      "cancelText": "The granted place will no longer be available.",
+      "reason": "Reason for cancellation",
+      "confirmCancel": "Cancel the exception",
+      "cancelled": "Exception cancelled.",
+      "columns": {
+        "group": "Group",
+        "state": "Status",
+        "justification": "Justification",
+        "grantedBy": "Granted by",
+        "grantedAt": "Granted on",
+        "actions": "Actions"
+      }
+    },
+    "exceptionState": {
+      "vigente": "Open",
+      "consumida": "Used",
+      "anulada": "Cancelled"
+    },
+    "records": {
+      "title": "Daily ratio record",
+      "caption": "Daily ratio record",
+      "empty": "There are no records.",
+      "group": "Record group",
+      "allGroups": "All groups",
+      "filter": "Days",
+      "allDays": "All",
+      "onlyExceeded": "Only over capacity",
+      "onlyWithin": "Only within the maximum",
+      "yes": "Over capacity",
+      "no": "Within the maximum",
+      "columns": {
+        "date": "Date",
+        "group": "Group",
+        "enrolled": "Enrolled",
+        "max": "Maximum",
+        "exceptions": "Exception places",
+        "exceeded": "Result"
+      }
+    },
+    "authorization": {
+      "title": "Administrative authorisation",
+      "description": "Details of the authorisation that allows the first cycle to be taught.",
+      "empty": "No authorisation has been recorded.",
+      "add": "Record authorisation",
+      "editTitle": "Edit authorisation",
+      "saved": "Authorisation saved.",
+      "deleted": "Authorisation deleted.",
+      "deleteTitle": "Delete authorisation {reference}",
+      "deleteText": "The authorisation will no longer count towards the cycle status.",
+      "delete": "Delete {reference}",
+      "from": "From {date}",
+      "until": "Until {date}",
+      "fields": {
+        "reference": "Reference or file number",
+        "issuing_body": "Issuing body",
+        "valid_from": "Valid from",
+        "valid_until": "Valid until (optional)",
+        "notes": "Notes (optional)"
+      }
+    },
+    "leave": {
+      "title": "You have unsaved changes",
+      "text": "If you leave, they will be lost.",
+      "confirm": "Leave without saving",
+      "stay": "Keep editing"
+    },
+    "noGroupAccess": {
+      "title": "You cannot choose a group",
+      "text": "This screen is for early years staff."
+    },
+    "freeTextWarning": "Do not write health information (illnesses, symptoms, medication, allergies or other health data). The family can read this text.",
+    "publication": {
+      "borrador": "Draft",
+      "publicado": "Published"
+    },
+    "kind": {
+      "comida": "Meal",
+      "descanso": "Rest",
+      "higiene": "Hygiene",
+      "hito": "Milestone",
+      "reposicion": "Supplies needed"
+    },
+    "mealService": {
+      "desayuno": "Breakfast",
+      "media_manana": "Morning snack",
+      "comida": "Lunch",
+      "merienda": "Afternoon snack"
+    },
+    "mealAmount": {
+      "nada": "Nothing",
+      "poco": "A little",
+      "mitad": "Half",
+      "casi_todo": "Almost all",
+      "todo": "All of it"
+    },
+    "sleepQuality": {
+      "bueno": "Slept well",
+      "regular": "Restless",
+      "malo": "Slept badly"
+    },
+    "hygieneKind": {
+      "panal": "Nappy change",
+      "deposicion": "Bowel movement",
+      "control_esfinteres": "Toilet training"
+    },
+    "supplyItem": {
+      "panales": "Nappies",
+      "ropa_cambio": "Change of clothes",
+      "otro": "Other"
+    },
+    "mood": {
+      "sin_indicar": "Not stated",
+      "contento": "Happy",
+      "tranquilo": "Calm",
+      "inquieto": "Unsettled",
+      "triste": "Sad"
+    },
+    "daily": {
+      "title": "Daybook",
+      "logTitle": "Daily record",
+      "group": "Group",
+      "groupPlaceholder": "Choose a group",
+      "date": "Date",
+      "consult": "View the day",
+      "consultLog": "View record",
+      "notFound": "This group cannot be shown: it is not a 0-3 group with an age band, or you are not responsible for it.",
+      "logNotFound": "This record cannot be shown: it does not exist or you are not responsible for it.",
+      "empty": "There are no children in the group on that date.",
+      "caption": "Group daybook on {date}",
+      "columns": {
+        "student": "Child",
+        "log": "Record"
+      },
+      "add": "Add",
+      "open": "Open record",
+      "addMood": "Mood and notes",
+      "minutes": "{count} min",
+      "entryTitle": "Entry for {name}",
+      "moodTitle": "Mood of {name}",
+      "entryText": "It is saved in the daily record.",
+      "saved": "Saved.",
+      "saveMood": "Save mood and notes",
+      "entries": "Entries",
+      "noEntries": "There are no entries.",
+      "addEntry": "Add entry",
+      "editEntry": "Correct entry",
+      "publishedNote": "This record is already published: the family sees what you add immediately.",
+      "fields": {
+        "kind": "Type of entry",
+        "meal_service": "Meal time",
+        "meal_amount": "Amount",
+        "sleep_minutes": "Minutes of sleep",
+        "sleep_quality": "Quality of rest",
+        "hygiene_kind": "Hygiene",
+        "supply_item": "What to bring",
+        "occurred_at": "Time (optional)",
+        "detail": "Detail (optional)",
+        "detailRequired": "Detail",
+        "mood": "Mood",
+        "day_notes": "Notes about the day"
+      },
+      "bulk": {
+        "title": "Record for the whole group",
+        "students": "Children included",
+        "submit": "Record ({count})",
+        "done": "Entry recorded for {count} children."
+      },
+      "publish": {
+        "one": "Publish record",
+        "group": "Publish the group",
+        "title": "Publish the day’s records",
+        "oneTitle": "Publish the record",
+        "text": "The family will see it.",
+        "confirm": "Publish",
+        "done": "Records published: {count}.",
+        "oneDone": "Record published."
+      },
+      "deleteEntry": {
+        "title": "Delete the entry",
+        "confirm": "Delete entry",
+        "done": "Entry deleted."
+      },
+      "deleteLog": {
+        "action": "Delete record",
+        "title": "Delete the record of {name}",
+        "text": "The record and its entries are deleted.",
+        "confirm": "Delete record",
+        "done": "Record deleted."
+      },
+      "history": {
+        "title": "History",
+        "consult": "View history",
+        "empty": "There are no earlier records.",
+        "more": "Show more"
+      }
+    },
+    "adaptation": {
+      "title": "Settling-in plans",
+      "group": "Group",
+      "allGroups": "All my groups",
+      "consult": "View plans",
+      "new": "New plan",
+      "newText": "Settling-in plan for an enrolment of the year.",
+      "enrollment": "Child",
+      "enrollmentPlaceholder": "Choose a child",
+      "notes": "Notes (optional)",
+      "calendar": "Schedule",
+      "date": "Day",
+      "entry": "Arrival",
+      "exit": "Departure",
+      "addDay": "Add day",
+      "removeDay": "Remove day",
+      "created": "Plan created.",
+      "saved": "Plan saved.",
+      "saveCalendar": "Save schedule",
+      "evolutionTitle": "Progress",
+      "evolution": "Progress on {date}",
+      "saveEvolution": "Save progress",
+      "evolutionSaved": "Progress saved.",
+      "publish": "Publish plan",
+      "publishTitle": "Publish the plan",
+      "publishText": "The family will see it, including notes and progress.",
+      "publishConfirm": "Publish",
+      "published": "Plan published.",
+      "publishedNote": "This plan is already published: the family sees your changes immediately.",
+      "delete": "Delete plan",
+      "deleteTitle": "Delete the plan of {name}",
+      "deleteText": "The plan will no longer be available.",
+      "deleted": "Plan deleted.",
+      "planOf": "Plan of {name}",
+      "open": "Open",
+      "notFound": "This plan cannot be shown: it does not exist or you are not responsible for it.",
+      "caption": "Settling-in plans of the year",
+      "empty": "There are no plans.",
+      "columns": {
+        "student": "Child",
+        "group": "Group",
+        "status": "Status",
+        "first": "First day",
+        "last": "Last day",
+        "actions": "Actions"
+      }
+    }
+  }
+}

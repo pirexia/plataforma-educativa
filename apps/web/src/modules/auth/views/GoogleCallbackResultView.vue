@@ -68,7 +68,7 @@ onMounted(async () => {
     redirecting.value = true
     // #427: el *callback* acaba de crear la sesión restringida; se recarga
     // `GET /me` para que el estado refleje `wall-required` y no el previo.
-    await reloadSession()
+    await reloadSession({ fresh: true })
     await router.replace({ name: 'mfa-enrollment-wall' })
   }
 })

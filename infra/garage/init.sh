@@ -9,7 +9,7 @@
 #   GARAGE_SECRET_ACCESS_KEY  64 hex
 #   GARAGE_BUCKET             bucket del entorno (p. ej. plataforma-dev)
 # Opcionales: GARAGE_CONTAINER (plataforma-garage), GARAGE_CAPACITY (1G),
-#   GARAGE_ZONE (dc1), CONTAINER_RUNTIME (podman o docker; alias CONTAINER_CLI), GARAGE_WAIT_SECONDS (60).
+#   GARAGE_ZONE (dc1), CONTAINER_RUNTIME (podman o docker), GARAGE_WAIT_SECONDS (60).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

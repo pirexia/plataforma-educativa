@@ -188,6 +188,27 @@ describe('reloadSession — CA-CORE-098', () => {
     expect(getMe).toHaveBeenCalledTimes(1)
   })
 
+  it('#428: con `fresh` no reutiliza una petición ya en vuelo, pide otra después', async () => {
+    let failFirst: (reason: unknown) => void = () => {}
+    getMe.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          failFirst = reject
+        }),
+    )
+    getMe.mockResolvedValueOnce(makeUser())
+
+    const { reloadSession, useSession, ApiError } = await freshModule()
+
+    const stale = reloadSession()
+    const fresh = reloadSession({ fresh: true })
+    failFirst(new ApiError('401', 401, null))
+    await Promise.all([stale, fresh])
+
+    expect(getMe).toHaveBeenCalledTimes(2)
+    expect(useSession().status.value).toBe('ready')
+  })
+
   it('reloadSessionAfterForbidden dedupe tres 403 genéricos concurrentes en una sola recarga', async () => {
     getMe.mockResolvedValue(makeUser())
 

@@ -19,7 +19,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { reloadSession } from '@/session/useSession'
+import { reloadSession, useSession } from '@/session/useSession'
 import { useT } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -32,6 +32,7 @@ import type { MfaMethod } from '../types'
 
 const t = useT()
 const router = useRouter()
+const { user } = useSession()
 
 const checkingSession = ref(true)
 const errorMessage = ref<string | null>(null)
@@ -53,7 +54,13 @@ onMounted(async () => {
 
     // Cumple de sobra (o nunca estuvo obligado): el muro no es para él.
     if (!status.mfa.enforced) {
-      await reloadSession()
+      await reloadSession({ fresh: true })
+      // #428: si `GET /me` sigue declarando el muro (`session_walls`) aunque `GET /mfa` diga que no, manda `/me` (es
+      // lo que aplica el *guard*): se deja el alta y se avisa, en vez de navegar para volver aquí.
+      if (user.value?.session_walls?.includes('mfa-enrollment')) {
+        errorMessage.value = t('auth.common.unexpectedError')
+        return
+      }
       await router.push({ name: status.mfa.obligated ? 'mfa-security' : 'home' })
       return
     }
@@ -80,7 +87,7 @@ function onEnrolled(): void {
 async function continueToApp(): Promise<void> {
   // #427: el estado sigue en `wall-required` tras el alta; sin recargar, el
   // *guard* devolvería al muro.
-  await reloadSession()
+  await reloadSession({ fresh: true })
   await router.push({ name: 'home' })
 }
 

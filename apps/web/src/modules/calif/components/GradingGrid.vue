@@ -82,7 +82,7 @@ const hiddenOnMobile = (column: string): boolean =>
 
 <template>
   <div ref="root" data-slot="calif-grading-grid" @keydown="onKeydown">
-    <Table role="table" class="max-md:block">
+    <Table class="max-md:block">
       <TableCaption class="sr-only">{{ caption }}</TableCaption>
       <TableHeader class="max-md:sr-only">
         <TableRow role="row">
