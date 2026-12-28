@@ -1,6 +1,6 @@
 # REQ-CALIF · Operación
 
-> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada; su despliegue no necesita más que las migraciones y la imagen; `1.16-d1` está implementada (§12); `1.16-d2` está implementada (§13); `1.16-c2` y `1.17-b` están sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade. `1.17-a` (emisión de boletines, API) está implementada (2026-12-24) y su despliegue es §14.
+> **Estado**: `1.16-a` (API, sin pantallas) **implementada** (2026-12-22); §9 describe su despliegue. `1.16-b` está implementada (2026-12-23) y su despliegue es §10; `1.16-c1` (catálogo de competencias) está implementada; su despliegue no necesita más que las migraciones y la imagen; `1.16-d1` está implementada (§12); `1.16-d2` está implementada (§13); `1.17-b1` está implementada (§16); `1.17-b2` (aviso) está sin construir (`funcional.md`). Lo relativo al servicio `pdf`, a su red y a su unidad Quadlet es de `ADR-078` (aceptada) y de su propio paso, `P`, ya implementado (`OPEN-CALIF-20`; `REQ-CORE/servicio-pdf.md`): aquí solo consta lo que este módulo añade. `1.17-a` (emisión de boletines, API) está implementada (2026-12-24) y su despliegue es §14.
 
 ## 1. Variables de entorno
 
@@ -162,3 +162,9 @@ Sin migraciones, permisos, variables, colas ni tareas nuevas. Se despliegan las 
 
 **Reversión**: desplegar la imagen anterior y dejar la tabla.
 
+## 16. Despliegue de `1.17-b1` (validación y pantallas de boletines)
+
+- **Migraciones** *expand* (columnas en `report_card_settings` y `report_cards`, tabla `report_card_validations`), `platform:sync-registry` y `calif:grant-permissions` (permiso `boletin.firmar`) en los centros existentes. Sin variables, colas ni tareas nuevas. Se despliegan las imágenes de `api` y de `web`.
+- **Reversión**: imagen anterior sin `migrate:rollback`. Antes, comprobar si algún centro tiene activa la validación: la versión anterior **mostraría a las familias** los boletines publicados y sin validar.
+- **Antes de datos reales**: validación jurídica del texto de la acción de validar y de la validación N1 (`ADR-082`, `OPEN-FIRMA-08`).
+- **E2E**: `alum-timetable-boletines-validacion-http-real.spec.ts` y `alum-boletines-pantalla-real.spec.ts` (`boletines-1.17-b.md §9`).

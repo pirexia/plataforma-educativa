@@ -24,7 +24,8 @@
     },
     "config": {
       "title": "Bewertungseinstellungen",
-      "missingPermission": "Zum Anlegen ist die Berechtigung «{permission}» erforderlich."
+      "missingPermission": "Zum Anlegen ist die Berechtigung «{permission}» erforderlich.",
+      "reportSettings": "Zeugniseinstellungen"
     },
     "periods": {
       "title": "Beurteilungszeiträume",
@@ -61,7 +62,8 @@
         "created": "Zeitraum erstellt.",
         "updated": "Zeitraum aktualisiert.",
         "deleted": "Zeitraum gelöscht.",
-        "published": "Veröffentlicht: {published}. Bereits veröffentlicht: {already}. Noch offen: {open}."
+        "published": "Veröffentlicht: {published}. Bereits veröffentlicht: {already}. Noch offen: {open}.",
+        "notValidated": "Nicht bestätigt (nicht veröffentlicht): {count}."
       }
     },
     "periodForm": {
@@ -151,7 +153,9 @@
         "publishFor": "{name} für {group} veröffentlichen",
         "logFor": "Verlauf von {name} für {group} ansehen",
         "competencies": "Kompetenzen",
-        "competenciesFor": "Kompetenzen von {name} von {group}"
+        "competenciesFor": "Kompetenzen von {name} von {group}",
+        "reportCards": "Zeugnisse",
+        "reportCardsFor": "Zeugnisse zu {name} von {group}"
       },
       "close": {
         "title": "{name} für {group} abschließen",
@@ -196,7 +200,8 @@
         "closed": "Beurteilung abgeschlossen.",
         "reopened": "Beurteilung wieder geöffnet.",
         "published": "Beurteilung veröffentlicht."
-      }
+      },
+      "goToReportCards": "Zu den Zeugnissen"
     },
     "noYear": "Es gibt kein aktives Schuljahr.",
     "grading": {
@@ -442,6 +447,99 @@
         "description": "Es werden {count} Bewertungen gelöscht.",
         "confirm": "Löschen und speichern"
       }
+    },
+    "reportCards": {
+      "title": "Zeugnisse",
+      "context": "{name} von {group}",
+      "caption": "Zeugnisse dieser Bewertung",
+      "empty": "Es wurde noch kein Zeugnis ausgestellt",
+      "notClosed": "Die Bewertung muss abgeschlossen sein, bevor Zeugnisse ausgestellt oder bestätigt werden können.",
+      "whoValidates": "Es gibt Zeugnisse, deren Bestätigung noch aussteht. Sie werden von der Klassenleitung der Gruppe oder von der Schulverwaltung bestätigt.",
+      "selectAll": "Ausstehende auswählen",
+      "validateSelected": "Ausgewählte bestätigen ({count})",
+      "run": "Ausstellung {status}: {generated} von {total} erstellt, {failed} fehlgeschlagen.",
+      "runStatus": {
+        "pendiente": "in Warteschlange",
+        "en_curso": "läuft",
+        "completada": "abgeschlossen",
+        "completada_con_errores": "mit Fehlern abgeschlossen",
+        "fallida": "fehlgeschlagen"
+      },
+      "issue": {
+        "action": "Zeugnisse ausstellen",
+        "title": "Zeugnisse ausstellen",
+        "description": "Für jede in der Gruppe eingeschriebene Person wird ein Zeugnis erstellt.",
+        "replaces": "Es werden neue Zeugnisse erstellt. Die gültigen werden ersetzt und verlieren ihre Bestätigung.",
+        "confirm": "Ausstellen"
+      },
+      "validate": {
+        "title": "{count} Zeugnis bestätigen | {count} Zeugnisse bestätigen",
+        "statement": "Ich habe dieses Zeugnis geprüft und bestätige, dass es der Familie ausgehändigt werden darf.",
+        "confirm": "Bestätigen"
+      },
+      "columns": {
+        "select": "Auswählen",
+        "student": "Schülerin/Schüler",
+        "locale": "Sprache",
+        "status": "Status",
+        "current": "Gültigkeit",
+        "validation": "Bestätigung",
+        "actions": "Aktionen"
+      },
+      "status": {
+        "pendiente": "Ausstehend",
+        "generado": "Erstellt",
+        "sustituido": "Ersetzt",
+        "fallido": "Fehlgeschlagen"
+      },
+      "current": {
+        "yes": "Gültig",
+        "no": "Nicht gültig"
+      },
+      "validatedBy": "Bestätigt von {name} am {date}",
+      "pendingValidation": "Bestätigung ausstehend",
+      "noValidation": "Ohne Bestätigung",
+      "action": {
+        "download": "Herunterladen",
+        "downloadFor": "Zeugnis von {name} auf {language} herunterladen",
+        "validate": "Bestätigen",
+        "validateFor": "Zeugnis von {name} auf {language} bestätigen",
+        "selectFor": "Zeugnis von {name} auf {language} auswählen"
+      },
+      "failure": {
+        "module_disabled": "Das Bewertungsmodul ist deaktiviert.",
+        "academic_year_closed": "Das Schuljahr ist abgeschlossen.",
+        "evaluation_reopened": "Die Bewertung wurde vor der Erstellung wieder geöffnet.",
+        "enrollment_unavailable": "Die Einschreibung ist nicht mehr verfügbar.",
+        "render_failed": "Das Dokument konnte nicht gesetzt werden.",
+        "resource_missing": "Eine Ressource des Dokuments fehlt.",
+        "renderer_unavailable": "Der Dokumentendienst war nicht erreichbar.",
+        "enqueue_failed": "Die Erstellung konnte nicht eingereiht werden.",
+        "run_stale": "Die Ausstellung wurde unterbrochen.",
+        "unknown": "Das Zeugnis konnte nicht erstellt werden."
+      },
+      "noPermission": {
+        "title": "Sie haben keine Berechtigung, Zeugnisse zu sehen",
+        "text": "Wenden Sie sich an die Verwaltung der Schule."
+      },
+      "noEvaluation": {
+        "title": "Wählen Sie eine Bewertung",
+        "text": "Öffnen Sie die Zeugnisse aus der Liste der Bewertungen."
+      },
+      "flash": {
+        "issued": "Ausstellung gestartet.",
+        "finished": "Ausstellung beendet.",
+        "validated": "Bestätigung erfasst."
+      }
+    },
+    "reportSettings": {
+      "title": "Zeugniseinstellungen",
+      "readOnly": "Sie können diese Einstellungen nur ansehen.",
+      "footer": "Fußzeile des Zeugnisses",
+      "footerHint": "Die Fußzeile ist optional. Wenn Sie eine eingeben, ist die in der Hauptsprache erforderlich.",
+      "validation": "Bestätigung der Klassenleitung verlangen, bevor das Zeugnis den Familien ausgehändigt wird",
+      "validationHint": "Gilt für Zeugnisse, die ab jetzt ausgestellt werden.",
+      "saved": "Einstellungen gespeichert."
     }
   }
 }

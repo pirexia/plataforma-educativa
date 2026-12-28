@@ -277,3 +277,52 @@ describe('CA-CALIF-154 CA-CALIF-155 (REQ-CALIF-001): enlace «Competencias»', (
     expect(link() !== null).toBe(shown)
   })
 })
+
+describe('CA-CALIF-189 (REQ-CALIF-002): enlace «Boletines»', () => {
+  it('solo aparece con boletin.leer', async () => {
+    const without = await open()
+
+    expect(without.find('a[aria-label^="Boletines de"]').exists()).toBe(false)
+
+    session.__setPermissions([...TUTOR, 'boletin.leer'])
+    const wrapper = await open()
+
+    expect(wrapper.find('a[aria-label^="Boletines de"]').attributes('href')).toBe(
+      '/evaluacion/boletines?evaluation=E1',
+    )
+  })
+
+  it('publicar con boletines sin validar muestra cuántos faltan y enlaza a la pantalla', async () => {
+    session.__setPermissions([...ADMIN, 'boletin.leer'])
+    vi.mocked(api.listGroupEvaluations).mockResolvedValue(
+      page([evaluation({ status: 'cerrada' })]) as never,
+    )
+    vi.mocked(api.publishGroupEvaluation).mockRejectedValue(
+      new ApiError(
+        '409',
+        409,
+        {
+          errors: {
+            conflict: [
+              {
+                code: 'calif.conflict.report_cards_not_validated',
+                message: 'Faltan boletines por validar antes de publicar: 2.',
+                params: { count: 2 },
+              },
+            ],
+          },
+        },
+        new Headers(),
+      ),
+    )
+    const wrapper = await open()
+
+    await click(buttons('Publicar Final ficticia de Grupo A')[0])
+    await click(confirmButton())
+
+    const alert = wrapper.find('[role="alert"]')
+
+    expect(alert.text()).toContain('antes de publicar: 2.')
+    expect(alert.find('a').attributes('href')).toBe('/evaluacion/boletines?evaluation=E1')
+  })
+})

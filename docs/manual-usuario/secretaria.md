@@ -22,7 +22,7 @@ Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu
 
 ## Evaluaciones de calificación
 
-Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). En la rejilla de una evaluación (pulsa su nombre) consultas las notas sin poder cambiarlas; con el botón **Competencias**, si aparece, consultas también las valoraciones por competencia. El historial de cada alumno se abre desde su ficha, en **Historial académico**.
+Con el módulo de calificaciones contratado, la Secretaría consulta, sin poder cambiar nada, **Configuración de evaluación** (`/evaluacion/configuracion`: períodos y escalas por etapa) y **Evaluaciones** (`/evaluacion/grupos`: estado, publicación y registro de cada evaluación de grupo). En la rejilla de una evaluación (pulsa su nombre) consultas las notas sin poder cambiarlas; con el botón **Competencias**, si aparece, consultas también las valoraciones por competencia. El historial de cada alumno se abre desde su ficha, en **Historial académico**. En cada evaluación, **Boletines** permite consultar y descargar los emitidos, con su vigencia y validación, sin emitir ni validar; los **Ajustes del boletín** (enlace en Configuración de evaluación) son de solo lectura.
 
 ### Historial académico de un alumno
 
