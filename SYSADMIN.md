@@ -333,6 +333,7 @@ Variables nuevas, ninguna con valor por defecto seguro que sirva para producció
 | `BACKOFFICE_HOST` | Host del backoffice (`RN-BO-48`) | **Nunca subdominio de `TENANCY_BASE_DOMAIN`** (`RN-BO-49`) — `infra/install.sh` aborta si no está fijada o si `TENANCY_BASE_DOMAIN` tampoco lo está |
 | `BACKOFFICE_ALLOWED_IPS` | Lista blanca de IP del *ingress* (Traefik), CIDR separados por comas | Segunda capa, además de `platform_ip_allowlist` en la aplicación (`RN-BO-06`/`RN-BO-07`) — vacío deniega a todo el mundo bajo ese host |
 | `TENANT_ALLOWED_IPS` | Lista blanca de IP del *ingress* para las rutas de los **centros** (#693), CIDR separados por comas | **Obligatoria**: `infra/install.sh` aborta si falta o está vacía. Staging: IP permitidas; producción: `0.0.0.0/0,::/0` explícito (`§4c`) |
+| `WEB_CSP_IMG_ORIGINS` | Orígenes de imagen que admite la CSP de la web además del propio (#677): el del almacenamiento de objetos tal como lo ve el navegador; `https:` u orígenes `https://host[:puerto]` separados por un espacio | Opcional: vacía equivale a `https:` |
 | `BO_SESSION_COOKIE` | Nombre de la cookie de sesión de plataforma | Distinto del de la cookie del producto, *host-only* |
 | `BO_SESSION_LIFETIME` | Vida de la sesión de plataforma, minutos | Más corta que la del tenant (`RN-BO-09`) |
 | `BO_REAUTH_WINDOW` | Ventana de reautenticación para operaciones sensibles, minutos | `RN-BO-08` |

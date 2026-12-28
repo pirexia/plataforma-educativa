@@ -4,9 +4,7 @@ export default async function (): Promise<void> {
   const reports = (await response.json()) as Record<string, string>[]
   const summary = [
     ...new Set(
-      reports.map(
-        (r) => `${r['violated-directive']} · ${r['blocked-uri']} · ${r['document-uri']}`,
-      ),
+      reports.map((r) => `${r['violated-directive']} · ${r['blocked-uri']} · ${r['document-uri']}`),
     ),
   ]
 
