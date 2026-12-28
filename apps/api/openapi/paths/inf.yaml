@@ -1182,3 +1182,120 @@ paths:
         '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
         '404': { $ref: '../components.yaml#/components/responses/NotFound' }
         '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+
+  /api/v1/infant-development-reports/{publicId}/submission:
+    post:
+      operationId: submitInfantDevelopmentReport
+      summary: Envía el informe a validación
+      description: >
+        Permiso `informe_desarrollo.actualizar`. `borrador` a `pendiente_validacion`; exige observación en las tres áreas (`RN-INF-46`). Lectura auditada y con cupo.
+      tags: ['Inf / Informe de desarrollo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDevelopmentReport' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-63`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-development-reports/{publicId}/validation:
+    post:
+      operationId: validateInfantDevelopmentReport
+      summary: Valida el informe
+      description: >
+        Permiso `informe_desarrollo.aprobar`. `pendiente_validacion` a `validado`. `403 inf.forbidden.self_validation` a quien lo redactó o envió (`RN-INF-47`). Lectura auditada y con cupo.
+      tags: ['Inf / Informe de desarrollo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDevelopmentReport' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o `inf.forbidden.self_validation` o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-63`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-development-reports/{publicId}/return:
+    post:
+      operationId: returnInfantDevelopmentReport
+      summary: Devuelve el informe con motivo
+      description: >
+        Permiso `informe_desarrollo.aprobar`. Desde `pendiente_validacion` o `validado` a `borrador` (`OPEN-INF-37`). Lectura auditada y con cupo.
+      tags: ['Inf / Informe de desarrollo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../components.yaml#/components/schemas/InfDevelopmentReportReturn' }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDevelopmentReport' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components.yaml#/components/responses/ValidationError' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-63`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-development-reports/{publicId}/publication:
+    post:
+      operationId: publishInfantDevelopmentReport
+      summary: Publica el informe
+      description: >
+        Permiso `informe_desarrollo.publicar`. `validado` a `publicado`; en una rectificación, la versión anterior pasa a `sustituido`. Lectura auditada y con cupo.
+      tags: ['Inf / Informe de desarrollo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDevelopmentReport' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-63`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+
+  /api/v1/infant-development-reports/{publicId}/rectification:
+    post:
+      operationId: rectifyInfantDevelopmentReport
+      summary: Abre una rectificación
+      description: >
+        Permiso `informe_desarrollo.crear`. Sobre el publicado vigente: versión `n+1` en `borrador` con su contenido (`RN-INF-49`). Lectura auditada y con cupo.
+      tags: ['Inf / Informe de desarrollo']
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { $ref: '../components.yaml#/components/schemas/PublicId' } }
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: { $ref: '../components.yaml#/components/schemas/InfDevelopmentReport' }
+        '401': { $ref: '../components.yaml#/components/responses/Unauthenticated' }
+        '403': { description: 'Sin el permiso (`403`) o módulo `inf` no contratado (`403 urn:pge:error:module-disabled`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }
+        '404': { $ref: '../components.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components.yaml#/components/responses/Conflict' }
+        '429': { description: 'Cupo de lecturas agotado, con `Retry-After` (`RN-INF-63`).', content: { application/problem+json: { schema: { $ref: '../components.yaml#/components/schemas/Problem' } } } }

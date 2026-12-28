@@ -229,6 +229,189 @@ final class DevelopmentReportService
         });
     }
 
+    /**
+     * `borrador → pendiente_validacion` (`RN-INF-45`, `-46`): exige observación en las tres áreas.
+     *
+     * @return array<string, mixed>
+     */
+    public function submit(string $publicId, User $actor, PermissionDecision $decision): array
+    {
+        return $this->transition($publicId, $actor, $decision, function (DevelopmentReport $report) use ($actor): void {
+            $this->assertStatus($report, DevelopmentReport::STATUS_DRAFT);
+
+            // `FOR SHARE` de los indicadores valorados: el cambio de su texto espera al envío y lo ve (`indicator_in_use`).
+            DevelopmentIndicator::query()->whereIn('id', $report->ratings()->pluck('indicator_id')->all())->orderBy('id')->sharedLock()->get(['id']);
+
+            if ($report->areaNotes()->whereIn('area', DevelopmentIndicator::AREAS)->count() < count(DevelopmentIndicator::AREAS)) {
+                throw InfErrors::invalid('area_notes', 'inf.validation.area_notes_incomplete');
+            }
+
+            $report->fill([
+                'status' => DevelopmentReport::STATUS_PENDING,
+                'submitted_at' => now(),
+                'submitted_by' => (int) $actor->id,
+                'return_reason' => null,
+            ])->save();
+        });
+    }
+
+    /**
+     * `pendiente_validacion → validado`. No valida quien lo redactó ni quien lo envió (`RN-INF-47`).
+     *
+     * @return array<string, mixed>
+     */
+    public function validate(string $publicId, User $actor, PermissionDecision $decision): array
+    {
+        return $this->transition($publicId, $actor, $decision, function (DevelopmentReport $report) use ($actor): void {
+            $this->assertStatus($report, DevelopmentReport::STATUS_PENDING);
+
+            if (in_array((int) $actor->id, [(int) $report->authored_by, (int) $report->submitted_by], true)) {
+                throw ApiException::forbidden('inf.forbidden.self_validation');
+            }
+
+            $report->fill(['status' => DevelopmentReport::STATUS_VALIDATED, 'validated_at' => now(), 'validated_by' => (int) $actor->id])->save();
+        });
+    }
+
+    /**
+     * Devolución con motivo a `borrador`, desde `pendiente_validacion` o `validado` (`OPEN-INF-37` = A).
+     *
+     * @param  array<string, mixed>  $body  cuerpo en crudo
+     * @return array<string, mixed>
+     */
+    public function return(string $publicId, array $body, User $actor, PermissionDecision $decision): array
+    {
+        return $this->transition($publicId, $actor, $decision, function (DevelopmentReport $report) use ($body): void {
+            $this->assertStatus($report, DevelopmentReport::STATUS_PENDING, DevelopmentReport::STATUS_VALIDATED);
+            $errors = new ValidationErrorBag;
+            $reason = DailyLogEntryFields::text($body['reason'] ?? null, 'reason', (int) config('inf.text.return_reason_max'), $errors);
+
+            if ($reason === null && $errors->isEmpty()) {
+                $errors->add('reason', 'inf.validation.reason_required', 'inf.validation.reason_required');
+            }
+
+            $errors->throwIfAny();
+            $report->fill([
+                'status' => DevelopmentReport::STATUS_DRAFT,
+                'return_reason' => $reason,
+                'submitted_at' => null,
+                'submitted_by' => null,
+                'validated_at' => null,
+                'validated_by' => null,
+            ])->save();
+        });
+    }
+
+    /**
+     * `validado → publicado`. En una rectificación, con ambas filas bloqueadas, primero la anterior pasa a `sustituido`
+     * (§13.4.2 punto 4: lo exige el índice único del publicado).
+     *
+     * @return array<string, mixed>
+     */
+    public function publish(string $publicId, User $actor, PermissionDecision $decision): array
+    {
+        try {
+            return $this->transition($publicId, $actor, $decision, function (DevelopmentReport $report) use ($actor, $decision): void {
+                $this->assertStatus($report, DevelopmentReport::STATUS_VALIDATED);
+
+                if ($report->supersedes_id !== null) {
+                    $previous = $this->scoped($actor, $decision)->whereKey($report->supersedes_id)->lockForUpdate()->first();
+
+                    if ($previous !== null && $previous->status === DevelopmentReport::STATUS_PUBLISHED) {
+                        $previous->fill(['status' => DevelopmentReport::STATUS_SUPERSEDED])->save();
+                    }
+                }
+
+                $report->fill(['status' => DevelopmentReport::STATUS_PUBLISHED, 'published_at' => now(), 'published_by' => (int) $actor->id])->save();
+            });
+        } catch (QueryException $e) {
+            throw ($e->errorInfo[0] ?? null) === '23505' ? InfErrors::conflict('inf.conflict.report_invalid_transition') : $e;
+        }
+    }
+
+    /**
+     * Versión `n+1` en `borrador` de un publicado vigente, con su contenido; grupo, tramo y escala se conservan
+     * (`RN-INF-49`, §13.4.2 punto 11).
+     *
+     * @return array<string, mixed>
+     */
+    public function rectify(string $publicId, User $actor, PermissionDecision $decision): array
+    {
+        $this->guard->limit();
+        $found = $this->find($publicId, $actor, $decision);
+        $refused = static fn (): ApiException => InfErrors::conflict('inf.conflict.report_not_rectifiable');
+
+        try {
+            return DB::transaction(function () use ($found, $actor, $decision, $refused): array {
+                $report = $this->lockReport($found, $actor, $decision);
+
+                // El publicado vigente es la última versión viva: cualquier otra por encima es una rectificación abierta.
+                if ($report->status !== DevelopmentReport::STATUS_PUBLISHED || $this->reader->lastVersion($report) !== (int) $report->version) {
+                    throw $refused();
+                }
+
+                $copy = DevelopmentReport::create([
+                    'academic_year_id' => $report->academic_year_id,
+                    'enrollment_id' => $report->enrollment_id,
+                    'group_id' => $report->group_id,
+                    'student_person_id' => $report->student_person_id,
+                    'academic_period_id' => $report->academic_period_id,
+                    'kind' => $report->kind,
+                    'grading_scale_id' => $report->grading_scale_id,
+                    'version' => (int) $report->version + 1,
+                    'supersedes_id' => $report->id,
+                    'status' => DevelopmentReport::STATUS_DRAFT,
+                    'global_comment' => $report->global_comment,
+                    'authored_by' => (int) $actor->id,
+                ]);
+
+                foreach ($report->ratings()->orderBy('indicator_id')->get() as $rating) {
+                    DevelopmentReportRating::create([
+                        'academic_year_id' => $copy->academic_year_id, 'report_id' => $copy->id,
+                        'indicator_id' => $rating->indicator_id, 'scale_value_id' => $rating->scale_value_id,
+                    ]);
+                }
+
+                foreach ($report->areaNotes()->orderBy('area')->get() as $note) {
+                    DevelopmentReportAreaNote::create([
+                        'academic_year_id' => $copy->academic_year_id, 'report_id' => $copy->id,
+                        'area' => $note->area, 'observation' => $note->observation,
+                    ]);
+                }
+
+                return $this->read($copy, $actor, $decision);
+            });
+        } catch (QueryException $e) {
+            throw ($e->errorInfo[0] ?? null) === '23505' ? $refused() : $e;
+        }
+    }
+
+    /**
+     * Cupo, informe alcanzado, bloqueos, cambio y lectura auditada de lo que se devuelve.
+     *
+     * @param  \Closure(DevelopmentReport): void  $change
+     * @return array<string, mixed>
+     */
+    private function transition(string $publicId, User $actor, PermissionDecision $decision, \Closure $change): array
+    {
+        $this->guard->limit();
+        $found = $this->find($publicId, $actor, $decision);
+
+        return DB::transaction(function () use ($found, $actor, $decision, $change): array {
+            $report = $this->lockReport($found, $actor, $decision);
+            $change($report);
+
+            return $this->read($report, $actor, $decision);
+        });
+    }
+
+    private function assertStatus(DevelopmentReport $report, string ...$allowed): void
+    {
+        if (! in_array($report->status, $allowed, true)) {
+            throw InfErrors::conflict('inf.conflict.report_invalid_transition');
+        }
+    }
+
     /** Solo un `borrador` se elimina, con sus valoraciones y observaciones (borrado lógico). */
     public function delete(string $publicId, User $actor, PermissionDecision $decision): void
     {

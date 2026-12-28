@@ -270,6 +270,15 @@ Calendario de entradas y salidas de un menor en sus primeros días, con notas y 
 - Cada lectura que devuelve un plan o un listado queda en el registro de auditoría (quién, cuándo y de qué alumno, grupo o plan, sin copiar el contenido) y comparte con el parte diario el cupo por usuario y centro. Si el rastro no se puede escribir, no se entregan los datos.
 - Un plan erróneo se elimina con borrado lógico (con sus días y su evolución) y la familia deja de verlo al momento. Sin plazo de supresión implementado (`REQ-PRIV-006`, §5).
 
+### 2.20 Informe de desarrollo del primer ciclo de Infantil (0-3) (`REQ-INF-002`, paso 1.18-c)
+
+Evaluación cualitativa de un menor: valoraciones por indicador, observaciones por área y comentario global en texto libre. Se trata como dato ordinario delicado, no como categoría especial. La **base legal y los plazos de conservación están pendientes** (`OPEN-INF-16`, con `REQ-PRIV-006`) y la validación jurídica de `OPEN-INF-11` (validez sin firma) es condición previa a cargar datos reales.
+
+- El personal ve los informes de sus grupos, o todos según su rol. La familia ve solo el informe **publicado vigente** de los alumnos con vínculo activo, con el nombre de quien lo redactó, validó y publicó; antes de publicarlo no aparece ni en recuentos.
+- Las observaciones y el comentario no son el lugar para datos de salud, NEAE o convivencia, aunque el sistema no puede impedirlo. Su valor, y el motivo de devolución, no se copian al registro de auditoría.
+- Cada lectura de un informe o de un listado, también la de la familia y las escrituras que devuelven contenido, queda en la auditoría antes de entregar los datos y comparte cupo con el parte diario.
+- Un informe publicado es inmutable (también en la base de datos): se rectifica con una versión nueva y la anterior se conserva. Solo un borrador se elimina (borrado lógico). Sin plazo de supresión implementado (`REQ-PRIV-006`, §5).
+
 ## 3. Registro de Actividades de Tratamiento (RAT) — plantilla
 
 Se completa cuando exista entidad jurídica responsable del tratamiento (`OPEN-07`). Estructura prevista:

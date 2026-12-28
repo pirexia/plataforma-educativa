@@ -689,3 +689,13 @@ paths:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports"
   /api/v1/infant-development-reports/{publicId}:
     $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}"
+  /api/v1/infant-development-reports/{publicId}/submission:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}~1submission"
+  /api/v1/infant-development-reports/{publicId}/validation:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}~1validation"
+  /api/v1/infant-development-reports/{publicId}/return:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}~1return"
+  /api/v1/infant-development-reports/{publicId}/publication:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}~1publication"
+  /api/v1/infant-development-reports/{publicId}/rectification:
+    $ref: "openapi/paths/inf.yaml#/paths/~1api~1v1~1infant-development-reports~1{publicId}~1rectification"

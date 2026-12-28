@@ -12,7 +12,12 @@ return [
             'informe_desarrollo' => 'Infant development report',
         ],
     ],
+    'forbidden' => [
+        'self_validation' => 'You cannot approve a report that you wrote or submitted yourself.',
+    ],
     'conflict' => [
+        'report_invalid_transition' => 'The report does not allow that action in its current status.',
+        'report_not_rectifiable' => 'Only the current published report without another open amendment can be amended.',
         'report_not_editable' => 'The report is not a draft and cannot be changed.',
         'report_immutable' => 'The report is published or superseded and cannot be changed or deleted.',
         'indicator_in_use' => 'The indicator has already been assessed in a report.',
@@ -24,6 +29,8 @@ return [
         'day_has_evolution' => 'A day with recorded progress cannot be removed or moved.',
     ],
     'validation' => [
+        'area_notes_incomplete' => 'The observation for one of the three areas is missing.',
+        'reason_required' => 'State the reason for returning the report.',
         'area_invalid' => 'The area is not valid.',
         'text_required' => 'The indicator text is required.',
         'position_invalid' => 'The position must be a whole number equal to or greater than 1.',

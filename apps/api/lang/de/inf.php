@@ -12,7 +12,12 @@ return [
             'informe_desarrollo' => 'Entwicklungsbericht der Krippe',
         ],
     ],
+    'forbidden' => [
+        'self_validation' => 'Sie können keinen Bericht freigeben, den Sie selbst verfasst oder eingereicht haben.',
+    ],
     'conflict' => [
+        'report_invalid_transition' => 'Der Bericht lässt diese Aktion in seinem aktuellen Status nicht zu.',
+        'report_not_rectifiable' => 'Berichtigt werden kann nur der aktuell veröffentlichte Bericht ohne eine weitere offene Berichtigung.',
         'report_not_editable' => 'Der Bericht ist kein Entwurf und kann nicht geändert werden.',
         'report_immutable' => 'Der Bericht ist veröffentlicht oder ersetzt und kann weder geändert noch gelöscht werden.',
         'indicator_in_use' => 'Der Indikator wurde bereits in einem Bericht bewertet.',
@@ -24,6 +29,8 @@ return [
         'day_has_evolution' => 'Ein Tag mit eingetragenem Verlauf kann nicht entfernt oder verschoben werden.',
     ],
     'validation' => [
+        'area_notes_incomplete' => 'Für einen der drei Bereiche fehlt die Beobachtung.',
+        'reason_required' => 'Geben Sie den Grund für die Rückgabe an.',
         'area_invalid' => 'Der Bereich ist ungültig.',
         'text_required' => 'Der Text des Indikators ist erforderlich.',
         'position_invalid' => 'Die Position muss eine ganze Zahl ab 1 sein.',

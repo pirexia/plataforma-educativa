@@ -536,6 +536,67 @@ test.describe('CA-SEED-004, -013, -015, -016, -017, -031, -049, -050, -052 (REQ-
     expect(detail.days.some((day: any) => day.evolution !== null)).toBe(true)
   })
 
+  test('CA-INF-123 (REQ-INF-002): un docente del 0-3 ve informes de su grupo y una familia, el publicado de su hijo', async () => {
+    test.setTimeout(180_000)
+    const year = await activeYear(adminA)
+    const published = await all(
+      adminA,
+      `infant-development-reports?academic_year=${year}&status=publicado`,
+    )
+    expect(published.length, 'ningún informe de desarrollo publicado').toBeGreaterThan(0)
+
+    const group = published[0].group.public_id as string
+    const tutor = (await all(adminA, `groups/${group}/tutors`))[0]
+    const teacher = await login(CONCERTADO, await accountOf(adminA, tutor.public_id))
+    const mineOfGroup = await all(
+      teacher,
+      `infant-development-reports?academic_year=${year}&group=${group}`,
+    )
+    expect(mineOfGroup.length).toBeGreaterThan(0)
+
+    // Alguna familia con cuenta activa de un alumno con informe publicado.
+    let parent: RealSession | null = null
+    let student = ''
+    let report = ''
+
+    for (const row of published) {
+      const person = (await adminA.json('GET', `students/${row.student.public_id}`, 200)).person
+        .public_id as string
+
+      for (const link of await all(
+        adminA,
+        `guardian-links?student_person=${person}&status=activo`,
+      )) {
+        const user = (await adminA.json('GET', `guardians/${link.guardian}`, 200)).user
+        const account = await adminA.json('GET', `users/${user}`, 200)
+
+        if (account.status === 'activo') {
+          parent = await login(CONCERTADO, (account.email as string).split('.')[0] as string)
+          student = row.student.public_id as string
+          report = row.public_id as string
+          break
+        }
+      }
+
+      if (parent !== null) {
+        break
+      }
+    }
+
+    expect(parent, 'ninguna familia activa con informe publicado').not.toBeNull()
+
+    const own = await all(
+      parent!,
+      `infant-development-reports?academic_year=${year}&student=${student}`,
+    )
+    expect(own.map((row) => row.public_id)).toEqual([report])
+
+    const detail = await parent!.json('GET', `infant-development-reports/${report}`, 200)
+    expect(detail.status).toBe('publicado')
+    expect(detail.areas.every((area: any) => area.observation !== null)).toBe(true)
+    expect(detail.areas[0].ratings[0].scale_value.label).toBeTruthy()
+  })
+
   test('CA-SEED-045, -046: purgar un centro exige confirmarlo y no toca a los demás', async ({
     request,
   }) => {

@@ -57,6 +57,17 @@ Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte dia
 - Cada consulta de un parte queda registrada en la auditoría.
 - **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en el detalle de las anotaciones ni en las observaciones del día. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
 
+## Informe de desarrollo de Infantil (0-3)
+
+Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cada niño para un trimestre (o el final de ciclo): valoras cada indicador con la escala del centro, escribes una observación por cada una de las tres áreas y un comentario global. **Todavía no hay pantalla**: de momento se usa a través de la API.
+
+- Solo ves los informes de tus grupos. Hay un informe por niño, período y clase.
+- El informe nace en **borrador**. Cuando esté completo (las tres áreas con observación) lo **envías a validación**; desde entonces no lo puedes cambiar. Dirección lo valida o te lo devuelve con un motivo.
+- No puede validarlo quien lo redactó ni quien lo envió.
+- Las familias solo ven el informe cuando Dirección lo **publica**. Publicado no se edita ni se borra: si hay un error, abres una **rectificación**, que repite el proceso y sustituye al anterior.
+- Cada consulta de un informe queda registrada en la auditoría.
+- **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en las observaciones ni en el comentario. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.
+
 ## Plan de adaptación de Infantil (0-3)
 
 Si eres tutor o impartes en un grupo de primer ciclo, puedes preparar el plan de adaptación de cada niño: unas notas y, por cada día, la hora de entrada y de salida previstas y, cuando pase, cómo ha ido (la evolución). **Todavía no hay pantalla**: de momento se usa a través de la API.

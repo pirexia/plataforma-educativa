@@ -12,7 +12,12 @@ return [
             'informe_desarrollo' => 'Informe de desarrollo de Infantil',
         ],
     ],
+    'forbidden' => [
+        'self_validation' => 'No puedes validar un informe que has redactado o enviado tú.',
+    ],
     'conflict' => [
+        'report_invalid_transition' => 'El informe no admite esa acción en su estado actual.',
+        'report_not_rectifiable' => 'Solo se puede rectificar el informe publicado vigente y sin otra rectificación abierta.',
         'report_not_editable' => 'El informe no está en borrador y no se puede cambiar.',
         'report_immutable' => 'El informe está publicado o sustituido y no se puede cambiar ni borrar.',
         'indicator_in_use' => 'El indicador ya se ha valorado en algún informe.',
@@ -24,6 +29,8 @@ return [
         'day_has_evolution' => 'No se puede quitar ni cambiar de fecha un día con evolución anotada.',
     ],
     'validation' => [
+        'area_notes_incomplete' => 'Falta la observación de alguna de las tres áreas.',
+        'reason_required' => 'Indica el motivo de la devolución.',
         'area_invalid' => 'El área no es válida.',
         'text_required' => 'El texto del indicador es obligatorio.',
         'position_invalid' => 'La posición debe ser un número entero igual o mayor que 1.',

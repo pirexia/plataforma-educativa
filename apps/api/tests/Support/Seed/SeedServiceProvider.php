@@ -16,6 +16,7 @@ use Tests\Support\Seed\Blocks\CursoBlock;
 use Tests\Support\Seed\Blocks\EstructuraBlock;
 use Tests\Support\Seed\Blocks\FamiliasBlock;
 use Tests\Support\Seed\Blocks\InfBlock;
+use Tests\Support\Seed\Blocks\InformesInfantilBlock;
 use Tests\Support\Seed\Blocks\PersonalBlock;
 use Tests\Support\Seed\Blocks\PuertaBlock;
 use Tests\Support\Seed\Console\DemoMeasureCommand;
@@ -46,6 +47,7 @@ final class SeedServiceProvider extends ServiceProvider
                 $app->make(FamiliasBlock::class), $app->make(AsistenciaBlock::class),
                 $app->make(CalifBlock::class), $app->make(PuertaBlock::class),
                 $app->make(AgendaInfantilBlock::class), $app->make(AdaptacionInfantilBlock::class),
+                $app->make(InformesInfantilBlock::class),
             ],
         ));
     }

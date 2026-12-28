@@ -3639,6 +3639,12 @@ components:
         kind: { type: string, enum: [periodo, final_ciclo] }
         period: { type: [string, 'null'], description: 'Obligatorio con `periodo`; no admitido con `final_ciclo`.' }
 
+    InfDevelopmentReportReturn:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, maxLength: 1000 }
+
     InfDevelopmentReportPatch:
       type: object
       properties:

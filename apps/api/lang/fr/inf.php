@@ -12,7 +12,12 @@ return [
             'informe_desarrollo' => 'Bilan de développement de la petite enfance',
         ],
     ],
+    'forbidden' => [
+        'self_validation' => 'Vous ne pouvez pas valider un rapport que vous avez rédigé ou envoyé.',
+    ],
     'conflict' => [
+        'report_invalid_transition' => 'Le rapport n\'autorise pas cette action dans son état actuel.',
+        'report_not_rectifiable' => 'Seul le rapport publié en vigueur, sans autre rectification en cours, peut être rectifié.',
         'report_not_editable' => 'Le bilan n’est pas un brouillon et ne peut pas être modifié.',
         'report_immutable' => 'Le bilan est publié ou remplacé et ne peut être ni modifié ni supprimé.',
         'indicator_in_use' => 'L’indicateur a déjà été évalué dans un bilan.',
@@ -24,6 +29,8 @@ return [
         'day_has_evolution' => 'Un jour dont l’évolution est notée ne peut pas être supprimé ni déplacé.',
     ],
     'validation' => [
+        'area_notes_incomplete' => 'L\'observation de l\'un des trois domaines manque.',
+        'reason_required' => 'Indiquez le motif du renvoi.',
         'area_invalid' => 'Le domaine n’est pas valide.',
         'text_required' => 'Le texte de l’indicateur est obligatoire.',
         'position_invalid' => 'La position doit être un nombre entier supérieur ou égal à 1.',

@@ -82,6 +82,11 @@ Route::middleware([RequireAuthenticatedUser::class, 'module-enabled:inf'])->grou
     Route::get('/infant-development-reports/{publicId}', [InfantDevelopmentReportsController::class, 'show'])->middleware('permission:informe_desarrollo.leer')->name('inf.development-reports.show');
     Route::patch('/infant-development-reports/{publicId}', [InfantDevelopmentReportsController::class, 'update'])->middleware('permission:informe_desarrollo.actualizar')->name('inf.development-reports.update');
     Route::delete('/infant-development-reports/{publicId}', [InfantDevelopmentReportsController::class, 'destroy'])->middleware('permission:informe_desarrollo.eliminar')->name('inf.development-reports.destroy');
+    Route::post('/infant-development-reports/{publicId}/submission', [InfantDevelopmentReportsController::class, 'submit'])->middleware('permission:informe_desarrollo.actualizar')->name('inf.development-reports.submit');
+    Route::post('/infant-development-reports/{publicId}/validation', [InfantDevelopmentReportsController::class, 'validation'])->middleware('permission:informe_desarrollo.aprobar')->name('inf.development-reports.validate');
+    Route::post('/infant-development-reports/{publicId}/return', [InfantDevelopmentReportsController::class, 'giveBack'])->middleware('permission:informe_desarrollo.aprobar')->name('inf.development-reports.return');
+    Route::post('/infant-development-reports/{publicId}/publication', [InfantDevelopmentReportsController::class, 'publish'])->middleware('permission:informe_desarrollo.publicar')->name('inf.development-reports.publish');
+    Route::post('/infant-development-reports/{publicId}/rectification', [InfantDevelopmentReportsController::class, 'rectify'])->middleware('permission:informe_desarrollo.crear')->name('inf.development-reports.rectify');
 
     // REQ-INF/api.md §4 (1.18-d): plan de adaptación; el listado y el detalle los lee también la familia.
     Route::get('/infant-adaptation-plans', [InfantAdaptationPlansController::class, 'index'])->middleware('permission:adaptacion_infantil.leer')->name('inf.adaptation-plans.index');

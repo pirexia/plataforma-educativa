@@ -49,6 +49,13 @@ final class DevelopmentReportReader
         return $reportIds !== [] && DevelopmentReport::query()->whereIn('id', $reportIds)->where('status', '!=', DevelopmentReport::STATUS_DRAFT)->exists();
     }
 
+    /** Última versión viva de la matrícula, el período y la clase de ese informe. */
+    public function lastVersion(DevelopmentReport $report): int
+    {
+        return (int) DevelopmentReport::query()->where('enrollment_id', $report->enrollment_id)
+            ->where('academic_period_id', $report->academic_period_id)->where('kind', $report->kind)->max('version');
+    }
+
     /** Identificador público y versión de la versión rectificada, también si el actor no la alcanza. */
     public function versionLink(int $reportId): ?DevelopmentReport
     {

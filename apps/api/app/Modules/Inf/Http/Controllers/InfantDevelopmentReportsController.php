@@ -4,6 +4,7 @@ namespace App\Modules\Inf\Http\Controllers;
 
 use App\Modules\Inf\Application\DevelopmentReportService;
 use App\Modules\Inf\Http\Requests\ListDevelopmentReportsRequest;
+use App\Modules\Inf\Http\Requests\ReturnDevelopmentReportRequest;
 use App\Modules\Inf\Http\Requests\StoreDevelopmentReportRequest;
 use App\Modules\Inf\Http\Requests\UpdateDevelopmentReportRequest;
 use App\Support\Authorization\PermissionDecision;
@@ -52,6 +53,33 @@ class InfantDevelopmentReportsController extends InfController
         $this->service->delete($publicId, $this->actor($request), $this->decision($request));
 
         return response()->noContent();
+    }
+
+    public function submit(Request $request, string $publicId): JsonResponse
+    {
+        return response()->json($this->service->submit($publicId, $this->actor($request), $this->decision($request)));
+    }
+
+    public function validation(Request $request, string $publicId): JsonResponse
+    {
+        return response()->json($this->service->validate($publicId, $this->actor($request), $this->decision($request)));
+    }
+
+    public function publish(Request $request, string $publicId): JsonResponse
+    {
+        return response()->json($this->service->publish($publicId, $this->actor($request), $this->decision($request)));
+    }
+
+    public function giveBack(ReturnDevelopmentReportRequest $request, string $publicId): JsonResponse
+    {
+        return response()->json($this->service->return($publicId, $request->raw(), $this->actor($request), $this->decision($request)));
+    }
+
+    public function rectify(Request $request, string $publicId): JsonResponse
+    {
+        $report = $this->service->rectify($publicId, $this->actor($request), $this->decision($request));
+
+        return response()->json($report, 201, ['Location' => url("/api/v1/infant-development-reports/{$report['public_id']}")]);
     }
 
     private function decision(Request $request): PermissionDecision

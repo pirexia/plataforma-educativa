@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1, -a2, -b y -d, CA-INF-085 a -099, -104 a -108 y -124 a -132) contra la API real: `inf-ratio-http-real.spec.ts` e
-# `inf-daily-log-http-real.spec.ts` y `inf-adaptation-plan-http-real.spec.ts` (HTTP real con cookie de sesión y CSRF, sin navegador). Prepara DOS centros sintéticos con `inf`, `alum` y `fam_unit` contratados y personal
+# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1, -a2, -b, -c y -d, CA-INF-085 a -099, -104 a -108, -113 a -122 y -124 a -132) contra la API real: `inf-ratio-http-real.spec.ts` e
+# `inf-daily-log-http-real.spec.ts`, `inf-adaptation-plan-http-real.spec.ts` e `inf-development-report-http-real.spec.ts` (HTTP real con cookie de sesión y CSRF, sin navegador). Prepara DOS centros sintéticos con `inf`, `alum` y `fam_unit` contratados y personal
 # con los roles predefinidos (apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf), lanza Playwright con sus credenciales y
 # los retira al terminar, también si falla (mismo método y garantías que `e2e-real-alum.sh`: solo contenedores de desarrollo, solo
 # centros con la marca del script, solo datos sintéticos). No usa S3.
@@ -86,4 +86,4 @@ e2e_tiempo_emitir inf setup "$inicio"
 export E2E_REAL_API=1
 
 # El código de salida de Playwright es el del guion; el informe lleva la clave `inf-http` (lib/e2e-informe.sh).
-e2e_tiempo_medir inf playwright e2e_playwright inf-http e2e/inf-ratio-http-real.spec.ts e2e/inf-daily-log-http-real.spec.ts e2e/inf-adaptation-plan-http-real.spec.ts --workers=1 "$@"
+e2e_tiempo_medir inf playwright e2e_playwright inf-http e2e/inf-ratio-http-real.spec.ts e2e/inf-daily-log-http-real.spec.ts e2e/inf-adaptation-plan-http-real.spec.ts e2e/inf-development-report-http-real.spec.ts --workers=1 "$@"

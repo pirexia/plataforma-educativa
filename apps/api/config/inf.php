@@ -25,5 +25,6 @@ return [
         // 1.18-c: observación de un área y comentario global del informe.
         'observation_max' => 4000,
         'global_comment_max' => 4000,
+        'return_reason_max' => 1000,
     ],
 ];
