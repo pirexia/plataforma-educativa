@@ -3,6 +3,7 @@
 namespace App\Support\Audit;
 
 use App\Support\I18n\Locales;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * ADR-035 §4: único camino por el que un valor de atributo puede llegar a
@@ -17,6 +18,11 @@ use App\Support\I18n\Locales;
  * siempre por el atributo real `<campo>_translations`, nunca por la clave con
  * punto. Quien consuma `changes` no debe tratar esa clave como nombre de
  * columna.
+ *
+ * Referencias internas (ADR-102, #455): donde el paso 5 registraría el valor de una
+ * clave interna `bigint`, se registra el `public_id` de la fila enlazada; si no
+ * se puede obtener, la entrada se redacta como identificador. Las filas ya
+ * escritas no cambian (`audit_logs` es de solo anexar).
  */
 final class AuditChangeBuilder
 {
@@ -26,6 +32,7 @@ final class AuditChangeBuilder
     public function __construct(
         private readonly array $secretPatterns,
         private readonly int $maxValueLength,
+        private readonly ?AuditReferenceResolver $references = null,
     ) {}
 
     /**
@@ -145,8 +152,28 @@ final class AuditChangeBuilder
             return ['redacted' => 'oversized', ...$flags];
         }
 
-        // Paso 5: se registra el valor.
+        // Paso 5: se registra el valor (de una referencia interna, su `public_id`).
+        if ($this->references !== null && $model instanceof Model && $this->references->isReference($model, $attribute)) {
+            return $this->referenceEntry($this->references, $model, $attribute, $from, $to, $flags);
+        }
+
         return ['from' => $from, 'to' => $to];
+    }
+
+    /**
+     * @param  array{from_empty: bool, to_empty: bool}  $flags
+     * @return array<string, mixed>
+     */
+    private function referenceEntry(AuditReferenceResolver $references, Model $model, string $attribute, mixed $from, mixed $to, array $flags): array
+    {
+        $fromId = $this->isEmpty($from) ? null : $references->publicId($model, $attribute, $from);
+        $toId = $this->isEmpty($to) ? null : $references->publicId($model, $attribute, $to);
+
+        if (($fromId === null && ! $this->isEmpty($from)) || ($toId === null && ! $this->isEmpty($to))) {
+            return ['redacted' => 'identifier', ...$flags];
+        }
+
+        return ['from' => $fromId, 'to' => $toId];
     }
 
     private function isSecret(Auditable $model, string $attribute): bool

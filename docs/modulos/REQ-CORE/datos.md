@@ -124,6 +124,8 @@ La única exclusión vigente en el producto es `UserSession` (`REQ-AUTH-005`, 1.
 
 **Columnas de «último uso» (`ADR-101`, #142).** `auditUsageOnlyAttributes()` declara columnas que no entran en `changes` y que, cambiando solas, no generan `updated`. Solo `MfaFactor` (`last_used_at`, `last_used_step`) y `UserIdentity` (`last_login_at`); un test de arquitectura fija la lista.
 
+**Claves internas (`ADR-102`, #455).** Una referencia interna (`bigint` con clave foránea, `*_id` o `*_by`) que se registraría se guarda como el `public_id` de la fila enlazada (`{"from": "<ULID>", "to": "<ULID>"}`); sin `public_id` obtenible queda `{"redacted": "identifier", …}`. Las filas escritas antes del 2026-12-28 conservan la clave interna.
+
 ## Columnas estructurales excluidas de `changes`
 
 `id`, `tenant_id` y `public_id` nunca aparecen dentro de `changes`, aunque estén "sucios" en el momento del evento: ya están representados en las columnas propias de la fila (`auditable_id`, el `tenant_id` de la propia fila de `audit_logs`, `auditable_public_id`). Incluirlos añadiría entradas `redacted: identifier` sin ninguna información nueva.

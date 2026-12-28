@@ -285,6 +285,19 @@ test.describe('REQ-ALUM-002 (1.15-b): matrícula y exportación contra la API re
     expect((await admin.send('GET', `groups/${groupA}`)).status()).toBe(200)
   })
 
+  test('#455 INV-003 ADR-102: la auditoría del alta de un grupo lleva el public_id del curso, no la clave interna', async () => {
+    const body = await admin.json(
+      'GET',
+      `audit-logs?auditable_type=group&auditable_public_id=${groupA}`,
+      200,
+    )
+    const created = (body.data as any[]).find((row) => row.event === 'created')
+
+    expect(created.changes.course_id.to).toBe(course)
+    expect(created.changes.academic_year_id.to).toBe(year)
+    expect(created.changes.created_by.to).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/)
+  })
+
   test('CA-ALUM-040 CA-ALUM-016: lista de clase por grupo y por estado, y detalle', async () => {
     const all = await admin.json('GET', `enrollments?academic_year=${year}`, 200)
     expect(all.data).toHaveLength(3)
