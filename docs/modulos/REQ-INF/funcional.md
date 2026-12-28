@@ -464,7 +464,7 @@ Cada uno tiene test que cita su ID (`INV-015`). «Familia» es un usuario con el
 - **CA-INF-062** *Dado* un día futuro, *cuando* se anota su evolución, *entonces* `422` (`RN-INF-62`).
 - **CA-INF-063** *Dado* un educador, *entonces* solo alcanza planes de sus grupos, en listado y en detalle (`404` fuera).
 - **CA-INF-064** *Dada* una segunda alta de plan vivo para la misma matrícula, *entonces* `422`.
-- **CA-INF-065** a **-069**, **-134** y los de E2E real **CA-INF-124** a **-133**: en §13.5 (2026-12-28, PROPUESTA).
+- **CA-INF-065** a **-069**, **-134** y los de E2E real **CA-INF-124** a **-133**: en §13.5 (2026-12-28, aprobada).
 
 ### 12.5 Transversales (todas las entregas)
 
@@ -786,7 +786,7 @@ Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se p
 
 ### 13.5 Revisión de vigencia de `1.18-d` (2026-12-28)
 
-> **PROPUESTA**. No cambia el alcance ni ninguna `OPEN-INF` decidida, y **no abre preguntas**. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye la entrada `adaptacion_infantil` en el mapa cerrado de `AR-10`; no amplía ningún contrato de otro módulo. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
+> **APROBADA** (usuario, 2026-12-28). No cambia el alcance ni ninguna `OPEN-INF` decidida, y **no abre preguntas**. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye la entrada `adaptacion_infantil` en el mapa cerrado de `AR-10`; no amplía ningún contrato de otro módulo. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
 
 #### 13.5.1 Precondiciones
 
