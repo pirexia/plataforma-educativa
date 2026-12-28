@@ -1,7 +1,7 @@
 import { test, expect, request as playwrightRequest } from '@playwright/test'
-import { deflateSync } from 'node:zlib'
 import { RealSession } from './fixtures/realSession'
 import { createStudent, tag } from './fixtures/alumReal'
+import { syntheticPng } from './fixtures/syntheticPng'
 
 /**
  * `docs/modulos/REQ-ALUM/funcional.md` (`CA-ALUM-056`, `CA-ALUM-057`, `CA-ALUM-058`, `RN-ALUM-50` a `-52`) y `ADR-076 §2.3`:
@@ -18,61 +18,6 @@ import { createStudent, tag } from './fixtures/alumReal'
 const WIDTH = 64
 const HEIGHT = 48
 const MARKER = 'FAKEMETA-E2E-SINTETICO'
-
-function crc32(buffer: Buffer): number {
-  let crc = 0xffffffff
-
-  for (const byte of buffer) {
-    crc ^= byte
-
-    for (let k = 0; k < 8; k++) {
-      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
-    }
-  }
-
-  return (crc ^ 0xffffffff) >>> 0
-}
-
-function chunk(type: string, data: Buffer): Buffer {
-  const head = Buffer.alloc(4)
-  head.writeUInt32BE(data.length)
-  const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
-  const tail = Buffer.alloc(4)
-  tail.writeUInt32BE(crc32(body))
-
-  return Buffer.concat([head, body, tail])
-}
-
-/** PNG RGB de `WIDTH`×`HEIGHT` con degradado, más un fragmento `tEXt` con `MARKER` (metadato ficticio). */
-function syntheticPng(): Buffer {
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(WIDTH, 0)
-  ihdr.writeUInt32BE(HEIGHT, 4)
-  ihdr[8] = 8
-  ihdr[9] = 2
-
-  const rows: Buffer[] = []
-
-  for (let y = 0; y < HEIGHT; y++) {
-    const row = Buffer.alloc(1 + WIDTH * 3)
-
-    for (let x = 0; x < WIDTH; x++) {
-      row[1 + x * 3] = (x * 4) & 255
-      row[2 + x * 3] = (y * 5) & 255
-      row[3 + x * 3] = 128
-    }
-
-    rows.push(row)
-  }
-
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('tEXt', Buffer.from(`Comment\0${MARKER}`, 'latin1')),
-    chunk('IDAT', deflateSync(Buffer.concat(rows))),
-    chunk('IEND', Buffer.alloc(0)),
-  ])
-}
 
 test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía del alumno contra la API real y Garage', () => {
   test.skip(
@@ -105,7 +50,11 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     await admin.json('GET', `students/${studentId}/photo`, 404)
 
     await admin.upload('PUT', `students/${studentId}/photo`, 200, {
-      file: { name: 'foto-ficticia.png', mimeType: 'image/png', buffer: syntheticPng() },
+      file: {
+        name: 'foto-ficticia.png',
+        mimeType: 'image/png',
+        buffer: syntheticPng(WIDTH, HEIGHT, MARKER),
+      },
     })
 
     const body = await signedUrl()
@@ -131,7 +80,7 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     expect(bytes.readUInt32BE(16)).toBe(WIDTH)
     expect(bytes.readUInt32BE(20)).toBe(HEIGHT)
     // Lo guardado es lo recodificado por el servidor: no es el original y no conserva el fragmento de texto.
-    expect(bytes.equals(syntheticPng())).toBe(false)
+    expect(bytes.equals(syntheticPng(WIDTH, HEIGHT, MARKER))).toBe(false)
     expect(bytes.includes(MARKER)).toBe(false)
 
     // Dos descargas con la misma URL dan los mismos bytes (el objeto es el que sirve el almacén).
@@ -164,7 +113,11 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     const first = await signedUrl()
 
     await admin.upload('PUT', `students/${studentId}/photo`, 200, {
-      file: { name: 'foto-ficticia-2.png', mimeType: 'image/png', buffer: syntheticPng() },
+      file: {
+        name: 'foto-ficticia-2.png',
+        mimeType: 'image/png',
+        buffer: syntheticPng(WIDTH, HEIGHT, MARKER),
+      },
     })
 
     const second = await signedUrl()

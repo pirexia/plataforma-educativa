@@ -24,13 +24,31 @@ function rutas(ficheros: string[]): string {
   return result.stdout.trim()
 }
 
+describe('tutor sintético del modo alum (issue #796 punto 2)', () => {
+  it('ningún spec de alumnado que corra después del muro de condiciones usa al tutor (vería un 403 confuso)', () => {
+    // Solo cuenta la invocación de navegador (la HTTP corre antes, con su propio orden alfabético).
+    const guion = readFileSync(resolve(__dirname, 'e2e-real-alum.sh'), 'utf8')
+    const navegador = /^e2e_playwright alum-browser (.*)$/m.exec(guion)?.[1] ?? ''
+    const posteriores = (navegador.match(/e2e\/[\w-]+\.spec\.ts/g) ?? [])
+      .map((ruta) => ruta.slice('e2e/'.length))
+      .filter((f) => f > 'alum-terms-wall-real.spec.ts')
+
+    expect(navegador).toContain('alum-terms-wall-real')
+    const usanTutor = posteriores.filter((f) =>
+      /\b(tutorEmail|tutorGuardian)\b/.test(readFileSync(resolve(__dirname, '../e2e', f), 'utf8')),
+    )
+
+    expect(usanTutor).toEqual([])
+  })
+})
+
 describe('e2e-real-esperados.json (CA-E2ECI-01, CA-E2ECI-12)', () => {
   const esperados = JSON.parse(
     readFileSync(resolve(__dirname, '../e2e/e2e-real-esperados.json'), 'utf8'),
   )
 
-  it('la suite core espera 33 tests reales (los siete de CA-E2ECI-62 de #927 y #817, CA-UI-014 y CA-AUTH-063 de #674 y #676, CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36, CA-E2ECI-37 y -38 de -d4, CA-E2ECI-39 a -41 de -d5 y los dos de CA-E2ECI-42 de -d5)', () => {
-    expect(esperados.core).toBe(33)
+  it('la suite core espera 34 tests reales (los ocho de CA-E2ECI-62 de #927, #817, #704 y #1075, CA-UI-014 y CA-AUTH-063 de #674 y #676, CA-PERM-133, CA-CURSO-086, RNF-MANT-007, CA-E2ECI-32 a -36, CA-E2ECI-37 y -38 de -d4, CA-E2ECI-39 a -41 de -d5 y los dos de CA-E2ECI-42 de -d5)', () => {
+    expect(esperados.core).toBe(34)
   })
 
   it('toda suite de los cuatro guiones tiene un número esperado entero >= 1 (CA-E2ECI-09)', () => {
