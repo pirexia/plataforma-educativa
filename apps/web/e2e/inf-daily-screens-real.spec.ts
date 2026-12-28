@@ -135,9 +135,36 @@ test.describe('CA-INF-144..150 (REQ-INF-003, REQ-INF-004): pantallas del día y 
 
   // --- Ayudas de pantalla -------------------------------------------------------------------------
 
+  /**
+   * Con la lista larga (grupos acumulados), Reka convierte el desplazamiento en más altura del
+   * desplegable y las opciones se mueven bajo el puntero; el salto de `scrollIntoView` de Playwright
+   * no llega a asentarse. Se desplaza a pasos, como un dedo, hasta que la opción queda dentro.
+   */
+  const pick = async (page: Page, name: string, action: 'click' | 'tap') => {
+    const option = page.getByRole('option', { name, exact: true })
+
+    await option.evaluate(async (el) => {
+      const view = el.closest('[data-reka-select-viewport]') as HTMLElement
+      const frame = () => new Promise((done) => requestAnimationFrame(done))
+      let still = 0
+
+      for (let step = 0; step < 500 && still < 5; step++) {
+        const item = el.getBoundingClientRect()
+        const box = view.getBoundingClientRect()
+        const delta =
+          item.bottom > box.bottom ? item.bottom - box.bottom : Math.min(0, item.top - box.top)
+
+        still = Math.abs(delta) < 1 ? still + 1 : 0
+        if (still === 0) view.scrollTop += Math.sign(delta) * Math.min(Math.abs(delta), 80)
+        await frame()
+      }
+    })
+    await option[action]()
+  }
+
   const choose = async (page: Page, combobox: string, option: string) => {
     await page.getByRole('combobox', { name: combobox, exact: true }).click()
-    await page.getByRole('option', { name: option, exact: true }).click()
+    await pick(page, option, 'click')
   }
 
   const consultDay = async (page: Page, groupName: string) => {
@@ -175,6 +202,18 @@ test.describe('CA-INF-144..150 (REQ-INF-003, REQ-INF-004): pantallas del día y 
     browser,
   }) => {
     const s = await world(`${tag()}a`, 3)
+
+    // Lista larga a propósito (el desplegable ordena por posición y código): 50 grupos delante dejan
+    // el del docente al final, donde Reka lo mueve al desplazarlo.
+    for (let i = 0; i < 50; i++) {
+      await post(admin, 'groups', {
+        course: s.courseId,
+        code: `0R${i}${tag()}`,
+        name: `Grupo ficticio relleno ${String(i).padStart(2, '0')}${tag()}`,
+        position: 1,
+      })
+    }
+
     const context = await browser.newContext({
       baseURL: BASE_URL,
       storageState: await browserState(docente),
@@ -187,7 +226,7 @@ test.describe('CA-INF-144..150 (REQ-INF-003, REQ-INF-004): pantallas del día y 
 
     await openDaily(page)
     await page.getByRole('combobox', { name: 'Grupo', exact: true }).tap()
-    await page.getByRole('option', { name: s.mine.name, exact: true }).tap()
+    await pick(page, s.mine.name, 'tap')
     await page.getByRole('button', { name: 'Consultar el día' }).tap()
 
     const bulk = page.getByRole('region', { name: 'Registro para todo el grupo' })
