@@ -28,7 +28,8 @@ test.describe('CA-INF-144..150 (REQ-INF-003, REQ-INF-004): pantallas del día y 
     'Necesita la API real y un centro de prueba: ejecútalo con `npm run test:e2e:real:inf` (apps/web/scripts/e2e-real-inf.sh).',
   )
 
-  test.use({ baseURL: BASE_URL })
+  // El centro está en Europe/Madrid: sin esto, de 23:00 a 00:00 UTC el navegador va un día por detrás.
+  test.use({ baseURL: BASE_URL, timezoneId: 'Europe/Madrid' })
   test.describe.configure({ mode: 'default', timeout: 120_000 })
 
   let admin: RealSession
