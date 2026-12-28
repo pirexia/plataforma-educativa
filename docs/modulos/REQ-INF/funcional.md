@@ -712,7 +712,7 @@ Estimación sin medir. El tramo 3 es el más cargado: si no cabe, se para y se p
 
 ### 13.4 Revisión de vigencia de `1.18-c` (2026-12-28)
 
-> **PROPUESTA**, pendiente de aprobación del usuario. No cambia el alcance ni ninguna `OPEN-INF` decidida; lo que exige decidir está en §14.7. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye la ampliación de `acad` (§13.4.2, punto 1; `ADR-048`), la entrada `informe_desarrollo` en el mapa cerrado de `AR-10` y la opción A de `OPEN-INF-21`. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
+> **APROBADA** (usuario, 2026-12-28, opción A en `OPEN-INF-37`, y con ella `OPEN-INF-21` = A). No cambia el alcance ni ninguna `OPEN-INF` decidida; lo que exigía decidir está en §14.7. Donde difiere de los otros cuatro ficheros, prevalece esta sección al aprobarse. Aprobarla incluye la ampliación de `acad` (§13.4.2, punto 1; `ADR-048`), la entrada `informe_desarrollo` en el mapa cerrado de `AR-10` y la opción A de `OPEN-INF-21`. **Clasificación del paso: crítico** (tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de menores). Contraste por lectura del código, sin ejecutar nada.
 
 #### 13.4.1 Precondiciones
 
@@ -933,7 +933,7 @@ Aprobar §13.4 decide además `OPEN-INF-21` (§14.3) con la opción A: quien red
 
 | ID | Pregunta | Opciones | Recomendación e impacto | Bloquea | Decide |
 |----|----------|----------|-------------------------|---------|--------|
-| `OPEN-INF-37` | Si dirección ya ha validado un informe y, antes de publicarlo, alguien ve un error, ¿se puede devolver al educador para corregirlo? La regla aprobada (`RN-INF-45`) solo permite devolverlo **antes** de validar | **A (Recomendada)**: sí. Quien puede validar puede también devolver un informe validado, con motivo; vuelve a borrador y repite la validación. B: no, se queda la regla actual | Con A se corrige sin que la familia vea el error; añade un paso a `RN-INF-45` y no toca las tablas. Con B, un informe validado no se puede editar, devolver ni borrar: la única salida es publicarlo con el error y rectificarlo después, y la versión errónea queda guardada para siempre | `-c`, tramo 3 | Usuario |
+| `OPEN-INF-37` | Si dirección ya ha validado un informe y, antes de publicarlo, alguien ve un error, ¿se puede devolver al educador para corregirlo? La regla aprobada (`RN-INF-45`) solo permite devolverlo **antes** de validar | **A (Recomendada)**: sí. Quien puede validar puede también devolver un informe validado, con motivo; vuelve a borrador y repite la validación. B: no, se queda la regla actual | Con A se corrige sin que la familia vea el error; añade un paso a `RN-INF-45` y no toca las tablas. Con B, un informe validado no se puede editar, devolver ni borrar: la única salida es publicarlo con el error y rectificarlo después, y la versión errónea queda guardada para siempre | `-c`, tramo 3 | **Decidida: A** (usuario, 2026-12-28) |
 
 ---
 
