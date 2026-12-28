@@ -85,6 +85,7 @@ prepare() {
   export "E2E_${prefix}_SLUG=$slug"
   export "E2E_${prefix}_ADMIN_EMAIL=$(printf '%s' "$json" | field admin_email)"
   export "E2E_${prefix}_ADMIN_PASSWORD=$(printf '%s' "$json" | field admin_password)"
+  export "E2E_${prefix}_DIRECCION_EMAIL=$(printf '%s' "$json" | field direccion_email)"
   export "E2E_${prefix}_CONSERJE_EMAIL=$(printf '%s' "$json" | field conserje_email)"
   export "E2E_${prefix}_SECRETARIA_EMAIL=$(printf '%s' "$json" | field secretaria_email)"
   export "E2E_${prefix}_STAFF_PASSWORD=$(printf '%s' "$json" | field staff_password)"

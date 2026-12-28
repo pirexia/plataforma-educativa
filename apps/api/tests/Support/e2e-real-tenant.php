@@ -381,6 +381,15 @@ app(TenantContext::class)->runFor($tenant->id, function () use ($password, $door
         return;
     }
 
+    // Issue #811 (guion de `prl`): `direccion` abre, registra la llamada y cierra alertas de entrega (`REQ-PRL/permisos.md §8.4`).
+    $principal = User::factory()->for(Person::factory()->create(['given_name' => 'Diana', 'family_name_1' => 'Direccion']))->create([
+        'email' => E2E_DIRECCION_EMAIL,
+        'password' => $staffPassword,
+        'status' => UserStatus::Activo,
+        'email_verified_at' => now(),
+    ]);
+    $principal->roles()->attach(Role::where('code', 'direccion')->firstOrFail()->id);
+
     // 1.14c (`RN-PRL-24` d): curso académico activo que cubre hoy (septiembre a agosto), una etapa y un curso por tramo y matrícula.
     Auth::setUser($admin);
     $startYear = now()->month >= 9 ? now()->year : now()->year - 1;
@@ -428,5 +437,5 @@ echo json_encode([
         'docente2_email' => E2E_DOCENTE2_EMAIL, 'docente2_user' => $alumUsers[E2E_DOCENTE2_EMAIL] ?? null] : []),
     ...(! $showcase && ! $alum && ! $door ? ['mfa_email' => E2E_MFA_EMAIL, 'mfa_password' => $staffPassword] : []),
     ...($door ? ['staff_password' => $staffPassword, 'conserje_email' => E2E_CONSERJE_EMAIL, 'secretaria_email' => E2E_SECRETARIA_EMAIL, 'student_1' => $students[0], 'student_2' => $students[1], 'student_3' => $students[2], 'student_4' => $students[3], 'non_student' => $nonStudent] : []),
-    ...($academic ? ['student_solo' => $soloStudent] : []),
+    ...($academic ? ['student_solo' => $soloStudent, 'direccion_email' => E2E_DIRECCION_EMAIL] : []),
 ]), "\n";

@@ -575,4 +575,77 @@ test.describe
     expect(finalAlert.resolved_by_display_name).toBeTruthy()
     expect((await admin.json('GET', 'pickup-alerts?status=abierta', 200)).data).toHaveLength(0)
   })
+
+  test('CA-E2ECI-37 REQ-PRL-004 (#811): dirección abre una alerta, registra la llamada y la cierra, y el servidor rechaza cerrarla sin resolución', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000)
+    const email = process.env.E2E_A_DIRECCION_EMAIL ?? ''
+
+    expect(email, 'dirección sintética del setup de prl').not.toBe('')
+
+    const principal = await RealSession.login(SLUG, email, process.env.E2E_A_STAFF_PASSWORD ?? '')
+
+    try {
+      await signIn(page, email, process.env.E2E_A_STAFF_PASSWORD ?? '')
+      await page.goto(`/conserjeria/alumnos/${student}`)
+      await page.getByRole('button', { name: 'Quien se presenta no está en la lista' }).click()
+
+      const dialog = page.getByRole('dialog', { name: 'Quien se presenta no está en la lista' })
+
+      await dialog.getByLabel('Nombre que dice tener y, si lo enseña, su documento').fill(PRESENTER)
+
+      const raised = page.waitForResponse(
+        (r) => r.url().endsWith('/pickup-alerts') && r.request().method() === 'POST',
+      )
+
+      await dialog.getByRole('button', { name: 'Abrir alerta' }).click()
+
+      const response = await raised
+
+      expect(response.status()).toBe(201)
+
+      const alert = (await response.json()).public_id as string
+
+      await page.goto('/conserjeria/alertas')
+      await page
+        .getByRole('table', { name: 'Alertas de entrega' })
+        .getByRole('row')
+        .filter({ hasText: studentName })
+        .filter({ hasText: 'Abierta' })
+        .getByRole('link', { name: studentName })
+        .click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Alerta' })).toBeVisible()
+
+      // Validación del servidor (INV-010): las notas sin resolución no cierran la alerta.
+      const rejected = await principal.send('PATCH', `pickup-alerts/${alert}`, {
+        resolution_notes: 'Notas sin resolución (E2E).',
+      })
+
+      expect(rejected.status(), await rejected.text()).toBe(422)
+
+      const call = page.waitForResponse((r) => r.request().method() === 'PATCH')
+
+      await page.getByRole('button', { name: 'Guardar la llamada' }).click()
+      expect((await call).status()).toBe(200)
+
+      await page.getByRole('radio', { name: 'No entregado' }).check()
+      await page.getByLabel('Notas de la resolución').fill('Dirección atendió al alumno (E2E).')
+      await page.getByRole('button', { name: 'Cerrar la alerta' }).click()
+
+      const closing = page.waitForResponse((r) => r.request().method() === 'PATCH')
+
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Cerrar la alerta' }).click()
+      expect((await closing).status()).toBe(200)
+      await expect(page.getByText('Cerrada', { exact: true }).first()).toBeVisible()
+
+      const closed = await principal.json('GET', `pickup-alerts/${alert}`, 200)
+
+      expect(closed).toMatchObject({ status: 'cerrada', resolution: 'no_entregado' })
+      expect(closed.principal_contacted_at).toBeTruthy()
+      expect(closed.resolved_by_display_name).toContain('Diana')
+    } finally {
+      await principal.dispose()
+    }
+  })
 })
