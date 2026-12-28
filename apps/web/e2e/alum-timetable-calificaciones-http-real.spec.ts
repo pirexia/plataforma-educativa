@@ -9,6 +9,7 @@ import {
   ensureActiveYear,
   tag,
 } from './fixtures/alumReal'
+import { setModule } from './fixtures/realModule'
 
 /**
  * `REQ-CALIF-001` (1.16-a, `docs/modulos/REQ-CALIF/api.md` §2): flujo completo por HTTP real (cookie de sesión y CSRF reales, sin
@@ -186,6 +187,29 @@ test.describe('CA-CALIF-001..024 (REQ-CALIF-001): configurar, abrir, calificar y
       expect((await docente.send('GET', `group-evaluations/${foreign}/grades`)).status()).toBe(404)
       expect((await tutor.send('GET', `grades/${gradeId}`)).status()).toBe(404)
       expect((await tutor.send('PUT', putPath, body)).status()).toBe(403)
+
+      // #1143, RN-ACAD-21 / RN-ACAD-77: con `calif` desactivado, lo que sus datos referencian sigue sin poder borrarse.
+      setModule('calif', 'off')
+
+      try {
+        expect((await admin.send('GET', `group-evaluations/${evaluation}`)).status()).toBe(403)
+
+        for (const [path, dependent] of [
+          [`education-levels/${level}`, 'evaluation_periods'],
+          [`groups/${structure.groupFrom}`, 'group_evaluations'],
+          [`subjects/${structure.subject}`, 'grades'],
+          [`grading-scales/${scale}`, 'grades'],
+        ]) {
+          const response = await admin.send('DELETE', path)
+
+          expect(response.status(), await response.text()).toBe(409)
+          expect((await response.json()).errors.dependents[0].params.dependents).toContain(
+            dependent,
+          )
+        }
+      } finally {
+        setModule('calif', 'on')
+      }
 
       // #979, RN-ALUM-05: con una baja fechada a futuro el alumno sigue ocupando plaza y no se puede borrar.
       const later = new Date(Math.max(Date.now(), Date.parse(year.startsOn)) + 30 * 86_400_000)
