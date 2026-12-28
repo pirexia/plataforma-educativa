@@ -4,6 +4,8 @@
  * `estructura_academica.leer` solo se ven los grupos que ya tienen tramo.
  */
 import { computed, ref, watch } from 'vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { useConfirm } from '@/components/useConfirm'
 import { useT } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -27,6 +29,7 @@ const emit = defineEmits<{ changed: [] }>()
 
 const t = useT()
 const action = useAction()
+const confirm = useConfirm()
 const chosen = ref<Record<string, string>>({})
 
 interface Row {
@@ -83,6 +86,18 @@ async function save(row: Row): Promise<void> {
     return createInfantGroup({ group: row.group, age_band: value as AgeBand })
   }
 
+  // #1156: quitar el tramo deja el grupo sin control de ratio.
+  if (value === NONE && row.id) {
+    const confirmed = await confirm.ask({
+      title: t('inf.groups.removeTitle', { name: row.name }),
+      description: t('inf.groups.removeText'),
+      confirmLabel: t('inf.groups.removeTitle', { name: row.name }),
+      destructive: true,
+    })
+
+    if (!confirmed) return
+  }
+
   if (await action.run(call, t('inf.groups.saved', { name: row.name }))) emit('changed')
 }
 </script>
@@ -136,6 +151,12 @@ async function save(row: Row): Promise<void> {
       :message="action.message.value"
       :failed="action.failed.value"
       :errors="action.errors.value"
+    />
+    <ConfirmDialog
+      :open="confirm.open.value"
+      :request="confirm.request.value"
+      @confirm="confirm.confirm"
+      @cancel="confirm.cancel"
     />
   </section>
 </template>

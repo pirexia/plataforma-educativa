@@ -4,6 +4,8 @@
  * los escribe: no hay valores por defecto (`OPEN-INF-07`). La validación es del servidor (`INV-010`).
  */
 import { computed, ref, watch } from 'vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { useConfirm } from '@/components/useConfirm'
 import { useT } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +21,7 @@ const emit = defineEmits<{ changed: [] }>()
 
 const t = useT()
 const action = useAction()
+const confirm = useConfirm()
 const forms = ref<Record<string, { max: string; reference: string }>>({})
 const failedBand = ref<AgeBand | null>(null)
 
@@ -69,6 +72,16 @@ async function remove(band: AgeBand): Promise<void> {
   const rule = ruleOf(band)
 
   if (!rule) return
+
+  // #1156: sin máximo, los grupos del tramo se quedan sin control de ratio.
+  const confirmed = await confirm.ask({
+    title: t('inf.rules.removeTitle', { band: t(`inf.band.${band}`) }),
+    description: t('inf.rules.removeText'),
+    confirmLabel: t('inf.rules.removeTitle', { band: t(`inf.band.${band}`) }),
+    destructive: true,
+  })
+
+  if (!confirmed) return
 
   failedBand.value = null
 
@@ -157,5 +170,11 @@ const invalid = (band: AgeBand, field: string): 'true' | undefined =>
         :errors="action.errors.value"
       />
     </div>
+    <ConfirmDialog
+      :open="confirm.open.value"
+      :request="confirm.request.value"
+      @confirm="confirm.confirm"
+      @cancel="confirm.cancel"
+    />
   </section>
 </template>

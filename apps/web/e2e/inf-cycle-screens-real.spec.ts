@@ -179,6 +179,33 @@ test.describe('CA-INF-140..143 (REQ-INF-001): pantallas del ciclo de Infantil', 
 
     await expect(status).toContainText('Con plazas')
     await expect(status).toContainText('7')
+
+    // #1156: quitar el tramo o el máximo deja sin control de ratio y pide confirmación.
+    const confirmation = page.getByRole('alertdialog')
+
+    await choose(page, `Tramo de ${data.groupName}`, 'Sin tramo')
+    await page.getByRole('button', { name: `Guardar : ${data.groupName}` }).click()
+    await confirmation.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(confirmation).toBeHidden()
+    expect((await ratioRows()).find((r) => r.group.public_id === data.groupId).age_band).toBe('0-1')
+    await page.getByRole('button', { name: `Guardar : ${data.groupName}` }).click()
+    await confirmation.getByRole('button', { name: `Dejar ${data.groupName} sin tramo` }).click()
+    await expect(page.getByTestId('inf-groups-message')).toContainText('guardado')
+
+    const bands = async (): Promise<string[]> =>
+      (
+        (await direccion.json('GET', `infant-ratio-rules?academic_year=${year.id}`, 200))
+          .data as any[]
+      ).map((r) => r.age_band)
+
+    await page.getByRole('button', { name: 'Eliminar : De 0 a 1 año' }).click()
+    await confirmation.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(confirmation).toBeHidden()
+    expect(await bands()).toContain('0-1')
+    await page.getByRole('button', { name: 'Eliminar : De 0 a 1 año' }).click()
+    await confirmation.getByRole('button', { name: 'Eliminar el máximo: De 0 a 1 año' }).click()
+    await expect(page.getByTestId('inf-rules-message')).toContainText('Máximo eliminado')
+    expect(await bands()).not.toContain('0-1')
   })
 
   test('CA-INF-141 (REQ-INF-001, CA-INF-080): secretaría ve el ciclo sin acciones y el docente no puede montarlo', async ({
@@ -297,13 +324,14 @@ test.describe('CA-INF-140..143 (REQ-INF-001): pantallas del ciclo de Infantil', 
 
     const page = await pageAs(browser, await browserState(direccion))
 
-    // Ventana alta: en la de por defecto, axe da `target-size` en el enlace del menú lateral (del *shell*, no de esta pantalla) que
-    // queda cortado por el borde inferior.
-    await page.setViewportSize({ width: 1280, height: 1600 })
     await openCycle(page)
     await expect(await statusRow(page, data.groupName)).toBeVisible()
     await expect(page.getByText('Registrar autorización')).toBeVisible()
     await expectNoWcagViolations(page, 'ciclo de Infantil')
+
+    // #1157: al desplazar la página, el menú lateral no pasa por debajo de la barra superior.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    expect((await page.locator('aside').boundingBox())!.y).toBeGreaterThanOrEqual(64)
 
     // Guardar un máximo solo con teclado.
     await page.locator('#inf-max-2-3').focus()

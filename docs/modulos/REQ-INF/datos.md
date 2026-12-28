@@ -151,7 +151,7 @@ Sin `updated_at` ni `deleted_at`; `REVOKE UPDATE, DELETE`. Una concesión está 
 | `global_comment` | `text` | Sí | |
 | `return_reason` | `text` | Sí | Motivo de la última devolución |
 | `authored_by`, `submitted_by`, `validated_by`, `published_by` | `bigint` | Sí | `submitted_by`: quien lo envió a validación (`funcional.md §13.4.2`, punto 7) |
-| `content_editor_ids` | `jsonb` | No | Lista (`CHECK` de tipo `array`, por defecto `[]`) de usuarios que han escrito contenido en la versión; la rectificación hereda la del original más su `authored_by`. Ninguno valida (`funcional.md §13.4.2`, punto 14, [DERIVADA] pendiente de confirmación). Sin FK por ser lista |
+| `content_editor_ids` | `jsonb` | No | Lista (`CHECK` de tipo `array`, por defecto `[]`) de usuarios que han escrito contenido en la versión; la rectificación hereda la del original más su `authored_by`. Ninguno valida (`funcional.md §13.4.2`, punto 14, [DERIVADA] confirmada por el usuario el 2026-12-28). Sin FK por ser lista |
 | `submitted_at`, `validated_at`, `published_at` | `timestamptz` | Sí | Coherentes con `status` (`CHECK`) |
 
 Únicas **entre filas vivas** (`deleted_at IS NULL`): `(tenant_id, enrollment_id, academic_period_id, kind, version)` con `NULLS NOT DISTINCT` (el período es nulo en `final_ciclo`); y, parcial, una sola fila en `publicado` por `(tenant_id, enrollment_id, academic_period_id, kind)`, también `NULLS NOT DISTINCT`.
@@ -204,6 +204,7 @@ Además de los únicos de §1 y del índice `(tenant_id, academic_year_id)` que 
 |-------|--------|--------------------------|
 | `infant_daily_logs` | `(tenant_id, group_id, log_date)` | Día del grupo (la consulta más frecuente del módulo) y publicación en bloque |
 | `infant_daily_logs` | `(tenant_id, student_person_id, log_date DESC)` | Histórico por alumno y lectura de la familia, por cursor |
+| `infant_daily_logs` | `(tenant_id, published_by)` y `(tenant_id, academic_year_id, enrollment_id)` | Lado hijo de las FK a `users` y `enrollments` (#1123, migración *expand* aparte) |
 | `infant_daily_log_entries` | `(tenant_id, daily_log_id)` | Anotaciones de un parte |
 | `infant_development_reports` | `(tenant_id, group_id, academic_period_id, status)` | Informes del grupo en un período y bandeja de validación |
 | `infant_development_reports` | `(tenant_id, student_person_id)` | Lectura de la familia e histórico del alumno |

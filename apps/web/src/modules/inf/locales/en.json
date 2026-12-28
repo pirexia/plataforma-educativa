@@ -46,6 +46,8 @@
       "needStructure": "To mark a stage you also need permission to view the academic structure."
     },
     "groups": {
+      "removeTitle": "Leave {name} without an age band",
+      "removeText": "The group will no longer have ratio control.",
       "title": "Age band of each group",
       "empty": "There are no groups in the marked stages.",
       "bandOf": "Age band of {name}",
@@ -53,6 +55,8 @@
       "saved": "Age band of {name} saved."
     },
     "rules": {
+      "removeTitle": "Delete the maximum: {band}",
+      "removeText": "Groups in this age band will no longer have ratio control.",
       "title": "Maximum pupils per group",
       "max": "Maximum per group",
       "reference": "Legal reference",

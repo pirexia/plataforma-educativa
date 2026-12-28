@@ -142,7 +142,10 @@ function onLogoError(url: string): void {
       longitud de línea legible.
     -->
     <div class="mx-auto flex w-full gap-6 px-4 py-4 lg:px-6 2xl:max-w-7xl">
-      <aside class="hidden w-64 shrink-0 lg:block">
+      <!-- #1157: fija bajo la barra superior, con su propio desplazamiento: sus enlaces nunca quedan tapados por ella. -->
+      <aside
+        class="sticky top-16 hidden max-h-[calc(100svh-6rem)] w-64 shrink-0 self-start overflow-y-auto lg:block"
+      >
         <AppNavList :entries="navEntries" />
       </aside>
 

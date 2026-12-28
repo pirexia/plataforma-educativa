@@ -46,6 +46,8 @@
       "needStructure": "Zum Kennzeichnen einer Stufe benötigen Sie außerdem die Berechtigung, die akademische Struktur anzusehen."
     },
     "groups": {
+      "removeTitle": "{name} ohne Altersstufe lassen",
+      "removeText": "Für die Gruppe gibt es dann keine Kontrolle des Betreuungsschlüssels mehr.",
       "title": "Altersgruppe jeder Klasse",
       "empty": "In den gekennzeichneten Stufen gibt es keine Gruppen.",
       "bandOf": "Altersgruppe von {name}",
@@ -53,6 +55,8 @@
       "saved": "Altersgruppe von {name} gespeichert."
     },
     "rules": {
+      "removeTitle": "Höchstzahl löschen: {band}",
+      "removeText": "Für die Gruppen dieser Altersstufe gibt es dann keine Kontrolle des Betreuungsschlüssels mehr.",
       "title": "Höchstzahl der Kinder pro Gruppe",
       "max": "Höchstzahl pro Gruppe",
       "reference": "Rechtsgrundlage",
