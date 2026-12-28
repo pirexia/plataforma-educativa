@@ -27,6 +27,8 @@ return [
         'ip-not-allowed' => 'Acceso no permitido',
         // ADR-067 §5.5 (L5): muro de aceptación de las condiciones de uso.
         'terms-acceptance-required' => 'Debes aceptar las condiciones de uso',
+        // REQ-AUTH/api.md §C.1.1: muro de inscripción del segundo factor (#488).
+        'mfa-enrollment-required' => 'Debes configurar el segundo factor',
     ],
 
     'detail' => [
@@ -41,5 +43,6 @@ return [
         'account-locked' => 'Esta cuenta está bloqueada temporalmente por demasiados intentos fallidos. Revisa tu correo o inténtalo de nuevo más tarde.',
         'reauthentication-required' => 'Esta operación exige que confirmes tu contraseña y tu segundo factor de nuevo.',
         'terms-acceptance-required' => 'Para continuar, acepta las condiciones de uso vigentes del centro.',
+        'mfa-enrollment-required' => 'Para continuar, configura la verificación en dos pasos de tu cuenta.',
     ],
 ];

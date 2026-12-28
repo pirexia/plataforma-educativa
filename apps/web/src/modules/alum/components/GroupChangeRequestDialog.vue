@@ -203,6 +203,7 @@ async function submit(): Promise<void> {
           />
           <p id="alum-gcr-reason-hint" class="text-muted-foreground text-xs">
             {{ t('alum.groupChange.reasonHint', { max: MAX_REASON }) }}
+            {{ t('alum.groupChange.noSensitiveData') }}
           </p>
           <FieldErrors id="alum-gcr-reason-errors" :messages="errorsFor('reason')" />
         </div>

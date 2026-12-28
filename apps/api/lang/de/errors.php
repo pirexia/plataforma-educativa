@@ -23,6 +23,7 @@ return [
         'ip-not-allowed' => 'Zugriff nicht erlaubt',
         // ADR-067 §5.5 (L5): muro de aceptación de las condiciones de uso.
         'terms-acceptance-required' => 'Sie müssen die Nutzungsbedingungen akzeptieren',
+        'mfa-enrollment-required' => 'Sie müssen den zweiten Faktor einrichten',
     ],
 
     'detail' => [
@@ -37,5 +38,6 @@ return [
         'account-locked' => 'Dieses Konto ist wegen zu vieler fehlgeschlagener Versuche vorübergehend gesperrt. Prüfe deine E-Mails oder versuche es später erneut.',
         'reauthentication-required' => 'Diese Aktion verlangt, dass du dein Passwort und deinen zweiten Faktor erneut bestätigst.',
         'terms-acceptance-required' => 'Um fortzufahren, akzeptieren Sie die aktuell gültigen Nutzungsbedingungen der Schule.',
+        'mfa-enrollment-required' => 'Um fortzufahren, richten Sie die zweistufige Verifizierung Ihres Kontos ein.',
     ],
 ];

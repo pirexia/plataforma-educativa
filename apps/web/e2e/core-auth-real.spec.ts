@@ -99,7 +99,12 @@ test.describe('CA-E2ECI-32 / CA-E2ECI-33 / CA-E2ECI-34 (REQ-AUTH): acceso y exen
     })
 
     expect(blocked.status()).toBe(403)
-    expect((await blocked.json()).type).toBe('urn:pge:error:mfa-enrollment-required')
+    const problem = await blocked.json()
+    expect(problem.type).toBe('urn:pge:error:mfa-enrollment-required')
+    // #488, INV-009: texto traducido, nunca la clave.
+    expect(problem.title).not.toContain('errors.')
+    expect(problem.detail).toBeTruthy()
+    expect(problem.detail).not.toContain('errors.')
 
     // 2. Alta del TOTP por pantalla: el secreto base32 se lee de la pantalla y el código se calcula como una app de autenticación.
     await page.getByRole('button', { name: 'Activar aplicación de autenticación' }).click()

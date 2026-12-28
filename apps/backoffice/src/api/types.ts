@@ -290,11 +290,13 @@ export interface FeatureFlagDetail extends FeatureFlagSummary {
   rules: FlagRule[]
 }
 
-/** `api.md §2.13`: las listas `newly_*` llegan vacías si superan el umbral del servidor (50). */
+/** `api.md §2.13`: las listas `newly_*` llegan vacías si superan el umbral del servidor (50); `*_total` da el recuento. */
 export interface FlagImpact {
   rollout_unit: string
   exposed_tenants: number
   total_tenants: number
+  newly_exposed_total: number
+  newly_hidden_total: number
   newly_exposed: string[]
   newly_hidden: string[]
   by_rule: Record<string, number>

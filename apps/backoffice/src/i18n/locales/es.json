@@ -765,7 +765,8 @@
       "ofTotal": "{count} de {total}",
       "newlyExposed": "Pasan a verlo",
       "newlyHidden": "Dejan de verlo",
-      "notListed": "Ninguno, o demasiados para enumerarlos",
+      "none": "Ninguno",
+      "tooMany": "{count} (demasiados para enumerarlos)",
       "byRule": "Por la regla «{rule}»",
       "roleFilter": "Solo para los roles"
     },

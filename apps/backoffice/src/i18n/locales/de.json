@@ -765,7 +765,8 @@
       "ofTotal": "{count} von {total}",
       "newlyExposed": "Neu freigeschaltet",
       "newlyHidden": "Nicht mehr freigeschaltet",
-      "notListed": "Keine oder zu viele zum Auflisten",
+      "none": "Keine",
+      "tooMany": "{count} (zu viele zum Auflisten)",
       "byRule": "Durch die Regel „{rule}“",
       "roleFilter": "Nur für die Rollen"
     },

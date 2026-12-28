@@ -11,9 +11,12 @@ const t = useT()
 
 const byRule = computed(() => Object.entries(props.impact.by_rule))
 
-// El servidor vacía la lista al superar el umbral: una lista vacía no distingue «ninguno» de «demasiados».
-const listed = (ids: string[]): string =>
-  ids.length === 0 ? t('flags.impact.notListed') : `${ids.length}: ${ids.join(', ')}`
+// El servidor vacía la lista al superar el umbral: el total distingue «ninguno» de «demasiados» (#1030).
+const listed = (ids: string[], total: number): string => {
+  if (total === 0) return t('flags.impact.none')
+  if (ids.length === 0) return t('flags.impact.tooMany', { count: total })
+  return `${ids.length}: ${ids.join(', ')}`
+}
 </script>
 
 <template>
@@ -33,10 +36,12 @@ const listed = (ids: string[]): string =>
       <dd>{{ t(`flags.rolloutUnit.${impact.rollout_unit}`) }}</dd>
       <dt class="text-muted-foreground">{{ t('flags.impact.newlyExposed') }}</dt>
       <dd class="break-all" data-testid="impact-newly-exposed">
-        {{ listed(impact.newly_exposed) }}
+        {{ listed(impact.newly_exposed, impact.newly_exposed_total) }}
       </dd>
       <dt class="text-muted-foreground">{{ t('flags.impact.newlyHidden') }}</dt>
-      <dd class="break-all" data-testid="impact-newly-hidden">{{ listed(impact.newly_hidden) }}</dd>
+      <dd class="break-all" data-testid="impact-newly-hidden">
+        {{ listed(impact.newly_hidden, impact.newly_hidden_total) }}
+      </dd>
       <template v-for="[rule, count] in byRule" :key="rule">
         <dt class="text-muted-foreground">
           {{ t('flags.impact.byRule', { rule: t(`flags.scope.${rule}`) }) }}
