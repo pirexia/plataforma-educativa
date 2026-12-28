@@ -42,6 +42,16 @@ got="$(validate_val)"
 [[ "$got" == "$ACME_CA_STAGING" ]] && echo "ok     clave ausente usa el servidor de pruebas por defecto" \
     || { echo "FALLA  default de ACME_CA_SERVER: $got"; FAILS=$((FAILS + 1)); }
 
+# WEB_CSP_IMG_ORIGINS (#677): opcional; acaba en una cabecera HTTP.
+for v in "https:" "https://s3.example.com" "https://a.example.com:9000 https://b.example.com"; do
+    base_env "WEB_CSP_IMG_ORIGINS=$v" "ACME_EMAIL=ops@example.com"
+    expect "WEB_CSP_IMG_ORIGINS '$v' aceptada" 0 "" validate
+done
+for v in "*" "http://s3.example.com" "https://s3.example.com; script-src *" "https://s3.example.com/ruta" "'unsafe-inline'"; do
+    base_env "WEB_CSP_IMG_ORIGINS=$v" "ACME_EMAIL=ops@example.com"
+    expect "WEB_CSP_IMG_ORIGINS '$v' rechazada" 1 "WEB_CSP_IMG_ORIGINS" validate
+done
+
 base_env "BACKOFFICE_ALLOWED_IPS=" "ACME_EMAIL=ops@example.com"
 expect "BACKOFFICE_ALLOWED_IPS vacío no aborta" 0 "" validate
 
