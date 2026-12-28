@@ -357,7 +357,7 @@ Estas pantallas (`REQ-ACAD-002`, pasos `1.12-a` y `1.12-b`) preparan y componen 
 
 ## Mi perfil
 
-En el menú de usuario, **Mi cuenta → Perfil** (`/cuenta/perfil`) está disponible para **cualquier persona con sesión**, sin ningún permiso especial. Muestra tu nombre completo y tu **correo de acceso** (que no se cambia desde aquí; si necesitas cambiarlo, contacta con el centro) y te deja modificar tu **correo de contacto** y tu **teléfono de contacto**. Dejar un campo vacío lo borra. Tu idioma no se cambia aquí sino con el selector de idioma del menú de usuario. Si el servidor rechaza un dato, el mensaje aparece bajo el campo.
+En el menú lateral, en la sección de cuenta, **Perfil** (`/cuenta/perfil`) está disponible para **cualquier persona con sesión**, sin ningún permiso especial. Muestra tu nombre completo y tu **correo de acceso** (que no se cambia desde aquí; si necesitas cambiarlo, contacta con el centro) y te deja modificar tu **correo de contacto** y tu **teléfono de contacto**. Dejar un campo vacío lo borra. Tu idioma no se cambia aquí sino con el selector de idioma del menú de usuario. Si el servidor rechaza un dato, el mensaje aparece bajo el campo.
 
 ## Roles del centro
 
@@ -434,7 +434,7 @@ Tras 5 intentos fallidos de inicio de sesión seguidos, el sistema bloquea la cu
 
 ### Cómo consultarlas y desbloquear una cuenta
 
-El listado de cuentas bloqueadas se filtra por estado (vigente o ya levantado) y se puede buscar por correo. Cada fila muestra desde cuándo está bloqueada, cuántos intentos fallidos la provocaron, y si ya se levantó, cómo (por la propia persona, por caducidad del plazo, o por un administrador). Levantar un bloqueo desde aquí tiene efecto inmediato: la persona puede volver a intentar iniciar sesión con su contraseña de siempre en el momento en que lo haces, sin esperar ningún correo.
+**Todavía no hay pantalla** para esto: la aplicación solo lo ofrece por la API (`GET /api/v1/account-lockouts` y `DELETE /api/v1/account-lockouts/{public_id}`, con permiso propio). Mientras no exista, lo normal es que la persona use el enlace del correo o espere a que el bloqueo caduque.
 
 ## Tiempo de sesión del centro
 

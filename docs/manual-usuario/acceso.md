@@ -16,7 +16,7 @@ El enlace caduca a los 7 días y sirve una sola vez. Si ya no vale, pide al cent
 
 ## Iniciar sesión
 
-Escribe tu correo y tu contraseña y pulsa **«Entrar»**. Si tu centro ha activado el acceso con Google o con su propio sistema de identidad, debajo aparece el botón correspondiente; la contraseña sigue sirviendo.
+Escribe tu correo y tu contraseña y pulsa **«Entrar»**. Si la plataforma tiene habilitado el acceso con Google, o tu centro su propio sistema de identidad, debajo aparece el botón correspondiente; la contraseña sigue sirviendo.
 
 Si tienes un segundo factor activado, después se te pide el código (de la aplicación de autenticación o recibido por correo). **«Usar un código de respaldo»** permite entrar con uno de los códigos que guardaste; cada uno sirve una sola vez.
 
@@ -37,6 +37,7 @@ Si nunca llegaste a activar la cuenta, este camino no te envía nada: usa el cor
 Desde el menú de usuario, arriba a la derecha:
 
 - **Contraseña** (`/cuenta/contrasena`): escribe la actual y la nueva.
-- **Sesiones** (`/cuenta/sesiones`): los dispositivos con la sesión abierta. Puedes cerrar cualquiera, o todas las demás. Si ves una que no reconoces, ciérrala y cambia tu contraseña.
-- **Seguridad** (`/cuenta/seguridad`): activar o desactivar el segundo factor, generar códigos de respaldo y ver las cuentas externas vinculadas. Los códigos de respaldo **se muestran una sola vez**: guárdalos. Si tu rol exige segundo factor y vence el plazo, no podrás usar otra pantalla hasta activarlo.
+- **Sesiones abiertas** (`/cuenta/sesiones`): los dispositivos con la sesión abierta. Puedes cerrar cualquiera, o todas las demás. Si ves una que no reconoces, ciérrala y cambia tu contraseña.
+- **Seguridad de la cuenta** (`/cuenta/seguridad`): activar o desactivar el segundo factor, generar códigos de respaldo y ver las cuentas externas vinculadas. Los códigos de respaldo **se muestran una sola vez**: guárdalos. Si tu rol exige segundo factor y vence el plazo, no podrás usar otra pantalla hasta activarlo.
+- **Perfil** (`/cuenta/perfil`, en el menú lateral, no en el de usuario): tus datos de contacto. El correo con el que entras no se cambia aquí.
 - **Cerrar sesión**: hazlo siempre en un equipo compartido. La sesión también se cierra sola tras un tiempo sin actividad que fija el centro.

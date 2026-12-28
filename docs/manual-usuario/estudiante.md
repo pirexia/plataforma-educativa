@@ -8,6 +8,6 @@ Activar la cuenta, iniciar sesión, recuperar la contraseña, el segundo factor 
 
 ## Qué ves al entrar
 
-El panel de inicio, con tu nombre y el del centro. Si no tienes accesos disponibles, la pantalla te lo dice. La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`); en **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos. Los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
+El panel de inicio, con tu nombre, el del centro y un acceso directo a **Seguridad de la cuenta**. La **campana** de la cabecera muestra tus avisos sin leer y lleva a **Avisos** (`/avisos`); en **Preferencias de avisos** (`/cuenta/avisos`) eliges por qué canales externos recibirlos. Los de seguridad, urgentes y de obligación contractual o legal no se pueden desactivar.
 
 Si echas en falta algo, pregunta en la secretaría de tu centro.

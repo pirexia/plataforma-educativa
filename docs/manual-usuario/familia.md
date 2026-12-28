@@ -2,7 +2,7 @@
 
 > Documento vivo, se amplía en cada fase con las pantallas que existan. Hoy cubre lo único que una familia tiene a su disposición: el **muro de condiciones de uso** (`REQ-FAM-UNIT-003`, paso `1.14-c`). El resto de pantallas de familia (comunicaciones, consentimientos, calendario…) se documentarán con cada módulo.
 
-Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar su seguridad y sus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
+Para activar la cuenta, iniciar sesión, recuperar la contraseña o gestionar tu seguridad y tus sesiones, ver [Acceso a la aplicación y tu cuenta](acceso.md).
 
 ## Idioma de la pantalla de acceso
 
