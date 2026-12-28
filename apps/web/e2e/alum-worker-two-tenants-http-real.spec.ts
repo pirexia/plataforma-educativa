@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- cuerpos JSON de la API real, sin tipar a propósito. */
 import { test, expect } from '@playwright/test'
 import { RealSession } from './fixtures/realSession'
 import { centreA, tag, ulid } from './fixtures/alumReal'

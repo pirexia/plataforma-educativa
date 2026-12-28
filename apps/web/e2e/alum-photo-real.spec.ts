@@ -1,4 +1,6 @@
 import { test, expect, request as playwrightRequest } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { resolveContainerRuntime } from '../scripts/container-runtime'
 import { RealSession } from './fixtures/realSession'
 import { createStudent, tag } from './fixtures/alumReal'
 import { syntheticPng } from './fixtures/syntheticPng'
@@ -18,6 +20,26 @@ import { syntheticPng } from './fixtures/syntheticPng'
 const WIDTH = 64
 const HEIGHT = 48
 const MARKER = 'FAKEMETA-E2E-SINTETICO'
+
+/** Orden de `tests/Support/e2e-real-sweep.php` en el contenedor de la API (issue #1052). */
+function sweepSupport<T>(...args: string[]): T {
+  const output = execFileSync(
+    resolveContainerRuntime(),
+    [
+      'exec',
+      '-e',
+      'E2E_ALLOW_DESTRUCTIVE=1',
+      process.env.API_CONTAINER ?? 'plataforma-api',
+      'php',
+      'tests/Support/e2e-real-sweep.php',
+      process.env.E2E_A_SLUG ?? '',
+      ...args,
+    ],
+    { encoding: 'utf8', timeout: 60_000 },
+  )
+
+  return JSON.parse(output.trim().split('\n').pop() as string) as T
+}
 
 test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía del alumno contra la API real y Garage', () => {
   test.skip(
@@ -165,6 +187,32 @@ test.describe('CA-ALUM-056 CA-ALUM-057 CA-ALUM-058 (REQ-ALUM-003): fotografía d
     const store = await playwrightRequest.newContext()
 
     expect((await store.get(url)).status()).toBe(404)
+    await store.dispose()
+  })
+
+  test('REQ-ALUM-001 INV-008 (#606, #1052): el barrido borra de Garage el objeto huérfano y conserva la fotografía viva', async () => {
+    test.setTimeout(150_000)
+
+    const id = (await createStudent(admin, 'Alumno', `Barrido${tag()}`)).id
+
+    await admin.upload('PUT', `students/${id}/photo`, 200, {
+      file: {
+        name: 'foto-ficticia.png',
+        mimeType: 'image/png',
+        buffer: syntheticPng(WIDTH, HEIGHT),
+      },
+    })
+
+    const { key } = sweepSupport<{ key: string }>('put')
+
+    expect(sweepSupport<{ exists: boolean }>('exists', key).exists).toBe(true)
+    expect(sweepSupport<{ exit: number }>('sweep').exit).toBe(0)
+    expect(sweepSupport<{ exists: boolean }>('exists', key).exists).toBe(false)
+
+    const live = await admin.json('GET', `students/${id}/photo`, 200)
+    const store = await playwrightRequest.newContext()
+
+    expect((await store.get(live.url as string)).status()).toBe(200)
     await store.dispose()
   })
 })
