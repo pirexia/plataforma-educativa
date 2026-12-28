@@ -28,7 +28,7 @@ test('CA-INF-015: acad no borra una etapa marcada ni un grupo con tramo, y el mo
     Inf::send($s, 'DELETE', "/education-levels/{$s['levels']['INF2']}")->assertNoContent();
 });
 
-test('CA-INF-015 RMOD-009: con inf sin contratar sus vetos no actúan', function (): void {
+test('#1143 CA-INF-015: con inf sin contratar sus vetos siguen actuando', function (): void {
     $s = Inf::world('inf-veto-off');
     Inf::mark($s, 'INF2');
     DB::connection('pgsql_platform')->table('module_subscriptions')->where('tenant_id', $s['tenant']->id)->where('module_code', 'inf')->update(['enabled' => false]);
@@ -36,5 +36,6 @@ test('CA-INF-015 RMOD-009: con inf sin contratar sus vetos no actúan', function
     app()->forgetScopedInstances();
     Cache::flush();
 
-    Inf::send($s, 'DELETE', "/education-levels/{$s['levels']['INF2']}")->assertNoContent();
+    Inf::send($s, 'DELETE', "/education-levels/{$s['levels']['INF2']}")->assertStatus(409)
+        ->assertJsonPath('errors.dependents.0.params.dependents', ['infant_cycle_levels']);
 });

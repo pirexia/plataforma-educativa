@@ -99,17 +99,18 @@ test('CA-ALUM-027 RN-ALUM-26 RN-ACAD-21: un veto de grupo se fusiona con los dep
         ->and(Api::row($tenant, 'groups', $tree['group'])->deleted_at)->toBeNull();
 });
 
-test('RN-ACAD-21 RN-CURSO-60: el veto de un módulo no contratado en el centro no se ejecuta', function (): void {
+test('#1143 RN-ACAD-21: el veto de un módulo no contratado en el centro también se ejecuta', function (): void {
     [$tenant, $admin, $year] = Api::setup('veto-module');
     $tree = Api::tree($tenant, $admin, $year);
     $veto = vetoDouble('alum', StructureEntity::Group);
     app(StructureDeletionVetoRegistry::class)->register($veto);
 
     vetoDelete($tenant, $admin, "/subgroups/{$tree['subgroup']}")->assertNoContent();
-    vetoDelete($tenant, $admin, "/groups/{$tree['group']}")->assertNoContent();
 
-    expect($veto->calls)->toBe(0)
-        ->and(Api::row($tenant, 'groups', $tree['group'])->deleted_at)->not->toBeNull();
+    expect(vetoDelete($tenant, $admin, "/groups/{$tree['group']}")->assertStatus(409)->json('errors.dependents.0.params.dependents'))
+        ->toBe(['enrollments'])
+        ->and($veto->calls)->toBe(1)
+        ->and(Api::row($tenant, 'groups', $tree['group'])->deleted_at)->toBeNull();
 });
 
 test('RN-ACAD-21: sin fallo en el veto (matrículas inexistentes) el borrado procede', function (): void {

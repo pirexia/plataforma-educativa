@@ -84,7 +84,7 @@ Picos previsibles (`RNF-PERF-008`): la publicación de notas concentra lecturas 
 | El boletín sale sin el logotipo del centro | El motor o la conversión de WebP rechazaron el fichero, o el motor no acabó a tiempo en el último intento | Registro `calif.report_card.logo_rejected` del `worker` (solo el id); volver a subir el logotipo y reemitir |
 | Códigos de error con prefijo `core.` | Issue #60 (resuelto el 2026-12-28) | Solo los `code` publicados antes (`core.validation.plain_text`) |
 
-Límite conocido heredado (#597): con `calif` descontratado en un centro, sus vetos no se ejecutan (`funcional.md §9`).
+Con `calif` descontratado en un centro, sus vetos sobre `acad` (estructura, períodos y escalas) se siguen ejecutando (#1143): un `409 acad.conflict.has_dependents` es intencionado. Los vetos sobre matrículas (`alum`) no se ejecutan (`funcional.md §9`).
 
 ## 7. Impacto en copias de seguridad y restauración
 
