@@ -7,6 +7,8 @@ use App\Modules\Acad\Application\StructureYears;
 use App\Modules\Acad\Domain\Models\Course;
 use App\Modules\Acad\Domain\Models\EducationLevel;
 use App\Modules\Acad\Domain\Models\Group;
+use App\Modules\Acad\Domain\Models\GroupSubject;
+use App\Modules\Acad\Domain\Models\Subject;
 use App\Modules\Acad\Http\Requests\IndexGroupsRequest;
 use App\Modules\Acad\Http\Requests\StoreGroupRequest;
 use App\Modules\Acad\Http\Requests\UpdateSimpleNameRequest;
@@ -35,6 +37,14 @@ class GroupsController extends StructureController
                     'education_level_id',
                     EducationLevel::query()->whereIn('public_id', $request->list('education_level'))->select('id'),
                 )->select('id'),
+            ))
+            // #421: grupos que cursan alguna de las asignaturas (asignación viva de una asignatura viva).
+            ->when($request->list('subject') !== [], fn ($q) => $q->whereIn(
+                'id',
+                GroupSubject::query()->whereIn(
+                    'subject_id',
+                    Subject::query()->whereIn('public_id', $request->list('subject'))->select('id'),
+                )->select('group_id'),
             ));
 
         return $this->paginated($query, $request, $year->id, GroupResource::class);
