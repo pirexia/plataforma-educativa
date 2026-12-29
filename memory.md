@@ -24,9 +24,14 @@ Las notas nuevas van en `docs/pendiente/memoria/`. Estado a 2026-12-29 (notas í
 - **Siguiente paso**: `S-2` (almacén de objetos por centro, especificación aprobada), a la espera de su revisión de vigencia.
 - **Modelos externos**: Nemotron y Copilot retirados (28-12); Codex sigue (`ADR-069`).
 - **Por confirmar con el usuario**: `ApproverIndependence` (#971); `OPEN-SEED-16`.
-- **Sin probar**: S3 real, `scheduler.service` y primer despliegue con *digests* en el VPS.
+- **Criterios de sesión sin aprobación del usuario (reversibles)**: en la demo, concertado 3-6, máximos por grupo y recogida por un tutor (`1.15b-b`/`-c`); en el aviso por faltas, solo tutores legales y sin el tutor de grupo.
+- **Pendiente de decisión o revisión**: #289 punto 4 (producto); textos legales de #488 (revisión humana); #1123 punto 3 (skill `postgres-rendimiento`).
+- **En local (Andres), antes de migrar**: «Rol de purga» de `SYSADMIN.md` (`TENANCY_PURGE_PASSWORD`, reaplicar el script, `DB_PURGE_*`); sin eso `compose` no arranca.
+- **VPS**: desplegar en ventana la imagen de `postgres` en trixie y probar la reversión (`0.10g-e`).
+- **Antes del primer centro con datos reales**: `1.13-c` (asistencia sin conexión).
+- **Sin probar**: S3 real, SMTP real, `scheduler.service` y primer despliegue con *digests* en el VPS, lector de pantalla en boletines y backoffice, traducciones de competencias contra la versión oficial europea.
 - **Al desplegar**: rol `plataforma_purge` («Rol de purga» de `SYSADMIN.md`) antes de migrar; `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`, `calif:grant-permissions`, `core:grant-notification-permissions`; reiniciar *workers*.
-- **Fechas**: la exclusión de Trivy de `postgres` caduca el 2027-01-05 (#904, #907, #908).
+- **Fechas**: la exclusión de Trivy de `postgres` caduca el 2027-01-05 (#904, #907, #908). Ahorro del CI de `ADR-098`: revisar hacia el 2026-12-30 (#956).
 
 ## Decisiones vigentes
 
