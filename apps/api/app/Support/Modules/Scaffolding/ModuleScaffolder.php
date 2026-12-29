@@ -90,7 +90,10 @@ final class ModuleScaffolder
 
         if (preg_match('/^[A-Z][A-Za-z0-9]*\z/', $spec->entity) !== 1 || Str::studly($spec->entity) !== $spec->entity) {
             $errors[] = ['entity_invalid', ['entity' => $spec->entity]];
-        } elseif (in_array(strtolower($spec->entity), $this->reservedEntityNames($spec), true)) {
+        } elseif (array_intersect(
+            [strtolower($spec->entity), strtolower($spec->entity).'factory'],
+            $this->reservedEntityNames($spec),
+        ) !== []) {
             $errors[] = ['entity_reserved', ['entity' => $spec->entity]];
         } elseif (in_array(Str::snake($spec->entity), $this->morphAliases, true)) {
             $errors[] = ['morph_alias_taken', ['alias' => Str::snake($spec->entity)]];
@@ -328,7 +331,9 @@ final class ModuleScaffolder
 
     /**
      * Deja el árbol como estaba antes de `apply()`: un fallo a mitad no puede
-     * dejar un módulo a medias.
+     * dejar un módulo a medias. Cada paso es de mejor esfuerzo: que no se pueda
+     * reescribir un fichero (el que falló, sin permisos o sin espacio) no corta
+     * el resto ni tapa el error original.
      *
      * @param  list<string>  $files  ficheros nuevos
      * @param  list<string>  $dirs  directorios nuevos, de la raíz hacia la hoja
@@ -337,18 +342,20 @@ final class ModuleScaffolder
     private function undo(array $files, array $dirs, array $originals): void
     {
         foreach ($originals as $path => $content) {
-            file_put_contents($path, $content);
+            if (@file_get_contents($path) !== $content) {
+                @file_put_contents($path, $content);
+            }
         }
 
         foreach ($files as $path) {
             if (is_file($path)) {
-                unlink($path);
+                @unlink($path);
             }
         }
 
         foreach (array_reverse($dirs) as $dir) {
             if (is_dir($dir)) {
-                rmdir($dir);
+                @rmdir($dir);
             }
         }
     }

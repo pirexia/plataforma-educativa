@@ -103,6 +103,7 @@ dataset('make-module invalid inputs', [
     'entidad que choca con una clase importada por el modelo' => [['entity' => 'Auditable', 'auditPolicy' => 'full'], 'entity_reserved'],
     'entidad que choca con un import del ServiceProvider' => [['entity' => 'Relation', 'auditPolicy' => 'full'], 'entity_reserved'],
     'entidad que choca con la factoría base' => [['entity' => 'Factory', 'auditPolicy' => 'full'], 'entity_reserved'],
+    'entidad cuya factoría choca con HasFactory' => [['entity' => 'Has', 'auditPolicy' => 'full'], 'entity_reserved'],
     'entidad que es la clase del ServiceProvider' => [['entity' => 'MatriculaServiceProvider', 'auditPolicy' => 'full'], 'entity_reserved'],
     'entidad que es palabra reservada de PHP' => [['entity' => 'List', 'auditPolicy' => 'full'], 'entity_reserved'],
     'alias de morph map ya usado' => [['entity' => 'Course', 'auditPolicy' => 'full'], 'morph_alias_taken'],
@@ -343,16 +344,35 @@ test('CA-056-32 ADR-056: si apply() falla en una edición compartida, restaura l
 
 test('ADR-056: make:module se niega a ejecutarse en producción y no escribe nada', function (): void {
     $this->app->detectEnvironment(fn (): string => 'production');
+    // El comando real escribe sobre el árbol real: si la guarda se rompe, se limpia.
+    $shared = [base_path('routes/api-v1.php'), ...array_map(fn (string $l): string => lang_path("{$l}/modules.php"), ModuleSpec::LOCALES)];
+    $originals = array_combine($shared, array_map(fn (string $p): string => (string) file_get_contents($p), $shared));
 
-    $this->artisan('make:module', [
-        'name' => 'ZzProduccion',
-        '--code' => 'zz_produccion',
-        '--name-es' => 'a',
-        '--name-en' => 'b',
-        '--name-de' => 'c',
-        '--name-fr' => 'd',
-    ])->expectsOutputToContain(__('make-module.production'))->assertExitCode(1);
+    try {
+        $this->artisan('make:module', [
+            'name' => 'ZzProduccion',
+            '--code' => 'zz_produccion',
+            '--name-es' => 'a',
+            '--name-en' => 'b',
+            '--name-de' => 'c',
+            '--name-fr' => 'd',
+        ])->expectsOutputToContain(__('make-module.production'))->assertExitCode(1)->run();
 
-    expect(is_dir(app_path('Modules/ZzProduccion')))->toBeFalse()
-        ->and(is_file(lang_path('es/zz_produccion.php')))->toBeFalse();
+        expect(is_dir(app_path('Modules/ZzProduccion')))->toBeFalse()
+            ->and(is_file(lang_path('es/zz_produccion.php')))->toBeFalse();
+    } finally {
+        foreach ($originals as $path => $content) {
+            if (file_get_contents($path) !== $content) {
+                file_put_contents($path, $content);
+            }
+        }
+
+        foreach ([app_path('Modules/ZzProduccion'), base_path('tests/Feature/ZzProduccion')] as $dir) {
+            is_dir($dir) && makeModuleDelete($dir);
+        }
+
+        foreach (ModuleSpec::LOCALES as $locale) {
+            is_file(lang_path("{$locale}/zz_produccion.php")) && unlink(lang_path("{$locale}/zz_produccion.php"));
+        }
+    }
 });
