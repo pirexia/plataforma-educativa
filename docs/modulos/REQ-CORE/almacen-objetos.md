@@ -436,3 +436,26 @@ No se ha tocado ninguno. Los aplica la sesión orquestadora.
 ---
 
 **Aprobada el 2026-11-14** por el usuario, con las respuestas A a `OPEN-CORE-70` a `-76`.
+
+## 19. Revisión de vigencia (2026-12-29) — PROPUESTA, pendiente de aprobación del usuario
+
+Contraste de esta especificación (escrita el 2026-11-12) con el código de `develop` en `edf7977`, solo por lectura y búsqueda. No se ha ejecutado ningún test. **No reabre `OPEN-CORE-70` a `-76`.** El alcance y el contrato de §2 y §3 siguen valiendo; cambian las cifras y aparecen tres puntos que la especificación no podía conocer.
+
+### 19.1 Cifras que han cambiado
+
+| Especificación | Hoy |
+|---|---|
+| 13 llamadas directas en 12 ficheros (§5) | **10 llamadas en 9 ficheros**. #612 ya cambió `PurgeExpiredExports`, `PurgeImportArtifacts` y el descarte de `UserImportsController` (§5.1, órdenes 1, 2 y 4) |
+| 7 consumidores de la clase concreta (§1) | **14**: se añaden `PurgeExpiredExports`, `PurgeImportArtifacts`, `UserImportsController`, `EloquentCentreIdentityReader` (Core), `ReportCardGenerator`, `ReportCardService` y `PurgeOrphanReportCards` (Calif, `1.17-a`) |
+| Disco de las llamadas directas | Usan `filesystems.default`; el almacén usa `files.disk`, que es `null` y cae en `filesystems.default`. Sin cambio de comportamiento |
+| `AR-17` libre | Sigue libre (las reglas llegan a `AR-16`) |
+
+### 19.2 Lo nuevo
+
+1. **`keysUnder()`** (añadido por `REQ-SEED` para `demo:purge`): lista un área y sus subcarpetas del centro en curso. **No entra en `TenantObjectStore`**: su único llamador está en `tests/`, fuera de `AR-17`, y sigue usando la clase concreta. `RN-STO-04` se respeta porque solo lista dentro de un área.
+2. **`Calif` es consumidor nuevo** y ya escribe por el almacén: solo cambia el tipo inyectado. `1.17-b` está en curso en otra rama y toca `ReportCardService`; quien mezcle segundo resuelve el conflicto del `import`.
+3. **`OPEN-CORE-76`** (comprobar objetos fuera de `tenants/<centro>/`): sigue sin ejecutarse. Es manual por entorno y no bloquea la implementación.
+
+### 19.3 Tramos
+
+Los tres de §14 se mantienen. El tercero crece en siete sustituciones de tipo, sin lógica nueva.
