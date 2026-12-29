@@ -317,7 +317,7 @@ test('CA-056-32 ADR-056: las dos ediciones compartidas son idempotentes: repetir
     }
 });
 
-test('CA-056-30 ADR-056: si apply() falla a mitad de los ficheros nuevos, no queda nada de lo escrito', function (): void {
+test('ADR-056 #442: si apply() falla a mitad de los ficheros nuevos, no queda nada de lo escrito', function (): void {
     $scaffolder = makeModuleScaffolder($this->base);
     $plan = $scaffolder->plan(makeModuleSpec(['entity' => 'Aula', 'auditPolicy' => 'full']));
 
@@ -329,7 +329,7 @@ test('CA-056-30 ADR-056: si apply() falla a mitad de los ficheros nuevos, no que
         ->and(makeModuleSnapshot($this->base))->toBe($before);
 });
 
-test('CA-056-32 ADR-056: si apply() falla en una edición compartida, restaura las ya hechas', function (): void {
+test('ADR-056 #442: si apply() falla en una edición compartida, restaura las ya hechas', function (): void {
     $scaffolder = makeModuleScaffolder($this->base);
     $plan = $scaffolder->plan(makeModuleSpec());
 
