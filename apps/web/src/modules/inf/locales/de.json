@@ -411,7 +411,12 @@
         "version": "Version",
         "status": "Status",
         "actions": "Aktionen"
-      }
+      },
+      "trayPending": "Freizugeben",
+      "trayValidated": "Zu veröffentlichen",
+      "returned": "Zurückgegeben",
+      "trayPendingCaption": "Berichte, die auf Freigabe warten",
+      "trayValidatedCaption": "Berichte, die auf Veröffentlichung warten"
     },
     "report": {
       "title": "Entwicklungsbericht",
@@ -447,6 +452,38 @@
         "text": "Das Geschriebene geht verloren.",
         "confirm": "Entwurf löschen",
         "done": "Entwurf gelöscht."
+      },
+      "validate": {
+        "action": "Freigeben",
+        "done": "Bericht freigegeben."
+      },
+      "validationExcluded": "Sie können diesen Bericht nicht freigeben, weil Sie ihn verfasst, eingereicht oder bearbeitet haben. Eine andere Person muss ihn freigeben.",
+      "giveBack": {
+        "action": "Zurückgeben",
+        "title": "Bericht von {name} zurückgeben",
+        "text": "Er wird wieder zum Entwurf, und die Lehrkraft sieht die Begründung.",
+        "reason": "Begründung der Rückgabe",
+        "confirm": "An die Lehrkraft zurückgeben",
+        "done": "Bericht zurückgegeben."
+      },
+      "publish": {
+        "action": "Veröffentlichen",
+        "title": "Bericht von {name} veröffentlichen",
+        "text": "Die Familie sieht ihn, und er kann nicht mehr bearbeitet oder gelöscht werden.",
+        "confirm": "Bericht veröffentlichen",
+        "done": "Bericht veröffentlicht."
+      },
+      "rectify": {
+        "action": "Berichtigen"
+      },
+      "superseded": {
+        "text": "Dieser Bericht wurde durch eine spätere Version ersetzt.",
+        "link": "Aktuelle Version anzeigen"
+      },
+      "versions": {
+        "title": "Versionen",
+        "open": "Version {version} öffnen",
+        "current": "(diese)"
       }
     }
   }

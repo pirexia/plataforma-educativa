@@ -1,15 +1,17 @@
 <script setup lang="ts">
 /**
  * `/infantil/informes` (`funcional.md §13.7.2` puntos 2, 5, 7 y 15, `REQ-INF-002`, `1.18-e2a`): lista con filtros y alta. La
- * lista es una lectura auditada: sale de un botón y cambiar un filtro no pide nada (`CA-INF-151`). La bandeja es de `-e2b`.
+ * lista es una lectura auditada: sale de un botón y cambiar un filtro no pide nada (`CA-INF-151`). La bandeja (punto 6) son
+ * dos botones sobre todos los grupos, sin contador (sería una lectura que nadie ha pedido).
  */
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { TriangleAlert } from '@lucide/vue'
+import { TriangleAlert, Undo2 } from '@lucide/vue'
 import { useAcademicYear } from '@/academic-year'
 import { listEnrollments } from '@/modules/alum/api'
 import type { Enrollment } from '@/modules/alum/types'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -68,6 +70,8 @@ const period = ref(ALL)
 const superseded = ref(false)
 const queried = ref(false)
 const table = ref<{ refresh: () => Promise<void> } | null>(null)
+/** Bandeja activa: por validar, por publicar o ninguna. */
+const tray = ref<'' | 'pendiente_validacion' | 'validado'>('')
 
 const canCreate = computed(
   () => can('informe_desarrollo.crear') && can('matricula.leer') && writable.value,
@@ -80,6 +84,7 @@ watch(
     status.value = ALL
     period.value = ALL
     queried.value = false
+    tray.value = ''
     creating.value = false
     if (year) void options.load(year)
   },
@@ -90,15 +95,33 @@ watch(group, (value) => {
   void filterPeriods.load(selectedId.value, value === ALL ? '' : value)
 })
 /** `CA-INF-155`: la tabla de otro filtro desaparece; nada se pide hasta «Consultar». */
-watch([group, status, period, superseded], () => (queried.value = false))
+watch([group, status, period, superseded], () => {
+  queried.value = false
+  tray.value = ''
+})
 
-function consult(): void {
-  if (queried.value) void table.value?.refresh()
-  else queried.value = true
+function consult(next: typeof tray.value = ''): void {
+  if (queried.value && tray.value === next) {
+    void table.value?.refresh()
+
+    return
+  }
+
+  tray.value = next
+  queried.value = true
 }
 
-const fetchRows: DataTableFetcher<ReportSummary> = (query) =>
-  listReports({
+const fetchRows: DataTableFetcher<ReportSummary> = (query) => {
+  if (tray.value) {
+    return listReports({
+      academic_year: selectedId.value!,
+      status: tray.value,
+      page: query.page,
+      per_page: query.per_page,
+    })
+  }
+
+  return listReports({
     academic_year: selectedId.value!,
     group: group.value === ALL ? undefined : group.value,
     status: status.value === ALL ? undefined : (status.value as ReportStatus),
@@ -107,6 +130,14 @@ const fetchRows: DataTableFetcher<ReportSummary> = (query) =>
     page: query.page,
     per_page: query.per_page,
   })
+}
+
+const caption = computed(() => {
+  if (tray.value === 'pendiente_validacion') return t('inf.reports.trayPendingCaption')
+  if (tray.value === 'validado') return t('inf.reports.trayValidatedCaption')
+
+  return t('inf.reports.caption')
+})
 
 const periodName = (row: ReportSummary): string =>
   row.kind === 'final_ciclo' ? t('inf.reportKind.final_ciclo') : (row.period?.name ?? '')
@@ -262,7 +293,7 @@ if (selectedId.value) void options.load(selectedId.value)
         :state="options.error.value"
         @retry="selectedId && options.load(selectedId)"
       />
-      <form v-else class="flex flex-wrap items-end gap-3" @submit.prevent="consult">
+      <form v-else class="flex flex-wrap items-end gap-3" @submit.prevent="consult()">
         <div class="flex flex-col gap-1">
           <Label for="inf-report-group">{{ t('inf.reports.group') }}</Label>
           <Select v-model="group">
@@ -318,6 +349,24 @@ if (selectedId.value) void options.load(selectedId.value)
           <Label for="inf-report-superseded">{{ t('inf.reports.includeSuperseded') }}</Label>
         </div>
         <Button type="submit">{{ t('inf.reports.consult') }}</Button>
+        <Button
+          v-if="can('informe_desarrollo.aprobar')"
+          type="button"
+          variant="secondary"
+          :aria-pressed="queried && tray === 'pendiente_validacion'"
+          @click="consult('pendiente_validacion')"
+        >
+          {{ t('inf.reports.trayPending') }}
+        </Button>
+        <Button
+          v-if="can('informe_desarrollo.publicar')"
+          type="button"
+          variant="secondary"
+          :aria-pressed="queried && tray === 'validado'"
+          @click="consult('validado')"
+        >
+          {{ t('inf.reports.trayValidated') }}
+        </Button>
         <Button v-if="canCreate" type="button" variant="outline" @click="openCreate">
           {{ t('inf.reports.new') }}
         </Button>
@@ -325,10 +374,10 @@ if (selectedId.value) void options.load(selectedId.value)
 
       <DataTable
         v-if="queried && selectedId"
-        :key="`${selectedId}-${group}-${status}-${period}-${superseded}`"
+        :key="`${selectedId}-${group}-${status}-${period}-${superseded}-${tray}`"
         ref="table"
         table-id="inf.development_reports"
-        :caption="t('inf.reports.caption')"
+        :caption="caption"
         :columns="columns"
         mode="page"
         :fetcher="fetchRows"
@@ -337,7 +386,13 @@ if (selectedId.value) void options.load(selectedId.value)
         hide-single-page-footer
       >
         <template #cell-status="{ row }">
-          <ReportStatusBadge :status="row.status" />
+          <span class="flex flex-wrap gap-1">
+            <ReportStatusBadge :status="row.status" />
+            <Badge v-if="row.returned" variant="outline" data-slot="inf-returned">
+              <Undo2 aria-hidden="true" />
+              {{ t('inf.reports.returned') }}
+            </Badge>
+          </span>
         </template>
         <template #cell-actions="{ row }">
           <Button as-child size="sm" variant="outline">

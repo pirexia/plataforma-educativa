@@ -842,3 +842,194 @@ Revisiones `security-reviewer` y `db-reviewer` (Sonnet) sin hallazgos Críticos,
 **`1.16-c1` (REQ-CALIF, competencias LOMLOE) (2026-12-24, rama `claude/project-thread-6j73nv`).** T1 y T2 mezclados (PR #1049). T3: plantillas del BOE de Primaria, ESO y Bachillerato en el PR #1053; textos vistos y aprobados por el usuario el 2026-12-24 (§3.3 de la especificación). Verificado: `tests/Feature/Calif` 120/120; español 34+34+38 literal contra el XML de datos abiertos del BOE. Sin verificar: traducciones contra la versión oficial europea.
 
 Siguiente: `-c2` (evaluación).
+
+## Archivado el 2026-12-29 (consolidación de `docs/pendiente/memoria/`)
+
+**Modelos externos (2026-12-28).** Piloto cerrado: Nemotron y Copilot retirados; Codex sigue (`ADR-069`). Sustituye la línea de «Seguimiento» de `memory.md` sobre ese piloto. Opcional en el equipo local: borrar `NVIDIA_API_KEY` y desinstalar `@github/copilot`.
+Al consolidar, marcar como cerrado el piloto en `docs/metricas-agentes.md` (línea de cabecera y sección «Piloto»): el guion solo anexa filas.
+
+**Issues bajos de Infantil (2026-12-28, nube).** Rama `claude/project-thread-93hu11`, sin PR. Hechos: #1123 (solo índices), #1156, #1157, #1166, #1134 punto 2 (ya cubierto por `InfAdaptationApiTest`). Pendiente de decisión: #1134 punto 1 (fila `read` con `plans: 0`), #1123 punto 3 (alinear la skill `postgres-rendimiento`). `academicYearIds()` medido (110.000 partes sintéticos: 24 ms) y sin cambiar.
+
+`acad-structure` (CA-ACAD-053) falla en la nube también sin estos cambios (no aparece la opción 2027-2028). `/etc/hosts` se pierde al reiniciar el entorno. Para `core`: `garage.toml` con `0.0.0.0` por override fuera del repo.
+
+**2026-12-28 · hilo de issues, E2E pendientes (#1092, #855, #796, #811, #1052).** Verificado en la nube, ficheros afectados: core 34/34, `prl` 23/23, `alum-http` solo los specs tocados, `e2e-real-ci.spec.ts` 57/57. Cada E2E nuevo se ha visto fallar con la función rota. La suite `alum` completa la ejecuta el CI. Sin cubrir: las cabeceras de nginx de la web (#704), que no pasan por Vite; que `scheduler` ejecute una tarea en el host (#1052); el `503` de centro suspendido (solo Pest); #796 puntos 3 y 4. Hay más de 30 ficheros en `docs/pendiente/`: toca consolidar en un PR aparte.
+
+**Issues #69 y #1141 (2026-12-28, hilo de issues, octavo relevo).** #69: suite E2E `auth-pantallas`, demostrada en rojo (fondo del centro quitado; menú de usuario sin nombre accesible, corregido). #1141: límite de 30 min y diagnóstico en el job `pest`; la causa del cuelgue sigue sin identificar. #1144 (Baja) atendido en el mismo PR.
+
+**Issues #607, #1030 y D-40 de #488** (2026-12-28). Verificado: Pest (MfaObligation, FeatureFlags, Architecture) 326/326, Vitest alum 140/140 y backoffice 156/156, Pint, Larastan, typecheck y lint:i18n. Las pruebas nuevas fallan sin el arreglo. Las aserciones E2E (`alum-group-change-real`, `bo-flags`) solo se ejecutan en el CI. Quedan abiertos: #607 (auditoría de lectura, `1.23b`) y #488 (textos legales a revisión humana).
+
+**Issues #597 y #455 (2026-12-28, hilo de issues, octavo relevo).** #597: `RetainedDataDeletionVeto`, el veto por matrículas corre con `alum` desactivado (los demás vetos siguen igual). #455: `ADR-102`, `public_id` en `audit_logs.changes`. Siguiente: #69 y #1141.
+
+**Issues #491, #815, #116 y #1112 (2026-12-28).** Arreglados en un PR. E2E real `core` en la nube (con Garage) verde para CA-E2ECI-33, -37 C-11, -40 y -42, y los cuatro fallan sin el arreglo. No se ha probado el E2E del backoffice (#1112 allí es el mismo cambio de plantilla) ni S3 real. Los activos de marca subidos antes conservan sus metadatos (no hay reproceso). Un ICO se guarda tal cual.
+
+**Issues #330, #1070 y #294 (2026-12-28).** #330 en `DataTable.refresh()` (solo web): E2E CA-E2ECI-37 A-08 verde y rojo sin el arreglo; no se ha tocado el backoffice ni las vistas que no usan `DataTable`. `AdminSsoProviderView` sigue con `window.confirm` (anotado en design-system).
+
+**Issues #145, #219, #222, #245 (2026-12-28):** un PR, rama `claude/project-thread-30lig1`. Suite completa en la nube: 3342 bien y 2 fallos propios, corregidos y relanzados (300/300 de ficheros afectados); `migrate` + `rollback` de las dos migraciones probado. Sin E2E real: cambios de esquema y de privilegios sin superficie de API nueva.
+
+**#1171 y #1178.** Mensaje del 409 de `acad` matizado y carrera del E2E CA-ACAD-053 corregida. Ambos vistos en rojo sin el arreglo y en verde con él (E2E real en la nube, `acad-structure` y CA-CALIF-012).
+
+**Issues #1113 y #1072 (2026-12-28).** Test de arquitectura `PlatformValidationTranslationTest` exige traducción de toda regla y campo de `/api/platform`. Las aserciones E2E nuevas (backoffice, alum E10) las ejecuta el CI; no se ha demostrado en local que fallen sin el arreglo.
+
+**Issue #932 (accesibilidad del backoffice).** Rama `claude/project-thread-93hu11`, sin PR. Hecho: auditoría y correcciones de foco, con Vitest `a11y-focus.spec.ts` y E2E `bo-a11y-foco.spec.ts` (ambos fallan sin el arreglo); resultado en `REQ-BO/interfaz.md §4.5`. Decidir en la revisión: `aria-hidden-focus` (serio para axe) con un menú abierto se declaró falso positivo. Seguimiento posible, fuera de alcance: la API devuelve algunos errores de validación en inglés o con el nombre interno del campo (`password`, `name`) en la interfaz en español; grupos de menú de la tabla compartida con `aria-labelledby` sin destino. Sin probar: lector de pantalla y 320 px en `en`/`de`/`fr`.
+
+**2026-12-28 · hilo de issues.** PR #1135 mezclado (#1092, #855, #811 cerrados; #796 y #1052 quedan abiertos en parte). #878: medido y resuelto subiendo el margen de la aserción; `prl` 23/23. #959 necesita una sesión local de Claude Code (los *mods* no se cargan en la nube). #1133 y #1134 son de la rama de 1.18-d. Consolidar `docs/pendiente/` está pendiente hasta que 1.18-d se mezcle.
+
+**#857 (2026-12-28)**: protección en el motor de `autonomous_exit_authorizations` (migración `2026_12_29_100100`). Revisado por db, security y doc en Sonnet (sin Codex). Sin congelar, a propósito: `valid_from`, `valid_until` y `deleted_at` de una autorización vigente.
+
+**Issue #755 (2026-12-28).** Alias `CONTAINER_CLI` retirado de guiones, CI y docs. Verificado en la nube: Vitest de `container-runtime` y `e2e-real-ci`, y el lib de bash a mano; Pest (`ContainerRuntimeTest`) y el job de Garage, en el CI.
+
+**2026-12-28 · #677 (CSP de la web).** CSP en `infra/containers/web/nginx.conf` (plantilla: la imagen sustituye `WEB_CSP_IMG_ORIGINS`), CSP `default-src 'none'` en JSON de la API y `npm run test:e2e:csp` en ci-web. Probado: la pasada CSP falla sin el hash de Reka; la imagen de nginx sirve la cabecera. Sin probar: navegación real en staging (CS-05) y URL firmadas reales con CSP. #704 sigue abierto solo por HSTS (certificado de producción).
+
+**2026-12-28 · Issues, séptimo relevo (tanda 1).** #60, #54, #154, #289 (punto 3; queda el 4, decisión de producto) y #255 en la rama `claude/project-thread-2j4qc6`. Siguiente: #69 (E2E real de las pantallas de acceso).
+
+**#297 (2026-12-28):** exportación ajena = `404` (decisión de Andres). La nota del `kind` sin trabajo no se toca: el `CHECK` lo hace inalcanzable y `RN-CORE-86` exige que cada `kind` tenga permiso.
+
+**#258: 404 por identificador en el log.** Decidido por Andres el 2026-12-28 (sin `runAsPlatform`). `app/Support/Api/NotFoundAttemptLog.php`, `CA-CORE-300`, E2E en `z-core-fixes-real.spec.ts` (suite `core`).
+E2E subido primero solo (commit ade691d) para verlo en rojo en CI.
+
+**#203 (2026-12-28):** no era un fallo. La cola de base de datos restaura el centro (ADR-033 §8). Test en `MfaMaintenanceJobsTest.php`, comprobado que falla si no se restaura el contexto. Con la cola `sync` no se prueba nada de esto: usar `database` y `queue:work`.
+
+**Issue #141 (2026-12-28).** `SpaRedirect` + `AUTH_SPA_DEV_PORT` (compose: 5173; phpunit lo vacía). Verificado: GoogleLogin, OidcCallback, SamlAcs, IdentityLinking y Architecture en verde; Larastan y Pint limpios. E2E `CA-E2ECI-63`: en el CI falló sin el arreglo (aterrizaba en `:8000`). OIDC y SAML sin E2E de navegador (#805).
+
+**#1143 (PR 1169): vetos de `acad` también con el módulo desactivado.** Decidido por Andres el 2026-12-28. Excepción a `RN-CURSO-60`; los vetos de matrícula de `alum` y los registros de `curso` no cambian. E2E en `alum-timetable-calificaciones-http-real.spec.ts`, visto en rojo en CI sin el arreglo (commit c545de6).
+
+**#1108 (2026-12-28):** un trabajo que modifica la columna por la que filtra debe usar `eachById()` o cargar con `get()`. Revisados los demás de `Infrastructure/Jobs`: solo fallaba `PurgeUnlockTokens`.
+
+**Issue #1106 (pendiente federado ligado al usuario).** El pendiente lleva `user_id`; `open()` cierra el desafío vivo anterior de la sesión (daba 500). Test Pest en `GoogleLoginTest` (falla sin el arreglo). Sin E2E real: Google y SSO no son viables allí (#805).
+
+**Issue #1095 (último acceso federado).** `recordLogin` en los tres callbacks y tras el segundo factor; tests Pest. Sin E2E real: Google y SSO no son viables allí (#805). Sin migración.
+
+**#1061 (boletines, Baja), PR #1153**: cinco puntos implementados con tests. Sin probar: servicio `pdf` real con un SVG que no acabe y cola real con varios centros. La E2E del `429` va en `alum-timetable-boletines-http-real.spec.ts`.
+
+**1.18-e2b · revisión y publicación del informe de desarrollo [REQ-INF-002]** (2026-12-28). Nota viva del paso. Especificación: `REQ-INF/funcional.md §13.7` (`OPEN-INF-38` = A). Rama local `wip-118e2b`, sin push ni PR.
+
+**Estado: los 2 tramos hechos.** Falta: revisiones y PR.
+
+**Verificado**: E2E real `:inf` completo (`inf-http` 39/39, `inf-browser` 22/22, con `TZ=Europe/Madrid`); Pest `tests/Feature/Inf` y `Architecture` 416/416, `pint --test` y `composer analyse`; Vitest completo de `apps/web`, `vue-tsc -b`, `eslint` y `lint:i18n`. La suite Pest completa no se ha ejecutado.
+
+**Sabotajes (E2E en rojo)**: 162 (publicar sin llamar a la API), 163 (sin marca de devuelto; sin devolución de un validado), 164 (sin aviso; sin mirar la exclusión), 165 (no abrir la versión 2), 166 (publicar sin mirar el permiso), 167 (motivo sin etiqueta; ancho fijo de 400 px).
+
+
+**Textos legales o de privacidad nuevos**: ninguno (cambia el `403` de autovalidación; el aviso del motivo reutiliza `inf.exceptions.privacyWarning`).
+
+**Nube**: `CONTAINER_RUNTIME=docker`.
+
+Suite completa de Pest en verde sobre `60223c42` (2026-12-29): 3476 pasados (20 omitidos) y 115 de concurrencia (1 omitido). Revisiones de seguridad y documentación hechas. Queda: PR y mezcla.
+
+**1.18-e2a · indicadores e informes de desarrollo en borrador [REQ-INF-002]** (2026-12-28). Nota viva del paso. Especificación: `REQ-INF/funcional.md §13.7` (prevalece; `OPEN-INF-38` = A). Rama local `wip-118e2a`, sin push ni PR.
+
+**Estado: los 3 tramos hechos.** Falta: revisiones y PR. Validar, devolver, publicar, rectificar, bandeja y versiones son de `-e2b`.
+
+**Verificado**: E2E real `:inf` completo (`inf-http` 39/39, `inf-browser` 16/16), Vitest completo, `vue-tsc -b`, `eslint` (2 avisos previos ajenos a `inf`) y `lint:i18n`. Pest no ejecutado (no se toca `apps/api`).
+
+**Sabotajes (E2E en rojo)**: 157 (no enviar la posición; acciones solo por permiso), 158 (no enviar las observaciones), 159 (pedir la lista al montar), 160 (conservar el informe anterior; sin aviso a la familia), 161 (grupo de opciones sin nombre; botones de 32 px; ancho fijo de 400 px).
+
+**Decisión de implementación**: el informe recién creado pasa al detalle por memoria (`composables/reportHandoff.ts`), consumido una vez.
+
+**Textos legales o de privacidad nuevos**: ninguno.
+
+**Nube**: `CONTAINER_RUNTIME=docker`.
+
+**1.18-e1b · agenda del día, parte, masivo y adaptación [REQ-INF-003] [REQ-INF-004]** (2026-12-28). Nota viva del paso. Especificación: `REQ-INF/funcional.md §13.6` (prevalece). Rama `claude/project-thread-93hu11`, sin PR.
+
+**Estado: los 3 tramos hechos.** Falta: revisiones y PR.
+
+**Verificado**: E2E real `:inf` completo (`inf-http` 39/39, `inf-browser` 11/11), Vitest completo 2631/2631, `vue-tsc -b`, `lint` (1 aviso previo en `acad-timetable.spec.ts`) y `lint:i18n`. Pest no ejecutado (no se toca `apps/api`).
+
+**Sabotajes (E2E en rojo)**: 144 (no enviar excluidos), 145 (no enviar la corrección), 146 (pedir el día sin pulsar), 147 (conservar el grupo anterior), 148 (masivo sin permiso; sin aviso), 149 (no enviar la evolución), 150 (botón sin nombre del alumno; ancho fijo de 400 px; botones de 32 px).
+
+**Fallos que sacó el E2E y quedan corregidos**: el formulario de grupo se pintaba antes de conocer el curso y se rehacía al cargarlo; `role="table"` en `Table` caía en el contenedor y daba `aria-required-children`.
+
+**Hallazgo sin issue (Bajo)**: `GradingGrid.vue` pasa el mismo `role="table"` a `Table`; no se ha tocado.
+
+**Nube**: `dockerd` a mano; `CONTAINER_RUNTIME=docker`; `demo.plataforma.test` y `demo2` en `/etc/hosts`.
+
+**1.18-d · plan de adaptación de Infantil [REQ-INF-004]** (2026-12-28). Nota viva del paso. Especificación: `REQ-INF/funcional.md §13.5` (prevalece). Rama `claude/project-thread-93hu11`, sin PR. §13.5 sigue rotulada **PROPUESTA** en el fichero; se implementa por encargo de la sesión, con la entrada `adaptacion_infantil` de `AR-10`.
+
+**Estado: los 3 tramos hechos.** Tramos 1 y 2 en `c6675d23` y `9c001d4f`. Tramo 3: bloque `adaptacion_infantil` de `REQ-SEED`, E2E `CA-INF-124` a `-133`, manuales, documentación del módulo, `SYSADMIN`, `PRIVACY`, `ARCHITECTURE` y changelog. Faltan las revisiones, la aprobación del usuario de §13.5 y el PR.
+
+**Verificado (tramo 3)**: Feature/Inf, Architecture y `Concurrency/InfConcurrencyTest`, 402/402; Seed (AdaptacionInfantil, AgendaInfantil, Command, Schema, Guards) 73/73; Pint, Larastan, `lint` (0 errores; 1 aviso previo en `acad-timetable.spec.ts`), `lint:i18n` y `vue-tsc` en verde. E2E real `:inf` 29/29 y `demo` 17/17. Suite completa **no** ejecutada; `:core`, `:prl`, `:alum` no lanzadas.
+
+**Sabotajes (E2E en rojo)**: 124 (sin `publicado` en familia), 125 (grupo sin restricción), 126 (sin fecha futura; sin fechas del curso), 127 (`.leer` en el alta), 128 (ámbito de centro y RLS), 129 (sin fila `read` en el detalle), 130 (sin veto de anulación), 131 (sin `salud`; vínculo no activo), 132 (plaza a fecha de hoy; día evaluado sin proteger), 133 (todo en borrador, con el verificador relajado).
+
+**Tras las revisiones** (sin Críticos ni Altos de código; suite completa en verde en `9e223e93`): correcciones de documentación, índices (#1133) y test de escritura en curso cerrado. Verificado: 417/417 (Inf, Architecture, InfConcurrency, Seed AdaptacionInfantil y Schema), Pint y Larastan. Quien ya migró en desarrollo con la versión anterior debe recrear la base o ajustar los dos índices a mano.
+
+**Nube**: `/var/www/web` de `plataforma-api` es una copia, no un montaje: al tocar locales web hay que `docker cp` antes de Pest. `ide-helper:models -M` reescribe modelos ajenos y todo `_ide_helper_models.php`: insertar solo los bloques nuevos.
+
+**Desarrollo y despliegue**: `migrate`, `platform:sync-registry` e `inf:grant-permissions`.
+
+**1.18-c · informe de desarrollo de Infantil [REQ-INF-002]** (2026-12-28). Nota viva del paso. Especificación: `REQ-INF/funcional.md §13.4` (aprobada, prevalece; `OPEN-INF-37` = A, `-21` = A). Rama `claude/project-thread-93hu11`, sin PR.
+
+**Estado: 3 tramos y correcciones de revisión hechos** (#1148, #1149, #1150). Falta el PR. La regla de #1149 (no valida quien escribió contenido) está como [DERIVADA] **pendiente de confirmación del usuario** (`funcional.md §13.4.2` punto 14). La entrada de `PLAN-IMPLEMENTACION.md` la pone la sesión.
+
+**Verificado (correcciones, 2026-12-28, commit siguiente a `d28e65f9`)**: `Feature/Inf`, `Architecture` y `Concurrency/InfConcurrencyTest` 434/435 (el único fallo, el test nuevo de curso cerrado, corregido y `InfReportFlowTest` repetido 13/13); Pint, Larastan, `lint:i18n`, `vue-tsc` en verde; E2E real `:inf` 39/39. Suite completa verde antes de las correcciones, en `d28e65f9`. Sabotaje de #1149: 4 Pest y CA-INF-114 en rojo sin la exclusión de editores.
+
+**Aviso**: la migración `2026_12_28_120100` se cambió antes de mezclar (`content_editor_ids`): una base de desarrollo o `plataforma_test` que ya la tuviera aplicada necesita la columna a mano o recrearse.
+
+**Sabotajes (E2E en rojo)**: 113 (sin `publicado` en familia; vínculo no activo), 114 (sin comprobar quién envía), 115 (publicar desde pendiente; sin las tres áreas), 116 (sin `sustituido`; sin comprobar estado al editar), 117 (grupo sin restricción), 118 (`.leer` al validar), 119 (sin ámbito de centro ni RLS en informes y cursos; quitando solo lo del informe sigue en 404 por el curso), 120 (sin tramo; sin tipo de escala), 121 (sin fila `read`), 122 (sin veto de período), 123 (todo en borrador, verificador relajado).
+
+**Nube**: `/var/www/web` de `plataforma-api` es una copia: al tocar locales web hay que `docker cp` antes de Pest. E2E con `CONTAINER_RUNTIME=docker`.
+
+**1.18-b · parte diario de Infantil [REQ-INF-003]** (2026-12-28). Nota viva del paso. Especificación: `REQ-INF/funcional.md §13.3` (aprobada). Rama `claude/project-thread-93hu11`, sin PR.
+
+**Estado: los 3 tramos hechos.** Tramos 1 y 2 en `91fc7b58` y `d629e6b2`. Tramo 3: detalle e histórico, lectura de familia, bloque `agenda_infantil` de `REQ-SEED`, E2E, documentación y changelog.
+
+**Verificado (tramo 3)**: Feature/Inf, Feature/Architecture y Concurrency/InfConcurrencyTest, 374/374; Seed (AgendaInfantil, Command, Schema, Guards) 72/72; Pint, Larastan, `lint` (0 errores), `lint:i18n`, `vue-tsc` en verde. E2E real `:inf` 20/20 y `demo` 16/16. Suite completa **no** ejecutada; `:core`, `:prl`, `:alum` no lanzadas.
+
+**Sabotajes (E2E en rojo)**: 096 (excluidos ignorados), 097, 098, 099 (client_ref y middleware), 104, 105 (ámbito de centro y RLS de partes y curso), 106, 107, 108 (sin `salud`; vínculo no activo), 109 (todo en borrador). El segundo sabotaje de 096 (quitar la transacción) da rojo, pero por un `500` del bloqueo sin transacción, **no** por atomicidad: por HTTP el masivo valida todo antes de escribir; la atomicidad la cubre Pest (`CA-INF-025`, fallo forzado a mitad).
+
+**Tras las revisiones**: corregidos #1124 (`addEntry` y `bulk` bloquean y releen el parte antes de insertar), #1125 (test de curso cerrado) y #1126 (histórico con `group` no alcanzado = inexistente; fila `read` de `student`+`group`), y la documentación pedida. **Queda**: PR. Desarrollo y despliegue: `platform:sync-registry` e `inf:grant-permissions` para centros ya existentes.
+
+**Nube**: `plataforma-worker` se reinició en bucle solo mientras Redis no resolvía; estable desde las 03:26. Para el E2E de demostración hubo que purgar 24 centros `e2e-bo-*` sobrantes de la base local (sin marca de sintético).
+
+**Issue #295 (auditar la descarga de exportaciones).** Hecho: `recordRead('data_export', …)` en `DataExportsController::show`, con test Pest (falla sin el arreglo) y aserción en `z-core-fixes-real.spec.ts` (pasó en el E2E real del CI; no se probó con la función rota).
+
+**Issue #233 (OpenAPI del reintento).** Esquema `PlatformTenantHealthJobs` compartido; solo documentación, sin E2E (no cambia el comportamiento).
+
+**Issue #232 (2026-12-25, nube).** Solo limpieza; la barrera es `require-platform-reauthentication` en la ruta, fijada por test.
+
+**Issue #202 (2026-12-25, nube).** Guarda en `TenantLifecycleService`. Sin E2E real del backoffice (cuota; anotado en #1092).
+
+**Issue #178 (cosmético).** Solo un comentario y documentación; sin tests ni E2E porque no cambia el comportamiento.
+
+**Issue #142 (2026-12-25, nube).** `Auditable::auditUsageOnlyAttributes()` (`[]` por defecto en `HasAuditableAttributes`), declarado en `MfaFactor` y `UserIdentity`. `LastUsedAuditTest`. Sin E2E real (anotado en #1092).
+
+**Issue #1100 (auditar `report_url` de importaciones).** Solo el detalle entrega el enlace y lo audita; test Pest y aserción en `core-staff-async-real.spec.ts` (E2E real en el CI; no se probó con la función rota).
+
+**Issue #1098 (backoffice, centro eliminado).** Formularios de edición e identificador ocultos; test de Vitest (falla sin el arreglo) y aserción en `bo-tenant-delete-dual-auth.spec.ts` (E2E real, lo ejecuta el CI; no se probó con la función rota).
+
+**Hilo de issues (2026-12-24, nube).** Mezclado: #1084 (#1047, #1064, #1068, #1071, #1075, #1076), #1086 (#230, #231, #1085), #1087 (#621 y parte de #704); #1088 (#912) en CI. Cada PR con revisión propia donde se indica en su cuerpo; sin Codex en la nube.
+
+- **Pendiente relacionado:** #704 y #677 (CSP, y HSTS al pasar a ACME de producción).
+- **Siguientes por severidad:** #457 (el worker recibe las credenciales del propietario del esquema), #582 y #583 (landing), #261 (bloques de inicio), #258 y #238 (piden decisión antes de tocar código), #597 (contradice `RN-ACAD-21`: decisión).
+- **Trampa local:** las bases `plataforma_test_N` clonan `plataforma_test` y no se recrean solas; tras cambiar una migración aún sin mezclar, borrarlas antes de `bases-test-paralelo.sh`.
+
+**Vulnerabilidades críticas de imágenes (#903 a #908), 2026-12-24.** `0.10g-e` (trixie, PR #1082) y `0.10g-f` en alcance reducido (purga de `linux-libc-dev`) hechos: cierran #903, #905 y #906. Siguen abiertos #904 y #907 (`libxml2`, sin arreglo en Debian) y #908 (`gosu`; `postgres:18` con el mismo digest a 2026-12-24). Las exclusiones de `.github/trivy/postgres.trivyignore` caducan el 2027-01-05: si no hay arreglo entonces, renovarlas con revisión en el issue. Pendiente en el VPS: despliegue en ventana de la imagen trixie y reversión probada. `ignorar-linux-libc-dev.rego` se retira cuando staging y main ya no ejecuten imágenes anteriores.
+
+**Issue #457 + #1090 (2026-12-24)** · Hecho: rol `plataforma_purge` (`ADR-100`) y arreglo del script de aprovisionamiento. **Andres debe**, en su local y antes de migrar, seguir «Rol de purga» de `SYSADMIN.md` (`TENANCY_PURGE_PASSWORD`, reaplicar el script, `DB_PURGE_*`); sin eso `compose` no arranca. Si reaplicó el script sobre una base migrada antes de #1090, esa base tiene `UPDATE`/`DELETE` en tablas de solo anexar.
+
+**Issue #191 (2026-12-24, nube).** `ExpireDualAuthorizations` declara `actorType: System`; los otros dos jobs citados en el issue no escriben en `admin_action_logs`. Sin E2E real: es una tarea programada sin ruta HTTP (anotado en #1092).
+
+**Issue #189 (2026-12-24, nube).** `InvitationMailAfterCommitTest`. No poner `afterCommit()` sin condición en trabajos que van a la cola `database` por la misma conexión: se pierde la atomicidad. Límite conocido: en la invitación de plataforma, si falla el encolado tras el `COMMIT`, queda sin correo. Sin E2E real (la reversión no se provoca por HTTP; anotado en #1092). Tests: el gestor de transacciones de pruebas ejecuta los callbacks al volver al nivel 1 y `pgsql_platform` no va envuelta.
+
+**1.16-e2 · Rejilla de competencias (2026-12-24, rama `claude/project-thread-kbs3q2`).** T1 (web, 29e7203) y T2 (E2E R1-R7, documentación) hechos. R1 a R7 cubren `CA-CALIF-150` a `-154`, `-158` y `-159`; cada rotura de `interfaz-competencias-1.16.md §8` se ejecutó, falló y se revirtió. `-155` a `-157` quedan en Vitest.
+
+Probado en la nube con la suite filtrada al spec (13/13, K1-K6 y R1-R7); no se ha corrido `test:e2e:real:alum` entera (recuento `alum-browser` 83, comprobado con `--list`).
+
+Revisiones hechas (seguridad sin hallazgos; documentación 1 Medio corregido). Pendiente: CI (E2E completo de `alum`) y mezcla. `PLAN-IMPLEMENTACION.md` sin marcar 1.16-e.
+
+Con este PR el paso 1.16 queda completo: la línea de 1.16 de `memory.md` queda superada. Se ha hecho que `signIn` (E2E) respete `Retry-After`: `CA-E2ECI-31` falló en `/entrar` dos veces en este PR y una en `develop`; la causa 429 es probable, no comprobada (relacionado con #1076).
+
+Las notas nuevas van en `docs/pendiente/memoria/`. Estado a 2026-12-24 (notas íntegras en `docs/proceso/memoria-archivo.md`):
+
+- **Cuota**: no lanzar hilos nuevos hasta que se restablezca el cupo semanal (orden del usuario, 2026-12-24).
+- **`1.16`** (calificaciones): `-a`, `-b`, `-c1`, `-c2`, `-d` y `-e1` mezcladas; `-e2` (rejilla de competencias) en PR #1079. **`1.17-a`** (boletines) mezclada, API sin pantallas; queda `1.17-b`.
+- **`1.15b`** (datos de demo): `-a` a `-d` mezcladas. Purga: `bash infra/tools/demo-purge.sh <slug> --confirm <slug>`. Sin decidir `OPEN-SEED-16`.
+- **`1.19a`** y el aviso a la familia por faltas: mezclados; SMTP real sin probar.
+- **`1.6f`** (backoffice): `-a` a `-d` mezcladas; queda la accesibilidad (#932).
+- **`1.18-a`** (Infantil): solo API. **`1.13-c`** (asistencia sin conexión): antes del primer centro con datos reales.
+- **Criterios de sesión sin aprobación del usuario (reversibles)**: en la demo, concertado 3-6, máximos por grupo y recogida por un tutor (`1.15b-b`/`-c`); en el aviso por faltas, solo tutores legales y sin el tutor de grupo.
+- **Por confirmar con el usuario**: `ApproverIndependence` (#971): vínculo transitivo, las acciones de consola no atan y 72 h configurables.
+- **Sin probar**: S3 real (`S-2` pendiente), `scheduler.service` y primer despliegue con *digests* en el VPS, lector de pantalla en boletines, traducciones de competencias contra la versión oficial europea.
+- **Al desplegar**: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`, `calif:grant-permissions`, `core:grant-notification-permissions`; reiniciar *workers*.
+- **Seguimiento**: piloto Nemotron/Copilot el 28-12; ahorro del CI de `ADR-098` hacia el 30-12 (#956); la exclusión de Trivy de `postgres` caduca el 2027-01-05 (#903 a #908).

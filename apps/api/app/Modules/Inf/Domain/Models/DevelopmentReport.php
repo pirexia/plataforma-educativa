@@ -99,6 +99,12 @@ class DevelopmentReport extends TenantModel implements Auditable
         'published_at' => 'datetime',
     ];
 
+    /** `RN-INF-47`, #1149: quien lo redactó, lo envió o escribió su contenido no lo valida. */
+    public function excludesFromValidation(int $userId): bool
+    {
+        return in_array($userId, [...array_map(intval(...), $this->content_editor_ids ?? []), (int) $this->authored_by, (int) $this->submitted_by], true);
+    }
+
     /** @return HasMany<DevelopmentReportRating, $this> */
     public function ratings(): HasMany
     {

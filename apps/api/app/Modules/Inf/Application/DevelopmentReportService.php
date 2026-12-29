@@ -106,7 +106,10 @@ final class DevelopmentReportService
         }
 
         $reports = array_values($query->orderBy('id')->get()->all());
-        $rows = $this->presenter->summaries($reports);
+        // `returned` es solo del personal, fila a fila: quien además es tutor no lo recibe de un grupo que no es suyo.
+        $staffGroups = $decision->isUnrestricted() ? null
+            : ($decision->hasScope(Scope::Grupo) ? $this->membership->groupIdsFor((int) $actor->id, $year->id) : []);
+        $rows = $this->presenter->summaries($reports, $staffGroups);
         $order = array_keys($rows);
         usort($order, static fn (int $a, int $b): int => [mb_strtolower($rows[$a]['student']['display_name'] ?? ''), $reports[$a]->version, (int) $reports[$a]->id]
             <=> [mb_strtolower($rows[$b]['student']['display_name'] ?? ''), $reports[$b]->version, (int) $reports[$b]->id]);
@@ -185,7 +188,7 @@ final class DevelopmentReportService
             throw ($e->errorInfo[0] ?? null) === '23505' ? $exists() : $e;
         }
 
-        return $this->presenter->detail($report, true);
+        return $this->presenter->detail($report, true, (int) $actor->id);
     }
 
     /**
@@ -267,9 +270,7 @@ final class DevelopmentReportService
         return $this->transition($publicId, $actor, $decision, function (DevelopmentReport $report) use ($actor): void {
             $this->assertStatus($report, DevelopmentReport::STATUS_PENDING);
 
-            $involved = [...$this->editors($report), (int) $report->authored_by, (int) $report->submitted_by];
-
-            if (in_array((int) $actor->id, $involved, true)) {
+            if ($report->excludesFromValidation((int) $actor->id)) {
                 throw ApiException::forbidden('inf.forbidden.self_validation');
             }
 
@@ -688,7 +689,7 @@ final class DevelopmentReportService
         $versions = ! $staff ? [] : array_values($this->scoped($actor, $decision)
             ->where('enrollment_id', $report->enrollment_id)->where('academic_period_id', $report->academic_period_id)
             ->where('kind', $report->kind)->orderBy('version')->get()->all());
-        $detail = $this->presenter->detail($report, $staff, $versions);
+        $detail = $this->presenter->detail($report, $staff, (int) $actor->id, $versions);
         $this->recordReportRead($report);
 
         return $detail;

@@ -411,7 +411,12 @@
         "version": "Version",
         "status": "Status",
         "actions": "Actions"
-      }
+      },
+      "trayPending": "To approve",
+      "trayValidated": "To publish",
+      "returned": "Returned",
+      "trayPendingCaption": "Reports awaiting approval",
+      "trayValidatedCaption": "Reports awaiting publication"
     },
     "report": {
       "title": "Development report",
@@ -447,6 +452,38 @@
         "text": "What has been written will be lost.",
         "confirm": "Delete draft",
         "done": "Draft deleted."
+      },
+      "validate": {
+        "action": "Approve",
+        "done": "Report approved."
+      },
+      "validationExcluded": "You cannot approve this report because you wrote, submitted or edited it. Someone else has to approve it.",
+      "giveBack": {
+        "action": "Return",
+        "title": "Return the report for {name}",
+        "text": "It will go back to draft and the teacher will see the reason.",
+        "reason": "Reason for returning",
+        "confirm": "Return to teacher",
+        "done": "Report returned."
+      },
+      "publish": {
+        "action": "Publish",
+        "title": "Publish the report for {name}",
+        "text": "The family will see it, and it can no longer be edited or deleted.",
+        "confirm": "Publish report",
+        "done": "Report published."
+      },
+      "rectify": {
+        "action": "Correct"
+      },
+      "superseded": {
+        "text": "This report has been replaced by a later version.",
+        "link": "View the current version"
+      },
+      "versions": {
+        "title": "Versions",
+        "open": "Open version {version}",
+        "current": "(this one)"
       }
     }
   }

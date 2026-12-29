@@ -239,6 +239,15 @@ export interface ReportSummary {
   group: { public_id: PublicId; name: string } | null
   student: StudentRef | null
   published_at: string | null
+  /** Solo personal: devuelto y aún sin volver a enviar. */
+  returned?: boolean
+}
+
+export interface VersionRef {
+  public_id: PublicId
+  version: number
+  status: ReportStatus
+  published_at: string | null
 }
 
 export interface ScaleValueRef {
@@ -273,6 +282,11 @@ export interface Report extends ReportSummary {
   validated_at: string | null
   published_by: UserRef | null
   return_reason?: string | null
+  /** Solo personal: quien lee lo redactó, envió o editó y no puede validarlo (`RN-INF-47`). */
+  validation_excluded?: boolean
+  superseded_by?: { public_id: PublicId; version: number } | null
+  /** Solo personal. */
+  versions?: VersionRef[]
 }
 
 /** Solo lo que ha cambiado (`funcional.md §13.7.2` punto 8). */

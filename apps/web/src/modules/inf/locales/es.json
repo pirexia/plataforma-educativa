@@ -411,7 +411,12 @@
         "version": "Versión",
         "status": "Estado",
         "actions": "Acciones"
-      }
+      },
+      "trayPending": "Por validar",
+      "trayValidated": "Por publicar",
+      "returned": "Devuelto",
+      "trayPendingCaption": "Informes pendientes de validación",
+      "trayValidatedCaption": "Informes pendientes de publicación"
     },
     "report": {
       "title": "Informe de desarrollo",
@@ -447,6 +452,38 @@
         "text": "Se perderá lo escrito.",
         "confirm": "Eliminar borrador",
         "done": "Borrador eliminado."
+      },
+      "validate": {
+        "action": "Validar",
+        "done": "Informe validado."
+      },
+      "validationExcluded": "No puede validar este informe porque lo ha redactado, enviado o editado. Tiene que validarlo otra persona.",
+      "giveBack": {
+        "action": "Devolver",
+        "title": "Devolver el informe de {name}",
+        "text": "Volverá a borrador y el docente verá el motivo.",
+        "reason": "Motivo de la devolución",
+        "confirm": "Devolver al docente",
+        "done": "Informe devuelto."
+      },
+      "publish": {
+        "action": "Publicar",
+        "title": "Publicar el informe de {name}",
+        "text": "La familia lo verá y ya no se podrá editar ni borrar.",
+        "confirm": "Publicar informe",
+        "done": "Informe publicado."
+      },
+      "rectify": {
+        "action": "Rectificar"
+      },
+      "superseded": {
+        "text": "Este informe está sustituido por una versión posterior.",
+        "link": "Ver la versión vigente"
+      },
+      "versions": {
+        "title": "Versiones",
+        "open": "Abrir la versión {version}",
+        "current": "(esta)"
       }
     }
   }

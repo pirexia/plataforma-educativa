@@ -1,3 +1,0 @@
-**Issues bajos de Infantil (2026-12-28, nube).** Rama `claude/project-thread-93hu11`, sin PR. Hechos: #1123 (solo índices), #1156, #1157, #1166, #1134 punto 2 (ya cubierto por `InfAdaptationApiTest`). Pendiente de decisión: #1134 punto 1 (fila `read` con `plans: 0`), #1123 punto 3 (alinear la skill `postgres-rendimiento`). `academicYearIds()` medido (110.000 partes sintéticos: 24 ms) y sin cambiar.
-
-`acad-structure` (CA-ACAD-053) falla en la nube también sin estos cambios (no aparece la opción 2027-2028). `/etc/hosts` se pierde al reiniciar el entorno. Para `core`: `garage.toml` con `0.0.0.0` por override fuera del repo.

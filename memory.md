@@ -17,19 +17,21 @@
 
 ## Trabajo en curso
 
-Las notas nuevas van en `docs/pendiente/memoria/`. Estado a 2026-12-24 (notas íntegras en `docs/proceso/memoria-archivo.md`):
+Las notas nuevas van en `docs/pendiente/memoria/`. Estado a 2026-12-29 (notas íntegras en `docs/proceso/memoria-archivo.md`):
 
-- **Cuota**: no lanzar hilos nuevos hasta que se restablezca el cupo semanal (orden del usuario, 2026-12-24).
-- **`1.16`** (calificaciones): `-a`, `-b`, `-c1`, `-c2`, `-d` y `-e1` mezcladas; `-e2` (rejilla de competencias) en PR #1079. **`1.17-a`** (boletines) mezclada, API sin pantallas; queda `1.17-b`.
-- **`1.15b`** (datos de demo): `-a` a `-d` mezcladas. Purga: `bash infra/tools/demo-purge.sh <slug> --confirm <slug>`. Sin decidir `OPEN-SEED-16`.
-- **`1.19a`** y el aviso a la familia por faltas: mezclados; SMTP real sin probar.
-- **`1.6f`** (backoffice): `-a` a `-d` mezcladas; queda la accesibilidad (#932).
-- **`1.18-a`** (Infantil): solo API. **`1.13-c`** (asistencia sin conexión): antes del primer centro con datos reales.
+- **Infantil (`1.18`)**: `-a1` a `-e2b` mezcladas (PR #1184). Diferidas `-f` a `-j`; familia en `1.22`. Sin decidir: #1134 punto 1. La regla de `#1149` (no valida quien escribió contenido) sigue como [DERIVADA] sin confirmar.
+- **Boletines (`1.17-b`)**: en curso en otro hilo.
+- **Siguiente paso**: `S-2` (almacén de objetos por centro, especificación aprobada), a la espera de su revisión de vigencia.
+- **Modelos externos**: Nemotron y Copilot retirados (28-12); Codex sigue (`ADR-069`).
+- **Por confirmar con el usuario**: `ApproverIndependence` (#971); `OPEN-SEED-16`.
 - **Criterios de sesión sin aprobación del usuario (reversibles)**: en la demo, concertado 3-6, máximos por grupo y recogida por un tutor (`1.15b-b`/`-c`); en el aviso por faltas, solo tutores legales y sin el tutor de grupo.
-- **Por confirmar con el usuario**: `ApproverIndependence` (#971): vínculo transitivo, las acciones de consola no atan y 72 h configurables.
-- **Sin probar**: S3 real (`S-2` pendiente), `scheduler.service` y primer despliegue con *digests* en el VPS, lector de pantalla en boletines, traducciones de competencias contra la versión oficial europea.
-- **Al desplegar**: `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`, `calif:grant-permissions`, `core:grant-notification-permissions`; reiniciar *workers*.
-- **Seguimiento**: piloto Nemotron/Copilot el 28-12; ahorro del CI de `ADR-098` hacia el 30-12 (#956); la exclusión de Trivy de `postgres` caduca el 2027-01-05 (#903 a #908).
+- **Pendiente de decisión o revisión**: #289 punto 4 (producto); textos legales de #488 (revisión humana); #1123 punto 3 (skill `postgres-rendimiento`).
+- **En local (Andres), antes de migrar**: «Rol de purga» de `SYSADMIN.md` (`TENANCY_PURGE_PASSWORD`, reaplicar el script, `DB_PURGE_*`); sin eso `compose` no arranca.
+- **VPS**: desplegar en ventana la imagen de `postgres` en trixie y probar la reversión (`0.10g-e`).
+- **Antes del primer centro con datos reales**: `1.13-c` (asistencia sin conexión).
+- **Sin probar**: S3 real, SMTP real, `scheduler.service` y primer despliegue con *digests* en el VPS, lector de pantalla en boletines y backoffice, traducciones de competencias contra la versión oficial europea.
+- **Al desplegar**: rol `plataforma_purge` («Rol de purga» de `SYSADMIN.md`) antes de migrar; `migrate --database=pgsql_owner`, `platform:sync-registry`, `inf:grant-permissions`, `calif:grant-permissions`, `core:grant-notification-permissions`; reiniciar *workers*.
+- **Fechas**: la exclusión de Trivy de `postgres` caduca el 2027-01-05 (#904, #907, #908). Ahorro del CI de `ADR-098`: revisar hacia el 2026-12-30 (#956).
 
 ## Decisiones vigentes
 

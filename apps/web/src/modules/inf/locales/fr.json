@@ -411,7 +411,12 @@
         "version": "Version",
         "status": "Statut",
         "actions": "Actions"
-      }
+      },
+      "trayPending": "À valider",
+      "trayValidated": "À publier",
+      "returned": "Renvoyé",
+      "trayPendingCaption": "Rapports en attente de validation",
+      "trayValidatedCaption": "Rapports en attente de publication"
     },
     "report": {
       "title": "Bilan de développement",
@@ -447,6 +452,38 @@
         "text": "Le texte saisi sera perdu.",
         "confirm": "Supprimer le brouillon",
         "done": "Brouillon supprimé."
+      },
+      "validate": {
+        "action": "Valider",
+        "done": "Rapport validé."
+      },
+      "validationExcluded": "Vous ne pouvez pas valider ce rapport, car vous l’avez rédigé, envoyé ou modifié. Une autre personne doit le valider.",
+      "giveBack": {
+        "action": "Renvoyer",
+        "title": "Renvoyer le rapport de {name}",
+        "text": "Il redeviendra un brouillon et l’enseignant verra le motif.",
+        "reason": "Motif du renvoi",
+        "confirm": "Renvoyer à l’enseignant",
+        "done": "Rapport renvoyé."
+      },
+      "publish": {
+        "action": "Publier",
+        "title": "Publier le rapport de {name}",
+        "text": "La famille le verra, et il ne pourra plus être modifié ni supprimé.",
+        "confirm": "Publier le rapport",
+        "done": "Rapport publié."
+      },
+      "rectify": {
+        "action": "Rectifier"
+      },
+      "superseded": {
+        "text": "Ce rapport a été remplacé par une version ultérieure.",
+        "link": "Voir la version en vigueur"
+      },
+      "versions": {
+        "title": "Versions",
+        "open": "Ouvrir la version {version}",
+        "current": "(celle-ci)"
       }
     }
   }
