@@ -27,6 +27,10 @@ while :; do
   sleep 10
 done
 echo "$linea"
+if [[ "$linea" == *FAIL* ]]; then
+  echo "E2E planificador: la tarea terminó con fallo." >&2
+  exit 1
+fi
 
 # «DONE» no basta: Laravel lo escribe también cuando la orden sale con error. El fallo solo consta en el registro de la
 # aplicación («Scheduled command [...] failed with exit code [1]»), así que se mira desde la hora de la ejecución.
@@ -35,8 +39,9 @@ if [[ -z "$desde" ]]; then
   echo "E2E planificador: la línea de ejecución no trae fecha y hora." >&2
   exit 1
 fi
-registro="$("$CONTAINER_RUNTIME" exec "$contenedor" sh -c 'cat storage/logs/laravel*.log 2>/dev/null || true')"
-fallo="$(awk -v desde="[$desde]" 'substr($0, 1, 21) >= desde && /auth:close-expired-lockouts.*failed with exit code/' <<<"$registro" | cut -c1-200)"
+# Sin fichero no hay errores registrados; un fichero ilegible sí corta aquí.
+registro="$("$CONTAINER_RUNTIME" exec "$contenedor" sh -c 'for f in storage/logs/laravel*.log; do [ ! -e "$f" ] || cat "$f" || exit 1; done')"
+fallo="$(awk -v desde="[$desde]" 'substr($0, 1, 21) >= desde && /\.ERROR:/ && /auth:close-expired-lockouts/' <<<"$registro" | cut -c1-200)"
 if [[ -n "$fallo" ]]; then
   echo "E2E planificador: la tarea terminó con fallo:" >&2
   echo "$fallo" >&2
