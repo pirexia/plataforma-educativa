@@ -4,6 +4,8 @@
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: el prefijo `/me/` está confirmado; `GET /me/notifications/unread-count` no refresca la sesión (`RN-COM-18`); el contrato `Notifier` incluye la consulta de estado por el emisor (`RN-COM-19`).
 
+> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, PROPUESTA)**: el envío responde `200` con la circular `enviada`; `title_translations` y `body_translations` en lugar de `contents`; `student` (ficha de alumno) en lugar de `student_person`; curso cerrado, `409`; `CircularAcknowledged` no se crea.
+
 ## 1. Endpoints
 
 ### 1.1 [`1.19a`] Avisos y preferencias (`core`)

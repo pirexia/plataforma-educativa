@@ -6,6 +6,8 @@
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: falta la categoría `obligacion_contractual_legal` en los `CHECK` (`RN-COM-17`); la política de auditoría `None` de `§4` no existe en el código (`OPEN-COM-33`); no está definido dónde se guardan los datos del remitente (`OPEN-COM-35`).
 
+> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, PROPUESTA)**: el contenido por idioma va en columnas `*_translations`, sin tablas de contenido; sobran `notification_id`, `idempotency_key` y el estado `enviando`; los estados de programación son de `1.19d`; se guardan también los alumnos sin destinatario.
+
 ## 1. Entidades
 
 ### 1.1 [`1.19a`] `notifications` (aviso en la aplicación, `core`)
