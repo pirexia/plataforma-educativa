@@ -383,3 +383,4 @@ Cada punto en commits pequeños con la suite en verde y el número real de tests
 - **2026-10-10 · `#378` (B1, B2)**: `AR-01` pasa a vedar todo lo que cuelgue de la raíz de otro módulo salvo `Domain` sin `Models` (no solo cinco capas fijas), y `AR-01`, `AR-02` y la parte `arch()` de `AR-08` tienen control negativo permanente. B3-B5 siguen abiertos.
 - **2026-10-17 · `1.11b`**: `make:module` implementado (`MakeModuleCommand`, `Support/Modules/Scaffolding`, `stubs/module`, job `make-module` de `ci-api.yml`). Sin cambio de decisiones; las divergencias de detalle contra `Curso`/`Acad` están en `CHANGELOG.md`.
 - **2026-12-29 · `#378` (B3)**: cerrado. Se vigila que toda ruta de `api/v1` pertenezca a un módulo y que cada capacidad de `platform/v1` exista. B4 y B5 ya estaban resueltos.
+- **2026-12-29 · `#1188`**: toda ruta de `api/` es de `api/v1`, de `api/platform/` o de una lista cerrada (nombre y URI), de modo que un prefijo nuevo no escapa a `AR-07a`/`AR-07b`.
