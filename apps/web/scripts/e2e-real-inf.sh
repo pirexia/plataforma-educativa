@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1, -a2, -b, -c y -d, CA-INF-085 a -099, -104 a -108, -113 a -122 y -124 a -132) contra la API real, y las pantallas (`inf-cycle-screens-real.spec.ts`, 1.18-e1a, CA-INF-140 a -143, e `inf-daily-screens-real.spec.ts`, 1.18-e1b, CA-INF-144 a -150; Playwright arranca la SPA
+# Ejecuta el e2e de Infantil 0-3 (REQ-INF, 1.18-a1, -a2, -b, -c y -d, CA-INF-085 a -099, -104 a -108, -113 a -122 y -124 a -132) contra la API real, y las pantallas (`inf-cycle-screens-real.spec.ts`, 1.18-e1a, CA-INF-140 a -143, `inf-daily-screens-real.spec.ts`, 1.18-e1b, CA-INF-144 a -150, `inf-report-writing-screens-real.spec.ts`, 1.18-e2a, CA-INF-157 a -161, e `inf-report-review-screens-real.spec.ts`, 1.18-e2b, CA-INF-162 a -167; Playwright arranca la SPA
 # con VITE_API_URL del centro `demo`, que necesita `demo.plataforma.test` en /etc/hosts): `inf-ratio-http-real.spec.ts` e
 # `inf-daily-log-http-real.spec.ts`, `inf-adaptation-plan-http-real.spec.ts` e `inf-development-report-http-real.spec.ts` (HTTP real con cookie de sesión y CSRF, sin navegador). Prepara DOS centros sintéticos con `inf`, `alum` y `fam_unit` contratados y personal
 # con los roles predefinidos (apps/api/tests/Support/e2e-real-tenant.php setup <slug> inf), lanza Playwright con sus credenciales y
@@ -94,6 +94,6 @@ export E2E_REAL_API=1
 status=0
 inicio=$SECONDS
 e2e_playwright inf-http e2e/inf-ratio-http-real.spec.ts e2e/inf-daily-log-http-real.spec.ts e2e/inf-adaptation-plan-http-real.spec.ts e2e/inf-development-report-http-real.spec.ts --workers=1 "$@" || status=1
-e2e_playwright inf-browser e2e/inf-cycle-screens-real.spec.ts e2e/inf-daily-screens-real.spec.ts --workers=1 --pass-with-no-tests "$@" || status=1
+e2e_playwright inf-browser e2e/inf-cycle-screens-real.spec.ts e2e/inf-daily-screens-real.spec.ts e2e/inf-report-writing-screens-real.spec.ts e2e/inf-report-review-screens-real.spec.ts --workers=1 --pass-with-no-tests "$@" || status=1
 e2e_tiempo_emitir inf playwright "$inicio"
 exit "$status"

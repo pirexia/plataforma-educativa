@@ -253,7 +253,7 @@ En **Administración → Estructura académica** (`/academico/estructura`) defin
 
 **Asignaturas de un grupo.** En la ficha de un grupo, **«Editar asignaturas»** muestra las asignaturas de su curso con casillas: marca las que cursa el grupo y guarda. Crear una asignatura después **no** la añade a los grupos existentes: hay que asignarla.
 
-**Borrar.** **«Borrar»** pide confirmación y es un borrado lógico. **No se puede borrar un elemento que tiene elementos dentro**: una etapa con cursos, un curso con grupos o asignaturas, un grupo con subgrupos o con asignaturas asignadas, una asignatura asignada a algún grupo. La aplicación te lo dice junto al botón y lista lo que lo impide; hay que borrar antes lo de dentro. Un grupo o un curso de etapa con matrículas tampoco se puede borrar, aunque el módulo de alumnado esté desactivado.
+**Borrar.** **«Borrar»** pide confirmación y es un borrado lógico. **No se puede borrar un elemento que tiene elementos dentro**: una etapa con cursos, un curso con grupos o asignaturas, un grupo con subgrupos o con asignaturas asignadas, una asignatura asignada a algún grupo. La aplicación te lo dice junto al botón y lista lo que lo impide; hay que borrar antes lo de dentro. Tampoco se puede borrar (ni, en el caso de períodos lectivos y escalas, cambiar en lo que afecte a sus datos) lo que usan otros módulos: matrículas, calificaciones, pases de lista o datos de Infantil. Vale **aunque ese módulo esté desactivado** en el centro, porque sus datos se conservan: para borrar, hay que reactivarlo y retirar antes esos datos.
 
 **Si algo no cuadra.** «El código ya existe» = hay otro elemento vivo con ese código entre los hermanos (un elemento borrado libera su código). «Falta el nombre en el idioma por defecto» = rellena esa entrada. El código y el nombre simple no admiten caracteres de control; el código tampoco saltos de línea.
 
@@ -620,7 +620,7 @@ Los educadores anotan el día de cada niño de su grupo y lo publican para las f
 
 ## Informe de desarrollo de Infantil (0-3)
 
-Como Administrador de Centro tiene todos los permisos `informe_desarrollo.*`, incluido eliminar borradores e indicadores. Un informe publicado no se edita ni se borra con ningún permiso. Mientras existan informes no se puede borrar su período o escala, anular la matrícula, borrar el grupo ni cambiar su tramo de edad. **Todavía no hay pantallas**.
+Como Administrador de Centro tiene todos los permisos `informe_desarrollo.*`, incluido eliminar borradores e indicadores. Un informe publicado no se edita ni se borra con ningún permiso. Mientras existan informes no se puede borrar su período o escala, anular la matrícula, borrar el grupo ni cambiar su tramo de edad. Las pantallas son **Indicadores de Infantil 0-3** (Administración) e **Informes de Infantil 0-3**, con los pasos de los manuales de Dirección y docente; validar, devolver, publicar y rectificar siguen sin pantalla.
 
 ## Plan de adaptación de Infantil (0-3)
 

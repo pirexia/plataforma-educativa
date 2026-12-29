@@ -491,14 +491,13 @@ Restricciones e índices:
 
 | Restricción / índice | Qué garantiza o qué consulta sirve |
 |----------------------|-------------------------------------|
-| `UNIQUE (tenant_id, user_id, method) WHERE confirmed_at IS NOT NULL AND deleted_at IS NULL` | **Un solo factor confirmado por método y usuario.** Parcial, así que conviven varias altas provisionales sin chocar |
+| `UNIQUE (tenant_id, user_id, method) WHERE confirmed_at IS NOT NULL AND deleted_at IS NULL` | **Un solo factor confirmado por método y usuario.** Parcial, así que conviven varias altas provisionales sin chocar. Sirve además **la consulta caliente** («¿tiene este usuario factor utilizable?») por su prefijo `(tenant_id, user_id)` (#418) |
 | `UNIQUE (public_id)` | `ADR-029` |
 | `CHECK (method IN ('totp','email','sms'))` | |
 | `CHECK ((method = 'totp') = (secret_encrypted IS NOT NULL))` | Un TOTP sin secreto no verifica nada, y un factor de entrega con secreto guarda material que no le corresponde. Las dos direcciones, no una |
 | `CHECK (last_used_step IS NULL OR method = 'totp')` | |
 | `CHECK ((confirmed_at IS NULL) OR (expires_at IS NULL))` | Un factor confirmado no caduca como alta |
 | `CHECK (confirmed_at IS NOT NULL OR expires_at IS NOT NULL)` | Un alta provisional **siempre** tiene caducidad. Sin esto, una fila sin confirmar vive para siempre con un secreto dentro |
-| `(tenant_id, user_id) WHERE confirmed_at IS NOT NULL AND deleted_at IS NULL` | **La consulta caliente**: «¿tiene este usuario factor utilizable?», en cada login y en cada evaluación de `MfaPolicy` |
 | `(tenant_id, expires_at) WHERE confirmed_at IS NULL` | Purga de altas caducadas (`§C.9`) |
 
 **Política de auditoría**: `Selective`.
@@ -531,8 +530,7 @@ Restricciones e índices:
 | Restricción / índice | Qué garantiza o qué consulta sirve |
 |----------------------|-------------------------------------|
 | `UNIQUE (tenant_id, code_hash)` | **Total, no parcial** — igual que los tokens de `§A.7`: un código no se reutiliza jamás, ni siquiera tras un borrado lógico |
-| `(tenant_id, user_id, code_hash) WHERE used_at IS NULL AND deleted_at IS NULL` | **La consulta del canje**: búsqueda exacta por titular y hash entre los no usados. Una sola consulta, trabajo constante |
-| `(tenant_id, user_id) WHERE used_at IS NULL AND deleted_at IS NULL` | «¿Cuántos le quedan?», para `GET /auth/mfa` |
+| `(tenant_id, user_id, code_hash) WHERE used_at IS NULL AND deleted_at IS NULL` | **La consulta del canje**: búsqueda exacta por titular y hash entre los no usados. Una sola consulta, trabajo constante. Sirve además «¿cuántos le quedan?» (`GET /auth/mfa`) por su prefijo (#418) |
 
 **Política de auditoría**: `Selective`. Se registran `used_at` y `batch_id`. **`code_hash` se declara secreto explícitamente** (además de encajar en `*recovery_code*`): un hash SHA-256 de un valor de 50 bits es material atacable por fuerza bruta si se filtra, y `audit_logs` es exportable a CSV por `REQ-CORE-005`.
 

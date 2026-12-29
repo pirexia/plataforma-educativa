@@ -1211,7 +1211,7 @@ paths:
       operationId: validateInfantDevelopmentReport
       summary: Valida el informe
       description: >
-        Permiso `informe_desarrollo.aprobar`. `pendiente_validacion` a `validado`. `403 inf.forbidden.self_validation` a quien lo redactó o envió (`RN-INF-47`). Lectura auditada y con cupo.
+        Permiso `informe_desarrollo.aprobar`. `pendiente_validacion` a `validado`. `403 inf.forbidden.self_validation` a quien lo redactó, envió o editó su contenido (`RN-INF-47`). Lectura auditada y con cupo.
       tags: ['Inf / Informe de desarrollo']
       security: [{ SessionCookie: [] }]
       parameters:

@@ -36,7 +36,7 @@ El centro puede publicar un parte diario de su hijo o hija (comida, descanso, hi
 
 ## Informe de desarrollo de Infantil (0-3)
 
-Cuando el centro publica el informe de desarrollo de su hijo o hija, puede consultarlo: la valoración de cada indicador, las observaciones por área, el comentario global y quién lo redactó, validó y publicó. Solo se ven los informes **publicados** de los niños de los que es tutor con el acceso activo; si el centro publica una versión corregida, sustituye a la anterior. **Todavía no hay pantalla** para consultarlo; llegará en una entrega posterior.
+Cuando el centro publica el informe de desarrollo de su hijo o hija, puede consultarlo: la valoración de cada indicador, las observaciones por área, el comentario global y quién lo redactó, validó y publicó. Solo se ven los informes **publicados** de los niños de los que es tutor con el acceso activo; si el centro publica una versión corregida, sustituye a la anterior. **Todavía no hay pantalla para familias**; llegará en una entrega posterior. Si en el menú ve **Informes de Infantil 0-3**, esa pantalla es del personal del centro y solo mostrará un aviso.
 
 ## Plan de adaptación de Infantil (0-3)
 

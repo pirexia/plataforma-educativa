@@ -302,10 +302,11 @@ test('CA-INF-047 CA-INF-048 CA-INF-050 CA-INF-052 CA-INF-111 RN-INF-48: la famil
     $before = count(infDevReads($s));
     $seen = Inf::send($s, 'GET', "/infant-development-reports/{$report}", [], $family['user'])->assertOk()
         ->assertJsonPath('status', 'publicado')->assertJsonPath('areas.0.ratings.0.scale_value.label', 'Bien');
-    expect($seen->json())->not->toHaveKeys(['return_reason', 'versions'])
+    expect($seen->json())->not->toHaveKeys(['return_reason', 'validation_excluded', 'versions'])
         ->and($seen->json('published_by.display_name'))->not->toBeNull()
         ->and(infDevReads($s))->toHaveCount($before + 1);
     infFlowList($s, $family['user'])->assertOk()->assertJsonPath('meta.total', 1);
+    expect(infFlowList($s, $family['user'])->json('data.0'))->not->toHaveKey('returned');
     Inf::send($s, 'GET', "/infant-development-reports/{$report}", [], $other['user'])->assertNotFound();
     infFlowList($s, $other['user'])->assertOk()->assertJsonPath('meta.total', 0);
 
@@ -353,8 +354,11 @@ test('CA-INF-111 ADR-044: un docente que además es tutor legal ve los de su gru
     infFlow($s, $child, 'publication', $s['director'])->assertOk();
 
     $seen = Inf::send($s, 'GET', "/infant-development-reports/{$child}", [], $teacher)->assertOk();
-    expect($seen->json())->not->toHaveKeys(['return_reason', 'versions'])
+    expect($seen->json())->not->toHaveKeys(['return_reason', 'validation_excluded', 'versions'])
         ->and(infFlowList($s, $teacher)->json('data.*.public_id'))->toBe([$mine, $child]);
+    // CA-INF-156: `returned` solo en la fila que alcanza como personal.
+    $rows = collect(infFlowList($s, $teacher)->json('data'))->keyBy('public_id');
+    expect($rows[$mine])->toHaveKey('returned')->and($rows[$child])->not->toHaveKey('returned');
     infFlow($s, $child, 'rectification', $teacher)->assertNotFound();
 });
 
@@ -364,4 +368,32 @@ test('CA-INF-056: eliminado un borrador se puede crear otro del mismo período',
     Inf::send($s, 'DELETE', "/infant-development-reports/{$report}")->assertNoContent();
 
     infDevCreate($s, $s['a'], $s['teacherA'])->assertCreated()->assertJsonPath('version', 1);
+});
+
+test('CA-INF-156 REQ-INF-002 RN-INF-47 #1149: la lista del personal marca el devuelto hasta que se reenvía y el detalle dice a quien pregunta si no puede validarlo, sin decir quién lo editó; la familia no recibe ninguno', function (): void {
+    $s = infFlowWorld('inf-flow-156');
+    $report = infFlowDraft($s, $s['a'], $s['teacherA']);
+    $list = fn (User $user): array => Inf::send($s, 'GET', "/infant-development-reports?academic_year={$s['year']->public_id}", [], $user)->assertOk()->json('data.0');
+    $detail = fn (User $user): array => Inf::send($s, 'GET', "/infant-development-reports/{$report}", [], $user)->assertOk()->json();
+
+    expect($list($s['teacherA'])['returned'])->toBeFalse()
+        ->and($detail($s['teacherA'])['validation_excluded'])->toBeTrue()
+        ->and($detail($s['director'])['validation_excluded'])->toBeFalse();
+
+    infFlow($s, $report, 'submission', $s['teacherA'])->assertOk()->assertJsonPath('validation_excluded', true);
+    expect($detail($s['director'])['validation_excluded'])->toBeFalse();
+    infFlow($s, $report, 'return', $s['director'], ['reason' => 'Motivo ficticio'])->assertOk();
+    expect($list($s['teacherA'])['returned'])->toBeTrue()
+        ->and($list($s['director'])['returned'])->toBeTrue();
+
+    infFlow($s, $report, 'submission', $s['teacherA'])->assertOk();
+    expect($list($s['teacherA'])['returned'])->toBeFalse()
+        ->and($detail($s['director']))->not->toHaveKeys(['content_editor_ids', 'submitted_by']);
+
+    // Editar en el borrador excluye, también tras una devolución.
+    infFlow($s, $report, 'return', $s['director'], ['reason' => 'Motivo ficticio'])->assertOk();
+    infDevPatch($s, $report, ['global_comment' => 'Corregido por dirección'], $s['director'])->assertOk()->assertJsonPath('validation_excluded', true);
+    infFlow($s, $report, 'submission', $s['teacherA'])->assertOk();
+    expect($detail($s['director'])['validation_excluded'])->toBeTrue()
+        ->and($detail($s['admin'])['validation_excluded'])->toBeFalse();
 });

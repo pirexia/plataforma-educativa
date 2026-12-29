@@ -212,3 +212,77 @@ describe('CA-INF-136 (REQ-INF-001): la clave de idempotencia de la excepción', 
     expect(keys[2]).not.toBe(keys[0])
   })
 })
+
+describe('REQ-INF-001 RN-INF-04 (#1156): quitar el máximo o el tramo pide confirmación', () => {
+  const confirmIn = (label: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find(
+      (b) => b.textContent?.trim().startsWith(label),
+    )!
+
+  it('eliminar un máximo: cancelar no borra y confirmar sí', async () => {
+    vi.mocked(api.listRatioRules).mockResolvedValue({
+      data: [
+        {
+          public_id: 'R1',
+          age_band: '0-1',
+          max_students_per_group: 8,
+          legal_reference: 'Ficticia',
+        },
+      ],
+    } as never)
+    vi.mocked(api.deleteRatioRule)
+      .mockReset()
+      .mockResolvedValue(undefined as never)
+    await open()
+
+    const remove = async () => {
+      ;[...document.body.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim().startsWith('Eliminar'))!
+        .click()
+      await flushPromises()
+    }
+
+    await remove()
+    expect(document.body.textContent).toContain('sin control de ratio')
+    confirmIn('Cancelar').click()
+    await flushPromises()
+    expect(api.deleteRatioRule).not.toHaveBeenCalled()
+
+    await remove()
+    confirmIn('Eliminar el máximo:').click()
+    await flushPromises()
+    expect(api.deleteRatioRule).toHaveBeenCalledWith('R1')
+  })
+
+  it('guardar un grupo sin tramo: cancelar no borra y confirmar sí', async () => {
+    session.__setPermissions(['ciclo_infantil.leer', 'ciclo_infantil.actualizar'])
+    vi.mocked(api.listInfantGroups).mockResolvedValue({
+      data: [{ public_id: 'IG1', age_band: '1-2', group: { public_id: 'G1', name: 'Grupo A' } }],
+    } as never)
+    vi.mocked(api.deleteInfantGroup)
+      .mockReset()
+      .mockResolvedValue(undefined as never)
+    await open()
+
+    const section = wrapper.findComponent({ name: 'GroupsSection' })
+
+    section.findComponent({ name: 'Select' }).vm.$emit('update:modelValue', '__none__')
+    await flushPromises()
+
+    const save = async () => {
+      await section.find('button[type="button"]:not([role="combobox"])').trigger('click')
+      await flushPromises()
+    }
+
+    await save()
+    expect(document.body.textContent).toContain('sin control de ratio')
+    confirmIn('Cancelar').click()
+    await flushPromises()
+    expect(api.deleteInfantGroup).not.toHaveBeenCalled()
+
+    await save()
+    confirmIn('Dejar Grupo A sin tramo').click()
+    await flushPromises()
+    expect(api.deleteInfantGroup).toHaveBeenCalledWith('IG1')
+  })
+})

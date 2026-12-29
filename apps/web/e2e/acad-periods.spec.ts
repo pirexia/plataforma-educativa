@@ -98,6 +98,20 @@ test.describe('CA-ACAD-101 (REQ-ACAD-001): períodos lectivos contra la API real
     await expect(overlapping.getByLabel(/^Inicio/)).toHaveAttribute('aria-invalid', 'true')
     await overlapping.getByRole('button', { name: 'Cancelar' }).click()
 
+    // 3b. Otro tipo en la misma etapa: el 422 cita la etiqueta del tipo, no su código (#434).
+    await page.getByRole('button', { name: 'Nuevo período' }).click()
+    const mixed = page.getByRole('dialog')
+    await mixed.getByLabel(/^Tipo de período/).click()
+    await page.getByRole('option', { name: 'Semestre', exact: true }).click()
+    await mixed.getByLabel(/^Nombre \(Español\)/).fill('Segundo semestre')
+    await mixed.getByLabel(/^Inicio/).fill('2027-06-21')
+    await mixed.getByLabel(/^Fin/).fill('2027-06-30')
+    await mixed.getByRole('button', { name: 'Crear' }).click()
+    await expect(
+      mixed.getByRole('alert').filter({ hasText: 'del mismo tipo' }).first(),
+    ).toContainText('del mismo tipo (Trimestre)')
+    await mixed.getByRole('button', { name: 'Cancelar' }).click()
+
     // 4. Borrar la etapa con períodos: 409 junto a la acción, con «Períodos lectivos».
     await page.getByRole('button', { name: 'Borrar', exact: true }).click()
     await page.getByRole('button', { name: 'Borrar ESO' }).click()

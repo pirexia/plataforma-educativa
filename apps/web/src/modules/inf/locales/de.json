@@ -3,7 +3,9 @@
     "nav": {
       "cycle": "Krippenzyklus (0-3)",
       "daily": "Tagesbuch Krippe 0-3",
-      "adaptation": "Eingewöhnung Krippe 0-3"
+      "adaptation": "Eingewöhnung Krippe 0-3",
+      "reports": "Berichte Frühpädagogik 0-3",
+      "indicators": "Indikatoren Frühpädagogik 0-3"
     },
     "cycle": {
       "title": "Krippe 0-3: Zyklus und Betreuungsschlüssel"
@@ -46,6 +48,8 @@
       "needStructure": "Zum Kennzeichnen einer Stufe benötigen Sie außerdem die Berechtigung, die akademische Struktur anzusehen."
     },
     "groups": {
+      "removeTitle": "{name} ohne Altersstufe lassen",
+      "removeText": "Für die Gruppe gibt es dann keine Kontrolle des Betreuungsschlüssels mehr.",
       "title": "Altersgruppe jeder Klasse",
       "empty": "In den gekennzeichneten Stufen gibt es keine Gruppen.",
       "bandOf": "Altersgruppe von {name}",
@@ -53,6 +57,8 @@
       "saved": "Altersgruppe von {name} gespeichert."
     },
     "rules": {
+      "removeTitle": "Höchstzahl löschen: {band}",
+      "removeText": "Für die Gruppen dieser Altersstufe gibt es dann keine Kontrolle des Betreuungsschlüssels mehr.",
       "title": "Höchstzahl der Kinder pro Gruppe",
       "max": "Höchstzahl pro Gruppe",
       "reference": "Rechtsgrundlage",
@@ -341,6 +347,143 @@
         "first": "Erster Tag",
         "last": "Letzter Tag",
         "actions": "Aktionen"
+      }
+    },
+    "area": {
+      "armonia": "Wachsen in Harmonie",
+      "entorno": "Die Umwelt entdecken und erkunden",
+      "comunicacion": "Kommunikation und Darstellung der Wirklichkeit"
+    },
+    "reportStatus": {
+      "borrador": "Entwurf",
+      "pendiente_validacion": "Wartet auf Prüfung",
+      "validado": "Geprüft",
+      "publicado": "Veröffentlicht",
+      "sustituido": "Ersetzt"
+    },
+    "reportKind": {
+      "periodo": "Zeitraumbericht",
+      "final_ciclo": "Abschluss der Stufe"
+    },
+    "indicators": {
+      "title": "Entwicklungsindikatoren",
+      "new": "Neuer Indikator",
+      "editTitle": "Indikator bearbeiten",
+      "formText": "Text des Indikators in jeder Sprache und seine Position in der Liste.",
+      "empty": "In diesem Schuljahr gibt es keine Indikatoren.",
+      "band": "Altersgruppe",
+      "area": "Bereich",
+      "text": "Text des Indikators",
+      "position": "Position",
+      "saved": "Indikator gespeichert.",
+      "delete": {
+        "title": "Indikator löschen",
+        "confirm": "Indikator löschen",
+        "done": "Indikator gelöscht."
+      }
+    },
+    "reports": {
+      "title": "Entwicklungsberichte",
+      "group": "Gruppe",
+      "allGroups": "Alle meine Gruppen",
+      "status": "Status",
+      "allStatuses": "Alle",
+      "period": "Zeitraum",
+      "allPeriods": "Alle",
+      "periodPlaceholder": "Wählen Sie einen Zeitraum",
+      "includeSuperseded": "Ersetzte einbeziehen",
+      "consult": "Anzeigen",
+      "new": "Neuer Bericht",
+      "newText": "Entwicklungsbericht für ein Kind des Schuljahres.",
+      "enrollment": "Kind",
+      "enrollmentPlaceholder": "Wählen Sie ein Kind",
+      "withdrawn": "{name} (abgemeldet)",
+      "kind": "Berichtsart",
+      "create": "Bericht erstellen",
+      "created": "Bericht erstellt.",
+      "open": "Öffnen",
+      "caption": "Entwicklungsberichte des Schuljahres",
+      "empty": "Es gibt keine Berichte.",
+      "columns": {
+        "student": "Kind",
+        "group": "Gruppe",
+        "period": "Zeitraum",
+        "version": "Version",
+        "status": "Status",
+        "actions": "Aktionen"
+      },
+      "trayPending": "Freizugeben",
+      "trayValidated": "Zu veröffentlichen",
+      "returned": "Zurückgegeben",
+      "trayPendingCaption": "Berichte, die auf Freigabe warten",
+      "trayValidatedCaption": "Berichte, die auf Veröffentlichung warten"
+    },
+    "report": {
+      "title": "Entwicklungsbericht",
+      "consult": "Bericht anzeigen",
+      "notFound": "Dieser Bericht kann nicht angezeigt werden: Er existiert nicht oder liegt nicht in Ihrer Zuständigkeit.",
+      "version": "Version {version}",
+      "authoredBy": "Verfasst von {name}",
+      "validatedBy": "Geprüft von {name}",
+      "publishedBy": "Veröffentlicht von {name}",
+      "returnReason": "Aus folgendem Grund zurückgegeben: {reason}",
+      "edit": "Entwurf bearbeiten",
+      "unrated": "Nicht bewertet",
+      "noRatings": "In diesem Bereich gibt es keine bewerteten Indikatoren.",
+      "observation": "Beobachtung: {area}",
+      "comment": "Gesamtkommentar",
+      "saved": "Bericht gespeichert.",
+      "saveFirst": "Speichern Sie die Änderungen vor dem Senden.",
+      "approver": {
+        "title": "Entwurf bearbeiten",
+        "text": "Wer in einem Bericht schreibt oder ihn sendet, kann ihn später nicht prüfen. Eine andere Person muss ihn prüfen.",
+        "confirm": "Verstanden, fortfahren"
+      },
+      "submit": {
+        "action": "Zur Prüfung senden",
+        "title": "Bericht von {name} senden",
+        "text": "Nicht bewertete Indikatoren: {count}. Nach dem Senden können Sie ihn nicht mehr bearbeiten.",
+        "confirm": "Senden",
+        "done": "Bericht zur Prüfung gesendet."
+      },
+      "delete": {
+        "action": "Entwurf löschen",
+        "title": "Entwurf von {name} löschen",
+        "text": "Das Geschriebene geht verloren.",
+        "confirm": "Entwurf löschen",
+        "done": "Entwurf gelöscht."
+      },
+      "validate": {
+        "action": "Freigeben",
+        "done": "Bericht freigegeben."
+      },
+      "validationExcluded": "Sie können diesen Bericht nicht freigeben, weil Sie ihn verfasst, eingereicht oder bearbeitet haben. Eine andere Person muss ihn freigeben.",
+      "giveBack": {
+        "action": "Zurückgeben",
+        "title": "Bericht von {name} zurückgeben",
+        "text": "Er wird wieder zum Entwurf, und die Lehrkraft sieht die Begründung.",
+        "reason": "Begründung der Rückgabe",
+        "confirm": "An die Lehrkraft zurückgeben",
+        "done": "Bericht zurückgegeben."
+      },
+      "publish": {
+        "action": "Veröffentlichen",
+        "title": "Bericht von {name} veröffentlichen",
+        "text": "Die Familie sieht ihn, und er kann nicht mehr bearbeitet oder gelöscht werden.",
+        "confirm": "Bericht veröffentlichen",
+        "done": "Bericht veröffentlicht."
+      },
+      "rectify": {
+        "action": "Berichtigen"
+      },
+      "superseded": {
+        "text": "Dieser Bericht wurde durch eine spätere Version ersetzt.",
+        "link": "Aktuelle Version anzeigen"
+      },
+      "versions": {
+        "title": "Versionen",
+        "open": "Version {version} öffnen",
+        "current": "(diese)"
       }
     }
   }

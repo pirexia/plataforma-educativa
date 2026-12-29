@@ -138,17 +138,18 @@ test('CA-CALIF-004 RN-CALIF-14 RN-ACAD-63: un período referenciado no se borra 
         ->and(Api::row($tenant, 'academic_periods', $period)->deleted_at)->toBeNull();
 });
 
-test('CA-CALIF-004 RN-CURSO-60: con calif no contratado el veto de período no se ejecuta', function (): void {
+test('#1143 CA-CALIF-004: con calif no contratado el veto de período también se ejecuta', function (): void {
     [$tenant, $admin, $year] = Periods::setup('veto-period-off');
     $level = Api::level($tenant, $admin, $year);
     $period = Periods::post($tenant, $admin, Periods::body($level))->assertCreated()->json('public_id');
     $veto = periodVetoDouble((int) Api::row($tenant, 'academic_periods', $period)->id);
     app(AcademicPeriodVetoRegistry::class)->register($veto);
 
-    Periods::patch($tenant, $admin, $period, ['period_type' => 'cuatrimestre'])->assertOk();
-    Tt::send($tenant, $admin, 'DELETE', "/academic-periods/{$period}")->assertNoContent();
+    Periods::patch($tenant, $admin, $period, ['period_type' => 'cuatrimestre'])->assertStatus(409);
+    Tt::send($tenant, $admin, 'DELETE', "/academic-periods/{$period}")->assertStatus(409);
 
-    expect($veto->calls)->toBe([]);
+    expect($veto->calls)->toHaveCount(2)
+        ->and(Api::row($tenant, 'academic_periods', $period)->deleted_at)->toBeNull();
 });
 
 test('CA-CALIF-006 RN-CALIF-17 RN-ACAD-77: en una numérica en uso no cambian rango, decimales ni umbral ni se borra; código y nombre sí', function (): void {
@@ -226,16 +227,17 @@ test('CA-CALIF-006 RN-CALIF-17: en una mixta en uso no cambian los límites de t
     expect(end($veto->calls)->changedValueIds)->toHaveCount(2);
 });
 
-test('CA-CALIF-006 RN-CURSO-60: con calif no contratado el veto de escala no se ejecuta', function (): void {
+test('#1143 CA-CALIF-006: con calif no contratado el veto de escala también se ejecuta', function (): void {
     [$tenant, $admin, $year] = Scales::setup('veto-scale-off');
     $scale = Scales::create($tenant, $admin, Scales::numeric($year->public_id))['public_id'];
     $veto = scaleVetoDouble();
     app(GradingScaleVetoRegistry::class)->register($veto);
 
-    Scales::patch($tenant, $admin, $scale, ['passing_min_value' => '6'])->assertOk();
-    Scales::delete($tenant, $admin, $scale)->assertNoContent();
+    Scales::patch($tenant, $admin, $scale, ['passing_min_value' => '6'])->assertStatus(409);
+    Scales::delete($tenant, $admin, $scale)->assertStatus(409);
 
-    expect($veto->calls)->toBe([]);
+    expect($veto->calls)->toHaveCount(2)
+        ->and(Api::row($tenant, 'grading_scales', $scale)->deleted_at)->toBeNull();
 });
 
 test('CA-CALIF-020 RN-CALIF-29: una asignatura vetada no se borra ni se quita del grupo con referencias (409, nada cambia); de otro grupo sí se quita', function (): void {
@@ -263,7 +265,7 @@ test('CA-CALIF-020 RN-CALIF-29: una asignatura vetada no se borra ni se quita de
         ->and(Api::row($tenant, 'subjects', $tree['subject'])->deleted_at)->toBeNull();
 });
 
-test('RN-CALIF-29: un veto de asignatura que no distingue grupo se consulta también al retirarla; con el módulo no contratado, no', function (): void {
+test('RN-CALIF-29: un veto de asignatura que no distingue grupo se consulta también al retirarla, también con el módulo no contratado (#1143)', function (): void {
     [$tenant, $admin, $year] = Api::setup('veto-subject-plain');
     $tree = Api::tree($tenant, $admin, $year);
     $put = fn (array $subjects) => Tt::send($tenant, $admin, 'PUT', "/groups/{$tree['group']}/subjects", ['subjects' => $subjects]);
@@ -286,10 +288,5 @@ test('RN-CALIF-29: un veto de asignatura que no distingue grupo se consulta tamb
         }
     });
 
-    $put([])->assertOk();
-    $put([$tree['subject']])->assertOk();
-    // Sin usuario autenticado: `contractModule` escribe por la conexión de plataforma.
-    resetSessionState();
-    contractModule($tenant, 'calif');
     $put([])->assertStatus(409);
 });

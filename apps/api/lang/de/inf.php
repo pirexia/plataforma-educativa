@@ -13,7 +13,7 @@ return [
         ],
     ],
     'forbidden' => [
-        'self_validation' => 'Sie können keinen Bericht freigeben, den Sie selbst verfasst oder eingereicht haben.',
+        'self_validation' => 'Sie können keinen Bericht freigeben, den Sie selbst verfasst, eingereicht oder bearbeitet haben.',
     ],
     'conflict' => [
         'report_invalid_transition' => 'Der Bericht lässt diese Aktion in seinem aktuellen Status nicht zu.',

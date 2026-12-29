@@ -186,7 +186,14 @@ const emptyDay = (): PlanDayInput => ({ date: '', planned_entry: '', planned_exi
 const formDirty = (): boolean =>
   notes.value !== '' || days.value.some((d) => d.date || d.planned_entry || d.planned_exit)
 
-function openCreate(): void {
+/** El alta sustituye al plan abierto al guardar: con cambios sin guardar, antes se pregunta (#1166). */
+async function openCreate(): Promise<void> {
+  if (planDirty.value) {
+    if (!(await leaving.mayLeave())) return
+
+    closePlan()
+  }
+
   create.reset()
   formGroup.value = group.value === ALL ? '' : group.value
   enrollment.value = ''

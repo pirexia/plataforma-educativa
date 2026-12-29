@@ -92,7 +92,7 @@ Los indicadores no son por grupo: mantenerlos exige `informe_desarrollo.actualiz
 
 **Mapa cerrado de `AR-10`** (ampliación que requiere aprobación expresa del usuario): `agenda_infantil` → `DailyLog` (servicios sancionados `DailyLogService`, `DailyLogReader` y el veto de borrado de matrícula); `informe_desarrollo` → `DevelopmentReport` (`DevelopmentReportService`, `DevelopmentReportReader` y sus vetos); `adaptacion_infantil` → `AdaptationPlan` (`AdaptationPlanService` y su veto). Los nombres de clase son orientativos. Los vetos cuentan del centro entero, sin ámbito de actor. Lo que el test no ve (relaciones, `DB::table`) lo cubren `CA-INF-020` a `-024`, `-047`, `-048`, `-051`, `-061` y `-063`, en listado **y** en detalle.
 
-Reglas que no son permiso y se comprueban además: publicación (`RN-INF-24`, `-48`, `-61`), curso cerrado (`RN-INF-70`), validador distinto del redactor (`RN-INF-47`), inmutabilidad (`RN-INF-49`).
+Reglas que no son permiso y se comprueban además: publicación (`RN-INF-24`, `-48`, `-61`), curso cerrado (`RN-INF-70`), validador distinto del redactor, de quien lo envió y de quien editó su contenido (`RN-INF-47`), inmutabilidad (`RN-INF-49`).
 
 ## 4. Asignación en roles predefinidos (`OPEN-INF-23`, recomendación)
 

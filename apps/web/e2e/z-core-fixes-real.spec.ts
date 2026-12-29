@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- cuerpos JSON de la API real, sin tipar a propósito (mismo criterio que fixtures/realSession.ts). */
 import { test, expect, type Browser, type Page } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { resolveContainerRuntime } from '../scripts/container-runtime'
 import { RealSession, skipUnlessLocalTarget } from './fixtures/realSession'
 import { browserState, pageAs, closeAll } from './fixtures/alumReal'
 
@@ -13,6 +15,8 @@ import { browserState, pageAs, closeAll } from './fixtures/alumReal'
  * - #296 (`REQ-CORE-005`) y #117 (`REQ-AUTH-003`): 429 de las exportaciones y de `/mfa-exemptions`.
  *
  * Se añaden las cabeceras de seguridad de la API (#704) y el 404 de un centro inexistente con la sesión abierta (#1075).
+ *
+ * `CA-CORE-300` (#258): el `404` por identificador queda en el log de la API con su `request_id`.
  *
  * El nombre empieza por `z-` para correr el último de la suite: agota los límites POR HORA del administrador, que otros specs de `core`
  * también consumen. Los tests de límites van al final del fichero por lo mismo. Un solo acceso.
@@ -120,6 +124,32 @@ test.describe('CA-E2ECI-62 (#927): auditoría por módulo, descarga segura, 401 
     } finally {
       await admin.send('DELETE', `mfa-exemptions/${publicId}`)
     }
+  })
+
+  test('CA-CORE-300 (#258, REQ-CORE-008, INV-013): un 404 por identificador queda en el log de la API con su request_id', async () => {
+    const response = await admin.send('GET', `users/${UNKNOWN_ID}`)
+
+    expect(response.status()).toBe(404)
+
+    const requestId = response.headers()['x-request-id']
+
+    expect(requestId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/i)
+
+    const line = execFileSync(
+      resolveContainerRuntime(),
+      [
+        'exec',
+        process.env.API_CONTAINER ?? 'plataforma-api',
+        'grep',
+        '-h',
+        requestId,
+        'storage/logs/laravel.log',
+      ],
+      { encoding: 'utf8', timeout: 60_000 },
+    )
+
+    expect(line).toContain('Recurso no encontrado por identificador')
+    expect(line).toContain(UNKNOWN_ID)
   })
 
   test('CA-E2ECI-62 (#704, #1075, RSEC-OWASP-005, INV-001): la API manda las cabeceras de seguridad y un centro inexistente es 404 con la sesión abierta', async () => {

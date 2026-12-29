@@ -202,3 +202,96 @@ export interface PlanDayInput {
   planned_entry: string
   planned_exit: string
 }
+
+// --- Indicadores e informes de desarrollo (`api.md §3`, 1.18-e2a, `REQ-INF-002`) -----------------
+
+export const DEVELOPMENT_AREAS = ['armonia', 'entorno', 'comunicacion'] as const
+export const REPORT_KINDS = ['periodo', 'final_ciclo'] as const
+export const REPORT_STATUSES = [
+  'borrador',
+  'pendiente_validacion',
+  'validado',
+  'publicado',
+  'sustituido',
+] as const
+
+export type DevelopmentArea = (typeof DEVELOPMENT_AREAS)[number]
+export type ReportKind = (typeof REPORT_KINDS)[number]
+export type ReportStatus = (typeof REPORT_STATUSES)[number]
+
+/** `text` es un objeto por idioma solo con `all_locales=true` y permiso de edición de ámbito `todos`. */
+export interface Indicator {
+  public_id: PublicId
+  academic_year: PublicId | null
+  area: DevelopmentArea
+  age_band: AgeBand
+  text: string | Record<string, string>
+  position: number
+}
+
+export interface ReportSummary {
+  public_id: PublicId
+  academic_year: PublicId | null
+  kind: ReportKind
+  period: { public_id: PublicId; name: string } | null
+  version: number
+  status: ReportStatus
+  group: { public_id: PublicId; name: string } | null
+  student: StudentRef | null
+  published_at: string | null
+  /** Solo personal: devuelto y aún sin volver a enviar. */
+  returned?: boolean
+}
+
+export interface VersionRef {
+  public_id: PublicId
+  version: number
+  status: ReportStatus
+  published_at: string | null
+}
+
+export interface ScaleValueRef {
+  public_id: PublicId
+  label: string
+}
+
+export interface ReportArea {
+  area: DevelopmentArea
+  label: string
+  observation: string | null
+  ratings: {
+    indicator: { public_id: PublicId; text: string }
+    scale_value: ScaleValueRef | null
+  }[]
+}
+
+export interface UserRef {
+  public_id: PublicId
+  display_name: string
+}
+
+export interface Report extends ReportSummary {
+  enrollment: { public_id: PublicId } | null
+  age_band: AgeBand | null
+  scale: { public_id: PublicId; values: ScaleValueRef[] } | null
+  areas: ReportArea[]
+  global_comment: string | null
+  authored_by: UserRef | null
+  submitted_at: string | null
+  validated_by: UserRef | null
+  validated_at: string | null
+  published_by: UserRef | null
+  return_reason?: string | null
+  /** Solo personal: quien lee lo redactó, envió o editó y no puede validarlo (`RN-INF-47`). */
+  validation_excluded?: boolean
+  superseded_by?: { public_id: PublicId; version: number } | null
+  /** Solo personal. */
+  versions?: VersionRef[]
+}
+
+/** Solo lo que ha cambiado (`funcional.md §13.7.2` punto 8). */
+export interface ReportChanges {
+  global_comment?: string
+  ratings?: { indicator: PublicId; scale_value: PublicId | null }[]
+  area_notes?: { area: DevelopmentArea; observation: string }[]
+}

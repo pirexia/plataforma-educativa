@@ -13,7 +13,7 @@ return [
         ],
     ],
     'forbidden' => [
-        'self_validation' => 'You cannot approve a report that you wrote or submitted yourself.',
+        'self_validation' => 'You cannot approve a report that you wrote, submitted or edited yourself.',
     ],
     'conflict' => [
         'report_invalid_transition' => 'The report does not allow that action in its current status.',
