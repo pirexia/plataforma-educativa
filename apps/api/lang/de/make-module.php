@@ -8,7 +8,12 @@ return [
     'edited' => 'Gemeinsame Datei bearbeitet: :file',
     'next_steps' => 'Nächste Schritte: 1) Lege den Web-Teil in apps/web/src/modules/:module an (shell.ts, locales/{es,en,de,fr}.json, api/index.ts, types/index.ts) und registriere ihn in src/navigation/modules.ts und src/i18n/index.ts (AR-11); 2) schreibe die Modulspezifikation in docs/modulos/; 3) führe `php artisan platform:sync-registry` aus, um das Modul zu materialisieren.',
 
+    'production' => 'Dieser Befehl läuft nicht in der Produktion: Er schreibt Quellcode, der in der Entwicklung entsteht und erst mit dem Deployment in die Produktion gelangt.',
+    'entity_mixin' => 'Fügen Sie dem Docblock des Modells von Hand `@mixin IdeHelper:entity` hinzu und den zugehörigen Block in _ide_helper_models.php (CONTRIBUTING.md §3.1).',
+    'sensitive_data' => 'Achtung: Speichert die Entität Daten zu Gesundheit, sonderpädagogischem Förderbedarf oder Schulklima (convivencia), braucht sie eine eigene Tabelle, Verschlüsselung, eigene Berechtigungen und eine Protokollierung der Lesezugriffe; der Generator legt nichts davon an.',
+
     'errors' => [
+        'entity_reserved' => 'Die Entität „:entity“ ist ein reserviertes Wort in PHP oder kollidiert mit einer Klasse, die der generierte Code importiert: Wählen Sie einen anderen Namen.',
         'name_invalid' => 'Der Modulname ":name" ist nicht in StudlyCase ([A-Z][A-Za-z0-9]*).',
         'module_exists' => 'Das Modul :name existiert bereits in app/Modules.',
         'option_missing' => 'Die Pflichtoption :option fehlt.',

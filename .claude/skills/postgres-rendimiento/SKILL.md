@@ -62,7 +62,7 @@ Ajusta `autovacuum_vacuum_scale_factor` a la baja en esas tablas concretas, no g
 ## Identificadores (`ADR-029`)
 
 - Clave primaria interna `bigint`. **No sale nunca** de la capa de aplicación.
-- Columna `public_id` con **ULID**, única e indexada, en toda entidad que aparezca en URL, API o documento exportado.
+- Columna `public_id` con **ULID**, única e indexada, en toda entidad que aparezca en URL, API o documento exportado. Es `character(26)` (`$table->ulid('public_id')`, regla `AR-05`): la longitud es fija, y es la excepción consentida a «`text` en vez de `varchar(n)`» de `ADR-029`.
 - Exponer la clave interna en una ruta es un fallo de revisión: permite enumerar alumnos (`RSEC-OWASP-011`).
 - Las claves foráneas usan la clave interna, no el identificador público.
 
