@@ -206,7 +206,7 @@ test.describe('CA-CALIF-001..024 (REQ-CALIF-001): configurar, abrir, calificar y
           const refused = (await response.json()).errors.dependents[0]
           expect(refused.params.dependents).toContain(dependent)
           // #1171: el mensaje avisa de que hay que reactivar el módulo para borrarlos.
-          expect(refused.message).toContain('reactívalo')
+          expect(refused.message).toContain('que lo reactive')
         }
       } finally {
         setModule('calif', 'on')

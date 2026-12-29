@@ -145,7 +145,7 @@ return [
     ],
 
     'conflict' => [
-        'has_dependents' => 'Cannot delete ":code" (:entity): it has dependent items (:dependents). Delete them first; if they belong to a disabled module, re-enable it to do so.',
+        'has_dependents' => 'Cannot delete ":code" (:entity): it has dependent items (:dependents). Delete them first; if they belong to a disabled module, ask the platform to re-enable it so you can do so.',
         'change_blocked' => 'Cannot change ":code" (:entity): it has dependent items (:dependents).',
         'periods_outside_academic_year' => 'Some academic periods would fall outside the academic year: its dates must include :periods_starts_on to :periods_ends_on.',
         'schedule_outside_academic_year' => 'Some special timetable frames or bookings would fall outside the academic year: its dates must include :schedule_starts_on to :schedule_ends_on.',
