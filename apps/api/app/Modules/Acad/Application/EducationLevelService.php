@@ -114,7 +114,7 @@ final class EducationLevelService
                 $dependents[] = 'courses';
             }
 
-            if (AcademicPeriod::query()->where('education_level_id', $level->id)->exists()) {
+            if (AcademicPeriod::query()->where('academic_year_id', $level->academic_year_id)->where('education_level_id', $level->id)->exists()) {
                 $dependents[] = 'academic_periods';
             }
 
