@@ -399,6 +399,83 @@ test('AR-07a AR-07b control negativo: las funciones detectan ruta sin permission
         ]);
 });
 
+/**
+ * Rutas de `api/` que viven fuera de `api/v1` y `api/platform/`: lista CERRADA
+ * y nominal. El simulador de SSO solo se registra en local y testing
+ * (`routes/api.php`).
+ *
+ * @return array<string, string> nombre de ruta => URI exacta
+ */
+function apiRoutesOutsideGuardedPrefixesExceptions(): array
+{
+    return [
+        'api.health' => 'api/health', // healthcheck del contenedor, sin tenant ni sesión
+        'sso-simulator.discovery' => 'api/_sso-simulator/.well-known/openid-configuration',
+        'sso-simulator.authorize' => 'api/_sso-simulator/authorize',
+        'sso-simulator.token' => 'api/_sso-simulator/token',
+        'sso-simulator.userinfo' => 'api/_sso-simulator/userinfo',
+        'sso-simulator.saml.metadata' => 'api/_sso-simulator/saml/metadata',
+        'sso-simulator.saml.sso' => 'api/_sso-simulator/saml/sso',
+    ];
+}
+
+/**
+ * #1188 (INV-002): AR-07a y AR-07b solo miran `api/v1`. Una ruta de `api/` que
+ * no sea de `api/v1` ni de `api/platform/` (p. ej. una futura `api/v2`) no la
+ * vigilaría ninguna regla de permiso ni de módulo.
+ *
+ * @param  list<array{name: ?string, uri: string, middleware: list<string>, module: ?string}>  $routes
+ * @param  array<string, string>  $exceptions  nombre de ruta exento => URI exacta
+ * @return list<string> rutas de `api/` fuera de los prefijos vigilados
+ */
+function apiRoutesOutsideGuardedPrefixes(array $routes, array $exceptions): array
+{
+    $outside = [];
+
+    foreach ($routes as $route) {
+        $uri = $route['uri'];
+
+        if ($uri !== 'api' && ! str_starts_with($uri, 'api/')) {
+            continue;
+        }
+
+        if (str_starts_with($uri, 'api/v1/') || str_starts_with($uri, 'api/platform/') || ($route['name'] !== null && ($exceptions[$route['name']] ?? null) === $uri)) {
+            continue;
+        }
+
+        $outside[] = ($route['name'] ?? '(sin nombre)').' '.$uri;
+    }
+
+    return $outside;
+}
+
+test('AR-07 #1188 INV-002: toda ruta de api/ es de api/v1 o de api/platform', function (): void {
+    $table = registeredRouteTable();
+    $exceptions = apiRoutesOutsideGuardedPrefixesExceptions();
+
+    // Ninguna excepción caducada: cada nombre sigue existiendo.
+    expect(array_values(array_diff(array_keys($exceptions), array_column($table, 'name'))))->toBe([]);
+
+    $outside = apiRoutesOutsideGuardedPrefixes($table, $exceptions);
+
+    expect($outside)->toBe([], "rutas de api/ que ninguna regla de autorización vigila (amplíe AR-07a y AR-07b antes de añadir un prefijo):\n".implode("\n", $outside));
+});
+
+test('AR-07 #1188 control negativo: detecta api/v2, api/v10 y una ruta suelta de api/, y no las vigiladas ni las ajenas a la API', function (): void {
+    $route = static fn (string $uri, ?string $name = null): array => ['name' => $name, 'uri' => $uri, 'middleware' => [], 'module' => null];
+    $routes = array_map($route, ['api/v1/x', 'api/platform/v1/x', 'api/v2/x', 'api/v10/x', 'api/x', 'api', 'apidocs', 'up']);
+    $routes[] = $route('api/health', 'api.health');
+    $routes[] = $route('api/v2/health', 'api.health');
+
+    expect(apiRoutesOutsideGuardedPrefixes($routes, ['api.health' => 'api/health']))->toBe([
+        '(sin nombre) api/v2/x',
+        '(sin nombre) api/v10/x',
+        '(sin nombre) api/x',
+        '(sin nombre) api',
+        'api.health api/v2/health',
+    ]);
+});
+
 // ─── ADR-067 §7: ningún endpoint escapa a los muros de sesión (INV-015, INV-010) ───
 
 /**
