@@ -6,6 +6,451 @@ Formato: versionado semántico por documento. Mayor = cambio que invalida decisi
 
 ---
 
+## 2026-12-28 · Retirada de Nemotron y Copilot como consultas auxiliares
+
+- Cierre del piloto de `ADR-093`/`ADR-095` por decisión del usuario: se eliminan `infra/tools/nemotron-ask`, `infra/tools/copilot-ask`, sus pruebas, la skill `consulta-nemotron` y las consultas de `explorer`, `triage-ci` y `doc-precheck`.
+- `CLAUDE.md` 2.30.0. Codex (`ADR-069`) no cambia.
+
+---
+
+## 2026-12-28 · issues bajos de Infantil: #1123, #1156, #1157, #1166 (`REQ-INF-001`, `-003`, `-004`)
+
+- Quitar el máximo de ratio o el tramo de un grupo pide confirmación (#1156).
+- «Nuevo plan» de adaptación avisa antes de descartar lo editado en el plan abierto (#1166).
+- El menú lateral de escritorio queda fijo bajo la barra superior, con su propio desplazamiento: sus enlaces ya no pasan por debajo de ella (#1157, axe `target-size`).
+- Índices del lado hijo de `infant_daily_logs` a `users` y a `enrollments`, migración *expand* `CONCURRENTLY` (#1123).
+- Documentación de `RN-INF-47` (editores) y `OPEN-INF-21` (decidida A).
+
+---
+
+## 2026-12-28 · E2E reales que faltaban (#1092, #855, #796, #811, #1052)
+
+- Cabeceras de seguridad de la API y 404 de un centro inexistente con la sesión abierta (#704, #1075).
+- Un mismo `worker` atiende dos centros: importar en uno y exportar en otro (#853, #855).
+- El 404 de consentimientos no revela datos del alumno ajeno; guarda del orden de los specs respecto al muro de condiciones (#796).
+- `direccion` abre, registra la llamada y cierra una alerta de entrega (#811).
+- El barrido de fotografías de alumno borra de Garage el objeto huérfano y conserva el vivo (#1052).
+
+---
+
+## 2026-12-28 · Aviso de datos sensibles, totales de impacto de flags y texto del muro de MFA (#607, #1030, #488)
+
+- **#607** [REQ-ALUM-003, INV-008]: los diálogos de solicitar y decidir un cambio de grupo avisan de no escribir datos de salud ni de convivencia. La auditoría de lectura o el campo restringido siguen pendientes de `1.23b`.
+- **#1030** [REQ-BO-005]: la vista previa y el `impact` de las reglas de un flag devuelven además `newly_exposed_total` y `newly_hidden_total`; el panel distingue «Ninguno» de «demasiados para enumerarlos».
+- **#488** (D-40) [REQ-AUTH-003, INV-009]: el `403` del muro de inscripción del segundo factor devuelve `title` y `detail` traducidos en los cuatro idiomas, no la clave.
+
+---
+
+## 2026-12-28 · Metadatos de las imágenes de marca, listados sin curso, aviso de MFA y nombre de los grupos de menú (#491, #815, #116, #1112)
+
+- **Marca del centro (#491):** un JPEG, PNG o WebP subido como logo, favicon o fondo de acceso se recodifica en el servidor y se guarda sin metadatos (EXIF, XMP, IPTC, perfiles), con un máximo de 4096 px de lado. Una imagen ilegible o mayor de 12 megapíxeles se rechaza con `422 core.validation.image_dimensions`. Los ya guardados no se reprocesan.
+- **Sin curso activo (#815):** estructura, escalas y reservas ya no piden el listado cuando no hay curso, así que desaparece el 404 de la consola.
+- **MFA (#116):** el aviso de cumplimiento aclara que el listado inferior muestra a todos los usuarios del centro.
+- **Menús de tablas y de usuario (#1112):** los rótulos pasan dentro de su grupo, que así tiene nombre accesible (web y backoffice).
+
+---
+
+## 2026-12-28 · Foco tras retirar una fila, identificadores de CALIF y documentación de REQ-CORE (#330, #1070, #294)
+
+- **Tablas (#330, WCAG 2.4.3):** si al recargar una tabla desaparece la fila que tenía el foco, el foco vuelve a la tabla en vez de quedar en `body`.
+- **Trazabilidad (#1070):** los `CA-CALIF-100` a `-105` de `interfaz-1.16-d.md` pasan a `-170` a `-175`, también en sus tests.
+- **Documentación (#294):** cabeceras de alcance y frases sueltas de `REQ-CORE`, manual de administración y sistema de diseño puestas al día.
+
+---
+
+## 2026-12-28 · Idioma de la persona, borrado de suscripciones y CHECK sin bloqueo (#145, #222, #219, #245)
+
+- `people.locale`: `CHECK` de los cuatro idiomas (`2026_12_28_100000`), normalizando antes cualquier otro valor (#145).
+- `plataforma_app` ya no puede escribir `module_subscriptions.deleted_at` (#222).
+- Excepción a las dos barreras de `CloneTenant::cloneModuleSubscriptions()` documentada y con test (#219).
+- Test de arquitectura: una migración que cambie un `CHECK` sin `NOT VALID` falla el CI (#245).
+
+---
+
+## 2026-12-28 · Aviso de reactivar el módulo al borrar estructura (#1171) y E2E CA-ACAD-053 (#1178)
+
+- El `409 acad.conflict.has_dependents` avisa de que, si los dependientes son de un módulo desactivado, hay que pedir a la plataforma que lo reactive para poder borrarlos (cuatro idiomas).
+- Corregida una carrera en el E2E `acad-structure` (CA-ACAD-053): la URL de «nuevo curso» casaba con la de la ficha y el test salía de la pantalla antes de que el alta del segundo curso terminara.
+
+---
+
+## 2026-12-28 · Validaciones del panel de plataforma traducidas y E2E móvil de calificaciones (#1113, #1072)
+
+- **Panel de plataforma (#1113, INV-009):** los mensajes de validación de `/api/platform` salen en es, en, de y fr y nombran el campo traducido.
+- **E2E (#1072):** la comprobación de desplazamiento horizontal de calificaciones compara con 320 px, no con `innerWidth`.
+
+---
+
+## 2026-12-28 · Accesibilidad del backoffice (#932)
+
+- Verificadas con `axe-core`, usado una sola vez y sin dependencia, todas las pantallas de `1.6f` en claro y oscuro, más reflow a 320 px y foco (`CA-BOUI-015`, `REQ-BO/interfaz.md §4.5`).
+- Corregido: el foco ya no cae en `body` al cerrar o completar paneles ni al enviar un formulario.
+
+---
+
+## 2026-12-28 · E2E de alertas de entrega sin fallos por la cola del servidor de desarrollo (#878)
+
+- El listado filtrado por fecha responde en ~0,1 s (30 medidas; máximo 121 ms). `php artisan serve` atiende una petición cada vez (8 en paralelo: 0,9 s), así que las aserciones de `CA-PRL-035` esperan ahora hasta 15 s.
+
+---
+
+## 2026-12-28 · La evidencia de la salida autónoma la protege la base de datos (#857)
+
+- La aplicación ya no puede borrar autorizaciones de salida autónoma, y el motor rechaza cambiar una retirada o cambiar en una vigente el alumno, el tutor, el texto, el canal o quién la registró [REQ-FAM-UNIT-005]. Migración `2026_12_29_100100`, reversible.
+- Los otros tres puntos del issue ya estaban resueltos o no aplican: el nombre de la clave foránea se acortó y la documentación de los `CHECK` se completó antes de mezclar `1.14c`; el tope de bloqueo de una migración ya aplicada no tiene efecto.
+
+---
+
+## 2026-12-28 · Retirada del alias CONTAINER_CLI (#755)
+
+- Los guiones y el CI leen solo `CONTAINER_RUNTIME` (`podman` por defecto; `docker` admitido). El alias `CONTAINER_CLI` deja de leerse: quien lo tenga definido en su entorno debe cambiarlo por `CONTAINER_RUNTIME`. `ADR-080 §5`.
+- `.github/scripts/comprobar-php.sh`, `imagen-de-prueba.sh` y `test-escaneo.sh` conservan una variable propia con ese nombre para sus pruebas; no es el alias.
+
+---
+
+## 2026-12-28 · Arranque de la API sin errores de Caddy (#710)
+
+- La imagen de producción de la API guarda los datos y la configuración de Caddy en `/tmp/caddy`, que sí puede escribir: desaparecen el aviso `unable to get instance ID` y el error `could not clean default/global storage` de cada arranque. Sin cambio de comportamiento.
+
+---
+
+## 2026-12-28 · Pruebas reales de las pantallas de acceso y nombre accesible del menú de usuario (#69)
+
+`test` + `fix` [REQ-AUTH]. E2E real de `CA-AUTH-060` a `-062` (suite `auth-pantallas`), con la dependencia de desarrollo `@axe-core/playwright` (MPL-2.0, Deque; versión 4.14.1 de noviembre de 2026, publicada con cada versión de axe-core). Se añade aquí, y no en entregas anteriores, porque `CA-AUTH-062` pide una herramienta de accesibilidad. La auditoría encontró que el botón del menú de usuario no incluía en su nombre accesible el nombre visible (WCAG 2.5.3): corregido en los cuatro idiomas.
+
+---
+
+## 2026-12-28 · CSP estricta en la web (#677)
+
+- **Seguridad** (#677, `RSEC-OWASP-006`): la web envía una `Content-Security-Policy` estricta (sin `unsafe-inline` ni `unsafe-eval`) y las respuestas JSON de la API, `default-src 'none'`. Los E2E simulados se repiten en el CI contra el bundle de producción con esa política (`npm run test:e2e:csp`). Variable opcional `WEB_CSP_IMG_ORIGINS` (orígenes de imagen; por defecto `https:`).
+- **Arreglo** (#1120; documentación, #1121): la imagen de producción de la web compilaba `VITE_API_URL=/api` y la API sirve en `/api/v1`; la SPA desplegada no alcanzaba ningún endpoint. Ahora es `/api/v1`.
+
+---
+
+## 2026-12-28 · Manual: pantallas de acceso y manual de alumnado (#65)
+
+- Nuevo `docs/manual-usuario/acceso.md` (activación, inicio de sesión, segundo factor, bloqueo, recuperación y cuenta propia), enlazado desde los manuales de rol, y nuevo `estudiante.md` [REQ-AUTH-001].
+- `admin.md`: retirada la pantalla de cuentas bloqueadas, que no existe (solo API), y corregida la ubicación de «Perfil» (#1161).
+
+---
+
+## 2026-12-28 · Issues Bajos y #60: código de validación por módulo, SVG y documentación
+
+- **Validación (#60, `INV-007`)**: una regla de clase de un módulo sale ahora con `code` `<módulo>.validation.<regla>` en vez de `core.validation.…`. Los `code` ya publicados (`core.validation.plain_text`, `core.validation.list_of_ulids`) no cambian.
+- **SVG de marca (#54, `RSEC-OWASP-012`)**: las declaraciones de DTD se rechazan antes de parsear (una bomba de entidades de parámetro no termina de cargar), igual que las codificaciones no compatibles con ASCII y las entidades sin declarar; el `DOCTYPE` simple de los editores se sigue aceptando. Además, un `javascript:` partido con tabuladores o saltos de línea ya se elimina.
+- **Documentación**: plazo del aviso de caducidad de credenciales SSO en el manual de admin (#154), los nueve valores de `event` en `REQ-CORE/api.md §8` (#289, punto 3) y la versión de requisitos en el `README` (#255).
+
+---
+
+## 2026-12-28 · El veto de borrado por matrículas se aplica con `alum` desactivado (#597)
+
+`fix` [REQ-ALUM]. Un grupo o curso de etapa con matrículas vivas ya no se puede borrar aunque el módulo `alum` esté desactivado en el centro (`RetainedDataDeletionVeto`, decisión del usuario; excepción a `RN-ACAD-21`/`RN-CURSO-60`). Los demás vetos siguen exigiendo su módulo activo.
+
+---
+
+## 2026-12-28 · La auditoría registra el identificador público de los registros enlazados (#455)
+
+`fix` [REQ-CORE, ADR-102]. `changes` deja de contener claves internas (`group_id`, `created_by`…): se registra el `public_id` del registro enlazado, o se redacta como identificador si no lo hay. Las filas ya escritas no cambian.
+
+---
+
+## 2026-12-28 · SPA: recarga de sesión robusta tras entrar (#428)
+
+- Tras crear la sesión, la SPA pide un `GET /me` nuevo en vez de reutilizar uno que ya estuviera en vuelo; el muro de MFA avisa y se queda si `/me` sigue exigiendo el alta [REQ-AUTH-003].
+
+---
+
+## 2026-12-28 · La exportación de otra persona responde 404 (#297)
+
+- `GET /data-exports/{id}` responde `404` (antes `403`) a quien no la solicitó, para no revelar que el identificador existe. Cambio de contrato decidido por el usuario; `CA-CORE-229` actualizado. El `403` sigue para quien la pidió y ha perdido el permiso.
+
+---
+
+## 2026-12-28 · Los 404 por identificador quedan en el log (#258)
+
+- `REQ-CORE-008` criterio 1 (`CA-CORE-300`): todo `404` de la API pedido con un identificador se apunta en el log con `request_id`, centro, usuario, ruta e identificador. Solo se escriben valores con forma de ULID. Sin cambios en la respuesta.
+
+---
+
+## 2026-12-28 · Cobertura de la purga de tokens de desbloqueo (#203)
+
+- Se confirma que `PurgeUnlockTokens` sí se ejecuta con el centro fijado: la cola restaura `tenant_id` (ADR-033 §8). No había fallo; se añade el test que lo comprueba con la cola de base de datos y dos centros.
+
+---
+
+## 2026-12-28 · Acceso externo en desarrollo: el callback vuelve a la SPA (#141) [REQ-AUTH-002]
+
+- En desarrollo, donde la SPA y la API usan puertos distintos, los `302` de los *callbacks* de Google, OIDC y SAML vuelven a la SPA (`AUTH_SPA_DEV_PORT`, solo `local`/`testing`). En producción y *staging* no cambia nada.
+- E2E real nuevo del acceso con Google contra el proveedor simulado (`CA-E2ECI-63`).
+
+---
+
+## 2026-12-28 · Tests de la pantalla de administración de MFA (#120)
+
+- Tests de componente de `AdminMfaView`, `MfaRoleRequirementArea`, `MfaResetArea` y `MfaUserPicker` (`CA-AUTH-176`, `REQ-AUTH-003`). Sin cambios de comportamiento.
+
+---
+
+## 2026-12-28 · La pantalla de MFA dice que falta el permiso (#1147)
+
+- En `/administracion/mfa`, un 403 al cargar los roles muestra «No tienes permiso para esta acción» en vez de un error inesperado (`CA-AUTH-176`, `REQ-AUTH-003`). Con E2E real.
+
+---
+
+## 2026-12-28 · Vetos de borrado también con el módulo desactivado (#1143)
+
+- Los vetos que otros módulos registran en `acad` (estructura, períodos lectivos y escalas) se ejecutan siempre, esté o no utilizable su módulo en el centro (decisión del usuario; amplía #597). Excepción a `RN-CURSO-60`, que sigue rigiendo los registros de `curso` y los vetos de matrícula de `alum`.
+- Se elimina la marca `RetainedDataDeletionVeto`.
+
+---
+
+## 2026-12-28 · CI: límite de tiempo y diagnóstico para los shards de Pest (#1141)
+
+`chore` [CI]. El job `pest` se corta a los 30 minutos y, si falla o se corta, muestra las consultas activas, las esperas de bloqueo y las consultas de más de 30 s. La causa del cuelgue sigue sin identificar.
+
+---
+
+## 2026-12-28 · La purga de tokens de desbloqueo ya no se salta filas (#1108)
+
+- `PurgeUnlockTokens` recorre los bloqueos con `eachById()`; con `each()` y más de 1000 tokens vencidos en un centro dejaba parte para la siguiente pasada.
+
+---
+
+## 2026-12-28 · Vínculo federado pendiente y desafíos abandonados (#1106)
+
+- Una fusión o emparejamiento pendiente del segundo factor solo se aplica a la cuenta para la que se inició. Antes podía acabar en la de otra persona que entrara después en el mismo navegador.
+- Abrir un desafío nuevo cierra el abandonado de la misma sesión; antes respondía con un error 500.
+
+---
+
+## 2026-12-28 · Último acceso con Google o SSO (#1095)
+
+- `user_identities.last_login_at` se anota al crear la sesión federada, también tras el segundo factor. Antes la API devolvía siempre `null`.
+
+---
+
+## 2026-12-28 · Boletines: emisión y descarga endurecidas (#1061, `REQ-CALIF-002`)
+
+- La descarga de boletines tiene un cupo de 300 por hora, por centro y usuario (`429` con `Retry-After`).
+- El comando de emisiones huérfanas ya no anula una emisión que espera turno en la cola, y cierra con su resultado la que no tiene boletines pendientes.
+- Si falla el encolado, la emisión queda `fallida` en el acto y el grupo puede volver a emitir.
+- Un logotipo que agota el tiempo del servicio de PDF se quita en el último intento; un logotipo WebP grande se reduce a 1.000 px.
+
+---
+
+## 2026-12-28 · 1.18-e2b: revisión y publicación del informe de desarrollo de Infantil (`REQ-INF-002`)
+
+- Pantallas (es, en, de, fr): bandeja **Por validar** y **Por publicar**, validar, devolver con motivo, publicar, rectificar y versiones; la lista marca los informes devueltos y quien no puede validar ve el motivo.
+- API: `returned` en la lista y `validation_excluded` en el detalle, solo para el personal. El `403` de autovalidación dice ahora «redactado, enviado o editado».
+- E2E de navegador contra la API real `CA-INF-162` a `-167` (suite `inf-browser`, de 16 a 22).
+- Sin cambios de permisos ni de base de datos.
+
+---
+
+## 2026-12-28 · 1.18-e2a: indicadores e informes de desarrollo en borrador de Infantil (`REQ-INF-002`)
+
+- Pantallas **Indicadores de Infantil 0-3** e **Informes de Infantil 0-3** (es, en, de, fr): indicadores por tramo y área, lista con filtros, alta, redacción, guardado, envío a validación y eliminación de borradores. Quien puede validar es avisado antes de editar o enviar. Ninguna lectura auditada se lanza sola.
+- E2E de navegador contra la API real `CA-INF-157` a `-161` (suite `inf-browser`, de 11 a 16).
+- Solo SPA: sin cambios de API, permisos ni base de datos.
+
+---
+
+## 2026-12-28 · 1.18-e1b: agenda del día, parte y adaptación de Infantil (`REQ-INF-003`, `REQ-INF-004`)
+
+- Pantallas **Agenda de Infantil 0-3** (día del grupo, rejilla por alumno, registro masivo, publicación, parte e histórico) y **Adaptación en Infantil 0-3** (planes, calendario, evolución y publicación), en es, en, de y fr. Ninguna lectura auditada se lanza sola.
+- Rejilla `DailyLogGrid.vue` añadida a la lista cerrada de rejillas de edición (`RN-CORE-53`).
+- E2E de navegador contra la API real `CA-INF-144` a `-150` (suite `inf-browser`, de 4 a 11).
+- Solo SPA: sin cambios de API, permisos ni base de datos.
+
+---
+
+## 2026-12-28 · 1.18-e1a: pantallas del ciclo y ratio de Infantil (`REQ-INF-001`)
+
+- Pantalla **Ciclo de Infantil 0-3** (es, en, de, fr): etapas de primer ciclo y escala de informes, tramo de cada grupo, máximo por tramo, estado de ratio, excepciones, registro diario y autorización administrativa, según los permisos y con el curso cerrado en solo lectura.
+- El alta de matrícula de `alum` ya muestra bajo «Grupo» el motivo del rechazo por ratio: queda cubierto por E2E.
+- E2E de navegador contra la API real `CA-INF-140` a `-143` (suite `inf-browser`).
+- Solo SPA: sin cambios de API, permisos ni base de datos.
+
+---
+
+## 2026-12-28 · 1.18-d: plan de adaptación de Infantil (`REQ-INF-004`)
+
+- Plan de adaptación por API: calendario de entradas y salidas previstas, notas, evolución diaria, publicación, baja, listado y detalle, y lectura de la familia (solo publicado, vínculo activo sin restricción de `salud`).
+- Lecturas auditadas y con el cupo del parte; permisos `adaptacion_infantil.*` con ámbito; vetos de anulación de matrícula, borrado de grupo y cambio de tramo.
+- Demostración: bloque `adaptacion_infantil` de `REQ-SEED` en el centro concertado. E2E real `CA-INF-124` a `-133`.
+- Sin pantallas todavía (`1.18-e1`, `1.22`). Despliegue: migraciones, `platform:sync-registry` e `inf:grant-permissions`.
+
+---
+
+## 2026-12-28 · 1.18-c: informe de desarrollo de Infantil (`REQ-INF-002`)
+
+- Por API: indicadores por área y tramo, escala cualitativa del ciclo, informe con valoraciones, observaciones y comentario, envío, validación (nunca por quien lo redactó o envió), devolución (también de validado sin publicar), publicación y rectificación; el publicado es inmutable.
+- La familia solo ve el publicado vigente. Lecturas auditadas y con cupo; permisos `informe_desarrollo.*` con ámbito; vetos sobre matrícula, período, escala, estructura y tramo.
+- Demostración: bloque `informes_infantil` de `REQ-SEED` en el centro concertado. E2E real `CA-INF-113` a `-123`.
+- Sin pantallas (`1.18-e2`), PDF ni firma (`1.18-g`). Despliegue: migraciones, `platform:sync-registry` e `inf:grant-permissions`.
+
+- Correcciones de revisión: no valida quien escribió contenido del informe (#1149, pendiente de confirmación), test de curso cerrado (#1150) y documentación (#1148).
+
+---
+
+## 2026-12-28 · 1.18-b: parte diario de Infantil (`REQ-INF-003`)
+
+- Parte diario por API: día del grupo, anotaciones (comida, descanso, higiene, hito, reposición), registro masivo, publicación, detalle e histórico, y lectura de la familia (solo publicado, vínculo activo sin restricción de `salud`).
+- Lecturas auditadas y con cupo; permisos `agenda_infantil.*` con ámbito; vetos de anulación de matrícula, borrado de grupo y cambio de tramo.
+- Demostración: bloque `agenda_infantil` de `REQ-SEED` en el centro concertado. E2E real `CA-INF-096` a `-099` y `-104` a `-109`.
+- Sin pantallas todavía (`1.18-e1`, `1.22`). Despliegue: migraciones, `platform:sync-registry` e `inf:grant-permissions`.
+
+---
+
+## 2026-12-28 · Revisión de vigencia de 1.18-b aprobada (parte diario de Infantil)
+
+- Aprobada por el usuario (`REQ-INF/funcional.md §13.3`, `OPEN-INF-36` = A): valores del parte fijados y precisiones de `datos.md` y `api.md §2`. Solo documentación.
+
+---
+
+## 2026-12-25 · La descarga de exportaciones queda auditada (#295)
+
+- `GET /data-exports/{id}` registra una lectura (`event = 'read'`) cada vez que entrega el enlace de descarga. Antes solo se auditaba la solicitud. Sin migración.
+
+---
+
+## 2026-12-25 · OpenAPI del reintento de trabajo fallido (#233)
+
+- La respuesta `200` del reintento describe los campos de `jobs`, con el mismo esquema que la ficha de salud (`PlatformTenantHealthJobs`). Solo documentación.
+
+---
+
+## 2026-12-25 · Reautenticación duplicada en el reintento de trabajos fallidos (#232)
+
+- `TenantHealthController::retry()` ya no repite la comprobación que hace el middleware de la ruta. Sin cambio de comportamiento; un test nuevo exige el 403.
+
+---
+
+## 2026-12-25 · Un centro eliminado ya no cambia de nombre ni de slug (#202)
+
+- `PATCH /tenants/{id}` y `POST /tenants/{id}/slug` sobre un centro `eliminado` responden 422 `bo.tenant.deleted_is_immutable`.
+
+---
+
+## 2026-12-25 · Comentario y datos de REQ-BO (#178)
+
+- Corregido el recuento de tareas programadas en `routes/console.php` y las columnas de `platform_admin_mfa_factors` en `REQ-BO/datos.md`. Sin cambio de comportamiento.
+
+---
+
+## 2026-12-25 · La auditoría ya no anota el «último uso» en cada acceso (#142)
+
+- `user_identities.last_login_at` y `user_mfa_factors.last_used_at`/`last_used_step` no generan filas `updated` ni figuran en `changes`, como ya decía `datos.md` de `REQ-AUTH`. El acceso sigue constando como `login` (`ADR-101`).
+
+---
+
+## 2026-12-25 · El informe de importación de usuarios queda auditado (#1100)
+
+- El detalle de una importación registra una lectura cada vez que entrega `report_url`. El listado, las respuestas de `POST` y el estado `ejecutando` ya no traen el enlace.
+
+---
+
+## 2026-12-25 · Ficha de un centro eliminado en el backoffice (#1098)
+
+- La ficha ya no ofrece editar el centro ni cambiar su identificador cuando está eliminado; la API ya lo rechazaba.
+
+---
+
+## 2026-12-24 · Cabeceras de seguridad básicas (#704, parcial)
+
+- La API y el nginx de la SPA envían `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` (la SPA, además, `Permissions-Policy`) en toda respuesta (`RSEC-OWASP-005`, `CLAUDE.md §8`). Quedan pendientes la CSP (#677) y HSTS, que espera al certificado de producción.
+
+---
+
+## 2026-12-24 · Índices del backoffice (#230, #231)
+
+- Índice de `tenant_lifecycle_events (occurred_at)` para `GET /metrics/platform` y de expresión en `failed_jobs` por centro para la salud y los trabajos fallidos (`REQ-BO-004`, `REQ-BO-006`). Migración aditiva y `CONCURRENTLY`.
+- #1085: la salud y los trabajos fallidos de cualquier centro ya no fallan por un trabajo serializado con propiedades privadas.
+
+---
+
+## 2026-12-24 · Issues de severidad baja (#1047, #1064, #1068, #1071, #1075, #1076)
+
+- **#1075:** con una sesión abierta, un centro inexistente o no activo ya responde 404 o 503 en vez de 500 (`ResolveTenant` corre antes que la sesión).
+- **#1068:** los cursos memorizados por `CalifScopeService` y `AttendanceScopeService` van por centro (`INV-001`).
+- **#1047:** el tope de descriptores se comprueba antes de validar cada elemento, y los errores `unknown_field` de `calif` se acotan en número y longitud (`REQ-CALIF-001`).
+- **#1071:** la URL de la norma de una plantilla de competencias tiene que ser `https`.
+- **#1064, #1076:** dos E2E intermitentes (cambio de idioma y 429 en el acceso de apoyo).
+
+---
+
+## 2026-12-24 · Las purgas detectan un borrado de objeto fallido (#912)
+
+- `PrivateObjectStore::delete()` lanza si el almacén no borra; las purgas de exportaciones e importaciones conservan la fila para reintentarlo y el trabajo queda en `failed_jobs` (`RN-CORE-21`, `ADR-076`).
+
+---
+
+## 2026-12-24 · Asignar el primer grupo desde la ficha (#621)
+
+- La ficha del alumno ofrece «Asignar grupo» a una matrícula activa sin grupo (`REQ-ALUM-003`, `RN-ALUM-28`).
+
+---
+
+## 2026-12-24 · `fix(landing)`: el despliegue comprueba las redirecciones de dominio (#583)
+
+- `scripts/deploy.sh` exige, tras publicar, que `www` y los dominios secundarios respondan 301 hacia `https://adagiox.com` (`DEPLOY_REDIRECT_URLS`). Las cabeceras ya se comprobaban.
+- Probado contra un servidor local, sin Cloudflare; la primera ejecución real será el próximo despliegue desde `main`.
+
+---
+
+## 2026-12-24 · `fix(infra)`: el worker ya no recibe las credenciales del propietario (#457)
+
+- Rol nuevo `plataforma_purge` (`ADR-100`) con `SELECT` y `DELETE` solo sobre `login_attempts`; las purgas SAML usan el rol de la aplicación.
+- **Requiere un paso manual al actualizar** (`SYSADMIN.md`): `TENANCY_PURGE_PASSWORD`, reaplicar `01-tenancy.sql.tpl` y `DB_PURGE_*` en el fichero del `worker`, antes de migrar.
+- Reaplicar `01-tenancy.sql.tpl` sobre una base migrada ya no devuelve `UPDATE` ni `DELETE` a las tablas de solo anexar (#1090).
+- Correcciones de la revisión de la tarde: descartar una importación ya no pierde la fila si el almacén no borra el fichero; los barridos de huérfanos siguen con el resto y fallan al final; las cabeceras de seguridad cubren también las respuestas que corta el framework.
+
+---
+
+## 2026-12-24 · La caducidad de autorizaciones dobles consta como `system` (#191)
+
+- `ExpireDualAuthorizations` registraba `actor_type = console`, como si la hubiera ejecutado un operador. Ahora declara `system`. Las entradas anteriores no se cambian (`admin_action_logs` es de solo anexar).
+
+---
+
+## 2026-12-24 · La invitación no se envía si el alta se revierte (#189)
+
+- Administrador de plataforma: el token se guarda por una conexión distinta de la de la cola, así que un alta revertida dejaba el correo encolado. `SendPlatformAdminInvitationEmail` se despacha ahora tras el `COMMIT`.
+- Alta de centro y de usuario: con la cola `database` ya era atómico; `SendInvitationEmail` pide `afterCommit()` solo con otros *drivers*.
+
+---
+
+## 2026-12-24 · `docs`: puesta al día de la documentación
+
+- `PRIVACY.md` (0.3.14) y `SECURITY.md` (0.3.21): calificaciones, competencias y boletines de menores.
+- `SYSADMIN.md` (0.9.10): purga y medición de la demo. `README.md` (2.6.59): estado y tabla de versiones.
+- `PLAN-IMPLEMENTACION.md` (2.3.35): marcas de los pasos ya mezclados.
+
+---
+
+## 2026-12-24 · Calificaciones: valoración por competencias en pantalla (1.16-e2)
+
+- Web: rejilla de valoración por competencias de cada evaluación de grupo: guardado explícito de lo cambiado, «poner un valor a quien falta», solo lectura fuera de la tutoría, teclado y 320 px, en es, en, de y fr [REQ-CALIF-001].
+- E2E real: R1 a R7 en `alum-competencias-pantalla-real.spec.ts` [REQ-CALIF-001].
+
+---
+
+## 2026-12-24 · Imagen de la API sin cabeceras del núcleo (0.10g-f, alcance reducido)
+
+- La imagen de producción de la API purga `linux-libc-dev` y con él `g++`, `libstdc++-dev` y `libc6-dev` (CVE-2026-143060, #906) [ADR-090, RSEC-PENT-004]. La construcción falla si reaparece o si falta una extensión de PHP.
+- No es E6 completa: quedan otros paquetes `-dev` en la imagen.
+- Siguen sin arreglo de Debian `libxml2` (CVE-2026-6653, #904 y #907) y `gosu` en `postgres:18` (CVE-2025-68121, #908; la imagen oficial no se ha reconstruido).
+
+---
+
+## 2026-12-24 · Imagen de la API en Debian trixie (0.10g-e)
+
+- La imagen de la API pasa a `frankenphp:1-php8.4-trixie` y las etapas de construcción de la web y del backoffice a `node:26-trixie-slim`, fijadas por digest [ADR-090, RSEC-PENT-004]. La construcción falla si la base no es Debian 13.
+- Desaparecen las críticas sin arreglo de `zlib1g` (CVE-2023-45853, #905) y `libsqlite3-0` (CVE-2025-7458, #903).
+- Comprobado: extensiones de PHP (salvo `redis`, que solo se compila en CI) y salida de `intl` (fechas, números y ordenación en es, en, de y fr) idéntica a la de la imagen anterior. Pendiente en el VPS: despliegue en ventana y reversión a la imagen anterior.
+
+---
+
 ## 2026-12-24 · `docs`: README de módulos de la API
 
 - `apps/api/app/Modules/README.md` enumera los once módulos (decía cinco).
