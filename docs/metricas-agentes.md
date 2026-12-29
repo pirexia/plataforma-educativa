@@ -6,7 +6,7 @@ Registro del gasto de cada subagente, para calibrar el tamaño de los tramos de 
 
 **Limitación.** `subagent_tokens` parece contar solo tokens nuevos (entrada no cacheada y salida), no las lecturas de caché: una reanudación muestra pocos tokens aunque haga decenas de llamadas. Sirve para comparar tramos entre sí, no como coste real. Si el cliente muestra el consumo de cuota de un paso, anotarlo en «Notas».
 
-**Nemotron (`ADR-093`, piloto hasta el 2026-12-28).** Cada consulta con `infra/tools/nemotron-ask` añade una fila con el agente `nemotron-ask (ultra|lightning)`, los tokens de su línea de stderr (`tokens_in`+`tokens_out`, que no gastan cuota de Claude) y, en Notas, la estimación de los tokens de Claude evitados. Al cerrar el piloto se suman para decidir si se mantiene. Igual con `copilot-ask` (`ADR-095`): agente `copilot-ask`, y en Notas `cuota_chat_antes`/`_despues` y los tokens de Claude evitados. Cómo medir el uso: «Piloto: uso de Nemotron y Copilot», al final.
+**Nemotron (`ADR-093`, piloto hasta el 2026-12-28).** Cada consulta con `infra/tools/nemotron-ask` añade una fila con el agente `nemotron-ask (ultra|lightning)`, los tokens de su línea de stderr (`tokens_in`+`tokens_out`, que no gastan cuota de Claude) y, en Notas, la estimación de los tokens de Claude evitados. Al cerrar el piloto se suman para decidir si se mantiene. Igual con `copilot-ask` (`ADR-095`): agente `copilot-ask`, y en Notas `cuota_chat_antes`/`_despues` y los tokens de Claude evitados. Cómo medir el uso: «Piloto: uso de Nemotron y Copilot», al final. **Piloto cerrado el 2026-12-28: Nemotron y Copilot retirados; Codex sigue (`ADR-069`).**
 
 ## Registro
 
@@ -373,6 +373,30 @@ Filas del 2026-11-17 (sesión de cierre del 2026-11-18): tokens y llamadas de la
 | 1.16-d2 | doc-reviewer (sonnet) | revisión | 175047 | 17 | 1.0 | 10297 | sin Codex |
 | 1.16-d2 | implementer (sonnet) | correcciones | 133467 | 9 | 6.0 | 14830 |  |
 
+### Filas consolidadas el 2026-12-29
+
+| Paso | Agente | Tramo / pasada | Tokens | Llamadas | Min | Tok/llamada | Notas |
+|------|--------|----------------|-------:|---------:|----:|------------:|-------|
+| 2026-12-28 | #145/#219/#222/#245 | security-reviewer | sonnet | 120645 | 9 | 57617 | Sin Codex; 2 Bajos corregidos |
+| 2026-12-28 | #145/#219/#222/#245 | db-reviewer | sonnet | 96756 | 7 | 50563 | 3 Bajos, corregidos 1 y 3 |
+| 2026-12-28 | #145/#219/#222/#245 | doc-precheck | haiku | 75647 | 5 | 25885 | Sin fallos |
+| 2026-12-28 | #145/#219/#222/#245 | doc-reviewer | sonnet | 100645 | 4 | 26470 | 2 Medios, corregidos |
+| 2026-12-28 | #1171 | security-reviewer | sonnet | 108178 | 9 | 41 s | Sin Codex; 1 Bajo (corregido); cubrió también la coherencia documental |
+| 2026-12-28 | #65 | doc-reviewer (sonnet, sin Codex) | 173106 | 19 | 1.1 | 9111 | 3 Medios y 3 Bajos, todos corregidos |
+| 2026-12-28 | #428 | security-reviewer (sonnet, sin Codex) | 103630 | 10 | 1.4 | 10363 | 1 Medio y 2 Bajos; Medio corregido (la rama del muro no saltaba con la API real) |
+| 2026-12-28 | #428 | doc-reviewer (sonnet, sin Codex) | 85565 | 5 | 0.4 | 17113 | 1 Bajo, corregido |
+| 2026-12-28 | #1143 | security-reviewer | sonnet | 125881 | 14 | 65 s | Sin Codex; 1 Medio (documentación) y 1 Bajo (#1171) |
+| 2026-12-28 | #1143 | doc-reviewer | sonnet | 120525 | 9 | 55 s | Sin Codex; 3 Medios y 1 Bajo, corregidos |
+| 2026-12-28 | #258 | security-reviewer | sonnet | 98150 | 6 | 53 s | Sin Codex; 1 Medio real (inyección en el log por la clave de consulta) y 2 Bajos, corregidos |
+| 2026-12-28 | #258 | doc-reviewer | sonnet | 103794 | 7 | 41 s | Sin Codex; 2 Medios y 3 Bajos, corregidos |
+| 2026-12-28 | #141 | security-reviewer | sonnet | 100897 | 5 | 39 s | Sin Codex; sin hallazgos de seguridad |
+| 2026-12-28 | #857 y #710 (atrasadas) | db-reviewer | sonnet | 91000 | - | - | Sin Codex; cifra del traspaso, redondeada |
+| 2026-12-28 | #857 y #710 (atrasadas) | security-reviewer | sonnet | 124000 | - | - | Primera de dos ejecuciones; cifra redondeada |
+| 2026-12-28 | #857 y #710 (atrasadas) | security-reviewer | sonnet | 76000 | - | - | Segunda ejecución; cifra redondeada |
+| 2026-12-28 | #857 y #710 (atrasadas) | doc-reviewer | sonnet | 96000 | - | - | Cifra del traspaso, redondeada |
+| 2026-12-24 | issues 1047-1076 | security-reviewer | sonnet | 145703 | 15 | 104741 | Sin Codex; un Medio real (test de #1075 que no detectaba el fallo), corregido |
+| 2026-12-24 | 1.16-e2 | implementer (T2) | sonnet | - | - | - | E2E R1-R7 y documentación; sin cifras de consumo (las anota la sesión) |
+
 ## Resumen (se recalcula al cerrar cada paso)
 
 Provisional, n = 1 paso (`1.14b-a`). **Añadido al cerrar `0.10e-b` (n = 1, un solo tramo de `implementer`; cifras de las notificaciones de fin, sin contrastar):** total 504 k tokens, 76 llamadas, ~19 min de reloj. `implementer` 108 k (21 %), `explorer` (briefing) 65 k, `verificador` 42 k (lo más lento: 10,8 min, y su informe fue parcial), revisores 290 k (57 %: `security-reviewer` 88 k, `doc-precheck` 96 k, `doc-reviewer` 106 k). Con un único tramo de ~19 llamadas la proporción revisores/`implementer` es 2,7 frente a ~0,5 en `1.14b-a`; con n = 1 no es una media y no se saca conclusión.
@@ -591,7 +615,7 @@ Por decisión del usuario, `security-reviewer`, `db-reviewer` y `doc-reviewer` p
 | Paso | Revisor | Hallazgos | Confirmados por Codex | Perdidos (los vio Codex) | Falsos | Notas |
 |------|---------|----------:|----------------------:|-------------------------:|-------:|-------|
 
-## Piloto: uso de Nemotron y Copilot (`ADR-093`, `ADR-095`; hasta el 2026-12-28)
+## Piloto: uso de Nemotron y Copilot (`ADR-093`, `ADR-095`; cerrado el 2026-12-28, retirados)
 
 Desde el 2026-12-16, `explorer`, `triage-ci` y `doc-precheck` consultan primero a Nemotron, con Copilot de reserva. **Punto de partida: 0 usos en trabajo real**; las 9 ejecuciones anteriores (5 de Nemotron y 4 de Copilot) fueron pruebas de instalación.
 
