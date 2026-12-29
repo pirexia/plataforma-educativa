@@ -107,8 +107,11 @@ test('#1143 RN-ACAD-21: el veto de un módulo no contratado en el centro tambié
 
     vetoDelete($tenant, $admin, "/subgroups/{$tree['subgroup']}")->assertNoContent();
 
-    expect(vetoDelete($tenant, $admin, "/groups/{$tree['group']}")->assertStatus(409)->json('errors.dependents.0.params.dependents'))
-        ->toBe(['enrollments'])
+    $refused = vetoDelete($tenant, $admin, "/groups/{$tree['group']}")->assertStatus(409)->json('errors.dependents.0');
+
+    expect($refused['params']['dependents'])->toBe(['enrollments'])
+        // #1171: el mensaje avisa de que hay que reactivar el módulo para borrarlos.
+        ->and($refused['message'])->toContain('reactívalo')
         ->and($veto->calls)->toBe(1)
         ->and(Api::row($tenant, 'groups', $tree['group'])->deleted_at)->toBeNull();
 });
