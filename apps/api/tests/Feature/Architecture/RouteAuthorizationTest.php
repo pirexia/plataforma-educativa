@@ -7,6 +7,7 @@ use App\Support\Modules\DeclaresModuleRegistry;
 use App\Support\Modules\ModuleServiceProviderDiscovery;
 use App\Support\Sessions\SessionWall;
 use App\Support\Sessions\SessionWallRegistry;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 
 pest()->group('arch');
@@ -474,6 +475,124 @@ test('AR-07 #1188 control negativo: detecta api/v2, api/v10 y una ruta suelta de
         '(sin nombre) api',
         'api.health api/v2/health',
     ]);
+});
+
+/**
+ * Rutas fuera de `api/`: lista CERRADA de «MÉTODOS uri». `up` es el healthcheck
+ * del framework; las de `storage/` las registra `serve => true` del disco
+ * `local` y exigen URL firmada.
+ *
+ * @return list<string>
+ */
+function routesOutsideApiExceptions(): array
+{
+    return ['GET|HEAD up', 'GET|HEAD storage/{path}', 'PUT storage/{path}'];
+}
+
+/**
+ * #1191 (INV-002): ninguna regla de prefijos vigila una ruta registrada sin
+ * `api/` (`web.php`, o un proveedor que cargue rutas sin grupo).
+ *
+ * @param  list<string>  $routes  «MÉTODOS uri»
+ * @param  list<string>  $exceptions
+ * @return list<string>
+ */
+function routesOutsideApi(array $routes, array $exceptions): array
+{
+    return array_values(array_filter($routes, static function (string $route) use ($exceptions): bool {
+        $uri = explode(' ', $route, 2)[1];
+
+        return $uri !== 'api' && ! str_starts_with($uri, 'api/') && ! in_array($route, $exceptions, true);
+    }));
+}
+
+/**
+ * @param  iterable<Illuminate\Routing\Route>  $routes
+ * @return list<string> «MÉTODOS uri»
+ */
+function routeSignatures(iterable $routes): array
+{
+    $signatures = [];
+
+    foreach ($routes as $route) {
+        $signatures[] = implode('|', $route->methods()).' '.$route->uri();
+    }
+
+    return $signatures;
+}
+
+test('AR-07 #1191 INV-002: toda ruta registrada es de api/ o está en la lista cerrada', function (): void {
+    $signatures = routeSignatures(Route::getRoutes()->getRoutes());
+
+    // Ninguna excepción caducada ni duplicada (p. ej. otra igual con `domain()`).
+    $counts = array_count_values($signatures);
+
+    foreach (routesOutsideApiExceptions() as $exception) {
+        expect($counts[$exception] ?? 0)->toBe(1, "excepción {$exception}");
+    }
+
+    // Las de `storage/` siguen siendo las del framework, no otra con la misma firma.
+    expect(Route::getRoutes()->getByName('storage.local')?->uri())->toBe('storage/{path}')
+        ->and(Route::getRoutes()->getByName('storage.local.upload')?->uri())->toBe('storage/{path}');
+
+    $outside = routesOutsideApi($signatures, routesOutsideApiExceptions());
+
+    expect($outside)->toBe([], "rutas fuera de api/ que ninguna regla de autorización vigila:\n".implode("\n", $outside));
+});
+
+test('AR-07 #1191 control negativo: detecta una ruta sin prefijo y otro método sobre una excepción', function (): void {
+    $routes = ['GET|HEAD api/v1/x', 'GET|HEAD v2/x', 'GET|HEAD up', 'POST up', 'DELETE storage/{path}', 'GET|HEAD apidocs'];
+
+    expect(routesOutsideApi($routes, routesOutsideApiExceptions()))->toBe([
+        'GET|HEAD v2/x', 'POST up', 'DELETE storage/{path}', 'GET|HEAD apidocs',
+    ]);
+});
+
+/**
+ * URIs que `routes/api.php` registra en un entorno dado, sobre un router vacío.
+ *
+ * @return list<string>
+ */
+function apiRouteFileUris(string $environment): array
+{
+    $previousEnvironment = app()->environment();
+    $previousRouter = Route::getFacadeRoot();
+    $router = new Router(app('events'), app());
+
+    try {
+        app()->instance('env', $environment);
+        Route::swap($router);
+        require base_path('routes/api.php');
+    } finally {
+        app()->instance('env', $previousEnvironment);
+        Route::swap($previousRouter);
+    }
+
+    return array_map(static fn ($route): string => $route->uri(), $router->getRoutes()->getRoutes());
+}
+
+test('#1191 INV-002: los simuladores de SSO solo se registran en local y testing', function (): void {
+    // Los dos: el emisor OIDC/SAML (`_sso-simulator`) y el Google simulado del módulo Auth.
+    $simulators = ['_sso-simulator', 'auth/oauth/fake'];
+    $matching = static fn (array $uris, string $needle): array => array_values(array_filter($uris, static fn (string $uri): bool => str_contains($uri, $needle)));
+
+    // No vacuidad: en testing sí se registran, por el mismo camino.
+    $testing = apiRouteFileUris('testing');
+
+    foreach ($simulators as $needle) {
+        expect($matching($testing, $needle))->not->toBe([]);
+    }
+
+    // `demo` cualquiera: la guarda es una lista blanca, no una lista de entornos prohibidos.
+    foreach (['production', 'staging', 'demo'] as $environment) {
+        $uris = apiRouteFileUris($environment);
+
+        expect($uris)->toContain('health');
+
+        foreach ($simulators as $needle) {
+            expect($matching($uris, $needle))->toBe([], "{$needle} registrado en {$environment}");
+        }
+    }
 });
 
 // ─── ADR-067 §7: ningún endpoint escapa a los muros de sesión (INV-015, INV-010) ───
