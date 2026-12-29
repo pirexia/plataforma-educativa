@@ -142,11 +142,11 @@ Paginación por **página** en los cuatro listados de nivel superior: `page`, `p
 |---|---|---|
 | `GET /education-levels` | `academic_year`, `stage` (múltiple), `regime` (múltiple) | `position`, `-position`, `code`, `-code` |
 | `GET /courses` | `academic_year`, `education_level` (múltiple) | `position`, `-position`, `code`, `-code` |
-| `GET /groups` | `academic_year`, `course` (múltiple), `education_level` (múltiple) | `position`, `-position`, `code`, `-code` |
+| `GET /groups` | `academic_year`, `course` (múltiple), `education_level` (múltiple), `subject` (múltiple: grupos que cursan alguna) | `position`, `-position`, `code`, `-code` |
 | `GET /subjects` | `academic_year`, `course` (múltiple), `education_level` (múltiple) | `position`, `-position`, `code`, `-code` |
 | `GET /groups/{id}/subgroups` | — | `position`, luego `code` |
 
-Un filtro por padre (`course`, `education_level`) de **otro** curso académico distinto del `academic_year` indicado (o del activo, si se omite) devuelve colección vacía, no error **[DERIVADA]**: los filtros se combinan con `AND`. Un `public_id` de padre inexistente en un filtro ⇒ colección vacía (`ADR-038 §5.2`: filtros, no recursos). Sin `q`: ningún requisito pide búsqueda de texto en la estructura.
+Un filtro por padre (`course`, `education_level`) de **otro** curso académico distinto del `academic_year` indicado (o del activo, si se omite) devuelve colección vacía, no error **[DERIVADA]**: los filtros se combinan con `AND`. Un `public_id` de padre inexistente en un filtro ⇒ colección vacía (`ADR-038 §5.2`: filtros, no recursos). El filtro `subject` de `GET /groups` (#421) sigue las mismas reglas: una asignatura inexistente, de otro centro o de otro curso académico da colección vacía. Sin `q`: ningún requisito pide búsqueda de texto en la estructura.
 
 ## 4. Exportación de listados
 
