@@ -5,7 +5,7 @@ namespace App\Modules\Acad\Http\Requests;
 use App\Modules\Acad\Http\Requests\Rules\PlainText;
 
 /**
- * REQ-ACAD/api.md §3, `GET /groups` y `GET /subjects`: filtros `course` y
+ * REQ-ACAD/api.md §3, `GET /subjects` (y base de `IndexGroupsRequest`): filtros `course` y
  * `education_level` (múltiples).
  */
 class IndexByCourseRequest extends IndexStructureRequest

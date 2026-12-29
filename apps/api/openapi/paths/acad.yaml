@@ -335,6 +335,14 @@ paths:
           schema:
             type: array
             items: { $ref: '../components.yaml#/components/schemas/PublicId' }
+        - name: subject
+          in: query
+          description: Uno o varios `public_id` de asignatura separados por coma; devuelve los grupos que cursan alguna.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items: { $ref: '../components.yaml#/components/schemas/PublicId' }
         - { $ref: '../components.yaml#/components/parameters/AcadSortParam' }
         - { $ref: '../components.yaml#/components/parameters/PageParam' }
         - { $ref: '../components.yaml#/components/parameters/PerPageParam' }

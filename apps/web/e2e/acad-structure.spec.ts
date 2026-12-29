@@ -98,6 +98,19 @@ test.describe('CA-ACAD-053 (REQ-ACAD-001): estructura académica contra la API r
     await page.getByRole('dialog').getByRole('button', { name: 'Crear' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Grupo creado' })).toBeVisible()
 
+    // #421: un segundo grupo que no cursará MAT, para comprobar el filtro de la ficha de asignatura.
+    await page.getByRole('button', { name: 'Nuevo grupo' }).click()
+    await page
+      .getByRole('dialog')
+      .getByLabel(/^Código/)
+      .fill('B')
+    await page
+      .getByRole('dialog')
+      .getByLabel(/^Nombre/)
+      .fill('2.º ESO B')
+    await page.getByRole('dialog').getByRole('button', { name: 'Crear' }).click()
+    await expect(page.getByRole('link', { name: 'B', exact: true })).toBeVisible()
+
     for (const [code, name] of [
       ['MAT', 'Matemáticas'],
       ['LEN', 'Lengua'],
@@ -136,6 +149,15 @@ test.describe('CA-ACAD-053 (REQ-ACAD-001): estructura académica contra la API r
       page.getByRole('status').filter({ hasText: 'Asignaturas del grupo actualizadas' }),
     ).toBeVisible()
     await expect(page.getByRole('list', { name: 'Asignaturas que cursa' })).toContainText('MAT')
+
+    // 4b. #421: la ficha de la asignatura lista solo los grupos que la cursan (`GET /groups?subject=`).
+    await page.getByRole('link', { name: /Volver al curso/ }).click()
+    await page.getByRole('link', { name: 'MAT', exact: true }).click()
+    const takers = page.getByRole('list', { name: 'Grupos que la cursan' })
+    await expect(takers).toContainText('2.º ESO A')
+    await expect(takers).not.toContainText('2.º ESO B')
+    await page.getByRole('link', { name: /Volver al curso/ }).click()
+    await page.getByRole('link', { name: 'A', exact: true }).click()
 
     // 5. Borrar el curso de etapa con hijos: 409 junto a la acción.
     await page.getByRole('link', { name: /Volver al curso/ }).click()
