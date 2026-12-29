@@ -27,10 +27,10 @@ function mfaIndexDefinitions(string $table): array
     return array_column(array_map(fn ($r) => (array) $r, $rows), 'definition', 'name');
 }
 
-/** tabla => [índice retirado, índice que lo cubre] */
+/** tabla => [índice retirado, índice que lo cubre, columna del predicado parcial propia de la tabla] */
 const MFA_REDUNDANT_INDEXES = [
-    'user_mfa_factors' => ['user_mfa_factors_tenant_user_confirmed_idx', 'user_mfa_factors_tenant_user_method_confirmed_unique'],
-    'user_mfa_recovery_codes' => ['user_mfa_recovery_codes_tenant_user_unused_idx', 'user_mfa_recovery_codes_tenant_user_hash_unused_idx'],
+    'user_mfa_factors' => ['user_mfa_factors_tenant_user_confirmed_idx', 'user_mfa_factors_tenant_user_method_confirmed_unique', 'confirmed_at IS NOT NULL'],
+    'user_mfa_recovery_codes' => ['user_mfa_recovery_codes_tenant_user_unused_idx', 'user_mfa_recovery_codes_tenant_user_hash_unused_idx', 'used_at IS NULL'],
 ];
 
 beforeEach(function (): void {
@@ -42,13 +42,13 @@ beforeEach(function (): void {
 });
 
 test('#418 REQ-AUTH-003: los índices redundantes no están y siguen los que los cubren, con el mismo predicado', function (): void {
-    foreach (MFA_REDUNDANT_INDEXES as $table => [$dropped, $covering]) {
+    foreach (MFA_REDUNDANT_INDEXES as $table => [$dropped, $covering, $predicate]) {
         $indexes = mfaIndexDefinitions($table);
 
         expect($indexes)->not->toHaveKey($dropped)
             ->and($indexes)->toHaveKey($covering);
 
-        expect($indexes[$covering])->toContain('(tenant_id, user_id, ')->toContain('deleted_at IS NULL');
+        expect($indexes[$covering])->toContain('(tenant_id, user_id, ')->toContain($predicate)->toContain('deleted_at IS NULL');
     }
 });
 
@@ -57,9 +57,9 @@ test('#418: down() rehace los dos índices y up() vuelve a retirarlos, también 
         mfaIndexMigration()->down();
         mfaIndexMigration()->down();
 
-        foreach (MFA_REDUNDANT_INDEXES as $table => [$dropped]) {
+        foreach (MFA_REDUNDANT_INDEXES as $table => [$dropped, $covering, $predicate]) {
             expect(mfaIndexDefinitions($table))->toHaveKey($dropped);
-            expect(mfaIndexDefinitions($table)[$dropped])->toContain('(tenant_id, user_id) WHERE')->toContain('deleted_at IS NULL');
+            expect(mfaIndexDefinitions($table)[$dropped])->toContain('(tenant_id, user_id) WHERE')->toContain($predicate)->toContain('deleted_at IS NULL');
         }
     } finally {
         mfaIndexMigration()->up();
