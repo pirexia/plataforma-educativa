@@ -331,6 +331,46 @@ test('AR-07a CA-ACAD-039 control negativo: detecta un permission: no declarado, 
     ]);
 });
 
+/**
+ * Issue #378 B3: AR-07b deduce el módulo del espacio de nombres del controlador; una ruta con closure o con un
+ * controlador fuera de `App\Modules` quedaría con `module = null` y escaparía a `module-enabled` sin que nadie lo vea.
+ *
+ * @param  list<array{name: ?string, uri: string, middleware: list<string>, module: ?string}>  $routes
+ * @return list<string> rutas de `api/v1` que no pertenecen a ningún módulo
+ */
+function routesOutsideModules(array $routes): array
+{
+    $outside = [];
+
+    foreach ($routes as $route) {
+        if (str_starts_with($route['uri'], 'api/v1') && $route['module'] === null) {
+            $outside[] = ($route['name'] ?? '(sin nombre)').' '.$route['uri'];
+        }
+    }
+
+    return $outside;
+}
+
+test('AR-07b #378 B3: toda ruta de api/v1 pertenece a un módulo (controlador de App\\Modules con registro declarado)', function (): void {
+    $table = registeredRouteTable();
+
+    expect(count(array_filter($table, static fn (array $r): bool => str_starts_with($r['uri'], 'api/v1'))))->toBeGreaterThan(50);
+
+    $outside = routesOutsideModules($table);
+
+    expect($outside)->toBe([], "rutas de api/v1 fuera de App\\Modules, AR-07b no puede vigilarlas:\n".implode("\n", $outside));
+});
+
+test('AR-07b #378 B3 control negativo: detecta una ruta de api/v1 sin módulo y no una de fuera de api/v1', function (): void {
+    $routes = [
+        ['name' => 'x.ok', 'uri' => 'api/v1/x', 'middleware' => [], 'module' => 'x'],
+        ['name' => null, 'uri' => 'api/v1/closure', 'middleware' => [], 'module' => null],
+        ['name' => 'api.health', 'uri' => 'api/health', 'middleware' => [], 'module' => null],
+    ];
+
+    expect(routesOutsideModules($routes))->toBe(['(sin nombre) api/v1/closure']);
+});
+
 test('AR-07b CA-056-08 RMOD-009: toda ruta de un módulo no esencial lleva module-enabled:<código> antes de permission:', function (): void {
     $essential = moduleEssentialByCode();
 
