@@ -182,6 +182,10 @@ async function publishAll(period: EvaluationPeriod): Promise<void> {
       already: result.already_published,
       open: result.still_open,
     })
+
+    if (result.not_validated > 0) {
+      message.value += ` ${t('calif.periods.flash.notValidated', { count: result.not_validated })}`
+    }
   } catch (err) {
     error.value = actionErrorText(err, t)
   } finally {

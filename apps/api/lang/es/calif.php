@@ -14,6 +14,9 @@ return [
         ],
     ],
     'conflict' => [
+        'report_card_not_validatable' => 'El boletín no se puede validar.',
+        'report_cards_not_validated' => 'Faltan boletines por validar antes de publicar: :count.',
+        'reauthentication_required' => 'Vuelve a iniciar sesión para validar el boletín.',
         'already_closed' => 'La evaluación ya está cerrada.',
         'not_closed' => 'La evaluación no está cerrada.',
         'missing_grades' => 'Faltan :missing calificaciones. Confirma el cierre para continuar.',
@@ -45,6 +48,9 @@ return [
         'unofficial_notice' => 'Documento informativo emitido por el centro. No tiene carácter oficial ni sustituye a los documentos oficiales de evaluación.',
     ],
     'validation' => [
+        'boolean_required' => 'El valor debe ser sí o no.',
+        'statement_version_outdated' => 'El texto de la validación ha cambiado. Recarga la página y vuelve a leerlo.',
+        'report_cards_invalid' => 'Indica entre 1 y :max boletines, sin repetir.',
         'catalog_exists' => 'Ya existe un catálogo de competencias para esta etapa.',
         'scale_not_qualitative' => 'La escala de un catálogo de competencias debe ser cualitativa.',
         'code_taken' => 'Ya existe un elemento con este código.',

@@ -21,6 +21,8 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
   const busy = ref(false)
   const message = ref('')
   const error = ref('')
+  /** `boletines-1.17-b.md §7`: evaluación cuya publicación frenan boletines sin validar. */
+  const notValidated = ref<GroupEvaluation | null>(null)
 
   function describe(evaluation: GroupEvaluation): { name: string; group: string } {
     return { name: evaluation.evaluation_period_name, group: evaluation.group_name ?? '' }
@@ -30,6 +32,8 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
     error.value = actionErrorText(err, t)
 
     const code = conflictCode(err)
+
+    if (code === 'calif.conflict.report_cards_not_validated') notValidated.value = evaluation
 
     if (code === 'calif.conflict.already_closed' || code === 'calif.conflict.not_closed') {
       try {
@@ -79,6 +83,7 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
   function start(): void {
     message.value = ''
     error.value = ''
+    notValidated.value = null
   }
 
   /** `true` solo si la evaluación ha quedado cerrada por esta acción. */
@@ -164,5 +169,5 @@ export function useEvaluationActions(onUpdated: (evaluation: GroupEvaluation) =>
     )
   }
 
-  return { confirmation, busy, message, error, start, close, publish, reopen }
+  return { confirmation, busy, message, error, notValidated, start, close, publish, reopen }
 }

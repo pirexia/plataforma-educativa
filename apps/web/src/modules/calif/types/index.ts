@@ -52,6 +52,9 @@ export interface GroupEvaluation {
   /** `evaluacion.aprobar` con `RN-CALIF-09`; no mira estado ni curso. */
   can_approve: boolean
   competencies_available: boolean
+  /** `boletines-1.17-b.md` P9: permiso y tutoría; no miran estado ni curso. */
+  can_issue_report_cards: boolean
+  can_validate_report_cards: boolean
   status: EvaluationStatus | (string & {})
   closed_at: string | null
   published_at: string | null
@@ -74,6 +77,8 @@ export interface PeriodPublication {
   published: number
   already_published: number
   still_open: number
+  /** `boletines-1.17-b.md` P4: cerradas omitidas por tener boletines sin validar. */
+  not_validated: number
 }
 
 export interface OpenEvaluationsResult {
@@ -312,4 +317,55 @@ export interface TemplateImportResult {
   skipped_deleted: string[]
   code_conflicts: string[]
   changed_in_template: string[]
+}
+
+/** `GET /report-cards` (`api.md §4`; los campos opcionales solo llegan al personal, `boletines-1.17-b.md` P9). */
+export interface ReportCard {
+  public_id: PublicId
+  group_evaluation: PublicId | null
+  academic_year: PublicId | null
+  enrollment: PublicId | null
+  student_name: string | null
+  locale: TranslationLocale | (string & {})
+  status: 'pendiente' | 'generado' | 'sustituido' | 'fallido' | (string & {})
+  failure_code: string | null
+  page_count: number | null
+  size_bytes: number | null
+  generated_at: string | null
+  group_name?: string | null
+  evaluation_period_name?: string | null
+  current?: boolean
+  validation_required?: boolean
+  validated_at?: string | null
+  validated_by_name?: string | null
+}
+
+export interface ReportCardRun {
+  public_id: PublicId
+  group_evaluation: PublicId | null
+  academic_year: PublicId | null
+  status:
+    'pendiente' | 'en_curso' | 'completada' | 'completada_con_errores' | 'fallida' | (string & {})
+  total: number
+  generated: number
+  failed: number
+  created_at: string
+  finished_at: string | null
+}
+
+export interface ReportCardDownload {
+  url: string
+  expires_at: string
+}
+
+export interface ReportCardValidationBatch {
+  validated: number
+  already_validated: number
+}
+
+export interface ReportCardSettings {
+  footer: string | null
+  footer_translations: Translations
+  tutor_validation_required: boolean
+  updated_at: string | null
 }

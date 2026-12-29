@@ -24,7 +24,8 @@
     },
     "config": {
       "title": "Configuración de evaluación",
-      "missingPermission": "Para dar de alta hace falta el permiso «{permission}»."
+      "missingPermission": "Para dar de alta hace falta el permiso «{permission}».",
+      "reportSettings": "Ajustes del boletín"
     },
     "periods": {
       "title": "Períodos de evaluación",
@@ -61,7 +62,8 @@
         "created": "Período creado.",
         "updated": "Período actualizado.",
         "deleted": "Período borrado.",
-        "published": "Publicadas: {published}. Ya publicadas: {already}. Sin cerrar: {open}."
+        "published": "Publicadas: {published}. Ya publicadas: {already}. Sin cerrar: {open}.",
+        "notValidated": "Sin validar (no publicadas): {count}."
       }
     },
     "periodForm": {
@@ -151,7 +153,9 @@
         "publishFor": "Publicar {name} de {group}",
         "logFor": "Ver el registro de {name} de {group}",
         "competencies": "Competencias",
-        "competenciesFor": "Competencias de {name} de {group}"
+        "competenciesFor": "Competencias de {name} de {group}",
+        "reportCards": "Boletines",
+        "reportCardsFor": "Boletines de {name} de {group}"
       },
       "close": {
         "title": "Cerrar {name} de {group}",
@@ -196,7 +200,8 @@
         "closed": "Evaluación cerrada.",
         "reopened": "Evaluación reabierta.",
         "published": "Evaluación publicada."
-      }
+      },
+      "goToReportCards": "Ir a los boletines"
     },
     "noYear": "No hay un curso académico activo.",
     "grading": {
@@ -442,6 +447,99 @@
         "description": "Se borrarán {count} valoraciones.",
         "confirm": "Borrar y guardar"
       }
+    },
+    "reportCards": {
+      "title": "Boletines",
+      "context": "{name} de {group}",
+      "caption": "Boletines de la evaluación",
+      "empty": "Todavía no se ha emitido ningún boletín",
+      "notClosed": "La evaluación debe estar cerrada para emitir o validar boletines.",
+      "whoValidates": "Hay boletines pendientes de validar. La validación la hace el tutor o la tutora del grupo, o la administración del centro.",
+      "selectAll": "Seleccionar los pendientes",
+      "validateSelected": "Validar seleccionados ({count})",
+      "run": "Emisión {status}: {generated} de {total} generados, {failed} fallidos.",
+      "runStatus": {
+        "pendiente": "en espera",
+        "en_curso": "en curso",
+        "completada": "completada",
+        "completada_con_errores": "completada con errores",
+        "fallida": "fallida"
+      },
+      "issue": {
+        "action": "Emitir boletines",
+        "title": "Emitir boletines",
+        "description": "Se generará el boletín de cada alumno matriculado en el grupo.",
+        "replaces": "Se generarán boletines nuevos. Los vigentes se sustituyen y pierden su validación.",
+        "confirm": "Emitir"
+      },
+      "validate": {
+        "title": "Validar {count} boletín | Validar {count} boletines",
+        "statement": "He revisado este boletín y confirmo que puede entregarse a la familia.",
+        "confirm": "Confirmar validación"
+      },
+      "columns": {
+        "select": "Seleccionar",
+        "student": "Alumnado",
+        "locale": "Idioma",
+        "status": "Estado",
+        "current": "Vigencia",
+        "validation": "Validación",
+        "actions": "Acciones"
+      },
+      "status": {
+        "pendiente": "Pendiente",
+        "generado": "Generado",
+        "sustituido": "Sustituido",
+        "fallido": "Fallido"
+      },
+      "current": {
+        "yes": "Vigente",
+        "no": "No vigente"
+      },
+      "validatedBy": "Validado por {name} el {date}",
+      "pendingValidation": "Pendiente de validar",
+      "noValidation": "Sin validación",
+      "action": {
+        "download": "Descargar",
+        "downloadFor": "Descargar el boletín de {name} en {language}",
+        "validate": "Validar",
+        "validateFor": "Validar el boletín de {name} en {language}",
+        "selectFor": "Seleccionar el boletín de {name} en {language}"
+      },
+      "failure": {
+        "module_disabled": "El módulo de calificaciones está desactivado.",
+        "academic_year_closed": "El curso académico está cerrado.",
+        "evaluation_reopened": "La evaluación se reabrió antes de generarlo.",
+        "enrollment_unavailable": "La matrícula ya no está disponible.",
+        "render_failed": "No se pudo maquetar el documento.",
+        "resource_missing": "Falta un recurso del documento.",
+        "renderer_unavailable": "El servicio de documentos no estaba disponible.",
+        "enqueue_failed": "No se pudo encolar la generación.",
+        "run_stale": "La emisión se interrumpió.",
+        "unknown": "No se pudo generar el boletín."
+      },
+      "noPermission": {
+        "title": "No tienes permiso para ver los boletines",
+        "text": "Pídelo a quien administra el centro."
+      },
+      "noEvaluation": {
+        "title": "Elige una evaluación",
+        "text": "Abre los boletines desde la lista de evaluaciones."
+      },
+      "flash": {
+        "issued": "Emisión en marcha.",
+        "finished": "Emisión terminada.",
+        "validated": "Validación registrada."
+      }
+    },
+    "reportSettings": {
+      "title": "Ajustes del boletín",
+      "readOnly": "Solo puedes consultar estos ajustes.",
+      "footer": "Pie del boletín",
+      "footerHint": "El pie es opcional. Si escribes alguno, el del idioma principal es obligatorio.",
+      "validation": "Exigir la validación del tutor o la tutora antes de entregar el boletín a las familias",
+      "validationHint": "Se aplica a los boletines que se emitan a partir de ahora.",
+      "saved": "Ajustes guardados."
     }
   }
 }

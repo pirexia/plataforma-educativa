@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Application;
 
 use App\Models\User;
 use App\Modules\Auth\Domain\LoginMethod;
+use App\Modules\Auth\Domain\SessionLoginMethod;
 use App\Support\Api\UserProfilePresenter;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Tenancy\TenantContext;
@@ -56,6 +57,7 @@ final class AuthenticatedSessionEstablisher
 
         $request->session()->put('pge_tenant_id', $this->tenantContext->tenantId());
         $request->session()->put('pge_last_activity_at', now()->timestamp);
+        $request->session()->put(SessionLoginMethod::SESSION_KEY, $method->value);
 
         $registration = $this->sessionRegistration->register(
             $user,

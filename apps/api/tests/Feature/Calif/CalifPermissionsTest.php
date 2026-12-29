@@ -13,7 +13,7 @@ afterEach(function (): void {
     DB::connection('pgsql_platform')->table('tenants')->delete();
 });
 
-const CALIF_CODES = ['boletin.crear', 'boletin.leer', 'calificacion.actualizar', 'calificacion.leer', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.eliminar', 'configuracion_evaluacion.leer', 'evaluacion.aprobar', 'evaluacion.crear', 'evaluacion.leer', 'evaluacion.publicar', 'evaluacion_competencias.actualizar', 'evaluacion_competencias.leer'];
+const CALIF_CODES = ['boletin.crear', 'boletin.firmar', 'boletin.leer', 'calificacion.actualizar', 'calificacion.leer', 'configuracion_evaluacion.actualizar', 'configuracion_evaluacion.crear', 'configuracion_evaluacion.eliminar', 'configuracion_evaluacion.leer', 'evaluacion.aprobar', 'evaluacion.crear', 'evaluacion.leer', 'evaluacion.publicar', 'evaluacion_competencias.actualizar', 'evaluacion_competencias.leer'];
 
 /** @return list<string> `código:ámbito` de `calif` de un rol del centro en curso */
 function califGrantsOf(string $roleCode): array
@@ -34,7 +34,7 @@ function expectCalifSeed(): void
         ->and(califGrantsOf('direccion'))->toBe(['boletin.crear:todos', 'boletin.leer:todos', 'calificacion.leer:todos', ...$config, 'evaluacion.aprobar:todos', 'evaluacion.crear:todos', 'evaluacion.leer:todos', 'evaluacion.publicar:todos', 'evaluacion_competencias.leer:todos'])
         ->and(califGrantsOf('secretaria'))->toBe(['boletin.leer:todos', 'calificacion.leer:todos', 'configuracion_evaluacion.leer:todos', 'evaluacion.leer:todos', 'evaluacion_competencias.leer:todos'])
         ->and(califGrantsOf('docente'))->toBe(['calificacion.actualizar:clase', 'calificacion.leer:clase', 'configuracion_evaluacion.leer:todos', 'evaluacion.leer:clase'])
-        ->and(califGrantsOf('tutor_grupo'))->toBe(['boletin.crear:grupo', 'boletin.leer:grupo', 'calificacion.leer:grupo', 'evaluacion.aprobar:grupo', 'evaluacion.leer:grupo', 'evaluacion_competencias.actualizar:grupo', 'evaluacion_competencias.leer:grupo'])
+        ->and(califGrantsOf('tutor_grupo'))->toBe(['boletin.crear:grupo', 'boletin.firmar:grupo', 'boletin.leer:grupo', 'calificacion.leer:grupo', 'evaluacion.aprobar:grupo', 'evaluacion.leer:grupo', 'evaluacion_competencias.actualizar:grupo', 'evaluacion_competencias.leer:grupo'])
         ->and(califGrantsOf('tutor_legal'))->toBe(['boletin.leer:unidad_familiar', 'calificacion.leer:unidad_familiar', 'evaluacion_competencias.leer:unidad_familiar']);
 
     foreach (Role::where('is_system', true)->whereNotIn('code', ['administrador_centro', 'direccion', 'secretaria', 'docente', 'tutor_grupo', 'tutor_legal'])->pluck('code') as $code) {
@@ -42,7 +42,7 @@ function expectCalifSeed(): void
     }
 }
 
-test('CA-CALIF-025 permisos.md §2: tras platform:sync-registry el catálogo de calif es el de 1.16-a, 1.16-b y 1.17-a, sin categoría especial', function (): void {
+test('CA-CALIF-025 permisos.md §2: tras platform:sync-registry el catálogo de calif es el de 1.16-a, 1.16-b, 1.17-a y 1.17-b1, sin categoría especial', function (): void {
     test()->artisan('platform:sync-registry')->assertSuccessful();
 
     $rows = Permission::query()->where('module_code', 'calif')->orderBy('code')->get()->keyBy('code');
@@ -53,6 +53,7 @@ test('CA-CALIF-025 permisos.md §2: tras platform:sync-registry el catálogo de 
         ->and($rows['evaluacion.publicar']->applicable_scopes)->toBe(['todos'])
         ->and($rows['boletin.leer']->applicable_scopes)->toBe(['todos', 'grupo', 'unidad_familiar'])
         ->and($rows['boletin.crear']->applicable_scopes)->toBe(['todos', 'grupo'])
+        ->and($rows['boletin.firmar']->applicable_scopes)->toBe(['todos', 'grupo'])
         ->and($rows->contains(fn (Permission $p): bool => $p->is_special_category))->toBeFalse();
 });
 

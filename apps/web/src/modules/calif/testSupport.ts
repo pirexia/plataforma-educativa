@@ -50,6 +50,8 @@ export function evaluation(over: Record<string, unknown> = {}) {
     group_name: 'Grupo A',
     can_approve: true,
     competencies_available: false,
+    can_issue_report_cards: false,
+    can_validate_report_cards: false,
     status: 'abierta',
     closed_at: null,
     published_at: null,
@@ -80,7 +82,12 @@ export function stubMatchMedia(): void {
 }
 
 export async function mountView(
-  name: 'calif-config' | 'calif-group-evaluations' | 'calif-competency-catalog',
+  name:
+    | 'calif-config'
+    | 'calif-group-evaluations'
+    | 'calif-competency-catalog'
+    | 'calif-report-cards'
+    | 'calif-report-settings',
   component: Component,
   url: string,
 ): Promise<{ wrapper: VueWrapper; router: Router }> {
@@ -90,6 +97,8 @@ export async function mountView(
     ['calif-grading', '/evaluacion/grupos/:id'],
     ['calif-competency-results', '/evaluacion/grupos/:id/competencias'],
     ['calif-competency-catalog', '/evaluacion/configuracion/competencias/:id'],
+    ['calif-report-cards', '/evaluacion/boletines'],
+    ['calif-report-settings', '/evaluacion/boletines/ajustes'],
   ].map(([routeName, path]) => ({
     path: path!,
     name: routeName!,

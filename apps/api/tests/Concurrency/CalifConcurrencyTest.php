@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Alum\Domain\EnrollmentRoster;
+use App\Modules\Calif\Domain\Models\ReportCard;
+use App\Modules\Calif\Domain\Models\ReportCardRun;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AcadScaleHelpers as Scales;
@@ -344,3 +346,38 @@ test('CA-CALIF-123 RN-CALIF-93: dos PUT simultáneos de la misma celda dejan una
     expect(califCollect($put))->toBe(['outcome' => 'ok'])
         ->and(califCollect($close))->toBe(['outcome' => 'ok']);
 });
+
+/**
+ * `CA-CALIF-188` (`boletines-1.17-b.md §5`): validar y reemitir a la vez. Gana quien sea el primero; el boletín nuevo
+ * queda sin validar y nunca se registra una validación sobre uno ya sustituido.
+ */
+test('CA-CALIF-188 RN-CALIF-58 RN-CALIF-59: validar mientras se reemite no deja validado el boletín nuevo ni valida uno ya sustituido', function (string $first): void {
+    $s = Calif::world("calif-conc-val-{$first}");
+    [$oldId, $newId, $publicId] = Calif::as($s, function () use ($s): array {
+        DB::table('group_evaluations')->where('id', $s['evaluations']['A']->id)->update(['status' => 'cerrada', 'closed_at' => now()->subMinute(), 'closed_by' => $s['admin']->id]);
+        $card = static function (array $values) use ($s): ReportCard {
+            $run = ReportCardRun::create(['academic_year_id' => $s['year']->id, 'group_evaluation_id' => $s['evaluations']['A']->id, 'status' => $values['status'] === 'pendiente' ? 'pendiente' : 'completada', 'requested_by' => $s['admin']->id]);
+
+            return ReportCard::create($values + ['academic_year_id' => $s['year']->id, 'report_card_run_id' => $run->id, 'group_evaluation_id' => $s['evaluations']['A']->id,
+                'enrollment_id' => $s['enrollments'][0], 'locale' => 'es-ES', 'validation_required' => true]);
+        };
+        $old = $card(['status' => 'generado', 'object_key' => 'calif-report-cards/anterior.pdf', 'sha256' => hash('sha256', 'anterior'), 'size_bytes' => 1, 'page_count' => 1, 'generated_at' => now()]);
+
+        return [(int) $old->id, (int) $card(['status' => 'pendiente'])->id, (string) $old->public_id];
+    });
+    $validate = ['validate-card', $publicId];
+    $generate = ['generate-card', (string) $newId];
+
+    [$a, $b] = $first === 'validate'
+        ? califRace($s, 'report_card_validations', $validate, $generate)
+        : califRace($s, 'report_cards', $generate, $validate);
+
+    expect($a)->toBe(['outcome' => 'ok'])
+        ->and($b)->toBe($first === 'validate' ? ['outcome' => 'ok'] : ['outcome' => 'api_error', 'status' => 409, 'code' => 'calif.conflict.report_card_not_validatable']);
+
+    Calif::as($s, function () use ($oldId, $newId, $first): void {
+        expect(DB::table('report_cards')->where('id', $oldId)->value('status'))->toBe('sustituido')
+            ->and(DB::table('report_cards')->where('id', $newId)->value('status'))->toBe('generado')
+            ->and(DB::table('report_card_validations')->pluck('report_card_id')->map(fn ($id): int => (int) $id)->all())->toBe($first === 'validate' ? [$oldId] : []);
+    });
+})->with(['validate', 'generate']);
