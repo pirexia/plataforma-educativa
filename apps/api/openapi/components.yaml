@@ -3584,10 +3584,11 @@ components:
         group: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, name: { type: string } } }
         student: { type: [object, 'null'], properties: { public_id: { $ref: '#/components/schemas/PublicId' }, display_name: { type: string } } }
         published_at: { type: [string, 'null'], format: date-time }
+        returned: { type: boolean, description: 'Solo personal: devuelto y aún sin volver a enviar.' }
 
     InfDevelopmentReport:
       type: object
-      description: 'REQ-INF/api.md §3.2 (1.18-c). `return_reason` y `versions` solo van al personal.'
+      description: 'REQ-INF/api.md §3.2 (1.18-c). `return_reason`, `validation_excluded` y `versions` solo van al personal.'
       required: [public_id, academic_year, kind, period, version, status, group, student, enrollment, age_band, scale, areas, global_comment]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
@@ -3629,6 +3630,7 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
         return_reason: { type: [string, 'null'] }
+        validation_excluded: { type: boolean, description: 'Solo personal: quien llama lo redactó, envió o editó y no puede validarlo (`RN-INF-47`).' }
         versions: { type: array, items: { type: object, properties: { public_id: { $ref: '#/components/schemas/PublicId' }, version: { type: integer }, status: { type: string }, published_at: { type: [string, 'null'], format: date-time } } } }
 
     InfDevelopmentReportCreate:

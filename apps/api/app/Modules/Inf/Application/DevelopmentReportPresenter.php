@@ -40,29 +40,37 @@ final class DevelopmentReportPresenter
     /**
      * Filas del listado, en el orden recibido, sin contenido de la evaluación.
      *
+     * `returned` (devuelto y aún sin reenviar) solo va en las filas de los grupos que el actor alcanza como personal;
+     * `$staffGroups` null es el centro entero.
+     *
      * @param  list<DevelopmentReport>  $reports
+     * @param  list<int>|null  $staffGroups
      * @return list<array<string, mixed>>
      */
-    public function summaries(array $reports): array
+    public function summaries(array $reports, ?array $staffGroups): array
     {
         [$students, $names] = $this->students($reports);
 
-        return array_map(function (DevelopmentReport $report) use ($students, $names): array {
+        return array_map(function (DevelopmentReport $report) use ($students, $names, $staffGroups): array {
             $student = $students[(int) $report->enrollment_id] ?? null;
 
             return $this->header($report, $student, $student === null ? '' : ($names[$student->studentPersonId]->displayName ?? ''))
-                + ['published_at' => $report->published_at];
+                + ['published_at' => $report->published_at]
+                + ($staffGroups === null || in_array((int) $report->group_id, $staffGroups, true)
+                    ? ['returned' => $report->status === DevelopmentReport::STATUS_DRAFT && $report->return_reason !== null]
+                    : []);
         }, $reports);
     }
 
     /**
      * Detalle. En `borrador` salen todos los indicadores del tramo; después, solo los valorados (§13.4.2 punto 6).
-     * `return_reason` y `versions` son solo del personal.
+     * `return_reason`, `validation_excluded` y `versions` son solo del personal; `validation_excluded` dice si **quien
+     * llama** no puede validarlo, sin decir quién lo editó.
      *
      * @param  list<DevelopmentReport>  $versions  todas las versiones vivas, solo para personal
      * @return array<string, mixed>
      */
-    public function detail(DevelopmentReport $report, bool $staff, array $versions = []): array
+    public function detail(DevelopmentReport $report, bool $staff, int $actorId, array $versions = []): array
     {
         [$students, $names] = $this->students([$report]);
         $student = $students[(int) $report->enrollment_id] ?? null;
@@ -125,6 +133,7 @@ final class DevelopmentReportPresenter
 
         return ! $staff ? $detail : $detail + [
             'return_reason' => $report->return_reason,
+            'validation_excluded' => $report->excludesFromValidation($actorId),
             'versions' => array_map(static fn (DevelopmentReport $r): array => [
                 'public_id' => $r->public_id, 'version' => $r->version, 'status' => $r->status, 'published_at' => $r->published_at,
             ], $versions === [] ? [$report] : $versions),
