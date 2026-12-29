@@ -181,7 +181,9 @@ test.describe('CA-E2ECI-29 (REQ-FAM-UNIT-004): texto de consentimiento de imagen
   }) => {
     const page = await pageAs(browser, await browserState(secretaria))
 
-    await page.goto('/familias/consentimientos')
+    // El orden por defecto pone primero a quien no tiene decisión (`ASC NULLS FIRST`): con el alumnado que crean
+    // los specs anteriores, la fila de este spec caería a la segunda página. Se ordena por la decisión más reciente.
+    await page.goto('/familias/consentimientos?sort=-last_decision_at')
     await expect(
       page.getByRole('heading', { level: 1, name: 'Consentimientos de imagen' }),
     ).toBeVisible()
