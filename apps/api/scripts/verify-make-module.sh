@@ -34,12 +34,18 @@ if [ -e "app/Modules/$NAME" ] || [ -e "tests/Feature/$NAME" ]; then
     exit 2
 fi
 
+has_migrations() {
+    ls "app/Modules/$NAME/Database/migrations/"*.php >/dev/null 2>&1
+}
+
 discard() {
     status=$?
     set +e
     echo "== Descarta lo generado ($VARIANT)"
 
-    if [ -d "app/Modules/$NAME/Database/migrations" ]; then
+    # Sin ficheros de migración, `migrate:rollback --path` desharía el lote
+    # anterior (de otros módulos) y avisaría «Migration not found».
+    if has_migrations; then
         php artisan migrate:rollback --database=pgsql_owner --force --path="app/Modules/$NAME/Database/migrations"
     fi
 
@@ -65,8 +71,10 @@ done
 
 echo "== migrate y migrate:rollback del módulo"
 php artisan migrate --database=pgsql_owner --force
-php artisan migrate:rollback --database=pgsql_owner --force --path="app/Modules/$NAME/Database/migrations"
-php artisan migrate --database=pgsql_owner --force
+if has_migrations; then
+    php artisan migrate:rollback --database=pgsql_owner --force --path="app/Modules/$NAME/Database/migrations"
+    php artisan migrate --database=pgsql_owner --force
+fi
 
 echo "== Grupo arch"
 php -d memory_limit=-1 vendor/bin/pest --group=arch

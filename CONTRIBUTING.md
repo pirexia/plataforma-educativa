@@ -118,7 +118,7 @@ podman exec plataforma-api php artisan make:module <Nombre> --code=<codigo> \
     [--entity=<Entidad> --audit-policy=<full|selective|redacted>]
 ```
 
-Los cuatro nombres son obligatorios; con `--entity`, `--audit-policy` también (`ADR-035`). El comando valida antes de escribir y no toca nada si falla. Genera solo el esqueleto común; las rutas, los permisos, las columnas de negocio, la parte web y la documentación siguen siendo tuyas (detalle en la skill `modulo-nuevo` y en `apps/api/app/Modules/README.md`). Si cambias una plantilla de `apps/api/stubs/module/`, ejecuta `podman exec -w /var/www/html plataforma-api sh scripts/verify-make-module.sh minimal` y `… entity`: es la misma prueba que el *job* `make-module` de CI (genera, `php -l`, migra y revierte, grupo `arch`, tests generados, Larastan, y lo descarta).
+Los cuatro nombres son obligatorios; con `--entity`, `--audit-policy` también (`ADR-035`). El comando valida antes de escribir y no toca nada si falla (un fallo de escritura a mitad deshace lo ya escrito), y no se ejecuta en producción. Con `--entity`, añade a mano `@mixin IdeHelper<Entidad>` al modelo (punto 3.1). Genera solo el esqueleto común; las rutas, los permisos, las columnas de negocio, la parte web y la documentación siguen siendo tuyas (detalle en la skill `modulo-nuevo` y en `apps/api/app/Modules/README.md`). Si cambias una plantilla de `apps/api/stubs/module/`, ejecuta `podman exec -w /var/www/html plataforma-api sh scripts/verify-make-module.sh minimal` y `… entity`: es la misma prueba que el *job* `make-module` de CI (genera, `php -l`, migra y revierte, grupo `arch`, tests generados, Larastan, y lo descarta).
 
 ## 5. Gestión de incidencias
 

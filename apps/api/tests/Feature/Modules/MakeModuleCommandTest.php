@@ -100,6 +100,11 @@ dataset('make-module invalid inputs', [
     'política de auditoría desconocida' => [['entity' => 'Cosa', 'auditPolicy' => 'todo'], 'audit_policy_invalid'],
     'política de auditoría sin entidad' => [['auditPolicy' => 'full'], 'audit_policy_without_entity'],
     'código con salto de línea final' => [['code' => "matricula\n"], 'code_invalid'],
+    'entidad que choca con una clase importada por el modelo' => [['entity' => 'Auditable', 'auditPolicy' => 'full'], 'entity_reserved'],
+    'entidad que choca con un import del ServiceProvider' => [['entity' => 'Relation', 'auditPolicy' => 'full'], 'entity_reserved'],
+    'entidad que choca con la factoría base' => [['entity' => 'Factory', 'auditPolicy' => 'full'], 'entity_reserved'],
+    'entidad que es la clase del ServiceProvider' => [['entity' => 'MatriculaServiceProvider', 'auditPolicy' => 'full'], 'entity_reserved'],
+    'entidad que es palabra reservada de PHP' => [['entity' => 'List', 'auditPolicy' => 'full'], 'entity_reserved'],
     'alias de morph map ya usado' => [['entity' => 'Course', 'auditPolicy' => 'full'], 'morph_alias_taken'],
 ]);
 
@@ -309,4 +314,45 @@ test('CA-056-32 ADR-056: las dos ediciones compartidas son idempotentes: repetir
     foreach (ModuleSpec::LOCALES as $locale) {
         expect(substr_count((string) file_get_contents("{$this->base}/lang/{$locale}/modules.php"), "'matricula' =>"))->toBe(1);
     }
+});
+
+test('CA-056-30 ADR-056: si apply() falla a mitad de los ficheros nuevos, no queda nada de lo escrito', function (): void {
+    $scaffolder = makeModuleScaffolder($this->base);
+    $plan = $scaffolder->plan(makeModuleSpec(['entity' => 'Aula', 'auditPolicy' => 'full']));
+
+    // `database` como fichero: la factoría no puede crear su directorio.
+    file_put_contents("{$this->base}/database", 'ajeno');
+    $before = makeModuleSnapshot($this->base);
+
+    expect(fn () => $scaffolder->apply($plan))->toThrow(Exception::class)
+        ->and(makeModuleSnapshot($this->base))->toBe($before);
+});
+
+test('CA-056-32 ADR-056: si apply() falla en una edición compartida, restaura las ya hechas', function (): void {
+    $scaffolder = makeModuleScaffolder($this->base);
+    $plan = $scaffolder->plan(makeModuleSpec());
+
+    // Después de routes/api-v1.php y lang es/en: la escritura de `de` falla.
+    unlink("{$this->base}/lang/de/modules.php");
+    mkdir("{$this->base}/lang/de/modules.php");
+    $before = makeModuleSnapshot($this->base);
+
+    expect(fn () => $scaffolder->apply($plan))->toThrow(Exception::class)
+        ->and(makeModuleSnapshot($this->base))->toBe($before);
+});
+
+test('ADR-056: make:module se niega a ejecutarse en producción y no escribe nada', function (): void {
+    $this->app->detectEnvironment(fn (): string => 'production');
+
+    $this->artisan('make:module', [
+        'name' => 'ZzProduccion',
+        '--code' => 'zz_produccion',
+        '--name-es' => 'a',
+        '--name-en' => 'b',
+        '--name-de' => 'c',
+        '--name-fr' => 'd',
+    ])->expectsOutputToContain(__('make-module.production'))->assertExitCode(1);
+
+    expect(is_dir(app_path('Modules/ZzProduccion')))->toBeFalse()
+        ->and(is_file(lang_path('es/zz_produccion.php')))->toBeFalse();
 });

@@ -31,6 +31,13 @@ class MakeModuleCommand extends Command
 
     public function handle(): int
     {
+        // Escribe código fuente: solo en desarrollo y CI, nunca sobre un despliegue.
+        if ($this->laravel->environment('production')) {
+            $this->error(__('make-module.production'));
+
+            return self::FAILURE;
+        }
+
         $spec = new ModuleSpec(
             name: (string) $this->argument('name'),
             code: $this->stringOption('code'),
@@ -77,6 +84,11 @@ class MakeModuleCommand extends Command
 
         $this->newLine();
         $this->line(__('make-module.next_steps', ['module' => mb_strtolower($spec->name)]));
+
+        if ($spec->entity !== null) {
+            $this->line(__('make-module.entity_mixin', ['entity' => $spec->entity]));
+            $this->warn(__('make-module.sensitive_data'));
+        }
 
         return self::SUCCESS;
     }

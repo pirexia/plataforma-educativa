@@ -5,6 +5,7 @@ namespace App\Support\Modules\Scaffolding;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 /**
  * ADR-056 §3.5 (paso 1.11b): calcula, valida y escribe el esqueleto de un
@@ -22,6 +23,18 @@ final class ModuleScaffolder
 
     /** Tablas del framework que ninguna migración del repositorio crea. */
     private const FRAMEWORK_TABLES = ['migrations', 'notifications', 'personal_access_tokens'];
+
+    /** Palabras que PHP no admite como nombre de clase (comparadas en minúsculas). */
+    private const PHP_RESERVED = [
+        'abstract', 'and', 'array', 'as', 'bool', 'break', 'callable', 'case', 'catch', 'class', 'clone', 'const',
+        'continue', 'declare', 'default', 'die', 'do', 'echo', 'else', 'elseif', 'empty', 'enddeclare', 'endfor',
+        'endforeach', 'endif', 'endswitch', 'endwhile', 'enum', 'eval', 'exit', 'extends', 'false', 'final',
+        'finally', 'float', 'fn', 'for', 'foreach', 'function', 'global', 'goto', 'if', 'implements', 'include',
+        'instanceof', 'insteadof', 'int', 'interface', 'isset', 'iterable', 'list', 'match', 'mixed', 'namespace',
+        'never', 'new', 'null', 'object', 'or', 'parent', 'print', 'private', 'protected', 'public', 'readonly',
+        'require', 'return', 'self', 'static', 'string', 'switch', 'throw', 'trait', 'true', 'try', 'unset', 'use',
+        'var', 'void', 'while', 'xor', 'yield',
+    ];
 
     /**
      * @param  string  $basePath  raíz de la aplicación (`apps/api`)
@@ -77,6 +90,8 @@ final class ModuleScaffolder
 
         if (preg_match('/^[A-Z][A-Za-z0-9]*\z/', $spec->entity) !== 1 || Str::studly($spec->entity) !== $spec->entity) {
             $errors[] = ['entity_invalid', ['entity' => $spec->entity]];
+        } elseif (in_array(strtolower($spec->entity), $this->reservedEntityNames($spec), true)) {
+            $errors[] = ['entity_reserved', ['entity' => $spec->entity]];
         } elseif (in_array(Str::snake($spec->entity), $this->morphAliases, true)) {
             $errors[] = ['morph_alias_taken', ['alias' => Str::snake($spec->entity)]];
         } else {
@@ -118,6 +133,29 @@ final class ModuleScaffolder
         }
 
         return $errors;
+    }
+
+    /**
+     * Nombres que la entidad no puede llevar porque lo generado no compilaría:
+     * palabras de PHP, las clases que importan las plantillas (se leen de ellas,
+     * para que no se desajuste la lista), las que importa el `ServiceProvider` y
+     * la propia clase del `ServiceProvider`. PHP no distingue mayúsculas.
+     *
+     * @return list<string>
+     */
+    private function reservedEntityNames(ModuleSpec $spec): array
+    {
+        $names = [...self::PHP_RESERVED, 'DeclaresModuleRegistry', 'ServiceProvider', 'Relation', "{$spec->name}ServiceProvider"];
+
+        foreach (glob("{$this->stubsPath}/*.stub") ?: [] as $stub) {
+            preg_match_all('/^use\s+([A-Za-z0-9_\\\\]+);/m', (string) file_get_contents($stub), $imports);
+
+            foreach ($imports[1] as $import) {
+                $names[] = class_basename($import);
+            }
+        }
+
+        return array_values(array_unique(array_map('strtolower', $names)));
     }
 
     /**
@@ -249,16 +287,68 @@ final class ModuleScaffolder
             throw new ModuleScaffoldException($conflicts);
         }
 
-        foreach ($plan->creates + $plan->edits as $relative => $content) {
-            $path = "{$this->basePath}/{$relative}";
-            $dir = dirname($path);
+        $createdFiles = [];
+        $createdDirs = [];
+        $originals = [];
 
-            if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) {
-                throw new RuntimeException("No se puede crear {$dir}");
+        try {
+            foreach ($plan->creates + $plan->edits as $relative => $content) {
+                $path = "{$this->basePath}/{$relative}";
+                $dir = dirname($path);
+
+                $missing = [];
+
+                for ($parent = $dir; ! file_exists($parent); $parent = dirname($parent)) {
+                    $missing[] = $parent;
+                }
+
+                // De la raíz hacia la hoja: se deshacen en orden inverso.
+                $createdDirs = [...$createdDirs, ...array_reverse($missing)];
+
+                if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                    throw new RuntimeException("No se puede crear {$dir}");
+                }
+
+                if (is_file($path)) {
+                    $originals[$path] = (string) file_get_contents($path);
+                } elseif (! file_exists($path)) {
+                    $createdFiles[] = $path;
+                }
+
+                if (file_put_contents($path, $content) === false) {
+                    throw new RuntimeException("No se puede escribir {$path}");
+                }
             }
+        } catch (Throwable $e) {
+            $this->undo($createdFiles, $createdDirs, $originals);
 
-            if (file_put_contents($path, $content) === false) {
-                throw new RuntimeException("No se puede escribir {$path}");
+            throw $e;
+        }
+    }
+
+    /**
+     * Deja el árbol como estaba antes de `apply()`: un fallo a mitad no puede
+     * dejar un módulo a medias.
+     *
+     * @param  list<string>  $files  ficheros nuevos
+     * @param  list<string>  $dirs  directorios nuevos, de la raíz hacia la hoja
+     * @param  array<string, string>  $originals  ruta => contenido anterior de los editados
+     */
+    private function undo(array $files, array $dirs, array $originals): void
+    {
+        foreach ($originals as $path => $content) {
+            file_put_contents($path, $content);
+        }
+
+        foreach ($files as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+
+        foreach (array_reverse($dirs) as $dir) {
+            if (is_dir($dir)) {
+                rmdir($dir);
             }
         }
     }
