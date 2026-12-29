@@ -3,7 +3,9 @@
     "nav": {
       "cycle": "Early years cycle (0-3)",
       "daily": "Early years daybook (0-3)",
-      "adaptation": "Settling-in (0-3)"
+      "adaptation": "Settling-in (0-3)",
+      "reports": "Early years 0-3 reports",
+      "indicators": "Early years 0-3 indicators"
     },
     "cycle": {
       "title": "Early years 0-3: cycle and ratio"
@@ -345,6 +347,106 @@
         "first": "First day",
         "last": "Last day",
         "actions": "Actions"
+      }
+    },
+    "area": {
+      "armonia": "Growing in harmony",
+      "entorno": "Discovering and exploring the environment",
+      "comunicacion": "Communication and representation of reality"
+    },
+    "reportStatus": {
+      "borrador": "Draft",
+      "pendiente_validacion": "Awaiting validation",
+      "validado": "Validated",
+      "publicado": "Published",
+      "sustituido": "Superseded"
+    },
+    "reportKind": {
+      "periodo": "Term report",
+      "final_ciclo": "End of cycle"
+    },
+    "indicators": {
+      "title": "Development indicators",
+      "new": "New indicator",
+      "editTitle": "Edit indicator",
+      "formText": "Indicator text in each language and its position in the list.",
+      "empty": "There are no indicators in this academic year.",
+      "band": "Age band",
+      "area": "Area",
+      "text": "Indicator text",
+      "position": "Position",
+      "saved": "Indicator saved.",
+      "delete": {
+        "title": "Delete the indicator",
+        "confirm": "Delete indicator",
+        "done": "Indicator deleted."
+      }
+    },
+    "reports": {
+      "title": "Development reports",
+      "group": "Group",
+      "allGroups": "All my groups",
+      "status": "Status",
+      "allStatuses": "All",
+      "period": "Term",
+      "allPeriods": "All",
+      "periodPlaceholder": "Choose a term",
+      "includeSuperseded": "Include superseded ones",
+      "consult": "View",
+      "new": "New report",
+      "newText": "Development report for a pupil in this academic year.",
+      "enrollment": "Pupil",
+      "enrollmentPlaceholder": "Choose a pupil",
+      "withdrawn": "{name} (withdrawn)",
+      "kind": "Report type",
+      "create": "Create report",
+      "created": "Report created.",
+      "open": "Open",
+      "caption": "Development reports of the academic year",
+      "empty": "There are no reports.",
+      "columns": {
+        "student": "Pupil",
+        "group": "Group",
+        "period": "Term",
+        "version": "Version",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "report": {
+      "title": "Development report",
+      "consult": "View report",
+      "notFound": "This report cannot be shown: it does not exist or it is not yours to look after.",
+      "version": "Version {version}",
+      "authoredBy": "Written by {name}",
+      "validatedBy": "Validated by {name}",
+      "publishedBy": "Published by {name}",
+      "returnReason": "Returned for this reason: {reason}",
+      "edit": "Edit the draft",
+      "unrated": "Not assessed",
+      "noRatings": "There are no assessed indicators in this area.",
+      "observation": "Observation: {area}",
+      "comment": "Overall comment",
+      "saved": "Report saved.",
+      "saveFirst": "Save your changes before sending.",
+      "approver": {
+        "title": "Edit the draft",
+        "text": "Whoever writes in a report, or sends it, cannot validate it later. Someone else will have to validate it.",
+        "confirm": "I understand, continue"
+      },
+      "submit": {
+        "action": "Send for validation",
+        "title": "Send the report of {name}",
+        "text": "Indicators not assessed: {count}. Once sent, you will not be able to edit it.",
+        "confirm": "Send",
+        "done": "Report sent for validation."
+      },
+      "delete": {
+        "action": "Delete draft",
+        "title": "Delete the draft of {name}",
+        "text": "What has been written will be lost.",
+        "confirm": "Delete draft",
+        "done": "Draft deleted."
       }
     }
   }

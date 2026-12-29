@@ -67,11 +67,16 @@ Si eres tutor o impartes en un grupo de primer ciclo, puedes llevar el parte dia
 
 ## Informe de desarrollo de Infantil (0-3)
 
-Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cada niño para un trimestre (o el final de ciclo): valoras cada indicador con la escala del centro, escribes una observación por cada una de las tres áreas y un comentario global. **Todavía no hay pantalla**: de momento se usa a través de la API.
+Si eres tutor o impartes en un grupo de primer ciclo, redactas el informe de cada niño para un trimestre (o el final de ciclo): valoras cada indicador con la escala del centro, escribes una observación por cada una de las tres áreas y un comentario global. Entra por **Informes de Infantil 0-3** (menú de inicio).
+
+1. **Consultar**: filtra por grupo, estado o período y pulsa **Consultar**. Nada se carga solo, porque cada consulta queda registrada. **Abrir** y después **Consultar informe** muestran uno.
+2. **Nuevo informe**: elige grupo, alumno (también los de baja), clase (de período o final de ciclo) y período, y pulsa **Crear informe**. El centro debe tener elegida la escala de los informes de esa etapa; si no, verás el motivo.
+3. **Redactar**: marca el valor de cada indicador (o «Sin valorar»), escribe las observaciones y el comentario y pulsa **Guardar**. No se guarda solo. Si dos personas cambian el mismo campo, queda lo último guardado.
+4. **Enviar a validación**: guarda antes. Se te dice cuántos indicadores quedan sin valorar; se puede enviar igualmente, pero hacen falta las tres observaciones.
 
 - Solo ves los informes de tus grupos. Hay un informe por niño, período y clase.
 - El informe nace en **borrador**. Cuando esté completo (las tres áreas con observación) lo **envías a validación**; desde entonces no lo puedes cambiar. Dirección lo valida o te lo devuelve con un motivo.
-- No puede validarlo quien lo redactó ni quien lo envió.
+- No puede validarlo quien lo redactó, quien lo envió ni quien haya escrito en él.
 - Las familias solo ven el informe cuando Dirección lo **publica**. Publicado no se edita ni se borra: si hay un error, abres una **rectificación**, que repite el proceso y sustituye al anterior.
 - Cada consulta de un informe queda registrada en la auditoría.
 - **No escribas información sanitaria** (enfermedades, síntomas, medicación, alergias u otros datos de salud) en las observaciones ni en el comentario. Esos textos no están preparados para ese tipo de datos y las familias pueden leerlos.

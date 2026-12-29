@@ -30,6 +30,16 @@ describe('registro de inf (AR-11, ADR-053)', () => {
     expect(permissionsOf('infant-adaptation')).toEqual(['adaptacion_infantil.leer'])
   })
 
+  it('indicadores exige escribir, para no enseñarlos a las familias (1.18-e2a)', () => {
+    const permissionsOf = (name: string) =>
+      router.getRoutes().find((candidate) => candidate.name === name)!.meta.permissions
+
+    expect(permissionsOf('infant-indicators')).toEqual(['informe_desarrollo.actualizar'])
+    expect(permissionsOf('infant-reports')).toEqual(['informe_desarrollo.leer'])
+    expect(permissionsOf('infant-report')).toEqual(['informe_desarrollo.leer'])
+    expect(ids(['informe_desarrollo.leer'])).toEqual(['inf.reports'])
+  })
+
   it('CA-INF-080: sin permisos de inf no hay entrada; con la lectura del ciclo, sí', () => {
     expect(ids(['alumno.leer'])).toEqual([])
     expect(ids(['agenda_infantil.leer', 'adaptacion_infantil.leer']).sort()).toEqual([

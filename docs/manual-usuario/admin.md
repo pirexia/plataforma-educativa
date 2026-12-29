@@ -616,7 +616,7 @@ Los educadores anotan el día de cada niño de su grupo y lo publican para las f
 
 ## Informe de desarrollo de Infantil (0-3)
 
-Como Administrador de Centro tiene todos los permisos `informe_desarrollo.*`, incluido eliminar borradores e indicadores. Un informe publicado no se edita ni se borra con ningún permiso. Mientras existan informes no se puede borrar su período o escala, anular la matrícula, borrar el grupo ni cambiar su tramo de edad. **Todavía no hay pantallas**.
+Como Administrador de Centro tiene todos los permisos `informe_desarrollo.*`, incluido eliminar borradores e indicadores. Un informe publicado no se edita ni se borra con ningún permiso. Mientras existan informes no se puede borrar su período o escala, anular la matrícula, borrar el grupo ni cambiar su tramo de edad. Las pantallas son **Indicadores de Infantil 0-3** (Administración) e **Informes de Infantil 0-3**, con los pasos de los manuales de Dirección y docente; validar, devolver, publicar y rectificar siguen sin pantalla.
 
 ## Plan de adaptación de Infantil (0-3)
 

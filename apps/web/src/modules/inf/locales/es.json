@@ -3,7 +3,9 @@
     "nav": {
       "cycle": "Ciclo de Infantil 0-3",
       "daily": "Agenda de Infantil 0-3",
-      "adaptation": "Adaptación en Infantil 0-3"
+      "adaptation": "Adaptación en Infantil 0-3",
+      "reports": "Informes de Infantil 0-3",
+      "indicators": "Indicadores de Infantil 0-3"
     },
     "cycle": {
       "title": "Infantil 0-3: ciclo y ratio"
@@ -345,6 +347,106 @@
         "first": "Primer día",
         "last": "Último día",
         "actions": "Acciones"
+      }
+    },
+    "area": {
+      "armonia": "Crecimiento en armonía",
+      "entorno": "Descubrimiento y exploración del entorno",
+      "comunicacion": "Comunicación y representación de la realidad"
+    },
+    "reportStatus": {
+      "borrador": "Borrador",
+      "pendiente_validacion": "Pendiente de validación",
+      "validado": "Validado",
+      "publicado": "Publicado",
+      "sustituido": "Sustituido"
+    },
+    "reportKind": {
+      "periodo": "De período",
+      "final_ciclo": "Final de ciclo"
+    },
+    "indicators": {
+      "title": "Indicadores de desarrollo",
+      "new": "Nuevo indicador",
+      "editTitle": "Editar indicador",
+      "formText": "Texto del indicador en cada idioma y su posición en la lista.",
+      "empty": "No hay indicadores en este curso.",
+      "band": "Tramo de edad",
+      "area": "Área",
+      "text": "Texto del indicador",
+      "position": "Posición",
+      "saved": "Indicador guardado.",
+      "delete": {
+        "title": "Eliminar el indicador",
+        "confirm": "Eliminar indicador",
+        "done": "Indicador eliminado."
+      }
+    },
+    "reports": {
+      "title": "Informes de desarrollo",
+      "group": "Grupo",
+      "allGroups": "Todos mis grupos",
+      "status": "Estado",
+      "allStatuses": "Todos",
+      "period": "Período",
+      "allPeriods": "Todos",
+      "periodPlaceholder": "Elija un período",
+      "includeSuperseded": "Incluir los sustituidos",
+      "consult": "Consultar",
+      "new": "Nuevo informe",
+      "newText": "Informe de desarrollo de un alumno del curso.",
+      "enrollment": "Alumno",
+      "enrollmentPlaceholder": "Elija un alumno",
+      "withdrawn": "{name} (de baja)",
+      "kind": "Clase de informe",
+      "create": "Crear informe",
+      "created": "Informe creado.",
+      "open": "Abrir",
+      "caption": "Informes de desarrollo del curso",
+      "empty": "No hay informes.",
+      "columns": {
+        "student": "Alumno",
+        "group": "Grupo",
+        "period": "Período",
+        "version": "Versión",
+        "status": "Estado",
+        "actions": "Acciones"
+      }
+    },
+    "report": {
+      "title": "Informe de desarrollo",
+      "consult": "Consultar informe",
+      "notFound": "No se puede mostrar este informe: no existe o no está a su cargo.",
+      "version": "Versión {version}",
+      "authoredBy": "Redactado por {name}",
+      "validatedBy": "Validado por {name}",
+      "publishedBy": "Publicado por {name}",
+      "returnReason": "Devuelto con este motivo: {reason}",
+      "edit": "Editar el borrador",
+      "unrated": "Sin valorar",
+      "noRatings": "No hay indicadores valorados en esta área.",
+      "observation": "Observación: {area}",
+      "comment": "Comentario global",
+      "saved": "Informe guardado.",
+      "saveFirst": "Guarde los cambios antes de enviar.",
+      "approver": {
+        "title": "Editar el borrador",
+        "text": "Quien escribe en un informe, o lo envía, no puede validarlo después. Tendrá que validarlo otra persona.",
+        "confirm": "Entiendo, continuar"
+      },
+      "submit": {
+        "action": "Enviar a validación",
+        "title": "Enviar el informe de {name}",
+        "text": "Indicadores sin valorar: {count}. Una vez enviado, no podrá editarlo.",
+        "confirm": "Enviar",
+        "done": "Informe enviado a validación."
+      },
+      "delete": {
+        "action": "Eliminar borrador",
+        "title": "Eliminar el borrador de {name}",
+        "text": "Se perderá lo escrito.",
+        "confirm": "Eliminar borrador",
+        "done": "Borrador eliminado."
       }
     }
   }
