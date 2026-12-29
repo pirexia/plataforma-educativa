@@ -97,11 +97,11 @@ function unknownPlatformCapabilities(array $routes): array
 
     foreach ($routes as $route) {
         foreach ($route['middleware'] as $middleware) {
-            if (! str_starts_with($middleware, 'require-platform-capability:')) {
+            [$alias, $code] = [...explode(':', $middleware, 2), ''];
+
+            if ($alias !== 'require-platform-capability') {
                 continue;
             }
-
-            $code = substr($middleware, strlen('require-platform-capability:'));
 
             if ($code !== 'identity' && PlatformCapability::tryFrom($code) === null) {
                 $unknown[] = "{$route['uri']}: {$code}";
@@ -132,7 +132,8 @@ test('CA-BO-013 #378 B3 control negativo: detecta una capacidad inexistente y no
         ['uri' => 'a', 'middleware' => ['require-platform-capability:identity']],
         ['uri' => 'b', 'middleware' => ['require-platform-capability:tenant.leer']],
         ['uri' => 'c', 'middleware' => ['require-platform-capability:tenant.lear']],
-    ]))->toBe(['c: tenant.lear']);
+        ['uri' => 'd', 'middleware' => ['require-platform-capability']],
+    ]))->toBe(['c: tenant.lear', 'd: ']);
 });
 
 // CA-BO-014: ninguna ruta de /api/v1/* ni del grupo web usa la
