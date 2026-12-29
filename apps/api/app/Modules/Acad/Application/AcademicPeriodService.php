@@ -83,7 +83,7 @@ final class AcademicPeriodService
                 ?? throw StructureErrors::invalid('education_level', 'acad.validation.parent_not_found');
 
             // (d) Hermanos vivos y validación del estado resultante.
-            $siblings = AcademicPeriod::query()->where('education_level_id', $level->id);
+            $siblings = AcademicPeriod::query()->where('academic_year_id', $level->academic_year_id)->where('education_level_id', $level->id);
 
             $this->assertValidState($input['period_type'], $input['starts_on'], $input['ends_on'], $year, clone $siblings, null);
 
@@ -123,7 +123,7 @@ final class AcademicPeriodService
             $startsOn = array_key_exists('starts_on', $input) ? $input['starts_on'] : $period->starts_on->toDateString();
             $endsOn = array_key_exists('ends_on', $input) ? $input['ends_on'] : $period->ends_on->toDateString();
 
-            $this->assertValidState($type, $startsOn, $endsOn, $year, AcademicPeriod::query()->where('education_level_id', $period->education_level_id), $period->id);
+            $this->assertValidState($type, $startsOn, $endsOn, $year, AcademicPeriod::query()->where('academic_year_id', $period->academic_year_id)->where('education_level_id', $period->education_level_id), $period->id);
 
             $changes = ['period_type' => $type, 'starts_on' => $startsOn, 'ends_on' => $endsOn];
 
@@ -225,7 +225,7 @@ final class AcademicPeriodService
         $other = (clone $siblings)->where('period_type', '<>', $type)->orderBy('starts_on')->orderBy('id')->first();
 
         if ($other !== null) {
-            $errors->add('period_type', 'acad.validation.period_type_mismatch', 'acad.validation.period_type_mismatch', ['period_type' => $other->period_type]);
+            $errors->add('period_type', 'acad.validation.period_type_mismatch', 'acad.validation.period_type_mismatch', ['period_type' => $other->period_type], ['period_type' => (string) __('acad.period_type.'.$other->period_type)]);
             $errors->throwIfAny();
         }
 

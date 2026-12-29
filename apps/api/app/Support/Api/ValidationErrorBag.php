@@ -16,13 +16,14 @@ final class ValidationErrorBag
     private array $errors = [];
 
     /**
-     * @param  array<string, mixed>  $params
+     * @param  array<string, mixed>  $params  códigos y datos crudos, para el cliente
+     * @param  array<string, string>  $messageParams  sustituyen a `$params` solo en el texto (p. ej. la etiqueta traducida de un código, #434)
      */
-    public function add(string $field, string $code, string $translationKey, array $params = []): static
+    public function add(string $field, string $code, string $translationKey, array $params = [], array $messageParams = []): static
     {
         $this->errors[$field][] = [
             'code' => $code,
-            'message' => __($translationKey, $params),
+            'message' => __($translationKey, [...$params, ...$messageParams]),
             'params' => $params,
         ];
 

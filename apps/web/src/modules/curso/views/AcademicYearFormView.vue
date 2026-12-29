@@ -286,7 +286,7 @@ async function showError(err: unknown): Promise<void> {
           <li v-for="line in errorSummary" :key="line">{{ line }}</li>
         </ul>
         <ul v-if="dateChangeFailures.length > 0" class="list-disc pl-5">
-          <li v-for="failure in dateChangeFailures" :key="failure">{{ failure }}</li>
+          <li v-for="(failure, index) in dateChangeFailures" :key="index">{{ failure }}</li>
         </ul>
         <p v-if="planning" class="mt-2">
           <RouterLink
