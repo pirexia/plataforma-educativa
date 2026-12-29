@@ -274,6 +274,7 @@ jobs:
           tags: |
             plataforma-educativa-api
             plataforma-educativa-worker
+            plataforma-educativa-scheduler
           cache-from: |
             type=gha,scope=e2e-api
             type=gha,scope=api
@@ -316,6 +317,12 @@ jobs:
           bash infra/garage/init.sh
           echo "E2E_T_PILA=$(date +%s)" >> "$GITHUB_ENV"
 
+      # #1052: el planificador solo corre en `core`; su comprobación va después de Playwright, para no alargar el job (la tarea
+      # que se espera es la de cada 5 minutos). Se levanta con la base ya migrada.
+      - name: Levantar el planificador
+        if: ${{ matrix.grupo == 'core' }}
+        run: docker compose up -d --no-build scheduler
+
       # Sin reintentos (D5): --retries=0 explícito además de la configuración. Trazas solo de lo que falla.
       # Las órdenes del grupo en serie y sin cortar entre sí (para medir todas): cada fallo se anota y el paso termina en rojo al final.
       # Con E2E_INFORMES_DIR cada suite escribe `<clave>.json`, `playwright-report/<clave>/` y `test-results/<clave>/` (lib/e2e-informe.sh).
@@ -336,6 +343,10 @@ jobs:
             echo "::error::Órdenes de E2E real con fallo: ${fallos[*]}"
             exit 1
           fi
+
+      - name: Comprobar que el planificador ejecuta sus tareas
+        if: ${{ !cancelled() && matrix.grupo == 'core' && steps.playwright.conclusion != 'skipped' }}
+        run: bash apps/web/scripts/e2e-real-planificador.sh
 
       # Un verde exige tests ejecutados: ningún `skipped` y no menos pasados que los esperados (apps/web/e2e/e2e-real-esperados.json).
       # Una suite sin informe es una suite no ejecutada: rojo. Se corre aunque Playwright haya fallado, para ver el estado de cada suite.
