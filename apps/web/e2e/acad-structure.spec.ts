@@ -47,7 +47,9 @@ test.describe('CA-ACAD-053 (REQ-ACAD-001): estructura académica contra la API r
     await page.getByLabel(/^Fecha de inicio/).fill('2027-07-01')
     await page.getByLabel(/^Fecha de fin/).fill('2028-06-30')
     await page.getByRole('button', { name: 'Guardar' }).click()
-    await expect(page).toHaveURL(/\/administracion\/cursos\/[^/]+$/)
+    // #1178: la URL de «nuevo» también casa con /cursos/:id; salir antes de ver la ficha
+    // cancelaba el alta y el curso no aparecía después en el selector.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('2027-2028')
 
     // 1. Etapa con nombre en dos idiomas (el segundo, si el centro lo tiene activo).
     await page.goto('/academico/estructura')
