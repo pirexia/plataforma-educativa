@@ -4,7 +4,7 @@
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: el orden de colas vigente es el de `§12.3`; `MAIL_ENCRYPTION` es `MAIL_SCHEME`; `NOTIFY_BULK_*` del segundo *mailer* no se crea hasta `1.19c`; `retry_after` y tiempos de espera, verificados en V-08.
 
-> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, APROBADA el 2027-01-01)**: `DispatchCircular` no reparte en lotes con retraso, sino una llamada por idioma contra una reserva única; `NOTIFY_BULK_*` se aplaza a la contratación del proveedor (`0.10c`); concesión a centros existentes con `com:grant-permissions`; sin colas nuevas.
+> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, APROBADA el 2027-01-01)**: `DispatchCircular` hace una llamada por idioma contra una reserva única (el reparto en lotes espaciados de `ADR-079 §4.10.2` pasa al motor, `OPEN-COM-39`); `depends_on` es `['curso']`; `NOTIFY_BULK_*` se aplaza a la contratación del proveedor (`0.10c`); concesión a centros existentes con `com:grant-permissions`; sin colas nuevas.
 
 ## 1. Variables de entorno
 
