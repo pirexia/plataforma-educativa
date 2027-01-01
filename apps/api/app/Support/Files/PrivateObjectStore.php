@@ -24,7 +24,7 @@ use RuntimeException;
  * Disco: `files.disk` (por defecto `filesystems.default`), que debe ser S3 compatible en `production` y `staging` (`disk()`). Sin memoización del `public_id` del centro: el contexto cambia
  * entre peticiones, trabajos y tests.
  */
-final class PrivateObjectStore
+final class PrivateObjectStore implements TenantObjectStore
 {
     /** Área: segmentos en minúscula separados por `/` (`fam-unit/pickup-photos`). */
     private const AREA_PATTERN = '#^[a-z0-9][a-z0-9_-]*(/[a-z0-9][a-z0-9_-]*)*$#';
@@ -49,7 +49,6 @@ final class PrivateObjectStore
         return $key;
     }
 
-    /** URL firmada de caducidad corta de un objeto del centro en curso. Se genera en cada respuesta y no se cachea. */
     public function temporaryUrl(string $key, CarbonInterface $expiresAt): string
     {
         $this->assertOwn($key);
@@ -115,7 +114,6 @@ final class PrivateObjectStore
         return is_string($contents) ? $contents : null;
     }
 
-    /** Instante (marca de tiempo Unix) de la última modificación de un objeto del centro en curso. */
     public function lastModified(string $key): int
     {
         $this->assertOwn($key);
@@ -123,10 +121,6 @@ final class PrivateObjectStore
         return $this->disk()->lastModified($key);
     }
 
-    /**
-     * @throws ForeignObjectKeyException si la clave no es del centro en curso
-     * @throws ObjectDeletionFailedException si el almacén no lo borra; borrar un objeto que ya no está no es un fallo
-     */
     public function delete(string $key): void
     {
         $this->assertOwn($key);
@@ -137,7 +131,7 @@ final class PrivateObjectStore
     }
 
     /**
-     * Claves de un área del centro en curso (para el barrido de huérfanos).
+     * {@inheritDoc}
      *
      * @return list<string>
      */
@@ -173,7 +167,7 @@ final class PrivateObjectStore
             throw new RuntimeException('No hay un centro en curso para el almacenamiento privado.');
         }
 
-        return "tenants/{$publicId}/";
+        return TenantObjectPrefix::for($publicId);
     }
 
     private function assertOwn(string $key): void

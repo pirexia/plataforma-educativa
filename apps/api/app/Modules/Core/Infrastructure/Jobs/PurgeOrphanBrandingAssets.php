@@ -4,20 +4,23 @@ namespace App\Modules\Core\Infrastructure\Jobs;
 
 use App\Modules\Core\Application\BrandingAssetKind;
 use App\Modules\Core\Domain\Models\TenantSetting;
-use App\Support\Tenancy\Tenant;
+use App\Support\Files\ObjectDeletionFailedException;
+use App\Support\Files\TenantObjectStore;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
+use LogicException;
+use RuntimeException;
 
 /**
  * funcional.md §4.2 paso 5, operacion.md §4/§6: el activo anterior no se
  * borra en la petición de subida (purga diferida 24h), para que un fallo
  * de escritura no deje al centro sin logo. Este trabajo borra los objetos
- * de `tenants/{tenant}/branding/{kind}/` que ya no están referenciados
- * por `tenant_settings` y llevan más de 24h huérfanos.
+ * de las áreas `branding/{kind}` del centro en curso que ya no están
+ * referenciados por `tenant_settings` y llevan más de 24h huérfanos.
  */
 class PurgeOrphanBrandingAssets implements ShouldQueue
 {
@@ -32,12 +35,11 @@ class PurgeOrphanBrandingAssets implements ShouldQueue
         $this->onQueue('core-maintenance');
     }
 
-    public function handle(): void
+    public function handle(TenantObjectStore $objects, TenantContext $tenant): void
     {
-        $tenant = Tenant::query()->find($this->tenantId);
-
-        if ($tenant === null) {
-            return;
+        // `RN-STO-08`: el contexto lo fija el mecanismo de colas; se comprueba antes de borrar nada (`INV-001`).
+        if (! $tenant->hasTenant() || $tenant->tenantId() !== $this->tenantId) {
+            throw new LogicException('El contexto de centro del trabajo no coincide con el centro que debía purgar.');
         }
 
         $settings = TenantSetting::query()->first();
@@ -47,21 +49,26 @@ class PurgeOrphanBrandingAssets implements ShouldQueue
             $settings?->login_background_object_key,
         ]);
 
-        $disk = Storage::disk(config('filesystems.default'));
-        $cutoff = now()->subDay();
+        $cutoff = now()->subDay()->getTimestamp();
+        $failed = 0;
 
         foreach (BrandingAssetKind::cases() as $kind) {
-            $directory = "tenants/{$tenant->public_id}/branding/{$kind->value}";
-
-            foreach ($disk->files($directory) as $objectKey) {
-                if (in_array($objectKey, $referenced, true)) {
+            foreach ($objects->keysIn("branding/{$kind->value}") as $objectKey) {
+                if (in_array($objectKey, $referenced, true) || $objects->lastModified($objectKey) >= $cutoff) {
                     continue;
                 }
 
-                if ($disk->lastModified($objectKey) < $cutoff->getTimestamp()) {
-                    $disk->delete($objectKey);
+                try {
+                    $objects->delete($objectKey);
+                } catch (ObjectDeletionFailedException) {
+                    // La siguiente pasada lo reintenta (issue #912).
+                    $failed++;
                 }
             }
+        }
+
+        if ($failed > 0) {
+            throw new RuntimeException("Purga de activos de marca: {$failed} objeto(s) sin borrar en el almacén.");
         }
     }
 }

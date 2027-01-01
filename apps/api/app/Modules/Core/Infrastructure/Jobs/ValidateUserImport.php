@@ -11,6 +11,7 @@ use App\Modules\Core\Domain\Models\UserImport;
 use App\Modules\Core\Domain\TenantSettingsReader;
 use App\Support\Csv\CsvColumnType;
 use App\Support\Csv\CsvWriter;
+use App\Support\Files\TenantObjectStore;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -42,7 +43,7 @@ class ValidateUserImport implements ShouldQueue
         $this->onQueue('core-imports');
     }
 
-    public function handle(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, TenantSettingsReader $settings): void
+    public function handle(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, TenantSettingsReader $settings, TenantObjectStore $objects): void
     {
         $import = UserImport::query()->find($this->userImportId);
 
@@ -58,7 +59,7 @@ class ValidateUserImport implements ShouldQueue
         App::setLocale($this->resolveLocale($import, $settings));
 
         try {
-            $this->validate($import, $reader, $rowValidator);
+            $this->validate($import, $reader, $rowValidator, $objects);
         } finally {
             App::setLocale($previousLocale);
         }
@@ -81,12 +82,18 @@ class ValidateUserImport implements ShouldQueue
         return ResolveApiLocale::TO_LARAVEL_LOCALE[$resolved] ?? 'es';
     }
 
-    private function validate(UserImport $import, UserImportCsvReader $reader, UserImportRowValidator $rowValidator): void
+    private function validate(UserImport $import, UserImportCsvReader $reader, UserImportRowValidator $rowValidator, TenantObjectStore $objects): void
     {
-
         $import->update(['status' => 'validando']);
 
-        $content = Storage::disk(config('filesystems.default'))->get($import->source_object_key);
+        // Sin clave no hay fichero que leer (la subida falló tras crear la fila): REQ-CORE/almacen-objetos.md §12.
+        if ($import->source_object_key === null) {
+            $import->update(['status' => 'fallido', 'validated_at' => now()]);
+
+            return;
+        }
+
+        $content = $objects->get($import->source_object_key);
         $parsed = $reader->parse((string) $content);
 
         if (! $parsed['header_valid']) {

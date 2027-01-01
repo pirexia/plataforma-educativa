@@ -5,7 +5,10 @@ use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\Core\Domain\Models\UserImport;
+use App\Modules\Core\Infrastructure\Jobs\ExecuteUserImport;
 use App\Modules\Core\Infrastructure\Jobs\PurgeImportArtifacts;
+use App\Modules\Core\Infrastructure\Jobs\ValidateUserImport;
+use App\Support\Files\ForeignObjectKeyException;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -345,3 +348,66 @@ test('RN-CORE-47/48 (#270): el report.csv del informe de importación usa CsvWri
         expect(str_getcsv($line, ',', '"', '')[0])->toMatch('/^\d+$/');
     }
 });
+
+// REQ-CORE/almacen-objetos.md §6.4, OPEN-CORE-71 = A
+test('CA-STO-14 INV-001: descartar un lote con una clave de otro centro da error de servidor, no borra el objeto ajeno y conserva la fila', function (string $column): void {
+    [$a, $admin] = provisionCoreTenant('import-destroy-foreign-a');
+    [$b] = provisionCoreTenant('import-destroy-foreign-b');
+
+    $file = UploadedFile::fake()->createWithContent('personal.csv', coreImportCsv());
+    $importId = test()->actingAs($admin)
+        ->call('POST', coreApiUrl($a->slug, '/user-imports'), [], [], ['file' => $file])
+        ->assertStatus(202)
+        ->json('public_id');
+
+    $foreignKey = "tenants/{$b->public_id}/imports/1/{$column}.csv";
+    Storage::disk('local')->put($foreignKey, 'de B');
+    app(TenantContext::class)->runFor($a->id, fn () => UserImport::where('public_id', $importId)->firstOrFail()
+        ->forceFill([$column => $foreignKey])->saveQuietly());
+
+    $response = test()->actingAs($admin)->deleteJson(coreApiUrl($a->slug, "/user-imports/{$importId}"))
+        ->assertStatus(500);
+
+    expect($response->json('request_id'))->not->toBeNull()
+        ->and($response->getContent())->not->toContain($b->public_id);
+    Storage::disk('local')->assertExists($foreignKey);
+    expect(app(TenantContext::class)->runFor($a->id, fn () => UserImport::where('public_id', $importId)->value($column)))->toBe($foreignKey);
+})->with(['source_object_key', 'report_object_key']);
+
+// REQ-CORE/almacen-objetos.md §5.1 (órdenes 5 y 6) y §12
+test('RN-STO-03 RN-CORE-20: validar o ejecutar un lote con una clave de otro centro lo deja fallido sin leer el fichero ajeno', function (string $jobClass): void {
+    [$a, $admin] = provisionCoreTenant('import-job-foreign-a');
+    [$b] = provisionCoreTenant('import-job-foreign-b');
+
+    $foreignKey = "tenants/{$b->public_id}/imports/1/source.csv";
+    Storage::disk('local')->put($foreignKey, coreImportCsv());
+
+    app(TenantContext::class)->runFor($a->id, function () use ($admin, $a, $foreignKey, $jobClass): void {
+        $import = UserImport::create(['original_filename' => 'personal.csv', 'status' => 'ejecutando', 'requested_by' => $admin->id]);
+        $import->forceFill(['source_object_key' => $foreignKey, 'created_by' => $admin->id])->saveQuietly();
+
+        expect(fn () => $jobClass::dispatch($import->id, $a->public_id))->toThrow(ForeignObjectKeyException::class);
+
+        app(TenantContext::class)->enter($a->id);
+        expect($import->refresh()->status)->toBe('fallido')
+            ->and(User::where('email', 'uno@example.com')->exists())->toBeFalse();
+    });
+})->with([ValidateUserImport::class, ExecuteUserImport::class]);
+
+test('RN-STO-01: un lote sin fichero fuente queda fallido sin leer nada del almacén', function (string $jobClass): void {
+    [$tenant, $admin] = provisionCoreTenant('import-job-no-source');
+
+    app(TenantContext::class)->runFor($tenant->id, function () use ($admin, $tenant, $jobClass): void {
+        $import = UserImport::create(['original_filename' => 'personal.csv', 'status' => 'subido', 'requested_by' => $admin->id]);
+        $import->forceFill(['created_by' => $admin->id])->saveQuietly();
+
+        $disk = Mockery::mock(Storage::disk('local'))->makePartial();
+        $disk->shouldNotReceive('get');
+        $disk->shouldNotReceive('put');
+        Storage::set('local', $disk);
+
+        $jobClass::dispatch($import->id, $tenant->public_id);
+
+        expect($import->refresh()->status)->toBe('fallido');
+    });
+})->with([ValidateUserImport::class, ExecuteUserImport::class]);

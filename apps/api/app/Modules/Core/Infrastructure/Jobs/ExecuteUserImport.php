@@ -11,13 +11,13 @@ use App\Modules\Core\Domain\Events\UserImportCompleted;
 use App\Modules\Core\Domain\Models\UserImport;
 use App\Support\Api\ApiException;
 use App\Support\Audit\AuditActor;
+use App\Support\Files\TenantObjectStore;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -43,14 +43,14 @@ class ExecuteUserImport implements ShouldQueue
         $this->onQueue('core-imports');
     }
 
-    public function handle(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, CreateUser $createUser): void
+    public function handle(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, CreateUser $createUser, TenantObjectStore $objects): void
     {
         // Issue #853 (INV-003): el `worker` es de larga vida. Sin restaurarlo, el trabajo siguiente (de cualquier centro) firma
         // sus escrituras y su auditoría con quien pidió esta importación.
         $previous = Auth::user();
 
         try {
-            $this->import($reader, $rowValidator, $createUser);
+            $this->import($reader, $rowValidator, $createUser, $objects);
         } finally {
             if ($previous !== null) {
                 Auth::setUser($previous);
@@ -60,7 +60,7 @@ class ExecuteUserImport implements ShouldQueue
         }
     }
 
-    private function import(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, CreateUser $createUser): void
+    private function import(UserImportCsvReader $reader, UserImportRowValidator $rowValidator, CreateUser $createUser, TenantObjectStore $objects): void
     {
         $import = UserImport::query()->find($this->userImportId);
 
@@ -77,13 +77,20 @@ class ExecuteUserImport implements ShouldQueue
             return;
         }
 
+        // Sin clave no hay fichero que leer: REQ-CORE/almacen-objetos.md §12.
+        if ($import->source_object_key === null) {
+            $import->update(['status' => 'fallido']);
+
+            return;
+        }
+
         // RecordsAuthorship (created_by/updated_by de cada Person/User
         // creado) lee Auth::id(): fijarlo aquí, dentro del job, es lo que
         // hace que el rastro de autoría apunte a quien pidió la
         // importación en vez de quedarse en null.
         Auth::setUser($actor);
 
-        $content = Storage::disk(config('filesystems.default'))->get($import->source_object_key);
+        $content = $objects->get($import->source_object_key);
         $parsed = $reader->parse((string) $content);
 
         $rolesByCode = Role::query()->get()->keyBy('code');

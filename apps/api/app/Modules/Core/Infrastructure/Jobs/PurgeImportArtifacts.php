@@ -6,12 +6,14 @@ use App\Modules\Core\Domain\Models\UserImport;
 use App\Support\Files\ForeignObjectKeyException;
 use App\Support\Files\ObjectDeletionFailedException;
 use App\Support\Files\PrivateObjectStore;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use LogicException;
 use RuntimeException;
 
 /**
@@ -39,8 +41,13 @@ class PurgeImportArtifacts implements ShouldQueue
         $this->onQueue('core-maintenance');
     }
 
-    public function handle(PrivateObjectStore $objects): void
+    public function handle(PrivateObjectStore $objects, TenantContext $tenant): void
     {
+        // `RN-STO-08`: el contexto lo fija el mecanismo de colas; se comprueba antes de borrar nada (`INV-001`).
+        if (! $tenant->hasTenant() || $tenant->tenantId() !== $this->tenantId) {
+            throw new LogicException('El contexto de centro del trabajo no coincide con el centro que debía purgar.');
+        }
+
         $cutoff = now()->subDays((int) config('core.import_retention_days'));
 
         $foreign = 0;

@@ -91,7 +91,7 @@ test('PurgeExpiredExports borra el objeto y la fila de una exportación vencida'
     });
 });
 
-test('INV-001 #612: PurgeExpiredExports no borra el objeto de otro centro, conserva la fila y sigue purgando lo propio', function (): void {
+test('CA-STO-13 INV-001 #612: PurgeExpiredExports no borra el objeto de otro centro, conserva la fila y sigue purgando lo propio', function (): void {
     [$a, $adminA] = provisionCoreTenant('purge-exports-a');
     [$b] = provisionCoreTenant('purge-exports-b');
 
@@ -129,7 +129,7 @@ test('INV-001 #612: PurgeExpiredExports no borra el objeto de otro centro, conse
     );
 });
 
-test('INV-001 #612: PurgeImportArtifacts no borra el objeto de otro centro ni modifica su fila, y purga lo propio', function (): void {
+test('CA-STO-14 INV-001 #612: PurgeImportArtifacts no borra el objeto de otro centro ni modifica su fila, y purga lo propio', function (): void {
     [$a, $adminA] = provisionCoreTenant('purge-imports-a');
     [$b] = provisionCoreTenant('purge-imports-b');
 
@@ -251,7 +251,105 @@ test('RN-CORE-21: si el almacén no borra el objeto, la purga conserva la fila y
     Storage::set('local', $disk);
 
     app(TenantContext::class)->runFor($tenant->id, function () use ($tenant, $id): void {
-        expect(fn () => (new PurgeExpiredExports($tenant->id))->handle(app(PrivateObjectStore::class)))->toThrow(RuntimeException::class, 'sin borrar');
+        expect(fn () => (new PurgeExpiredExports($tenant->id))->handle(app(PrivateObjectStore::class), app(TenantContext::class)))->toThrow(RuntimeException::class, 'sin borrar');
         expect(DataExport::find($id))->not->toBeNull();
     });
+});
+
+test('CA-STO-14 INV-001: PurgeImportArtifacts tampoco borra un informe de errores ajeno', function (): void {
+    [$a, $adminA] = provisionCoreTenant('purge-report-a');
+    [$b] = provisionCoreTenant('purge-report-b');
+
+    $foreignKey = "tenants/{$b->public_id}/imports/1/report.csv";
+    Storage::disk('local')->put($foreignKey, 'de B');
+
+    $import = app(TenantContext::class)->runFor($a->id, function () use ($adminA, $foreignKey): UserImport {
+        $import = UserImport::create(['original_filename' => 'personal.csv', 'status' => 'validado', 'requested_by' => $adminA->id]);
+        $import->forceFill(['report_object_key' => $foreignKey, 'created_at' => now()->subDays(31)])->saveQuietly();
+
+        return $import;
+    });
+
+    expect(fn () => app(TenantContext::class)->runFor($a->id, function () use ($a): void {
+        PurgeImportArtifacts::dispatch($a->id);
+    }))->toThrow(RuntimeException::class, 'ajena(s) al centro');
+
+    Storage::disk('local')->assertExists($foreignKey);
+    app(TenantContext::class)->runFor($a->id, fn () => expect($import->refresh()->report_object_key)->toBe($foreignKey));
+});
+
+test('CA-STO-15 RN-STO-08: una purga creada para el centro A falla sin borrar nada con el centro B en curso o sin centro', function (string $jobClass): void {
+    [$a, $adminA] = provisionCoreTenant('purge-context-a');
+    [$b] = provisionCoreTenant('purge-context-b');
+
+    $keys = [];
+    foreach ([$a, $b] as $tenant) {
+        foreach (['exports/x.csv', 'imports/1/source.csv', 'branding/logo/x.png'] as $suffix) {
+            $key = "tenants/{$tenant->public_id}/{$suffix}";
+            Storage::disk('local')->put($key, 'x');
+            touch(Storage::disk('local')->path($key), time() - 90000);
+            $keys[] = $key;
+        }
+    }
+
+    [$exportId, $importId] = app(TenantContext::class)->runFor($a->id, function () use ($a, $adminA): array {
+        $export = DataExport::create([
+            'kind' => 'audit_logs', 'format' => 'csv', 'status' => 'completada',
+            'object_key' => "tenants/{$a->public_id}/exports/x.csv", 'requested_by' => $adminA->id, 'expires_at' => now()->subDay(),
+        ]);
+        $import = UserImport::create(['original_filename' => 'personal.csv', 'status' => 'validando', 'requested_by' => $adminA->id]);
+        $import->forceFill(['source_object_key' => "tenants/{$a->public_id}/imports/1/source.csv", 'created_at' => now()->subDays(31)])->saveQuietly();
+
+        return [$export->id, $import->id];
+    });
+
+    $run = fn () => app()->call([new $jobClass($a->id), 'handle']);
+
+    expect(fn () => app(TenantContext::class)->runFor($b->id, $run))->toThrow(LogicException::class, 'contexto de centro')
+        ->and($run)->toThrow(LogicException::class, 'contexto de centro');
+
+    foreach ($keys as $key) {
+        Storage::disk('local')->assertExists($key);
+    }
+
+    app(TenantContext::class)->runFor($a->id, function () use ($exportId, $importId): void {
+        expect(DataExport::find($exportId))->not->toBeNull()
+            ->and(UserImport::find($importId)?->source_object_key)->not->toBeNull();
+    });
+})->with([PurgeExpiredExports::class, PurgeImportArtifacts::class, PurgeOrphanBrandingAssets::class]);
+
+test('CA-STO-16 INV-001: PurgeOrphanBrandingAssets de A borra sus huérfanos de más de 24 h, conserva referenciados y recientes y no toca los de B', function (): void {
+    [$a] = provisionCoreTenant('purge-orphans-a');
+    [$b] = provisionCoreTenant('purge-orphans-b');
+
+    $keysOf = fn (string $publicId): array => [
+        'referenced' => "tenants/{$publicId}/branding/logo/referenciado.png",
+        'logo' => "tenants/{$publicId}/branding/logo/huerfano.png",
+        'favicon' => "tenants/{$publicId}/branding/favicon/huerfano.ico",
+        'background' => "tenants/{$publicId}/branding/login-background/huerfano.jpg",
+        'recent' => "tenants/{$publicId}/branding/logo/reciente.png",
+    ];
+    $ofA = $keysOf($a->public_id);
+    $ofB = $keysOf($b->public_id);
+
+    foreach ([...array_values($ofA), ...array_values($ofB)] as $key) {
+        Storage::disk('local')->put($key, 'x');
+
+        if (! str_ends_with($key, 'reciente.png')) {
+            touch(Storage::disk('local')->path($key), time() - 90000);
+        }
+    }
+
+    app(TenantContext::class)->runFor($a->id, function () use ($a, $ofA): void {
+        TenantSetting::query()->firstOrFail()->update(['logo_object_key' => $ofA['referenced']]);
+        PurgeOrphanBrandingAssets::dispatch($a->id);
+    });
+
+    foreach (['logo', 'favicon', 'background'] as $orphan) {
+        Storage::disk('local')->assertMissing($ofA[$orphan]);
+    }
+
+    foreach ([$ofA['referenced'], $ofA['recent'], ...array_values($ofB)] as $key) {
+        Storage::disk('local')->assertExists($key);
+    }
 });
