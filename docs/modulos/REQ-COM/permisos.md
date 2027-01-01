@@ -4,7 +4,7 @@
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: las etiquetas de los permisos de `core` son `core.permissions.resources.<recurso>`, no `core.resources.<recurso>`; las rutas `[]` nuevas se añaden a las listas cerradas de `AR-07a` y `RN-CORE-24`.
 
-> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, PROPUESTA)**: etiquetas `com.permissions.resources.<recurso>`; `tutor_grupo` recibe lo mismo que `docente`; `circular.exportar` no se declara hasta `1.19d`; los códigos `docente` y `tutor_legal` existen.
+> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, APROBADA el 2027-01-01)**: etiquetas `com.permissions.resources.<recurso>`; `tutor_grupo` recibe lo mismo que `docente`; `circular.exportar` no se declara hasta `1.19d`; los códigos `docente` y `tutor_legal` existen.
 
 ## 1. Recursos que aporta el módulo
 

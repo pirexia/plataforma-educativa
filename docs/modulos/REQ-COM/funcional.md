@@ -7,7 +7,7 @@
 | Fase | 1 |
 | Depende de | `core` (`REQUISITOS §5.12`). `depends_on` del descriptor: ver `§7` y `OPEN-COM-05` |
 | Esencial | No (`essential: false`). El motor de avisos vive en `core`, que sí lo es (`ADR-079 §4.1`) |
-| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), prevalece sobre el resto donde lo contradiga**. **Revisión de vigencia de `1.19c` el 2026-12-29 (`§13`): PROPUESTA, pendiente de aprobación; la parte en `1.19c-1` y `1.19c-2` y, una vez aprobada, prevalece sobre el resto** |
+| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), prevalece sobre el resto donde lo contradiga**. **`1.19c` APROBADA el 2027-01-01 (usuario), con su revisión de vigencia (`§13`), que la parte en `1.19c-1` y `1.19c-2` y prevalece sobre el resto donde lo contradiga** |
 | Clasificación del paso | **crítico** en las siete entregas (`ADR-069 §4.2`; motivo por entrega en `§0.3`) |
 
 ## 0. Estado, fuentes y partición
@@ -558,9 +558,9 @@ La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de 
 | `OPEN-COM-37` | No se avisa de la reapertura en `1.19a` |
 | `OPEN-COM-31` | No se reenvían tras restaurar una copia; se marcan como fallidos |
 
-## 13. Revisión de vigencia de `1.19c` (2026-12-29) · PROPUESTA
+## 13. Revisión de vigencia de `1.19c` (2026-12-29) · APROBADO
 
-> **PROPUESTA: no se implementa hasta que el usuario la apruebe.** Alcance: circulares y acuse. Contraste **por lectura** del código; no se ha ejecutado ningún test ni orden, y sin búsqueda global (las ausencias son «no visto»). **Donde contradiga al resto de los cinco ficheros, prevalece esta sección** una vez aprobada. Todas las correcciones son **[DERIVADA]** salvo las preguntas de `§13.9`. No reabre `§0.2`, `ADR-079`, el texto plano del cuerpo ni ninguna `OPEN-COM-*` decidida. **Clasificación del paso: crítico.**
+> **APROBADA por el usuario el 2027-01-01**, con `OPEN-COM-38` = A (`§13.10`). Alcance: circulares y acuse. Contraste **por lectura** del código; no se ha ejecutado ningún test ni orden, y sin búsqueda global (las ausencias son «no visto»). **Donde contradiga al resto de los cinco ficheros, prevalece esta sección**. Todas las correcciones son **[DERIVADA]** salvo las preguntas de `§13.9`. No reabre `§0.2`, `ADR-079`, el texto plano del cuerpo ni ninguna `OPEN-COM-*` decidida. **Clasificación del paso: crítico.**
 
 ### 13.1 Precondiciones
 
@@ -715,3 +715,11 @@ Fuera del E2E, en Pest: tope y cupo (`CA-COM-081`), curso cerrado (`CA-COM-084`)
 | `OPEN-COM-40` | Cómo ocultar «Mis circulares» del menú en un centro sin `com`, si `ADR-053` deriva la visibilidad solo de los permisos de la ruta | A (recomendada): que la entrada pueda declarar su módulo y se muestre solo si está contratado; amplía `ADR-053` con un ADR nuevo. B: sin entrada de menú, como `/avisos`: se llega por la campana. **Sin verificar** si la SPA conoce hoy los módulos contratados del usuario | `1.19c-2`, tramo 3 | Técnico (`architect`) |
 
 **Qué más se decide al aprobar.** Se adoptan las recomendaciones de `§10.2` que afectan a `1.19c`: `OPEN-COM-05` con el matiz de `§13.3`; `-07` (toda circular es de servicio educativo); `-08` (sin ámbito `clase`); `-10` (sin adjuntos); `-19` (correo con título y enlace, sin cuerpo); `-21` (basta la evidencia del acuse, pendiente de validación jurídica); `-22` (sin recordatorios); `-23` (dirección ve los borradores ajenos); `-24` (el tutor revocado conserva lo ya recibido). `OPEN-COM-02` (blog) sigue abierta y no afecta.
+
+### 13.10 Decisiones del usuario (2027-01-01)
+
+| ID | Decisión |
+|---|---|
+| `OPEN-COM-38` | A: el tope por envío masivo sube a **5.000 destinatarios** para todos (cifra sin medir); los envíos siguen en 20 al día. Sustituye a los 2.000 de `OPEN-COM-14` y `-36`. Se aplica en `1.19c-1`, tramo 2 (`core.notification_limits.massive_recipients`, hoy 2000, y `api.md §1`) |
+
+Queda aprobada toda la `§13`, incluidas las ampliaciones de listas cerradas de `§13.6` y las recomendaciones citadas en `§13.9`. `OPEN-COM-39` y `-40` siguen siendo técnicas y las cierra `architect`.
