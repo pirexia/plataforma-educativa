@@ -19,6 +19,8 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
     ['calif-grading', '/evaluacion/grupos/:id', 'evaluacion.leer'],
     ['calif-academic-record', '/evaluacion/alumnos/:id', 'evaluacion.leer'],
     ['calif-competency-results', '/evaluacion/grupos/:id/competencias', 'evaluacion.leer'],
+    ['calif-report-cards', '/evaluacion/boletines', 'evaluacion.leer'],
+    ['calif-report-settings', '/evaluacion/boletines/ajustes', 'configuracion_evaluacion.leer'],
   ])('%s existe con su permiso y curso académico', (name, path, permission) => {
     const route = router.getRoutes().find((candidate) => candidate.name === name)!
 
@@ -48,4 +50,11 @@ describe('registro de calif (AR-11, ADR-053 §2)', () => {
       expect(shell.navigation.map((entry) => entry.route)).not.toContain(name)
     },
   )
+
+  it('CA-CALIF-189: los boletines no exigen `boletin.leer` (que tiene un tutor legal) ni están en el menú', () => {
+    const route = router.getRoutes().find((candidate) => candidate.name === 'calif-report-cards')!
+
+    expect(route.meta.permissions).not.toContain('boletin.leer')
+    expect(shell.navigation.map((entry) => entry.route)).not.toContain('calif-report-cards')
+  })
 })

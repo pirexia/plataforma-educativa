@@ -147,8 +147,8 @@ return [
     'conflict' => [
         'has_dependents' => 'Das Element „:code“ (:entity) kann nicht gelöscht werden: Es hat abhängige Elemente (:dependents). Löschen Sie diese zuerst; gehören sie zu einem deaktivierten Modul, bitten Sie die Plattform, es dafür wieder zu aktivieren.',
         'change_blocked' => 'Das Element „:code“ (:entity) kann nicht geändert werden: Es hat abhängige Elemente (:dependents).',
-        'periods_outside_academic_year' => 'Einige Unterrichtszeiträume lägen außerhalb des Schuljahres: Seine Daten müssen den Zeitraum vom :periods_starts_on bis zum :periods_ends_on einschließen.',
-        'schedule_outside_academic_year' => 'Einige besondere Stundenplanrahmen oder Reservierungen lägen außerhalb des Schuljahres: Seine Daten müssen den Zeitraum vom :schedule_starts_on bis zum :schedule_ends_on einschließen.',
+        'periods_outside_academic_year' => 'Einige Unterrichtszeiträume lägen außerhalb des Schuljahres: Das Schuljahr muss den Zeitraum vom :periods_starts_on bis zum :periods_ends_on einschließen.',
+        'schedule_outside_academic_year' => 'Einige besondere Stundenplanrahmen oder Reservierungen lägen außerhalb des Schuljahres: Das Schuljahr muss den Zeitraum vom :schedule_starts_on bis zum :schedule_ends_on einschließen.',
     ],
 
     'entities' => [

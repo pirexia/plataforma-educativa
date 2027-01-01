@@ -14,6 +14,9 @@ return [
         ],
     ],
     'conflict' => [
+        'report_card_not_validatable' => 'Das Zeugnis kann nicht bestätigt werden.',
+        'report_cards_not_validated' => 'Vor der Veröffentlichung noch zu bestätigende Zeugnisse: :count.',
+        'reauthentication_required' => 'Melden Sie sich erneut an, um das Zeugnis zu bestätigen.',
         'already_closed' => 'Die Bewertung ist bereits abgeschlossen.',
         'not_closed' => 'Die Bewertung ist nicht abgeschlossen.',
         'missing_grades' => 'Es fehlen :missing Noten. Bestätigen Sie den Abschluss, um fortzufahren.',
@@ -45,6 +48,9 @@ return [
         'unofficial_notice' => 'Informationsdokument der Schule. Es hat keinen amtlichen Charakter und ersetzt nicht die amtlichen Beurteilungsunterlagen.',
     ],
     'validation' => [
+        'boolean_required' => 'Der Wert muss Ja oder Nein sein.',
+        'statement_version_outdated' => 'Der Bestätigungstext hat sich geändert. Laden Sie die Seite neu und lesen Sie ihn erneut.',
+        'report_cards_invalid' => 'Geben Sie zwischen 1 und :max Zeugnisse ohne Wiederholungen an.',
         'catalog_exists' => 'Für diese Schulstufe gibt es bereits einen Kompetenzkatalog.',
         'scale_not_qualitative' => 'Die Skala eines Kompetenzkatalogs muss qualitativ sein.',
         'code_taken' => 'Es gibt bereits ein Element mit diesem Code.',

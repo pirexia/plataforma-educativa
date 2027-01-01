@@ -118,6 +118,17 @@ En **Evaluaciones**, pulsa el nombre de la evaluación de tu grupo. Si impartes 
 - Si la evaluación está cerrada, el curso es de solo lectura o la asignatura no es tuya (por ejemplo, como tutor), solo puedes consultar. Si otra persona la cierra mientras editas, lo que no se había guardado sigue a la vista para que lo copies.
 - Dos personas que editen la misma nota a la vez: queda la última guardada.
 
+### Boletines
+
+En **Evaluaciones**, **Boletines** abre los de esa evaluación (necesitas permiso para leerlos).
+
+- Si tutorizas el grupo y la evaluación está cerrada, **Emitir boletines** genera el de cada alumno. La pantalla muestra el avance y actualiza la lista sola. Volver a emitir sustituye los vigentes, que pierden su validación.
+- **Descargar** abre el PDF. Cada descarga queda registrada.
+- Si el centro exige tu validación, revisa cada boletín y pulsa **Validar** (o **Seleccionar los pendientes** y **Validar seleccionados**, hasta 100). Antes de confirmar se muestra el texto que aceptas y cuántos boletines valida. Basta una validación por boletín y no se puede retirar: si hay un error, corrígelo, vuelve a emitir y valida el nuevo.
+- En los grupos que solo impartes no puedes emitir ni validar.
+- Si al validar se te pide volver a iniciar sesión, sal y entra de nuevo.
+- Mientras falten validaciones no se puede publicar la evaluación y las familias no ven esos boletines.
+
 ### Historial académico
 
 En la ficha de un alumno a tu alcance, **Historial académico** muestra, por curso y evaluación cerrada, las calificaciones que puedes consultar (las de tus asignaturas o, si eres tutor o tutora, las de tu grupo). Es de solo lectura.

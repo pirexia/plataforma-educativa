@@ -10,6 +10,8 @@
  * `evaluacion_competencias.leer`, que tendrá `tutor_legal` (`CA-CALIF-154`); los datos se piden solo con ambos.
  * La rejilla (`calif-grading`) y el historial (`calif-academic-record`) no tienen entrada de menú: se llega desde el
  * listado y desde la ficha del alumno (`alum`, por nombre de ruta). Ambas exigen `evaluacion.leer` (`OPEN-CALIF-52` = A).
+ * Los boletines (`calif-report-cards`, `1.17-b1`) exigen `evaluacion.leer`, **no** `boletin.leer`, que tienen las familias
+ * (`boletines-1.17-b.md` P8); sin menú: se llega desde «Boletines» de cada evaluación. Sus ajustes, desde `calif-config`.
  * Sin `dashboardBlocks`.
  */
 import { ClipboardList, Ruler } from '@lucide/vue'
@@ -72,6 +74,30 @@ export const shell: ModuleShell = {
         permissions: ['evaluacion.leer'],
         titleKey: 'calif.competencyResults.title',
         breadcrumbParent: 'calif-group-evaluations',
+        academicYearScoped: true,
+      },
+    },
+    {
+      path: '/evaluacion/boletines',
+      name: 'calif-report-cards',
+      component: () => import('./views/ReportCardsView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['evaluacion.leer'],
+        titleKey: 'calif.reportCards.title',
+        breadcrumbParent: 'calif-group-evaluations',
+        academicYearScoped: true,
+      },
+    },
+    {
+      path: '/evaluacion/boletines/ajustes',
+      name: 'calif-report-settings',
+      component: () => import('./views/ReportSettingsView.vue'),
+      meta: {
+        layout: 'app',
+        permissions: ['configuracion_evaluacion.leer'],
+        titleKey: 'calif.reportSettings.title',
+        breadcrumbParent: 'calif-config',
         academicYearScoped: true,
       },
     },

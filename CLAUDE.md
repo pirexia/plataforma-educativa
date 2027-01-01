@@ -1,6 +1,6 @@
 # CLAUDE.md — Normas de trabajo del proyecto
 
-> **Versión 2.30.0** · 2026-12-28 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
+> **Versión 2.30.1** · 2026-12-29 · Fichero de contexto permanente. Se carga en **todas** las sesiones. Contiene solo reglas estables.
 > Proyecto: **Plataforma de Gestión Educativa Multi-tenant**. Fuente de verdad funcional: `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`.
 
 ---
@@ -180,6 +180,7 @@ Estructura **híbrida**, y es obligatoria:
 /docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md
 /docs/modulos/REQ-XXX/{funcional,datos,api,permisos,operacion}.md
 /docs/manual-usuario/{admin,direccion,secretaria,docente,familia,estudiante}.md
+/docs/{design-system,i18n}.md                 (transversales de frontend, no son de un módulo)
 /docs/adr/ADR-NNN-titulo.md
 /docs/cumplimiento/{README,matriz-normas,preguntas-abiertas,indice-evidencias}.md
 ```
@@ -192,7 +193,7 @@ Estructura **híbrida**, y es obligatoria:
 4. `SYSADMIN.md` y los manuales de usuario se actualizan **en cada fase**, no al final del proyecto.
 5. La documentación de un módulo se escribe en su carpeta, nunca se acumula en un documento único: es inmanejable con 53 módulos y consume el contexto innecesariamente.
 6. Si el código y la documentación se contradicen, es un issue de severidad media como mínimo.
-7. **Vigencia de los documentos raíz** (`README.md`, `SECURITY.md`, `PRIVACY.md`, `ARCHITECTURE.md`, `SYSADMIN.md`, `RUNBOOK.md`, `CONTRIBUTING.md`, `CHANGELOG.md` y la cabecera/historial de `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`), no solo la de módulo: en **cada** cierre de fase (no solo al final de un bloque), `doc-reviewer` contrasta su contenido contra el estado real del código y el plan — cabecera de estado, tabla de versiones cruzada entre documentos, secciones que describan como "pendiente" o "no implementado" algo que ya existe, y una entrada de changelog (en `CHANGELOG.md` o en `docs/pendiente/changelog/`) por cada paso cerrado. Motivo: `docs/proceso/casos-reales.md#docs-raiz-desactualizados`.
+7. **Vigencia de los documentos raíz** (`README.md`, `SECURITY.md`, `PRIVACY.md`, `ARCHITECTURE.md`, `SYSADMIN.md`, `RUNBOOK.md`, `CONTRIBUTING.md`, `CHANGELOG.md` y la cabecera/historial de `docs/REQUISITOS-PLATAFORMA-EDUCATIVA.md`) **y de los transversales de frontend** (`docs/design-system.md`, `docs/i18n.md`), no solo la de módulo: en **cada** cierre de fase (no solo al final de un bloque), `doc-reviewer` contrasta su contenido contra el estado real del código y el plan — cabecera de estado, tabla de versiones cruzada entre documentos, secciones que describan como "pendiente" o "no implementado" algo que ya existe, y una entrada de changelog (en `CHANGELOG.md` o en `docs/pendiente/changelog/`) por cada paso cerrado. Motivo: `docs/proceso/casos-reales.md#docs-raiz-desactualizados`.
 
 ---
 

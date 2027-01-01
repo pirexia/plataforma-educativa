@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Backoffice\Domain\PlatformCapability;
 use App\Modules\Backoffice\Http\Middleware\EnforcePlatformIpAllowlist;
 use App\Modules\Backoffice\Http\Middleware\RequirePlatformCapability;
 use App\Modules\Backoffice\Http\Middleware\RequirePlatformHost;
@@ -84,6 +85,55 @@ test('CA-BO-013: toda ruta de /api/platform/* lleva la pila completa de platafor
     }
 
     expect($checked)->toBeGreaterThan(0);
+});
+
+/**
+ * @param  list<array{uri: string, middleware: list<string>}>  $routes
+ * @return list<string> usos de `require-platform-capability:` con un código que no existe
+ */
+function unknownPlatformCapabilities(array $routes): array
+{
+    $unknown = [];
+
+    foreach ($routes as $route) {
+        foreach ($route['middleware'] as $middleware) {
+            [$alias, $code] = [...explode(':', $middleware, 2), ''];
+
+            if ($alias !== 'require-platform-capability') {
+                continue;
+            }
+
+            if ($code !== 'identity' && PlatformCapability::tryFrom($code) === null) {
+                $unknown[] = "{$route['uri']}: {$code}";
+            }
+        }
+    }
+
+    return $unknown;
+}
+
+// Issue #378 B3: una errata en la capacidad no se ve hasta ejecutar la ruta
+// (`PlatformCapability::from()` lanza y responde 500).
+test('CA-BO-013 #378 B3: el código de cada require-platform-capability: existe en PlatformCapability', function (): void {
+    $routes = [];
+
+    foreach (Route::getRoutes() as $route) {
+        if (str_starts_with($route->uri(), 'api/platform/')) {
+            $routes[] = ['uri' => $route->uri(), 'middleware' => array_values(array_filter($route->gatherMiddleware(), 'is_string'))];
+        }
+    }
+
+    expect($routes)->not->toBe([])
+        ->and(unknownPlatformCapabilities($routes))->toBe([]);
+});
+
+test('CA-BO-013 #378 B3 control negativo: detecta una capacidad inexistente y no identity ni una real', function (): void {
+    expect(unknownPlatformCapabilities([
+        ['uri' => 'a', 'middleware' => ['require-platform-capability:identity']],
+        ['uri' => 'b', 'middleware' => ['require-platform-capability:tenant.leer']],
+        ['uri' => 'c', 'middleware' => ['require-platform-capability:tenant.lear']],
+        ['uri' => 'd', 'middleware' => ['require-platform-capability']],
+    ]))->toBe(['c: tenant.lear', 'd: ']);
 });
 
 // CA-BO-014: ninguna ruta de /api/v1/* ni del grupo web usa la

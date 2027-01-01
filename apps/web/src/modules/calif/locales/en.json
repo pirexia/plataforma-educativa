@@ -24,7 +24,8 @@
     },
     "config": {
       "title": "Assessment settings",
-      "missingPermission": "Creating requires the «{permission}» permission."
+      "missingPermission": "Creating requires the «{permission}» permission.",
+      "reportSettings": "Report card settings"
     },
     "periods": {
       "title": "Assessment periods",
@@ -61,7 +62,8 @@
         "created": "Period created.",
         "updated": "Period updated.",
         "deleted": "Period deleted.",
-        "published": "Published: {published}. Already published: {already}. Still open: {open}."
+        "published": "Published: {published}. Already published: {already}. Still open: {open}.",
+        "notValidated": "Not validated (not published): {count}."
       }
     },
     "periodForm": {
@@ -151,7 +153,9 @@
         "publishFor": "Publish {name} for {group}",
         "logFor": "View the history of {name} for {group}",
         "competencies": "Competences",
-        "competenciesFor": "Competences of {name} of {group}"
+        "competenciesFor": "Competences of {name} of {group}",
+        "reportCards": "Report cards",
+        "reportCardsFor": "Report cards for {name} of {group}"
       },
       "close": {
         "title": "Close {name} for {group}",
@@ -196,7 +200,8 @@
         "closed": "Assessment closed.",
         "reopened": "Assessment reopened.",
         "published": "Assessment published."
-      }
+      },
+      "goToReportCards": "Go to the report cards"
     },
     "noYear": "There is no active academic year.",
     "grading": {
@@ -442,6 +447,99 @@
         "description": "{count} ratings will be deleted.",
         "confirm": "Delete and save"
       }
+    },
+    "reportCards": {
+      "title": "Report cards",
+      "context": "{name} of {group}",
+      "caption": "Report cards of this assessment",
+      "empty": "No report card has been issued yet",
+      "notClosed": "The assessment must be closed before report cards can be issued or validated.",
+      "whoValidates": "Some report cards are awaiting validation. They are validated by the group tutor or by the school administration.",
+      "selectAll": "Select those pending",
+      "validateSelected": "Validate selected ({count})",
+      "run": "Issue {status}: {generated} of {total} generated, {failed} failed.",
+      "runStatus": {
+        "pendiente": "waiting",
+        "en_curso": "in progress",
+        "completada": "completed",
+        "completada_con_errores": "completed with errors",
+        "fallida": "failed"
+      },
+      "issue": {
+        "action": "Issue report cards",
+        "title": "Issue report cards",
+        "description": "A report card will be generated for each student enrolled in the group.",
+        "replaces": "New report cards will be generated. The current ones are replaced and lose their validation.",
+        "confirm": "Issue"
+      },
+      "validate": {
+        "title": "Validate {count} report card | Validate {count} report cards",
+        "statement": "I have reviewed this report card and confirm that it may be given to the family.",
+        "confirm": "Confirm validation"
+      },
+      "columns": {
+        "select": "Select",
+        "student": "Student",
+        "locale": "Language",
+        "status": "Status",
+        "current": "Validity",
+        "validation": "Validation",
+        "actions": "Actions"
+      },
+      "status": {
+        "pendiente": "Pending",
+        "generado": "Generated",
+        "sustituido": "Replaced",
+        "fallido": "Failed"
+      },
+      "current": {
+        "yes": "Current",
+        "no": "Not current"
+      },
+      "validatedBy": "Validated by {name} on {date}",
+      "pendingValidation": "Awaiting validation",
+      "noValidation": "No validation",
+      "action": {
+        "download": "Download",
+        "downloadFor": "Download {name}'s report card in {language}",
+        "validate": "Validate",
+        "validateFor": "Validate {name}'s report card in {language}",
+        "selectFor": "Select {name}'s report card in {language}"
+      },
+      "failure": {
+        "module_disabled": "The assessment module is disabled.",
+        "academic_year_closed": "The academic year is closed.",
+        "evaluation_reopened": "The assessment was reopened before it was generated.",
+        "enrollment_unavailable": "The enrolment is no longer available.",
+        "render_failed": "The document could not be laid out.",
+        "resource_missing": "A resource of the document is missing.",
+        "renderer_unavailable": "The document service was not available.",
+        "enqueue_failed": "The generation could not be queued.",
+        "run_stale": "The issue was interrupted.",
+        "unknown": "The report card could not be generated."
+      },
+      "noPermission": {
+        "title": "You do not have permission to see report cards",
+        "text": "Ask whoever manages the school."
+      },
+      "noEvaluation": {
+        "title": "Choose an assessment",
+        "text": "Open the report cards from the list of assessments."
+      },
+      "flash": {
+        "issued": "Issue started.",
+        "finished": "Issue finished.",
+        "validated": "Validation recorded."
+      }
+    },
+    "reportSettings": {
+      "title": "Report card settings",
+      "readOnly": "You can only view these settings.",
+      "footer": "Report card footer",
+      "footerHint": "The footer is optional. If you write one, the one in the main language is required.",
+      "validation": "Require the tutor's validation before the report card is given to families",
+      "validationHint": "Applies to report cards issued from now on.",
+      "saved": "Settings saved."
     }
   }
 }

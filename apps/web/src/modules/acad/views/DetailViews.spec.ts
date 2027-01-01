@@ -312,12 +312,13 @@ describe('CA-ACAD-046 / RN-ACAD-30..32: asignación de asignaturas a un grupo (p
 })
 
 describe('ficha de asignatura: grupos que la cursan', () => {
-  it('muestra solo los grupos cuya asignación incluye la asignatura', async () => {
-    vi.mocked(acadApi.listGroups).mockResolvedValue(
-      page([group(), group({ public_id: 'G2', code: 'B', name: '2.º ESO B' })]) as never,
-    )
-    vi.mocked(acadApi.listGroupSubjects).mockImplementation(((id: string) =>
-      Promise.resolve({ data: id === 'G1' ? [subject()] : [] })) as never)
+  it('REQ-ACAD-001 (#421): pide los grupos filtrados por la asignatura y recorre todas las páginas', async () => {
+    const second = group({ public_id: 'G2', code: 'B', name: '2.º ESO B' })
+    vi.mocked(acadApi.listGroups).mockImplementation(((params: { page?: number }) => {
+      const result = page([params.page === 2 ? second : group()])
+
+      return Promise.resolve({ ...result, meta: { ...result.meta, last_page: 2 } })
+    }) as never)
 
     const wrapper = await open(
       'acad-subject-detail',
@@ -327,11 +328,15 @@ describe('ficha de asignatura: grupos que la cursan', () => {
     const list = wrapper.find('ul[aria-label="Grupos que la cursan"]')
 
     expect(list.text()).toContain('2.º ESO A')
-    expect(list.text()).not.toContain('2.º ESO B')
+    expect(list.text()).toContain('2.º ESO B')
+    expect(acadApi.listGroups).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: ['M1'], page: 2 }),
+    )
+    expect(acadApi.listGroupSubjects).not.toHaveBeenCalled()
   })
 
   it('sin grupos: mensaje', async () => {
-    vi.mocked(acadApi.listGroupSubjects).mockResolvedValue({ data: [] } as never)
+    vi.mocked(acadApi.listGroups).mockResolvedValue(page([]) as never)
 
     const wrapper = await open(
       'acad-subject-detail',

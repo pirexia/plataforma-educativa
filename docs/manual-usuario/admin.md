@@ -335,6 +335,10 @@ Con el módulo de calificaciones contratado hay cuatro pantallas: las dos de aba
 
 En un curso cerrado o archivado todas estas pantallas son de solo consulta. Para dar de alta períodos o asignar escalas hacen falta además los permisos de leer la estructura y la configuración académicas; la pantalla indica cuál falta.
 
+**Boletines** (`/evaluacion/boletines`). En **Evaluaciones**, **Boletines** abre los de cada evaluación: emitirlos (con la evaluación cerrada), ver el avance, la vigencia, quién los ha validado y por qué ha fallado alguno, descargarlos y validarlos. Administración puede validar los de cualquier grupo, lo que desbloquea una evaluación que no se puede publicar (y por tanto el cierre del curso).
+
+**Ajustes del boletín** (enlace en **Configuración de evaluación**; `/evaluacion/boletines/ajustes`): el pie del boletín por idioma y la opción **Exigir la validación del tutor o la tutora**. Se aplica solo a los boletines que se emitan a partir de ese momento. Con ella activa no se publica una evaluación con boletines vigentes sin validar (al publicar en bloque se omiten y se indica cuántas) y las familias no ven un boletín sin validar. Las familias aún no tienen pantalla de boletines ni reciben aviso.
+
 ## Horarios y profesorado
 
 Estas pantallas (`REQ-ACAD-002`, pasos `1.12-a` y `1.12-b`) preparan y componen el horario semanal de cada curso académico y reservan aulas y recursos. Usan cuatro permisos distintos, que el Administrador de Centro tiene completos: **espacios**, **horarios** y **asignación docente** (leer, crear, actualizar y eliminar cada uno) y **reservas** (leer, crear y eliminar). Como en el resto del módulo, el centro debe tener contratado el módulo de estructura académica. El orden natural es: espacios, marco horario de cada etapa, profesorado de cada grupo y, por último, la composición del horario.

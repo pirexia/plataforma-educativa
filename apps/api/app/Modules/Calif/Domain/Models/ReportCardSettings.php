@@ -35,8 +35,8 @@ class ReportCardSettings extends TenantModel implements Auditable
     }
 
     /** @var list<string> */
-    protected $fillable = ['footer_translations'];
+    protected $fillable = ['footer_translations', 'tutor_validation_required'];
 
     /** @var array<string, string> */
-    protected $casts = ['footer_translations' => 'array'];
+    protected $casts = ['footer_translations' => 'array', 'tutor_validation_required' => 'boolean'];
 }

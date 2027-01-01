@@ -1,6 +1,6 @@
 # REQ-CALIF · API
 
-> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) también (2026-12-24, §3.4). `1.17-a` (§4) está **implementada** (2026-12-24). `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
+> **Estado**: los *endpoints* de `1.16-a` están **implementados** (2026-12-22; §2 y §2.1-§2.2 son la especificación y sus precisiones de implementación). `1.16-b` (§3, con sus precisiones §3.1 y §3.2) está **implementada** (2026-12-23; 9 operaciones más). Los de `1.16-c1` (catálogo de competencias) están implementados (2026-12-24, §3.3); los de `-c2` (evaluación) también (2026-12-24, §3.4). `1.17-a` (§4) está **implementada** (2026-12-24). `1.17-b1` (§5: validación, campos de lectura y freno a publicar) está **implementada** (2026-12-28); el aviso de `1.17-b2` no tiene *endpoints*. `1.16-a` tiene **15** operaciones en `routes.php` (recontadas el 2026-12-23; antes se decía 16, y 15 en OpenAPI).
 
 Prefijo: `/api/v1/...`. Todo se ajusta a `ADR-038`: envoltura (§3), paginación (§4), filtrado y orden (§5), errores RFC 9457 con `type` como URN (§6), versionado (§7).
 
@@ -84,8 +84,8 @@ Huecos que la especificación no cerraba, resueltos por la sesión al implementa
 | `PUT /group-evaluations/{id}/subjects/{subject}/component-grades` | `calificacion.actualizar` · `todos`, `clase` | `grades`: lista de `{component, enrollment, value \| null}`. Todo o nada |
 | `POST /group-evaluations/{public_id}/closure` | `evaluacion.aprobar` · `todos`, `grupo` | Cuerpo: `confirm_missing?`. `200`. `409 missing_grades` (`params.missing`), `already_closed`. Con solo `grupo`, el grupo debe estar en `tutoredGroupIdsFor`; si no, `404` (`RN-CALIF-09`) |
 | `POST /group-evaluations/{public_id}/reopening` | `evaluacion.aprobar` · `todos`, `grupo` | Cuerpo: `reason` (1-500). `409 calif.conflict.not_closed`. Con solo `grupo`, como `closure` (`RN-CALIF-09`) |
-| `POST /group-evaluations/{public_id}/publication` | `evaluacion.publicar` · `todos` | `200`; `409 not_closed`; desde `1.17-b`, `409 report_cards_not_validated` |
-| `POST /evaluation-periods/{public_id}/publication` | `evaluacion.publicar` · `todos` | En bloque: `200` con `{published, already_published, still_open}` |
+| `POST /group-evaluations/{public_id}/publication` | `evaluacion.publicar` · `todos` | `200`; `409 not_closed`; desde `1.17-b1`, `409 report_cards_not_validated` (`params.count`: boletines vigentes que exigen validación y no la tienen; sin boletines emitidos se publica) |
+| `POST /evaluation-periods/{public_id}/publication` | `evaluacion.publicar` · `todos` | En bloque: `200` con `{published, already_published, still_open, not_validated}`; las evaluaciones con boletines vigentes sin validar se omiten y se cuentan en `not_validated` |
 | `GET /group-evaluations/{public_id}/transitions` | `evaluacion.leer` · `todos`, `grupo`, `clase` | Registro de cierres, reaperturas y publicaciones; el motivo solo con `evaluacion.aprobar` |
 | `GET /students/{public_id}/academic-record` (L) | `calificacion.leer` · los cuatro ámbitos | Historial (`funcional.md §4.6`). El alumno fuera de todo ámbito del sujeto ⇒ `404`. Filtro `academic_year` opcional |
 
@@ -139,7 +139,7 @@ Todos de solo lectura y aditivos: ningún campo anterior cambia, sin permisos ni
 
 | Respuesta | Campos |
 |-----------|--------|
-| `GET /group-evaluations`, `GET /group-evaluations/{id}`, apertura y transiciones | `evaluation_period_name`, `evaluation_period_kind`, `group_name`, `can_approve` |
+| `GET /group-evaluations`, `GET /group-evaluations/{id}`, apertura y transiciones | `evaluation_period_name`, `evaluation_period_kind`, `group_name`, `can_approve`; desde `1.17-b1`, `can_issue_report_cards` (`boletin.crear`) y `can_validate_report_cards` (`boletin.firmar`), con `RN-CALIF-09` y, como `can_approve`, sin mirar estado ni curso |
 | `subjects[]` del detalle (y de las transiciones; no de la rejilla) | `readable`, `writable` |
 | Filas de la rejilla (`enrollments[]`) y de elementos (`rows[]`, también en la respuesta del `PUT …/component-grades`) | `enrollment_active` |
 | `GET /students/{id}/academic-record` | `academic_year_code`; en cada evaluación, `evaluation_period_name`, `evaluation_period_kind` y `group_name`; en cada calificación, `subject_code` y `subject_name` |
@@ -161,21 +161,21 @@ La rejilla de la SPA (`1.16-e2`) usa estos dos *endpoints* sin cambios: el `PUT`
 | Verbo y ruta | Permiso | Notas |
 |--------------|---------|-------|
 | `GET /report-card-settings` | `configuracion_evaluacion.leer` | |
-| `PATCH /report-card-settings` | `configuracion_evaluacion.actualizar` | `footer_translations` (fusión; texto plano); `tutor_validation_required` (`1.17-b`) |
+| `PATCH /report-card-settings` | `configuracion_evaluacion.actualizar` | `footer_translations` (fusión; texto plano); `tutor_validation_required` (`1.17-b1`, booleano; solo afecta a emisiones posteriores) |
 | `POST /report-card-runs` | `boletin.crear` · `todos`, `grupo` | Cuerpo: `group_evaluation` **o** `evaluation_period` (este solo con `todos`). **`202`** con la emisión o emisiones en `pendiente`. No genera nada en la petición (`INV-012`). Respuesta `{data: [emisiones]}`. Por período emite las evaluaciones `cerrada` que tengan matrículas activas. `409 not_closed`, `run_in_progress`, `no_enrollments` (ninguna matrícula activa: no se crea emisión). No hay `503`: `api` no alcanza el servicio de PDF y la emisión sigue respondiendo `202` (`boletines-1.17.md` B12). Con `group_evaluation` inexistente: `422 parent_not_found` con `todos`, `404` con solo `grupo`. Con solo `grupo`, la evaluación de grupo debe ser de un grupo de `tutoredGroupIdsFor`; si no, `404` (`RN-CALIF-09`) |
 | `GET /report-card-runs` · `GET /report-card-runs/{public_id}` | `boletin.leer` · `todos`, `grupo` | Estado y recuentos para el progreso; la SPA consulta periódicamente |
-| `GET /report-cards` | `boletin.leer` · `todos`, `grupo`, `unidad_familiar` | Filtros `academic_year`, `group_evaluation`, `student`, `status`, `locale`. Es el «historial de boletines por alumno y curso» de `REQ-CALIF-002`. Para `unidad_familiar`: solo `generado` de evaluaciones publicadas y emitidos después de su último cierre (`OPEN-CALIF-34` = A) |
-| `GET /report-cards/{public_id}` | Ídem | Metadatos: evaluación, alumno, idioma, estado, páginas, tamaño, fecha. **Nunca** `object_key` |
+| `GET /report-cards` | `boletin.leer` · `todos`, `grupo`, `unidad_familiar` | Filtros `academic_year`, `group_evaluation`, `student`, `status`, `locale`. Es el «historial de boletines por alumno y curso» de `REQ-CALIF-002`. Para `unidad_familiar`: solo `generado` de evaluaciones publicadas y emitidos después de su último cierre (`OPEN-CALIF-34` = A) y, desde `1.17-b1`, validados si lo exigían al emitirse (`RN-CALIF-59`) |
+| `GET /report-cards/{public_id}` | Ídem | Metadatos: evaluación, alumno, idioma, estado, páginas, tamaño, fecha. Desde `1.17-b1`, **solo para el personal** que llega al grupo: `group_name`, `evaluation_period_name`, `current`, `validation_required`, `validated_at`, `validated_by_name`; a la familia no se le añade ninguno. **Nunca** `object_key` ni la huella |
 | `GET /report-cards/{public_id}/download` (L) | Ídem | `200` con `{url, expires_at}`: URL firmada de caducidad corta, misma forma que `GET /students/{id}/photo` (`ADR-013`). Cupo de 300 por hora por centro y usuario, contando todos los intentos (`429` con `Retry-After`, `calif.errors.download_rate_limited`). `409 calif.conflict.report_card_not_ready` si no está `generado` ni `sustituido` (`unidad_familiar` solo alcanza `generado`) |
 
-## 5. Endpoints de `1.17-b` (condicionados)
+## 5. Endpoints de `1.17-b`
 
 | Verbo y ruta | Permiso | Notas |
 |--------------|---------|-------|
-| `POST /report-cards/{public_id}/validation` | `boletin.firmar` · `todos`, `grupo` | Evidencia N1 (`ADR-082`). Si `OPEN-FIRMA-06` se aprueba, exige reautenticación reciente. Idempotente por usuario y huella |
-| `POST /group-evaluations/{public_id}/report-card-validations` | Ídem | Valida en bloque los boletines vigentes del grupo |
+| `POST /report-cards/{public_id}/validation` | `boletin.firmar` · `todos`, `grupo` | Cuerpo `statement_version` (vigente: `"1"`). `201`; `200` si el mismo usuario ya la había hecho. Evidencia N1 (`ADR-082`), sin reautenticación (`boletines-1.17-b.md §1`) |
+| `POST /group-evaluations/{public_id}/report-card-validations` | Ídem | Cuerpo `statement_version` y `report_cards[]` (1 a 100, sin repetir, todos de la evaluación). `200` con `validated` y `already_validated`. Todo o nada |
 
-En los dos, con solo ámbito `grupo`, el grupo del boletín o de la ruta debe estar en `tutoredGroupIdsFor`; si no, `404` sin evidencia (`RN-CALIF-09`, `CA-CALIF-073`).
+En los dos, con solo ámbito `grupo`, el grupo del boletín o de la ruta debe estar en `tutoredGroupIdsFor`; si no, `404` sin evidencia (`RN-CALIF-09`, `CA-CALIF-073`, `-182`). `409 calif.conflict.report_card_not_validatable`, `reauthentication_required` (la sesión no conserva cómo se inició: hay que volver a iniciarla) y curso cerrado. `422 statement_version_outdated`, `report_cards_invalid`. Límite de escrituras del módulo.
 
 El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enlace autenticado, nunca adjunto: `OPEN-079-03`, decidida el 2026-11-12).
 
@@ -192,12 +192,12 @@ El aviso a familias no tiene *endpoint* propio: lo dispara la publicación (enla
 
 ## 8. Códigos de error propios
 
-Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a`, `1.16-b` `1.16-c1` o `1.17-a`, salvo `report_cards_not_validated`, que **aún no existe** y llega con `1.17-b`.
+Prefijo `calif.`; mensajes en `lang/{es,en,de,fr}/calif.php` (`INV-009`). Todos los códigos de la tabla existen desde `1.16-a`, `1.16-b`, `1.16-c1`, `1.17-a` o `1.17-b1` (`report_cards_not_validated`, `report_card_not_validatable` y `reauthentication_required`).
 
 | Estado | Códigos |
 |--------|---------|
-| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `no_enrollments`, `report_card_not_ready`, `report_cards_not_validated`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`); `template_not_available`, `template_locale_missing` (`1.16-c1`); `competencies_not_configured`, `missing_competencies`, `has_results` (`1.16-c2`) |
-| `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid`; `catalog_exists`, `scale_not_qualitative`, `code_taken`, `required` (`1.16-c1`); `competency_not_in_catalog`, `duplicate_result`, `results_required` (`1.16-c2`) |
+| `409` | `calif.conflict.has_dependents`, `scale_not_assigned`, `scale_in_use`, `evaluation_closed`, `already_closed`, `not_closed`, `missing_grades`, `run_in_progress`, `no_enrollments`, `report_card_not_ready`, `report_cards_not_validated`, `report_card_not_validatable`, `reauthentication_required`, `unpublished_evaluations` (este último solo como entrada de la validación de cierre de `curso`); `template_not_available`, `template_locale_missing` (`1.16-c1`); `competencies_not_configured`, `missing_competencies`, `has_results` (`1.16-c2`) |
+| `422` | `calif.validation.unknown_field`, `kind_invalid`, `academic_period_required`, `not_applicable`, `evaluation_period_exists`, `assignment_exists`, `subject_not_in_level`, `group_not_in_level`, `subject_not_in_group`, `enrollment_not_in_group`, `value_out_of_range`, `decimal_precision_exceeded`, `value_not_in_scale`, `not_applicable_to_scale_type`, `too_many_items`, `view_too_large`, `components_not_applicable`, `weights_must_sum_100`, `component_not_in_class`, `parent_not_found`, `parent_immutable`, `academic_year_not_allowed`, `reason_required`, `grades_required`, `duplicate_enrollment`, `comment_invalid`, `components_required`, `name_invalid`, `weight_invalid`, `reason_invalid`; `catalog_exists`, `scale_not_qualitative`, `code_taken`, `required` (`1.16-c1`); `competency_not_in_catalog`, `duplicate_result`, `results_required` (`1.16-c2`); `statement_version_outdated`, `report_cards_invalid`, `boolean_required` (`1.17-b1`) |
 
 Ningún `params` lleva nombres, documentos ni valores de calificaciones (`ADR-035 §5`).
 

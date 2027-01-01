@@ -278,7 +278,7 @@ async function submit(): Promise<void> {
             role="alert"
             class="text-destructive text-xs"
           >
-            <li v-for="message in errors.period_type" :key="message">{{ message }}</li>
+            <li v-for="(message, index) in errors.period_type" :key="index">{{ message }}</li>
           </ul>
         </div>
 
@@ -316,7 +316,7 @@ async function submit(): Promise<void> {
               role="alert"
               class="text-destructive text-xs"
             >
-              <li v-for="message in errors.starts_on" :key="message">{{ message }}</li>
+              <li v-for="(message, index) in errors.starts_on" :key="index">{{ message }}</li>
             </ul>
           </div>
 
@@ -336,7 +336,7 @@ async function submit(): Promise<void> {
               role="alert"
               class="text-destructive text-xs"
             >
-              <li v-for="message in errors.ends_on" :key="message">{{ message }}</li>
+              <li v-for="(message, index) in errors.ends_on" :key="index">{{ message }}</li>
             </ul>
           </div>
         </div>
@@ -363,7 +363,7 @@ async function submit(): Promise<void> {
             role="alert"
             class="text-destructive text-xs"
           >
-            <li v-for="message in errors.position" :key="message">{{ message }}</li>
+            <li v-for="(message, index) in errors.position" :key="index">{{ message }}</li>
           </ul>
         </div>
 
@@ -373,7 +373,7 @@ async function submit(): Promise<void> {
           class="text-destructive text-sm"
         >
           <p v-if="formError">{{ formError }}</p>
-          <p v-for="message in otherErrors" :key="message">{{ message }}</p>
+          <p v-for="(message, index) in otherErrors" :key="index">{{ message }}</p>
         </div>
 
         <DialogFooter>

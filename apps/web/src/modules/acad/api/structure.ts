@@ -41,6 +41,7 @@ export interface ListCoursesParams extends ListParams {
 export interface ListGroupsParams extends ListParams {
   course?: PublicId[]
   education_level?: PublicId[]
+  subject?: PublicId[]
 }
 
 export interface ListSubjectsParams extends ListParams {

@@ -473,3 +473,33 @@ test('S-3 CA-ACAD-007: un academic_year del cuerpo de una etapa en un curso cerr
     // Con curso_historico.leer lo ve y el disparador lo rechaza.
     expect(acadPost($tenant, $historian, '/education-levels', $body + ['academic_year' => $year->public_id])->assertStatus(409)->json('type'))->toBe('urn:pge:error:academic-year-closed');
 });
+
+test('REQ-ACAD-001 (#421): GET /groups?subject= devuelve solo los grupos que cursan alguna de las asignaturas, sin asignaciones retiradas ni datos de otro centro', function (): void {
+    [$a, $adminA, $yearA] = Api::setup('acad-421a');
+    [$b, $adminB, $yearB] = Api::setup('acad-421b');
+    $tree = Api::tree($a, $adminA, $yearA);
+    $other = Api::tree($b, $adminB, $yearB);
+    $second = acadPost($a, $adminA, '/groups', ['course' => $tree['course'], 'code' => 'Z', 'name' => 'Z', 'position' => 9])->assertCreated()->json('public_id');
+    $put = function (object $tenant, object $admin, string $group, array $subjects): void {
+        resetSessionState();
+        test()->actingAs($admin)->putJson(Api::url($tenant, "/groups/{$group}/subjects"), ['subjects' => $subjects])->assertOk();
+    };
+    $ids = function (string $query) use ($a, $adminA): array {
+        resetSessionState();
+
+        return test()->actingAs($adminA)->getJson(Api::url($a, "/groups?{$query}"))->assertOk()->json('data.*.public_id');
+    };
+
+    $put($a, $adminA, $tree['group'], [$tree['subject']]);
+    $put($b, $adminB, $other['group'], [$other['subject']]);
+
+    expect($ids("subject={$tree['subject']}"))->toBe([$tree['group']])
+        ->and($ids("subject={$tree['subject']},{$other['subject']}"))->toBe([$tree['group']])
+        ->and($ids("subject={$other['subject']}"))->toBe([])
+        ->and($ids('subject=01ARZ3NDEKTSV4RRFFQ69G5FAV'))->toBe([])
+        ->and($ids(''))->toBe([$tree['group'], $second]);
+
+    $put($a, $adminA, $tree['group'], []);
+
+    expect($ids("subject={$tree['subject']}"))->toBe([]);
+});

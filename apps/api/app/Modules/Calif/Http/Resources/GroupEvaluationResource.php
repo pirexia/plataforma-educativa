@@ -20,9 +20,10 @@ class GroupEvaluationResource extends JsonResource
      * El período y `can_approve` los da quien construye el recurso: así no hay una consulta por fila.
      *
      * @param  array{public_id: string, position: int, kind: string, name_translations: array<string, string>}  $period
+     * @param  array{issue: bool, validate: bool}  $reportCards  qué puede hacer el usuario con sus boletines (P9)
      * @param  list<array<string, mixed>>|null  $subjects  solo en el detalle
      */
-    public function __construct(GroupEvaluation $resource, private readonly array $period, private readonly bool $canApprove, private readonly bool $competenciesAvailable, private readonly ?array $subjects = null)
+    public function __construct(GroupEvaluation $resource, private readonly array $period, private readonly bool $canApprove, private readonly bool $competenciesAvailable, private readonly array $reportCards, private readonly ?array $subjects = null)
     {
         parent::__construct($resource);
     }
@@ -44,6 +45,8 @@ class GroupEvaluationResource extends JsonResource
             'group_name' => $group?->name,
             'can_approve' => $this->canApprove,
             'competencies_available' => $this->competenciesAvailable,
+            'can_issue_report_cards' => $this->reportCards['issue'],
+            'can_validate_report_cards' => $this->reportCards['validate'],
             'status' => $this->status,
             'closed_at' => $this->closed_at,
             'published_at' => $this->published_at,

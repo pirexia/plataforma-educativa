@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
  * REQ-CALIF/permisos.md §3.1 (1.17-a, `RN-CALIF-26`, `-57`, `REQ-FAM-UNIT-002`): `unidad_familiar` sobre `boletin`.
  * Boletines `generado` de matrículas de los alumnos alcanzados por un vínculo **activo** y de evaluaciones de grupo
  * `cerrada` y publicadas, emitidos después de su último cierre (`OPEN-CALIF-34` = A): se evalúa aquí dentro para que
- * listado, detalle y descarga no puedan divergir.
+ * listado, detalle y descarga no puedan divergir. Desde `1.17-b1` (P1, `RN-CALIF-59`), el que exige validación y aún no la
+ * tiene tampoco se ve.
  *
  * Falla en cerrado: cualquier otro modelo (las emisiones incluidas) ⇒ ninguna fila. No consulta los modelos (`AR-10`).
  */
@@ -50,6 +51,7 @@ final class CalifBoletinUnidadFamiliarScopeResolver implements ScopeResolver
             ? $query->whereRaw('1 = 0')
             : $query->where($model->qualifyColumn('status'), 'generado')
                 ->whereIn($model->qualifyColumn('enrollment_id'), $enrollmentIds)
+                ->where(static fn (Builder $q) => $q->where($model->qualifyColumn('validation_required'), false)->orWhereHas('validations'))
                 ->whereExists($service->currentPublishedEvaluationFor($model->qualifyColumn('group_evaluation_id'), $model->qualifyColumn('generated_at')));
     }
 }

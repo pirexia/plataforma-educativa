@@ -5,6 +5,8 @@ use App\Models\Person;
 use App\Models\User;
 use App\Modules\FamUnit\Domain\FamilyMembership;
 use App\Modules\FamUnit\Domain\GuardianRecipients;
+use App\Modules\FamUnit\Domain\Models\GuardianStudentLink;
+use App\Modules\FamUnit\Infrastructure\VinculoTutorUnidadFamiliarScopeResolver;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +114,19 @@ test('CA-FAM-UNIT-031 RN-FAM-UNIT-36: el tutor revocado no ve ningún vínculo r
     expect(Arr::except($revokedBody, ['instance', 'request_id']))->toBe(Arr::except($missing->json(), ['instance', 'request_id']));
     expect(Fam::call($tenant, $padre, 'get', "/guardian-links?student_person={$a1->public_id}")->assertOk()->json('data'))->toBe([]);
     Fam::call($tenant, $padre, 'get', "/family-units/{$other}")->assertNotFound();
+});
+
+test('CA-FAM-UNIT-031 RN-FAM-UNIT-36 (#796): el ámbito unidad_familiar excluye por sí solo el vínculo revocado de otro tutor sobre un alumno que el sujeto sigue alcanzando', function (): void {
+    $f = custodyFamily('rv-031r');
+    [$madre] = $f['m'];
+
+    revoke($f, $f['links']['p1'])->assertOk();
+
+    // Se prueba el resolutor solo: por HTTP, `hideRevokedWithoutPermission` taparía su fallo (la madre no tiene `revocacion_tutor.leer`).
+    $seen = app(TenantContext::class)->runFor($f['tenant']->id, fn () => app(VinculoTutorUnidadFamiliarScopeResolver::class)
+        ->constrain(GuardianStudentLink::query(), $madre)->pluck('public_id')->all());
+
+    expect($seen)->toEqualCanonicalizing([$f['links']['m1'], $f['links']['m2'], $f['links']['p2']]);
 });
 
 test('CA-FAM-UNIT-032 RN-FAM-UNIT-34: revocada en la petición N, en la N+1 ya no alcanza al alumno — sin caché ni cierre de sesión — y sigue viendo a sus otros hijos', function (): void {

@@ -24,7 +24,8 @@
     },
     "config": {
       "title": "Paramètres de l'évaluation",
-      "missingPermission": "La création nécessite l'autorisation « {permission} »."
+      "missingPermission": "La création nécessite l'autorisation « {permission} ».",
+      "reportSettings": "Paramètres du bulletin"
     },
     "periods": {
       "title": "Périodes d'évaluation",
@@ -61,7 +62,8 @@
         "created": "Période créée.",
         "updated": "Période mise à jour.",
         "deleted": "Période supprimée.",
-        "published": "Publiées : {published}. Déjà publiées : {already}. Encore ouvertes : {open}."
+        "published": "Publiées : {published}. Déjà publiées : {already}. Encore ouvertes : {open}.",
+        "notValidated": "Non validées (non publiées) : {count}."
       }
     },
     "periodForm": {
@@ -151,7 +153,9 @@
         "publishFor": "Publier {name} pour {group}",
         "logFor": "Voir l'historique de {name} pour {group}",
         "competencies": "Compétences",
-        "competenciesFor": "Compétences de {name} de {group}"
+        "competenciesFor": "Compétences de {name} de {group}",
+        "reportCards": "Bulletins",
+        "reportCardsFor": "Bulletins de {name} de {group}"
       },
       "close": {
         "title": "Clôturer {name} pour {group}",
@@ -196,7 +200,8 @@
         "closed": "Évaluation clôturée.",
         "reopened": "Évaluation rouverte.",
         "published": "Évaluation publiée."
-      }
+      },
+      "goToReportCards": "Aller aux bulletins"
     },
     "noYear": "Aucune année scolaire active.",
     "grading": {
@@ -442,6 +447,99 @@
         "description": "{count} évaluations seront supprimées.",
         "confirm": "Supprimer et enregistrer"
       }
+    },
+    "reportCards": {
+      "title": "Bulletins",
+      "context": "{name} de {group}",
+      "caption": "Bulletins de cette évaluation",
+      "empty": "Aucun bulletin n’a encore été émis",
+      "notClosed": "L’évaluation doit être clôturée pour émettre ou valider des bulletins.",
+      "whoValidates": "Des bulletins sont en attente de validation. Ils sont validés par le professeur principal du groupe ou par l’administration de l’établissement.",
+      "selectAll": "Sélectionner ceux en attente",
+      "validateSelected": "Valider la sélection ({count})",
+      "run": "Émission {status} : {generated} sur {total} générés, {failed} en échec.",
+      "runStatus": {
+        "pendiente": "en attente",
+        "en_curso": "en cours",
+        "completada": "terminée",
+        "completada_con_errores": "terminée avec des erreurs",
+        "fallida": "en échec"
+      },
+      "issue": {
+        "action": "Émettre les bulletins",
+        "title": "Émettre les bulletins",
+        "description": "Le bulletin de chaque élève inscrit dans le groupe sera généré.",
+        "replaces": "De nouveaux bulletins seront générés. Les bulletins en vigueur sont remplacés et perdent leur validation.",
+        "confirm": "Émettre"
+      },
+      "validate": {
+        "title": "Valider {count} bulletin | Valider {count} bulletins",
+        "statement": "J’ai vérifié ce bulletin et je confirme qu’il peut être remis à la famille.",
+        "confirm": "Confirmer la validation"
+      },
+      "columns": {
+        "select": "Sélectionner",
+        "student": "Élève",
+        "locale": "Langue",
+        "status": "État",
+        "current": "Validité",
+        "validation": "Validation",
+        "actions": "Actions"
+      },
+      "status": {
+        "pendiente": "En attente",
+        "generado": "Généré",
+        "sustituido": "Remplacé",
+        "fallido": "En échec"
+      },
+      "current": {
+        "yes": "En vigueur",
+        "no": "Plus en vigueur"
+      },
+      "validatedBy": "Validé par {name} le {date}",
+      "pendingValidation": "En attente de validation",
+      "noValidation": "Sans validation",
+      "action": {
+        "download": "Télécharger",
+        "downloadFor": "Télécharger le bulletin de {name} en {language}",
+        "validate": "Valider",
+        "validateFor": "Valider le bulletin de {name} en {language}",
+        "selectFor": "Sélectionner le bulletin de {name} en {language}"
+      },
+      "failure": {
+        "module_disabled": "Le module d’évaluation est désactivé.",
+        "academic_year_closed": "L’année scolaire est clôturée.",
+        "evaluation_reopened": "L’évaluation a été rouverte avant la génération.",
+        "enrollment_unavailable": "L’inscription n’est plus disponible.",
+        "render_failed": "Le document n’a pas pu être mis en page.",
+        "resource_missing": "Une ressource du document est manquante.",
+        "renderer_unavailable": "Le service de documents n’était pas disponible.",
+        "enqueue_failed": "La génération n’a pas pu être mise en file d’attente.",
+        "run_stale": "L’émission a été interrompue.",
+        "unknown": "Le bulletin n’a pas pu être généré."
+      },
+      "noPermission": {
+        "title": "Vous n’avez pas l’autorisation de voir les bulletins",
+        "text": "Demandez-la à l’administration de l’établissement."
+      },
+      "noEvaluation": {
+        "title": "Choisissez une évaluation",
+        "text": "Ouvrez les bulletins depuis la liste des évaluations."
+      },
+      "flash": {
+        "issued": "Émission lancée.",
+        "finished": "Émission terminée.",
+        "validated": "Validation enregistrée."
+      }
+    },
+    "reportSettings": {
+      "title": "Paramètres du bulletin",
+      "readOnly": "Vous pouvez seulement consulter ces paramètres.",
+      "footer": "Pied de page du bulletin",
+      "footerHint": "Le pied de page est facultatif. Si vous en saisissez un, celui de la langue principale est obligatoire.",
+      "validation": "Exiger la validation du professeur principal avant la remise du bulletin aux familles",
+      "validationHint": "S’applique aux bulletins émis à partir de maintenant.",
+      "saved": "Paramètres enregistrés."
     }
   }
 }

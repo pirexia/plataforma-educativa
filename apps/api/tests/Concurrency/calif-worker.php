@@ -15,20 +15,28 @@
  *   put-competencies <groupEvaluationPublicId> <enrollmentPublicId> <competencyPublicId> <scaleValuePublicId>
  *   annul-enrollment <enrollmentPublicId>
  *   remove-subjects <groupPublicId>
+ *   validate-card <reportCardPublicId>   (sesión abierta con contraseña)
+ *   generate-card <reportCardId>   (trabajo de generación, con el PDF falso)
  */
 
 use App\Models\User;
 use App\Modules\Acad\Application\AcademicPeriodService;
 use App\Modules\Acad\Application\GroupSubjectsService;
 use App\Modules\Alum\Application\EnrollmentService;
+use App\Modules\Auth\Domain\LoginMethod;
+use App\Modules\Auth\Domain\SessionLoginMethod;
 use App\Modules\Calif\Application\CompetencyCatalogService;
 use App\Modules\Calif\Application\CompetencyResultService;
 use App\Modules\Calif\Application\ComponentService;
 use App\Modules\Calif\Application\EvaluationPeriodService;
 use App\Modules\Calif\Application\GradeService;
 use App\Modules\Calif\Application\GroupEvaluationTransitionService;
+use App\Modules\Calif\Application\ReportCardGenerator;
+use App\Modules\Calif\Application\ReportCardValidationService;
 use App\Support\Api\ApiException;
 use App\Support\Authorization\PermissionResolver;
+use App\Support\Pdf\FakePdfRenderer;
+use App\Support\Pdf\PdfRenderer;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Auth;
@@ -69,6 +77,22 @@ $result = app(TenantContext::class)->runFor((int) $tenantId, function () use ($a
             ], $actor),
             'create-catalog' => app(CompetencyCatalogService::class)->create(['education_level' => $args[0], 'grading_scale' => null], $actor),
             'delete-academic-period' => app(AcademicPeriodService::class)->delete($args[0], $actor),
+            'validate-card' => (static function () use ($args, $actor): void {
+                // Sin petición no hay sesión: la vía de acceso se fija aquí.
+                app()->instance(SessionLoginMethod::class, new class implements SessionLoginMethod
+                {
+                    public function current(): ?LoginMethod
+                    {
+                        return LoginMethod::Local;
+                    }
+                });
+                $decision = app(PermissionResolver::class)->decide($actor, 'boletin.firmar');
+                app(ReportCardValidationService::class)->validate($args[0], $actor, $decision, ['ip' => null, 'user_agent' => null]);
+            })(),
+            'generate-card' => (static function () use ($args): void {
+                app()->instance(PdfRenderer::class, new FakePdfRenderer);
+                app(ReportCardGenerator::class)->generate((int) $args[0]);
+            })(),
             'annul-enrollment' => app(EnrollmentService::class)->annul($actor, $args[0]),
             'remove-subjects' => app(GroupSubjectsService::class)->replace($args[0], [], $actor),
             'put-competencies' => (static function () use ($args, $actor): void {

@@ -1,13 +1,8 @@
 <script setup lang="ts">
 /**
  * `/academico/asignaturas/:publicId` (`docs/modulos/REQ-ACAD/funcional.md §10.1`).
- * Ficha de una asignatura y los grupos que la cursan.
- *
- * **Grupos que la cursan**: la API no tiene un listado «grupos de una
- * asignatura» (`api.md §2`); se obtienen pidiendo los grupos de su curso de etapa
- * (`GET /groups?course=`, máximo 100) y, de cada uno, `GET /groups/{id}/subjects`.
- * Son decenas de grupos como mucho por curso de etapa (`api.md §1.6`). Ambigüedad
- * de la especificación anotada en el informe del paso.
+ * Ficha de una asignatura y los grupos que la cursan (`GET /groups?subject=`,
+ * recorriendo todas las páginas).
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -20,14 +15,7 @@ import ErrorState from '@/layouts/components/ErrorState.vue'
 import LoadingState from '@/layouts/components/LoadingState.vue'
 import EntityFormDialog from '../components/EntityFormDialog.vue'
 import StructureNotices from '../components/StructureNotices.vue'
-import {
-  deleteSubject,
-  getCourse,
-  getSubject,
-  listGroups,
-  listGroupSubjects,
-  updateSubject,
-} from '../api'
+import { deleteSubject, getCourse, getSubject, listGroups, updateSubject } from '../api'
 import { problemDetail } from '../composables/problem'
 import { useLoad } from '../composables/useLoad'
 import { usePermissions } from '../composables/usePermissions'
@@ -60,18 +48,23 @@ async function loadGroups(current: Subject): Promise<void> {
   groupsError.value = null
 
   try {
-    const all = await listGroups({
-      academic_year: current.academic_year,
-      course: [current.course],
-      per_page: 100,
-    })
-    const subjectLists = await Promise.all(
-      all.data.map((group) => listGroupSubjects(group.public_id)),
-    )
+    const found: Group[] = []
+    let page = 1
+    let lastPage = 1
 
-    groups.value = all.data.filter((_, index) =>
-      subjectLists[index]!.data.some((item) => item.public_id === current.public_id),
-    )
+    do {
+      const result = await listGroups({
+        academic_year: current.academic_year,
+        subject: [current.public_id],
+        per_page: 100,
+        page,
+      })
+      found.push(...result.data)
+      lastPage = result.meta.last_page
+      page += 1
+    } while (page <= lastPage)
+
+    groups.value = found
     groupsLoaded.value = true
   } catch (err) {
     groupsError.value = problemDetail(err) ?? t('acad.errors.unexpected')

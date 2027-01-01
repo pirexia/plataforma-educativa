@@ -14,6 +14,9 @@ return [
         ],
     ],
     'conflict' => [
+        'report_card_not_validatable' => 'Le bulletin ne peut pas être validé.',
+        'report_cards_not_validated' => 'Bulletins restant à valider avant la publication : :count.',
+        'reauthentication_required' => 'Reconnectez-vous pour valider le bulletin.',
         'already_closed' => 'L\'évaluation est déjà clôturée.',
         'not_closed' => 'L\'évaluation n\'est pas clôturée.',
         'missing_grades' => 'Il manque :missing notes. Confirmez la clôture pour continuer.',
@@ -45,6 +48,9 @@ return [
         'unofficial_notice' => 'Document d’information délivré par l’établissement. Il n’a aucun caractère officiel et ne remplace pas les documents officiels d’évaluation.',
     ],
     'validation' => [
+        'boolean_required' => 'La valeur doit être oui ou non.',
+        'statement_version_outdated' => 'Le texte de validation a changé. Rechargez la page et relisez-le.',
+        'report_cards_invalid' => 'Indiquez entre 1 et :max bulletins, sans doublon.',
         'catalog_exists' => 'Un catalogue de compétences existe déjà pour ce niveau d’enseignement.',
         'scale_not_qualitative' => 'Le barème d’un catalogue de compétences doit être qualitatif.',
         'code_taken' => 'Un élément avec ce code existe déjà.',

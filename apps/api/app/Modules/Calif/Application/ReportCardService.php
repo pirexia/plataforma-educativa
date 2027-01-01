@@ -5,6 +5,7 @@ namespace App\Modules\Calif\Application;
 use App\Models\User;
 use App\Modules\Alum\Domain\PersonEnrollmentDirectory;
 use App\Modules\Alum\Domain\StudentDirectory;
+use App\Modules\Calif\Domain\Models\GroupEvaluation;
 use App\Modules\Calif\Domain\Models\ReportCard;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Authorization\PermissionDecision;
@@ -94,8 +95,7 @@ final class ReportCardService
 
         $expiresAt = now()->addMinutes(max(1, (int) config('calif.report_cards.signed_url_ttl_minutes', 5)));
         $url = $this->objects->temporaryUrl((string) $card->object_key, $expiresAt);
-        $staff = $decision->isUnrestricted() || ($decision->hasScope(Scope::Grupo)
-            && in_array((int) $this->evaluations->byId((int) $card->group_evaluation_id)->group_id, $this->scope->groupIdsOf($actor), true));
+        $staff = $this->isStaffFor($this->evaluations->byId((int) $card->group_evaluation_id), $actor, $decision);
 
         $this->audit->recordRead('report_card', (int) $card->id, (string) $card->public_id, [
             'purpose' => $staff ? GradeService::PURPOSE_STAFF : GradeService::PURPOSE_FAMILY,
@@ -103,6 +103,13 @@ final class ReportCardService
         ]);
 
         return ['url' => $url, 'expires_at' => $expiresAt->toIso8601ZuluString()];
+    }
+
+    /** ¿Llega el actor a los boletines de esa evaluación como personal (`todos` o `grupo`) y no solo como familia? */
+    public function isStaffFor(GroupEvaluation $evaluation, User $actor, PermissionDecision $decision): bool
+    {
+        return $decision->isUnrestricted() || ($decision->hasScope(Scope::Grupo)
+            && in_array((int) $evaluation->group_id, $this->scope->groupIdsOf($actor), true));
     }
 
     /**

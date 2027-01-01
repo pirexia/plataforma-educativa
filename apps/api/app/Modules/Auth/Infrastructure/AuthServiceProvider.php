@@ -30,6 +30,7 @@ use App\Modules\Auth\Domain\PasswordPolicy;
 use App\Modules\Auth\Domain\PasswordResetTokenRepository;
 use App\Modules\Auth\Domain\SamlIdentityProviderRegistry;
 use App\Modules\Auth\Domain\SamlMetadataValidator;
+use App\Modules\Auth\Domain\SessionLoginMethod;
 use App\Modules\Auth\Domain\SessionRevoker;
 use App\Modules\Auth\Domain\TotpProvisioner;
 use App\Modules\Auth\Domain\UserSessionDirectory;
@@ -77,6 +78,7 @@ class AuthServiceProvider extends ServiceProvider implements DeclaresModuleRegis
         // OPEN-AUTH-13 sin resolver: siempre "desconocida" (funcional.md §B.7).
         $this->app->bind(IpGeolocator::class, NullIpGeolocator::class);
         $this->app->bind(UserSessionDirectory::class, EloquentUserSessionDirectory::class);
+        $this->app->bind(SessionLoginMethod::class, RequestSessionLoginMethod::class);
         // INV-007, ADR-056 AR-02: cierre de sesión para los middleware del núcleo.
         $this->app->bind(ActiveSessionCloser::class, EloquentActiveSessionCloser::class);
 

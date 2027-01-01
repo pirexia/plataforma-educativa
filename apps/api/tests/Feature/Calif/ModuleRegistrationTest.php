@@ -37,6 +37,7 @@ test('REQ-CALIF-001 permisos.md §2 ADR-044: calif declara los permisos de 1.16-
         'evaluacion_competencias.actualizar' => ['todos', 'grupo'],
         'boletin.leer' => ['todos', 'grupo', 'unidad_familiar'],
         'boletin.crear' => ['todos', 'grupo'],
+        'boletin.firmar' => ['todos', 'grupo'],
     ]);
 
     foreach ($permissions as $permission) {

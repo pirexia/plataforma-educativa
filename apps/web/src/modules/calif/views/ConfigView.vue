@@ -42,6 +42,12 @@ function goToScales(): void {
 <template>
   <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
     <h1 class="text-lg font-semibold">{{ t('calif.config.title') }}</h1>
+    <RouterLink
+      :to="{ name: 'calif-report-settings' }"
+      class="text-primary-on-background self-start text-sm underline underline-offset-4"
+    >
+      {{ t('calif.config.reportSettings') }}
+    </RouterLink>
 
     <p
       v-if="readOnly"

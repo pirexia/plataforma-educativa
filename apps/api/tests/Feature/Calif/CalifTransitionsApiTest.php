@@ -224,11 +224,11 @@ test('CA-CALIF-048 RN-CALIF-24: publicar en bloque cuenta publicadas, ya publica
     califTransition($s, 'B', 'publication')->assertOk();
     $path = "/evaluation-periods/{$s['period']->public_id}/publication";
 
-    expect(Calif::send($s, 'POST', $path)->assertOk()->json())->toBe(['published' => 1, 'already_published' => 1, 'still_open' => 1]);
+    expect(Calif::send($s, 'POST', $path)->assertOk()->json())->toBe(['published' => 1, 'already_published' => 1, 'still_open' => 1, 'not_validated' => 0]);
     $rows = count(califTransitionRows($s));
     $audits = Scales::audit($s['tenant'], 'group_evaluation')->count();
 
-    expect(Calif::send($s, 'POST', $path)->assertOk()->json())->toBe(['published' => 0, 'already_published' => 2, 'still_open' => 1])
+    expect(Calif::send($s, 'POST', $path)->assertOk()->json())->toBe(['published' => 0, 'already_published' => 2, 'still_open' => 1, 'not_validated' => 0])
         ->and(count(califTransitionRows($s)))->toBe($rows)
         ->and(Scales::audit($s['tenant'], 'group_evaluation')->count())->toBe($audits);
 

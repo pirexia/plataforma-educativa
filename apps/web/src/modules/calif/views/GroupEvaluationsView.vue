@@ -210,6 +210,16 @@ const canConfigure = computed(() => can('evaluacion.crear') && canSeeConfig.valu
     </p>
     <p v-if="actions.error.value" role="alert" class="text-destructive text-sm">
       {{ actions.error.value }}
+      <RouterLink
+        v-if="actions.notValidated.value && can('boletin.leer')"
+        :to="{
+          name: 'calif-report-cards',
+          query: { evaluation: actions.notValidated.value.public_id },
+        }"
+        class="underline underline-offset-4"
+      >
+        {{ t('calif.evaluations.goToReportCards') }}
+      </RouterLink>
     </p>
 
     <EmptyState v-if="noActive" :icon="TriangleAlert" :title="t('calif.noYear')" text="" />
@@ -307,6 +317,20 @@ const canConfigure = computed(() => can('evaluacion.crear') && canSeeConfig.valu
               :aria-label="actionName('competencies', current(row))"
             >
               {{ t('calif.evaluations.action.competencies') }}
+            </RouterLink>
+          </Button>
+          <Button
+            v-if="can('boletin.leer')"
+            as-child
+            variant="ghost"
+            size="sm"
+            class="[@media(any-pointer:coarse)]:min-h-11"
+          >
+            <RouterLink
+              :to="{ name: 'calif-report-cards', query: { evaluation: row.public_id } }"
+              :aria-label="actionName('reportCards', current(row))"
+            >
+              {{ t('calif.evaluations.action.reportCards') }}
             </RouterLink>
           </Button>
           <Button

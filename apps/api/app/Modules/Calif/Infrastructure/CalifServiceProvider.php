@@ -22,6 +22,7 @@ use App\Modules\Calif\Domain\Models\GroupEvaluationTransition;
 use App\Modules\Calif\Domain\Models\ReportCard;
 use App\Modules\Calif\Domain\Models\ReportCardRun;
 use App\Modules\Calif\Domain\Models\ReportCardSettings;
+use App\Modules\Calif\Domain\Models\ReportCardValidation;
 use App\Modules\Calif\Infrastructure\CompetencyTemplates\CompetencyTemplateSource;
 use App\Modules\Calif\Infrastructure\CompetencyTemplates\JsonCompetencyTemplateSource;
 use App\Modules\Calif\Infrastructure\Console\CancelStaleReportCardRunsCommand;
@@ -68,6 +69,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'report_card_settings' => ReportCardSettings::class,
             'report_card_run' => ReportCardRun::class,
             'report_card' => ReportCard::class,
+            'report_card_validation' => ReportCardValidation::class,
             'competency_catalog' => CompetencyCatalog::class,
             'competency' => Competency::class,
             'competency_descriptor' => CompetencyDescriptor::class,
@@ -128,7 +130,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
 
     public function declaredPermissions(): array
     {
-        // permisos.md §2, entregas `1.16-a`, `1.16-b` (`evaluacion.aprobar` y `.publicar`) y `1.17-a` (`boletin`). Ámbitos explícitos
+        // permisos.md §2, entregas `1.16-a`, `1.16-b` (`evaluacion.aprobar` y `.publicar`) y `1.17-a` y `1.17-b1` (`boletin`). Ámbitos explícitos
         // (`ADR-044 §4.1`); ninguno es de categoría especial.
         $catalog = [
             'configuracion_evaluacion' => [
@@ -154,6 +156,7 @@ class CalifServiceProvider extends ServiceProvider implements DeclaresModuleRegi
             'boletin' => [
                 'leer' => ['todos', 'grupo', 'unidad_familiar'],
                 'crear' => ['todos', 'grupo'],
+                'firmar' => ['todos', 'grupo'],
             ],
         ];
 

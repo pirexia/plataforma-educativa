@@ -8,6 +8,7 @@ use App\Support\Audit\HasAuditableAttributes;
 use App\Support\Audit\RecordsAuditTrail;
 use App\Support\Database\HasPublicId;
 use App\Support\Tenancy\TenantModel;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * REQ-CALIF/datos.md §1.10, §4 (1.17-a, `REQ-CALIF-002`, `RN-CALIF-55`). Boletín de una matrícula en un idioma.
@@ -32,6 +33,7 @@ class ReportCard extends TenantModel implements Auditable
         'enrollment_id',
         'locale',
         'status',
+        'validation_required',
         'sha256',
         'size_bytes',
         'page_count',
@@ -56,6 +58,7 @@ class ReportCard extends TenantModel implements Auditable
         'enrollment_id',
         'locale',
         'status',
+        'validation_required',
         'object_key',
         'sha256',
         'size_bytes',
@@ -69,8 +72,15 @@ class ReportCard extends TenantModel implements Auditable
 
     /** @var array<string, string> */
     protected $casts = [
+        'validation_required' => 'boolean',
         'size_bytes' => 'integer',
         'page_count' => 'integer',
         'generated_at' => 'datetime',
     ];
+
+    /** @return HasMany<ReportCardValidation, $this> */
+    public function validations(): HasMany
+    {
+        return $this->hasMany(ReportCardValidation::class, 'report_card_id');
+    }
 }

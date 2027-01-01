@@ -3900,6 +3900,12 @@ components:
         page_count: { type: [integer, 'null'] }
         size_bytes: { type: [integer, 'null'] }
         generated_at: { type: [string, 'null'], format: date-time }
+        group_name: { type: [string, 'null'], description: 'Solo para el personal que llega al grupo (`todos` o `grupo`); a la familia no se envía ninguno de estos seis campos (1.17-b1, P9).' }
+        evaluation_period_name: { type: [string, 'null'], description: 'Nombre del período en el idioma resuelto. Solo personal.' }
+        current: { type: boolean, description: 'Vigente: `generado` después del último cierre de una evaluación `cerrada`. Solo personal.' }
+        validation_required: { type: boolean, description: 'Instantánea del ajuste al emitir. Solo personal.' }
+        validated_at: { type: [string, 'null'], format: date-time, description: 'Primera validación. Solo personal.' }
+        validated_by_name: { type: [string, 'null'], description: 'Quién hizo esa validación. Solo personal.' }
     CalifReportCardPage:
       type: object
       properties:
@@ -3913,10 +3919,11 @@ components:
     CalifReportCardSettings:
       type: object
       description: 'REQ-CALIF/api.md §4 (1.17-a). Ajustes del boletín del centro. Sin pie guardado: `footer` nulo y `footer_translations` vacío.'
-      required: [footer, footer_translations, updated_at]
+      required: [footer, footer_translations, tutor_validation_required, updated_at]
       properties:
         footer: { type: [string, 'null'], readOnly: true }
         footer_translations: { type: object, additionalProperties: { type: string, maxLength: 500 }, description: 'Claves de idioma (`es-ES`, `en`, `de`, `fr`). Texto plano.' }
+        tutor_validation_required: { type: boolean, description: 'Las emisiones posteriores exigen validación (RN-CALIF-59).' }
         updated_at: { type: [string, 'null'], format: date-time }
 
     CalifReportCardSettingsPatch:
@@ -3924,6 +3931,33 @@ components:
       description: 'Fusión por idioma: una cadena cambia ese idioma, `null` lo quita. El idioma por defecto del centro no se puede quitar (ADR-062 §5.2).'
       properties:
         footer_translations: { $ref: '#/components/schemas/TranslationsPatchMap' }
+        tutor_validation_required: { type: boolean }
+
+    CalifReportCardValidationCreate:
+      type: object
+      required: [statement_version]
+      properties:
+        statement_version: { type: string, enum: ['1'], description: 'Versión del texto de la acción que se ha aceptado.' }
+    CalifReportCardValidationBatchCreate:
+      type: object
+      required: [statement_version, report_cards]
+      properties:
+        statement_version: { type: string, enum: ['1'] }
+        report_cards: { type: array, minItems: 1, maxItems: 100, uniqueItems: true, items: { $ref: '#/components/schemas/PublicId' } }
+    CalifReportCardValidation:
+      type: object
+      properties:
+        public_id: { $ref: '#/components/schemas/PublicId' }
+        report_card: { $ref: '#/components/schemas/PublicId' }
+        acting_as: { type: string, enum: [tutor_grupo, administracion] }
+        statement_version: { type: string }
+        locale: { type: string, enum: [es-ES, en, de, fr] }
+        validated_at: { type: string, format: date-time }
+    CalifReportCardValidationBatch:
+      type: object
+      properties:
+        validated: { type: integer }
+        already_validated: { type: integer }
 
     CalifGradingScaleAssignment:
       type: object
@@ -4090,7 +4124,7 @@ components:
     CalifGroupEvaluation:
       type: object
       description: 'REQ-CALIF/api.md §2 (1.16-a). Evaluación de un grupo en un período de evaluación.'
-      required: [public_id, academic_year, evaluation_period, evaluation_period_name, evaluation_period_kind, group, group_name, can_approve, competencies_available, status, closed_at, published_at, created_at, updated_at]
+      required: [public_id, academic_year, evaluation_period, evaluation_period_name, evaluation_period_kind, group, group_name, can_approve, competencies_available, can_issue_report_cards, can_validate_report_cards, status, closed_at, published_at, created_at, updated_at]
       properties:
         public_id: { $ref: '#/components/schemas/PublicId' }
         academic_year: { $ref: '#/components/schemas/PublicId' }
@@ -4101,6 +4135,8 @@ components:
         group_name: { type: [string, 'null'] }
         can_approve: { type: boolean, description: 'El usuario tiene `evaluacion.aprobar` sobre esta evaluación (RN-CALIF-09). No mira el estado ni el curso.' }
         competencies_available: { type: boolean, description: 'Hay rejilla de competencias para este usuario como personal (catálogo con escala en la etapa, o valoraciones ya puestas).' }
+        can_issue_report_cards: { type: boolean, description: 'El usuario tiene `boletin.crear` sobre esta evaluación. No mira el estado ni el curso.' }
+        can_validate_report_cards: { type: boolean, description: 'El usuario tiene `boletin.firmar` sobre esta evaluación. No mira el estado ni el curso.' }
         status: { type: string, enum: [abierta, cerrada] }
         closed_at: { type: [string, 'null'], format: date-time }
         published_at: { type: [string, 'null'], format: date-time }
@@ -4198,11 +4234,12 @@ components:
         reason: { type: string, minLength: 1, maxLength: 500 }
     CalifPeriodPublication:
       type: object
-      required: [published, already_published, still_open]
+      required: [published, already_published, still_open, not_validated]
       properties:
         published: { type: integer }
         already_published: { type: integer }
         still_open: { type: integer }
+        not_validated: { type: integer, description: 'Cerradas sin publicar porque tienen boletines vigentes sin validar (RN-CALIF-59).' }
     CalifTransition:
       type: object
       required: [kind, occurred_at, missing_grades]

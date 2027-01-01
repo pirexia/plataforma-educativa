@@ -8,7 +8,12 @@ return [
     'edited' => 'Fichero compartido editado: :file',
     'next_steps' => 'Siguientes pasos: 1) crea la parte web en apps/web/src/modules/:module (shell.ts, locales/{es,en,de,fr}.json, api/index.ts, types/index.ts) y regístrala en src/navigation/modules.ts y src/i18n/index.ts (AR-11); 2) escribe la especificación del módulo en docs/modulos/; 3) ejecuta `php artisan platform:sync-registry` para materializar el módulo.',
 
+    'production' => 'Este comando no se ejecuta en producción: genera código fuente, que se escribe en desarrollo y llega a producción con el despliegue.',
+    'entity_mixin' => 'Añade a mano `@mixin IdeHelper:entity` al docblock del modelo y su bloque en _ide_helper_models.php (CONTRIBUTING.md §3.1).',
+    'sensitive_data' => 'Atención: si la entidad guarda datos de salud, NEAE o convivencia, necesita tabla separada, cifrado, permisos propios y auditoría de lectura; el generador no pone nada de eso.',
+
     'errors' => [
+        'entity_reserved' => 'La entidad «:entity» es una palabra reservada de PHP o choca con una clase que importa el código generado: elige otro nombre.',
         'name_invalid' => 'El nombre del módulo «:name» no es StudlyCase ([A-Z][A-Za-z0-9]*).',
         'module_exists' => 'El módulo :name ya existe en app/Modules.',
         'option_missing' => 'Falta la opción obligatoria :option.',

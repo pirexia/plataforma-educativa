@@ -172,7 +172,9 @@ test('CA-ACAD-068 RN-ACAD-59: todos los períodos de una etapa son del mismo tip
 
     $mismatch = Periods::post($tenant, $admin, Periods::body($level, ['period_type' => 'semestre', 'starts_on' => '2027-01-10', 'ends_on' => '2027-06-20']))->assertStatus(422);
     expect($mismatch->json('errors.period_type.0.code'))->toBe('acad.validation.period_type_mismatch')
-        ->and($mismatch->json('errors.period_type.0.params'))->toBe(['period_type' => 'trimestre']);
+        ->and($mismatch->json('errors.period_type.0.params'))->toBe(['period_type' => 'trimestre'])
+        // #434: el texto lleva la etiqueta traducida; `params` conserva el código.
+        ->and($mismatch->json('errors.period_type.0.message'))->toContain('(Trimestre)');
 
     // PATCH de tipo con un hermano vivo: el mismo 422 y la fila no cambia.
     $second = Periods::post($tenant, $admin, Periods::body($level, ['starts_on' => '2027-01-10', 'ends_on' => '2027-03-26', 'name_translations' => ['es-ES' => 'Segundo']]))->assertCreated()->json('public_id');

@@ -252,6 +252,30 @@ export async function settleEvaluations(admin: RealSession, year: string): Promi
     }
 
     if (row.published_at === null) {
+      // `RN-CALIF-59` (1.17-b1): los boletines vigentes que exigen validación la necesitan antes de publicar (P10).
+      const cards = (
+        await admin.json(
+          'GET',
+          `report-cards?academic_year=${year}&group_evaluation=${row.public_id}&status=generado&per_page=100`,
+          200,
+        )
+      ).data as Array<{
+        public_id: string
+        current: boolean
+        validation_required: boolean
+        validated_at: string | null
+      }>
+      const pending = cards.filter((c) => c.current && c.validation_required && !c.validated_at)
+
+      if (pending.length > 0) {
+        await admin.json(
+          'POST',
+          `group-evaluations/${row.public_id}/report-card-validations`,
+          200,
+          { statement_version: '1', report_cards: pending.map((c) => c.public_id) },
+        )
+      }
+
       await admin.json('POST', `group-evaluations/${row.public_id}/publication`, 200)
     }
   }

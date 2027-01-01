@@ -40,6 +40,7 @@ final class GroupEvaluationTransitionService
         private readonly PermissionResolver $permissions,
         private readonly UserDirectory $users,
         private readonly CompetencyResultService $competencies,
+        private readonly ReportCardValidationService $validations,
     ) {}
 
     /**
@@ -107,7 +108,10 @@ final class GroupEvaluationTransitionService
         });
     }
 
-    /** `RN-CALIF-24`: solo una `cerrada`; publicar una publicada no escribe. */
+    /**
+     * `RN-CALIF-24`: solo una `cerrada`; publicar una publicada no escribe. `RN-CALIF-59`, P4: con boletines vigentes
+     * pendientes de validar, `409 report_cards_not_validated`; sin boletines emitidos sí se publica.
+     */
     public function publish(GroupEvaluation $found, User $actor): GroupEvaluation
     {
         return $this->locked($found, function (GroupEvaluation $evaluation) use ($actor): GroupEvaluation {
@@ -116,6 +120,12 @@ final class GroupEvaluationTransitionService
             }
 
             if ($evaluation->published_at === null) {
+                $pending = $this->validations->pendingCount($evaluation);
+
+                if ($pending > 0) {
+                    throw CalifErrors::conflict('calif.conflict.report_cards_not_validated', ['count' => $pending]);
+                }
+
                 $this->markPublished($evaluation, $actor);
             }
 
@@ -124,9 +134,10 @@ final class GroupEvaluationTransitionService
     }
 
     /**
-     * `RN-CALIF-24`, en bloque: publica las `cerrada` sin publicar del período.
+     * `RN-CALIF-24`, en bloque: publica las `cerrada` sin publicar del período. P4: las que tienen boletines vigentes sin
+     * validar se omiten y se cuentan en `not_validated`.
      *
-     * @return array{published: int, already_published: int, still_open: int}
+     * @return array{published: int, already_published: int, still_open: int, not_validated: int}
      */
     public function publishPeriod(string $periodPublicId, User $actor, PermissionDecision $decision): array
     {
@@ -141,13 +152,15 @@ final class GroupEvaluationTransitionService
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get();
-            $counts = ['published' => 0, 'already_published' => 0, 'still_open' => 0];
+            $counts = ['published' => 0, 'already_published' => 0, 'still_open' => 0, 'not_validated' => 0];
 
             foreach ($evaluations as $evaluation) {
                 if ($evaluation->status !== 'cerrada') {
                     $counts['still_open']++;
                 } elseif ($evaluation->published_at !== null) {
                     $counts['already_published']++;
+                } elseif ($this->validations->pendingCount($evaluation) > 0) {
+                    $counts['not_validated']++;
                 } else {
                     $this->markPublished($evaluation, $actor);
                     $counts['published']++;
@@ -190,11 +203,41 @@ final class GroupEvaluationTransitionService
      */
     public function approvable(array $evaluations, User $actor): array
     {
-        $approve = $this->permissions->decide($actor, 'evaluacion.aprobar');
+        return $this->permittedOn($evaluations, $actor, 'evaluacion.aprobar');
+    }
+
+    /**
+     * P9 (`boletines-1.17-b.md §4`): sobre cuáles puede el actor emitir boletines (`boletin.crear`) y validarlos
+     * (`boletin.firmar`), con la misma regla de ámbito que al escribir. Como `can_approve`, no mira estado ni curso.
+     *
+     * @param  list<GroupEvaluation>  $evaluations
+     * @return array<int, array{issue: bool, validate: bool}> por id interno de evaluación
+     */
+    public function reportCardActions(array $evaluations, User $actor): array
+    {
+        $issue = $this->permittedOn($evaluations, $actor, 'boletin.crear');
+        $validate = $this->permittedOn($evaluations, $actor, 'boletin.firmar');
         $result = [];
 
         foreach ($evaluations as $evaluation) {
-            $result[(int) $evaluation->id] = $approve->permitted && $this->reachesForTutoring($evaluation, $actor, $approve);
+            $id = (int) $evaluation->id;
+            $result[$id] = ['issue' => $issue[$id], 'validate' => $validate[$id]];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  list<GroupEvaluation>  $evaluations
+     * @return array<int, bool> por id interno de evaluación
+     */
+    private function permittedOn(array $evaluations, User $actor, string $permission): array
+    {
+        $decision = $this->permissions->decide($actor, $permission);
+        $result = [];
+
+        foreach ($evaluations as $evaluation) {
+            $result[(int) $evaluation->id] = $decision->permitted && $this->reachesForTutoring($evaluation, $actor, $decision);
         }
 
         return $result;
