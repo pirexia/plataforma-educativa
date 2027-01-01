@@ -437,7 +437,7 @@ No se ha tocado ninguno. Los aplica la sesión orquestadora.
 
 **Aprobada el 2026-11-14** por el usuario, con las respuestas A a `OPEN-CORE-70` a `-76`.
 
-## 19. Revisión de vigencia (2026-12-29) — PROPUESTA, pendiente de aprobación del usuario
+## 19. Revisión de vigencia (2026-12-29) — APROBADA (usuario, 2027-01-01)
 
 Contraste de esta especificación (escrita el 2026-11-12) con el código de `develop` en `edf7977`, solo por lectura y búsqueda. No se ha ejecutado ningún test. **No reabre `OPEN-CORE-70` a `-76`.** El alcance y el contrato de §2 y §3 siguen valiendo; cambian las cifras y aparecen tres puntos que la especificación no podía conocer.
 
