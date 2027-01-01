@@ -81,7 +81,7 @@ jobs:
     # con las políticas ausentes.
     services:
       postgres:
-        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -281,7 +281,7 @@ jobs:
     # (issue #132) — sin ellos el job se cuelga en vez de fallar rápido.
     services:
       postgres:
-        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -337,7 +337,7 @@ jobs:
     # Ver comentario del job "lint" sobre los servicios.
     services:
       postgres:
-        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -398,7 +398,7 @@ jobs:
     runs-on: ubuntu-26.04  # fijada por #609
     services:
       postgres:
-        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -529,7 +529,7 @@ jobs:
     # Ver comentario del job "lint" sobre los servicios (issue #132).
     services:
       postgres:
-        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma
@@ -654,7 +654,7 @@ jobs:
     # Mismos servicios que "test": hay que migrar y correr tests de tenant.
     services:
       postgres:
-        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
         env:
           POSTGRES_DB: plataforma_test
           POSTGRES_USER: plataforma

@@ -90,7 +90,7 @@ jobs:
     name: Lint de unidades Quadlet
     runs-on: ubuntu-26.04  # fijada: ubuntu-latest migra a 26.04 hasta el 19-11-2026 (#609, actions/runner-images#14748)
     container:
-      image: quay.io/podman/stable:latest@sha256:64b7c2dea31cb05d9a1adb07415949b266fd9381e85fa0ac168714ed74c227da
+      image: quay.io/podman/stable:latest@sha256:cdbbfd31cbd30fc82321f4e231d548d83982296155723ce6e4af73f3eebe604b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generar unidades systemd en seco
