@@ -7,7 +7,7 @@
 | Fase | 1 |
 | Depende de | `core` (`REQUISITOS §5.12`). `depends_on` del descriptor: ver `§7` y `OPEN-COM-05` |
 | Esencial | No (`essential: false`). El motor de avisos vive en `core`, que sí lo es (`ADR-079 §4.1`) |
-| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), prevalece sobre el resto donde lo contradiga** |
+| Estado | **`1.19a-1` y `1.19a-2` APROBADAS (2026-12-23, el usuario), con §12; decisiones en §12.9. El resto de entregas sigue PROPUESTO.** Historia: PROPUESTO (2026-11-13, agente B7 de la ola 1). No se implementa nada hasta que el usuario lo apruebe y se decidan las `OPEN-COM-*` bloqueantes. **Revisión de vigencia de `1.19a-1` y `1.19a-2` el 2026-12-23 (`§12`), prevalece sobre el resto donde lo contradiga**. **`1.19c` APROBADA el 2027-01-01 (usuario), con su revisión de vigencia (`§13`), que la parte en `1.19c-1` y `1.19c-2` y prevalece sobre el resto donde lo contradiga** |
 | Clasificación del paso | **crítico** en las siete entregas (`ADR-069 §4.2`; motivo por entrega en `§0.3`) |
 
 ## 0. Estado, fuentes y partición
@@ -557,3 +557,169 @@ La pasada final del E2E la lanza la sesión y no cuenta como tramo. El aviso de 
 | `OPEN-COM-33` | Aprobada la excepción de `AR-06`: avisos y entregas no pasan por la auditoría general |
 | `OPEN-COM-37` | No se avisa de la reapertura en `1.19a` |
 | `OPEN-COM-31` | No se reenvían tras restaurar una copia; se marcan como fallidos |
+
+## 13. Revisión de vigencia de `1.19c` (2026-12-29) · APROBADO
+
+> **APROBADA por el usuario el 2027-01-01**, con `OPEN-COM-38` = A (`§13.10`). Alcance: circulares y acuse. Contraste **por lectura** del código; no se ha ejecutado ningún test ni orden, y sin búsqueda global (las ausencias son «no visto»). **Donde contradiga al resto de los cinco ficheros, prevalece esta sección**. La categoría del envío es fija (`servicio_educativo`, `OPEN-COM-07`), así que no hay selector: se cumple `ADR-079 §4.7` regla 1 con la advertencia de redacción. Todas las correcciones son **[DERIVADA]** salvo las preguntas de `§13.9`. No reabre `§0.2`, `ADR-079`, el texto plano del cuerpo ni ninguna `OPEN-COM-*` decidida. **Clasificación del paso: crítico.**
+
+### 13.1 Precondiciones
+
+| Precondición | Estado |
+|---|---|
+| Motor de avisos, preferencias, topes y traza (`1.19a-1`, `-2`) | **Construidos**. Les faltan dos ampliaciones (`§13.3`) |
+| Módulo `com` | **No existe** (ni en `routes/api-v1.php` ni en `navigation/modules.ts`). Nace aquí, en `apps/api/app/Modules/Com` y `apps/web/src/modules/com`, con `make:module` |
+| Contratos de `alum` y `fam_unit` | **Bastan los que hay** (`§13.3`) |
+| Contrato de `acad` para `profesorado` y listado de usuarios de `core` | **No existen**; aprobados en `OPEN-COM-18` y `§6.3` |
+| Cola `notify-bulk` | **Dada de alta** en `compose.yaml`, penúltima. `1.19c` no toca colas |
+| `S-2` (almacén de objetos) | **No hace falta**: sin adjuntos (`OPEN-COM-10`), y la exportación es de `1.19d` |
+| Planificador (#453) | **No hace falta**: la programación es de `1.19d` |
+| Proveedor de correo y dominio | No bloquean el código (`§12.5`). Sin ellos, la familia solo recibe la circular dentro de la aplicación |
+| Portal de familias (`1.22`) | **No existe y no hace falta** (`§13.4`) |
+
+### 13.2 Qué ha quedado obsoleto o era erróneo
+
+| N.º | Dónde | Estado real | Corrección para `1.19c` |
+|---|---|---|---|
+| V-20 | `§6.3` (`EnrollmentDirectory`) | Esa interfaz no existe. `1.13`, `1.14c`, `1.18-a2` y `1.18-b` construyeron otras que cubren lo mismo | No se crea nada en `alum` (`§13.3`) |
+| V-21 | `RN-COM-34`, `§3.4`, `§6.1`; `operacion.md §4` (`DispatchCircular` en lotes) | `Notifier` exige pasar la audiencia masiva **en una sola llamada**, con los **mismos parámetros para todos**, y gasta cupo en cada llamada. El título cambia con el idioma: no cabe en una llamada, y partirla gastaría varios envíos del cupo diario | Una llamada por idioma presente (cuatro como mucho) contra una **reserva** única. Ampliación del motor: `RN-COM-46` |
+| V-22 | `RN-COM-13`, `api.md §1.3` | El tope se comprueba dentro de `notify()`, que aquí corre en cola: el emisor recibiría `202` y la circular no saldría | La reserva se hace en la petición de envío: tope superado, `422 com.circular.audience_limit_exceeded`, sin cambios |
+| V-23 | `RN-COM-42`, `CA-COM-048` | **Hoy no se puede cumplir**: el motor omite el correo según la preferencia de la categoría y ningún tipo puede exceptuarse | `RN-COM-47` |
+| V-24 | `§7` (tipos declarados) | Un solo tipo no distingue acuse obligatorio, y declara *push*, que no existe | Dos tipos: `com.circular_nueva` y `com.circular_con_acuse`; solo aplicación y correo. *Push* se añade en `1.19e` |
+| V-25 | `RN-COM-36` | El asunto de un correo no puede llevar datos del menor (`ADR-079 §4.11.3`), y el título lo escribe el centro | Asunto fijo del producto con el nombre del centro; el título va en el cuerpo del correo |
+| V-26 | `datos.md §1.5` (`circular_contents`, `circular_template_contents`, idioma `es`) | El patrón vigente (`ADR-062`, `AR-16`) son columnas `*_translations`, validadas por `TranslationsValidator` y resueltas por `TranslationResolver`. El código de idioma es `es-ES` | `title_translations` y `body_translations` en `circulars` y en `circular_templates`; desaparecen las dos tablas de contenido. En la API, los mismos objetos por idioma en lugar de `contents` |
+| V-27 | `api.md §1.3` (`202` en `enviando`), `CHECK` de `status` | Congelar destinatarios y pasar a `enviada` ocurre en una transacción: `enviando` no lo vería nadie | `200` con la circular `enviada`. Estados de `1.19c`: `borrador` y `enviada`. `scheduled_for` y los demás estados se añaden en `1.19d` |
+| V-28 | `datos.md §1.5` (`circular_recipients.notification_id`) | `origin_key` ya relaciona aviso y circular, y rellenarla después sería un `UPDATE` que falla si el curso se cierra | Se elimina la columna |
+| V-29 | `RN-COM-39`, `OPEN-COM-20` | Marcar la primera lectura es un `UPDATE`: con el curso cerrado, el disparador de `ADR-057` lo rechaza y el destinatario vería un error | Con el curso cerrado se lee **sin marcar lectura**; el acuse sigue dando `409` |
+| V-30 | `RN-COM-38`, `idempotency_key` en `circulars` | Existe infraestructura común de `Idempotency-Key` | Se usa esa; sin columna propia. El reproductor guarda solo la referencia y vuelve a comprobar el ámbito |
+| V-31 | `RN-COM-30` (`centro` sin estudiantes) | «Cómo reconocer una cuenta de estudiante» estaba sin verificar | `RN-COM-48` |
+| V-32 | `RN-COM-32` | `GuardianRecipients` devuelve usuarios no borrados, también los inactivos o pendientes de activar. Incluye todos los vínculos activos, no solo los de representante legal | Se cruza con `UserDirectory::activeIdsAmong` al resolver, para que la vista previa y lo congelado coincidan |
+| V-33 | `RN-COM-30` («matrícula viva») | «Viva» incluye bajas antiguas, y `activeEnrollmentsOfGroup()` omite a quien tiene la baja fechada a futuro y sigue asistiendo | Cuenta la matrícula ya iniciada que **ocupa plaza hoy**, con la misma vara en los tres segmentos de familias |
+| V-34 | `§8`, bloque «Circulares pendientes de acuse» | `ADR-053 §5.1` prohíbe bloques del panel sin permiso, y el destinatario no tiene ninguno | Sin bloque. El pendiente se ve en la campana y con un distintivo y un filtro en «Mis circulares» |
+| V-35 | `§7`, `§8` («desaparecen de la navegación») | Una entrada de menú que apunta a una ruta `[]` se muestra **siempre**: «Mis circulares» saldría en los centros sin `com` | `OPEN-COM-40` (técnica) |
+| V-36 | `§8`, rutas | Las reales son `/administracion/…` para gestión | `/administracion/circulares*` y `/administracion/circulares/plantillas`; `/mis-circulares` y `/mis-circulares/:publicId` se mantienen |
+| V-37 | `permisos.md §1.1`, `§3` | La clave es `com.permissions.resources.<recurso>`. Existe el rol `tutor_grupo`, que no figura. `docente` y `tutor_legal` existen (quedan verificados) | `tutor_grupo` recibe lo mismo que `docente`. `circular.exportar` no se declara hasta `1.19d`; `mensaje.*`, hasta `1.19b`. Concesión a centros existentes: comando propio `com:grant-permissions` |
+| V-38 | `datos.md §4` (`None` en destinatarios) | `None` se expresa no implementando `Auditable`, y la lista de excepciones de `AR-06` es cerrada (hoy 8) | `CircularRecipient` y `CircularRecipientStudent` pasan a ser la 9.ª y la 10.ª. **Aprobar esta sección las aprueba** (`§13.6`) |
+| V-39 | `operacion.md §1` (`NOTIFY_BULK_*`), V-07 | El primer uso previsto era `1.19c`, pero no hay proveedor ni subdominio | Se aplazan a la contratación del proveedor (`0.10c`), que ampliará a la vez `MailEnvironmentGuard`. Hasta entonces, un solo *mailer* |
+| V-40 | `api.md §1.3` (`student_person`) | La convención posterior es el `public_id` de la **ficha de alumno** | `student` en segmentos, filtros y respuestas |
+| V-41 | `api.md §1.3` (`com.circular.year_closed` en el envío) | Correcto, y sirve también para crear | Crear, editar o enviar en un curso cerrado: `409` |
+| V-42 | `api.md §5` (`CircularSent`, `CircularAcknowledged`) | `CircularAcknowledged` no tiene consumidor | No se crea (`ADR-048`). `CircularSent` sí: lo consume el propio `com` tras confirmar la transacción |
+| V-43 | `CA-COM-045`, `-046` | Usan `es`; y un título también puede traer marcado | Leer `es-ES`; el rechazo de marcado vale para título y cuerpo |
+
+### 13.3 Contratos: qué hay y qué falta
+
+| Necesidad | Contrato | Estado |
+|---|---|---|
+| `familias_grupo` | `Alum\EnrollmentRoster::occupyingEnrollmentsOfGroup(…, startedOnly: true)`, una consulta por grupo | Existe |
+| `familias_alumno` | `StudentDirectory::personIdOfStudent`, y matrículas como en la fila siguiente | Existe |
+| `familias_centro` | `StudentDirectory::livingStudentPersonIds` → `PersonEnrollmentDirectory::enrollmentsOfPersons` (curso) → `EnrollmentRoster::dayEntriesByPublicIds` (hoy) | Existe |
+| Tutores de esos alumnos | `FamUnit\GuardianRecipients::recipientsFor`, sin categoría | Existe |
+| Grupos del emisor | `Acad\TeachingMembership::groupIdsFor` (tutoría y docencia) | Existe |
+| Nombres, idioma y persona del usuario | `Core\UserDirectory`, `Core\PersonDirectory` | Existe |
+| `profesorado` | `TeachingMembership`: usuarios con docencia viva en un curso | **Falta**, aditivo en `acad` |
+| `centro` | `UserDirectory`: usuarios activos del centro con su persona | **Falta**, aditivo en `core` |
+| Envío masivo por idiomas | Reserva de envío masivo (`RN-COM-46`) | **Falta**, aditivo en `core` |
+| Correo no desactivable por tipo | Indicador en el descriptor de tipos (`RN-COM-47`) | **Falta**, aditivo en `core` |
+
+`PermissionHolders` y los docentes por grupo no los necesita `1.19c`: siguen siendo de `1.19b`/`1.19d`. `depends_on` del descriptor: `['curso']`, porque las circulares llevan curso académico; `fam_unit`, `alum` y `acad` fallan en cerrado y no se declaran (recomendación de `OPEN-COM-05`).
+
+### 13.4 Dónde ve el destinatario sus circulares
+
+`1.19c` trae **sus propias pantallas**: `/mis-circulares` y `/mis-circulares/:publicId`, autoservicio por identidad. El tutor ya puede entrar en la aplicación hoy, y el aviso de la campana y del correo enlaza al detalle. **Tiene sentido construirla antes de `1.22`.** No es el caso del boletín (`OPEN-CALIF-61`), que se aplazó porque su aviso no tenía pantalla a la que enlazar. `1.22` solo integrará estas pantallas en el portal.
+
+Consecuencia: el envío no se ofrece a ningún centro hasta que exista esa pantalla. `com` **no se contrata a ningún centro real hasta cerrar `1.19c-2`**.
+
+### 13.5 Reglas y criterios que faltaban
+
+- **RN-COM-46** **Un envío, un cupo.** Al enviar, `com` reserva en `core` un envío masivo para el total de destinatarios, dentro de la petición. Las llamadas a `Notifier` de esa circular, una por idioma, van contra la reserva y no vuelven a gastar cupo ni a comprobar el tope. Si el envío no se confirma, la reserva se devuelve. Cada llamada lleva una clave de idempotencia derivada de la circular y el idioma: un reintento no duplica avisos. La forma exacta la valida `architect` (`OPEN-COM-39`). Una llamada por idioma no elimina el **reparto en lotes espaciados** de `ADR-079 §4.8.1` y `§4.10.2`, que sigue vigente: el motor, y no `com`, debe espaciar las entregas masivas para no ocupar `notify-bulk` por delante de otros centros.
+- **RN-COM-47** Un tipo puede declarar que su correo **no depende de la preferencia** del usuario ni del valor por defecto del centro. Solo se admite en `servicio_educativo` y solo lo usa `com.circular_con_acuse`. Siguen valiendo los demás motivos de omisión (sin dirección, usuario inactivo). La pantalla de preferencias dice que las circulares con acuse obligatorio llegan siempre por correo.
+- **RN-COM-48** **Cuentas de estudiante.** De `centro` se excluye a todo usuario cuya persona tiene ficha de alumno viva (`StudentDirectory::studentPersonIdsAmong`), sin mirar roles. Sin `alum` contratado no se puede saber: el segmento `centro` queda `segmento_no_disponible`, nunca «todos». Límite conocido: una cuenta creada con rol de estudiante y sin ficha no se detecta. La exclusión vale para todos los segmentos; `profesorado` se resuelve por docencia viva y no queda bloqueado por no tener `alum` [DERIVADA].
+- **RN-COM-49** **Envío.** En una transacción, con la circular bloqueada: comprobar permiso y ámbito de todos los segmentos, resolver la audiencia, reservar, congelar destinatarios y alumnos, fijar contenido y resumen, y pasar a `enviada`. Los avisos salen después, en `notify-bulk`. Los marcadores se sustituyen al enviar: el resumen SHA-256 es el del texto que se muestra.
+- **Segmento ajeno.** Con ámbito `grupo`, un grupo o alumno ajeno y uno inexistente dan el mismo `403`. Con ámbito `todos`, uno inexistente da `422 com.circular.segment_invalid`.
+- **Alumnos sin tutor localizable.** La vista previa cuenta los alumnos sin ningún tutor con cuenta activa, y el informe por alumno los muestra como «sin destinatarios», para que el centro sepa a quién no ha llegado. Exige guardar los alumnos de la audiencia aunque no tengan destinatario: lo modela `db-reviewer` en el tramo 1.
+- **Lecturas del informe.** `recordRead` antes de devolver, con cupo de lectura como en `inf`; una fila por petición, sujeto la circular, sin nombres.
+
+Criterios añadidos:
+
+- **CA-COM-080** *Dada* una audiencia con destinatarios en tres idiomas, *cuando* se envía, *entonces* cada uno recibe el título en el suyo, se gasta **un** envío del cupo diario y repetir el trabajo en cola no crea avisos nuevos.
+- **CA-COM-081** *Dada* una audiencia por encima del tope, o el cupo diario agotado, *cuando* se envía, *entonces* `422 com.circular.audience_limit_exceeded`, la circular sigue en `borrador` y no hay destinatarios ni avisos.
+- **CA-COM-082** *Dado* un usuario con el correo de servicio educativo desactivado, *entonces* la circular sin acuse queda `omitido` por `preferencia` y la que lo exige se envía; *dado* un tipo de otra categoría con el indicador, el test del catálogo falla.
+- **CA-COM-083** *Dado* un usuario con ficha de alumno viva, *entonces* no es destinatario de ningún segmento; *dado* `alum` no contratado, `centro` da `segmento_no_disponible`.
+- **CA-COM-084** *Dada* una circular de un curso cerrado, *cuando* su destinatario la abre por primera vez, *entonces* `200` con el contenido y sin marcar lectura; el acuse, `409`.
+- **CA-COM-085** *Dado* un alumno con la baja fechada a futuro, *entonces* su familia recibe la circular del grupo; con la baja efectiva o la matrícula sin iniciar, no. El resultado es el mismo por `familias_grupo`, `familias_alumno` y `familias_centro`.
+- **CA-COM-086** (`Concurrency`) *Dados* dos envíos simultáneos de la misma circular con claves distintas, *entonces* uno `200` y otro `409`, y un solo aviso por destinatario; *dados* dos acuses simultáneos, una evidencia. Ningún `500`.
+- **CA-COM-087** *Dado* un alumno cuyos tutores no tienen cuenta activa, *entonces* la vista previa lo cuenta y el informe por alumno lo muestra «sin destinatarios».
+- **CA-COM-088** *Dado* un docente con ámbito `grupo`, *cuando* incluye un grupo ajeno y otro inexistente, *entonces* recibe el mismo `403`, sin diferencias en el cuerpo.
+
+### 13.6 Autorización, auditoría y listas cerradas
+
+Aprobar esta sección aprueba estas ampliaciones, que sus reglas reservan al usuario:
+
+| Lista | Cambio |
+|---|---|
+| `AR-06` (sin `Auditable`) | `CircularRecipient` y `CircularRecipientStudent`: miles de filas por envío. El envío consta en la auditoría de la circular con recuento y segmentos (`CA-COM-053`). La lectura propia no se audita; el acuse sí |
+| `AR-07a` (rutas sin `permission:`) | Tres rutas: listado propio, detalle propio y acuse. Llevan `module-enabled:com` (`AR-07b`) y el muro de sesión. De 43 a 46 |
+| `RN-CORE-24` (rutas web `[]`) | `/mis-circulares` y su detalle. De 10 a 12 |
+| `AR-10` (mapa de modelos con ámbito) | `circular`, con resolutores `grupo` y `propios` |
+| `INV-007` | Las cuatro ampliaciones de contrato de `§13.3` |
+
+**Curso cerrado**: `academic_year_id`, disparador y solo `NO ACTION` en todas las tablas de circulares salvo plantillas (`AR-13`). **MFA**: sigue siendo solo una recomendación (`permisos.md §6`).
+
+### 13.7 Entregas y tramos
+
+`1.19c` entera **no cabe en tres tramos**: módulo nuevo, dos ampliaciones del motor, 17 operaciones de API, seis pantallas, dos tipos de E2E y demostración. Se parte en dos entregas; el alcance total no cambia.
+
+| Entrega | Tramo | Contenido |
+|---|---|---|
+| **`1.19c-1`** · API | 1 · Datos y contratos | `make:module`, tablas de circulares, segmentos, destinatarios, alumnos y acuses; permisos, siembra y `com:grant-permissions`; resolutores y `AR-10`; ampliaciones de `acad` y `core` con su test en el módulo dueño |
+| | 2 · Emisor | Borradores, audiencias, vista previa, envío, tipos de aviso, trabajo en cola y tope de 5.000 (`§13.10`). `CA-COM-040`, `-041`, `-043` a `-046` (la parte de plantilla de `-046`, en `-2`), `-048`, `-052`, `-053`, `-080` a `-083`, `-085`, `-086`, `-088` |
+| | 3 · Destinatario e informes | Bandeja, acuse e informes auditados; OpenAPI, textos y E2E HTTP. `CA-COM-042`, `-047`, `-049` a `-051`, `-084`, `-087` |
+| **`1.19c-2`** · Plantillas y pantallas | 1 · Plantillas y demostración | Tabla y API de plantillas, `template` en el borrador; bloque `comunicaciones` de `REQ-SEED` con su verificador; rechazo de marcado en plantillas (`CA-COM-046`) |
+| | 2 · Pantallas del emisor | Listado, redacción con vista previa y envío, detalle con informes, plantillas |
+| | 3 · Pantallas del destinatario y E2E | «Mis circulares», detalle y acuse; texto en preferencias; cuatro idiomas; manuales de dirección, secretaría, docente y familia; E2E de navegador |
+
+**Clasificación: crítico** en las dos (`ADR-069 §4.2`): tablas con RLS, permisos, *endpoints* y resolutores nuevos, datos de familias de menores. `db-reviewer` en ambas, porque las dos traen migraciones. Estimación sin medir: si un tramo no cabe, se para y se propone partir; el E2E no se aplaza. **Despliegue**: migraciones, `platform:sync-registry`, `com:grant-permissions`.
+
+**Textos legales** (`ADR-097`): la advertencia de redacción (`RN-COM-37`) y el texto del acuse, con aviso al usuario. **No se usa con datos reales** hasta la validación jurídica pendiente de la evidencia del acuse (`OPEN-COM-21`), de la retención (`OPEN-COM-25`) y de la supresión de IP y agente de usuario (#371).
+
+### 13.8 E2E reales (`CLAUDE.md §3`)
+
+Suites nuevas `com-http` (`-1`) y `com-browser` (`-2`), con guion propio como el de `inf`, modo `com` en `e2e-real-tenant.php` y dos centros. Se registran en `package.json`, en `e2e-real-esperados.json` y en `ordenes` y `claves` del grupo `resto` de `ci-e2e-real.yml`; si no, el CI no las ejecuta.
+
+| ID | Flujo | Rotura que debe hacerlo fallar |
+|---|---|---|
+| `E2E-19c1-1` | El docente envía a las familias de su grupo: `200`, y el tutor la ve. Grupo ajeno o `centro`: `403` y nada enviado | No validar los segmentos contra los grupos del emisor |
+| `E2E-19c1-2` | El docente no ve en listado ni en detalle (`404`) la circular a todo el centro de dirección | Resolutor `grupo` sin restricción |
+| `E2E-19c1-3` | Tutor de dos alumnos: una circular, un acuse, los dos alumnos acusados en el informe | No agrupar por usuario |
+| `E2E-19c1-4` | Acusar dos veces da la misma evidencia; quien no es destinatario, `404` al leer y al acusar | No filtrar por destinatario |
+| `E2E-19c1-5` | Con el correo desactivado: llega el de la circular con acuse y no el de la otra (*worker* real) | Ignorar el indicador de `RN-COM-47` |
+| `E2E-19c1-6` | Destinatario en alemán: título en alemán si existe; si no, en el idioma por defecto. El asunto no lleva el título | Usar siempre el idioma del emisor |
+| `E2E-19c1-7` | Tutor con el acceso revocado antes del envío: no la recibe | No exigir vínculo activo |
+| `E2E-19c1-8` | Doble envío con la misma clave: una circular y un aviso. Con otra clave: `409`. `PATCH` posterior: `409` | Quitar la comprobación de estado; y, aparte, el *middleware* de idempotencia |
+| `E2E-19c1-9` | Marcado en título o cuerpo, `422`; familia sin permiso, `403` en la gestión; sin sesión, `401` | Quitar la detección de marcado; y, aparte, el `permission:` del envío |
+| `E2E-19c1-10` | Centro B: `404` al leer, enviar o acusar una circular de A; grupo de A en un segmento, rechazado | Quitar a la vez ámbito de centro y RLS (solo en local) |
+| `E2E-19c1-11` | Consultar el informe deja una fila `read` sin nombres en la auditoría | Quitar `recordRead` |
+| `E2E-19c2-1` | Navegador: dirección redacta desde una plantilla, ve cuántos la recibirán y envía | La vista previa o la copia de la plantilla |
+| `E2E-19c2-2` | Navegador: el tutor abre la campana, llega al detalle y pulsa «He leído esta circular»; dirección lo ve en el informe | El enlace del aviso o el registro del acuse |
+| `E2E-19c2-3` | Navegador: el cuerpo con caracteres especiales y saltos de línea se ve escapado y con sus saltos | Mostrarlo como HTML |
+| `E2E-19c2-4` | Navegador: sin permisos de circular no hay menú de gestión; con `com` no contratado no aparece «Mis circulares» y su ruta informa | La visibilidad de `OPEN-COM-40` |
+| `E2E-19c2-5` | Demostración: un tutor del centro de demostración ve circulares, alguna pendiente de acuse (`demo-http`) | Sembrar todas como borrador |
+
+Fuera del E2E, en Pest: tope y cupo (`CA-COM-081`), curso cerrado (`CA-COM-084`) y simultaneidad (`CA-COM-086`). La entrega de correo real queda sin probar hasta que haya proveedor.
+
+### 13.9 Preguntas nuevas
+
+| ID | Pregunta | Recomendación | Bloquea | Decide |
+|---|---|---|---|---|
+| `OPEN-COM-38` | El tope decidido es de 2.000 destinatarios por envío (`OPEN-COM-14`). Un centro con 1.200 alumnos y dos tutores cada uno los supera: **no podría enviar una circular a todas sus familias** | A (recomendada): subir el tope a 5.000 para todos; sigue siendo una cifra sin medir. B: mantener 2.000 y que los centros grandes envíen por grupos, gastando varios de sus 20 envíos diarios. C: sin tope de destinatarios para circulares, solo el de envíos diarios | `1.19c-1`, tramo 2 | Usuario |
+| `OPEN-COM-39` | Forma de la reserva de envío masivo y del indicador de correo no desactivable (`RN-COM-46`, `-47`) | Ampliaciones aditivas en `Core\Domain`, sin cambiar `notify()` para los emisores actuales, y con el reparto en lotes espaciados de `ADR-079 §4.10.2` para los tipos masivos (hoy el motor encola todas las entregas sin retraso). Si no se conserva el reparto, hace falta un ADR nuevo antes de implementar | `1.19c-1`, tramo 1 | Técnico (`architect`) |
+| `OPEN-COM-40` | Cómo ocultar «Mis circulares» del menú en un centro sin `com`, si `ADR-053` deriva la visibilidad solo de los permisos de la ruta | A (recomendada): que la entrada pueda declarar su módulo y se muestre solo si está contratado; amplía `ADR-053` con un ADR nuevo. B: sin entrada de menú, como `/avisos`: se llega por la campana. **Sin verificar** si la SPA conoce hoy los módulos contratados del usuario | `1.19c-2`, tramo 3 | Técnico (`architect`) |
+
+**Qué más se decide al aprobar.** Se adoptan las recomendaciones de `§10.2` que afectan a `1.19c`: `OPEN-COM-05` con el matiz de `§13.3`; `-07` (toda circular es de servicio educativo); `-08` (sin ámbito `clase`); `-10` (sin adjuntos); `-19` (correo con título y enlace, sin cuerpo); `-21` (basta la evidencia del acuse, pendiente de validación jurídica); `-22` (sin recordatorios); `-23` (dirección ve los borradores ajenos); `-24` (el tutor revocado conserva lo ya recibido). `OPEN-COM-02` (blog) sigue abierta y no afecta.
+
+### 13.10 Decisiones del usuario (2027-01-01)
+
+| ID | Decisión |
+|---|---|
+| `OPEN-COM-38` | A: el tope por envío masivo sube a **5.000 destinatarios** para todos (cifra sin medir); los envíos siguen en 20 al día. Sustituye a los 2.000 de `OPEN-COM-14` y `-36`. Se aplica en `1.19c-1`, tramo 2 (`core.notification_limits.massive_recipients`, hoy 2000, y `api.md §1`) |
+
+Queda aprobada toda la `§13`, incluidas las ampliaciones de listas cerradas de `§13.6` y las recomendaciones citadas en `§13.9`. `OPEN-COM-39` y `-40` siguen siendo técnicas y las cierra `architect`.

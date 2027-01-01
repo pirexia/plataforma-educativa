@@ -1,10 +1,12 @@
 # REQ-COM · Modelo de datos
 
-> **Estado: APROBADO lo de `1.19a-1` y `1.19a-2`** (2026-12-23, `funcional.md §12.9`); el resto, PROPUESTO (2026-11-13). Esquema conceptual para revisión de `db-reviewer`; nombres orientativos salvo las restricciones marcadas **obligatorio**. Convenciones de `ADR-029` sin excepciones: `TIMESTAMPTZ`, `text` con `CHECK` de longitud donde es regla, enumerados como `text` + `CHECK`, clave `bigint` interna y `public_id` ULID (`character(26)`, único) en todo lo expuesto. Ningún importe. Todas las tablas son de tenant: `TenantMigration::tenantTable()` (o `tenantTableAppendOnly()`), `tenant_id` primera columna de los índices frecuentes y **RLS** (`IsolationBatteryTest` #8).
+> **Estado: APROBADO lo de `1.19a-1` y `1.19a-2`** (2026-12-23, `funcional.md §12.9`) **y `1.19c`** (2027-01-01, `§13.10`); el resto, PROPUESTO (2026-11-13). Esquema conceptual para revisión de `db-reviewer`; nombres orientativos salvo las restricciones marcadas **obligatorio**. Convenciones de `ADR-029` sin excepciones: `TIMESTAMPTZ`, `text` con `CHECK` de longitud donde es regla, enumerados como `text` + `CHECK`, clave `bigint` interna y `public_id` ULID (`character(26)`, único) en todo lo expuesto. Ningún importe. Todas las tablas son de tenant: `TenantMigration::tenantTable()` (o `tenantTableAppendOnly()`), `tenant_id` primera columna de los índices frecuentes y **RLS** (`IsolationBatteryTest` #8).
 >
 > Las tablas marcadas [`1.19a`], [`1.19e`] y [`1.19f`] son del módulo `core` (`ADR-079 §4.1`); el resto, de `com`.
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: falta la categoría `obligacion_contractual_legal` en los `CHECK` (`RN-COM-17`); la política de auditoría `None` de `§4` no existe en el código (`OPEN-COM-33`); no está definido dónde se guardan los datos del remitente (`OPEN-COM-35`).
+
+> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, APROBADA el 2027-01-01)**: el contenido por idioma va en columnas `*_translations`, sin tablas de contenido; sobran `notification_id`, `idempotency_key` y el estado `enviando`; los estados de programación son de `1.19d`; se guardan también los alumnos sin destinatario.
 
 ## 1. Entidades
 

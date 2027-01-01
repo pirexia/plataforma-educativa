@@ -1,8 +1,10 @@
 # REQ-COM · API
 
-> **Estado: APROBADO lo de `1.19a-1` y `1.19a-2`** (2026-12-23, `funcional.md §12.9`); el resto, PROPUESTO (2026-11-13). Prefijo `/api/v1`. Todo según `ADR-038`: envoltura `{ data, meta }`, paginación por cursor o por página según `§4`, filtros y orden de `§5`, errores RFC 9457 con `type` como URN y código propio del módulo, enumerados extensibles (`§7.3`). Rutas de `com` con la cadena `RequireAuthenticatedUser` → `module-enabled:com` → `permission:<código>`; rutas de `core` sin `module-enabled` (esencial). Las rutas de autoservicio por identidad (`[]`) dependen de `OPEN-COM-04`. **Nombres de ruta orientativos** (el prefijo `/me/` para autoservicio está **sin verificar** contra las rutas existentes; se imita la convención vigente).
+> **Estado: APROBADO lo de `1.19a-1` y `1.19a-2`** (2026-12-23, `funcional.md §12.9`) **y `1.19c`** (2027-01-01, `§13.10`); el resto, PROPUESTO (2026-11-13). Prefijo `/api/v1`. Todo según `ADR-038`: envoltura `{ data, meta }`, paginación por cursor o por página según `§4`, filtros y orden de `§5`, errores RFC 9457 con `type` como URN y código propio del módulo, enumerados extensibles (`§7.3`). Rutas de `com` con la cadena `RequireAuthenticatedUser` → `module-enabled:com` → `permission:<código>`; rutas de `core` sin `module-enabled` (esencial). Las rutas de autoservicio por identidad (`[]`) dependen de `OPEN-COM-04`. **Nombres de ruta orientativos** (el prefijo `/me/` para autoservicio está **sin verificar** contra las rutas existentes; se imita la convención vigente).
 
 > **Revisión de vigencia (2026-12-23, `funcional.md §12`)**: el prefijo `/me/` está confirmado; `GET /me/notifications/unread-count` no refresca la sesión (`RN-COM-18`); el contrato `Notifier` incluye la consulta de estado por el emisor (`RN-COM-19`).
+
+> **Revisión de vigencia de `1.19c` (2026-12-29, `funcional.md §13`, APROBADA el 2027-01-01)**: el envío responde `200` con la circular `enviada`; `title_translations` y `body_translations` en lugar de `contents`; `student` (ficha de alumno) en lugar de `student_person`; curso cerrado, `409`; `CircularAcknowledged` no se crea.
 
 ## 1. Endpoints
 
@@ -56,7 +58,7 @@ Todas las respuestas van en `{ "data": … }` (la traza paginada añade `meta`).
 
 `display_name` vacío si el usuario está borrado. Los errores `core.notification.*` llegan en `errors.<campo>[0].code` (`422`), p. ej. `errors["preferences.0.category"]`, `errors["defaults.0.channel"]`, `errors.sender_name`.
 
-**Topes del envío masivo (`RN-COM-13`)**. *Envío masivo* = una llamada a `Notifier::notify()` con un tipo de prioridad `masiva` (salvo categorías `urgente` y `seguridad_cuenta`): la audiencia se pasa entera en una sola llamada. Máximo 2.000 destinatarios activos por envío y 20 envíos por centro y día natural UTC (`config/core.php`, `notification_limits`). Superarlo lanza `NotificationLimitExceededException` antes de crear o encolar nada. Repetir una emisión con la misma clave de idempotencia no cuenta. El contador vive en la caché. Ningún endpoint de `1.19a` emite envíos masivos: la traducción a error HTTP es de `1.19c`.
+**Topes del envío masivo (`RN-COM-13`)**. *Envío masivo* = una llamada a `Notifier::notify()` con un tipo de prioridad `masiva` (salvo categorías `urgente` y `seguridad_cuenta`): la audiencia se pasa entera en una sola llamada. Máximo 2.000 destinatarios activos por envío (5.000 a partir de `1.19c-1`, `OPEN-COM-38`, `funcional.md §13.10`) y 20 envíos por centro y día natural UTC (`config/core.php`, `notification_limits`). Superarlo lanza `NotificationLimitExceededException` antes de crear o encolar nada. Repetir una emisión con la misma clave de idempotencia no cuenta. El contador vive en la caché. Ningún endpoint de `1.19a` emite envíos masivos: la traducción a error HTTP es de `1.19c`.
 
 ### 1.2 [`1.19b`] Mensajería (`com`)
 
